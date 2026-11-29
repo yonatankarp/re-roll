@@ -56,7 +56,7 @@ import {
   spellOfSource,
 } from "../combat/ids.ts";
 import { zoneModifiers } from "../zones.ts";
-import { lookup, featureOf, circleOptions } from "./content.ts";
+import { lookup, maybeLookup, featureOf, circleOptions } from "./content.ts";
 import type { Stats, KnownAction } from "./model.ts";
 import {
   withEffectScores,
@@ -224,7 +224,7 @@ export function characterStats(actor: Actor, access: ContentAccess): Stats {
   // A curse works while its bearer stays attuned to the item, worn or not, as Armor of Vulnerability's (gear.ts).
   if (!antimagic) {
     for (const itemId of attuned) {
-      const item = ItemSchema.safeParse(access.content(itemId)).data;
+      const item = maybeLookup(access, ItemSchema, itemId);
       if (item && "curse" in item) {
         itemPassives.push(...(item.curse?.passives ?? []));
       }

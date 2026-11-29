@@ -1,5 +1,6 @@
 import type { ContentAccess } from "#sdk";
 import { ItemSchema, type Species } from "./schemas.ts";
+import { maybeLookup } from "./stats/content.ts";
 import { type Actor, without } from "./state.ts";
 
 // 2024 rules: Strength times a factor for size.
@@ -26,8 +27,8 @@ export function carryingCapacity(
 export function carriedWeight(actor: Actor, access: ContentAccess): number {
   const weigh = (ids: readonly string[]) =>
     ids.reduce((total, id) => {
-      const item = ItemSchema.safeParse(access.content(id));
-      return total + (item.success ? (item.data.weightLb ?? 0) : 0);
+      const item = maybeLookup(access, ItemSchema, id);
+      return total + (item?.weightLb ?? 0);
     }, 0);
   // What's in the pack goes in a Bag of Holding or onto a Floating Disk, weightless up to what they hold.
   const holders = actor.inventory.filter((id) => holdsOf(id, access) > 0);
@@ -39,7 +40,7 @@ export function carriedWeight(actor: Actor, access: ContentAccess): number {
 }
 
 function holdsOf(id: string, access: ContentAccess): number {
-  const item = ItemSchema.safeParse(access.content(id)).data;
+  const item = maybeLookup(access, ItemSchema, id);
   return item?.type === "magicItem"
     ? (item.passives ?? []).reduce(
         (sum, passive) =>
