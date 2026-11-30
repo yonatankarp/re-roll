@@ -31,6 +31,7 @@ import {
   deriveStats,
   type KnownAction,
   lookup,
+  maybeLookup,
   passiveModifiers,
   rollAmount,
   scaleActivation,
@@ -1088,7 +1089,7 @@ export function pactWeaponId(
   access: Pick<ContentAccess, "content">,
 ): string | undefined {
   return equipped(actor).find((id) => {
-    const item = ItemSchema.safeParse(access.content(id)).data;
+    const item = maybeLookup(access, ItemSchema, id);
     // a melee weapon: no ammunition, and a range only for throwing it
     return (
       item?.type === "weapon" &&

@@ -50,7 +50,32 @@ function keptFeatures(
   };
 }
 
+// Stats are asked for many times a step, by every option, roll and square weighed. They read only the actor, the
+// content and the state `access` may carry (environment.ts, zones), none of which changes in place, so they are
+// kept per actor, content and state.
+const NO_STATE = {};
+const kept = new WeakMap<Actor, WeakMap<object, WeakMap<object, Stats>>>();
+
 export function deriveStats(actor: Actor, access: ContentAccess): Stats {
+  const state = (access as { readonly state?: object }).state ?? NO_STATE;
+  let byContent = kept.get(actor);
+  if (!byContent) {
+    byContent = new WeakMap();
+    kept.set(actor, byContent);
+  }
+  let byState = byContent.get(access.content);
+  if (!byState) {
+    byState = new WeakMap();
+    byContent.set(access.content, byState);
+  }
+  const known = byState.get(state);
+  if (known) return known;
+  const made = computeStats(actor, access);
+  byState.set(state, made);
+  return made;
+}
+
+function computeStats(actor: Actor, access: ContentAccess): Stats {
   const built =
     actor.source.kind === "monster"
       ? monsterStats(actor, access)

@@ -18,6 +18,7 @@ import {
 import { WEAPON_PREFIX, itemUseOf, weaponItemId } from "../combat/ids.ts";
 import type { KnownAction } from "./model.ts";
 import { abilityModifier } from "./abilities.ts";
+import { maybeLookup } from "./content.ts";
 
 // An attack with `emptyHanded` dice rolls them while the bearer holds no weapon or Shield, as Unarmed Fighting's d8.
 export function emptyHanded(
@@ -26,7 +27,7 @@ export function emptyHanded(
   access: ContentAccess,
 ): KnownAction[] {
   const holding = equipped(actor).some((id) => {
-    const item = ItemSchema.safeParse(access.content(id)).data;
+    const item = maybeLookup(access, ItemSchema, id);
     return item?.type === "weapon" || item?.type === "shield";
   });
   return actions.map((action) => {

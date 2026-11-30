@@ -1086,9 +1086,13 @@ describe("playing a D&D adventure", () => {
       });
       const events = played.log.flatMap((entry) => entry.events);
       if (!events.some((event) => event.kind === "encounterStarted")) continue;
-      expect(events.some((event) => event.kind.endsWith(":damaged"))).toBe(
-        true,
+      // A party may flee before anyone lands a blow, as fight-65 does on its first turn.
+      const fled = events.some(
+        (event) => event.kind === "encounterEnded" && event.outcome === "flee",
       );
+      expect(
+        fled || events.some((event) => event.kind.endsWith(":damaged")),
+      ).toBe(true);
       if (played.outcome === "defeat") {
         ended[seed] = "defeat";
         expect(events.some((event) => event.kind === "partyDefeated")).toBe(
