@@ -15,13 +15,13 @@ const AssetPathSchema = z
   .refine(
     (path) => !path.split("/").some((part) => part === ".." || part === "."),
     {
-      message: "must not contain . or .. segments",
+      error: "must not contain . or .. segments",
     },
   );
 
 const hasBound = (bounds: { atLeast?: unknown; atMost?: unknown }): boolean =>
   bounds.atLeast !== undefined || bounds.atMost !== undefined;
-const NEEDS_BOUND = { message: "needs atLeast or atMost" };
+const NEEDS_BOUND = { error: "needs atLeast or atMost" };
 
 const ConditionLeafSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -106,7 +106,7 @@ export const StoryEffectSchema = z.discriminatedUnion("kind", [
 // A choice's own id, so a save waiting inside it still finds it after choices are added or moved.
 // Without one, its index stands in, so an id can't be a number.
 const ChoiceIdSchema = SlugSchema.refine((id) => !/^\d+$/.test(id), {
-  message: "must not be a number, which would read as a choice's place",
+  error: "must not be a number, which would read as a choice's place",
 });
 
 const DirectChoiceSchema = z.strictObject({
@@ -232,7 +232,7 @@ const AdventureInfoSchema = z.strictObject({
     .refine(
       ({ size = DEFAULT_PARTY_SIZE, companions = DEFAULT_COMPANIONS }) =>
         companions.length >= size - 1,
-      { message: "names fewer companions than the party needs" },
+      { error: "names fewer companions than the party needs" },
     )
     .optional(),
 });

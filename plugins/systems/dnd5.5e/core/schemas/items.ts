@@ -265,7 +265,7 @@ export const WeaponSchema = ItemBaseSchema.extend({
     .refine(
       (damage) => (damage.dice === undefined) !== (damage.flat === undefined),
       {
-        message: "needs either dice or a flat number",
+        error: "needs either dice or a flat number",
       },
     ),
   properties: z.array(WeaponPropertySchema).default([]),
