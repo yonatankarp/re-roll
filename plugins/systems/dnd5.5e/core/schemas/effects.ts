@@ -957,7 +957,7 @@ export const LeafEffectSchema = z.discriminatedUnion("kind", [
       clear: z.literal(true).optional(),
     })
     .refine((effect) => (effect.levels === undefined) !== !effect.clear, {
-      message: "needs levels or clear",
+      error: "needs levels or clear",
     }),
   // `count` of this monster (the bearer's own stat block when left out) come to life in open squares within `range`
   // on the bearer's side, without the actions named in `lacks`, taking their turns right after the bearer's, as a

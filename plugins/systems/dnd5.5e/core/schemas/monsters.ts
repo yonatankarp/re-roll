@@ -26,7 +26,7 @@ export const LegendaryActionSchema = z
     activation: ActivationSchema.optional(),
   })
   .refine((item) => item.makes !== undefined || item.activation, {
-    message: "needs makes or an activation",
+    error: "needs makes or an activation",
   });
 
 export const MonsterSchema = ContentEntrySchema.extend({
