@@ -1,7 +1,7 @@
 import { testAdventure } from "../../engine/tools/bot.ts";
 import { listAdventures, loadAdventure } from "./load-adventure.ts";
 
-// npm run bot -- [runs] [adventure] [--smart] [--rests] [--avoid-endings] [--difficulty=story|normal|hard] [--check]
+// npm run bot -- [runs] [adventure] [--smart] [--rests] [--avoid-endings] [--difficulty=story|normal|hard] [--seed-prefix=bot] [--check]
 // --check plays every difficulty and fails when a defeat rate leaves its band in CHECK_BANDS.
 const flags = process.argv.slice(2).filter((arg) => arg.startsWith("--"));
 const args = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
@@ -11,6 +11,9 @@ const AVOID_ENDINGS = flags.includes("--avoid-endings"); // keep going while a c
 const DIFFICULTY = flags
   .find((flag) => flag.startsWith("--difficulty="))
   ?.slice("--difficulty=".length);
+const SEED_PREFIX = flags
+  .find((flag) => flag.startsWith("--seed-prefix="))
+  ?.slice("--seed-prefix=".length); // seeds <prefix>-0, -1, …, so a caller can play one game per process
 const RUNS = Number(args[0] ?? 500);
 const ONLY = args[1]; // one adventure's id, or all of them
 const MAX_DECISIONS = 5000; // a long book adventure played to its end takes over a thousand
@@ -59,6 +62,7 @@ for (const adventure of (await listAdventures()).filter(
     smart: SMART,
     rests: RESTS,
     avoidEndings: AVOID_ENDINGS,
+    ...(SEED_PREFIX ? { seedPrefix: SEED_PREFIX } : {}),
     ...(DIFFICULTY ? { settings: { difficulty: DIFFICULTY } } : {}),
   });
   console.log(`${adventure}: ${String(report.runs)} runs`);
