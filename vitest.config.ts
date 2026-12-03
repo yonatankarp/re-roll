@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, ".claude/**"],
     testTimeout: 60_000, // content over a real loopback server is slow when the machine is busy
+    // A beforeAll that loads books took over the 10 s default beside the rest of test:books (2026-12-03).
+    hookTimeout: 60_000,
     setupFiles: ["tests/setup.ts"],
     coverage: {
       provider: "v8",
