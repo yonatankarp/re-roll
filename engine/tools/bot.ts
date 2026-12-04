@@ -18,6 +18,11 @@ export interface BotRun {
 }
 
 const MAX_SCENE_VISITS = 20;
+// A fight fled this often from one scene is one the party can only get past by winning: fleeing leads back into
+// the scene, where a rest and the same fight wait, so the smart bot would flee and rest until maxDecisions.
+// After that it fights it out, as a player with no other way on would.
+const MAX_FLEES = 3;
+const FLEE_OPTION = "flee"; // a system's option to run from a fight, as dnd5.5e's
 
 // The bot has its own dice, so its choices never disturb the game's own rolls.
 export function playRun(
@@ -46,6 +51,7 @@ export function playRun(
   const log: LogEntry[] = [{ input: start, events: started.events }];
   const scenes = new Set<string>();
   const sceneVisits = new Map<string, number>();
+  const flights = new Map<string, number>(); // fights fled, by the scene they began in
   let { state, pending } = started;
   options.onState?.(state);
 
@@ -98,23 +104,44 @@ export function playRun(
       );
       if (going.length > 0) choices = going;
     }
+    const fightScene = state.story.scene ?? "";
+    const cornered =
+      (flights.get(fightScene) ?? 0) >= MAX_FLEES &&
+      pending.options.some((item) => item.id !== FLEE_OPTION);
     const option =
       rest ??
       (options.smart && tactical
         ? {
-            id: run.system.decidePolicy(pending, {
-              state: state.system,
-              dice,
-              content: run.content,
-              contentIds: run.contentIds,
-              setting: run.setting,
-            }),
+            id: run.system.decidePolicy(
+              cornered
+                ? {
+                    ...pending,
+                    options: pending.options.filter(
+                      (item) => item.id !== FLEE_OPTION,
+                    ),
+                  }
+                : pending,
+              {
+                state: state.system,
+                dice,
+                content: run.content,
+                contentIds: run.contentIds,
+                setting: run.setting,
+              },
+            ),
           }
         : choices[dice.below(choices.length)]);
     if (!option) throw new Error(`${pending.id} has no options`);
     const input = answer(option.id);
     const outcome = step(run, state, input);
     if (!outcome.ok) throw new Error(outcome.error);
+    if (
+      outcome.events.some(
+        (event) => event.kind === "encounterEnded" && event.outcome === "flee",
+      )
+    ) {
+      flights.set(fightScene, (flights.get(fightScene) ?? 0) + 1);
+    }
     ({ state, pending } = outcome);
     inputs.push(input);
     log.push({ input, events: outcome.events });
