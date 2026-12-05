@@ -22,7 +22,7 @@ private class CoinSystem(private val result: String) : GameSystem<Tossed, Toss, 
         CaretRange.of("^1"),
         Outcomes(
             listOf(OutcomeKey("heads"), OutcomeKey("edge"), OutcomeKey("tails")),
-            mapOf("either" to listOf(OutcomeKey("heads"), OutcomeKey("tails"))),
+            mapOf(OutcomeName("either") to listOf(OutcomeKey("heads"), OutcomeKey("tails"))),
         ),
         contentKinds = emptyMap(),
     ),

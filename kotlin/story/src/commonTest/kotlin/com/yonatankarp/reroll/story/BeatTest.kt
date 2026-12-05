@@ -14,7 +14,9 @@ class BeatTest {
                 1 to null,
                 2 to null,
             ),
-            listOf(-1, 0, 1, 2).associateWith { weight -> refusal { Beat(sceneId("hall"), null, weight) } },
+            listOf(-1, 0, 1, 2).associateWith { weight ->
+                refusal { Beat(beatId("knock"), sceneId("hall"), null, weight) }
+            },
         )
     }
 }

@@ -4,11 +4,12 @@
 //   kernel            Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
 //                     seam a rule system implements. Depends on nothing.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on kernel only, as a plugin would.
-//   story             Domain: an adventure's scenes, choices, clocks, secrets, variants and beats, and what each may
-//                     hold.
+//   story             Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
+//                     variants and beats, and what each may hold.
 //                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
-//                     every finding against it. Today that is each name used but never declared; the rest of the
-//                     whole-adventure checks (duplicates, reachability, outcome coverage) join that factory.
+//                     every finding against it, as typed values, in the order the TypeScript validator reports them.
+//                     The findings: an id taken twice, a name used but never declared, a check whose results miss,
+//                     repeat or invent one of the system's outcomes, a scene nothing leads to, no ending to come to.
 //                     StoryState is where a run's story stands: Adventure.begin gives the first one, and it changes
 //                     only by applying a StoryEvent, which holds what came of something (a clock's new value), never
 //                     what was asked for. A Condition answers whether it holds in a StoryState.

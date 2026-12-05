@@ -5,5 +5,5 @@ sealed interface AdventureResult {
     class Built internal constructor(val adventure: Adventure) : AdventureResult
 
     /** [findings] is never empty. */
-    class Refused internal constructor(val findings: List<UnknownReference>) : AdventureResult
+    class Refused internal constructor(val findings: List<Finding>) : AdventureResult
 }

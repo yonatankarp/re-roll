@@ -18,7 +18,9 @@ class VariantTest {
                 2 to null,
                 3 to null,
             ),
-            listOf(0, 1, 2, 3).associateWith { count -> refusal { Variant(List(count) { option() }) } },
+            listOf(0, 1, 2, 3).associateWith { count ->
+                refusal { Variant(variantId("omen"), List(count) { option() }) }
+            },
         )
     }
 
@@ -40,7 +42,7 @@ class VariantTest {
     fun keepsItsOptionsWhenTheCallersListChanges() {
         val kept = listOf(option(), option(2))
         val options = kept.toMutableList()
-        val variant = Variant(options)
+        val variant = Variant(variantId("omen"), options)
         options.removeLast()
         assertEquals(2, variant.options.size)
         assertSame(kept[0], variant.options[0])

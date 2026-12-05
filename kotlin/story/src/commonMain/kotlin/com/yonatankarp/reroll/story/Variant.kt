@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story
 
 /** Something about the adventure that differs from run to run. */
-class Variant(options: List<VariantOption>) {
+class Variant(val id: VariantId, options: List<VariantOption>) {
     val options: List<VariantOption> = options.toList()
 
     init {

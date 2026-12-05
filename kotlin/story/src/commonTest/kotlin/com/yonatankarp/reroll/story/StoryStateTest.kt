@@ -54,16 +54,11 @@ private fun ended(reason: EndReason) = StoryEvent.AdventureEnded(reason)
 // Every expected value is what TypeScript answers for the same story (oracle-story5.ts): initialStory for the
 // opening, applyEvent in engine/run/turn.ts for each event, read the way evaluateLeaf reads (`?? 0`, `?? false`).
 class StoryStateTest {
-    // "opening" rows. An NPC listed twice starts at its last attitude, as Object.fromEntries leaves it.
+    // "opening" rows.
     @Test
     fun beginsWhereTheAdventureSays() {
         assertEquals(OPENING, snapshot(opening()))
         assertEquals(UNTOUCHED, snapshot(storyOf(emptyList(), emptyMap())))
-        val twice = storyOf(listOf(npcAt("hale", 2), npcAt("finch", -1), npcAt("hale", -3)), emptyMap())
-        assertEquals(
-            UNTOUCHED.copy(attitudes = mapOf("hale" to -3, "finch" to -1, "crow" to 0, "stranger" to 0)),
-            snapshot(twice),
-        )
     }
 
     // "busy" row: seven events, each folded on top of the last.

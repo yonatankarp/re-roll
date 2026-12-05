@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.system.NarrativeEvent
 import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.OptionId
 import com.yonatankarp.reroll.kernel.system.OutcomeKey
+import com.yonatankarp.reroll.kernel.system.OutcomeName
 import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
@@ -27,7 +28,7 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
     SystemDefinition(
         id = PluginId.of("d6"),
         sdk = CaretRange.of("^1"),
-        outcomes = Outcomes(listOf(HIT, MIXED, MISS), mapOf("notMiss" to listOf(HIT, MIXED))),
+        outcomes = Outcomes(listOf(HIT, MIXED, MISS), mapOf(OutcomeName("notMiss") to listOf(HIT, MIXED))),
         contentKinds = mapOf("tricks" to ContentKind("trick"), "foes" to ContentKind("foe")),
         kinds = listOf(
             Kind("d6:round", D6Frame.Round::class),

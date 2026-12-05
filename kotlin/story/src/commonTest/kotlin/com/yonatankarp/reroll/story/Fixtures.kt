@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.story
 
 import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.kernel.system.OutcomeKey
+import com.yonatankarp.reroll.kernel.system.OutcomeName
+import com.yonatankarp.reroll.kernel.system.Outcomes
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
 
@@ -44,7 +47,13 @@ internal fun resourceAt(resource: String, bounds: Bounds = Bounds.AtLeast(1)) =
     Condition.Resource(resourceId(resource), bounds)
 
 internal fun choice(vararg effects: StoryEffect, id: String? = null, condition: Condition? = null) =
-    Choice(id?.let(::choiceId), condition, Effects(effects.toList()))
+    Choice.Direct(id?.let(::choiceId), condition, Effects(effects.toList()))
+
+internal fun check(vararg results: Pair<String, Effects>, condition: Condition? = null) =
+    Choice.Check(null, condition, results.associate { (name, effects) -> OutcomeName(name) to effects })
+
+/** A check whose every result leads to the attic. */
+internal fun checkOf(vararg names: String) = check(*names.map { it to effects(goto("attic")) }.toTypedArray())
 
 internal fun scene(id: String, vararg choices: Choice) = Scene(sceneId(id), choices.toList())
 
@@ -58,15 +67,78 @@ internal fun refusal(build: () -> Unit): String? = try {
 
 internal fun npcAt(id: String, attitude: Int) = Npc(npcId(id), attitude, emptyList())
 
+internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map(::secretId))
+
+/** A clock of three steps, with a threshold at each of the first steps for the effects given. */
+internal fun clock(id: String, vararg thresholds: Effects) =
+    Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> ClockThreshold(index + 1, effects) })
+
+internal fun faction(id: String, vararg clocks: Clock) = Faction(FactionId(slug(id)), clocks.toList())
+
+internal fun secret(id: String, vararg clueScenes: String) = Secret(secretId(id), clueScenes.map(::sceneId))
+
+internal fun variantId(text: String) = VariantId(slug(text))
+
+internal fun variant(id: String, vararg options: Effects) = Variant(variantId(id), options.map { VariantOption(1, it) })
+
+internal fun beatId(text: String) = BeatId(slug(text))
+
+internal fun beat(id: String, scene: String, condition: Condition? = null) =
+    Beat(beatId(id), sceneId(scene), condition, 1)
+
+internal fun encounter(id: String, onVictory: Effects? = null, onDefeat: Effects? = null, onFlee: Effects? = null) =
+    EncounterOutcomes(EncounterId(id), onVictory, onDefeat, onFlee)
+
+private fun keys(vararg names: String) = names.map(::OutcomeKey)
+
+/** The outcomes of the d6 fixture system (tests/fixtures/system-d6). */
+internal val D6 = Outcomes(keys("hit", "mixed", "miss"), mapOf(OutcomeName("notMiss") to keys("hit", "mixed")))
+
+/** The hall, with these choices and then one to the attic and one to the cellar, which both end the story. */
+internal fun hallWith(vararg choices: Choice) =
+    listOf(scene("hall", *choices, choice(goto("attic")), choice(goto("cellar"))), scene("attic"), scene("cellar"))
+
+// The world of oracle-story6.ts. The names each kind knows are disjoint, so looking a name up among the wrong
+// kind's never finds it. Gold starts at 0: a resource the party has none of is still one the adventure declares.
+internal fun adventure(
+    startScene: String = "hall",
+    resources: Map<String, Int> = mapOf("gold" to 0, "food" to 2, "oil" to 3),
+    scenes: List<Scene> = hallWith(),
+    npcs: List<Npc> = listOf(npc("hale"), npc("finch"), npc("crow")),
+    factions: List<Faction> = listOf(faction("house", clock("dread"), clock("tide")), faction("sea", clock("dusk"))),
+    secrets: List<Secret> = listOf("letter", "knock", "well").map { secret(it, "hall", "attic") },
+    variants: List<Variant> = emptyList(),
+    beats: List<Beat> = emptyList(),
+    encounters: List<EncounterOutcomes> = listOf(encounter("rats"), encounter("ghost"), encounter("mob")),
+    outcomes: Outcomes = D6,
+) = Adventure.of(
+    outcomes, sceneId(startScene), resources.mapKeys { resourceId(it.key) }, scenes, npcs, factions, secrets,
+    variants, beats, encounters,
+)
+
+/** What kept the adventure from being built, or null when it was. */
+internal fun findings(result: AdventureResult): List<Finding>? = when (result) {
+    is AdventureResult.Built -> null
+    is AdventureResult.Refused -> result.findings
+}
+
 internal fun built(result: AdventureResult): Adventure = when (result) {
     is AdventureResult.Built -> result.adventure
     is AdventureResult.Refused -> error("Not an adventure: ${result.findings}")
 }
 
+internal fun undeclared(name: String, scene: String = "hall") = UndeclaredOutcome(sceneId(scene), OutcomeName(name))
+
+internal fun uncovered(outcome: String, scene: String = "hall") = UncoveredOutcome(sceneId(scene), OutcomeKey(outcome))
+
+internal fun twice(outcome: String, scene: String = "hall") = OutcomeCoveredTwice(sceneId(scene), OutcomeKey(outcome))
+
+internal fun unreachable(scene: String) = UnreachableScene(sceneId(scene))
+
 /** The story an adventure with these NPCs and resources begins with. */
 internal fun storyOf(npcs: List<Npc>, resources: Map<String, Int>): StoryState = built(
     Adventure.of(
-        sceneId("hall"), resources.mapKeys { resourceId(it.key) }, listOf(scene("hall")), npcs, emptyList(),
+        D6, sceneId("hall"), resources.mapKeys { resourceId(it.key) }, listOf(scene("hall")), npcs, emptyList(),
         emptyList(), emptyList(), emptyList(), emptyList(),
     ),
 ).begin()

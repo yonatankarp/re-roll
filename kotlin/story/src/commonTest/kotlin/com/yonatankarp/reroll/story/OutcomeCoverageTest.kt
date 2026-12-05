@@ -1,0 +1,155 @@
+package com.yonatankarp.reroll.story
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import com.yonatankarp.reroll.kernel.system.OutcomeKey
+import com.yonatankarp.reroll.kernel.system.OutcomeName
+import com.yonatankarp.reroll.kernel.system.Outcomes
+
+private fun keys(vararg names: String) = names.map(::OutcomeKey)
+
+// A system with more ways out than d6, whose groups overlap, two of them naming the same outcomes, one naming an
+// outcome twice and one naming none.
+private val WIDE = Outcomes(
+    keys("crit", "hit", "graze", "miss"),
+    mapOf(
+        OutcomeName("good") to keys("crit", "hit"),
+        OutcomeName("notMiss") to keys("crit", "hit", "graze"),
+        OutcomeName("bad") to keys("graze", "miss"),
+        OutcomeName("great") to keys("crit", "hit"),
+        OutcomeName("pair") to keys("hit", "hit"),
+        OutcomeName("nothing") to emptyList(),
+    ),
+)
+
+/** What is found in the hall when it holds a check with a result of each of these names. */
+private fun asked(outcomes: Outcomes, names: List<String>) =
+    findings(adventure(scenes = hallWith(checkOf(*names.toTypedArray())), outcomes = outcomes))
+
+// Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, sections
+// "OutcomeCoverageTest"): `scene "hall": outcome "mixed" is not covered` is uncovered("mixed") here, `is covered
+// twice` is twice(…) and `undeclared outcome "nope"` is undeclared("nope").
+class OutcomeCoverageTest {
+    // "d6 …" rows, four of them the cases of tests/loader.test.ts (an undeclared, an uncovered and a twice-covered
+    // outcome, and outcomes covered through a group). Undeclared names come first, as written, then each outcome
+    // in the system's order, whatever order the results are in.
+    @Test
+    fun aCheckNeedsOneResultForEachOutcomeOfTheSystem() {
+        val verdicts = mapOf<List<String>, List<Finding>?>(
+            listOf("hit", "mixed", "miss") to null,
+            listOf("miss", "hit", "mixed") to null,
+            listOf("notMiss", "miss") to null,
+            listOf("hit", "miss") to listOf(uncovered("mixed")),
+            listOf("notMiss", "hit", "miss") to listOf(twice("hit")),
+            listOf("hit", "mixed", "miss", "success") to listOf(undeclared("success")),
+            emptyList<String>() to listOf(uncovered("hit"), uncovered("mixed"), uncovered("miss")),
+            listOf("mixed", "miss") to listOf(uncovered("hit")),
+            listOf("hit", "mixed") to listOf(uncovered("miss")),
+            listOf("notMiss") to listOf(uncovered("miss")),
+            listOf("notMiss", "mixed", "miss") to listOf(twice("mixed")),
+            listOf("nope", "hit", "mixed", "miss") to listOf(undeclared("nope")),
+            listOf("hit", "nope", "mixed", "miss") to listOf(undeclared("nope")),
+            listOf("zz", "hit", "aa") to
+                listOf(undeclared("zz"), undeclared("aa"), uncovered("mixed"), uncovered("miss")),
+            listOf("Hit", "mixed", "miss") to listOf(undeclared("Hit"), uncovered("hit")),
+            listOf("notmiss", "miss") to listOf(undeclared("notmiss"), uncovered("hit"), uncovered("mixed")),
+        )
+        assertEquals(verdicts, verdicts.keys.associateWith { asked(D6, it) })
+    }
+
+    // "wide …" rows: groups that overlap cover an outcome twice however many of them do (hit, three times, is
+    // found once); a group that names an outcome twice covers it twice by itself; a group of none is declared
+    // and covers nothing; and d6's "mixed" is no outcome of this system.
+    @Test
+    fun aGroupCoversEachOutcomeItNames() {
+        val verdicts = mapOf<List<String>, List<Finding>?>(
+            listOf("good", "bad") to null,
+            listOf("bad", "good") to null,
+            listOf("crit", "hit", "graze", "miss") to null,
+            listOf("good", "great", "bad") to listOf(twice("crit"), twice("hit")),
+            listOf("good", "notMiss", "miss") to listOf(twice("crit"), twice("hit")),
+            listOf("notMiss", "bad") to listOf(twice("graze")),
+            listOf("good", "notMiss", "hit", "bad") to listOf(twice("crit"), twice("hit"), twice("graze")),
+            listOf("pair", "crit", "graze", "miss") to listOf(twice("hit")),
+            listOf("nothing", "crit", "hit", "graze", "miss") to null,
+            listOf("nothing") to listOf(uncovered("crit"), uncovered("hit"), uncovered("graze"), uncovered("miss")),
+            listOf("miss", "nope", "good") to listOf(undeclared("nope"), uncovered("graze")),
+            listOf("mixed", "crit", "hit", "graze", "miss") to listOf(undeclared("mixed")),
+        )
+        assertEquals(verdicts, verdicts.keys.associateWith { asked(WIDE, it) })
+    }
+
+    // "cased …" rows: outcomes whose keys differ only by case are two outcomes, each with its own result.
+    @Test
+    fun outcomesAreToldApartByCase() {
+        val cased = Outcomes(keys("hit", "Hit", "miss"))
+        val verdicts = mapOf<List<String>, List<Finding>?>(
+            listOf("hit", "Hit", "miss") to null,
+            listOf("hit", "miss") to listOf(uncovered("Hit")),
+            listOf("Hit", "miss") to listOf(uncovered("hit")),
+        )
+        assertEquals(verdicts, verdicts.keys.associateWith { asked(cased, it) })
+    }
+
+    // "d6 miss,9,x,1" row, where Kotlin differs on purpose. TypeScript reports 1, 9, x: a JavaScript object lists
+    // keys that look like numbers first, in number order. Kotlin keeps the results as the adventure wrote them.
+    @Test
+    fun undeclaredResultsAreFoundInTheOrderWritten() {
+        assertEquals(
+            listOf(undeclared("9"), undeclared("x"), undeclared("1"), uncovered("hit"), uncovered("mixed")),
+            asked(D6, listOf("miss", "9", "x", "1")),
+        )
+    }
+
+    // "every check of every scene" row: a faulty check first, last and alone among a scene's choices, in the first,
+    // a middle and the last scene, each finding naming its own scene; the attic's check is sound.
+    @Test
+    fun everyCheckOfEverySceneIsAsked() {
+        val checks = adventure(
+            scenes = listOf(
+                scene("hall", checkOf("hit", "mixed"), choice(goto("attic")), checkOf("hit", "mixed", "miss", "nope")),
+                scene("attic", checkOf("notMiss", "miss"), choice(goto("cellar"))),
+                scene("end"),
+                scene("cellar", choice(goto("end")), checkOf("notMiss", "mixed", "miss")),
+            ),
+        )
+        assertEquals(listOf(uncovered("miss"), undeclared("nope"), twice("mixed", "cellar")), findings(checks))
+    }
+
+    // "a check's condition, cover and results" row: what a check choice names is looked up like a direct choice's
+    // (its condition, then each result's effects, a result the system never declared included), with what is
+    // wrong with the cover in between.
+    @Test
+    fun aChecksResultsNameThingsLikeAnyEffects() {
+        val hall = ReferenceOrigin.InScene(sceneId("hall"))
+        val naming = adventure(
+            scenes = hallWith(
+                check(
+                    "nope" to effects(goto("x2")), "hit" to effects(reveal("x3"), goto("attic")),
+                    "miss" to effects(goto("x4")),
+                    condition = clockAt("x1"),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf(
+                UnknownReference(Reference.Clock(clockId("x1")), hall), undeclared("nope"), uncovered("mixed"),
+                UnknownReference(Reference.Scene(sceneId("x2")), hall),
+                UnknownReference(Reference.Secret(secretId("x3")), hall),
+                UnknownReference(Reference.Scene(sceneId("x4")), hall),
+            ),
+            findings(naming),
+        )
+    }
+
+    // Without its "miss" the caller's map is one outcome short, and with "nope" it has one too many.
+    @Test
+    fun aCheckKeepsItsResultsWhenTheCallersMapChanges() {
+        val results =
+            listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { OutcomeName(it) to effects(goto("attic")) }
+        val check = Choice.Check(null, null, results)
+        results.remove(OutcomeName("miss"))
+        results[OutcomeName("nope")] = effects(goto("x1"))
+        assertEquals(null, findings(adventure(scenes = hallWith(check))))
+    }
+}
