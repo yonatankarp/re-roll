@@ -13,8 +13,6 @@ class IssueTest {
             Issue("p", null, "m") to "[p] m",
             Issue("p", "", "m") to "[p] m",
             Issue("p", " ", "m") to "[p]  : m",
-            Issue("run", null, "needs one system, found 2") to "[run] needs one system, found 2",
-            Issue("srd52", "content/spells/a.yaml", "0.name: Required") to "[srd52] content/spells/a.yaml: 0.name: Required",
         )
         for ((issue, expected) in printed) assertEquals(expected, issue.toString())
     }

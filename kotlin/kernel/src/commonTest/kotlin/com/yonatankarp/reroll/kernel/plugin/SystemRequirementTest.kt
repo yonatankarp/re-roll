@@ -14,8 +14,8 @@ class SystemRequirementTest {
         val rows = listOf(
             Triple("d6@^1", "d6", mapOf(Version(1, 4, 0) to true, Version(2, 0, 0) to false)),
             Triple(
-                "dnd5.5e@^1.2.3",
-                "dnd5.5e",
+                "a.b@^1.2.3",
+                "a.b",
                 mapOf(Version(1, 2, 3) to true, Version(1, 9, 0) to true, Version(1, 2, 2) to false, Version(2, 0, 0) to false),
             ),
             Triple("0@^0", "0", mapOf(Version(0, 3, 0) to true, Version(1, 0, 0) to false)),
@@ -35,6 +35,8 @@ class SystemRequirementTest {
             "", "@", "d6", "^1", "d6^1", "d6@", "@^1", "d6@1", "d6@^", "d6@~1", "d6@^1.2.3.4", "D6@^1", "d6:^1",
             "^1@d6", "a@b@^1", "d6@@^1", "d6@^1@", "d6 @^1", "d6@^1 ", " d6@^1", "d6@^1\n",
         )
+        // The TypeScript schema accepts this one; a range part that does not fit an Int is refused on purpose (CaretRange).
+        assertNull(SystemRequirement.parse("d6@^99999999999"))
         for (text in malformed) assertNull(SystemRequirement.parse(text), "\"$text\" should not parse")
     }
 }
