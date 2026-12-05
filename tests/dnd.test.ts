@@ -1054,7 +1054,9 @@ describe("playing a D&D adventure", () => {
       expect(report.failures).toEqual([]);
       expect(report.unvisitedScenes).toEqual([]);
     },
-    120_000, // many full playthroughs alongside other test files, which took up to 48 s on CI's soak run (#204)
+    // many full playthroughs alongside other test files: up to 48 s on CI's soak run (#204), 89 s on golem's nightly
+    // and 156 s there on a busy night (re-roll-books run 47449109429)
+    300_000,
   );
 
   it("keeps state as plain JSON that passes its schema at every step", async () => {
