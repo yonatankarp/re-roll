@@ -53,10 +53,10 @@ export function bodyOf(
 }
 
 // A book can add its own styling to the class, as in "stat-block darklord-stat-block". Older books mark a block with a
-// themed background class instead, or only a plain frame with a stat block title inside. The example that explains
-// how to read a stat block isn't a creature.
+// background class instead (themed, as in "stat-block-background--space", or bare, as in 2014 books), or only a plain
+// frame with a stat block title inside. The example that explains how to read a stat block isn't a creature.
 const STAT_BLOCK =
-  /<div class="(?:stat-block(?: (?!example-stat-block)[^"]*)?|[^"]*\bstat-block-background--[^"]*|Basic-Text-Frame)"[^>]*>/g;
+  /<div class="(?:stat-block(?: (?!example-stat-block)[^"]*)?|[^"]*\bstat-block-background\b[^"]*|Basic-Text-Frame)"[^>]*>/g;
 
 // The block's own closing tag is found by depth, because it contains other divs.
 export function statBlocksIn(html: string): readonly string[] {
