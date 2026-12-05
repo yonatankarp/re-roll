@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.plot
 
 import com.yonatankarp.reroll.story.fixtures.clockId
+import com.yonatankarp.reroll.story.fixtures.flagId
 import com.yonatankarp.reroll.story.fixtures.refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,6 +16,19 @@ class StoryEffectTest {
 
         // When
         val actual = expected.keys.associateWith { by -> refusal { StoryEffect.AdvanceClock(clockId("dread"), by) } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A flag has no type of its own to print it, so the effect that sets one shows it: as the slug it was written as.
+    @Test
+    fun anEffectPrintsAFlagAsItWasWritten() {
+        // Given
+        val expected = "SetFlag(flag=lit, value=true)"
+
+        // When
+        val actual = StoryEffect.SetFlag(flagId("lit"), true).toString()
 
         // Then
         assertEquals(expected, actual)

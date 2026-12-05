@@ -8,5 +8,7 @@ class Npc(val id: Id, val attitude: Int, knows: List<Secret.Id>) {
 
     /** The slug of an NPC, which can't be mistaken for the slug of anything else. */
     @JvmInline
-    value class Id(private val slug: Slug)
+    value class Id(private val slug: Slug) {
+        override fun toString(): String = slug.toString()
+    }
 }

@@ -78,14 +78,18 @@ class DiceTest {
     fun recordsEachRollInOrderWithTheRangeItWasRolledIn() {
         // Given
         val dice = SeededDice(RngState.fromSeed("re-roll"))
-        // From the "re-roll" vector: 14, 18, then below(6) is 5, which a d6 shows as 6.
+        // From the "re-roll" vector (oracle-dice-equal.ts): 14, 18, then below(6) is 5, which a d6 shows as 6, then
+        // 1, 0 and 5 again: a roll that comes up as an earlier one did is recorded as often as it was rolled.
         val expectedD6 = 6
-        val expectedRolls = listOf(Dice.Roll(20, 14), Dice.Roll(20, 18), Dice.Roll(6, 5))
+        val expectedRolls = listOf(
+            Dice.Roll(20, 14), Dice.Roll(20, 18), Dice.Roll(6, 5), Dice.Roll(6, 1), Dice.Roll(6, 0), Dice.Roll(6, 5),
+        )
 
         // When
         dice.below(20)
         dice.below(20)
         val actualD6 = dice.roll(6)
+        repeat(3) { dice.below(6) }
         val actualRolls = dice.rolls
 
         // Then

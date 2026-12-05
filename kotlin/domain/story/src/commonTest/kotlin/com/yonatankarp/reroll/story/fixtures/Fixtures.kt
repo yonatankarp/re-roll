@@ -32,6 +32,7 @@ import com.yonatankarp.reroll.story.plot.StoryEffect
 import com.yonatankarp.reroll.story.plot.StoryEvent
 import com.yonatankarp.reroll.story.plot.StoryState
 import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.testing.d6.D6System
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
 
@@ -140,10 +141,8 @@ internal fun encounter(
     onFlee: Effects<Nothing>? = null,
 ) = EncounterOutcomes(Encounter.Id(id), onVictory, onDefeat, onFlee)
 
-private fun keys(vararg names: String) = names.map(Outcomes::Key)
-
 /** The outcomes of the d6 fixture system (tests/fixtures/system-d6). */
-internal val D6 = Outcomes(keys("hit", "mixed", "miss"), mapOf(Outcomes.Name("notMiss") to keys("hit", "mixed")))
+internal val D6: Outcomes = D6System.definition.outcomes
 
 /** The hall, with these choices and then one to the attic and one to the cellar, which both end the story. */
 internal fun hallWith(vararg choices: Choice<Nothing, Nothing>) =

@@ -13,7 +13,9 @@ class Variant<out E : SystemEffect>(val id: Id, options: List<Option<E>>) {
 
     /** The slug of a variant, which can't be mistaken for the slug of anything else. */
     @JvmInline
-    value class Id(private val slug: Slug)
+    value class Id(private val slug: Slug) {
+        override fun toString(): String = slug.toString()
+    }
 
     class Option<out E : SystemEffect>(val weight: Int, val effects: Effects<E>) {
         init {

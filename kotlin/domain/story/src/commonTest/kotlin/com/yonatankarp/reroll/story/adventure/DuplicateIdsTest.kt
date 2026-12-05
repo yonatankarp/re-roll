@@ -120,4 +120,25 @@ class DuplicateIdsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A finding is read by whoever wrote the adventure, so each kind of id prints as the slug they wrote.
+    @Test
+    fun aFindingPrintsTheIdAsItWasWritten() {
+        // Given
+        val expected = listOf(
+            "Scene(id=attic)", "Npc(id=finch)", "Clock(id=tide)", "Faction(id=sea)", "Secret(id=well)",
+            "Encounter(id=mob)", "Variant(id=weather)", "Beat(id=third)",
+        )
+
+        // When
+        val actual = listOf(
+            Duplicate.Scene(sceneId("attic")), Duplicate.Npc(npcId("finch")), Duplicate.Clock(clockId("tide")),
+            Duplicate.Faction(Faction.Id(slug("sea"))), Duplicate.Secret(secretId("well")),
+            Duplicate.Encounter(Encounter.Id("mob")), Duplicate.Variant(variantId("weather")),
+            Duplicate.Beat(beatId("third")),
+        ).map { it.toString() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

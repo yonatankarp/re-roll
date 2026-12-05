@@ -9,5 +9,7 @@ class Faction<out E : SystemEffect>(val id: Id, clocks: List<Clock<E>>) {
 
     /** The slug of a faction, which can't be mistaken for the slug of anything else. */
     @JvmInline
-    value class Id(private val slug: Slug)
+    value class Id(private val slug: Slug) {
+        override fun toString(): String = slug.toString()
+    }
 }

@@ -1,0 +1,1479 @@
+# Kotlin rewrite: slices after slice 1
+
+This is the engine track's plan, kept in the repository from the fix round after the restructuring pass on (section
+10). Edit this copy. Every `oracle-*.ts`, `mutate*.py` and `*.out` it names, and the path
+`/private/tmp/claude-501/s/881077021664/scratchpad/`, is the working folder of the sessions that built the slices: the
+scripts are not in the repository, and each test's comment says which TypeScript function its expected values came
+from. `rename-map.md` beside this file lists every name the restructuring pass changed.
+
+What follows was written as a read-only design before slice 2. Oracle scripts used:
+`/private/tmp/claude-501/s/881077021664/scratchpad/oracle.ts` and
+`/private/tmp/claude-501/s/881077021664/scratchpad/oracle-d6.ts` (run with Node 26 against the main checkout).
+
+TS read fully: `engine/kernel/{events,issues,manifest,own,semver,storage,world,system}.ts`, `engine/sdk/index.ts`,
+`engine/run/turn.ts`, `engine/run/save.ts`, `tests/fixtures/system-d6/index.ts`, `tests/system.test.ts`,
+design doc sections 3 to 7 (start). Skimmed: `engine/run/loader.ts` (lines 50-470 read, rest by declaration),
+`engine/story/runtime.ts` (lines 28-120 and 280-625), `engine/story/adventure.ts` (schemas, lines 20-300),
+`engine/story/companions.ts`, test case titles of `tests/engine.test.ts`, `loader.test.ts`, `precedence.test.ts`,
+`save-kinds.test.ts`. Not read: `engine/kernel/dice.ts` body (slice 1 covers it), design doc sections 8-9,
+anything under `plugins/systems/dnd5.5e/core` (77k lines; only grepped), `engine/story/{ambience,art,narration}.ts`.
+
+---
+
+## 0. Three decisions that shape everything below
+
+### 0.1 Opaque payloads become typed objects, not data trees
+
+In TS a frame is `{ kind: string, payload: JsonObject }`, an event is `{ kind, payload }`, system state is `unknown`,
+and every handler starts with `schema.parse(payload)`. That shape exists because zod validates plain JSON. It is the
+"accident of TypeScript/zod" the owner allows us to drop.
+
+In Kotlin the engine holds these values behind marker interfaces (`Frame`, `SystemEvent`, `SystemState`, `Check`,
+`Encounter`, `SystemEffect`, `SystemPredicate`), and the plugin implements them with its own (sealed) classes. The engine
+never looks inside. Consequences:
+
+- `frames: Record<string, FrameDef>`, `storyEffects`, `storyPredicates`, `eventSchemas`, `checkSchema`, `stateSchema`,
+  `encounterKind` all disappear. The system gets one function per concept (`runFrame(frame, ctx)`,
+  `applyEffect(effect, ctx)`, `holds(predicate, …)`) and dispatches with `when` over its own sealed hierarchy.
+- "Unknown frame", "unknown effect", "payload no longer fits the rules", `assertOwnEvents` and `save.ts`'s
+  `checkFrame`/`checkResume` have nothing left to check at run time: a value either decoded into a class or the load failed.
+- "The answer is added to the resume frame's payload as `answer`" cannot be done to a typed object. `Decision.resume`
+  becomes a `Resume`, a serializable value with `fun answered(answer: String): Frame`. The engine pushes what it returns.
+
+### 0.2 Serialization annotations in the domain: OVERRULED, there are none
+
+**Decided after this design was written:** no kotlinx-serialization and no `@Serializable` anywhere in the domain. The
+kernel, story, run and plugins have no dependency at all. Reading YAML and JSON, and naming classes in a file, is the
+adapters' work (slices 13 to 15), which map their own shapes to domain values. The text below is kept as the argument
+that was rejected.
+
+The argument for: saves must persist events, frames, decisions and system state, and content files must become typed
+entries. With typed objects (0.1) something has to describe each class's shape. The alternatives are (a) a kernel-owned
+data tree plus hand-written codecs, or (b) mirror DTOs for every persisted class in an adapter. The D&D plugin has about
+220 persisted event/frame kinds and around 70 content kinds; either alternative is thousands of lines of the most
+defect-prone code there is, and its tests would mostly restate it. `@Serializable` generates the description at compile
+time, performs no I/O, and `kotlinx-serialization-core` contains no format. Deserialization runs constructors and `init`
+blocks (documented behaviour), so "cannot be built invalid" holds for decoded values too.
+
+The argument against, and how it is contained:
+- The domain gains a dependency and a compiler plugin. Contained by Gradle: `kernel`, `story`, `run` and plugins may
+  depend on `kotlinx-serialization-core` only. JSON and YAML artifacts appear only in `adapters/*` (and as a *test*
+  dependency, to exercise serializers).
+- Class and property names become the save format. Contained by an explicit `@SerialName` on every persisted kind
+  (the `GameSystem` constructor rejects a system kind that is not `"<system id>:<name>"`, which a forgotten `@SerialName`
+  never is), and by a locked-kinds fixture test that arrives with the save adapter (the Kotlin `tests/save-kinds.test.ts`).
+- Where the file shape is not the domain shape, the domain is NOT annotated and the adapter maps a DTO: the plugin
+  manifest (`system: d6@^1`, kind-dependent keys, per-field issue messages) and the save file header.
+
+### 0.3 Module ownership changes
+
+- `GameState`, the engine's own events and `Input` move out of the kernel. In TS they sat in `kernel/events.ts` because
+  one zod schema had to describe a whole save. In Kotlin each aggregate owns its events (design doc, "Aggregates and the
+  events that change them"): `story` owns `StoryState` and `StoryEvent`, `run` owns `GameState`, `RunEvent` and `Input`.
+  The kernel keeps only a marker `GameEvent` so a log can hold all three families.
+- The TS `Storage` interface is not ported into the kernel. The kernel does no I/O, and a port belongs to the layer that
+  calls it. `run` gets two ports cut to what it needs: `PluginSource` (slice 9) and `SaveStore` (slice 12).
+  Ports are plain blocking functions (no `suspend`): content is loaded once, saves are small, and the only target is JVM.
+  `shortcut: blocking ports, switch to suspend when a browser target is added`.
+- Assumption (not a question): the clean break covers saves only. Data-plugin YAML (`plugins/`, `books/`) keeps its
+  current shape, and the YAML adapter bridges any gap (for example `{kind: system, effect: "d6:gainLuck", args: {…}}`
+  to the polymorphic `SystemEffect` whose serial name is `d6:gainLuck`).
+
+---
+
+## 1. Slice order
+
+Every slice ends with `./gradlew check` green and no type that only a later slice can construct.
+"Oracle" names where expected values come from.
+
+Milestone A: headless run of the d6 fixture adventures from disk.
+
+1. **kernel: ids, versions, dice.** Done.
+2. **kernel, slice 2a: content model and the `GameSystem` seam; `:testing:system-d6`.** Section 2. Oracle:
+   `tests/system.test.ts`, `oracle.ts`, `oracle-d6.ts`.
+3. **kernel, slice 2b: `SystemRequirement` and `Issue`.** (The manifest model moved to slice 9.) Section 2. Oracle: `oracle.ts` (`SystemRequirementSchema`, `formatIssue`).
+4. **story: adventure model.** `Slug`, `Condition`, `StoryEffect`, `Choice` (direct or check), `Scene`, `Npc`, `Clock`,
+   `Faction`, `Secret`, `Variant`, `Beat`, `EncounterOutcomes`, `Adventure`; each rejects what its zod schema rejects
+   (bound needed, numeric choice id, fewer than two clues). Oracle: `engine/story/adventure.ts` schemas run over a
+   malformed-input table, and `tests/loader.test.ts` "adventures" `it.each` rows.
+5. **story: `StoryState` and its events.** The aggregate, `StoryEvent` (sceneEntered … adventureEnded, clueRevealed),
+   `StoryState.apply`, `Condition.holds`, `initialStory`. Oracle: `applyEvent` in `engine/run/turn.ts` run on each event,
+   `tests/engine.test.ts` "clock conditions", "party resources".
+   `Condition.Clock`/`Resource`/`Attitude` get their bound here as a REQUIRED constructor argument (TS refuses a
+   missing bound). `StoryEffect`, `Condition` and `Effects` become data classes (value-equal) in the first slice that
+   compares them, this one or 7; `copy` re-runs `init`, so no rule can be copied around.
+6. **story: adventure validation.** Cross-entity checks returning `Issue`s: start scene, duplicates, reachability,
+   reachable ending, outcome coverage through groups (adds `Outcomes.pick`), unknown slugs, content references collected.
+   Oracle: `tests/loader.test.ts` "adventures" block, case by case.
+   Slice 6 adds its checks to the factory slice 4 built, `Adventure.of`: it is the one place an adventure is checked
+   as a whole, and `AdventureResult.Refused.findings` widens there from `UnknownReference` to a sealed finding type.
+   It also brings the check choice (`Choice` becomes sealed `Direct`/`Check`) and `Faction`.
+7. **story: effects and scenes.** SPLIT (section 9, "Slice 7 in detail").
+   **7a, built: effects and the frames that run them.** The story becomes generic in the rule system's own classes
+   of effect and predicate; the port `Rules`; `Condition.System` and `holds(story, rules)`; `SetFlag`, `System`,
+   `by`; `StoryFrame` (`ApplyEffects`, `EnterScene`), goto-last, clock max and thresholds, resource floor, reveal
+   and its events. Oracle: `oracle-story7.ts` (`runStoryFrame`, `effectsFrame`, `applyEvent`, `evaluateCondition`,
+   `validateAdventure`).
+   **7b, to build: the scene's decision.** `storyDecision` (`runtime.ts` 246-282): choice `label`, scene `text`,
+   `textVariants` (the first whose condition holds; their names join `Adventure.of`'s findings, `adventure.ts` 590),
+   a missing condition holding, the option ids (the choice's own or its place), the decision id `scene:<id>`,
+   ended as an ending (no choices) or a dead end (none on offer), and the frame the decision resumes into
+   (`ResolveChoice`, for a direct choice only: a check choice is slice 8). Brings `Adventure`'s scene accessor and
+   the scenes copy test. Oracle: `storyDecision` by script; `tests/engine.test.ts` "hides a choice whose condition
+   fails", "reports a dead end when every choice is hidden", "scene text variants".
+8. **story: checks, encounters, director, companions.** `ResolveChoice`, `AfterEncounter`, `EncounterOptions` derivation,
+   beats fire once by weight, `rollCompanions`. Oracle: `tests/engine.test.ts` "encounter outcomes" and beat cases, captured outputs.
+9. **run: registry.** The plugin manifest model (moved here from 2b: `Distribution`, `PluginRequirement`, sealed
+   `PluginKind`, `PluginManifest`; see "As built" in section 2). Port `PluginSource`; dependency order, cycles, version/SDK/system checks, one system per run,
+   id ownership, duplicates, replacements (chains, cycles), reference resolution, precedence order. Tested with an
+   in-memory source. Oracle: `tests/loader.test.ts` "plugin selection", "content", "replacements"; `tests/precedence.test.ts`.
+   Split 9a (selection and order) / 9b (content, replacements, precedence) if it runs long.
+10. **run: game state and starting a run.** `GameState`, `RunEvent` (runStarted, diceRolled, framePushed, framePopped),
+    `GameState.apply`, `startRun` (world and play dice streams, companions, variants, settings). Oracle:
+    `tests/engine.test.ts` "starting a run", and the TS `startRun` dice trace for fixed seeds.
+11. **run: the turn loop.** `step`, settle, `pendingDecision`, policy answers, work limit, defeat ends the run; adds
+    `Decision.policy` if a test needs it. Oracle: `tests/engine.test.ts` "story rules", "input handling", "party defeat",
+    "a turn-based system with interrupts" (its inline system ported as a test-only system).
+12. **run: saves and replay.** `LogEntry`, `Save`, `foldEvents`, `replayInputs`, load checks (other system, missing
+    plugin, changed-plugin warning), port `SaveStore`. Oracle: `tests/engine.test.ts` "saves" (the cases that are not
+    about zod shapes).
+13. **adapters/content-yaml: manifests and scanning.** YAML library chosen here. Owns reporting "only an adventure can
+    set precedence" for a rules manifest with `precedence` (the sealed model cannot hold one; TS reports it in `loader.ts`). Manifest DTO to `PluginManifest`,
+    folder-equals-id, kind-equals-folder, extension allowlist, symlinks, stray files, malformed YAML as issues.
+    Oracle: `oracle.ts` manifest table (section 5), `tests/loader.test.ts` "data plugin safety", "plugin selection" file cases.
+14. **adapters/content-yaml: entries and adventures.** Implements `PluginSource`: content files through each kind's
+    serializer, the eight story files, the system-effect/predicate bridge, content hash. Oracle: `tests/loader.test.ts`
+    "real fixture files"; entry counts per kind from the TS registry for `tests/fixtures`.
+15. **adapters/save-json: save files.** JSON codec built from the kernel, story, run and system schemas, format version,
+    file `SaveStore`, locked-kinds fixture. Oracle: round trip of a played d6 run; `tests/save-kinds.test.ts` as the model.
+16. **app/headless: play driver and random bot. MILESTONE A.** Plays d6 `goblin-ambush` and `haunted-house` from
+    `tests/fixtures` to an ending and replays to the same state. Oracle: `tests/engine.test.ts` "the test bot", and
+    dice-trace parity: the same seed and inputs give the same `diceRolled` rolls as TS `replayInputs` (dice are bit-identical
+    after slice 1, so any drift in draw order shows as a mismatch).
+
+Milestone B: `goblin-ambush` under the D&D plugin. These need re-cutting by whoever reads `plugins/systems/dnd5.5e/core`;
+I did not read it.
+
+17. **kernel+run: asking mid-step.** `Question`, `Asked`, `Replay` frame, `SystemContext.ask`. Oracle: `tests/engine.test.ts` "asking the player in the middle of a step".
+18. **kernel+story: rests, scene actions, `sceneEntered`.** Optional seam hooks with empty defaults. Oracle: `tests/scene.test.ts`, rest cases in `tests/engine.test.ts`.
+19. **plugins/dnd: content kinds that `goblin-ambush` reaches** (pregens, classes, species, backgrounds, equipment, spells, monsters, conditions), with `playsAs`/`library`/`reprint` on `ContentEntry` and the loader. Oracle: per-kind entry counts of TS `loadRun` for `srd52` + `goblin-ambush`.
+20. **plugins/dnd: characters.** Derived statistics from a pregen. Oracle: `tests/character.test.ts`.
+21. **plugins/dnd: run creation and the opening decisions.** `createRun`, settings (difficulty), character choice. Oracle: `tests/dnd.test.ts`, `tests/creation-details.test.ts`.
+22. **plugins/dnd: checks.** `resolveCheck`. Oracle: `tests/ability-checks.test.ts`.
+23. **plugins/dnd: fight core.** `startEncounter`, initiative, turns, `nextDecision`, movement, attacks, damage, downed/defeated, combat end. Oracle: `tests/combat-mechanics.test.ts`, `tests/combat-actions.test.ts`. Certainly several sittings.
+24. **plugins/dnd: policy and tactics.** `decidePolicy`. Oracle: `tests/dnd.test.ts` policy cases, bot fixtures.
+25. **plugins/dnd: what the adventure's effects use** (XP, treasure, rests). Oracle: the matching `tests/*.test.ts`.
+26. **app/headless: smart bot plays D&D `goblin-ambush`. MILESTONE B.** Oracle: ends without error on N seeds, replay is identical, defeat rate inside the Normal band (15-45%) as the TS bot reports.
+
+After B, unsliced: what only the UI shows of the adventure model (`Clock.label`, faction `name` and `goal`, adventure
+`levels` and `blurb`, scene `ambience`), each with its zod `min(1)`/enum rule; world lore kinds (`world.ts`), `derive`, `lore`/`keys`, check-pack and lint, coverage, importer,
+narration/ambience ids, the session layer (undo, autosave), Compose UI.
+
+---
+
+## 2. Slice 2 in detail
+
+### As built (this replaces the file lists and test tables below wherever they differ)
+
+Package root is `com.yonatankarp.reroll`, not `reroll`. No build change beyond `include(":testing:system-d6")`: no
+serialization plugin, no dependency. Versions live in `kotlin/gradle/libs.versions.toml`. Rule applied throughout:
+nothing is built without a reader in main or a behaviour a test can fail on.
+
+**2a, built** (commit `592718a`, plus the leftovers in the 2b commit):
+- `kernel`: `Sdk.kt` (`SDK_VERSION`).
+- `kernel.content`: `ContentKind(idPrefix)` only, refusing a prefix no content id could carry.
+- `kernel.system`: markers `SystemState`, `Check`, `Encounter` (`id: EncounterId`), `SystemEffect`, `SystemPredicate`,
+  `Frame`, `SystemFrame` (a system's own frames, so no system is handed a kernel frame), `SystemEvent`, `Resume` (a
+  `fun interface`); typed ids `ActorId`, `OptionId`, `OutcomeKey`, `EncounterId` (not blank); `Option(id, label)`;
+  `Decision` (id, actor, prompt, options, resume; unique option ids; `accepts`, `answered`); `AwaitDecision`;
+  `SystemResult`; `CheckResult`; `Outcomes` (typed keys); `Kind(name, type: KClass)`; `RunSetup(party, dice)`;
+  `NarrativeEvent` with `ActorDefeated`, `EncounterStarted`, `EncounterEnded(encounter)`, `GmOpportunity`;
+  `SystemDefinition(id, sdk, outcomes, contentKinds, kinds)` holding every construction check; and
+  `GameSystem<State, AnyCheck, AnyEncounter, OwnFrame, Effect, Predicate>(definition)`, generic so a system is only
+  handed its own classes and no handler casts. `resolveCheck` checks the outcome is one of the system's keys.
+- `:testing:system-d6`: `D6System`, `D6State`, `D6Check`, `Risk`, `D6Encounter`, `D6Frame`, `Cost`, `ChooseCost`,
+  `LuckChanged`, `GainLuck`, `HasLuck`.
+
+**2a, designed below but not built or deleted, and the slice each returns in:**
+
+| Not built | Returns in |
+|---|---|
+| `@Serializable`, `@SerialName`, `ContentIdSerializer`, `SystemSchema`, `KernelSchema`, `Kind.serializer`, `kind<T>()`, every JSON test | Never in the domain. Slice 14 (content YAML) and slice 15 (save JSON) map names to the classes `SystemDefinition.kinds` lists |
+| `ContentEntry`, `Content`, `SystemContext`, `RunSetup.content` | Slice 9 (registry), where loaded content first exists |
+| `Encounter.references`, `SystemEffect.references` | Slice 6 (story validation collects references), checked in slice 9 |
+| d6 `Foe` (menace 1 to 6), `Trick`, the foe-to-trick and encounter-to-foes references | Slice 14 (content adapter). Recorded in `kotlin/settings.gradle.kts` |
+| `GameEvent` marker | Slice 10 (the run's log holds three event families) |
+| `EncounterOutcome`, `EncounterEnded.outcome`, `EncounterOptions` | Slice 8 (encounters in the story) |
+| `NarrativeEvent.CheckResolved`, `ActorDowned`, `LevelGained`, `ItemGained`, `ItemLost` | With the first slice that emits or reads each (slice 8 for `CheckResolved`, D&D slices 23 and 25 for the rest) |
+| `NarrativeEvent.PartyDefeated` | Slice 11 (defeat ends the run) |
+| `Decision.text`, `TextAnswer`, typed answers, `Option.hidden` | Slice 21 (D&D creation names a character); `hidden` with the UI |
+| `SystemSetting`, `RunSetup.settings`, `PartyMember` | Slice 10 (starting a run) |
+| A system's `version` | Slice 9 ("needs system d6 ^1, found 2.0.0") |
+| `ActorId.toString` | Deleted in the 2b commit: nothing read it. Returns with the first message that prints an actor |
+
+**2b, built** (commits `f45946f` and the follow-up that removed the manifest): `kernel/Issue.kt` (plain class;
+`toString` is the TS `formatIssue`, which also prints an empty file name as no file) and
+`kernel.plugin.SystemRequirement(system, range)` with `parse`. Tests: `SystemRequirementTest`, `IssueTest`, every
+expected value from `oracle-2b.ts`. No `SystemRequirement.toString` (slice 9, "needs system d6 ^1, found …").
+
+**The manifest model moved to slice 9 (registry).** The validator refused it in 2b: nothing read it (rule 5).
+`Distribution`, `PluginRequirement(plugin, version)`, sealed `PluginKind` (`Rules(system)`,
+`Adventure(system, precedence)`, `World`) and `PluginManifest` are built there, with the registry as their reader.
+Notes for whoever builds it:
+- TS enforces nothing on one manifest beyond its field types (`oracle-2b.ts`): a plugin requiring itself, a plugin
+  required twice, a precedence naming a plugin twice or itself, and empty `edition`/`attribution` are all accepted.
+  The loader reports a self-requirement as a dependency cycle and an unloaded precedence name as an issue.
+- The TS keeps order and duplicates in `requires` and `precedence`. Tests for that must use data a sort or a dedupe
+  would change: precedence `srd52, phb, srd52`; a plugin repeated in `requires`.
+- `Issue` becomes a `data class` when a slice first asserts on a list of issues.
+- The TS schema accepts `kind: rules` WITH `precedence`, and `loader.ts` (`precedenceOrder`, about line 346) reports
+  "only an adventure can set precedence". The sealed model cannot carry that, so **slice 13 (YAML manifests) owns
+  reporting that issue**, same message.
+- No default arguments: slice 13 supplies the TS schema's defaults (`requires: []`).
+
+### Build changes (2a)
+
+- `kotlin/build.gradle.kts`: add `kotlin("plugin.serialization") version "2.5.0" apply false`.
+- `kotlin/kernel/build.gradle.kts`: apply `kotlin("plugin.serialization")`;
+  `commonMain.dependencies { api("org.jetbrains.kotlinx:kotlinx-serialization-core:<V>") }`;
+  `commonTest.dependencies { implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:<V>") }`.
+  `<V>` is the kotlinx.serialization release built for Kotlin 2.5.0; check Maven Central, I could not verify the number.
+- `kotlin/settings.gradle.kts`: `include(":testing:system-d6")`, and one line in the header comment.
+- `kotlin/testing/system-d6/build.gradle.kts`: same shape as kernel's, `commonMain` depends on `api(project(":kernel"))`,
+  tests add `kotlinx-serialization-json`.
+
+### 2a files: `kernel/src/commonMain/kotlin/reroll/kernel/`
+
+Slice 1 is a flat `reroll.kernel` package. New code goes in two subpackages so the kernel stays readable at 30 files:
+`reroll.kernel.content` and `reroll.kernel.system`. One concept per file; several are one line.
+
+**Changed slice-1 file**
+
+- `ContentId.kt`: annotate `ContentId` with `@Serializable(with = ContentIdSerializer::class)`. `PluginId` stays
+  unannotated: nothing in the domain serializes one on its own, and its generated serializer would skip `parse`.
+- `ContentIdSerializer.kt` (`reroll.kernel`): `object ContentIdSerializer : KSerializer<ContentId>`, a string
+  (`PrimitiveKind.STRING`, serial name `reroll.ContentId`). `deserialize` goes through `ContentId.parse` and throws
+  `SerializationException("Not a content id: …")` on null.
+- `Sdk.kt` (`reroll.kernel`): `val SDK_VERSION = Version(1, 0, 0)`.
+
+**`reroll.kernel.content`**
+
+- `ContentEntry.kt`
+  ```kotlin
+  interface ContentEntry {
+      val id: ContentId
+      val replaces: ContentId? get() = null
+      /** Other entries this one names, so the loader can check they exist. */
+      val references: List<ContentId> get() = emptyList()
+  }
+  ```
+- `ContentKind.kt`
+  ```kotlin
+  class ContentKind<E : ContentEntry>(val idPrefix: String, val serializer: KSerializer<E>)
+  ```
+  Invariant: `idPrefix` matches the content id's kind pattern `[a-z][a-z-]*`, so an entry of this kind can have an id.
+  (Move the `KIND` regex in `ContentId.kt` from `private` to `internal` rather than copying it.)
+- `Content.kt`
+  ```kotlin
+  /** The run's loaded content, as a system reads it. */
+  interface Content {
+      /** Follows replacements. */
+      fun entry(id: ContentId): ContentEntry?
+      /** Highest-precedence plugin first, then by id. */
+      val ids: List<ContentId>
+  }
+  ```
+
+**`reroll.kernel.system`**
+
+Markers (one file each, one line of body each). The engine holds these and never looks inside:
+- `SystemState.kt`: `interface SystemState`
+- `Check.kt`: `interface Check` (what a scene's check choice asks for)
+- `Encounter.kt`: `interface Encounter { val id: String; val references: List<ContentId> get() = emptyList() }`.
+  `id` is the adventure-local slug; not blank is the implementer's invariant.
+- `SystemEffect.kt`: `interface SystemEffect { val references: List<ContentId> get() = emptyList() }`
+- `SystemPredicate.kt`: `interface SystemPredicate`
+- `Frame.kt`: `interface Frame` (a step the run is waiting on)
+- `Resume.kt`: `interface Resume { fun answered(answer: String): Frame }`. What a decision turns into once answered.
+  The engine only calls it with an answer `Decision.accepts`.
+- `GameEvent.kt`: `interface GameEvent` (anything a save's log holds)
+- `SystemEvent.kt`: `interface SystemEvent : GameEvent` (what a system's handlers may produce)
+
+Values:
+- `ActorId.kt`: `@Serializable @JvmInline value class ActorId(val value: String)`, `init { require(value.isNotEmpty()) }`,
+  `companion { val PLAYER = ActorId("player") }`. Deliberately loose: d6 uses a foe's content id as its actor id.
+- `EncounterOutcome.kt`: `@Serializable enum class EncounterOutcome { @SerialName("victory") Victory, @SerialName("defeat") Defeat, @SerialName("flee") Flee }`
+- `NarrativeEvent.kt`: `@Serializable sealed interface NarrativeEvent : SystemEvent`, with nested `@Serializable @SerialName(...)` data classes:
+  `CheckResolved(outcome: String)` "checkResolved", `ActorDowned(actor: ActorId)`, `ActorDefeated(actor: ActorId)`,
+  `EncounterStarted(encounter: String)`, `EncounterEnded(encounter: String, outcome: EncounterOutcome = Victory)`,
+  `LevelGained(actor)`, `ItemGained(actor, item: ContentId)`, `ItemLost(actor, item: ContentId)`,
+  `data object GmOpportunity`, `data object PartyDefeated`. Serial names are the TS kinds, which already follow the doc's naming rule.
+- `Decision.kt`
+  ```kotlin
+  @Serializable
+  data class Decision(
+      val id: String,
+      val actor: ActorId,
+      val prompt: String,
+      val options: List<Option>,
+      val resume: Resume,            // polymorphic
+      val text: TextAnswer? = null,  // the player may type instead; options are suggestions
+  ) {
+      @Serializable data class Option(val id: String, val label: String, val hidden: Boolean = false)
+      @Serializable data class TextAnswer(val label: String, val maxLength: Int)
+      fun accepts(answer: String): Boolean
+  }
+  ```
+  Invariants: `id` not empty; at least one option; option `id` and `label` not empty; option ids unique;
+  `maxLength >= 1`. An empty `prompt` is allowed (TS allows it).
+  `accepts(answer)`: true when an option has that id (hidden ones included), or when `text` is set and the answer is
+  1..`maxLength` UTF-16 units long, equals its own `trim()`, and holds no character of Unicode category C
+  (`Regex("\\p{C}")`). This is `step`'s option check plus `typedAnswer` from `turn.ts`.
+- `AwaitDecision.kt`: `@Serializable @SerialName("kernel:await") data class AwaitDecision(val decision: Decision) : Frame`.
+  Replaces `awaitDecision()` and `AWAIT_FRAME`.
+- `SystemResult.kt`: `class SystemResult(val events: List<SystemEvent> = emptyList(), val frames: List<Frame> = emptyList())`. The first frame listed runs first.
+- `CheckResult.kt`: `class CheckResult(val outcome: String, val events: List<SystemEvent> = emptyList(), val frames: List<Frame> = emptyList())`
+- `EncounterOptions.kt`: `data class EncounterOptions(val canFlee: Boolean, val defeatContinues: Boolean, val standOffWins: Boolean = false)`;
+  invariant `!standOffWins || canFlee` (the story only sets it when the default retreat is on offer).
+- `Outcomes.kt`: `class Outcomes(val keys: List<String>, val groups: Map<String, List<String>> = emptyMap())`. Invariants,
+  with the TS messages: at least one key ("must declare at least one outcome"), keys unique ("outcome keys must be unique"),
+  no group named like a key, every group member is a key.
+- `SystemSetting.kt`
+  ```kotlin
+  class SystemSetting(val id: String, val label: String, val options: List<Option>, val default: String) {
+      class Option(val id: String, val label: String, val detail: String)
+      /** The chosen option when it is one of this setting's, and the default otherwise. */
+      fun resolve(chosen: String?): String
+  }
+  ```
+  Invariants: at least one option, option ids unique, `default` is an option id.
+- `PartyMember.kt`: `class PartyMember(val id: ActorId, val name: String, val role: Role) { enum class Role { Player, Companion } }`
+- `RunSetup.kt`: `class RunSetup(val settings: Map<String, String>, val party: List<PartyMember>, val dice: Dice, val content: Content)`
+- `SystemContext.kt`: `class SystemContext(val state: SystemState, val dice: Dice, val content: Content)`
+- `Kind.kt`
+  ```kotlin
+  /** One class a system persists, with the name saves and content files know it by. */
+  class Kind<T : Any>(val type: KClass<T>, val serializer: KSerializer<T>) {
+      val name: String get() = serializer.descriptor.serialName
+  }
+  inline fun <reified T : Any> kind(): Kind<T> = Kind(T::class, serializer())
+  ```
+- `SystemSchema.kt`
+  ```kotlin
+  class SystemSchema(
+      val state: Kind<out SystemState>,
+      val check: Kind<out Check>,
+      val encounter: Kind<out Encounter>,
+      val frames: List<Kind<out Frame>> = emptyList(),
+      val resumes: List<Kind<out Resume>> = emptyList(),
+      val events: List<Kind<out SystemEvent>> = emptyList(),
+      val effects: List<Kind<out SystemEffect>> = emptyList(),
+      val predicates: List<Kind<out SystemPredicate>> = emptyList(),
+  ) {
+      /** Contextual serializers for state, check and encounter; polymorphic subclasses for the rest (events under GameEvent). */
+      fun serializers(): SerializersModule
+  }
+  ```
+  State, check and encounter are contextual because a run has exactly one system and content files carry no
+  discriminator for them (`check: { risk: low }`). The unchecked casts live in this one function.
+- `KernelSchema.kt`: `val kernelSerializers: SerializersModule`, registering `AwaitDecision` under `Frame` and each
+  `NarrativeEvent` class under `GameEvent`.
+- `GameSystem.kt`
+  ```kotlin
+  abstract class GameSystem(
+      val id: PluginId,
+      val version: Version,
+      sdk: CaretRange,
+      val outcomes: Outcomes,
+      val contentKinds: Map<String, ContentKind<*>>,   // by the content folder that holds them
+      val schema: SystemSchema,
+      val settings: List<SystemSetting> = emptyList(),
+  ) {
+      abstract fun createRun(setup: RunSetup): SystemState
+      abstract fun resolveCheck(check: Check, context: SystemContext): CheckResult
+      abstract fun startEncounter(encounter: Encounter, context: SystemContext, options: EncounterOptions): SystemResult
+      abstract fun runFrame(frame: Frame, context: SystemContext): SystemResult
+      abstract fun applyEffect(effect: SystemEffect, context: SystemContext): SystemResult
+      abstract fun holds(predicate: SystemPredicate, state: SystemState, content: Content): Boolean
+      /** The only place system state changes. */
+      abstract fun applyEvent(state: SystemState, event: SystemEvent): SystemState
+      abstract fun nextDecision(state: SystemState, content: Content): Decision?
+      abstract fun decidePolicy(decision: Decision, context: SystemContext): String
+  }
+  ```
+  `init` throws `IllegalArgumentException("System $id: …")` (a broken system is a programming error, as in `defineSystem`) when:
+  - `id` is `kernel` or `story` ("this id is reserved");
+  - `sdk` does not accept `SDK_VERSION` ("needs SDK ^99, not 1.0.0");
+  - a content folder is `assets` ("content folder \"assets\" is reserved");
+  - a name in `schema.frames`, `resumes`, `events`, `effects` or `predicates` is not `"$id:" + [A-Za-z][A-Za-z0-9-]*`
+    ("\"gainLuck\" must be namespaced as d6:name");
+  - two different classes in the schema share a name.
+  An abstract class rather than an interface plus a `defineSystem` function, so no invalid system instance can exist.
+  Non-generic: a plugin casts `SystemState` to its own state in one private function. The engine only hands a system
+  the state that system produced.
+
+### 2a files: `testing/system-d6/src/commonMain/kotlin/reroll/testing/d6/`
+
+The TS fixture ported behaviour for behaviour. Comment at the top kept: one d6, three outcomes, no turns, HP or grid.
+
+- `Trick.kt`: `@Serializable data class Trick(override val id: ContentId, override val replaces: ContentId? = null, val name: String) : ContentEntry`
+- `Foe.kt`: `… Foe(id, replaces, name: String, menace: Int, trick: ContentId? = null)`; `init { require(menace in 1..6) }`; `references = listOfNotNull(trick)`
+- `D6Encounter.kt`: `@Serializable data class D6Encounter(override val id: String, val foes: List<ContentId>) : Encounter`; at least one foe; `references = foes`
+- `D6Check.kt`: `@Serializable data class D6Check(val risk: Risk) : Check { enum class Risk { @SerialName("low") Low, @SerialName("high") High } }`
+- `D6State.kt`: `@Serializable data class D6State(val luck: Map<ActorId, Int>) : SystemState`
+- `LuckChanged.kt`: `@Serializable @SerialName("d6:luckChanged") data class LuckChanged(val actor: ActorId, val by: Int) : SystemEvent`
+- `GainLuck.kt`: `@SerialName("d6:gainLuck") data class GainLuck(val amount: Int) : SystemEffect`; `init { require(amount >= 1) }`
+- `HasLuck.kt`: `@SerialName("d6:hasLuck") data class HasLuck(val atLeast: Int) : SystemPredicate`; `require(atLeast >= 1)`
+- `D6Frame.kt`: `sealed interface D6Frame : Frame` with
+  `@SerialName("d6:round") data class Round(val encounter: String, val remaining: List<ContentId>)` and
+  `@SerialName("d6:payCost") data class PayCost(val encounter: String, val remaining: List<ContentId>, val cost: Cost)`;
+  `enum class Cost { @SerialName("spendLuck") SpendLuck, @SerialName("takeTime") TakeTime }`
+- `ChooseCost.kt`: `@SerialName("d6:chooseCost") data class ChooseCost(val encounter: String, val remaining: List<ContentId>) : Resume`;
+  `answered("spendLuck"|"takeTime")` returns the `PayCost`; anything else throws.
+- `D6System.kt`: `object D6System : GameSystem(id = d6, version = 1.0.0, sdk = ^1, outcomes = Outcomes(listOf("hit","mixed","miss"), mapOf("notMiss" to listOf("hit","mixed"))), contentKinds = mapOf("tricks" to …, "foes" to …), schema = …)`
+  with the nine functions exactly as `tests/fixtures/system-d6/index.ts` has them (`createRun`: `dice.below(3)` per party
+  member in order; `resolveCheck`: `roll(6)` minus 1 on high risk, 5+ hit, 3+ mixed, else miss plus `GmOpportunity`;
+  `Round`: no foe left ends the encounter, 5+ defeats the first foe, 3-4 awaits the cost decision
+  `d6:cost:<encounter>:<foe>`, else `GmOpportunity` and the same round again; `PayCost`; `applyEvent` only reacts to
+  `LuckChanged`; `nextDecision` null; `decidePolicy` first option).
+
+### 2b files: `kernel/src/commonMain/kotlin/reroll/kernel/`
+
+- `Issue.kt` (`reroll.kernel`): `data class Issue(val plugin: String, val file: String?, val message: String)`;
+  `toString()` is `formatIssue`: `[plugin] file: message`, or `[plugin] message` with no file. `plugin` is a `String`,
+  not a `PluginId`: a scan reports problems under a folder name that may not be a valid id.
+- `plugin/Distribution.kt`: `enum class Distribution { Shipped, Private }`
+- `plugin/PluginRequirement.kt`: `data class PluginRequirement(val plugin: PluginId, val version: CaretRange)`
+- `plugin/SystemRequirement.kt`: `data class SystemRequirement(val system: PluginId, val version: CaretRange)`,
+  `toString() = "$system@$version"`, `companion { fun parse(text: String): SystemRequirement? }` splitting at the last `@`.
+- `plugin/PluginKind.kt`
+  ```kotlin
+  sealed interface PluginKind {
+      data class Rules(val system: SystemRequirement) : PluginKind
+      /** [precedence]: plugins whose entries win in this adventure's runs, highest first. */
+      data class Adventure(val system: SystemRequirement, val precedence: List<PluginId> = emptyList()) : PluginKind
+      data object World : PluginKind
+  }
+  ```
+- `plugin/PluginManifest.kt`
+  ```kotlin
+  data class PluginManifest(
+      val id: PluginId, val version: Version, val sdk: CaretRange, val kind: PluginKind,
+      val distribution: Distribution, val requires: List<PluginRequirement> = emptyList(),
+      val edition: String? = null, val attribution: String? = null,
+  )
+  ```
+  No `init`: every field's type already refuses bad values, and what zod's strict objects refused (a world plugin with a
+  `system`, a `precedence` outside an adventure) cannot be written down. No annotations (0.2).
+- `CaretRange` (slice 1) gains `equals`/`hashCode` over its parts, so two manifests read from the same text are equal.
+
+### Deliberately NOT ported from the TS kernel in slice 2
+
+| TS | Why not |
+|---|---|
+| `own()` | Guards against `Object.prototype` keys. A Kotlin `Map` has no such keys. |
+| `zodIssues` | Zod-specific. Adapters build `Issue`s from decoding failures. |
+| `JsonObject`, `FrameSchema`, `DecisionSchema`, `GameEventSchema`, `NamespacedEvent`, `isNarrativeEvent`, `isNamespacedEvent` | Replaced by types (0.1). |
+| `GameState`, `StoryState`, `CompanionProfile`, engine events, `Input` | Move to `story` and `run` (0.3), slices 5 and 10. `rng.world`, `personality`/`goal`/`secret`/`loyalty` and other "saves from before #…" fields are dropped for good (clean break). |
+| `Storage`, `StorageEntry` | Not a kernel concern (0.3). |
+| `checkSchema`, `stateSchema`, `eventSchemas`, `encounterKind`, `storyEffect`, `storyPredicate`, `frameHandler`, `contentKind` helper | Replaced by `SystemSchema` and the system's own classes. |
+| `SystemContext.contentIds`/`RunSetup.contentIds` beside `content` | One `Content` value instead of two closures repeated in three types. |
+| `Asked`, `Question`, `Answer`, `REPLAY_FRAME`, `SystemContext.ask` | Slice 17, with the loop that catches it. d6 never asks. |
+| `Decision.revisable`, `Decision.policy`, `SystemSetting.undo`/`variant`, `tactical` | Each arrives with its first user (undo in the session layer, policy in slice 11 or a D&D slice, the bot). All are defaulted fields, so adding them breaks nothing. |
+| `rests`, `sceneActions`, `sceneEntered`, `RestOption`, `SceneAction`, `SceneHere` | Slice 18. |
+| `ContentEntry.playsAs`/`reprint`/`library`, `ContentKind.derive`/`lore`/`keys`, `setting` | D&D content concerns, slice 19 or later. The d6 fixtures use none. |
+| `precedence`, `edition` hooks | Slice 9, where precedence is computed. |
+| `world.ts` (`WORLD_KINDS`, `WorldEntry`, `Ruling`, `worldClashes`, `isLore`) | Not on the path to either milestone. Unsliced backlog. |
+| `ImportKind`, `ImportSource`, `ParsedImport`, `ImportVerification`, `htmlParsers`, `libraryKind`, `lint` | Tooling, not play. They should never return to the game seam; a tools module can define its own. |
+| `Object.freeze` | Kotlin values are immutable by construction (`val`, read-only collections). |
+
+### TS concepts whose shape changed
+
+| Concept | TS | Kotlin | Why |
+|---|---|---|---|
+| Frame | `{kind, payload}` | marker `Frame`, plugin classes | 0.1 |
+| System event | `{kind: "id:name", payload}` | marker `SystemEvent`, plugin classes | 0.1 |
+| Handlers | records of named handlers | one function per concept, `when` in the plugin | Dispatch by type; no unknown-name error path |
+| Decision resume | a frame, `answer` spliced into its payload | `Resume.answered(answer): Frame` | A typed object can't have a field spliced in |
+| `encounterEnded.outcome` | optional, absent means won | required, default `Victory` | The absence was save compatibility |
+| `clueRevealed` | a narrative event | a `StoryEvent` (slice 5) | Only the story emits it; no system reads it (grep of D&D core finds none) |
+| `itemGained.item` | string | `ContentId` | Reference by id |
+| `references` | closure beside the schema | property on the entry, effect, encounter | Zod schemas can't carry methods; a class can |
+| Manifest | one object with optional `system`/`precedence` | `PluginManifest` + sealed `PluginKind` | Illegal combinations unrepresentable. Note: TS accepts `precedence` on a rules manifest and the loader reports it later; the YAML adapter reports it instead, same message |
+| Version strings | `string` + regex | `Version`, `CaretRange` | Slice 1 types |
+| `defineSystem` | function returning a frozen object | `GameSystem` constructor | Cannot be built invalid |
+| Option ids | may repeat | unique | An answer must name one option. A tightening: if the D&D port trips on it, that is a real ambiguity to fix there |
+| Actor ids | `string` | `ActorId` | Not blank by construction |
+
+---
+
+## 3. Slice 2 tests
+
+`commonTest`, `kotlin.test`, slice-1 style (tables of inputs, one behaviour per test). Json in tests is
+`Json { serializersModule = kernelSerializers + system.schema.serializers(); classDiscriminator = "kind" }`.
+
+### 2a, kernel
+
+| Test | Pins down | Oracle |
+|---|---|---|
+| `ContentIdSerializerTest.readsAndWritesTheTextForm` | `"srd52:spell/fire-bolt"` decodes to the parsed id and encodes back to the same JSON string | `ContentIdSchema` regex; slice-1 parse table |
+| `…rejectsWhatIsNotAContentId` | table: `"srd52:monster"`, `"SRD52:monster/goblin"`, `"srd52:monster/gob/lin"`, `""`, `5`, `null` each fail to decode | slice-1 malformed table (taken from the TS regex) |
+| `ContentKindTest.refusesAPrefixNoContentIdCouldCarry` | `""`, `"Foe"`, `"1foe"`, `"foe/x"`, `"foe x"` throw; for `"monster-family"` an id with that kind builds | `ContentIdSchema` kind part |
+| `ActorIdTest.anEmptyActorCannotBeDecoded` | `""` fails through JSON too, not only through the constructor | `DecisionSchema` `actor: min(1)`; `oracle.ts` "decision empty actor false" |
+| `DecisionTest.refusesADecisionNobodyCouldAnswer` | table: no options, empty id, empty option id, empty option label, `maxLength` 0, duplicate option ids | `oracle.ts` decision rows (all `false`), except duplicates, which is the stated new rule |
+| `…allowsAnEmptyPrompt` | builds | `oracle.ts` "decision empty prompt true" |
+| `…acceptsAnyListedOptionEvenAHiddenOne` | `accepts("a")` true for a hidden option, `accepts("zzz")` false with no `text` | `step` in `turn.ts` (`options.some`), comment on `hidden` |
+| `…acceptsTypedTextOnlyWhenItIsCleanAndShortEnough` | with `maxLength` 5: `"Ann"`, `"A n"`, `"Ünï"` true; `""`, `"Annabel"`, `" Ann"`, `"Ann "`, `"A\tn"`, `"A\u0000n"`, `"A​n"`, three emoji (6 UTF-16 units) false; with no `text`, `"Ann"` false | `oracle.ts` "typed" rows, output of TS `typedAnswer` |
+| `EncounterOptionsTest.aStandOffNeedsAWayOut` | `(canFlee = false, standOffWins = true)` throws | `runApplyEffects` in `story/runtime.ts`: `standOffWins` only when `canFlee` |
+| `OutcomesTest.refusesBadOutcomeSets` | table: no keys; `["a","a"]`; group `a` beside key `a`; group `g` of unknown `b` | `tests/system.test.ts` rows 4-7 |
+| `SystemSettingTest.fallsBackToTheDefault` | `resolve("hard")` is `hard`; `resolve("nonsense")` and `resolve(null)` are the default | `resolveSettings` in `turn.ts` |
+| `…refusesADefaultThatIsNotAnOption` | throws; also duplicate option ids, no options | stated invariant (TS trusts the plugin here) |
+| `GameSystemTest.refusesABrokenSystem` | table over a stub system: sdk `^99` ("needs SDK"); folder `assets` ("reserved"); effect kind `gainLuck` ("namespaced"); predicate kind `hasLuck`; frame kind `round`; event kind `other:thing`; kind `d6:1x`, `d6:x:y`, `d6:luck_changed`; id `kernel` and `story` ("reserved"); two classes named `d6:round` | `tests/system.test.ts` rows 3, 8, 9, 10; `oracle.ts` "event" rows for the name pattern; `RESERVED_IDS` in `system.ts` |
+| `…acceptsTheSameClassAsFrameAndResume` | one class listed in both lists is not a duplicate | stated rule (a plugin may make a frame its own resume) |
+
+Rows 1 and 2 of `tests/system.test.ts` ("an invalid id", "a bad version") have no Kotlin test: `PluginId` and `Version`
+make them uncompilable, and slice 1 tests those parsers.
+
+### 2a, `:testing:system-d6`
+
+Dice are `SeededDice(RngState.fromSeed(seed))`. Every expected value below is the TS fixture's output from
+`oracle-d6.ts`; the Kotlin dice are the same generator, so the numbers must match.
+
+| Test | Pins down | Oracle values |
+|---|---|---|
+| `D6SystemTest.isAValidSystem` | constructing `D6System` does not throw, so its schema names pass the kernel's rules | `tests/system.test.ts` "accepts a valid system" |
+| `startsEachPartyMemberWithLuckFromTheDice` | party `player, companion-1..3`: seed `oracle:world` gives luck 1, 1, 2, 0; seed `seed-2:world` gives 2, 1, 1, 1 | "createRun" lines |
+| `resolvesAChecksOutcomeFromOneDie` | seeds `check-0`..`check-11`, low risk: mixed, mixed, hit, hit, mixed, hit, mixed, mixed, miss, miss, hit, mixed; high risk: miss, miss, hit, hit, miss, hit, miss, mixed, miss, miss, mixed, miss; every miss carries `GmOpportunity` and nothing else does | "check low"/"check high" lines |
+| `startsAnEncounterWithARoundAgainstEveryFoe` | `EncounterStarted("roadside")` and `Round("roadside", both foes)` | "start" line |
+| `aRoundDefeatsAsksOrStalls` | seeds `round-0`..`round-11` against foes x, y: seeds 1, 2, 3, 5, 7, 11 give `ActorDefeated(x)` and `Round(e, [y])`; seeds 0, 9 give one `AwaitDecision` whose decision id is `d6:cost:e:a:foe/x`, actor the player, options `spendLuck`, `takeTime`; seeds 4, 6, 8, 10 give `GmOpportunity` and the same round | "round N" lines |
+| `aRoundWithNoFoesEndsTheEncounterAsWon` | `EncounterEnded("e", Victory)` and no frames | "round empty" (TS: no outcome means won) |
+| `payingWithLuckDefeatsTheFoe` | `LuckChanged(player, -1)`, `ActorDefeated(x)`, `Round(e, [y])` | "pay spend" |
+| `takingTimeFightsTheSameRoundAgain` | no events, `Round(e, [x, y])`; and spending luck with no foe left gives `Round(e, [])` with no events | "pay time", "pay spend none" |
+| `theCostDecisionResumesIntoPayingIt` | the awaited decision's `resume.answered("spendLuck")` is `PayCost(e, [x, y], SpendLuck)`; `answered("nonsense")` throws | TS resume frame `d6:payCost` plus `CostSchema`'s enum |
+| `onlyLuckChangesChangeState` | luck 1 and by -1 gives 0; an unknown actor starts from 0; `GmOpportunity` returns the same state | "apply" line |
+| `gainingLuckIsAnEventNotAStateChange` | `GainLuck(2)` gives `LuckChanged(player, 2)`; `GainLuck(0)` cannot be built | "effect" lines |
+| `hasLuckComparesThePlayersLuck` | atLeast 1 with luck 1 true; atLeast 2 false; no luck entry false | "pred" line |
+| `aFoesMenaceIsADieFace` | menace 0 and 7 throw; a foe's `references` is its trick, or empty | `FoeSchema` `min(1).max(6)`, `references` in the TS fixture |
+| `anEncounterNeedsAFoe` | empty `foes` throws | `EncounterSchema` `min(1)` |
+| `everythingTheSystemEmitsSurvivesItsOwnSchema` | every frame and event produced by the tests above (collected through one helper), plus a `D6State`, encodes to JSON and decodes to an equal value; the await frame's JSON has `"kind":"kernel:await"` and its resume `"kind":"d6:chooseCost"` | invariant from design doc 6.2: a game can be saved at any moment. Fails when a class is missing from `SystemSchema` or lacks `@SerialName` |
+| `readsACheckAndAnEncounterWithoutADiscriminator` | `{"risk":"low"}` decodes as the run's `Check`; `{"id":"roadside","foes":["d6-base:foe/goblin","goblin-ambush:foe/chief"]}` as its `Encounter`; `{"risk":"medium"}` fails | the shapes in `tests/fixtures/adventures/goblin-ambush/{scenes,encounters}.yaml`; `CheckSchema`'s enum |
+
+### 2b, kernel
+
+| Test | Pins down | Oracle |
+|---|---|---|
+| `SystemRequirementTest.splitsSystemFromRange` | `"d6@^1"` is system `d6` whose range accepts 1.4.0 and not 2.0.0; `"dnd5.5e@^1.2.3"` prints back unchanged | `oracle.ts` "sysreq" OK rows; `satisfiesCaret` |
+| `…rejectsMalformedRequirements` | `"d6@1"`, `"d6"`, `"@^1"`, `"D6@^1"`, `"d6@^1.2.3.4"`, `"d6@^"`, `"a@b@^1"`, `"d6 @^1"`, `"d6@^1 "` all null | `oracle.ts` "sysreq" REJECT rows |
+| `IssueTest.printsPluginFileAndMessage` | `[p] f.yaml: m`, and `[p] m` without a file | `oracle.ts` last-but-two line, output of TS `formatIssue` |
+| `CaretRangeTest.rangesReadFromTheSameTextAreEqual` | `parse("^1.2") == parse("^1.2")`, and differs from `^1.2.0` and `^1` | needed for manifest equality; slice 1 left `CaretRange` with identity equality |
+
+`PluginManifest`, `PluginKind`, `PluginRequirement` and `Distribution` get no test of their own: they have no behaviour,
+and a test would only read back constructor arguments. Their trust-boundary table belongs to the adapter that builds
+them from untrusted YAML (slice 13); the oracle rows are in section 5 so that slice need not rediscover them.
+
+---
+
+## 4. Open questions
+
+None that block. Defaults chosen, any of which the owner can overrule cheaply before the named slice:
+
+1. **No `sdk` Gradle module for now.** In Kotlin a module cannot re-export selectively; `sdk` would be an empty module
+   with `api(project(":kernel"))`. Plugins depend on `:kernel` directly, which already hides `story` and `run` from them.
+   `settings.gradle.kts` lists `sdk`, so this is a deviation: add it only when there is something in the kernel a plugin
+   must not see.
+2. **`@Serializable` in the domain, core artifact only** (0.2). If the owner would rather keep the domain free of it,
+   the cost is hand-written codecs for every persisted class, and 2a's `Kind`/`SystemSchema` become codec interfaces.
+3. **Blocking ports** (0.3).
+4. **Data-plugin YAML keeps its shape** (0.3).
+5. **Option ids must be unique in a decision** (tightening over TS).
+
+---
+
+## 5. Appendix: manifest oracle rows for slice 13
+
+Output of `PluginManifestSchema.safeParse` (`oracle.ts`), with base
+`{id: srd52, kind: rules, version: 1.0.0, sdk: ^1, system: dnd5.5e@^1, distribution: shipped}`:
+
+| Input | TS result |
+|---|---|
+| base | accepted, `requires` defaults to `[]` |
+| adventure with `precedence`, `requires: [{plugin: srd52, version: ^1.2}]`, `edition`, `attribution` | accepted |
+| rules with `precedence` | accepted by the schema; the loader reports "only an adventure can set precedence" |
+| world without `system` | accepted |
+| world with `system` | rejected: unrecognized key "system" |
+| world with `precedence` | rejected: unrecognized key "precedence" |
+| rules without `system` | rejected at `system` |
+| `id: Srd` | rejected at `id` |
+| `version: "1.0"` | rejected: "must be x.y.z" |
+| `sdk: "1"` | rejected: "must be a caret range such as ^1" |
+| `distribution: public` | rejected |
+| `kind: system` | rejected |
+| unknown key `extra` | rejected |
+| `requires[0].version: 1.0.0` | rejected at `requires.0.version` |
+| a plugin requiring itself; the same plugin required twice; a precedence naming one plugin twice; `edition: ""` | all accepted (the loader's cycle check catches the first) |
+
+Not checked in this design: the kotlinx.serialization version number for Kotlin 2.5.0, whether a KMP YAML library fits
+(slice 13 decides), and the D&D core, so slices 19-26 are an outline only.
+
+---
+
+## 6. Slice 4 in detail
+
+Module `story` (`kotlin/story`, package `com.yonatankarp.reroll.story`), `api(project(":kernel"))` and nothing else.
+Oracle for every verdict and message below: `/private/tmp/claude-501/s/881077021664/scratchpad/oracle-story.ts`,
+which runs the exported `StoryEffectSchema`, `ConditionSchema` and `validateAdventure` of `engine/story/adventure.ts`
+(with the d6 fixture system) over the same inputs the Kotlin tests use.
+
+### The scoping rule, as applied
+
+A type or field is in this slice only if (a) a construction rule on it can be broken by a test here, or (b) main code
+in this slice reads it, or (c) a type kept under (a) or (b) cannot exist without it. Applied to the zod schemas alone,
+that leaves ids and a handful of `require`s, with every reference field (`goto.scene`, `npc.knows`, …) unread. So the
+slice pulls in ONE piece of slice 6, **the unknown-slug check** (`need(...)` in `validateAdventure`, lines 395-515 and
+569-580, 629), because it is the smallest reader of the model's references, which are most of what the model is. It is
+the check inside the factory `Adventure.of`. Everything else of slice 6 stays there (duplicate ids across the adventure,
+reachability, a reachable ending, outcome coverage, content references, turning findings into `Issue`s with a file).
+
+Two rules that the TS checks in `validateAdventure` but that concern ONE entity move into that entity's constructor,
+since a value must not be buildable invalid: a clock threshold above the clock's max (lines 560-568) and two choices of
+one scene sharing an id (lines 592-601). Same verdicts as TS, raised earlier.
+
+Typed ids: a slug that names a scene is a `SceneId`, a clock a `ClockId`, and so on, each a one-line value class over
+`Slug`. It is cheap, and it makes "looked the clock up among the scenes" a compile error in the unknown-slug check,
+the one place where six kinds of slug meet.
+
+### Files (`story/src/commonMain/kotlin/com/yonatankarp/reroll/story/`)
+
+| File | Type and fields | Rules, with their TS source |
+|---|---|---|
+| `Slug.kt` | value class `Slug` (private constructor, `parse`, `toString`) | `[a-z0-9][a-z0-9-]*` (`SlugSchema`, line 8) |
+| `SceneId.kt`, `ClockId.kt`, `NpcId.kt`, `SecretId.kt`, `ResourceId.kt` | value class over `Slug`, `toString` | none of their own; they keep kinds apart |
+| `ChoiceId.kt` | value class `ChoiceId` (private constructor, `parse`, `toString` for the scene's refusal) | a slug that is not all digits (`ChoiceIdSchema`, line 108) |
+| `Condition.kt` | sealed `Condition`; sealed `Condition.Leaf`; leaves `Clock(clock)`, `Resource(resource)`, `Attitude(npc)`, `Visited(scene, atLeast)`; `AllOf(leaves)`, `AnyOf(leaves)` | `Visited.atLeast >= 1` (line 51); `all`/`any` hold at least one leaf (lines 70-71) and only leaves (by type: `List<Leaf>`) |
+| `StoryEffect.kt` | sealed `StoryEffect`: `Goto(scene)`, `AdvanceClock(clock, by)`, `AdjustAttitude(npc)`, `AdjustResource(resource)`, `StartEncounter(encounter: EncounterId)`, `Reveal(secret)` | `AdvanceClock.by >= 1` (line 85) |
+| `Effects.kt` | `Effects(all: List<StoryEffect>)`, stored as a copy | not empty: every `z.array(StoryEffectSchema).min(1)` (lines 116, 146-148, 169, 198) |
+| `Choice.kt` | `Choice(id: ChoiceId?, condition: Condition?, effects: Effects)` (the direct choice) | none of its own |
+| `Scene.kt` | `Scene(id, choices)`, copy | choices that have ids have different ones; the refusal names the first id met again, `Scene hall: duplicate choice id "a"` (`validateAdventure` 592-601) |
+| `Npc.kt` | `Npc(id, knows: List<SecretId>)`, copy | none of its own |
+| `ClockThreshold.kt` | `ClockThreshold(value, effects)` | `value >= 1` (line 168) |
+| `Clock.kt` | `Clock(id, max, thresholds)`, copy | `max >= 1` (line 164); no threshold above `max` (`validateAdventure` 560-568) |
+| `Secret.kt` | `Secret(id, clueScenes: List<SceneId>)`, copy | at least two clues (line 188); two clues may share a scene |
+| `VariantOption.kt` | `VariantOption(weight, effects)` | `weight >= 1` (line 197) |
+| `Variant.kt` | `Variant(options)`, copy | at least two options (line 201) |
+| `Beat.kt` | `Beat(scene, condition: Condition?, weight)` | `weight >= 1` (line 208) |
+| `EncounterOutcomes.kt` | `EncounterOutcomes(encounter: EncounterId, onVictory, onDefeat, onFlee: Effects?)` | none of its own (each list's `min(1)` is `Effects`) |
+| `Adventure.kt` | `Adventure`, private constructor, private copies of `startScene, resources: Map<ResourceId, Int>, scenes, npcs, clocks, secrets, variants, beats, encounters`; `companion fun of(the same nine): AdventureResult` | Referential integrity is the aggregate's own invariant: an `Adventure` exists only if every reference resolves. `of` returns ALL findings, once per use, in the order TS reports them: clock thresholds, variant options, encounter outcomes (victory, defeat, flee), what NPCs know, clue scenes, beats (scene, then condition), scenes (per choice: condition, then effects), start scene. No resource starts below 0 (line 217), which throws like any part's own rule |
+| `AdventureResult.kt` | sealed: `Built(adventure)`, `Refused(findings: List<UnknownReference>)`, internal constructors | `Refused` is never empty |
+| `UnknownReference.kt` | `data class UnknownReference(reference: Reference, from: ReferenceOrigin)` | typed, not text: the slice that reports issues renders it and attaches a file |
+| `Reference.kt` | sealed data: `Scene(SceneId)`, `Clock(ClockId)`, `Npc(NpcId)`, `Resource(ResourceId)`, `Encounter(EncounterId)`, `Secret(SecretId)` | the kind of thing named and its typed id (TS `need(..., label)`) |
+| `ReferenceOrigin.kt` | sealed data: `InClock(clock)`, `InVariant`, `AfterEncounter(encounter)`, `KnownBy(npc)`, `ClueOf(secret)`, `InBeat`, `InScene(scene)`, `StartScene` | where the name stands, as closely as the model can say (TS gives only the file); variants and beats have no ids yet |
+
+No defaults anywhere (`by`, `atLeast`, `weight` default to 1 in zod): the content adapter (slice 14) supplies them,
+as slice 13 does for the manifest.
+
+### Deliberate differences from the TS
+
+- `StartEncounter.encounter` is the kernel's `EncounterId` (not blank), not a slug: TS refuses `Road Side` in the
+  effect (`SlugSchema`) while letting the system's encounter have that id. Looser; pinned by a test row.
+- Clock threshold above max and duplicate choice ids are constructor failures, not reported issues. Slice 6/14 turn a
+  failed construction into an `Issue`.
+- Numbers are `Int`; zod's `int()` takes any safe integer. Tighter, the adapter's to report.
+- An `all` inside an `all` cannot be written (TS refuses it at parse).
+- Findings are typed (`UnknownReference`), not TS's text with a file name; rendering and the file are slice 6/13.
+- `NpcId` has no `toString`: nothing prints one yet.
+
+### Deferred, with the slice that reads it
+
+| Not built | TS rule that goes with it | Slice |
+|---|---|---|
+| `Condition.Flag(flag, is)`, `FlagId`, `StoryEffect.SetFlag(flag, value)` | slugs; defaults `true` | 5 (`holds`) and 7 (effects): flags are never declared, so nothing here reads them |
+| `Bounds` on `Clock`/`Resource`/`Attitude` conditions | "needs atLeast or atMost" (lines 22-24); best as sealed `AtLeast`/`AtMost`/`Between`, which makes the rule unwritable; a REQUIRED constructor argument of each of the three | 5 (`holds`, TS `inBounds`) |
+| `Condition.System(predicate)`, `StoryEffect.System(effect)` | the kernel's `SystemPredicate`/`SystemEffect`; no rule in the story | 5 and 7 |
+| `by` of `AdjustAttitude`/`AdjustResource` | an integer | 7 |
+| The check choice (`check`, `results` by outcome or group name); `Choice` becomes sealed `Direct`/`Check` | each result's effects `min(1)` (already `Effects`); its results' references join `unknownReferences` | 6 (outcome coverage, with `Outcomes.pick`), `check` read in 8 |
+| Choice `label`; scene `text`, `title`; `textVariants` (`when`, `text`) | `min(1)` each; a text variant's condition joins `unknownReferences` when it arrives | 7 (the scene decision) |
+| Scene `art` and `AssetPath` | `assets/…`, no `\` or `:`, no `.`/`..` segment (lines 12-20) | 6 (missing asset) |
+| Scene `ambience`, `rest` | enum `AMBIENCES`; default `true` | `rest`: 18 (rests); `ambience`: unsliced, after milestone B (§1) |
+| `Npc.name`, `pronouns`, `motive` (`min(1)`), `attitude` (default 0), `statsId` | | 5 (`initialStory` reads attitude), 6 (`statsId` is a content reference), 8 (companions) |
+| `Clock.label` | `min(1)` | unsliced, after milestone B (§1) |
+| `Faction` (`id`, `name`, `goal`, `clocks`) | `min(1)` texts; the engine only ever reads its clocks, so `Adventure` holds the clocks | 6 (`id`, `clocks`: duplicate faction ids); `name`, `goal`: unsliced, after milestone B (§1) |
+| `Secret.truth`, `spoilerTerms`, clue `text` | `min(1)` each | 7 (reveal, showing secrets) |
+| Ids of `Variant`, its options, `Beat` | slugs | 6 (duplicates), 8 (a beat fires once), 10 (variants at run start) |
+| Adventure `title`, `levels`, `blurb`, `setting` | `min(1)`; `setting` a slug | `title`: 10; `setting`: 19; `levels`, `blurb`: unsliced, after milestone B (§1) |
+| Adventure `party` | size 1 to 8, at least one companion, companions >= size - 1 against `DEFAULT_PARTY_SIZE`/`DEFAULT_COMPANIONS` | 8 (`rollCompanions` owns those defaults) |
+| The system's `Encounter` object beside its outcomes; `EncounterOutcome` | | 8 |
+
+### Tests (`story/src/commonTest/…/story/`), each expected value from `oracle-story.ts` unless said otherwise
+
+A verdict table maps each input to null (TS accepts, Kotlin builds) or to the exact text of Kotlin's refusal (TS
+rejects). The verdict is the oracle's; the wording is Kotlin's own, pinned because an adapter will show it to
+whoever wrote the content. `Fixtures.kt` holds the builders and `refusal { }`.
+
+| Test | Pins down | Oracle rows |
+|---|---|---|
+| `SlugTest.readsLowercaseWordsWithDashes` / `refusesAnythingElse` | 12 accepted texts print back unchanged (a, z, 0 and 9 each first and later); 18 refused | "slug" rows |
+| `ChoiceIdTest.aChoiceIdIsASlugThatIsNotANumber` | verdict table of 19 texts (digits first only, last only, all; 0 and 9; 20 digits, too long for a `Long`, still a number) | "choiceId" rows |
+| `ConditionTest.aSceneIsVisitedAtLeastOnce` | atLeast -1, 0, 1, 2 | "visited" rows |
+| `ConditionTest.allAndAnyNeedALeaf`, `…KeepTheirLeavesWhenTheCallersListChanges` | empty refused, one leaf accepted; copies | "all/any" rows |
+| `StoryEffectTest.aClockOnlyRunsForward` | by -1, 0, 1, 2 | "by" rows |
+| `EffectsTest.needsAnEffect`, `keepsItsEffectsInOrderWhenTheCallersListChanges` | empty refused; copy, in the order given | "direct choice []", "clock threshold no effects", "variant option no effects", "on… []" rows |
+| `SceneTest.twoChoicesCannotShareAnId` | duplicate first/middle/last refused with the duplicated id in the message, and the first one met again when two repeat; distinct, and several id-less choices, accepted | "choices" rows |
+| `SceneTest.keepsItsChoicesWhenTheCallersListChanges` | copy | |
+| `ClockTest.aClockHasAtLeastOneStep`, `aThresholdIsAStepTheClockCanReach`, `keepsItsThresholds…` | max -1..2; threshold -1, 0, 1, 3, 4 of max 3; an unreachable one first/middle/last; copy | "clock" rows |
+| `SecretTest.needsTwoClues`, `keepsItsClueScenes…` | 0, 1 refused; 2 in one scene and 3 accepted; copy | "secret clues" rows |
+| `VariantTest.needsTwoOptions`, `anOptionsWeightIsPositive`, `keepsItsOptions…` | 0, 1, 2, 3 options; weight -1..2; copy | "variant" rows |
+| `BeatTest.aBeatsWeightIsPositive` | weight -1..2 | "beat weight" rows |
+| `NpcTest.keepsWhatItKnowsWhenTheCallersListChanges` | copy | |
+| `AdventureTest.noResourceStartsBelowNothing` | -1 first/middle/last refused; 0 accepted | "resources" rows |
+| `AdventureTest.anAdventureThatNamesOnlyWhatItDeclaresIsBuilt` | every known name of every kind, first, middle and last of its list (one a resource that starts at 0), in an effect and in a condition: `Built` | "every known name …" rows |
+| `AdventureTest.aNameOfAnotherKindIsUnknown` | each kind asked for a name only another kind knows, in effects, in `all`, in `any`, and as a bare leaf | "names of other kinds" rows |
+| `AdventureTest.findsEveryUnknownNameInTheOrderTypeScriptDoes` | 35 findings with their origins, from every place a name can stand, first/middle/last in each list, three repeated; a beat whose scene is known and whose condition is not | "everywhere" row (kind, id, order); origins from the test data |
+| `AdventureTest.anEncounterIsKnownByItsExactId` | `Rats` declared, `rats` started: unknown | "encounter ids differ by case" row |
+| `AdventureTest.anEncounterIdNeedNotBeASlug` | the deliberate loosening | "encounter id not a slug" rows (TS refuses the effect) |
+
+No test for `Adventure`'s copies: it exposes nothing yet, so a copy cannot be told from the caller's list. The first
+slice that reads an adventure (5, `initialStory`) adds that test.
+
+### Mutation pass
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/mutate-story.py`: every `require`, bound, regex part, copy, loop
+and `none` in the module; result recorded in the commit report.
+
+Result after the validator's round (factory, typed findings): 362 mutants, 351 killed by a failing test, none failed
+to compile, 11 survivors, all equivalent today:
+- 8: dropping one of `Adventure`'s copies (`.toList()`/`.toMap()`). The adventure exposes nothing yet, so nothing can
+  observe whose list it holds; the first slice that reads an adventure adds the test.
+- 3: comparing scene, clock or secret ids ignoring case. A `Slug` holds no uppercase letter, so the two compares
+  agree. (The same mutant on encounter ids, which are free text, is killed.)
+
+---
+
+## 7. Slice 5 in detail
+
+The story's state aggregate and its events, in module `story` (still `api(project(":kernel"))` and nothing else).
+Oracle for every expected value: `/private/tmp/claude-501/s/881077021664/scratchpad/oracle-story5.ts` (output kept in
+`oracle-story5.out`), which folds the same events through the TS `applyEvent` (`engine/run/turn.ts`), evaluates the
+same conditions with `evaluateCondition` and builds the opening with `initialStory` (`engine/story/runtime.ts`), and
+runs `validateAdventure` over flag conditions.
+
+### Decisions
+
+- **An event carries the new value, never the change.** `ClockAdvanced`, `AttitudeAdjusted` and `ResourceAdjusted`
+  hold the value the thing now has, exactly what the TS reducer stores (`turn.ts` 107-130). The clock's max, the
+  floor at 0 and the old value plus `by` are worked out by whoever emits the event (slice 7, `runApplyEffects`), so a
+  rules change can never rewrite what a save says happened and the fold does no arithmetic on rules.
+- **`apply` never refuses, as the TS reducer never does.** It writes what the event says: a clock, NPC or resource
+  the adventure never declared gets the value; a clock "advanced" to less than it had is set to that; a second
+  ending replaces the first; events after the ending still fold. The state holds no adventure to judge by, and a
+  save's log is history, not a request. Pinned by rows from the oracle.
+- **What an event alone can know to be wrong, it refuses to be built with** (deliberately tighter than the TS
+  schema, which takes any integer): a resource adjusted to below 0 (the party can't owe: `AdventureInfoSchema`
+  `min(0)` and `Math.max(0, …)` in `runApplyEffects`, `runtime.ts` 462-470) and a clock advanced to below 1 (it starts
+  at 0 and `by` is `min(1)`, `runtime.ts` 398-399). So no fold can put a resource below 0 or a clock below 0, the two
+  things the opening state guarantees.
+- **The state answers questions; it shows no collection.** `visits(scene)`, `flag(flag)`, `clock(clock)`,
+  `attitude(npc)`, `resource(resource)` give the TS reads of `evaluateLeaf` (`own(…) ?? 0`, `?? false`). So "a clock
+  that never moved is at 0" lives in one place, and the opening need not list every clock at 0 as `initialStory`
+  does: nothing can tell the difference.
+- **`Adventure.begin()` instead of accessors.** The plan said "the first accessors on `Adventure`". The opening
+  needs each NPC's attitude and the resources; giving them out would make two public lists whose only reader is one
+  function. `begin()` builds the opening inside the adventure, which keeps everything private, and the
+  defensive-copy test is restored through it. `StoryState`'s opening constructor is `internal`, its full one private.
+- **Bounds are sealed** (`AtLeast`, `AtMost`, `Between`), a required constructor argument of the clock, resource and
+  attitude conditions, so "needs atLeast or atMost" (`adventure.ts` 22-24) cannot be written. `Between(5, 3)` builds
+  and never holds, as in TS (oracle row "5..3").
+- **Not value-equal yet.** Nothing in this slice compares a `Condition`, `StoryEffect`, `Effects`, `Bounds` or
+  `StoryEvent`, so they stay plain classes; slice 7 (frames hold effects) makes them data classes.
+
+### Files (`story/src/commonMain/kotlin/com/yonatankarp/reroll/story/`)
+
+| File | Type and fields | Rules and behaviour, with the TS source |
+|---|---|---|
+| `FlagId.kt` (new) | value class over `Slug` | keeps flags apart from other slugs (`flag: SlugSchema`) |
+| `Bounds.kt` (new) | sealed `Bounds`: `AtLeast(least)`, `AtMost(most)`, `Between(least, most)`; `allows(value)` | both ends inclusive (`inBounds`, `runtime.ts` 119-131) |
+| `Condition.kt` (changed) | `holds(story)` on every condition; new leaf `Flag(flag, expected)`; `Clock`, `Resource`, `Attitude` gain a required `bounds` | `evaluateLeaf`/`evaluateCondition` (`runtime.ts` 133-173): flag unset reads false; clock, resource, attitude unset read 0; visited is `>= atLeast`; `AllOf` every leaf, `AnyOf` some leaf |
+| `Npc.kt` (changed) | gains `attitude: Int` | where the NPC's attitude starts (`NpcSchema.attitude`; the default 0 is the adapter's) |
+| `EndReason.kt` (new) | enum `Ending`, `DeadEnd`, `Defeat` | `adventureEnded.reason` |
+| `StoryEvent.kt` (new) | sealed: `SceneEntered(scene)`, `FlagSet(flag, value)`, `ClockAdvanced(clock, value)`, `AttitudeAdjusted(npc, value)`, `ResourceAdjusted(resource, value)`, `AdventureEnded(reason)` | `ENGINE_EVENTS` in `kernel/events.ts`; `ClockAdvanced.value >= 1`, `ResourceAdjusted.value >= 0` (above) |
+| `StoryState.kt` (new) | `scene: SceneId?`, `ended: EndReason?`, private maps of visits, flags, clocks, attitudes, resources; the five queries; `apply(event): StoryState` | `applyEvent` (`turn.ts` 87-144): entering a scene makes it the current one and counts one more visit to it; the three value events and `FlagSet` write their value; `AdventureEnded` sets the reason. Always a new state |
+| `Adventure.kt` (changed) | `begin(): StoryState`; a flag leaf names nothing | `initialStory` (`runtime.ts` 86-103): attitudes from the NPCs (an id listed twice: the last wins, as `Object.fromEntries`), resources as declared, nothing else. `checkCondition`'s `case "flag": break` (`adventure.ts` 474): flags are never declared |
+
+### Deliberate differences from the TS
+
+- `ClockAdvanced` below 1 and `ResourceAdjusted` below 0 cannot be built (TS schema: any integer; TS emitters never
+  produce them).
+- The opening holds no clock entries (TS writes each at 0); the answers are the same.
+- `clueRevealed` stays out of the story's state events for now: in TS it folds into nothing.
+- Kind names are the classes' (`ClockAdvanced` for `clockAdvanced`): same words, past tense kept.
+
+### Deferred, with the slice that owns it
+
+| Not built | Why not now | Slice |
+|---|---|---|
+| `BeatFired`, `firedBeats` | a beat has no id yet (slice 4 deferral) | 8 (beats fire once) |
+| `restTaken`, `restedIn`, the scene visit | read only by `restsHere` | 18 (rests) |
+| `encounterOutcome` from `EncounterEnded` | needs the kernel's `EncounterOutcome` | 8 (encounters in the story) |
+| `SecretRevealed`, `revealed`, `ClueRevealed` | nothing reads `story.revealed` in the TS or in Kotlin (cut after validation); `clueRevealed` folds into nothing. Both are emitted by the reveal effect | 7 |
+| `variants` (the option rolled per variant) | set by `runStarted`, variants have no ids yet | 10 |
+| `Condition.System(predicate)` | `holds(story)` can't answer it: it needs the run's system and its state. Slice 7 MUST reshape `Condition.holds(story)` to add it; the signature built here cannot be implemented by a system predicate | 7 (with `StoryEffect.System`, when the story is first handed a system) |
+| `StoryEffect.SetFlag`, `by` of `AdjustAttitude`/`AdjustResource` | nothing here reads an effect's payload | 7 |
+| A missing condition (`when` absent) holding | no caller yet holds a `Condition?` to evaluate | 7 (the scene decision) |
+| Clock max, thresholds crossed, resource floor, picking the clue | computed by the emitter, not the fold | 7 |
+| Value equality of `Condition`, `StoryEffect`, `Effects`, `StoryEvent` | nothing compares them | 7 |
+| Adventure's other five copies (scenes, secrets, variants, beats, encounters; clocks too) being observable | nothing reads them after `of` | their first reader (7, 8, 10) |
+
+### Kept from the TS on purpose
+
+- `Bounds.Between(5, 3)` builds and never holds, as the TS accepts `atLeast: 5, atMost: 3`; yet `AnyOf(empty)`,
+  which would also never hold, is refused, because the TS refuses it (`min(1)`). Both follow the TS, not a
+  rule of their own.
+
+### Tests (`story/src/commonTest/…/story/`), expected values from `oracle-story5.out` unless said otherwise
+
+Two states are shared (`Fixtures.kt`): `opening()` (NPCs hale 2, finch -1, crow 0; resources gold 0, food 2, oil 3)
+and `busy()`, the opening after: enter hall, attic, hall; flag lit; dread to 2; crow to 5; oil to 1. `snapshot(state)` asks every query for a fixed set of names, including ones the adventure never
+declared (clock storm, NPC stranger, resource favor), so a change anywhere shows.
+
+| Test | Pins down | Oracle rows |
+|---|---|---|
+| `BoundsTest.bothEndsAreLetThrough` | 4 bounds × values -3..6, including `Between(5, 3)` never | "bounds" |
+| `ConditionTest.aLeafAsksItsOwnPartOfTheStory` | 28 leaves on the opening and on busy: flag unset/set, expected true/false; clock, resource, attitude at, above and below their value, and undeclared ones at 0; visited 1, 2, 3 of 2 visits, another scene's visits not counted | "leaves on opening and busy" |
+| `ConditionTest.allNeedsEveryLeafAndAnyNeedsOne` | T, f, TTT, fTT, TfT, TTf, fff, Tff, fTf, ffT | "all / any" |
+| existing `ConditionTest` construction tests | unchanged | slice 4 |
+| `StoryEventTest.aClockAdvancesToAtLeastOne`, `aResourceIsNeverOwed` | -1, 0, 1, 2 each; the deliberate tightening | emitter rules cited in the test |
+| `StoryStateTest.beginsWhereTheAdventureSays` | the opening snapshot; an adventure with no NPCs or resources; an NPC listed twice takes the last attitude | "opening" |
+| `StoryStateTest.theBusyStoryIsWhatItsEventsMadeIt` | the busy snapshot (every part away from its start) | "busy" |
+| `StoryStateTest.eachEventChangesItsOwnPartAndNothingElse` | 17 rows as a list of pairs, each folded onto busy AND onto the ended story (the ending kept): re-entering the current scene, a flag raised, lowered, set to what it is, and another lowered beside a raised one (kills "every flag takes the new value"), a clock set back, undeclared clock/NPC/resource, a resource at 0; then an ending (its reason carried), a second ending replacing the first; busy and the ended story unchanged afterwards | "one event on busy", "ended then …" |
+| `AdventureTest.aFlagIsNeverDeclared` | a flag leaf alone, first/middle/last in `all`, in `any`, in a beat: no finding of its own, the others still found in order | "flags are never declared" |
+| `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange` | NPC list and resource map changed after `of`: `begin()` is as before | restored from slice 4 |
+| `AdventureTest.anEncounterIsKnownByItsExactId` | gains the `Road Side` row; `anEncounterIdNeedNotBeASlug` deleted | slice 4 rows |
+
+### Mutation pass
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/mutate-story5.py` (the slice 4 list, updated, plus this slice's).
+Run after the last code edit (output in `mutate-story5.out`).
+
+Result after the validator's round (`revealed` cut, every row folded onto the ended story too, branch-effect
+mutants added: each event clearing the ending, ignored once ended, or emptying another part): 594 mutants, 582
+killed by a failing test, none failed to compile, 12 survivors, all equivalent:
+- 6: dropping `Adventure`'s copy of scenes, clocks, secrets, variants, beats or encounters. Nothing reads them after
+  `of`, so nothing can tell whose list it holds (the NPC and resource copies are now killed through `begin()`).
+- 3: comparing scene, clock or secret ids ignoring case. A `Slug` holds no uppercase letter.
+- 2: the fold writing `maxOf(0, event.value)` for a clock or a resource. The event cannot hold a value below 0.
+- 1: `begin()` leaving out resources that start at 0. A resource the story has no entry for reads 0.
+Swapping two branches of the fold does not compile: each branch reads its own event's fields.
+
+---
+
+## 8. Slice 6 in detail
+
+The whole-adventure checks, all in the one factory `Adventure.of`, in module `story` (still `api(project(":kernel"))`
+and nothing else). Oracle for every verdict and for the ORDER of findings:
+`/private/tmp/claude-501/s/881077021664/scratchpad/oracle-story6.ts` (output kept in `oracle-story6.out`), which runs
+the TS `validateAdventure` over the same adventures the Kotlin tests build, with the d6 fixture system and, for
+overlapping groups, the same system with a wider `outcomes`. Seven rows are also cases of `tests/loader.test.ts`
+"adventures" (named in the tests).
+
+### Every check of `validateAdventure` (`engine/story/adventure.ts`), in the order TS runs it
+
+| TS lines | Check | Here | Finding / where |
+|---|---|---|---|
+| 299-315 | a story file "must be a list"; each item against its zod schema | deferred: 14 (content adapter). What a schema refuses, the part's constructor refuses (slices 4, 5) | adapter `Issue` |
+| 329-331 | `adventure.yaml` against `AdventureInfoSchema` | constructors (resource `min(0)` throws in `Adventure`); title, party etc.: slices 8, 10, 19 (slice 4 table) | |
+| 332 | `scenes` "file is required" | deferred: 14 | |
+| 345-381 | encounters: outcomes schema, `system.encounters.parse`, "must be a list" | deferred: 14 (typed `Encounter`s by 0.1; the system's object beside its outcomes: 8) | |
+| 364 | content references of encounters collected | deferred: 9 (the registry is the first reader of a content reference; nothing here reads one) | |
+| 383 | duplicate scene ids | **ported** | `Duplicate.Scene(id)` |
+| 384 | duplicate NPC ids | **ported** | `Duplicate.Npc(id)` |
+| 385 | duplicate clock ids, across all factions | **ported** | `Duplicate.Clock(id)` |
+| 386 | duplicate faction ids | **ported**; brings `Faction(id, clocks)` and `FactionId` | `Duplicate.Faction(id)` |
+| 387 | duplicate secret ids | **ported** | `Duplicate.Secret(id)` |
+| 388 | duplicate encounter ids | **ported** | `Duplicate.Encounter(id)` |
+| 392 | duplicate variant ids | **ported**; brings `Variant.id`, `VariantId` | `Duplicate.Variant(id)` |
+| 393 | duplicate beat ids | **ported**; brings `Beat.id`, `BeatId` | `Duplicate.Beat(id)` |
+| 395-429, 462-488 | unknown scene, clock, NPC, resource, encounter, secret in an effect or a condition | already in `Adventure.of` (slice 4); now also for each result of a check choice | `UnknownReference(reference, from)` |
+| 430-455 | system effect: "no story effect", its args, its content references | deferred: 7 (`StoryEffect.System`, a typed kernel `SystemEffect`, so neither message can be written); its references: 9 | |
+| 489-510 | system predicate: "no predicate", its args | deferred: 7 (`Condition.System`) | |
+| 517-530 | a result named neither for an outcome key nor for a group | **ported** | `UndeclaredOutcome(scene, name)` |
+| 531-534 | an outcome no result covers | **ported** | `UncoveredOutcome(scene, outcome)` |
+| 535-539 | an outcome more than one result covers | **ported** | `OutcomeCoveredTwice(scene, outcome)` |
+| 556-558 | names in clock, variant and encounter-outcome effects | already (slice 4) | `UnknownReference` from `InClock(clock)`, `InVariant(variant)`, `AfterEncounter(encounter)` |
+| 560-568 | clock threshold above its max | already: `Clock` constructor (slice 4) | throws |
+| 569-570 | what an NPC knows | already (slice 4) | `UnknownReference` from `KnownBy(npc)` |
+| 571 | NPC `statsId` collected as a content reference | deferred: 9, with `Npc.statsId` (no reader here) | |
+| 573-576 | clue scenes | already (slice 4) | from `ClueOf(secret)` |
+| 577-580 | a beat's scene and condition | already (slice 4) | from `InBeat(beat)` |
+| 587-589 | scene `art` missing from the plugin's assets | deferred: 14, with `AssetPath`. Its input is the plugin's file list, which no other check of this slice needs and only the content adapter has | |
+| 590 | names in a text variant's condition | deferred: 7 (`textVariants`, slice 4 table) | |
+| 592-601 | duplicate choice id in a scene | already: `Scene` constructor (slice 4) | throws |
+| 602-606 | a direct choice's condition and effects | already (slice 4) | from `InScene(scene)` |
+| 607-617 | the check against the system's schema | deferred: 14 (a kernel `Check` object cannot be malformed, 0.1); the `check` field itself: 8 (`ResolveChoice`, its first reader) | |
+| 618 | `checkResults` | **ported** (the three rows above) | |
+| 619-622 | names in each result's effects; each result's gotos are exits of the scene | **ported** | `UnknownReference` from `InScene(scene)` |
+| 629 | unknown start scene | already (slice 4) | from `StartScene` |
+| 631-644 | what is reachable: from the start scene, each beat's scene, and every goto of a clock threshold, a variant option or an encounter outcome; then by every goto of every choice, whatever its condition | **ported** | |
+| 645-648 | a scene nothing leads to | **ported** | `UnreachableScene(scene)` |
+| 649-658 | no scene without choices is reachable | **ported** | `NoReachableEnding` |
+| 628 | reachability only when `adventure.yaml` parsed | no such state: an `Adventure` always has its start scene | |
+
+Order of findings, as TS: duplicates (scenes, NPCs, clocks, factions, secrets, encounters, variants, beats); unknown
+names in clock thresholds, variant options, encounter outcomes, what NPCs know, clue scenes, beats; then scene by
+scene and choice by choice: the condition's names, a check's undeclared results (as written) and then each outcome
+of the system in its order (uncovered or covered twice), each branch's names; the start scene; unreachable scenes
+in scene order; no reachable ending.
+
+### Files
+
+Kernel (`kernel/.../system/`):
+
+| File | Change |
+|---|---|
+| `OutcomeName.kt` (new) | value class: what a story calls the way a check came out, one outcome's key or a group. Not blank |
+| `Outcomes.kt` | `groups` is keyed by `OutcomeName` (its "needs a name" rule is now the type's); `named(name): List<OutcomeKey>?`, the key of that name alone, or the group's members as listed, or null (`keys.includes(name) ? [name] : own(groups, name)`, line 524) |
+
+Story (`story/.../story/`):
+
+| File | Type | Why it is in this slice |
+|---|---|---|
+| `Choice.kt` (changed) | sealed `Choice` (`id`, `condition`, `branches: List<Effects>`): `Direct(id, condition, effects)`, `Check(id, condition, results: Map<OutcomeName, Effects>)`, the results kept as a copy in the order written. `Check.coverage(outcomes, scene)` gives the three outcome findings | coverage reads the results' names; reachability and the unknown-name check read every branch |
+| `Faction.kt`, `FactionId.kt` (new) | `Faction(id, clocks)`, a copy | duplicate faction ids; `Adventure.of` takes factions and reads the clocks out of them |
+| `VariantId.kt`, `BeatId.kt` (new), `Variant.kt`, `Beat.kt` (changed) | ids | duplicate variant and beat ids; `InVariant(variant)` and `InBeat(beat)` now say which |
+| `Scene.kt` (changed) | `isEnding`: no choices | the reachable-ending check; the design doc's "a scene with no choices is an ending" |
+| `Finding.kt` (new) | sealed `Finding` | what `AdventureResult.Refused` holds |
+| `UnknownReference.kt` (changed) | now a `Finding` | |
+| `Duplicate.kt` (new) | sealed `Duplicate : Finding`, one data class per kind with its typed id | |
+| `UndeclaredOutcome.kt`, `UncoveredOutcome.kt`, `OutcomeCoveredTwice.kt` (new) | `(scene, name)` / `(scene, outcome)` | TS says the scene, not the choice |
+| `UnreachableScene.kt`, `NoReachableEnding.kt` (new) | `(scene)`; a data object | |
+| `Reachability.kt` (new) | `internal fun reachable(entries, exits): Set<SceneId>` | the graph walk, apart from what the adventure counts as an entry or an exit |
+| `Adventure.kt` (changed) | `of(outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters)` | below |
+| `AdventureResult.kt`, `ReferenceOrigin.kt` (changed) | `Refused(findings: List<Finding>)`; `InVariant(variant)`, `InBeat(beat)` | |
+
+No rendering: findings are typed values, and the adapter slice (14) turns each into an `Issue` with its file and
+the TS wording.
+
+### How `Adventure.of` is put together
+
+`of` builds the private `Adventure` from copies and asks it for `findings(outcomes)`; no finding, `Built`. `findings`
+only puts the checks in TS order. Each check is one small private function or one function elsewhere:
+`duplicateIds()` (eight lines over the one generic `repeated(ids)`), `unknownOutsideScenes()` (over `offstage()`,
+the clock, variant and encounter effects with their origins, which the entries of reachability read too),
+`inChoice(scene, choice, outcomes)` (the one place the per-choice order lives: condition, `Choice.Check.coverage`,
+branches), `unknown(from, references)`, `entries()`, `exits()`, and `reachable(entries, exits)` in `Reachability.kt`.
+Coverage sits on the check choice because it reads nothing but the choice's results and the system's outcomes. A
+list of check objects or a visitor was not built: the order is fixed by TS and two of the checks interleave per
+choice, so a plain sum in one function says it best.
+
+### Deliberate differences from the TS
+
+- A check choice's results keep the order written. TS reports undeclared results in a JavaScript object's key
+  order, which puts names that look like numbers first (`9`, `x`, `1` come out `1`, `9`, `x`). Pinned by
+  `OutcomeCoverageTest.undeclaredResultsAreFoundInTheOrderWritten`.
+- (Kept from slice 4) an encounter listed twice has its outcomes checked for each listing, and both listings'
+  gotos are entries; TS keeps outcomes by id. Such an adventure is refused for the duplicate either way. Pinned by
+  `AdventureTest.aPartListedTwiceIsCheckedTwice`.
+- A scene listed twice leads where its LAST listing does, and ends the story if either listing has no choices:
+  the same as TS (`edges.set`, `scenes.some`), pinned so it stays so.
+- An NPC listed twice is now refused, so "the last attitude wins" (slice 5) can no longer be seen; its test row
+  is deleted.
+- Clock threshold above max and duplicate choice ids still throw from their constructors (slice 4).
+
+### Deferred, with the slice that owns it
+
+| Not built | Why not now | Slice |
+|---|---|---|
+| `Choice.Check.check` (the kernel `Check`) | nothing reads it until the choice is resolved | 8 |
+| `Outcomes.pick` (the result for an outcome that came out) | its reader is `ResolveChoice`; coverage needs only name to keys, which is `named` | 8 |
+| Content references collected (encounters, `Npc.statsId`, system effects) | no reader until the registry resolves them | 9 |
+| Scene `art`, `AssetPath`, "missing asset" | needs the plugin's file list | 14 |
+| `Faction.name`, `goal`; `VariantOption.id` | no rule or reader here (TS checks no duplicate option ids) | unsliced / 10 |
+| Findings rendered as `Issue`s with a file and TS's words | the adapter's | 14 |
+| "file is required", "must be a list", zod issue paths | the adapter's | 14 |
+
+`StoryState`'s fold: the brief names a `maxOf(0, value)` guard to delete. There is none in the code (`grep maxOf`
+finds nothing under `kotlin/`); the two `maxOf` entries of slice 5 were MUTANTS that survived because the events
+forbid negatives. They stay in the mutation list as argued-equivalent.
+
+### Tests, each expected value from `oracle-story6.out` unless said otherwise
+
+| Test | Pins down | Oracle rows |
+|---|---|---|
+| kernel `OutcomesTest.aNameIsAKeyOrAGroupOfThem` | a key first, middle, last stands for itself; a group for its members as listed (unsorted, one empty, one naming a key twice); other case, a trailing space, two keys run together: null | TS line 524, cited |
+| kernel `OutcomesNameTest.cannotBeBlank` (then `OutcomeNameTest`) | the rule moved from `Outcomes` ("needs a name") | |
+| `DuplicateIdsTest.anIdAlreadyTakenIsFoundEachTimeItComesAgain` | 7 NPC lists: the pair first, split, last; three of one id; two ids by turns (`finch, crow, finch`); none | "npcs …" |
+| `DuplicateIdsTest.everyKindOfThingIsChecked` | in each of the 8 kinds one id taken three times and then another twice (`x, z, y, z, z, y`, so a sort, a reversal and a dedupe each change the answer), clocks repeating across factions and a faction's two clocks in an order that matters; 24 findings in TS order | "every kind" |
+| `DuplicateIdsTest.thingsOfDifferentKindsMayShareAnId` | one id for a scene, NPC, faction, clock, secret, encounter, variant and beat: built | "one id for one of each kind" |
+| `OutcomeCoverageTest.aCheckNeedsOneResultForEachOutcomeOfTheSystem` | 16 result sets on d6: sound in two orders and through the group; each key uncovered (first, middle, last); twice through the group; undeclared first, middle, last, two unsorted, wrong case | "d6 …" (4 are `loader.test.ts` cases) |
+| `OutcomeCoverageTest.aGroupCoversEachOutcomeItNames` | 12 result sets on the wider system: overlapping groups, two groups with the same members, a key covered three times found once, a group naming a key twice, an empty group, another system's key | "wide …" |
+| `OutcomeCoverageTest.outcomesAreToldApartByCase` | keys `hit` and `Hit` are two outcomes | "cased …" |
+| `OutcomeCoverageTest.undeclaredResultsAreFoundInTheOrderWritten` | the deliberate difference | "d6 miss,9,x,1" |
+| `OutcomeCoverageTest.everyCheckOfEverySceneIsAsked` | faulty checks first, last, alone in a scene, in the first, middle and last scene, each naming its scene | "every check of every scene" |
+| `OutcomeCoverageTest.aChecksResultsNameThingsLikeAnyEffects` | condition names, cover, then each result's names (an undeclared result's too) | "a check's condition, cover and results" |
+| `OutcomeCoverageTest.aCheckKeepsItsResultsWhenTheCallersMapChanges` | the copy | |
+| `ReachabilityTest.everySceneCanBeComeToAndTheStoryCanEnd` | 15 graphs (a check with no results is still a choice): start alone, island, island by beat, loop, a cycle with and without a way out, an island pointing in, two islands in unsorted order, an ending behind the last choice and without it, the only ending an island, a conditional-only scene and a goes-nowhere scene are not endings, an unreachable scene listed twice | same names (4 are `loader.test.ts` cases) |
+| `ReachabilityTest.aStartSceneThatIsUnknownLeadsNowhere` | unknown start with and without a beat | "unknown start…" |
+| `ReachabilityTest.aSceneListedTwiceLeadsWhereItsLastListingDoes` | three duplicate-scene graphs | "a scene listed twice …" |
+| `ReachabilityTest.everyWayIntoASceneCounts` | 17 scenes each with one way in (direct choice, a goto first of two, a goto in the middle of effects, a conditional choice, each check result, each encounter outcome, first and last clock threshold, variant option, beat); all present: built; each removed in turn: exactly its scene stranded (and the two behind the beat's, the last-listed scene leading to the one before it) | "every way in", "without by-…" |
+| `ReachabilityTest.aResultTheSystemNeverDeclaredStillLeadsSomewhere` | with and without the undeclared result | last two rows |
+| `AdventureTest.findsEverythingWrongAtOnceInTheOrderTypeScriptDoes` | 56 findings of every type, order pinned | "everything wrong at once" |
+| `AdventureTest.aPartListedTwiceIsCheckedTwice` | now with the 8 duplicates first, and one `Effects` under three results | "repeated parts" |
+| `AdventureTest.theFixtureAdventuresAreBuilt` | goblin-ambush and haunted-house as far as the model writes them | `loader.test.ts` "loads both sample adventures" |
+| `AdventureTest` others, `FactionTest.keepsItsClocks…` | slice 4 and 5 tests on the new world (`hallWith` adds the two exits) | "AdventureTest" section |
+
+### Mutation pass
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/mutate-story6.py`: the slice 5 list (minus the mutants of lines
+this slice rewrote) plus, for every check: dropped, inverted, cut to the first finding, walked without its first,
+last or middle element, pointed at the wrong collection or origin, reordered with its neighbour, deduplicated;
+reachability following only direct choices, only unconditional ones, only the first result, backwards, one step
+deep, or from the start scene alone; any scene, a conditional-only scene or a goes-nowhere scene taken for an
+ending; coverage counting distinct, counting only exactly two, sorting names. Result recorded below after the last
+code edit.
+
+Result, run after the last code edit (three shards on clones of the final tree, output in `mutate-story6.out`):
+957 mutants, 941 killed by a failing test, none failed to compile, 16 survivors, all equivalent:
+- 6: dropping `Adventure`'s copy of scenes, factions, secrets, variants, beats or encounters. Nothing reads them
+  after `of` returns, so nothing can tell whose list it holds.
+- 3: comparing scene, clock or secret ids ignoring case. A `Slug` holds no uppercase letter.
+- 2: the fold writing `maxOf(0, event.value)` for a clock or a resource. The event cannot hold a value below 0.
+- 1: `begin()` leaving out resources that start at 0. A resource the story has no entry for reads 0.
+- 3: `begin()` reading the NPCs reversed, sorted or distinct by id. NPC ids are unique in every built adventure
+  now, so the map is the same.
+- 1: dropping a scene's exits to itself. A scene that leads to itself is reached already.
+A first pass over the new mutants left 22 survivors; each was killed by a better test (the last scene holding a
+faulty check and an exit, one scene instance listed twice, a check with no results, a goto first of two, an id
+taken three times in an order no reversal keeps, two groups with the same members, keys differing by case, the
+middle variant holding the unknown name), and one mutant of my own that changed nothing observable was dropped.
+`OutcomeName`'s refusal wording is not pinned, as `OutcomeKey`'s is not.
+
+### Slice 6, validator round
+
+- **Blocking gap closed.** `SceneTest.aCheckChoiceSharesItsScenesIdsWithEveryOtherChoice`: direct + check, check +
+  direct and check + check sharing an id are refused; direct or check with different ids are built ("ids …" rows of
+  `oracle-story6.ts`). `Fixtures.check` takes an id. Mutants added: the duplicate-choice-id rule reading only
+  direct choices, only check choices, or skipping the first or last choice.
+- **More deliberate differences from the TS**, all the same JavaScript accident (an object lists keys that look
+  like numbers first), all kept in written order here:
+  - encounters listed `b`, `1`: TS reports the unknown names of `1`'s outcomes first. Pinned by
+    `AdventureTest.encountersAreCheckedInTheOrderListed` ("encounters b, 1").
+  - a check whose results are written `x`, `2`, `1`: TS looks through them as `1`, `2`, `x`. Pinned by
+    `OutcomeCoverageTest.aChecksResultsAreLookedThroughInTheOrderWritten` ("keys x, 2, 1").
+  - a blank result name is a finding in TS (`undeclared outcome " "`, row "blank result name") and cannot be
+    built here: `OutcomeName` refuses it. **Slice 14 (YAML adventures) owns turning that refusal into an issue.**
+- `Outcomes.groups` is private; only `named` reads it. `aGroupMayNameAnyKey` deleted; the copy test observes
+  through `named`.
+- `destinations`, `namedBy(effects)` live in `Effects.kt`, `namedBy(condition)` and `namedByLeaf` in
+  `Condition.kt`, as `internal` functions: what an effect or a condition names is known where it is defined.
+- `theFixtureAdventuresAreBuilt` is now `theStorySkeletonOfEachFixtureAdventureIsBuilt`.
+- `Adventure`'s six unobservable copies stay (the invariant demands them). **Slice 7's first accessors on
+  `Adventure` owe each copy its defensive-copy test.**
+
+Mutation after the validator round's last edit: 960 mutants, 944 killed, none invalid, the same 16 equivalent survivors.
+
+---
+
+## 9. Slice 7 in detail
+
+Split in two. **7a is built** and is everything below. **7b (the scene's decision) is not built**; what it holds is
+in section 1 and in the "still deferred" table here. Oracle for every expected value of 7a:
+`/private/tmp/claude-501/s/881077021664/scratchpad/oracle-story7.ts` (output in `oracle-story7.out`), which runs the
+TS `runStoryFrame`, `effectsFrame`, `evaluateCondition` (`engine/story/runtime.ts`), `applyEvent`
+(`engine/run/turn.ts`) and `validateAdventure` (`engine/story/adventure.ts`) over the adventure and the stories
+the Kotlin tests build (`Manor.kt`), with the d6 fixture system. Every frame is run with recording dice, and the
+script prints `ROLLED` if one draws: none does.
+
+### How the story reaches the rule system
+
+- The kernel's `GameSystem` is generic in the system's own classes so that it is only handed what it made. A
+  story that held a bare `SystemEffect` could only give it back through a cast. So the story's model is generic
+  too: `StoryEffect<out E : SystemEffect>`, `Condition<out P : SystemPredicate>`, and every part that holds one
+  (`Effects`, `Choice`, `Scene`, `ClockThreshold`, `Clock`, `Faction`, `VariantOption`, `Variant`, `Beat`,
+  `EncounterOutcomes`, `Adventure`, `AdventureResult`, `StoryFrame`, `StoryResult`). All are covariant, and a part
+  that holds nothing of the system's is typed `Nothing`, so an adventure with no system effect runs under any
+  system. No cast anywhere, and no rule system named.
+- The port is the story's own: `Rules<in E, in P>` with `holds(predicate): Boolean` and
+  `apply(effect): SystemResult`. Not the kernel seam itself, because `GameSystem.holds(predicate, state)` wants
+  the system's state, which the story must neither know nor carry (it would add a third type parameter to every
+  story function). Whoever runs the story (slice 10/11) implements it in two lines over the system and its
+  state; the tests do exactly that with the d6 fixture (`D6Rules`). Its parameter and result types are kernel
+  seam types only.
+- `Rules.apply` takes no dice and no state because the kernel's `applyEffect(effect)` takes none (slice 2a).
+  The TS hands a system effect a context with dice; the slice whose effect needs them widens the kernel seam and
+  this port together.
+
+### Every owed item and every TS behaviour in scope
+
+| Item (who owed it) | TS | 7a | Carried by | Test |
+|---|---|---|---|---|
+| `Condition.System`, reshaped `holds` (4, 5, 6) | `runtime.ts` 150-154 | **built** | `Condition.System(predicate)`; `holds(story, rules)` on every condition | `ConditionTest.whatOnlyTheRuleSystemKnowsIsAskedOfIt` |
+| "Unknown predicate" (TS throw) | 151-152 | cannot be written: the predicate is the system's own class | types | |
+| `StoryEffect.System` (4, 6) | 499-507 | **built** | `StoryEffect.System(effect)`; `applyFirst` hands it to `Rules.apply`, events as given, the system's frames before the story's | `RunFrameTest` rows "gain luck", `theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn` |
+| "Unknown effect"; `assertOwnEvents` | 500, 502 | cannot be written (typed effect; a system's events are its own classes, 0.1) | types | |
+| `SetFlag` (4, 5) | 386-390 | **built** | `StoryEffect.SetFlag(flag, value)` gives `FlagSet` | rows "raise/lower" |
+| `by` of the adjust effects (4, 5) | 411-421, 460-474 | **built** | `AdjustAttitude(npc, by)`, `AdjustResource(resource, by)` | rows |
+| Resource floor at 0 (5) | 467-470 | **built** | `adjusted(AdjustResource)`: `maxOf(0, have + by)` | rows oil -1 … -4, gold -1, favor -1; trails "floor then gain", "gain then floor" |
+| Clock max (5) | 399 | **built** | `Clock.advanced(value, by)` | rows dread/tide/dusk at, below and past the max |
+| Thresholds crossed (5) | 400-402 | **built** | `Clock.crossed(before, after)`: `before < value <= after`, in written order | rows: exactly reached, skipped over, not again, several, two of one value, unsorted |
+| Thresholds merged with the rest, goto replaced | 403-409 | **built** | `advance` in `ApplyEffects.kt` | "then after" rows; trails |
+| Goto goes last, the last one wins | 106-113 (`effectsFrame`) | **built**, as the frame's own invariant | `StoryFrame.ApplyEffects` orders what it is given | `StoryFrameTest`; trails "goto first/middle/last", "two gotos", "only gotos" |
+| The rest waits in its own frame | 372-376 | **built** | `following(rest)` | `whatWasStillToHappenWaitsInAFrameBehindTheFirstEffect` |
+| `goto` | 391-392 | **built** | gives `EnterScene` | `aGotoOnlyAsksForTheSceneToBeEntered` |
+| `story:enterScene` | 606-618 | **built** without the two hand-overs below | `run`: `SceneEntered` | `enteringASceneSaysSoAndAsksForNothingMore` |
+| …the director's turn after it (`DIRECTOR_FRAME`) | 617, 545-574 | deferred: **8** (beats) | | |
+| …`system.sceneEntered` | 607-608 | deferred: **18** | | |
+| Reveal picks this scene's clue, else the first (4, 5) | 475-498 | **built** | `Secret.clueIn(scene)`, `Clue(scene, text)` | rows "reveal …"; trail "reveal before the goto lands" |
+| `SecretRevealed`, `revealed` (5) | `turn.ts` 131-135 | **built** | event; `StoryState.revealed(secret)` | `StoryStateTest` |
+| `ClueRevealed` (2, 5) | `events.ts` narrative `clueRevealed` | **built** as a story event that folds into nothing | `StoryEvent.ClueRevealed(secret, text)` | `StoryStateTest`, reveal rows |
+| "Unknown clock", "Unknown secret" (TS throws) | 397, 479 | **built**, same words | `Adventure.clock(id)`, `secret(id)` | `anEffectCanOnlyMoveAClockOrRevealASecretTheAdventureHas` |
+| First accessors on `Adventure` and their copy tests (5, 6) | | **built** for secrets; clocks are read out of the factions when the adventure is made, so the factions copy cannot be observed | `clock(id)`, `secret(id)` (internal) | `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange` |
+| New names in `Adventure.of`'s findings (6) | `adventure.ts` 395-455, 489-510 | **built**: a flag set, a system effect and a system predicate name nothing of the adventure's | `namedBy` in `Effects.kt`, `Condition.kt` | `AdventureTest.aFlagSetAndWhatOnlyTheRuleSystemKnowsNameNothingOfTheAdventures`, `eachFixtureAdventureIsBuilt` |
+| "no story effect", "no predicate", bad args | `adventure.ts` 430-455, 489-510 | cannot be written (typed) | | |
+| Value equality (5) | | **built** where compared: `StoryEffect` and `StoryEvent` are data classes | | every row compares them |
+| `GameEvent` marker (2a, owed to 10) | | **built** now: `StoryResult.events` is the first list to hold story and system events | `kernel.system.GameEvent` | |
+| `startEncounter` | 422-459 | deferred: **8**. `applyFirst` stops there with `TODO` | | |
+| `story:resolveChoice`, `story:afterEncounter`, `story:director` | 299-361, 516-574 | deferred: **7b** (a direct choice), **8** | | |
+| `storyDecision`, `sceneText`, labels, a missing condition holding, dead ends and endings | 181-191, 246-282 | deferred: **7b** | | |
+| `restsHere`, `sceneHere`, `sceneActionsHere`, `restTaken` | 199-244 | deferred: **18** | | |
+| `tests/scene.test.ts` | | D&D scene effects: **25** | | |
+
+### Files
+
+Kernel: `system/GameEvent.kt` (new marker), `system/SystemEvent.kt` (now a `GameEvent`).
+
+Story main (`story/src/commonMain/.../story/`):
+
+| File | What |
+|---|---|
+| `Rules.kt` (new) | the port |
+| `StoryFrame.kt` (new) | sealed `StoryFrame<out E>`: `ApplyEffects(effects)`, whose effects are always in the order they happen (everything but gotos, then the last goto), and `EnterScene(scene)` |
+| `StoryResult.kt` (new) | `events`, `systemFrames` (run first), `storyFrames`. Two lists of frames, not the TS's one, so the story's stay typed and whoever runs them needs no cast; every TS handler puts the system's frames first |
+| `RunFrame.kt` (new) | `Adventure.run(frame, story, rules)`: one line a frame |
+| `ApplyEffects.kt` (new) | `applyFirst`: the first effect happens, one small function an effect, and the rest follow in a frame |
+| `Clue.kt` (new), `Secret.kt` | `Clue(scene, text)`, text not empty (`adventure.ts` 188); `Secret(id, clues)`, `clueIn(scene)` |
+| `Clock.kt` | `advanced`, `crossed` |
+| `StoryEffect.kt`, `Effects.kt`, `Condition.kt` | generic; `SetFlag`, `System`, `by`; data classes; what each names |
+| `StoryEvent.kt`, `StoryState.kt` | data classes; `SecretRevealed`, `ClueRevealed`; `revealed(secret)` |
+| `Adventure.kt` | generic; `clock(id)`, `secret(id)` |
+| the other model files | type parameters only |
+
+Story tests: `RunFrameTest`, `StoryFrameTest`, `ClueTest` (new); fixtures `Manor.kt`, `Playing.kt`, `D6Rules.kt`
+(the real d6 system behind the port) and `TollRules.kt` (a hand-written rule system whose effect asks for frames,
+which d6's never does). `story`'s tests now depend on `:testing:system-d6`; its main code still sees the kernel
+only. Every test added or touched is laid out as Given / When / Then with the expected value named `expected…` under
+Given, the result bound to `actual…` under When, and nothing but assertions over those names under Then (owner's
+rule 9): `AdventureTest`,
+`BeatTest`, `ConditionTest`, `EffectsTest`, `OutcomeCoverageTest`, `ReachabilityTest`, `SecretTest`,
+`StoryStateTest` were touched because the model's types changed under them. Untouched test files are left for
+the separate pass.
+
+### Deliberate differences from the TS
+
+- **Goto-last is the frame's invariant, not a helper callers must remember.** TS orders effects in `effectsFrame`
+  and builds raw `story:applyEffects` frames for what is left. Kotlin's `ApplyEffects` orders whatever it is
+  given. The same frames result, since what is left of an ordered list is ordered. It follows that nothing can
+  come after a goto, so the goto branch gives only `EnterScene` (TS: `[enterScene, ...remaining]`, where
+  `remaining` is always empty for the same reason).
+- **No empty frame.** `ApplyEffects` holds `Effects`, which is never empty; TS runs an empty one to nothing.
+  Slice 8 (`onDefeat ?? []`) decides how it says "nothing to do".
+- **`revealed` answers whether a secret is out.** TS keeps a list that can hold a secret twice; nothing reads
+  it. Pinned by `StoryStateTest.aSecretOnceOutStaysOutWhateverIsRevealedNext`.
+- **`ClueRevealed` is a story event** (decided in slice 2: only the story emits it).
+- **Entering a scene asks for nothing more** until slice 8 (director) and 18 (`sceneEntered`).
+- **A system effect is not given dice** (kernel seam as built).
+- **The story's frames and the system's are two lists** in `StoryResult` (above).
+- `StoryFrame` does not implement the kernel's `Frame` yet: nothing holds the two together until the run's
+  stack (slice 10).
+
+### Still deferred, with the slice that owns it
+
+| Not built | Slice |
+|---|---|
+| Value equality of `Condition`, `Effects`, `StoryFrame.ApplyEffects` | the first to compare one (8: `AfterEncounter` holds effects; 12: saves) |
+| A missing condition (`when` absent) holding; choice `label`; scene `text`, `title`; `textVariants` and their names in the findings | 7b |
+| `Adventure`'s copies of scenes (7b), variants (10), beats, encounters (8), factions (never observable while clocks are read out at construction) | as listed |
+| `Secret.truth`, `spoilerTerms` | with the UI (no engine reader in TS either) |
+| `StartEncounter` applied; the director; `ResolveChoice` for a check | 8 |
+| Dice handed to a system effect; `Rules.apply` with a context | the first system whose effect rolls (D&D, 25) |
+
+### Tests (expected values from `oracle-story7.out` unless said)
+
+Stories shared by the rows (`manorStories()`): fresh, busy (in the hall, dread 2, crow 5, oil 1, flag lit, knock
+revealed), ended, in attic, in cellar, dread 4, dread 5, tide 1, tide 2, dusk 1.
+
+| Test | Pins down | Oracle rows |
+|---|---|---|
+| `StoryFrameTest.aGotoWaitsForEverythingElseAndOnlyTheLastOneLands` | 11 effect lists: no goto, only one, first, middle, last, two (the later kept), two already last, three, only gotos, one scene twice, back to the first | "goto goes last" |
+| `RunFrameTest.anEffectSaysWhatCameOfItAndWhatItSetsOff` | 61 rows, each effect from two or more stories (the ended one among them for every kind of effect): events and the effects set off | "one effect …" first lines |
+| `RunFrameTest.whatWasStillToHappenWaitsInAFrameBehindTheFirstEffect` | the same rows with one effect after: it comes before what was set off, a goto still last | "then after" lines |
+| `RunFrameTest.aGotoOnlyAsksForTheSceneToBeEntered`, `enteringASceneSaysSoAndAsksForNothingMore` | no event from a goto; one event and no frame from an entry | "goto" |
+| `RunFrameTest.theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn` | the system's two frames, in its order, then the story's | "toll 3" |
+| `RunFrameTest.effectsHappenInOrderEachSeeingWhatTheOnesBeforeItDidAndTheGotoLast` | 22 trails run to the end, every event in order | "trails" |
+| `RunFrameTest.anEffectCanOnlyMoveAClockOrRevealASecretTheAdventureHas` | the two refusals | "unknown" |
+| `ConditionTest.whatOnlyTheRuleSystemKnowsIsAskedOfIt` | `hasLuck` 1, 2, 3 alone, inside `all` and `any`, in five runs (no luck on record, 0 to 3) | "system predicate" |
+| `StoryStateTest` (revealed rows, `aSecretOnceOutStaysOut…`) | folding the two reveal events onto busy and ended | "folding the reveal events" |
+| `AdventureTest.aFlagSetAndWhatOnlyTheRuleSystemKnowsNameNothingOfTheAdventures` | first, middle, last among unknown names, in effects, `all`, `any`, alone | "what a flag … name" |
+| `AdventureTest.eachFixtureAdventureIsBuilt` | the two fixture adventures in full, with `d6:gainLuck`, `d6:hasLuck` and their flags | `loader.test.ts` "loads both sample adventures" |
+| `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange` | now also the secrets | |
+| `ClueTest.aClueSaysSomething` | "", " ", "Ash" | "clue text" |
+| `SecretTest` | as slice 4, counted in clues | |
+
+### Mutation pass
+
+`mutate-story7.py`: the slice 6 list carried over the rewrite (`mutate-story7-fix.py` respells each target; none
+lost) plus this slice's (`mutate-story7-new.py`): for every effect its event dropped, doubled, computed from the
+wrong value or the wrong story; the rest dropped, doubled, reversed, cut; goto first, all gotos kept, the first
+kept, none moved; every comparison and clamp of the clock and the resource; thresholds fired again, early, late,
+sorted, deduplicated, one frame each; the clue first, last, last-in-scene; the system's events or frames dropped,
+doubled, reversed; each fold clearing what is revealed. No dice are drawn by these frames, so there is no draw to
+add, drop or reorder. Result recorded below after the last code edit.
+
+Result, run after the last edit of main or test code (four shards on clones of the final tree, output in
+`mutate-story7.out`): 1197 mutants, 1181 killed by a failing test, none failed to compile, none hung, 16 survivors,
+all equivalent:
+- 5: dropping `Adventure`'s copy of scenes, variants, beats, encounters or factions. Nothing reads the first four
+  after `of` returns (7b, 8, 10 will), and the clocks are read out of the factions when the adventure is made.
+  The secrets copy is now killed through the reveal.
+- 3: comparing scene, clock or secret ids ignoring case. A `Slug` holds no uppercase letter.
+- 2: the fold writing `maxOf(0, event.value)` for a clock or a resource. The event cannot hold a value below 0.
+- 4: `begin()` reading the NPCs reversed, sorted or distinct by id (ids are unique in a built adventure), or
+  leaving out resources that start at 0 (a resource with no entry reads 0).
+- 1: dropping a scene's exits to itself. A scene that leads to itself is reached already.
+- 1: handing a system effect to `Rules.apply` twice and keeping the first answer. The port changes nothing, so
+  asking twice cannot be seen.
+Earlier passes of this slice left real survivors, each killed by a better row: an attitude past the highest and
+below the lowest the rows reached (crow +4, crow -5), a threshold that does one thing twice and then another
+(dusk), a secret whose first two clues share a scene and whose last stands alone (knock), one clue object listed
+twice in a secret, and a test driver that now stops a frame that keeps asking for itself (two mutants hung
+before). Two mutants of my own that changed nothing were dropped from the list.
+
+### Slice 7a, validator round
+
+- **`Adventure.run` is `internal` until slice 8.** An effect that starts an encounter still stops the run with
+  `TODO`, and an adventure `Adventure.of` accepts can hold one, so no outside caller may reach it yet.
+  `RunFrameTest.startingAnEncounterStopsTheRunRatherThanSkippingIt` pins that it stops, from two stories and with
+  an effect after it, so "skip the encounter" no longer survives. **Slice 8 builds the hand-over, deletes that
+  test and makes `run` public again.**
+- `applyFirst` takes the `StoryFrame.ApplyEffects` itself, the one type that keeps a goto last, not bare `Effects`.
+- `Adventure` no longer keeps its factions: it takes their ids and their clocks when it is made, and nothing reads
+  a faction afterwards, so the copy that could never be observed is gone. The copies of scenes, variants, beats
+  and encounters stay for their readers in 7b, 8 and 10.
+- `RunFrameTest`'s rows now run every effect from two or more stories and carry the oracle's "@ ended" rows for
+  flag, attitude, resource, reveal, luck, goto and entering a scene; the toll runs from two stories.
+- The kernel's tests name no rule system: `SystemRequirementTest` and `SystemDefinitionTest` use the id `rules`
+  (and were laid out by rule 9, with whole refusal messages where they matched a part).
+- **For the restructuring pass:** `FlagId` and `NpcId` have no `toString()`, so they print as `FlagId(slug=x)`
+  where the other ids print the bare slug. Nothing in main reads either (only a failed assertion's message shows
+  one), so none was added: add it with the first message that prints a flag or an NPC.
+- **For slice 10 (the run's loop), two things `StoryResult` leaves untyped:**
+  - `events: List<GameEvent>` holds the story's events and the system's behind one marker, and the test driver
+    (`Playing.kt`) already needs `filterIsInstance<StoryEvent>()` to fold the story's. Slice 10 must type the two
+    families (a sealed pair, or two lists with their order kept) so the loop folds each without a type test.
+  - `systemFrames: List<Frame>` keeps the kernel's untyped `Frame`, which only moves the downcast to the
+    system's `OwnFrame` to whoever runs them. Slice 10 must carry the system's frame type through (the kernel's
+    `SystemResult.frames` included) so `GameSystem.runFrame(frame: OwnFrame)` is called without a cast.
+
+Mutation after the validator round's last edit (`mutate-story7.out`): story, 1199 mutants, 1183 killed by a
+failing test, 15 survivors, all equivalent (the 16 of the first pass less the factions copy, which no longer
+exists), and 1 that no longer compiles and has nothing left to mutate (reading a clock out of the first faction:
+the adventure keeps no factions). The three new mutants that skip an encounter instead of stopping are killed.
+Kernel (`mutate3.py`, the slice 2 list, rerun because two kernel tests were rewritten): 47 mutants, 46 killed, 1
+equivalent: taking the system from between the first and the last `@`. With one `@` it is the same text, and with
+two the range, read from after the first, never parses.
+
+## 10. Restructuring pass
+
+A behaviour-preserving pass over everything built so far (slices 1 to 7a), in four commits on `claude/kotlin-rewrite`.
+No rule, message, factory or event changed. `rename-map.md` (beside this file) lists every old name and its new one,
+for the D&D branch.
+
+| Step | Commit | What |
+|---|---|---|
+| 1 | `3211125` | `kotlin/kernel` and `kotlin/story` move under `kotlin/domain/` (a folder, no `build.gradle.kts`): `:domain:kernel`, `:domain:story`. `testing/system-d6` stays. `ci.yml` names no module, so it is unchanged. |
+| 2 | `62efcd3` | Packages by subdomain (below). |
+| 3 | `3c441d2` | Value objects nested in their owner (below). |
+| 4 | `874c637` | Every test Given / When / Then; fakes in files of their own. |
+
+### Packages and what depends on what
+
+Kernel (`com.yonatankarp.reroll.kernel`), no root-package file left:
+
+| Package | Holds |
+|---|---|
+| `dice` | `Dice` (+ `Dice.Roll`), `SeededDice`, `RngState` |
+| `version` | `Version`, `CaretRange` |
+| `plugin` | `PluginId`, `SystemRequirement` |
+| `content` | `ContentId`, `ContentKind`, `Issue` |
+| `system` | the `GameSystem` seam and all it names, and `SDK_VERSION` |
+
+```
+dice    -> (nothing)
+version -> (nothing)
+plugin  -> version
+content -> plugin
+system  -> dice, version, plugin, content
+```
+
+Story (`com.yonatankarp.reroll.story`), no root-package file left:
+
+| Package | Holds |
+|---|---|
+| `plot` | An adventure's parts and where a run's story stands among them: `Slug`, `FlagId`, `ResourceId`, `Scene`, `Choice`, `Condition`, `Bounds`, `StoryEffect`, `Effects`, `Clock`, `Faction`, `Npc`, `Secret`, `Clue`, `Variant`, `Beat`, `EncounterOutcomes`, `StoryState`, `StoryEvent`, `EndReason`, and the port `Rules` |
+| `finding` | `Finding` and its family (`Duplicate`, `UnknownReference`, `UndeclaredOutcome`, `UncoveredOutcome`, `OutcomeCoveredTwice`, `UnreachableScene`, `NoReachableEnding`), `Reference`, `ReferenceOrigin` |
+| `adventure` | `Adventure`, `AdventureResult`, and the checks `Adventure.of` runs: `reachable`, `destinations`, `namedBy`, `coverage` |
+| `frame` | `StoryFrame`, `StoryResult`, `run`, `applyFirst` |
+
+```
+plot      -> kernel.system
+finding   -> plot, kernel.system
+adventure -> plot, finding, kernel.system
+frame     -> plot, adventure, kernel.system
+```
+
+Why `plot` is one package and not `scene`, `clock`, `npc`, `secret`, `effect`, `state`: those six depend on each other in
+a ring, and step 3 closes it tighter. An effect names a scene, a clock, an NPC and a secret (`Scene.Id`, `Clock.Id`,
+`Npc.Id`, `Secret.Id`); a scene's choices and a clock's thresholds hold effects; a clue lies in a scene; a condition
+is asked of a `StoryState`, which is keyed by those same ids. Any cut through that ring is a package cycle, so the
+ring is one package and only what hangs off it is split away. `Slug`, `FlagId`, `ResourceId`, `Bounds`, `EndReason`
+and `Rules` sit below the ring and could be cut out, but each would be a package of one to three files named for a
+building block, so they stay with what uses them. `Faction`, `Variant`, `Beat` and `EncounterOutcomes` are in `plot`
+because a `Duplicate` and a `ReferenceOrigin` name their ids, and `finding` must not look up at `adventure`.
+
+Three things moved so that `plot` looks at neither `finding` nor `adventure`, none of them widened past `internal`:
+- `Choice.Check.coverage` (internal, built `Finding`s) is now the internal extension `Choice.Check<*, *>.coverage` in
+  `adventure/OutcomeCoverage.kt`. `results` stays private; the extension reads the new
+  `internal val resultNames: Set<Outcomes.Name>`, the results' names in the order written.
+- `namedBy(effects)` and `namedBy(condition)` (internal, built `Reference`s) are in `adventure/NamedBy.kt`.
+- `destinations(effects)` (internal) is in `adventure/Reachability.kt`, beside `reachable`.
+`Finding`'s KDoc names `Adventure.of` in code font, not as a link, so `finding` imports nothing from `adventure`.
+
+`testing/system-d6` keeps its one flat package: eleven small files of one fixture system.
+
+Tests mirror the main packages. The story's shared fixtures and fakes (`Fixtures.kt`, `Manor.kt`, `Playing.kt`,
+`D6Rules.kt`, `TollRules.kt`) are in `story.fixtures` (test sources only), imported by name. `FactionTest` stays in
+`plot` and still reads the faction's clocks through an adventure, as before.
+
+### Nested value objects
+
+| Was | Is | |
+|---|---|---|
+| `EncounterId` | `Encounter.Id` | |
+| `OptionId` | `Option.Id` | |
+| `OutcomeKey`, `OutcomeName` | `Outcomes.Key`, `Outcomes.Name` | a key and a name are only ever an `Outcomes`' own; `CheckResult` and a check choice hold one |
+| `DiceRoll` | `Dice.Roll` | |
+| `SceneId` | `Scene.Id` | |
+| `ChoiceId` | `Choice.Id` | still only made by `Choice.Id.parse` |
+| `ClockId`, `ClockThreshold` | `Clock.Id`, `Clock.Threshold` | |
+| `NpcId` | `Npc.Id` | |
+| `SecretId` | `Secret.Id` | |
+| `FactionId` | `Faction.Id` | |
+| `VariantId`, `VariantOption` | `Variant.Id`, `Variant.Option` | |
+| `BeatId` | `Beat.Id` | |
+
+Stays top-level, because:
+- `FlagId`, `ResourceId`: there is no `Flag` or `Resource` type; an adventure never declares a flag, and a resource is
+  an entry in a map.
+- `ActorId`, `PluginId`, `ContentId`: there is no `Actor`, `Plugin` or `Content` type.
+- `Slug`: shared by every id.
+- `Clue`: it belongs to a `Secret` alone, but it has no owner's prefix to lose and is a thing a party finds, with its own
+  rule and test; nesting it was not asked for.
+- `Bounds`: shared by three kinds of `Condition`. `EndReason`: shared by `StoryState` and `StoryEvent`.
+- `CaretRange`, `ContentKind`, `Kind`, `CheckResult`, `SystemResult`, `StoryResult`, `AdventureResult`,
+  `EncounterOutcomes`, `Reference`, `ReferenceOrigin`: not one type's own value, or not a value object.
+
+Every validation rule and factory is as it was; only the declaration moved. Inside its owner's file a nested name is
+written bare (`Id`). In `Duplicate.kt`, `Reference.kt` and `Condition.kt` the file's own nested classes take the
+owners' names (`Duplicate.Scene`, `Condition.Clock`), so the ids are imported under their old names there
+(`import …plot.Scene.Id as SceneId`).
+
+How ids print was left alone by the pass and settled in the fix round below: every id now prints as its bare slug.
+
+### Tests
+
+Every `@Test` in the three modules now has `// Given`, `// When`, `// Then`, once each and in that order; expected values
+are named `expected…` under Given, results `actual…` under When, and Then holds only assertions over those names
+(`actual.message`, `actual.events` of a result bound under When included). Converted in this pass: story
+`BoundsTest`, `ChoiceIdTest`, `ClockTest`, `DuplicateIdsTest`, `FactionTest`, `NpcTest`, `SceneTest`, `SlugTest`,
+`StoryEffectTest`, `StoryEventTest`, `VariantTest`; every kernel test file but `SystemRequirementTest` and
+`SystemDefinitionTest` (already done); both d6 test files.
+
+What a conversion changed about a test, each at least as strong as before:
+- A loop of assertions became one comparison of a table of expected values with a table of actual ones, so a
+  failure shows every row, not the first.
+- Where a test only asked that something be refused (`assertFailsWith` alone, or `assertContains` on part of the
+  message), it now compares the whole message (kernel ids, `Option`, `Decision`, `Outcomes`, `PluginId.of`,
+  `CaretRange.of`, `ContentId`, `SeededDice`, `GameSystem.resolveCheck`; d6 `D6Encounter`, `GainLuck`, `HasLuck`,
+  `ChooseCost`).
+- `PluginIdTest.aPluginIdWrittenInCodeMustBeValid` still takes its expected value from `PluginId.parse`: the rule under
+  test is "the same as parse".
+- `D6SystemTest.aRoundOfThreeOrFourAsksThePlayerForACost` casts the frame to `AwaitDecision` under When where it
+  asserted the type before; a wrong frame fails the test either way.
+
+Fakes and fixtures: `CoinSystem` (with `Toss` and `Tossed`) and `Picked` left `GameSystemTest` and `DecisionTest` for
+`kernel/system/CoinSystem.kt` and `Picked.kt`. `D6Rules` and `TollRules` already had files of their own. No mocking
+library anywhere.
+
+Test counts, before and after: kernel 42 and 42, system-d6 18 and 18, story 70 and 70. One test moved class:
+`aPluginIdWrittenInCodeMustBeValid` from `ContentIdTest` to the new `kernel.plugin.PluginIdTest`, beside `PluginId`.
+
+### Mutation pass
+
+(Corrected in the fix round below: the story figures in the table are what the script reports now, not what its one
+full run measured.)
+
+`mutate-restructured.py` (scratchpad) reruns the earlier lists on the new tree. Each list was dumped at `f27057a`,
+before anything moved (`rs/M-*.json`: old path, target text, mutant text), and the script carries every mutant to the
+file its target now lives in and to the names it now has (`rs/step3.py` holds the rename rules). No mutant was lost.
+Run on a clone of the final tree (`874c637`), one Gradle build at a time.
+
+| List | Before (`f27057a`) | After (`874c637`) |
+|---|---|---|
+| Story (`mutate-story7.py`) | 1199 mutants, 1183 killed, 15 equivalent survivors, 1 that does not compile | the same: 1183 killed, the same 15 survivors, the same 1 that does not compile |
+| Kernel (`mutate3.py`) | 47 mutants, 46 killed, 1 equivalent survivor | the same: 46 killed, the same survivor |
+| Older kernel and d6 lists (`mutate.py`, `mutate2.py`; 202 mutants still have a target, 39 were stale before this pass) | never recorded | 185 killed, 15 survivors, 2 that do not compile |
+
+Output: `mutate-restructured-story.out`, `-kernel.out`, `-old.out`.
+
+- Story: the one full run (`mutate-restructured-story.out`) measured `killed 1174 survived 15 invalid 10`, not the
+  table's figures. Nine of the ten invalid ones (444, 505 to 507, 894 to 898) had stopped compiling in the carrying,
+  not through the tests: a mutant that names `UndeclaredOutcome`, `UncoveredOutcome`, `OutcomeCoveredTwice`, `Scene`,
+  `Slug` or `results.keys` no longer compiled in a file that now imports differently. The script was then taught to
+  spell such a name out in full (`qualify`) and to read `resultNames` (`MOVED`), but only those nine were run again,
+  and the output file was never replaced. The validator ported the nine by hand (`v7/ported.py`) and found all nine
+  killed. Fix round: the script as it stands carries the nine in those spellings by itself; run on indexes 444, 505
+  to 507, 894 to 898 and 1162 it reports nine killed and one invalid (1162, the faction mutant with nothing left to
+  mutate), which with the 1174 and 15 of the full run is 1183 / 15 / 1. The whole list is run again in one piece
+  with slice 7b.
+- Older lists: their 15 survivors all mutate `D6System`'s definition (its outcome order and group, content folders and
+  kind names), which no test has read since the tests that did were replaced in later slices; the 2 that do not
+  compile name things later slices removed. `rs/base-old-survivors.py` ran the same 17 on the tree as it was at
+  `f27057a`: the same 15 survive and the same 2 do not compile there. So nothing the pass touched let one through.
+  They are a gap the fixture system had before this pass, for whoever next works on `testing/system-d6`.
+
+### Fix round (validator findings on the pass)
+
+- **Every id prints as its slug.** `Npc.Id`, `Faction.Id`, `Variant.Id`, `Beat.Id` and `FlagId` have the
+  `toString()` the other ids had. Read by `DuplicateIdsTest.aFindingPrintsTheIdAsItWasWritten` (one duplicate of each
+  of the eight kinds) and `StoryEffectTest.anEffectPrintsAFlagAsItWasWritten`.
+- **The story's tests read the d6 outcomes from the d6 system.** `fixtures.D6` is `D6System.definition.outcomes`,
+  not a second spelling of them, so the outcome order, the group's name and its members are checked by every
+  coverage test (three of the fifteen old survivors).
+  `D6SystemTest.saysWhatTheTypeScriptFixtureSaysItIs` pins the rest of the definition against the TypeScript
+  fixture (`oracle-d6-definition.ts`: id, outcome keys, the `notMiss` group, content folders and their id prefixes,
+  and each kind's name with its class). `d6:chooseCost` is the one name TypeScript has no word for: its decision
+  resumes into a `d6:payCost` frame.
+- **Two equal rolls are recorded twice.** `DiceTest.recordsEachRollInOrderWithTheRangeItWasRolledIn` goes on to a
+  second `Roll(6, 5)` (`oracle-dice-equal.ts`), so `rolls` as `recorded.distinct()` fails.
+- **Test classes of nested types are named `<Owner><Nested>Test`:** `EncounterIdTest`, `OptionIdTest`,
+  `ChoiceIdTest` already were; `OutcomeKeyTest` and `OutcomeNameTest` are now `OutcomesKeyTest` and
+  `OutcomesNameTest`. A nested type tested inside its owner's test class (`Clock.Threshold` in `ClockTest`,
+  `Variant.Option` in `VariantTest`, `Dice.Roll` in `DiceTest`) has no class of its own to name.
+- **Why `plot` cannot be cut by nesting alone, said plainly.** With the ids nested in their owners, `scene`,
+  `clock`, `people`, `knowledge`, `effect` and `state` cannot be separate packages: every edge that closes the ring
+  goes through a nested id (`StoryEffect` names `Scene.Id`, `Clock.Id`, `Npc.Id`, `Secret.Id`; `Clue` names
+  `Scene.Id`; `StoryState` is keyed by all of them; `Scene` and `Clock` hold effects). The two ways out are to
+  un-nest the ids into a package below the ring, or to cut only `state` (`StoryState`, `StoryEvent`, `EndReason`,
+  `Condition`, `Bounds`, `Rules`) from the parts. **The owner decides between them; nothing was moved.**
+- Test counts after the fix round: kernel 42, system-d6 19, story 72.
+- Mutation after the fix round, on a clone of its tree: the older kernel and d6 lists (`mutate-restructured.py old`,
+  output `mutate-fix-old.out`) give 200 killed, no survivor and the same 2 that do not compile, so all fifteen d6
+  definition survivors are gone. Six mutants of this round's own (`mut-a.json`: each new `toString()` printing as it
+  did before, and a roll not recorded when an equal one already is) are all killed.

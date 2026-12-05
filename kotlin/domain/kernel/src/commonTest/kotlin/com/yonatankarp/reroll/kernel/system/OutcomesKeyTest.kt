@@ -4,18 +4,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class OutcomeNameTest {
-    // Rule: a story's results are found by this text, so text nobody could see or type is refused. It is the rule
-    // an outcome group's name had in Outcomes.
+class OutcomesKeyTest {
+    // Rule: other values refer to this one by its text, so text nobody could see or type is refused.
     @Test
     fun cannotBeBlank() {
         // Given
         val blank = listOf("", " ", "\t\n")
-        val expected = blank.associateWith { "An outcome name can't be blank" }
+        val expected = blank.associateWith { "An outcome key can't be blank" }
 
         // When
         val actual = blank.associateWith { text ->
-            assertFailsWith<IllegalArgumentException> { Outcomes.Name(text) }.message
+            assertFailsWith<IllegalArgumentException> { Outcomes.Key(text) }.message
         }
 
         // Then

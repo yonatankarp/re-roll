@@ -10,8 +10,10 @@ import com.yonatankarp.reroll.kernel.system.Encounter
 import com.yonatankarp.reroll.kernel.system.Frame
 import com.yonatankarp.reroll.kernel.system.NarrativeEvent
 import com.yonatankarp.reroll.kernel.system.Option
+import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemEvent
+import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -41,7 +43,51 @@ private data class Asked(
     val options: List<Pair<String, String>>,
 )
 
+/** What a system says it is, as a test can compare it. */
+private data class Defined(
+    val id: String,
+    val outcomes: List<String>,
+    val notMiss: List<String>?,
+    val contentKinds: Map<String, String>,
+    val kinds: List<Pair<String, KClass<*>>>,
+)
+
 class D6SystemTest {
+    // d6System's id, outcomes, contentKinds, frames, eventSchemas, storyEffects and storyPredicates
+    // (oracle-d6-definition.ts). "d6:chooseCost" is Kotlin's own: the TypeScript decision resumes into a d6:payCost
+    // frame the answer is written into, where Kotlin's resumes through a class that must have a name to be saved by.
+    @Test
+    fun saysWhatTheTypeScriptFixtureSaysItIs() {
+        // Given
+        val expected = Defined(
+            id = "d6",
+            outcomes = listOf("hit", "mixed", "miss"),
+            notMiss = listOf("hit", "mixed"),
+            contentKinds = mapOf("tricks" to "trick", "foes" to "foe"),
+            kinds = listOf(
+                "d6:round" to D6Frame.Round::class,
+                "d6:payCost" to D6Frame.PayCost::class,
+                "d6:chooseCost" to ChooseCost::class,
+                "d6:luckChanged" to LuckChanged::class,
+                "d6:gainLuck" to GainLuck::class,
+                "d6:hasLuck" to HasLuck::class,
+            ),
+        )
+
+        // When
+        val definition = D6System.definition
+        val actual = Defined(
+            id = definition.id.value,
+            outcomes = definition.outcomes.keys.map { it.value },
+            notMiss = definition.outcomes.named(Outcomes.Name("notMiss"))?.map { it.value },
+            contentKinds = definition.contentKinds.mapValues { it.value.idPrefix },
+            kinds = definition.kinds.map { it.name to it.type },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun startsEachPartyMemberWithLuckFromTheDice() {
         // Given
