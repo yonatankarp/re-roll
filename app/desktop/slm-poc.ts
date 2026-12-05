@@ -8,7 +8,13 @@ import {
   SKILLS,
   keywordGuess,
 } from "./slm-poc-scene.ts";
-import type { PocReply, PocRequest, Scored } from "./slm-poc-worker.ts";
+import {
+  NARRATORS,
+  type NarratorId,
+  type PocReply,
+  type PocRequest,
+  type Scored,
+} from "./slm-poc-worker.ts";
 
 // Throwaway proof of concept: shows what each approach would pre-fill for a typed action.
 
@@ -115,6 +121,26 @@ function drawState(): void {
 interface Outcome {
   readonly lines: readonly string[];
   readonly apply?: () => void; // only outcomes with no roll; rolling isn't part of this POC
+  readonly facts?: string; // what the game decided, for a narrator model to put into words
+}
+
+// The facts a narrator gets: the scene, who is present and how they feel, and the game's decision.
+function facts(decision: readonly string[]): string {
+  const people = SCENE.targets
+    .filter((target) => target.id !== "place")
+    .map((target) => {
+      const level = attitudes[target.id];
+      return `- ${target.embed}${level === undefined ? "" : ` (${ATTITUDES[level] ?? "hostile"} toward the hero)`}`;
+    });
+  return [
+    `Scene: ${SCENE.title}. ${SCENE.text}`,
+    "People present:",
+    ...people,
+    `The hero: ${SCENE.hero}.`,
+    `What the hero does: "${lastText}"`,
+    "What the game decided:",
+    ...decision.map((line) => `- ${line}`),
+  ].join("\n");
 }
 let outcome: Outcome | null = null;
 let lastText = "";
@@ -208,7 +234,11 @@ function confirm(): void {
   if (outcome?.apply === undefined) return;
   outcome.apply();
   const item = document.createElement("li");
-  item.textContent = outcome.lines.join(" ");
+  // The narrator's words stand in for the player's words and the stock line; the rest is mechanics.
+  item.textContent =
+    narration === ""
+      ? outcome.lines.join(" ")
+      : [narration, ...outcome.lines.slice(2)].join(" ");
   $("journal").prepend(item);
   outcome = null;
   drawOutcome();
@@ -341,6 +371,11 @@ function showEmbed(): void {
         `Scene hook ${hook.id}: ${hook.effect}.`,
         tick(),
       ],
+      facts: facts([
+        "It needs no roll and it works.",
+        hook.line,
+        "The horse will be easier to handle from now on.",
+      ]),
       apply: () => {
         advantages.push(hook.effect);
         usedHooks.add(hook.id);
@@ -352,6 +387,20 @@ function showEmbed(): void {
     const rude = kind?.id === "rude";
     outcome = {
       lines: [said, kind?.line ?? "", tick(), ...(rude ? witnessed() : [])],
+      facts: facts(
+        rude
+          ? [
+              "It needs no roll and simply happens.",
+              "It is rude, and the people present saw it.",
+              ...witnessed(),
+            ]
+          : kind?.id === "chat"
+            ? ["It needs no roll.", "Nobody has much to say back."]
+            : [
+                "It needs no roll and simply happens.",
+                "Nothing much comes of it.",
+              ],
+      ),
       apply: () => {
         clock = Math.min(SCENE.clock.size, clock + 1);
         if (!rude) return;
@@ -422,6 +471,7 @@ const embedWorker = startWorker((reply) => {
     embedRuns += 1;
     lastEmbed = reply;
     showEmbed();
+    maybeNarrate();
   }
 });
 
@@ -506,10 +556,70 @@ $("chat-on").addEventListener("change", (event) => {
 });
 
 let requestId = 0;
+// Narrator: a small instruct model writes the reaction from the facts, on Suggest only.
+let narratorWorker: Worker | null = null;
+let narratorName = "";
+let narration = "";
+let narrateFor = 0; // the Suggest whose outcome still waits for a narrator
+const narratorStatus = $("narrator-status");
+$("narrator").addEventListener("change", (event) => {
+  narratorWorker?.terminate();
+  narratorWorker = null;
+  narratorStatus.textContent = "";
+  narratorStatus.classList.remove("bad");
+  const [id, dtype] = (event.target as HTMLSelectElement).value.split(":") as [
+    NarratorId | "",
+    "q4" | "q4f16",
+  ];
+  if (id === "") return;
+  narratorName = `${NARRATORS[id].name} ${dtype}`;
+  narratorStatus.textContent = "Loading…";
+  narratorWorker = startWorker((reply) => {
+    if (reply.type === "progress")
+      progress(narratorStatus, reply.loaded, reply.total);
+    else if (reply.type === "ready")
+      narratorStatus.textContent = readyText(reply);
+    else if (reply.type === "error") {
+      narratorStatus.textContent = reply.message;
+      narratorStatus.classList.add("bad");
+    } else if (reply.type === "narrate" && reply.id === requestId) {
+      narration = reply.text;
+      $("narration").textContent =
+        `Narrator (${narratorName}, ${(reply.ms / 1000).toFixed(1)} s): ${reply.text}`;
+    }
+  });
+  send(narratorWorker, {
+    kind: "narrate",
+    id: 0,
+    text: "",
+    narrator: id,
+    dtype,
+  });
+  ($("narrator") as HTMLSelectElement).dataset.dtype = dtype;
+  ($("narrator") as HTMLSelectElement).dataset.id = id;
+});
+function maybeNarrate(): void {
+  if (narrateFor !== requestId || narratorWorker === null) return;
+  narrateFor = 0;
+  const select = $("narrator") as HTMLSelectElement;
+  if (outcome?.facts === undefined) return;
+  $("narration").textContent = "Narrator writing…";
+  send(narratorWorker, {
+    kind: "narrate",
+    id: requestId,
+    text: outcome.facts,
+    narrator: select.dataset.id as NarratorId,
+    dtype: select.dataset.dtype as "q4" | "q4f16",
+  });
+}
+
 function suggest(withChat: boolean): void {
   const text = action.value.trim();
   if (text === "") return;
   requestId += 1;
+  narration = "";
+  $("narration").textContent = "";
+  if (withChat) narrateFor = requestId;
   lastText = text;
   // Only Suggest (or a sample) adds a row to the history; live typing just refreshes the columns.
   if (withChat) newRow(text);

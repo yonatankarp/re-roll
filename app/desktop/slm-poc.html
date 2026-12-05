@@ -223,6 +223,33 @@
     <section class="column outcome">
       <h2>If the player confirms the embeddings' suggestion</h2>
       <div id="outcome"></div>
+      <p id="narration"></p>
+      <label
+        >Narrator
+        <select id="narrator">
+          <option value="">off: stock lines</option>
+          <option value="qwen-0.5b:q4">Qwen2.5 0.5B, q4 (786 MB)</option>
+          <option disabled>
+            Qwen3 0.6B, q4 (919 MB): doesn't load on this runtime
+          </option>
+          <option disabled>
+            Gemma 3 1B (0.76–1.6 GB): doesn't load on this runtime
+          </option>
+          <option disabled>
+            Qwen2.5 1.5B (1.2–1.8 GB): doesn't load on this runtime
+          </option>
+        </select></label
+      >
+      <span id="narrator-status" class="note"></span>
+      <p class="note">
+        From the POC run: Qwen2.5 0.5B writes a line in 3–6 s, but it loops,
+        writes in the third person and invents facts. Every model bigger than
+        about 800 MB fails to load on the app's runtime (transformers.js 3.8.1
+        with ONNX Runtime Web 1.22-dev): single files of 0.9–1.2 GB abort, and
+        Gemma 3 1B's split-weights build throws a runtime error. Testing 1–2B
+        models needs a newer runtime.
+      </p>
+      <br />
       <button id="confirm" type="button">Confirm</button>
       <span class="note"
         >Only no-roll outcomes and scene hooks apply here; rolling isn't part of
