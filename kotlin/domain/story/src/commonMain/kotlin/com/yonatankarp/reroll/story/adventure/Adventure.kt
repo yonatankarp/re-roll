@@ -13,17 +13,13 @@ import com.yonatankarp.reroll.story.finding.UnreachableScene
 import com.yonatankarp.reroll.story.plot.Beat
 import com.yonatankarp.reroll.story.plot.Choice
 import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.ClockId
 import com.yonatankarp.reroll.story.plot.Effects
 import com.yonatankarp.reroll.story.plot.EncounterOutcomes
 import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.FactionId
 import com.yonatankarp.reroll.story.plot.Npc
 import com.yonatankarp.reroll.story.plot.ResourceId
 import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.SceneId
 import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.SecretId
 import com.yonatankarp.reroll.story.plot.StoryState
 import com.yonatankarp.reroll.story.plot.Variant
 
@@ -33,7 +29,7 @@ import com.yonatankarp.reroll.story.plot.Variant
  * [of] makes one.
  */
 class Adventure<out E : SystemEffect, out P : SystemPredicate> private constructor(
-    private val startScene: SceneId,
+    private val startScene: Scene.Id,
     resources: Map<ResourceId, Int>,
     scenes: List<Scene<E, P>>,
     npcs: List<Npc>,
@@ -47,7 +43,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     private val scenes: List<Scene<E, P>> = scenes.toList()
     private val npcs: List<Npc> = npcs.toList()
     // All the adventure keeps of its factions: nothing reads a faction once its id and its clocks are taken.
-    private val factionIds: List<FactionId> = factions.map { it.id }
+    private val factionIds: List<Faction.Id> = factions.map { it.id }
     private val clocks: List<Clock<E>> = factions.flatMap { it.clocks }
     private val secrets: List<Secret> = secrets.toList()
     private val variants: List<Variant<E>> = variants.toList()
@@ -63,9 +59,9 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 
-    internal fun clock(id: ClockId): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
+    internal fun clock(id: Clock.Id): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
 
-    internal fun secret(id: SecretId): Secret =
+    internal fun secret(id: Secret.Id): Secret =
         requireNotNull(secrets.find { it.id == id }) { "Unknown secret $id" }
 
     // One function for each check, put together in the order TypeScript's validateAdventure reports them.
@@ -111,7 +107,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
             }
 
     /** What is wrong with one choice: the names its condition uses, a check's cover, then each branch's names. */
-    private fun inChoice(scene: SceneId, choice: Choice<E, P>, outcomes: Outcomes): List<Finding> {
+    private fun inChoice(scene: Scene.Id, choice: Choice<E, P>, outcomes: Outcomes): List<Finding> {
         val from = ReferenceOrigin.InScene(scene)
         val coverage = when (choice) {
             is Choice.Direct -> emptyList()
@@ -134,11 +130,11 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     }
 
     /** Where the story can turn up without a choice taking it there. A condition never closes a way in or out. */
-    private fun entries(): List<SceneId> =
+    private fun entries(): List<Scene.Id> =
         listOf(startScene) + beats.map { it.scene } + offstage().flatMap { (_, effects) -> destinations(effects) }
 
     // A scene listed twice leads where its last listing does, as in TypeScript.
-    private fun exits(): Map<SceneId, List<SceneId>> =
+    private fun exits(): Map<Scene.Id, List<Scene.Id>> =
         scenes.associate { scene -> scene.id to scene.choices.flatMap { it.branches }.flatMap(::destinations) }
 
     companion object {
@@ -149,7 +145,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
          */
         fun <E : SystemEffect, P : SystemPredicate> of(
             outcomes: Outcomes,
-            startScene: SceneId,
+            startScene: Scene.Id,
             resources: Map<ResourceId, Int>,
             scenes: List<Scene<E, P>>,
             npcs: List<Npc>,

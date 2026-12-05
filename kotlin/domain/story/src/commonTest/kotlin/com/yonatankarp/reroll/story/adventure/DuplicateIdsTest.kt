@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.kernel.system.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.fixtures.adventure
 import com.yonatankarp.reroll.story.fixtures.beat
@@ -22,7 +22,7 @@ import com.yonatankarp.reroll.story.fixtures.secretId
 import com.yonatankarp.reroll.story.fixtures.slug
 import com.yonatankarp.reroll.story.fixtures.variant
 import com.yonatankarp.reroll.story.fixtures.variantId
-import com.yonatankarp.reroll.story.plot.FactionId
+import com.yonatankarp.reroll.story.plot.Faction
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -76,9 +76,9 @@ class DuplicateIdsTest {
                 listOf("cellar", "cellar", "attic").map { Duplicate.Scene(sceneId(it)) },
                 listOf("finch", "finch", "crow").map { Duplicate.Npc(npcId(it)) },
                 listOf("tide", "tide", "dusk").map { Duplicate.Clock(clockId(it)) },
-                listOf("sea", "sea", "moon").map { Duplicate.Faction(FactionId(slug(it))) },
+                listOf("sea", "sea", "moon").map { Duplicate.Faction(Faction.Id(slug(it))) },
                 listOf("well", "well", "knock").map { Duplicate.Secret(secretId(it)) },
-                listOf("mob", "mob", "ghost").map { Duplicate.Encounter(EncounterId(it)) },
+                listOf("mob", "mob", "ghost").map { Duplicate.Encounter(Encounter.Id(it)) },
                 listOf("weather", "weather", "mood").map { Duplicate.Variant(variantId(it)) },
                 listOf("third", "third", "second").map { Duplicate.Beat(beatId(it)) },
             ).flatten(),

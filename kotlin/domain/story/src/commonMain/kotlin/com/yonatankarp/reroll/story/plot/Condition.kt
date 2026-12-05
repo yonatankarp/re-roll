@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.plot
 
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.story.plot.Clock.Id as ClockId
 
 /**
  * What must be true for a choice, a beat or a text to be on offer. [P] is the rule system's own class of
@@ -27,11 +28,11 @@ sealed interface Condition<out P : SystemPredicate> {
             bounds.allows(story.resource(resource))
     }
 
-    class Attitude(val npc: NpcId, private val bounds: Bounds) : Leaf<Nothing> {
+    class Attitude(val npc: Npc.Id, private val bounds: Bounds) : Leaf<Nothing> {
         override fun holds(story: StoryState, rules: Rules<*, Nothing>): Boolean = bounds.allows(story.attitude(npc))
     }
 
-    class Visited(val scene: SceneId, private val atLeast: Int) : Leaf<Nothing> {
+    class Visited(val scene: Scene.Id, private val atLeast: Int) : Leaf<Nothing> {
         init {
             require(atLeast >= 1) { "Visited at least $atLeast times is always true" }
         }

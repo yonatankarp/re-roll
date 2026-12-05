@@ -2,30 +2,30 @@ package com.yonatankarp.reroll.story.plot
 
 /** Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. */
 class StoryState private constructor(
-    val scene: SceneId?,
-    private val visits: Map<SceneId, Int>,
+    val scene: Scene.Id?,
+    private val visits: Map<Scene.Id, Int>,
     private val flags: Map<FlagId, Boolean>,
-    private val clocks: Map<ClockId, Int>,
-    private val attitudes: Map<NpcId, Int>,
+    private val clocks: Map<Clock.Id, Int>,
+    private val attitudes: Map<Npc.Id, Int>,
     private val resources: Map<ResourceId, Int>,
-    private val revealed: Set<SecretId>,
+    private val revealed: Set<Secret.Id>,
     val ended: EndReason?,
 ) {
     /** The story before anything has happened in it. */
-    internal constructor(attitudes: Map<NpcId, Int>, resources: Map<ResourceId, Int>) :
+    internal constructor(attitudes: Map<Npc.Id, Int>, resources: Map<ResourceId, Int>) :
         this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), null)
 
-    fun visits(scene: SceneId): Int = visits[scene] ?: 0
+    fun visits(scene: Scene.Id): Int = visits[scene] ?: 0
 
     fun flag(flag: FlagId): Boolean = flags[flag] ?: false
 
-    fun clock(clock: ClockId): Int = clocks[clock] ?: 0
+    fun clock(clock: Clock.Id): Int = clocks[clock] ?: 0
 
-    fun attitude(npc: NpcId): Int = attitudes[npc] ?: 0
+    fun attitude(npc: Npc.Id): Int = attitudes[npc] ?: 0
 
     fun resource(resource: ResourceId): Int = resources[resource] ?: 0
 
-    fun revealed(secret: SecretId): Boolean = secret in revealed
+    fun revealed(secret: Secret.Id): Boolean = secret in revealed
 
     /**
      * The story after [event]. It never refuses one: an event is what happened, and the state knows no adventure
@@ -45,13 +45,13 @@ class StoryState private constructor(
     }
 
     private fun copy(
-        scene: SceneId? = this.scene,
-        visits: Map<SceneId, Int> = this.visits,
+        scene: Scene.Id? = this.scene,
+        visits: Map<Scene.Id, Int> = this.visits,
         flags: Map<FlagId, Boolean> = this.flags,
-        clocks: Map<ClockId, Int> = this.clocks,
-        attitudes: Map<NpcId, Int> = this.attitudes,
+        clocks: Map<Clock.Id, Int> = this.clocks,
+        attitudes: Map<Npc.Id, Int> = this.attitudes,
         resources: Map<ResourceId, Int> = this.resources,
-        revealed: Set<SecretId> = this.revealed,
+        revealed: Set<Secret.Id> = this.revealed,
         ended: EndReason? = this.ended,
     ) = StoryState(scene, visits, flags, clocks, attitudes, resources, revealed, ended)
 }

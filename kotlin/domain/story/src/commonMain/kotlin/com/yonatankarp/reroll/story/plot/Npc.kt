@@ -1,6 +1,12 @@
 package com.yonatankarp.reroll.story.plot
 
+import kotlin.jvm.JvmInline
+
 /** [attitude] is where the NPC's attitude to the party starts. */
-class Npc(val id: NpcId, val attitude: Int, knows: List<SecretId>) {
-    val knows: List<SecretId> = knows.toList()
+class Npc(val id: Id, val attitude: Int, knows: List<Secret.Id>) {
+    val knows: List<Secret.Id> = knows.toList()
+
+    /** The slug of an NPC, which can't be mistaken for the slug of anything else. */
+    @JvmInline
+    value class Id(private val slug: Slug)
 }

@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.story.plot
 
-class Secret(val id: SecretId, clues: List<Clue>) {
+import kotlin.jvm.JvmInline
+
+class Secret(val id: Id, clues: List<Clue>) {
     val clues: List<Clue> = clues.toList()
 
     init {
@@ -9,5 +11,11 @@ class Secret(val id: SecretId, clues: List<Clue>) {
     }
 
     /** The clue a party in [scene] finds: the first that lies there, or the secret's first when none does. */
-    fun clueIn(scene: SceneId?): Clue = clues.find { it.scene == scene } ?: clues.first()
+    fun clueIn(scene: Scene.Id?): Clue = clues.find { it.scene == scene } ?: clues.first()
+
+    /** The slug of a secret, which can't be mistaken for the slug of anything else. */
+    @JvmInline
+    value class Id(private val slug: Slug) {
+        override fun toString(): String = slug.toString()
+    }
 }

@@ -7,6 +7,6 @@ interface Dice {
 
     /** A whole number from 1 to [sides]. */
     fun roll(sides: Int): Int = below(sides) + 1
-}
 
-data class DiceRoll(val below: Int, val value: Int)
+    data class Roll(val below: Int, val value: Int)
+}

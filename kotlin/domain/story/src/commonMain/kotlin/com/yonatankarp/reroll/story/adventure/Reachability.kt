@@ -1,12 +1,12 @@
 package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.SceneId
+import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.StoryEffect
 
 /** Every scene the story can come to: the [entries], and whatever the [exits] of a scene it can come to lead to. */
-internal fun reachable(entries: List<SceneId>, exits: Map<SceneId, List<SceneId>>): Set<SceneId> {
-    val reached = mutableSetOf<SceneId>()
+internal fun reachable(entries: List<Scene.Id>, exits: Map<Scene.Id, List<Scene.Id>>): Set<Scene.Id> {
+    val reached = mutableSetOf<Scene.Id>()
     val toVisit = ArrayDeque(entries)
     while (toVisit.isNotEmpty()) {
         val scene = toVisit.removeLast()
@@ -16,5 +16,5 @@ internal fun reachable(entries: List<SceneId>, exits: Map<SceneId, List<SceneId>
 }
 
 /** The scenes these effects send the story to. */
-internal fun destinations(effects: Effects<*>): List<SceneId> =
+internal fun destinations(effects: Effects<*>): List<Scene.Id> =
     effects.all.filterIsInstance<StoryEffect.Goto>().map { it.scene }

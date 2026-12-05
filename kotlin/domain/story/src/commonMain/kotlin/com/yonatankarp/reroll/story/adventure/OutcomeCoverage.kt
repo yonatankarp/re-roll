@@ -6,10 +6,10 @@ import com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice
 import com.yonatankarp.reroll.story.finding.UncoveredOutcome
 import com.yonatankarp.reroll.story.finding.UndeclaredOutcome
 import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.SceneId
+import com.yonatankarp.reroll.story.plot.Scene
 
 /** What keeps the results from answering each of the system's [outcomes] exactly once. */
-internal fun Choice.Check<*, *>.coverage(outcomes: Outcomes, scene: SceneId): List<Finding> {
+internal fun Choice.Check<*, *>.coverage(outcomes: Outcomes, scene: Scene.Id): List<Finding> {
     val named = resultNames.associateWith(outcomes::named)
     val covered = named.values.filterNotNull().flatten()
     return named.filterValues { it == null }.keys.map { UndeclaredOutcome(scene, it) } +

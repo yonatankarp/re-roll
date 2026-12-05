@@ -1,7 +1,5 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.OutcomeKey
-import com.yonatankarp.reroll.kernel.system.OutcomeName
 import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.Reference
@@ -29,19 +27,19 @@ import com.yonatankarp.reroll.story.plot.Choice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private fun keys(vararg names: String) = names.map(::OutcomeKey)
+private fun keys(vararg names: String) = names.map(Outcomes::Key)
 
 // A system with more ways out than d6, whose groups overlap, two of them naming the same outcomes, one naming an
 // outcome twice and one naming none.
 private val WIDE = Outcomes(
     keys("crit", "hit", "graze", "miss"),
     mapOf(
-        OutcomeName("good") to keys("crit", "hit"),
-        OutcomeName("notMiss") to keys("crit", "hit", "graze"),
-        OutcomeName("bad") to keys("graze", "miss"),
-        OutcomeName("great") to keys("crit", "hit"),
-        OutcomeName("pair") to keys("hit", "hit"),
-        OutcomeName("nothing") to emptyList(),
+        Outcomes.Name("good") to keys("crit", "hit"),
+        Outcomes.Name("notMiss") to keys("crit", "hit", "graze"),
+        Outcomes.Name("bad") to keys("graze", "miss"),
+        Outcomes.Name("great") to keys("crit", "hit"),
+        Outcomes.Name("pair") to keys("hit", "hit"),
+        Outcomes.Name("nothing") to emptyList(),
     ),
 )
 
@@ -220,13 +218,13 @@ class OutcomeCoverageTest {
     fun aCheckKeepsItsResultsWhenTheCallersMapChanges() {
         // Given
         val results =
-            listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { OutcomeName(it) to effects(goto("attic")) }
+            listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { Outcomes.Name(it) to effects(goto("attic")) }
         val check = Choice.Check<Nothing, Nothing>(null, null, results)
         val expected = null
 
         // When
-        results.remove(OutcomeName("miss"))
-        results[OutcomeName("nope")] = effects(goto("x1"))
+        results.remove(Outcomes.Name("miss"))
+        results[Outcomes.Name("nope")] = effects(goto("x1"))
         val actual = findings(adventure(scenes = hallWith(check)))
 
         // Then

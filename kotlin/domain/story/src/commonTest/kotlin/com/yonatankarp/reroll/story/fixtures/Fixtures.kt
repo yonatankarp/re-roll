@@ -1,8 +1,6 @@
 package com.yonatankarp.reroll.story.fixtures
 
-import com.yonatankarp.reroll.kernel.system.EncounterId
-import com.yonatankarp.reroll.kernel.system.OutcomeKey
-import com.yonatankarp.reroll.kernel.system.OutcomeName
+import com.yonatankarp.reroll.kernel.system.Encounter
 import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
@@ -16,50 +14,40 @@ import com.yonatankarp.reroll.story.finding.UnreachableScene
 import com.yonatankarp.reroll.story.fixtures.adventure
 import com.yonatankarp.reroll.story.fixtures.findings
 import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.BeatId
 import com.yonatankarp.reroll.story.plot.Bounds
 import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.ChoiceId
 import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.ClockId
-import com.yonatankarp.reroll.story.plot.ClockThreshold
 import com.yonatankarp.reroll.story.plot.Clue
 import com.yonatankarp.reroll.story.plot.Condition
 import com.yonatankarp.reroll.story.plot.Effects
 import com.yonatankarp.reroll.story.plot.EncounterOutcomes
 import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.FactionId
 import com.yonatankarp.reroll.story.plot.FlagId
 import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.NpcId
 import com.yonatankarp.reroll.story.plot.ResourceId
 import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.SceneId
 import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.SecretId
 import com.yonatankarp.reroll.story.plot.Slug
 import com.yonatankarp.reroll.story.plot.StoryEffect
 import com.yonatankarp.reroll.story.plot.StoryEvent
 import com.yonatankarp.reroll.story.plot.StoryState
 import com.yonatankarp.reroll.story.plot.Variant
-import com.yonatankarp.reroll.story.plot.VariantId
-import com.yonatankarp.reroll.story.plot.VariantOption
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
 
-internal fun sceneId(text: String) = SceneId(slug(text))
+internal fun sceneId(text: String) = Scene.Id(slug(text))
 
-internal fun clockId(text: String) = ClockId(slug(text))
+internal fun clockId(text: String) = Clock.Id(slug(text))
 
-internal fun npcId(text: String) = NpcId(slug(text))
+internal fun npcId(text: String) = Npc.Id(slug(text))
 
-internal fun secretId(text: String) = SecretId(slug(text))
+internal fun secretId(text: String) = Secret.Id(slug(text))
 
 internal fun resourceId(text: String) = ResourceId(slug(text))
 
 internal fun flagId(text: String) = FlagId(slug(text))
 
-internal fun choiceId(text: String): ChoiceId = requireNotNull(ChoiceId.parse(text)) { "Not a choice id: $text" }
+internal fun choiceId(text: String): Choice.Id = requireNotNull(Choice.Id.parse(text)) { "Not a choice id: $text" }
 
 internal fun goto(scene: String) = StoryEffect.Goto(sceneId(scene))
 
@@ -72,7 +60,7 @@ internal fun adjustAttitude(npc: String, by: Int = 1) = StoryEffect.AdjustAttitu
 internal fun adjustResource(resource: String, by: Int = 1) =
     StoryEffect.AdjustResource(resourceId(resource), by)
 
-internal fun start(encounter: String) = StoryEffect.StartEncounter(EncounterId(encounter))
+internal fun start(encounter: String) = StoryEffect.StartEncounter(Encounter.Id(encounter))
 
 internal fun reveal(secret: String) = StoryEffect.Reveal(secretId(secret))
 
@@ -102,7 +90,9 @@ internal fun check(
     id: String? = null,
     condition: Condition<Nothing>? = null,
 ) =
-    Choice.Check(id?.let(::choiceId), condition, results.associate { (name, effects) -> OutcomeName(name) to effects })
+    Choice.Check(
+        id?.let(::choiceId), condition, results.associate { (name, effects) -> Outcomes.Name(name) to effects },
+    )
 
 /** A check whose every result leads to the attic. */
 internal fun checkOf(vararg names: String) = check(*names.map { it to effects(goto("attic")) }.toTypedArray())
@@ -125,20 +115,20 @@ internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map
 
 /** A clock of three steps, with a threshold at each of the first steps for the effects given. */
 internal fun clock(id: String, vararg thresholds: Effects<Nothing>) =
-    Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> ClockThreshold(index + 1, effects) })
+    Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> Clock.Threshold(index + 1, effects) })
 
-internal fun faction(id: String, vararg clocks: Clock<Nothing>) = Faction(FactionId(slug(id)), clocks.toList())
+internal fun faction(id: String, vararg clocks: Clock<Nothing>) = Faction(Faction.Id(slug(id)), clocks.toList())
 
 /** A secret with a clue in each of these scenes. */
 internal fun secret(id: String, vararg clueScenes: String) =
     Secret(secretId(id), clueScenes.map { Clue(sceneId(it), "A clue to the $id") })
 
-internal fun variantId(text: String) = VariantId(slug(text))
+internal fun variantId(text: String) = Variant.Id(slug(text))
 
 internal fun variant(id: String, vararg options: Effects<Nothing>) =
-    Variant(variantId(id), options.map { VariantOption(1, it) })
+    Variant(variantId(id), options.map { Variant.Option(1, it) })
 
-internal fun beatId(text: String) = BeatId(slug(text))
+internal fun beatId(text: String) = Beat.Id(slug(text))
 
 internal fun beat(id: String, scene: String, condition: Condition<Nothing>? = null) =
     Beat(beatId(id), sceneId(scene), condition, 1)
@@ -148,12 +138,12 @@ internal fun encounter(
     onVictory: Effects<Nothing>? = null,
     onDefeat: Effects<Nothing>? = null,
     onFlee: Effects<Nothing>? = null,
-) = EncounterOutcomes(EncounterId(id), onVictory, onDefeat, onFlee)
+) = EncounterOutcomes(Encounter.Id(id), onVictory, onDefeat, onFlee)
 
-private fun keys(vararg names: String) = names.map(::OutcomeKey)
+private fun keys(vararg names: String) = names.map(Outcomes::Key)
 
 /** The outcomes of the d6 fixture system (tests/fixtures/system-d6). */
-internal val D6 = Outcomes(keys("hit", "mixed", "miss"), mapOf(OutcomeName("notMiss") to keys("hit", "mixed")))
+internal val D6 = Outcomes(keys("hit", "mixed", "miss"), mapOf(Outcomes.Name("notMiss") to keys("hit", "mixed")))
 
 /** The hall, with these choices and then one to the attic and one to the cellar, which both end the story. */
 internal fun hallWith(vararg choices: Choice<Nothing, Nothing>) =
@@ -190,11 +180,12 @@ internal fun <E : SystemEffect, P : SystemPredicate> built(result: AdventureResu
         is AdventureResult.Refused -> error("Not an adventure: ${result.findings}")
     }
 
-internal fun undeclared(name: String, scene: String = "hall") = UndeclaredOutcome(sceneId(scene), OutcomeName(name))
+internal fun undeclared(name: String, scene: String = "hall") = UndeclaredOutcome(sceneId(scene), Outcomes.Name(name))
 
-internal fun uncovered(outcome: String, scene: String = "hall") = UncoveredOutcome(sceneId(scene), OutcomeKey(outcome))
+internal fun uncovered(outcome: String, scene: String = "hall") =
+    UncoveredOutcome(sceneId(scene), Outcomes.Key(outcome))
 
-internal fun twice(outcome: String, scene: String = "hall") = OutcomeCoveredTwice(sceneId(scene), OutcomeKey(outcome))
+internal fun twice(outcome: String, scene: String = "hall") = OutcomeCoveredTwice(sceneId(scene), Outcomes.Key(outcome))
 
 internal fun unreachable(scene: String) = UnreachableScene(sceneId(scene))
 

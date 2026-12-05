@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
-private fun option(weight: Int = 1) = VariantOption(weight, effects(goto("hall")))
+private fun option(weight: Int = 1) = Variant.Option(weight, effects(goto("hall")))
 
 // Verdicts from the "variant" rows of oracle-story.ts.
 class VariantTest {

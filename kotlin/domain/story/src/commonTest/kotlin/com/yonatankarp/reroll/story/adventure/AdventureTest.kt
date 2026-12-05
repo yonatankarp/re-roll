@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.kernel.system.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding
@@ -68,14 +68,12 @@ import com.yonatankarp.reroll.story.plot.Beat
 import com.yonatankarp.reroll.story.plot.Bounds
 import com.yonatankarp.reroll.story.plot.Choice
 import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.ClockThreshold
 import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.FactionId
+import com.yonatankarp.reroll.story.plot.Faction
 import com.yonatankarp.reroll.story.plot.Npc
 import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.Secret
 import com.yonatankarp.reroll.story.plot.Variant
-import com.yonatankarp.reroll.story.plot.VariantOption
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
@@ -90,7 +88,7 @@ private fun anNpc(id: String) = Reference.Npc(npcId(id))
 
 private fun aResource(id: String) = Reference.Resource(resourceId(id))
 
-private fun anEncounter(id: String) = Reference.Encounter(EncounterId(id))
+private fun anEncounter(id: String) = Reference.Encounter(Encounter.Id(id))
 
 private fun aSecret(id: String) = Reference.Secret(secretId(id))
 
@@ -198,8 +196,8 @@ class AdventureTest {
         // Given
         val dread = InClock(clockId("dread"))
         val omen = InVariant(variantId("omen"))
-        val rats = AfterEncounter(EncounterId("rats"))
-        val mob = AfterEncounter(EncounterId("mob"))
+        val rats = AfterEncounter(Encounter.Id("rats"))
+        val mob = AfterEncounter(Encounter.Id("mob"))
         val hale = KnownBy(npcId("hale"))
         val crow = KnownBy(npcId("crow"))
         val letter = ClueOf(secretId("letter"))
@@ -208,8 +206,8 @@ class AdventureTest {
         val cellar = InScene(sceneId("cellar"))
         val expected = listOf(
             Duplicate.Scene(sceneId("cellar")), Duplicate.Npc(npcId("finch")), Duplicate.Clock(clockId("dread")),
-            Duplicate.Faction(FactionId(slug("house"))), Duplicate.Secret(secretId("knock")),
-            Duplicate.Encounter(EncounterId("ghost")), Duplicate.Variant(variantId("omen")),
+            Duplicate.Faction(Faction.Id(slug("house"))), Duplicate.Secret(secretId("knock")),
+            Duplicate.Encounter(Encounter.Id("ghost")), Duplicate.Variant(variantId("omen")),
             Duplicate.Beat(beatId("b1")),
             aClock("x13") from dread, anNpc("x14") from dread, aResource("x15") from InClock(clockId("dusk")),
             anEncounter("x19") from omen, anEncounter("x20") from omen,
@@ -314,7 +312,7 @@ class AdventureTest {
 
     // "inexact encounters" row: an encounter's id is the system's text, compared as written.
     // Kotlin is looser than TypeScript in one way, on purpose: the effect names an encounter by the kernel's
-    // EncounterId, which a system may fill with any text, where StoryEffectSchema wants a slug and so could never
+    // Encounter.Id, which a system may fill with any text, where StoryEffectSchema wants a slug and so could never
     // start "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
     @Test
     fun anEncounterIsKnownByItsExactId() {
@@ -338,9 +336,9 @@ class AdventureTest {
     fun aPartListedTwiceIsCheckedTwice() {
         // Given
         val advance = advance("x1")
-        val threshold = ClockThreshold(1, effects(advance, advance))
+        val threshold = Clock.Threshold(1, effects(advance, advance))
         val house = faction("house", Clock(clockId("dread"), 3, listOf(threshold, threshold)))
-        val option = VariantOption(1, effects(reveal("x2")))
+        val option = Variant.Option(1, effects(reveal("x2")))
         val omen = Variant(variantId("omen"), listOf(option, option))
         val rats = encounter("rats", onVictory = effects(goto("x3")))
         val hale = npc("hale", "x4")
@@ -354,13 +352,13 @@ class AdventureTest {
         val hall = scene("hall", choice, choice, check("hit" to shared, "mixed" to shared, "miss" to shared))
         val expected = listOf(
             Duplicate.Scene(sceneId("hall")), Duplicate.Npc(npcId("hale")), Duplicate.Clock(clockId("dread")),
-            Duplicate.Faction(FactionId(slug("house"))), Duplicate.Secret(secretId("letter")),
-            Duplicate.Encounter(EncounterId("rats")), Duplicate.Variant(variantId("omen")),
+            Duplicate.Faction(Faction.Id(slug("house"))), Duplicate.Secret(secretId("letter")),
+            Duplicate.Encounter(Encounter.Id("rats")), Duplicate.Variant(variantId("omen")),
             Duplicate.Beat(beatId("b")),
         ) +
             List(8) { aClock("x1") from InClock(clockId("dread")) } +
             List(4) { aSecret("x2") from InVariant(variantId("omen")) } +
-            List(2) { aScene("x3") from AfterEncounter(EncounterId("rats")) } +
+            List(2) { aScene("x3") from AfterEncounter(Encounter.Id("rats")) } +
             List(2) { aSecret("x4") from KnownBy(npcId("hale")) } +
             List(4) { aScene("x5") from ClueOf(secretId("letter")) } +
             List(4) { aClock("x6") from InBeat(beatId("b")) } +
@@ -392,7 +390,7 @@ class AdventureTest {
             encounter("b", onVictory = effects(goto("x1"))), encounter("1", onVictory = effects(goto("x2"))),
         )
         val expected = listOf<Finding>(
-            aScene("x1") from AfterEncounter(EncounterId("b")), aScene("x2") from AfterEncounter(EncounterId("1")),
+            aScene("x1") from AfterEncounter(Encounter.Id("b")), aScene("x2") from AfterEncounter(Encounter.Id("1")),
         )
 
         // When
@@ -497,12 +495,12 @@ class AdventureTest {
                 emptyList(), emptyList<Beat<Nothing>>(), listOf(encounter("roadside")),
             )
         }
-        val dread = Clock(clockId("rising-dread"), 3, listOf(ClockThreshold(3, effects(goto("doors-seal")))))
+        val dread = Clock(clockId("rising-dread"), 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))))
         val ghostMood = Variant(
             variantId("ghost-mood"),
             listOf(
-                VariantOption(1, effects(setFlag("ghost-mournful"))),
-                VariantOption(2, effects(setFlag("ghost-furious"))),
+                Variant.Option(1, effects(setFlag("ghost-mournful"))),
+                Variant.Option(2, effects(setFlag("ghost-furious"))),
             ),
         )
         val footsteps = Beat(

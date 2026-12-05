@@ -39,7 +39,7 @@ abstract class GameSystem<
     abstract fun applyEvent(state: State, event: SystemEvent): State
 
     /** The answer the system gives for an actor the player doesn't control. */
-    abstract fun decidePolicy(decision: Decision): OptionId
+    abstract fun decidePolicy(decision: Decision): Option.Id
 
     /** The decision the system is waiting on by its own rules, like whose turn it is. Null when it waits on none. */
     open fun nextDecision(state: State): Decision? = null

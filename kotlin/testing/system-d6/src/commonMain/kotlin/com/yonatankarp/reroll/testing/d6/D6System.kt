@@ -12,9 +12,6 @@ import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.Kind
 import com.yonatankarp.reroll.kernel.system.NarrativeEvent
 import com.yonatankarp.reroll.kernel.system.Option
-import com.yonatankarp.reroll.kernel.system.OptionId
-import com.yonatankarp.reroll.kernel.system.OutcomeKey
-import com.yonatankarp.reroll.kernel.system.OutcomeName
 import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
@@ -28,7 +25,7 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
     SystemDefinition(
         id = PluginId.of("d6"),
         sdk = CaretRange.of("^1"),
-        outcomes = Outcomes(listOf(HIT, MIXED, MISS), mapOf(OutcomeName("notMiss") to listOf(HIT, MIXED))),
+        outcomes = Outcomes(listOf(HIT, MIXED, MISS), mapOf(Outcomes.Name("notMiss") to listOf(HIT, MIXED))),
         contentKinds = mapOf("tricks" to ContentKind("trick"), "foes" to ContentKind("foe")),
         kinds = listOf(
             Kind("d6:round", D6Frame.Round::class),
@@ -115,9 +112,9 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
         return D6State(state.luck + (event.actor to (state.luck[event.actor] ?: 0) + event.by))
     }
 
-    override fun decidePolicy(decision: Decision): OptionId = decision.options.first().id
+    override fun decidePolicy(decision: Decision): Option.Id = decision.options.first().id
 }
 
-private val HIT = OutcomeKey("hit")
-private val MIXED = OutcomeKey("mixed")
-private val MISS = OutcomeKey("miss")
+private val HIT = Outcomes.Key("hit")
+private val MIXED = Outcomes.Key("mixed")
+private val MISS = Outcomes.Key("miss")

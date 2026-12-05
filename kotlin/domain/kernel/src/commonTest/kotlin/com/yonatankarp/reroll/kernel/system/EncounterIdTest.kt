@@ -8,7 +8,7 @@ class EncounterIdTest {
     @Test
     fun cannotBeBlank() {
         for (text in listOf("", " ", "\t\n")) {
-            assertFailsWith<IllegalArgumentException>("\"$text\" should be refused") { EncounterId(text) }
+            assertFailsWith<IllegalArgumentException>("\"$text\" should be refused") { Encounter.Id(text) }
         }
     }
 }

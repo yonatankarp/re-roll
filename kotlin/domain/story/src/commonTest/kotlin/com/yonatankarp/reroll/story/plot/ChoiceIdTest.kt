@@ -15,6 +15,6 @@ class ChoiceIdTest {
             "12345678901234567890" to false, "1234567890123456789a" to true,
             "" to false, "-1" to false, "Go" to false, "1 " to false, "1.5" to false,
         )
-        assertEquals(verdicts, verdicts.keys.associateWith { ChoiceId.parse(it) != null })
+        assertEquals(verdicts, verdicts.keys.associateWith { Choice.Id.parse(it) != null })
     }
 }

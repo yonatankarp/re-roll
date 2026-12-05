@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.testing.d6
 
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.kernel.system.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -12,13 +12,13 @@ class D6ContentTest {
     // EncounterSchema in tests/fixtures/system-d6/index.ts: foes is min(1).
     @Test
     fun anEncounterNeedsAFoe() {
-        assertFailsWith<IllegalArgumentException> { D6Encounter(EncounterId("roadside"), emptyList()) }
+        assertFailsWith<IllegalArgumentException> { D6Encounter(Encounter.Id("roadside"), emptyList()) }
     }
 
     @Test
     fun anEncounterKeepsItsFoesWhenTheCallersListChanges() {
         val foes = mutableListOf(id("a:foe/x"))
-        val encounter = D6Encounter(EncounterId("roadside"), foes)
+        val encounter = D6Encounter(Encounter.Id("roadside"), foes)
         foes.clear()
         assertEquals(listOf(id("a:foe/x")), encounter.foes)
     }

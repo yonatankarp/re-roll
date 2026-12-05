@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
-private fun threshold(value: Int) = ClockThreshold(value, effects(goto("hall")))
+private fun threshold(value: Int) = Clock.Threshold(value, effects(goto("hall")))
 
 private fun clock(max: Int, vararg thresholds: Int) = Clock(clockId("dread"), max, thresholds.map(::threshold))
 

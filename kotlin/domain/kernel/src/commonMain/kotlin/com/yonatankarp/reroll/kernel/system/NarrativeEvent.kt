@@ -4,10 +4,10 @@ package com.yonatankarp.reroll.kernel.system
 sealed interface NarrativeEvent : SystemEvent {
     data class ActorDefeated(val actor: ActorId) : NarrativeEvent
 
-    data class EncounterStarted(val encounter: EncounterId) : NarrativeEvent
+    data class EncounterStarted(val encounter: Encounter.Id) : NarrativeEvent
 
     /** The party won it. */
-    data class EncounterEnded(val encounter: EncounterId) : NarrativeEvent
+    data class EncounterEnded(val encounter: Encounter.Id) : NarrativeEvent
 
     data object GmOpportunity : NarrativeEvent
 }

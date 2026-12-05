@@ -21,7 +21,7 @@ class FactionTest {
     @Test
     fun keepsItsClocksWhenTheCallersListChanges() {
         val clocks = mutableListOf(clock("dread"), clock("tide"))
-        val house = Faction(FactionId(slug("house")), clocks)
+        val house = Faction(Faction.Id(slug("house")), clocks)
         clocks[0] = clock("tide")
         clocks += clock("dusk")
         assertEquals(

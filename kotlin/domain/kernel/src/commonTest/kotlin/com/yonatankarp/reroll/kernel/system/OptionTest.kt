@@ -8,7 +8,7 @@ class OptionTest {
     @Test
     fun needsALabelThePlayerCanRead() {
         for (label in listOf("", "  ")) {
-            assertFailsWith<IllegalArgumentException>("\"$label\"") { Option(OptionId("a"), label) }
+            assertFailsWith<IllegalArgumentException>("\"$label\"") { Option(Option.Id("a"), label) }
         }
     }
 }

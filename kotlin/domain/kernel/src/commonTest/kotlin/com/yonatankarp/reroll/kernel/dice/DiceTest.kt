@@ -72,7 +72,7 @@ class DiceTest {
         val d6 = dice.roll(6)
         // From the "re-roll" vector: 14, 18, then below(6) is 5, which a d6 shows as 6.
         assertEquals(6, d6)
-        assertEquals(listOf(DiceRoll(20, 14), DiceRoll(20, 18), DiceRoll(6, 5)), dice.rolls)
+        assertEquals(listOf(Dice.Roll(20, 14), Dice.Roll(20, 18), Dice.Roll(6, 5)), dice.rolls)
     }
 
     @Test

@@ -18,10 +18,10 @@ class Decision(
         }
     }
 
-    fun accepts(answer: OptionId): Boolean = options.any { it.id == answer }
+    fun accepts(answer: Option.Id): Boolean = options.any { it.id == answer }
 
     /** The frame that carries the run on from this answer. */
-    fun answered(answer: OptionId): Frame {
+    fun answered(answer: Option.Id): Frame {
         require(accepts(answer)) { "Decision $id has no option \"$answer\"" }
         return resume.answered(answer)
     }

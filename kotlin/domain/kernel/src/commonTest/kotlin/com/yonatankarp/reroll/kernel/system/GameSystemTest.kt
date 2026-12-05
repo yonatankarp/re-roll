@@ -21,20 +21,20 @@ private class CoinSystem(private val result: String) : GameSystem<Tossed, Toss, 
         PluginId.of("coin"),
         CaretRange.of("^1"),
         Outcomes(
-            listOf(OutcomeKey("heads"), OutcomeKey("edge"), OutcomeKey("tails")),
-            mapOf(OutcomeName("either") to listOf(OutcomeKey("heads"), OutcomeKey("tails"))),
+            listOf(Outcomes.Key("heads"), Outcomes.Key("edge"), Outcomes.Key("tails")),
+            mapOf(Outcomes.Name("either") to listOf(Outcomes.Key("heads"), Outcomes.Key("tails"))),
         ),
         contentKinds = emptyMap(),
     ),
 ) {
     override fun createRun(setup: RunSetup) = Tossed
-    override fun decideCheck(asked: Toss, dice: Dice) = CheckResult(OutcomeKey(result))
+    override fun decideCheck(asked: Toss, dice: Dice) = CheckResult(Outcomes.Key(result))
     override fun startEncounter(encounter: Nothing): SystemResult = encounter
     override fun runFrame(frame: Nothing, dice: Dice): SystemResult = frame
     override fun applyEffect(effect: Nothing): SystemResult = effect
     override fun holds(predicate: Nothing, state: Tossed): Boolean = predicate
     override fun applyEvent(state: Tossed, event: SystemEvent) = state
-    override fun decidePolicy(decision: Decision): OptionId = decision.options.first().id
+    override fun decidePolicy(decision: Decision): Option.Id = decision.options.first().id
 }
 
 private fun dice() = SeededDice(RngState.fromSeed("coin"))

@@ -9,7 +9,7 @@ class OutcomeNameTest {
     @Test
     fun cannotBeBlank() {
         for (text in listOf("", " ", "\t\n")) {
-            assertFailsWith<IllegalArgumentException>("\"$text\" should be refused") { OutcomeName(text) }
+            assertFailsWith<IllegalArgumentException>("\"$text\" should be refused") { Outcomes.Name(text) }
         }
     }
 }

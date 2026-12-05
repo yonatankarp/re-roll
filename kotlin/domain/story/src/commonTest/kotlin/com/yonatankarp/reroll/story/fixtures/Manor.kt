@@ -2,14 +2,13 @@ package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.ClockThreshold
 import com.yonatankarp.reroll.story.plot.EndReason
 import com.yonatankarp.reroll.story.plot.Secret
 import com.yonatankarp.reroll.story.plot.StoryEffect
 import com.yonatankarp.reroll.story.plot.StoryEvent
 import com.yonatankarp.reroll.story.plot.StoryState
 
-private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = ClockThreshold(value, effects(*effects))
+private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = Clock.Threshold(value, effects(*effects))
 
 // The manor of oracle-story7.ts. Dread's thresholds are written out of order and two share a value, so sorting
 // them, or keeping one for each value, changes what an advance sets off; its last one moves another clock. Dusk's

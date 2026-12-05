@@ -21,7 +21,7 @@ private fun refusal(
     contentKinds: Map<String, ContentKind> = mapOf(FOES),
     kinds: List<Kind> = emptyList(),
 ): String? = try {
-    SystemDefinition(PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(OutcomeKey("hit"))), contentKinds, kinds)
+    SystemDefinition(PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, kinds)
     null
 } catch (refused: IllegalArgumentException) {
     refused.message
@@ -160,7 +160,7 @@ class SystemDefinitionTest {
         val contentKinds = mutableMapOf(FOES)
         val kinds = mutableListOf(Kind("rules:round", Round::class))
         val definition = SystemDefinition(
-            PluginId.of("rules"), CaretRange.of("^1"), Outcomes(listOf(OutcomeKey("hit"))), contentKinds, kinds,
+            PluginId.of("rules"), CaretRange.of("^1"), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, kinds,
         )
         val expected = setOf("foes") to listOf("rules:round")
 

@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.SceneId
+import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.StoryEffect
 
 /** A step of the story a run is waiting on. Running one changes nothing: it says what happened and what is next. */
@@ -17,5 +17,5 @@ sealed interface StoryFrame<out E : SystemEffect> {
         )
     }
 
-    data class EnterScene(val scene: SceneId) : StoryFrame<Nothing>
+    data class EnterScene(val scene: Scene.Id) : StoryFrame<Nothing>
 }

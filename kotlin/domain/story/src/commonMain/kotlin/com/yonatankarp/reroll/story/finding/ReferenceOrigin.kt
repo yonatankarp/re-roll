@@ -1,33 +1,33 @@
 package com.yonatankarp.reroll.story.finding
 
-import com.yonatankarp.reroll.kernel.system.EncounterId
-import com.yonatankarp.reroll.story.plot.BeatId
-import com.yonatankarp.reroll.story.plot.ClockId
-import com.yonatankarp.reroll.story.plot.NpcId
-import com.yonatankarp.reroll.story.plot.SceneId
-import com.yonatankarp.reroll.story.plot.SecretId
-import com.yonatankarp.reroll.story.plot.VariantId
+import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.story.plot.Beat
+import com.yonatankarp.reroll.story.plot.Clock
+import com.yonatankarp.reroll.story.plot.Npc
+import com.yonatankarp.reroll.story.plot.Scene
+import com.yonatankarp.reroll.story.plot.Secret
+import com.yonatankarp.reroll.story.plot.Variant
 
 /** The part of an adventure that names something, as closely as the adventure can say. */
 sealed interface ReferenceOrigin {
     /** One of the clock's thresholds. */
-    data class InClock(val clock: ClockId) : ReferenceOrigin
+    data class InClock(val clock: Clock.Id) : ReferenceOrigin
 
     /** One of the variant's options. */
-    data class InVariant(val variant: VariantId) : ReferenceOrigin
+    data class InVariant(val variant: Variant.Id) : ReferenceOrigin
 
     /** What the story does when the encounter ends. */
-    data class AfterEncounter(val encounter: EncounterId) : ReferenceOrigin
+    data class AfterEncounter(val encounter: Encounter.Id) : ReferenceOrigin
 
-    data class KnownBy(val npc: NpcId) : ReferenceOrigin
+    data class KnownBy(val npc: Npc.Id) : ReferenceOrigin
 
-    data class ClueOf(val secret: SecretId) : ReferenceOrigin
+    data class ClueOf(val secret: Secret.Id) : ReferenceOrigin
 
     /** The beat's scene or its condition. */
-    data class InBeat(val beat: BeatId) : ReferenceOrigin
+    data class InBeat(val beat: Beat.Id) : ReferenceOrigin
 
     /** One of the scene's choices. */
-    data class InScene(val scene: SceneId) : ReferenceOrigin
+    data class InScene(val scene: Scene.Id) : ReferenceOrigin
 
     data object StartScene : ReferenceOrigin
 }

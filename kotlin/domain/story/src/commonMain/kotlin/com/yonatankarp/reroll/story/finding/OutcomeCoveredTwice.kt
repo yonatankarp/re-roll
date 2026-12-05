@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.finding
 
-import com.yonatankarp.reroll.kernel.system.OutcomeKey
-import com.yonatankarp.reroll.story.plot.SceneId
+import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.story.plot.Scene
 
 /** A check in [scene] has more than one result for [outcome], so the story couldn't tell which to follow. */
-data class OutcomeCoveredTwice(val scene: SceneId, val outcome: OutcomeKey) : Finding
+data class OutcomeCoveredTwice(val scene: Scene.Id, val outcome: Outcomes.Key) : Finding

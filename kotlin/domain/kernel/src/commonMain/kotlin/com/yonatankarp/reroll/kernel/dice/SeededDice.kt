@@ -4,8 +4,8 @@ package com.yonatankarp.reroll.kernel.dice
 class SeededDice(start: RngState) : Dice {
     var state: RngState = start
         private set
-    private val recorded = mutableListOf<DiceRoll>()
-    val rolls: List<DiceRoll> get() = recorded
+    private val recorded = mutableListOf<Dice.Roll>()
+    val rolls: List<Dice.Roll> get() = recorded
 
     override fun below(count: Int): Int {
         require(count >= 1) { "Dice can't roll below $count" }
@@ -16,7 +16,7 @@ class SeededDice(start: RngState) : Dice {
             state = next
             if (drawn.toLong() < limit) {
                 val value = (drawn.toLong() % count).toInt()
-                recorded += DiceRoll(count, value)
+                recorded += Dice.Roll(count, value)
                 return value
             }
         }

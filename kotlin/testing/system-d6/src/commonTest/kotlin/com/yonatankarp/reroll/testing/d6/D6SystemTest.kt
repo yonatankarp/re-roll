@@ -5,10 +5,10 @@ import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.AwaitDecision
-import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.kernel.system.Encounter
 import com.yonatankarp.reroll.kernel.system.Frame
 import com.yonatankarp.reroll.kernel.system.NarrativeEvent
-import com.yonatankarp.reroll.kernel.system.OptionId
+import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemEvent
 import kotlin.test.Test
@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 
 private val X = requireNotNull(ContentId.parse("a:foe/x"))
 private val Y = requireNotNull(ContentId.parse("a:foe/y"))
-private val E = EncounterId("e")
+private val E = Encounter.Id("e")
 private val PLAYER_WITH_ONE_LUCK = D6State(mapOf(ActorId("player") to 1))
 
 private fun dice(seed: String) = SeededDice(RngState.fromSeed(seed))
@@ -62,9 +62,9 @@ class D6SystemTest {
 
     @Test
     fun startsAnEncounterWithARoundAgainstEveryFoe() {
-        val started = D6System.startEncounter(D6Encounter(EncounterId("roadside"), listOf(X, Y)))
-        assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.EncounterStarted(EncounterId("roadside"))), started.events)
-        assertEquals<List<Frame>>(listOf(D6Frame.Round(EncounterId("roadside"), listOf(X, Y))), started.frames)
+        val started = D6System.startEncounter(D6Encounter(Encounter.Id("roadside"), listOf(X, Y)))
+        assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.EncounterStarted(Encounter.Id("roadside"))), started.events)
+        assertEquals<List<Frame>>(listOf(D6Frame.Round(Encounter.Id("roadside"), listOf(X, Y))), started.frames)
     }
 
     @Test
@@ -107,7 +107,7 @@ class D6SystemTest {
     fun aRoundWithNoFoesEndsTheEncounter() {
         val dice = dice("z")
         val result = D6System.runFrame(D6Frame.Round(E, emptyList()), dice)
-        assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.EncounterEnded(EncounterId("e"))), result.events)
+        assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.EncounterEnded(Encounter.Id("e"))), result.events)
         assertEquals(emptyList(), result.frames)
         assertEquals(emptyList(), dice.rolls, "an ended encounter must not use up a roll")
     }
@@ -133,15 +133,15 @@ class D6SystemTest {
     // The TypeScript resume frame is d6:payCost with the answer added.
     @Test
     fun theCostDecisionResumesIntoPayingIt() {
-        assertEquals<Frame>(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), costDecision().answered(OptionId("spendLuck")))
-        assertEquals<Frame>(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), costDecision().answered(OptionId("takeTime")))
+        assertEquals<Frame>(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), costDecision().answered(Option.Id("spendLuck")))
+        assertEquals<Frame>(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), costDecision().answered(Option.Id("takeTime")))
     }
 
     // CostSchema in the fixture allows only these two answers.
     @Test
     fun aCostIsOneOfTheTwoOnOffer() {
         for (answer in listOf("nonsense", "SpendLuck", "spendluck")) {
-            assertFailsWith<IllegalArgumentException>("\"$answer\"") { ChooseCost(E, listOf(X, Y)).answered(OptionId(answer)) }
+            assertFailsWith<IllegalArgumentException>("\"$answer\"") { ChooseCost(E, listOf(X, Y)).answered(Option.Id(answer)) }
         }
     }
 

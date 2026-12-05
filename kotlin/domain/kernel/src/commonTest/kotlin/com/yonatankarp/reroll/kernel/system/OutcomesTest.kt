@@ -5,10 +5,10 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-private fun keys(vararg names: String) = names.map(::OutcomeKey)
+private fun keys(vararg names: String) = names.map(Outcomes::Key)
 
-private fun groups(vararg groups: Pair<String, List<OutcomeKey>>) =
-    groups.associate { (name, members) -> OutcomeName(name) to members }
+private fun groups(vararg groups: Pair<String, List<Outcomes.Key>>) =
+    groups.associate { (name, members) -> Outcomes.Name(name) to members }
 
 class OutcomesTest {
     // Rows 4 to 7 of tests/system.test.ts, with the message each must carry, and each fault tried first, in the
@@ -41,16 +41,16 @@ class OutcomesTest {
     fun keepsItsKeysAndGroupsWhenTheCallersCollectionsChange() {
         val callerKeys = keys("hit", "miss").toMutableList()
         val members = keys("hit").toMutableList()
-        val groups = mutableMapOf<OutcomeName, List<OutcomeKey>>(OutcomeName("good") to members)
+        val groups = mutableMapOf<Outcomes.Name, List<Outcomes.Key>>(Outcomes.Name("good") to members)
         val outcomes = Outcomes(callerKeys, groups)
-        callerKeys += OutcomeKey("hit")
-        members += OutcomeKey("nonsense")
-        groups[OutcomeName("bad")] = keys("nonsense")
-        groups.remove(OutcomeName("good"))
+        callerKeys += Outcomes.Key("hit")
+        members += Outcomes.Key("nonsense")
+        groups[Outcomes.Name("bad")] = keys("nonsense")
+        groups.remove(Outcomes.Name("good"))
         assertEquals(keys("hit", "miss"), outcomes.keys)
         assertEquals(
             listOf(keys("hit"), null),
-            listOf("good", "bad").map { outcomes.named(OutcomeName(it)) },
+            listOf("good", "bad").map { outcomes.named(Outcomes.Name(it)) },
         )
     }
 
@@ -76,6 +76,6 @@ class OutcomesTest {
             "pair " to null,
             "ab" to null,
         )
-        assertEquals(meant, meant.keys.associateWith { outcomes.named(OutcomeName(it)) })
+        assertEquals(meant, meant.keys.associateWith { outcomes.named(Outcomes.Name(it)) })
     }
 }

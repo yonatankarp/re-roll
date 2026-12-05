@@ -4,14 +4,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-private data class Picked(val answer: OptionId) : Frame
+private data class Picked(val answer: Option.Id) : Frame
 
-private fun option(id: String, label: String = id.uppercase()) = Option(OptionId(id), label)
+private fun option(id: String, label: String = id.uppercase()) = Option(Option.Id(id), label)
 
 private fun decision(id: String = "d", options: List<Option> = listOf(option("a")), resume: Resume = Resume(::Picked)) =
     Decision(id, ActorId.PLAYER, "Who goes first?", options, resume)
 
-private fun Decision.acceptsEach(vararg answers: String) = answers.associateWith { accepts(OptionId(it)) }
+private fun Decision.acceptsEach(vararg answers: String) = answers.associateWith { accepts(Option.Id(it)) }
 
 class DecisionTest {
     // No options and an empty id are refused by the TypeScript DecisionSchema (oracle.ts "decision" rows). Duplicate
@@ -51,17 +51,17 @@ class DecisionTest {
     fun anAcceptedAnswerBecomesTheResumesFrame() {
         val asked = decision(options = listOf(option("a"), option("b"), option("c")))
         assertEquals<List<Frame>>(
-            listOf(Picked(OptionId("a")), Picked(OptionId("b")), Picked(OptionId("c"))),
-            listOf("a", "b", "c").map { asked.answered(OptionId(it)) },
+            listOf(Picked(Option.Id("a")), Picked(Option.Id("b")), Picked(Option.Id("c"))),
+            listOf("a", "b", "c").map { asked.answered(Option.Id(it)) },
         )
     }
 
     // step() refuses an answer that is no option before anything runs, so a resume never sees one.
     @Test
     fun anAnswerThatIsNoOptionNeverReachesTheResume() {
-        val seen = mutableListOf<OptionId>()
+        val seen = mutableListOf<Option.Id>()
         val asked = decision(resume = { answer -> seen += answer; Picked(answer) })
-        val refused = assertFailsWith<IllegalArgumentException> { asked.answered(OptionId("zzz")) }
+        val refused = assertFailsWith<IllegalArgumentException> { asked.answered(Option.Id("zzz")) }
         assertEquals("Decision d has no option \"zzz\"", refused.message)
         assertEquals(emptyList(), seen)
     }

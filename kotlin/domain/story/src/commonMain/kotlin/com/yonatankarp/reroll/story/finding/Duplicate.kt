@@ -1,13 +1,13 @@
 package com.yonatankarp.reroll.story.finding
 
-import com.yonatankarp.reroll.kernel.system.EncounterId
-import com.yonatankarp.reroll.story.plot.BeatId
-import com.yonatankarp.reroll.story.plot.ClockId
-import com.yonatankarp.reroll.story.plot.FactionId
-import com.yonatankarp.reroll.story.plot.NpcId
-import com.yonatankarp.reroll.story.plot.SceneId
-import com.yonatankarp.reroll.story.plot.SecretId
-import com.yonatankarp.reroll.story.plot.VariantId
+import com.yonatankarp.reroll.kernel.system.Encounter.Id as EncounterId
+import com.yonatankarp.reroll.story.plot.Beat.Id as BeatId
+import com.yonatankarp.reroll.story.plot.Clock.Id as ClockId
+import com.yonatankarp.reroll.story.plot.Faction.Id as FactionId
+import com.yonatankarp.reroll.story.plot.Npc.Id as NpcId
+import com.yonatankarp.reroll.story.plot.Scene.Id as SceneId
+import com.yonatankarp.reroll.story.plot.Secret.Id as SecretId
+import com.yonatankarp.reroll.story.plot.Variant.Id as VariantId
 
 /** A thing with the id an earlier thing of its kind already has. Found once for each one after the first. */
 sealed interface Duplicate : Finding {
