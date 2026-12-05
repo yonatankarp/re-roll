@@ -52,3 +52,20 @@ sealed interface Condition {
         override fun holds(story: StoryState): Boolean = leaves.any { it.holds(story) }
     }
 }
+
+/** Each of the adventure's things the condition asks about, in order. No condition asks about nothing. */
+internal fun namedBy(condition: Condition?): List<Reference> = when (condition) {
+    null -> emptyList()
+    is Condition.AllOf -> condition.leaves.mapNotNull(::namedByLeaf)
+    is Condition.AnyOf -> condition.leaves.mapNotNull(::namedByLeaf)
+    is Condition.Leaf -> listOfNotNull(namedByLeaf(condition))
+}
+
+private fun namedByLeaf(leaf: Condition.Leaf): Reference? = when (leaf) {
+    // An adventure never declares its flags: one exists by being set or asked about.
+    is Condition.Flag -> null
+    is Condition.Clock -> Reference.Clock(leaf.clock)
+    is Condition.Resource -> Reference.Resource(leaf.resource)
+    is Condition.Attitude -> Reference.Npc(leaf.npc)
+    is Condition.Visited -> Reference.Scene(leaf.scene)
+}

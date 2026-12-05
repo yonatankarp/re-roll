@@ -288,6 +288,24 @@ class AdventureTest {
         )
     }
 
+    // "encounters b, 1" row, where Kotlin differs on purpose. TypeScript reports x2 before x1: it keeps encounter
+    // outcomes in a JavaScript object, which lists a key that looks like a number first. Kotlin keeps the
+    // encounters as the adventure listed them.
+    @Test
+    fun encountersAreCheckedInTheOrderListed() {
+        val listed = adventure(
+            encounters = listOf(
+                encounter("b", onVictory = effects(goto("x1"))), encounter("1", onVictory = effects(goto("x2"))),
+            ),
+        )
+        assertEquals(
+            listOf<Finding>(
+                aScene("x1") from AfterEncounter(EncounterId("b")), aScene("x2") from AfterEncounter(EncounterId("1")),
+            ),
+            findings(listed),
+        )
+    }
+
     // "flag …" rows: validateAdventure asks nothing of a flag, wherever it
     // stands among the leaves, and still reports the leaves around it.
     @Test
@@ -316,7 +334,7 @@ class AdventureTest {
     // and none of the system's own effects or predicates, so those are left out, and with them haunted-house's
     // one variant, whose options only set flags.
     @Test
-    fun theFixtureAdventuresAreBuilt() {
+    fun theStorySkeletonOfEachFixtureAdventureIsBuilt() {
         val goblinAmbush = Adventure.of(
             D6, sceneId("road"), emptyMap(),
             listOf(

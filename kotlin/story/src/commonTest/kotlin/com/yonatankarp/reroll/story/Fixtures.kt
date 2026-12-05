@@ -49,8 +49,8 @@ internal fun resourceAt(resource: String, bounds: Bounds = Bounds.AtLeast(1)) =
 internal fun choice(vararg effects: StoryEffect, id: String? = null, condition: Condition? = null) =
     Choice.Direct(id?.let(::choiceId), condition, Effects(effects.toList()))
 
-internal fun check(vararg results: Pair<String, Effects>, condition: Condition? = null) =
-    Choice.Check(null, condition, results.associate { (name, effects) -> OutcomeName(name) to effects })
+internal fun check(vararg results: Pair<String, Effects>, id: String? = null, condition: Condition? = null) =
+    Choice.Check(id?.let(::choiceId), condition, results.associate { (name, effects) -> OutcomeName(name) to effects })
 
 /** A check whose every result leads to the attic. */
 internal fun checkOf(vararg names: String) = check(*names.map { it to effects(goto("attic")) }.toTypedArray())

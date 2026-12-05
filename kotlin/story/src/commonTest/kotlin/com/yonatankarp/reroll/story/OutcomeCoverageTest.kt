@@ -101,6 +101,23 @@ class OutcomeCoverageTest {
         )
     }
 
+    // "keys x, 2, 1" row, where Kotlin differs on purpose for the same reason: TypeScript looks through the
+    // results as 1, 2, x and so reports xc, xb, xa. Kotlin goes through them as written.
+    @Test
+    fun aChecksResultsAreLookedThroughInTheOrderWritten() {
+        val hall = ReferenceOrigin.InScene(sceneId("hall"))
+        val numbered = adventure(
+            scenes = hallWith(
+                check("x" to effects(goto("xa")), "2" to effects(goto("xb")), "1" to effects(goto("xc"))),
+            ),
+            outcomes = Outcomes(keys("x", "2", "1")),
+        )
+        assertEquals(
+            listOf("xa", "xb", "xc").map<String, Finding> { UnknownReference(Reference.Scene(sceneId(it)), hall) },
+            findings(numbered),
+        )
+    }
+
     // "every check of every scene" row: a faulty check first, last and alone among a scene's choices, in the first,
     // a middle and the last scene, each finding naming its own scene; the attic's check is sound.
     @Test

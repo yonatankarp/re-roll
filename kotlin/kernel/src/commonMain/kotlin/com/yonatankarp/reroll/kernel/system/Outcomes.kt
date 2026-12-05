@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.kernel.system
 
-/** The results a check can have in a system, and the [groups] of them a story may name at once. */
+/** The results a check can have in a system, and the groups of them a story may name at once. */
 class Outcomes(keys: List<OutcomeKey>, groups: Map<OutcomeName, List<OutcomeKey>> = emptyMap()) {
     val keys: List<OutcomeKey> = keys.toList()
-    val groups: Map<OutcomeName, List<OutcomeKey>> = groups.mapValues { it.value.toList() }
+    private val groups: Map<OutcomeName, List<OutcomeKey>> = groups.mapValues { it.value.toList() }
 
     init {
         require(this.keys.isNotEmpty()) { "must declare at least one outcome" }

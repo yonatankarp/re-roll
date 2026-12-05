@@ -30,6 +30,26 @@ class SceneTest {
         )
     }
 
+    // "ids …" rows of oracle-story6.ts: a check choice's id is taken like a direct choice's, whichever of the two
+    // comes first, and two choices of either kind with different ids are fine.
+    @Test
+    fun aCheckChoiceSharesItsScenesIdsWithEveryOtherChoice() {
+        fun direct(id: String) = choice(goto("attic"), id = id)
+        fun check(id: String) = check("hit" to effects(goto("attic")), id = id)
+        val taken = "Scene hall: duplicate choice id \"a\""
+        val verdicts = mapOf(
+            "direct a, check a" to (taken to listOf(direct("a"), check("a"))),
+            "check a, direct a" to (taken to listOf(check("a"), direct("a"))),
+            "check a, check a" to (taken to listOf(check("a"), check("a"))),
+            "direct a, check b" to (null to listOf(direct("a"), check("b"))),
+            "check a, check b" to (null to listOf(check("a"), check("b"))),
+        )
+        assertEquals(
+            verdicts.mapValues { it.value.first },
+            verdicts.mapValues { (_, row) -> refusal { Scene(sceneId("hall"), row.second) } },
+        )
+    }
+
     @Test
     fun keepsItsChoicesWhenTheCallersListChanges() {
         val first = choice(goto("hall"), id = "a")

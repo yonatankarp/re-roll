@@ -64,7 +64,9 @@ class DuplicateIdsTest {
         )
     }
 
-    // "one id for one of each kind" row: an id is taken among its own kind only.
+    // "one id for one of each kind" row, the accepted neighbour of the refused rows above: an id is taken among
+    // its own kind only, so the one id "hall" names a scene, an NPC, a faction, a clock, a secret, an encounter, a
+    // variant and a beat.
     @Test
     fun thingsOfDifferentKindsMayShareAnId() {
         val oneId = adventure(

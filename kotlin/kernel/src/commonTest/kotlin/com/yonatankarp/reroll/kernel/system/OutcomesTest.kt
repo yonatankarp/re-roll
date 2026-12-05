@@ -37,14 +37,6 @@ class OutcomesTest {
         }
     }
 
-    // A group may hold any of the keys, whichever position they were declared in.
-    @Test
-    fun aGroupMayNameAnyKey() {
-        val outcomes =
-            Outcomes(keys("a", "b", "c"), groups("first" to keys("a"), "middle" to keys("b"), "last" to keys("c")))
-        assertEquals(setOf("first", "middle", "last").map(::OutcomeName).toSet(), outcomes.groups.keys)
-    }
-
     @Test
     fun keepsItsKeysAndGroupsWhenTheCallersCollectionsChange() {
         val callerKeys = keys("hit", "miss").toMutableList()
@@ -53,9 +45,13 @@ class OutcomesTest {
         val outcomes = Outcomes(callerKeys, groups)
         callerKeys += OutcomeKey("hit")
         members += OutcomeKey("nonsense")
-        groups[OutcomeName("miss")] = keys("nonsense")
+        groups[OutcomeName("bad")] = keys("nonsense")
+        groups.remove(OutcomeName("good"))
         assertEquals(keys("hit", "miss"), outcomes.keys)
-        assertEquals(mapOf(OutcomeName("good") to keys("hit")), outcomes.groups)
+        assertEquals(
+            listOf(keys("hit"), null),
+            listOf("good", "bad").map { outcomes.named(OutcomeName(it)) },
+        )
     }
 
     // checkResults in engine/story/adventure.ts: `keys.includes(name) ? [name] : own(groups, name)`. A key stands

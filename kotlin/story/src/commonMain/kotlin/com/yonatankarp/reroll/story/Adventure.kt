@@ -138,35 +138,5 @@ class Adventure private constructor(
             val seen = mutableSetOf<Id>()
             return ids.filterNot(seen::add)
         }
-
-        private fun destinations(effects: Effects): List<SceneId> =
-            effects.all.filterIsInstance<StoryEffect.Goto>().map { it.scene }
-
-        private fun namedBy(effects: Effects): List<Reference> = effects.all.map { effect ->
-            when (effect) {
-                is StoryEffect.Goto -> Reference.Scene(effect.scene)
-                is StoryEffect.AdvanceClock -> Reference.Clock(effect.clock)
-                is StoryEffect.AdjustAttitude -> Reference.Npc(effect.npc)
-                is StoryEffect.AdjustResource -> Reference.Resource(effect.resource)
-                is StoryEffect.StartEncounter -> Reference.Encounter(effect.encounter)
-                is StoryEffect.Reveal -> Reference.Secret(effect.secret)
-            }
-        }
-
-        private fun namedBy(condition: Condition?): List<Reference> = when (condition) {
-            null -> emptyList()
-            is Condition.AllOf -> condition.leaves.mapNotNull(::namedByLeaf)
-            is Condition.AnyOf -> condition.leaves.mapNotNull(::namedByLeaf)
-            is Condition.Leaf -> listOfNotNull(namedByLeaf(condition))
-        }
-
-        private fun namedByLeaf(leaf: Condition.Leaf): Reference? = when (leaf) {
-            // An adventure never declares its flags: one exists by being set or asked about.
-            is Condition.Flag -> null
-            is Condition.Clock -> Reference.Clock(leaf.clock)
-            is Condition.Resource -> Reference.Resource(leaf.resource)
-            is Condition.Attitude -> Reference.Npc(leaf.npc)
-            is Condition.Visited -> Reference.Scene(leaf.scene)
-        }
     }
 }
