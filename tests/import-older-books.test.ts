@@ -369,16 +369,22 @@ describe("stat blocks the parser used to skip", () => {
     ).toEqual(["moss-doll"]);
   });
 
-  it("finds a stat block in a plain frame, and no other frame", () => {
-    const parsed = parseMonstersFromHtml(
-      `<div class="Basic-Text-Frame"><p>A sidebar.</p></div>
-       <div class="Basic-Text-Frame"><p class="Stat-Block-Styles_Stat-Block-Title">Moss Servant</p>
+  it("finds a stat block in a plain frame or a 2014 background frame, and no other frame", () => {
+    const frame = (classes: string, name: string): string =>
+      `<div class="${classes}"><p class="Stat-Block-Styles_Stat-Block-Title">${name}</p>
        <p>Tiny construct</p><p><span>Armor Class</span> 15</p><p><span>Hit Points</span> 10 (4d4)</p>
        <p><span>Speed</span> 30 ft.</p>
-       <div class="stat-block-ability-scores">${["STR", "DEX", "CON", "INT", "WIS", "CHA"].map((label) => `<div class="stat-block-ability-scores-heading">${label}</div><div class="stat-block-ability-scores-score">10</div>`).join("")}</div></div>`,
+       <div class="stat-block-ability-scores">${["STR", "DEX", "CON", "INT", "WIS", "CHA"].map((label) => `<div class="stat-block-ability-scores-heading">${label}</div><div class="stat-block-ability-scores-score">10</div>`).join("")}</div></div>`;
+    const parsed = parseMonstersFromHtml(
+      `<div class="Basic-Text-Frame"><p>A sidebar.</p></div>
+       ${frame("Basic-Text-Frame", "Moss Servant")}
+       ${frame("Basic-Text-Frame stat-block-background stat-block-finder", "Moss Guard")}`,
       "my-book",
     );
-    expect(parsed.map((item) => item.slug)).toEqual(["moss-servant"]);
+    expect(parsed.map((item) => item.slug)).toEqual([
+      "moss-servant",
+      "moss-guard",
+    ]);
   });
 });
 
@@ -505,6 +511,39 @@ describe("2014-format books", () => {
     const feats = parseFeatsFromHtml(olderPage, "older-book");
     expect(feats.map((item) => item.slug)).toEqual(["mossy-luck"]);
     expect(entryOf(feats, "mossy-luck")).toMatchObject({ category: "racial" });
+  });
+
+  it("reads Tasha's: a class as a chapter, features with a level line, and a chapter of feats", () => {
+    const page = `
+      <h1>Artificer</h1><h2>Class Features</h2><h3>Magical Tinkering</h3><p>At 1st level, you tinker.</p>
+      <h1>Barbarian</h1>
+      <h2>Optional Class Features</h2><h3>Moss Knowledge</h3><p>3rd-level barbarian feature</p><p>You know moss.</p>
+      <h2>Primal Paths</h2>
+      <h3>Path of Moss</h3><p>Moss grows.</p>
+      <h4>Soft Step</h4><p>3rd-level Path of Moss feature</p><p>You can expend a 1st-level spell slot.</p>
+      <h4>Quiet Step</h4><p>6th-level Path of Moss feature</p><p>You step quietly.</p>
+      <h4>Still Step</h4><p>14th-level Path of Moss feature</p><p>You stop.</p>
+      <h1>Feats</h1>
+      <h2>Moss Chef</h2><p>You cook moss, granting you the following benefits:</p><ul><li>Increase your Constitution score by 1, to a maximum of 20.</li></ul>`;
+    const subclasses = parseSubclassesFromHtml(page, "older-book", [
+      "phb:class/barbarian",
+    ]);
+    expect(subclasses.map((item) => item.slug)).toEqual([
+      "barbarian-path-of-moss",
+    ]);
+    expect(
+      SubclassSchema.parse(subclasses[0]?.entry).levels.map((level) => [
+        level.level,
+        level.grants.length,
+      ]),
+    ).toEqual([
+      [3, 1],
+      [6, 1],
+      [14, 1],
+    ]);
+    const feats = parseFeatsFromHtml(page, "older-book");
+    expect(feats.map((item) => item.slug)).toEqual(["moss-chef"]);
+    expect(entryOf(feats, "moss-chef")).toMatchObject({ category: "general" });
   });
 
   it("turns spells into plain text with the classes from their spell lists", () => {

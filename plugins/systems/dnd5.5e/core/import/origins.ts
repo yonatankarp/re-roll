@@ -297,14 +297,23 @@ export function parseFeatsFromHtml(
       },
     };
   };
+  const kindOf = (heading: Heading): string | undefined =>
+    FEAT_LINE.exec(
+      plainText(FIRST_PARAGRAPH.exec(html.slice(heading.end))?.[1] ?? ""),
+    )?.[1];
   return [
     ...headings.flatMap((heading) => {
-      const [, kind] =
-        FEAT_LINE.exec(
-          plainText(FIRST_PARAGRAPH.exec(html.slice(heading.end))?.[1] ?? ""),
-        ) ?? [];
+      const kind = kindOf(heading);
       return kind ? [feat(heading, FEAT_CATEGORIES[kind])] : [];
     }),
+    // A 2014 book (Tasha's) prints a chapter of feats taken in place of an Ability Score Improvement, one heading each
+    // and none with a line saying what it is.
+    ...headings
+      .filter((heading) => heading.tag === 1 && heading.title === "Feats")
+      .map((chapter) => headingsUnder(headings, chapter))
+      .filter((under) => !under.some(kindOf))
+      .flatMap((under) => under.filter((heading) => heading.tag === 2))
+      .map((heading) => feat(heading, "general")),
     // 2014 books have a chapter of racial feats and no line saying what each one is. No level asks for this category,
     // so these never join a character's choices.
     ...headings
