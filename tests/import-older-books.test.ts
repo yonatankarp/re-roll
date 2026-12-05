@@ -9,7 +9,11 @@ import {
 import { parseEquipmentFromHtml } from "../plugins/systems/dnd5.5e/core/import/equipment.ts";
 import { parseCompanionsFromHtml } from "../plugins/systems/dnd5.5e/core/import/companions.ts";
 import { parseMonstersFromHtml } from "../plugins/systems/dnd5.5e/core/import/monsters.ts";
-import { parseFeatsFromHtml } from "../plugins/systems/dnd5.5e/core/import/origins.ts";
+import {
+  parseFeatsFromHtml,
+  parseSpeciesFromHtml,
+  parseSpeciesTraits,
+} from "../plugins/systems/dnd5.5e/core/import/origins.ts";
 import {
   parseDuration,
   spellImportKind,
@@ -518,6 +522,7 @@ describe("2014-format books", () => {
       <h1>Artificer</h1><h2>Class Features</h2><h3>Magical Tinkering</h3><p>At 1st level, you tinker.</p>
       <h1>Barbarian</h1>
       <h2>Optional Class Features</h2><h3>Moss Knowledge</h3><p>3rd-level barbarian feature</p><p>You know moss.</p>
+      <h3>Moss Style Options</h3><p>You can pick a style.</p><h4>Moss Fighting</h4><p>You fight with moss.</p>
       <h2>Primal Paths</h2>
       <h3>Path of Moss</h3><p>Moss grows.</p>
       <h4>Soft Step</h4><p>3rd-level Path of Moss feature</p><p>You can expend a 1st-level spell slot.</p>
@@ -544,6 +549,47 @@ describe("2014-format books", () => {
     const feats = parseFeatsFromHtml(page, "older-book");
     expect(feats.map((item) => item.slug)).toEqual(["moss-chef"]);
     expect(entryOf(feats, "moss-chef")).toMatchObject({ category: "general" });
+    const features = parseFeaturesFromHtml(page, "older-book").map(
+      (item) => item.slug,
+    );
+    expect(features).toEqual(
+      expect.arrayContaining([
+        "barbarian-moss-knowledge",
+        "barbarian-moss-style-options",
+        "barbarian-moss-fighting",
+      ]),
+    );
+  });
+
+  it("reads Monsters of the Multiverse's species, whose labels read like traits", () => {
+    const traits = (name: string, type: string): string =>
+      `<h3>${name} Traits</h3><p>As a ${name}, you have the following racial traits.</p>
+      <p><em><strong>Creature Type.</strong></em> You are ${type}</p>
+      <p><em><strong>Size.</strong></em> You are Medium or Small. You choose the size when you select this race.</p>
+      <p><em><strong>Speed.</strong></em> Your walking speed is 35 feet.</p>
+      <p><em><strong>Moss Step.</strong></em> You step on moss.</p>`;
+    const page = `<h1>Chapter 1: Races</h1>
+      <h2>Mossling</h2><p>Mosslings grow.</p>${traits("Mossling", "a Fey.")}
+      <h2>Genasi</h2><p>Genasi come from the elements.</p>
+      ${traits("Air Genasi", "a Humanoid. You are also considered moss.")}${traits("Earth Genasi", "a Humanoid.")}`;
+    const species = parseSpeciesFromHtml(page, "older-book");
+    expect(species.map((item) => item.slug)).toEqual([
+      "mossling",
+      "air-genasi",
+      "earth-genasi",
+    ]);
+    expect(entryOf(species, "mossling")).toMatchObject({
+      creatureType: "Fey",
+      size: "medium",
+      speed: 35,
+      traits: ["older-book:feature/mossling-moss-step"],
+    });
+    expect(entryOf(species, "earth-genasi")).toMatchObject({
+      creatureType: "Humanoid",
+    });
+    expect(entryOf(species, "earth-genasi").text).toContain("elements");
+    expect(entryOf(species, "air-genasi").text).not.toContain("Earth");
+    expect(parseSpeciesTraits(page, "older-book")).toHaveLength(3);
   });
 
   it("turns spells into plain text with the classes from their spell lists", () => {

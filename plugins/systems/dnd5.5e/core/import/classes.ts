@@ -744,6 +744,59 @@ function handbook2014(
   return { features, subclasses };
 }
 
+// Tasha's adds to each 2014 class a section of optional features and some of new options ("Maneuver Options"). Each
+// heading there is a feature, and the options under one (each Fighting Style) are features too.
+const OPTIONAL_SECTION = /^Optional Class Features?$| Options$/;
+
+function optionalFeatures(
+  html: string,
+  headings: readonly Heading[],
+): readonly BookFeature[] {
+  if (classChapters(html).length > 0) return [];
+  const used = new Set<string>();
+  let className = "";
+  return headings.flatMap((heading) => {
+    if (heading.tag === 1) className = "";
+    className =
+      (heading.tag <= 2 ? CLASS_TITLE.exec(heading.title)?.[1] : undefined) ??
+      className;
+    if (
+      !className ||
+      heading.tag !== 2 ||
+      !OPTIONAL_SECTION.test(heading.title)
+    )
+      return [];
+    const feature = (item: Heading, optionOf?: string): BookFeature => {
+      const text = blockText(bodyOf(html, headings, item));
+      const level = (LEVEL_LINE.exec(text) ?? LEVEL_IN_TEXT.exec(text))?.[1];
+      const base = [className, item.title].map(slugOf).join("-");
+      let slug = base;
+      for (let n = 2; used.has(slug); n += 1) slug = `${base}-${String(n)}`;
+      used.add(slug);
+      return {
+        slug,
+        headingId: item.id,
+        name: item.title,
+        text,
+        level: level === undefined ? null : Number(level),
+        subclass: "",
+        ...(optionOf === undefined ? {} : { optionOf }),
+      };
+    };
+    const section = heading.title.endsWith(" Options")
+      ? heading.title
+      : undefined;
+    return headingsUnder(headings, heading)
+      .filter((item) => item.tag === 3)
+      .flatMap((item) => [
+        feature(item, section),
+        ...headingsUnder(headings, item)
+          .filter((option) => option.tag === 4)
+          .map((option) => feature(option, item.title)),
+      ]);
+  });
+}
+
 // Each Eldritch Invocation, which 2014 books print under a heading of their own rather than with the class.
 function invocationFeatures(
   html: string,
@@ -955,6 +1008,7 @@ export function parseFeaturesFromHtml(
     ),
     ...[
       ...handbook2014(html, headingsIn(html)).features,
+      ...optionalFeatures(html, headingsIn(html)),
       ...backgroundFeatures(html, headingsIn(html)),
       ...invocationFeatures(html, headingsIn(html)),
     ].map((feature) => featureEntry(pluginId, feature)),
