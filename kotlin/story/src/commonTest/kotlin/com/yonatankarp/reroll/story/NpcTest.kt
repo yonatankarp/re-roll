@@ -7,7 +7,7 @@ class NpcTest {
     @Test
     fun keepsWhatItKnowsWhenTheCallersListChanges() {
         val knows = mutableListOf(secretId("letter"), secretId("knock"))
-        val npc = Npc(npcId("hale"), knows)
+        val npc = Npc(npcId("hale"), 0, knows)
         knows.clear()
         knows += secretId("well")
         assertEquals(listOf(secretId("letter"), secretId("knock")), npc.knows)

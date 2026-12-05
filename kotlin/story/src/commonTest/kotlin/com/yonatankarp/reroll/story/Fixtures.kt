@@ -14,6 +14,8 @@ internal fun secretId(text: String) = SecretId(slug(text))
 
 internal fun resourceId(text: String) = ResourceId(slug(text))
 
+internal fun flagId(text: String) = FlagId(slug(text))
+
 internal fun choiceId(text: String): ChoiceId = requireNotNull(ChoiceId.parse(text)) { "Not a choice id: $text" }
 
 internal fun goto(scene: String) = StoryEffect.Goto(sceneId(scene))
@@ -30,13 +32,16 @@ internal fun reveal(secret: String) = StoryEffect.Reveal(secretId(secret))
 
 internal fun effects(vararg effects: StoryEffect) = Effects(effects.toList())
 
-internal fun visited(scene: String) = Condition.Visited(sceneId(scene), 1)
+internal fun visited(scene: String, atLeast: Int = 1) = Condition.Visited(sceneId(scene), atLeast)
 
-internal fun clockAt(clock: String) = Condition.Clock(clockId(clock))
+internal fun flagIs(flag: String, expected: Boolean = true) = Condition.Flag(flagId(flag), expected)
 
-internal fun attitude(npc: String) = Condition.Attitude(npcId(npc))
+internal fun clockAt(clock: String, bounds: Bounds = Bounds.AtLeast(1)) = Condition.Clock(clockId(clock), bounds)
 
-internal fun resourceAt(resource: String) = Condition.Resource(resourceId(resource))
+internal fun attitude(npc: String, bounds: Bounds = Bounds.AtLeast(1)) = Condition.Attitude(npcId(npc), bounds)
+
+internal fun resourceAt(resource: String, bounds: Bounds = Bounds.AtLeast(1)) =
+    Condition.Resource(resourceId(resource), bounds)
 
 internal fun choice(vararg effects: StoryEffect, id: String? = null, condition: Condition? = null) =
     Choice(id?.let(::choiceId), condition, Effects(effects.toList()))
@@ -50,3 +55,44 @@ internal fun refusal(build: () -> Unit): String? = try {
 } catch (refused: IllegalArgumentException) {
     refused.message
 }
+
+internal fun npcAt(id: String, attitude: Int) = Npc(npcId(id), attitude, emptyList())
+
+internal fun built(result: AdventureResult): Adventure = when (result) {
+    is AdventureResult.Built -> result.adventure
+    is AdventureResult.Refused -> error("Not an adventure: ${result.findings}")
+}
+
+/** The story an adventure with these NPCs and resources begins with. */
+internal fun storyOf(npcs: List<Npc>, resources: Map<String, Int>): StoryState = built(
+    Adventure.of(
+        sceneId("hall"), resources.mapKeys { resourceId(it.key) }, listOf(scene("hall")), npcs, emptyList(),
+        emptyList(), emptyList(), emptyList(), emptyList(),
+    ),
+).begin()
+
+internal fun entered(scene: String) = StoryEvent.SceneEntered(sceneId(scene))
+
+internal fun flagSet(flag: String, value: Boolean) = StoryEvent.FlagSet(flagId(flag), value)
+
+internal fun clockAdvanced(clock: String, value: Int) = StoryEvent.ClockAdvanced(clockId(clock), value)
+
+internal fun attitudeAdjusted(npc: String, value: Int) = StoryEvent.AttitudeAdjusted(npcId(npc), value)
+
+internal fun resourceAdjusted(resource: String, value: Int) = StoryEvent.ResourceAdjusted(resourceId(resource), value)
+
+internal fun secretRevealed(secret: String) = StoryEvent.SecretRevealed(secretId(secret))
+
+internal fun StoryState.after(vararg events: StoryEvent): StoryState =
+    events.fold(this) { story, event -> story.apply(event) }
+
+// The two stories of oracle-story5.ts. No name of the opening is in sorted order, and busy has every part of the
+// story away from where it began, with a secret revealed twice.
+internal fun opening(): StoryState =
+    storyOf(listOf(npcAt("hale", 2), npcAt("finch", -1), npcAt("crow", 0)), mapOf("gold" to 0, "food" to 2, "oil" to 3))
+
+internal fun busy(): StoryState = opening().after(
+    entered("hall"), entered("attic"), entered("hall"), flagSet("lit", true), clockAdvanced("dread", 2),
+    attitudeAdjusted("crow", 5), resourceAdjusted("oil", 1), secretRevealed("well"), secretRevealed("letter"),
+    secretRevealed("well"),
+)

@@ -9,6 +9,9 @@
 //                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
 //                     every finding against it. Today that is each name used but never declared; the rest of the
 //                     whole-adventure checks (duplicates, reachability, outcome coverage) join that factory.
+//                     StoryState is where a run's story stands: Adventure.begin gives the first one, and it changes
+//                     only by applying a StoryEvent, which holds what came of something (a clock's new value), never
+//                     what was asked for. A Condition answers whether it holds in a StoryState.
 //                     Depends on kernel only.
 // To come, in this order, each with the tests that prove it:
 //   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.story
 
-class Npc(val id: NpcId, knows: List<SecretId>) {
+/** [attitude] is where the NPC's attitude to the party starts. */
+class Npc(val id: NpcId, val attitude: Int, knows: List<SecretId>) {
     val knows: List<SecretId> = knows.toList()
 }

@@ -27,6 +27,9 @@ class Adventure private constructor(
         }
     }
 
+    /** The story of a run of this adventure, before anything has happened in it. */
+    fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
+
     private fun unknownReferences(): List<UnknownReference> = buildList {
         fun check(from: ReferenceOrigin, references: List<Reference>) {
             for (reference in references) if (!declares(reference)) add(UnknownReference(reference, from))
@@ -100,12 +103,14 @@ class Adventure private constructor(
 
         private fun namedBy(condition: Condition?): List<Reference> = when (condition) {
             null -> emptyList()
-            is Condition.AllOf -> condition.leaves.map(::namedByLeaf)
-            is Condition.AnyOf -> condition.leaves.map(::namedByLeaf)
-            is Condition.Leaf -> listOf(namedByLeaf(condition))
+            is Condition.AllOf -> condition.leaves.mapNotNull(::namedByLeaf)
+            is Condition.AnyOf -> condition.leaves.mapNotNull(::namedByLeaf)
+            is Condition.Leaf -> listOfNotNull(namedByLeaf(condition))
         }
 
-        private fun namedByLeaf(leaf: Condition.Leaf): Reference = when (leaf) {
+        private fun namedByLeaf(leaf: Condition.Leaf): Reference? = when (leaf) {
+            // An adventure never declares its flags: one exists by being set or asked about.
+            is Condition.Flag -> null
             is Condition.Clock -> Reference.Clock(leaf.clock)
             is Condition.Resource -> Reference.Resource(leaf.resource)
             is Condition.Attitude -> Reference.Npc(leaf.npc)

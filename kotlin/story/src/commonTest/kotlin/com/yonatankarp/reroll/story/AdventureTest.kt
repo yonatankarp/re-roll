@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.story.ReferenceOrigin.InVariant
 import com.yonatankarp.reroll.story.ReferenceOrigin.KnownBy
 import com.yonatankarp.reroll.story.ReferenceOrigin.StartScene
 
-private fun npc(id: String, vararg knows: String) = Npc(npcId(id), knows.map(::secretId))
+private fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map(::secretId))
 
 private fun clock(id: String, vararg thresholds: Effects) =
     Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> ClockThreshold(index + 1, effects) })
@@ -99,10 +99,11 @@ class AdventureTest {
             listOf("gold", "food", "oil").map(::adjustResource) +
             listOf("rats", "ghost", "mob").map(::start) +
             listOf("letter", "knock", "well").map(::reveal)
-        val everyLeaf = listOf("hall", "attic", "cellar").map(::visited) +
-            listOf("dread", "tide", "dusk").map(::clockAt) +
-            listOf("hale", "finch", "crow").map(::attitude) +
-            listOf("gold", "food", "oil").map(::resourceAt)
+        val everyLeaf = listOf("hall", "attic", "cellar").map { visited(it) } +
+            listOf("dread", "tide", "dusk").map { clockAt(it) } +
+            listOf("hale", "finch", "crow").map { attitude(it) } +
+            listOf("gold", "food", "oil").map { resourceAt(it) } +
+            flagIs("lit")
         val sound = adventure(
             scenes = hallWith(
                 choice(*everyEffect.toTypedArray()),
@@ -228,11 +229,14 @@ class AdventureTest {
     }
 
     // "encounter ids differ by case or spaces" row: an encounter's id is the system's text, compared as written.
+    // Kotlin is looser than TypeScript in one way, on purpose: the effect names an encounter by the kernel's
+    // EncounterId, which a system may fill with any text, where StoryEffectSchema wants a slug and so could never
+    // start "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
     @Test
     fun anEncounterIsKnownByItsExactId() {
         val inexact = adventure(
-            scenes = hallWith(choice(start("rats"), start("mob"), start("ghost"))),
-            encounters = listOf(encounter("Rats"), encounter("mob "), encounter("ghost")),
+            scenes = hallWith(choice(start("rats"), start("mob"), start("Road Side"), start("ghost"))),
+            encounters = listOf(encounter("Rats"), encounter("mob "), encounter("Road Side"), encounter("ghost")),
         )
         assertEquals(listOf(anEncounter("rats") from HALL, anEncounter("mob") from HALL), findings(inexact))
     }
@@ -276,15 +280,49 @@ class AdventureTest {
         )
     }
 
-    // Kotlin is looser than TypeScript here on purpose: the effect names an encounter by the kernel's EncounterId,
-    // which a system may fill with any text, where StoryEffectSchema wants a slug and so could never start the
-    // encounter "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
+    // "flags are never declared" rows of oracle-story5.ts: validateAdventure asks nothing of a flag, wherever it
+    // stands among the leaves, and still reports the leaves around it.
     @Test
-    fun anEncounterIdNeedNotBeASlug() {
-        val named = adventure(
-            scenes = hallWith(choice(start("Road Side"), start("road-side"))),
-            encounters = listOf(encounter("Road Side"), encounter("rats")),
+    fun aFlagIsNeverDeclared() {
+        fun asked(condition: Condition, beat: Condition? = null) = findings(
+            adventure(
+                scenes = hallWith(choice(goto("attic"), condition = condition)),
+                beats = listOfNotNull(beat?.let { beat("attic", it) }),
+            ),
         )
-        assertEquals(listOf(anEncounter("road-side") from HALL), findings(named))
+        val around = listOf(aClock("x1") from HALL, aClock("x2") from HALL)
+        assertNull(asked(flagIs("nobody-declared-me")))
+        assertEquals(
+            around,
+            asked(Condition.AllOf(listOf(flagIs("f1"), clockAt("x1"), flagIs("f2"), clockAt("x2"), flagIs("f3")))),
+        )
+        assertEquals(around, asked(Condition.AnyOf(listOf(clockAt("x1"), flagIs("f1"), clockAt("x2")))))
+        assertEquals(
+            listOf(aClock("x3") from InBeat),
+            asked(flagIs("f0"), beat = Condition.AllOf(listOf(flagIs("f1"), clockAt("x3")))),
+        )
+    }
+
+    // The adventure is checked and kept as its own copies: what the caller does to its collections afterwards
+    // reaches neither the NPCs nor the resources the story begins with.
+    @Test
+    fun keepsItsPartsWhenTheCallersCollectionsChange() {
+        val npcs = mutableListOf(npcAt("hale", 2), npcAt("finch", -1))
+        val resources = mutableMapOf(resourceId("gold") to 4)
+        val adventure = built(
+            Adventure.of(
+                sceneId("hall"), resources, listOf(scene("hall")), npcs, emptyList(), emptyList(), emptyList(),
+                emptyList(), emptyList(),
+            ),
+        )
+        npcs[0] = npcAt("hale", 7)
+        npcs.removeLast()
+        npcs += npcAt("crow", 3)
+        resources[resourceId("gold")] = 9
+        resources[resourceId("food")] = 1
+
+        val story = adventure.begin()
+        assertEquals(listOf(2, -1, 0), listOf("hale", "finch", "crow").map { story.attitude(npcId(it)) })
+        assertEquals(listOf(4, 0), listOf("gold", "food").map { story.resource(resourceId(it)) })
     }
 }
