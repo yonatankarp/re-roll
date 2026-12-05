@@ -18,6 +18,8 @@ const IMAGE_TYPES: Readonly<Record<string, string>> = {
   webp: "image/webp",
   gif: "image/gif",
   mp3: "audio/mpeg", // narration clips, read through the same route as pictures
+  // A form to fill, such as the official character sheet: fetched, never opened on this origin.
+  pdf: "application/octet-stream",
 };
 
 function isHidden(path: string): boolean {

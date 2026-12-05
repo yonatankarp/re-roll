@@ -1,6 +1,6 @@
 {
   "identifier": "window",
-  "description": "Lets the page set the window title, such as the adventure and scene.",
+  "description": "Lets the page set the window title, such as the adventure and scene, and print the character sheet.",
   "windows": ["main"],
-  "permissions": ["core:window:allow-set-title"]
+  "permissions": ["core:window:allow-set-title", "core:webview:allow-print"]
 }
