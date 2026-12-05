@@ -1,9 +1,8 @@
 package com.yonatankarp.reroll.kernel.system
 
-import com.yonatankarp.reroll.kernel.CaretRange
-import com.yonatankarp.reroll.kernel.PluginId
-import com.yonatankarp.reroll.kernel.SDK_VERSION
 import com.yonatankarp.reroll.kernel.content.ContentKind
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.version.CaretRange
 
 /** What a rule system is, apart from how it plays: its id, the SDK it was written for, and the names it adds. */
 class SystemDefinition(

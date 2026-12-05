@@ -1,10 +1,9 @@
 package com.yonatankarp.reroll.testing.d6
 
-import com.yonatankarp.reroll.kernel.CaretRange
-import com.yonatankarp.reroll.kernel.ContentId
-import com.yonatankarp.reroll.kernel.Dice
-import com.yonatankarp.reroll.kernel.PluginId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.ContentKind
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.AwaitDecision
 import com.yonatankarp.reroll.kernel.system.CheckResult
@@ -21,6 +20,7 @@ import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemEvent
 import com.yonatankarp.reroll.kernel.system.SystemResult
+import com.yonatankarp.reroll.kernel.version.CaretRange
 
 // A deliberately un-D&D-like system: one d6, three outcomes, and no turns, HP or grid.
 // If the engine starts assuming any of those, this fixture stops working.

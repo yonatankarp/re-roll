@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.kernel.plugin
 
+import com.yonatankarp.reroll.kernel.version.Version
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import com.yonatankarp.reroll.kernel.Version
 
 class SystemRequirementTest {
     // The id and range the TypeScript SystemRequirementSchema reads from each text (oracle-2b.ts "sysreq" rows), and

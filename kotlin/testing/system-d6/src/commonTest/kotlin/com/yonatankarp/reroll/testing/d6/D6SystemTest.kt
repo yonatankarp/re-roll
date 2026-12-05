@@ -1,15 +1,8 @@
 package com.yonatankarp.reroll.testing.d6
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertSame
-import kotlin.test.assertTrue
-import com.yonatankarp.reroll.kernel.ContentId
-import com.yonatankarp.reroll.kernel.RngState
-import com.yonatankarp.reroll.kernel.SeededDice
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.AwaitDecision
 import com.yonatankarp.reroll.kernel.system.EncounterId
@@ -18,6 +11,13 @@ import com.yonatankarp.reroll.kernel.system.NarrativeEvent
 import com.yonatankarp.reroll.kernel.system.OptionId
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemEvent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 // Every expected value here is what the TypeScript fixture (tests/fixtures/system-d6/index.ts) says or gives for the
 // same seed (scratchpad oracle-d6.ts). The Kotlin dice are the same generator, so the numbers must match.

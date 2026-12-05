@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.testing.d6
 
-import com.yonatankarp.reroll.kernel.ContentId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.system.EncounterId
 import com.yonatankarp.reroll.kernel.system.SystemFrame
 

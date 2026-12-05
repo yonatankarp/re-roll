@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.kernel.system
 
-import com.yonatankarp.reroll.kernel.Dice
+import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
  * A rule system: the one seam between the engine and a game's rules. Each type parameter is the system's own class

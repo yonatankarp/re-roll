@@ -1,15 +1,15 @@
 package com.yonatankarp.reroll.kernel.system
 
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.version.CaretRange
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
-import com.yonatankarp.reroll.kernel.CaretRange
-import com.yonatankarp.reroll.kernel.Dice
-import com.yonatankarp.reroll.kernel.PluginId
-import com.yonatankarp.reroll.kernel.RngState
-import com.yonatankarp.reroll.kernel.SeededDice
 
 private object Tossed : SystemState
 private object Toss : Check

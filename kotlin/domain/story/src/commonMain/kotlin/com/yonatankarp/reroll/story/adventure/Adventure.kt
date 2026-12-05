@@ -1,0 +1,175 @@
+package com.yonatankarp.reroll.story.adventure
+
+import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.story.finding.Duplicate
+import com.yonatankarp.reroll.story.finding.Finding
+import com.yonatankarp.reroll.story.finding.NoReachableEnding
+import com.yonatankarp.reroll.story.finding.Reference
+import com.yonatankarp.reroll.story.finding.ReferenceOrigin
+import com.yonatankarp.reroll.story.finding.UnknownReference
+import com.yonatankarp.reroll.story.finding.UnreachableScene
+import com.yonatankarp.reroll.story.plot.Beat
+import com.yonatankarp.reroll.story.plot.Choice
+import com.yonatankarp.reroll.story.plot.Clock
+import com.yonatankarp.reroll.story.plot.ClockId
+import com.yonatankarp.reroll.story.plot.Effects
+import com.yonatankarp.reroll.story.plot.EncounterOutcomes
+import com.yonatankarp.reroll.story.plot.Faction
+import com.yonatankarp.reroll.story.plot.FactionId
+import com.yonatankarp.reroll.story.plot.Npc
+import com.yonatankarp.reroll.story.plot.ResourceId
+import com.yonatankarp.reroll.story.plot.Scene
+import com.yonatankarp.reroll.story.plot.SceneId
+import com.yonatankarp.reroll.story.plot.Secret
+import com.yonatankarp.reroll.story.plot.SecretId
+import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.plot.Variant
+
+/**
+ * An adventure that holds together: each id is one thing's alone, every reference to its own things resolves, each
+ * check has one result for every way it can come out, and every scene can be come to, an ending among them. Only
+ * [of] makes one.
+ */
+class Adventure<out E : SystemEffect, out P : SystemPredicate> private constructor(
+    private val startScene: SceneId,
+    resources: Map<ResourceId, Int>,
+    scenes: List<Scene<E, P>>,
+    npcs: List<Npc>,
+    factions: List<Faction<E>>,
+    secrets: List<Secret>,
+    variants: List<Variant<E>>,
+    beats: List<Beat<P>>,
+    encounters: List<EncounterOutcomes<E>>,
+) {
+    private val resources: Map<ResourceId, Int> = resources.toMap()
+    private val scenes: List<Scene<E, P>> = scenes.toList()
+    private val npcs: List<Npc> = npcs.toList()
+    // All the adventure keeps of its factions: nothing reads a faction once its id and its clocks are taken.
+    private val factionIds: List<FactionId> = factions.map { it.id }
+    private val clocks: List<Clock<E>> = factions.flatMap { it.clocks }
+    private val secrets: List<Secret> = secrets.toList()
+    private val variants: List<Variant<E>> = variants.toList()
+    private val beats: List<Beat<P>> = beats.toList()
+    private val encounters: List<EncounterOutcomes<E>> = encounters.toList()
+
+    init {
+        for ((resource, amount) in this.resources) {
+            require(amount >= 0) { "Resource $resource can't start at $amount" }
+        }
+    }
+
+    /** The story of a run of this adventure, before anything has happened in it. */
+    fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
+
+    internal fun clock(id: ClockId): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
+
+    internal fun secret(id: SecretId): Secret =
+        requireNotNull(secrets.find { it.id == id }) { "Unknown secret $id" }
+
+    // One function for each check, put together in the order TypeScript's validateAdventure reports them.
+    private fun findings(outcomes: Outcomes): List<Finding> {
+        val reached = reachable(entries(), exits())
+        return duplicateIds() +
+            unknownOutsideScenes() +
+            scenes.flatMap { scene -> scene.choices.flatMap { inChoice(scene.id, it, outcomes) } } +
+            unknown(ReferenceOrigin.StartScene, listOf(Reference.Scene(startScene))) +
+            scenes.filterNot { it.id in reached }.map { UnreachableScene(it.id) } +
+            listOfNotNull(NoReachableEnding.takeIf { scenes.none { it.isEnding && it.id in reached } })
+    }
+
+    private fun duplicateIds(): List<Duplicate> =
+        repeated(scenes.map { it.id }).map(Duplicate::Scene) +
+            repeated(npcs.map { it.id }).map(Duplicate::Npc) +
+            repeated(clocks.map { it.id }).map(Duplicate::Clock) +
+            repeated(factionIds).map(Duplicate::Faction) +
+            repeated(secrets.map { it.id }).map(Duplicate::Secret) +
+            repeated(encounters.map { it.encounter }).map(Duplicate::Encounter) +
+            repeated(variants.map { it.id }).map(Duplicate::Variant) +
+            repeated(beats.map { it.id }).map(Duplicate::Beat)
+
+    /** What happens outside any scene, with where it stands: clock thresholds, variant options, encounter ends. */
+    private fun offstage(): List<Pair<ReferenceOrigin, Effects<E>>> =
+        clocks.flatMap { clock -> clock.thresholds.map { ReferenceOrigin.InClock(clock.id) to it.effects } } +
+            variants.flatMap { variant ->
+                variant.options.map { ReferenceOrigin.InVariant(variant.id) to it.effects }
+            } +
+            encounters.flatMap { encounter ->
+                listOfNotNull(encounter.onVictory, encounter.onDefeat, encounter.onFlee)
+                    .map { ReferenceOrigin.AfterEncounter(encounter.encounter) to it }
+            }
+
+    private fun unknownOutsideScenes(): List<UnknownReference> =
+        offstage().flatMap { (from, effects) -> unknown(from, namedBy(effects)) } +
+            npcs.flatMap { unknown(ReferenceOrigin.KnownBy(it.id), it.knows.map(Reference::Secret)) } +
+            secrets.flatMap { secret ->
+                unknown(ReferenceOrigin.ClueOf(secret.id), secret.clues.map { Reference.Scene(it.scene) })
+            } +
+            beats.flatMap {
+                unknown(ReferenceOrigin.InBeat(it.id), listOf(Reference.Scene(it.scene)) + namedBy(it.condition))
+            }
+
+    /** What is wrong with one choice: the names its condition uses, a check's cover, then each branch's names. */
+    private fun inChoice(scene: SceneId, choice: Choice<E, P>, outcomes: Outcomes): List<Finding> {
+        val from = ReferenceOrigin.InScene(scene)
+        val coverage = when (choice) {
+            is Choice.Direct -> emptyList()
+            is Choice.Check -> choice.coverage(outcomes, scene)
+        }
+        return unknown(from, namedBy(choice.condition)) + coverage +
+            choice.branches.flatMap { unknown(from, namedBy(it)) }
+    }
+
+    private fun unknown(from: ReferenceOrigin, references: List<Reference>): List<UnknownReference> =
+        references.filterNot(::declares).map { UnknownReference(it, from) }
+
+    private fun declares(reference: Reference): Boolean = when (reference) {
+        is Reference.Scene -> scenes.any { it.id == reference.id }
+        is Reference.Clock -> clocks.any { it.id == reference.id }
+        is Reference.Npc -> npcs.any { it.id == reference.id }
+        is Reference.Resource -> reference.id in resources
+        is Reference.Encounter -> encounters.any { it.encounter == reference.id }
+        is Reference.Secret -> secrets.any { it.id == reference.id }
+    }
+
+    /** Where the story can turn up without a choice taking it there. A condition never closes a way in or out. */
+    private fun entries(): List<SceneId> =
+        listOf(startScene) + beats.map { it.scene } + offstage().flatMap { (_, effects) -> destinations(effects) }
+
+    // A scene listed twice leads where its last listing does, as in TypeScript.
+    private fun exits(): Map<SceneId, List<SceneId>> =
+        scenes.associate { scene -> scene.id to scene.choices.flatMap { it.branches }.flatMap(::destinations) }
+
+    companion object {
+        /**
+         * The adventure these parts make for a system whose checks come out as one of [outcomes], or every finding
+         * against them at once, so whoever wrote them can fix them in one go. A resource that starts below 0 is not
+         * a finding: like a part that can't be built, it throws.
+         */
+        fun <E : SystemEffect, P : SystemPredicate> of(
+            outcomes: Outcomes,
+            startScene: SceneId,
+            resources: Map<ResourceId, Int>,
+            scenes: List<Scene<E, P>>,
+            npcs: List<Npc>,
+            factions: List<Faction<E>>,
+            secrets: List<Secret>,
+            variants: List<Variant<E>>,
+            beats: List<Beat<P>>,
+            encounters: List<EncounterOutcomes<E>>,
+        ): AdventureResult<E, P> {
+            // Checked on the adventure's own copies, so what was checked is what is kept.
+            val adventure =
+                Adventure(startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters)
+            val findings = adventure.findings(outcomes)
+            return if (findings.isEmpty()) AdventureResult.Built(adventure) else AdventureResult.Refused(findings)
+        }
+
+        /** Each id an earlier one already was, as often as it comes again. */
+        private fun <Id> repeated(ids: List<Id>): List<Id> {
+            val seen = mutableSetOf<Id>()
+            return ids.filterNot(seen::add)
+        }
+    }
+}

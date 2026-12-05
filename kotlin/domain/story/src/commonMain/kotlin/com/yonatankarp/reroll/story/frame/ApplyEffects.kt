@@ -1,0 +1,66 @@
+package com.yonatankarp.reroll.story.frame
+
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.plot.Clock
+import com.yonatankarp.reroll.story.plot.Effects
+import com.yonatankarp.reroll.story.plot.Rules
+import com.yonatankarp.reroll.story.plot.Secret
+import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.plot.StoryEvent
+import com.yonatankarp.reroll.story.plot.StoryState
+
+/**
+ * The first effect of [frame] happens. The rest wait in a frame of their own, so each effect finds the story as
+ * the ones before it left it.
+ */
+internal fun <E : SystemEffect> Adventure<E, *>.applyFirst(
+    frame: StoryFrame.ApplyEffects<E>,
+    story: StoryState,
+    rules: Rules<E, *>,
+): StoryResult<E> {
+    val rest = frame.effects.all.drop(1)
+    return when (val effect = frame.effects.all.first()) {
+        is StoryEffect.SetFlag -> happened(rest, StoryEvent.FlagSet(effect.flag, effect.value))
+        // A frame keeps its goto last, so nothing is left to follow it.
+        is StoryEffect.Goto -> StoryResult(storyFrames = listOf(StoryFrame.EnterScene(effect.scene)))
+        is StoryEffect.AdvanceClock -> advance(clock(effect.clock), effect.by, story, rest)
+        is StoryEffect.AdjustAttitude -> happened(rest, adjusted(effect, story))
+        is StoryEffect.AdjustResource -> happened(rest, adjusted(effect, story))
+        is StoryEffect.StartEncounter -> TODO("Starting an encounter hands over to the rule system: slice 8")
+        is StoryEffect.Reveal -> reveal(secret(effect.secret), story, rest)
+        is StoryEffect.System -> rules.apply(effect.effect).let { StoryResult(it.events, it.frames, following(rest)) }
+    }
+}
+
+private fun <E : SystemEffect> happened(rest: List<StoryEffect<E>>, vararg events: StoryEvent): StoryResult<E> =
+    StoryResult(events.toList(), storyFrames = following(rest))
+
+private fun <E : SystemEffect> following(effects: List<StoryEffect<E>>): List<StoryFrame<E>> =
+    if (effects.isEmpty()) emptyList() else listOf(StoryFrame.ApplyEffects(Effects(effects)))
+
+private fun <E : SystemEffect> advance(
+    clock: Clock<E>,
+    by: Int,
+    story: StoryState,
+    rest: List<StoryEffect<E>>,
+): StoryResult<E> {
+    val before = story.clock(clock.id)
+    val after = clock.advanced(before, by)
+    // What the thresholds set off joins what was still to happen in one frame, so a threshold's goto replaces the
+    // one already waiting there.
+    return happened(rest + clock.crossed(before, after), StoryEvent.ClockAdvanced(clock.id, after))
+}
+
+private fun adjusted(effect: StoryEffect.AdjustAttitude, story: StoryState) =
+    StoryEvent.AttitudeAdjusted(effect.npc, story.attitude(effect.npc) + effect.by)
+
+// A party can't owe, so an adventure that charges a price asks first whether the party has it.
+private fun adjusted(effect: StoryEffect.AdjustResource, story: StoryState) =
+    StoryEvent.ResourceAdjusted(effect.resource, maxOf(0, story.resource(effect.resource) + effect.by))
+
+private fun <E : SystemEffect> reveal(secret: Secret, story: StoryState, rest: List<StoryEffect<E>>) = happened(
+    rest,
+    StoryEvent.SecretRevealed(secret.id),
+    StoryEvent.ClueRevealed(secret.id, secret.clueIn(story.scene).text),
+)

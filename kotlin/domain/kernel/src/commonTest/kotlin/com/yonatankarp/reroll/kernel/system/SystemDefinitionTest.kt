@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.kernel.system
 
+import com.yonatankarp.reroll.kernel.content.ContentKind
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.version.CaretRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import com.yonatankarp.reroll.kernel.CaretRange
-import com.yonatankarp.reroll.kernel.PluginId
-import com.yonatankarp.reroll.kernel.content.ContentKind
 
 private object Round
 private object OtherRound

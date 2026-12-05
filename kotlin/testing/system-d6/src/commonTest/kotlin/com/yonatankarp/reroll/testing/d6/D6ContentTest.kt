@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.testing.d6
 
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.system.EncounterId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import com.yonatankarp.reroll.kernel.ContentId
-import com.yonatankarp.reroll.kernel.system.EncounterId
 
 private fun id(text: String) = requireNotNull(ContentId.parse(text))
 
