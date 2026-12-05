@@ -745,6 +745,20 @@ describe("2014 tools", () => {
   });
 });
 
+describe("2014 magic items", () => {
+  it("reads an item whose picture comes between its heading and its type line", () => {
+    const [blade] = parseEquipmentFromHtml(
+      `<h3>Moss Blade</h3><figure><img src="moss.png" alt=""></figure>
+       <p><em>Weapon (longsword), legendary (requires attunement)</em></p><p>It glows green.</p>`,
+      "older-book",
+    );
+    expect(ItemSchema.parse(blade?.entry)).toMatchObject({
+      name: "Moss Blade",
+      text: expect.stringContaining("glows green") as unknown,
+    });
+  });
+});
+
 describe("2014 Player's Handbook layout", () => {
   const features = parseFeaturesFromHtml(handbookPage, "older-book");
 
