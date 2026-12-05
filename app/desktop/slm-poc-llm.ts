@@ -84,6 +84,7 @@ Propose 0 to 3 consequences. Each one names who it affects (a person, a group, a
 "lasts" matters for check changes: scene, rest (until the hero's next long rest), scenes (count 1 to 5), until (a condition in a few words), or adventure. Attitude, clock, flag and clue changes are permanent; give them lasts kind "adventure".
 
 Rules:
+- "What the game decided" has already happened. Propose only what follows beyond it, and never repeat an attitude or clock change listed there.
 - Use only the ids in the facts. Never invent people, groups, places, monsters, scenes, items or plot. The game refuses anything else.
 - Keep effects proportionate. A trivial action usually has no consequence at all; propose none rather than something forced.
 - Lasting effects can be long when the story earns it. If this action undoes or overrides an earlier consequence, list that consequence's id in "ends".
@@ -104,6 +105,7 @@ const has = (list: readonly { readonly id: string }[], id: string): boolean =>
 export function check(
   proposal: Proposal,
   active: readonly string[],
+  decided: readonly string[] = [], // "attitude:brenna", "clock:gate": what the game's rules already changed
 ): { readonly checked: Checked[]; readonly ends: string[] } {
   const checked = proposal.consequences.map((given, index): Checked => {
     const refuse = (note: string): Checked => ({
@@ -122,6 +124,13 @@ export function check(
             ? has(ADVENTURE.places, who.id)
             : who.kind === "party";
     if (!known) return refuse(`unknown ${who.kind} "${who.id}"`);
+    // Small models repeat the rule's own effect; the game won't apply it twice.
+    if (
+      decided.includes(
+        `${given.change.kind}:${given.change.kind === "clock" ? given.change.key : who.id}`,
+      )
+    )
+      return refuse("the game already applied this");
     let amount = change.amount;
     const mode = change.mode;
     let key = change.key;

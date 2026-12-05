@@ -189,6 +189,7 @@ interface Outcome {
   readonly lines: readonly string[];
   readonly apply?: () => void; // only outcomes with no roll; rolling isn't part of this POC
   readonly facts?: string; // what the game decided, for a narrator model to put into words
+  readonly decided?: readonly string[]; // what its rules change, so a model can't change it again
 }
 
 // The facts a narrator gets: the scene, who is present and how they feel, and the game's decision.
@@ -493,6 +494,7 @@ async function askModel(): Promise<void> {
   const status = $("ask-status");
   const asked = requestId;
   const facts = llmFacts();
+  const decided = outcome.decided;
   pending = null;
   drawProposal();
   status.classList.remove("bad");
@@ -521,6 +523,7 @@ async function askModel(): Promise<void> {
     const result = check(
       proposal,
       active.map((each) => each.id),
+      decided,
     );
     pending = { ...result, narration: proposal.narration };
     status.textContent = `${(answer.ms / 1000).toFixed(1)} s · ${answer.usage}`;
@@ -663,6 +666,7 @@ function showEmbed(): void {
         hook.line,
         "The horse will be easier to handle from now on.",
       ]),
+      decided: ["clock:gate"],
       apply: () => {
         advantages.push(hook.effect);
         usedHooks.add(hook.id);
@@ -674,6 +678,10 @@ function showEmbed(): void {
     const rude = kind?.id === "rude";
     outcome = {
       lines: [said, kind?.line ?? "", tick(), ...(rude ? witnessed() : [])],
+      decided: [
+        "clock:gate",
+        ...(rude ? Object.keys(attitudes).map((id) => `attitude:${id}`) : []),
+      ],
       facts: facts(
         rude
           ? [
