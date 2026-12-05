@@ -11,6 +11,7 @@ private data class Snapshot(
     val clocks: Map<String, Int>,
     val attitudes: Map<String, Int>,
     val resources: Map<String, Int>,
+    val revealed: Map<String, Boolean>,
     val ended: EndReason?,
 )
 
@@ -21,6 +22,7 @@ private fun snapshot(story: StoryState) = Snapshot(
     clocks = listOf("dread", "tide", "dusk", "storm").associateWith { story.clock(clockId(it)) },
     attitudes = listOf("hale", "finch", "crow", "stranger").associateWith { story.attitude(npcId(it)) },
     resources = listOf("gold", "food", "oil", "favor").associateWith { story.resource(resourceId(it)) },
+    revealed = listOf("letter", "knock", "well").associateWith { story.revealed(secretId(it)) },
     ended = story.ended,
 )
 
@@ -31,6 +33,7 @@ private val UNTOUCHED = Snapshot(
     clocks = mapOf("dread" to 0, "tide" to 0, "dusk" to 0, "storm" to 0),
     attitudes = mapOf("hale" to 0, "finch" to 0, "crow" to 0, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 0, "oil" to 0, "favor" to 0),
+    revealed = mapOf("letter" to false, "knock" to false, "well" to false),
     ended = null,
 )
 
@@ -46,6 +49,7 @@ private val BUSY = Snapshot(
     clocks = mapOf("dread" to 2, "tide" to 0, "dusk" to 0, "storm" to 0),
     attitudes = mapOf("hale" to 2, "finch" to -1, "crow" to 5, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 2, "oil" to 1, "favor" to 0),
+    revealed = mapOf("letter" to false, "knock" to true, "well" to false),
     ended = null,
 )
 
@@ -57,23 +61,45 @@ class StoryStateTest {
     // "opening" rows.
     @Test
     fun beginsWhereTheAdventureSays() {
-        assertEquals(OPENING, snapshot(opening()))
-        assertEquals(UNTOUCHED, snapshot(storyOf(emptyList(), emptyMap())))
+        // Given
+        val manor = { opening() }
+        val bare = { storyOf(emptyList(), emptyMap()) }
+        val expected = listOf(OPENING, UNTOUCHED)
+
+        // When
+        val actual = listOf(manor(), bare()).map(::snapshot)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
-    // "busy" row: seven events, each folded on top of the last.
+    // "busy" row: eight events, each folded on top of the last.
     @Test
     fun theBusyStoryIsWhatItsEventsMadeIt() {
-        assertEquals(BUSY, snapshot(busy()))
+        // Given
+        val opening = opening()
+        val expected = BUSY
+
+        // When
+        val busy = opening.after(*becomingBusy())
+        val actual = snapshot(busy)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "one event on busy" rows: the change TypeScript's fold makes, and no other. It never refuses: a clock set
-    // back and a clock, NPC or resource the adventure never declared are written as they come. An ending changes
-    // nothing about that ("ended then …" rows; applyEvent has no branch on `ended`): every event folds onto the
-    // ended story as it does onto the busy one and leaves the ending be, and a second ending replaces the first.
+    // back and a clock, NPC, resource or secret the adventure never declared are written as they come. An ending
+    // changes nothing about that ("ended then …" rows; applyEvent has no branch on `ended`): every event folds
+    // onto the ended story as it does onto the busy one and leaves the ending be, and a second ending replaces the
+    // first. The four rows before the ending are "folding the reveal events" of oracle-story7.ts: a secret revealed
+    // is out, one that was out already stays so, and a clue is told to the player without the story keeping
+    // anything of it.
     @Test
     fun eachEventChangesItsOwnPartAndNothingElse() {
+        // Given
         val busy = busy()
+        val over = busy.apply(ended(EndReason.DeadEnd))
         val changes = listOf(
             entered("cellar") to BUSY.copy(scene = "cellar", visits = BUSY.visits + ("cellar" to 1)),
             entered("hall") to BUSY.copy(visits = BUSY.visits + ("hall" to 3)),
@@ -93,19 +119,48 @@ class StoryStateTest {
             resourceAdjusted("food", 0) to BUSY.copy(resources = BUSY.resources + ("food" to 0)),
             resourceAdjusted("gold", 7) to BUSY.copy(resources = BUSY.resources + ("gold" to 7)),
             resourceAdjusted("favor", 1) to BUSY.copy(resources = BUSY.resources + ("favor" to 1)),
+            secretRevealed("letter") to BUSY.copy(revealed = BUSY.revealed + ("letter" to true)),
+            secretRevealed("knock") to BUSY,
+            secretRevealed("well") to BUSY.copy(revealed = BUSY.revealed + ("well" to true)),
+            clueRevealed("letter", "Ash in the grate") to BUSY,
+            ended(EndReason.Defeat) to BUSY.copy(ended = EndReason.Defeat),
         )
-        assertEquals(changes.map { it.second }, changes.map { (event, _) -> snapshot(busy.apply(event)) })
-        assertEquals(BUSY.copy(ended = EndReason.DeadEnd), snapshot(busy.apply(ended(EndReason.DeadEnd))))
+        val expectedOnBusy = changes.map { it.second }
+        val expectedOnOver = changes.map { it.second.copy(ended = it.second.ended ?: EndReason.DeadEnd) }
+        val expectedBusyAfterwards = BUSY
+        val expectedOverAfterwards = BUSY.copy(ended = EndReason.DeadEnd)
 
-        val over = busy.apply(ended(EndReason.DeadEnd))
-        assertEquals(
-            changes.map { it.second.copy(ended = EndReason.DeadEnd) },
-            changes.map { (event, _) -> snapshot(over.apply(event)) },
+        // When
+        val actualOnBusy = changes.map { (event, _) -> snapshot(busy.apply(event)) }
+        val actualOnOver = changes.map { (event, _) -> snapshot(over.apply(event)) }
+        val actualBusyAfterwards = snapshot(busy)
+        val actualOverAfterwards = snapshot(over)
+
+        // Then
+        assertEquals(expectedOnBusy, actualOnBusy)
+        assertEquals(expectedOnOver, actualOnOver)
+        assertEquals(expectedBusyAfterwards, actualBusyAfterwards)
+        assertEquals(expectedOverAfterwards, actualOverAfterwards)
+    }
+
+    // "letter twice" and "well then letter" rows of oracle-story7.ts, on the busy story, whose knock is out.
+    // TypeScript keeps a list, which holds the letter twice; nothing reads it but to ask whether a secret is out,
+    // which is all the story answers here.
+    @Test
+    fun aSecretOnceOutStaysOutWhateverIsRevealedNext() {
+        // Given
+        val busy = busy()
+        val twice = arrayOf(secretRevealed("letter"), secretRevealed("letter"))
+        val both = arrayOf(secretRevealed("well"), secretRevealed("letter"))
+        val expected = listOf(
+            mapOf("letter" to true, "knock" to true, "well" to false),
+            mapOf("letter" to true, "knock" to true, "well" to true),
         )
-        assertEquals(BUSY.copy(ended = EndReason.Defeat), snapshot(over.apply(ended(EndReason.Defeat))))
 
-        // Each fold gave a new story: the ones they started from are as they were.
-        assertEquals(BUSY, snapshot(busy))
-        assertEquals(BUSY.copy(ended = EndReason.DeadEnd), snapshot(over))
+        // When
+        val actual = listOf(twice, both).map { snapshot(busy.after(*it)).revealed }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

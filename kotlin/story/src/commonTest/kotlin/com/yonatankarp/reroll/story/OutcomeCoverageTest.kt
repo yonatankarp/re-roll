@@ -35,7 +35,8 @@ class OutcomeCoverageTest {
     // in the system's order, whatever order the results are in.
     @Test
     fun aCheckNeedsOneResultForEachOutcomeOfTheSystem() {
-        val verdicts = mapOf<List<String>, List<Finding>?>(
+        // Given
+        val expected = mapOf<List<String>, List<Finding>?>(
             listOf("hit", "mixed", "miss") to null,
             listOf("miss", "hit", "mixed") to null,
             listOf("notMiss", "miss") to null,
@@ -54,7 +55,12 @@ class OutcomeCoverageTest {
             listOf("Hit", "mixed", "miss") to listOf(undeclared("Hit"), uncovered("hit")),
             listOf("notmiss", "miss") to listOf(undeclared("notmiss"), uncovered("hit"), uncovered("mixed")),
         )
-        assertEquals(verdicts, verdicts.keys.associateWith { asked(D6, it) })
+
+        // When
+        val actual = expected.keys.associateWith { asked(D6, it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "wide …" rows: groups that overlap cover an outcome twice however many of them do (hit, three times, is
@@ -62,7 +68,8 @@ class OutcomeCoverageTest {
     // and covers nothing; and d6's "mixed" is no outcome of this system.
     @Test
     fun aGroupCoversEachOutcomeItNames() {
-        val verdicts = mapOf<List<String>, List<Finding>?>(
+        // Given
+        val expected = mapOf<List<String>, List<Finding>?>(
             listOf("good", "bad") to null,
             listOf("bad", "good") to null,
             listOf("crit", "hit", "graze", "miss") to null,
@@ -76,61 +83,85 @@ class OutcomeCoverageTest {
             listOf("miss", "nope", "good") to listOf(undeclared("nope"), uncovered("graze")),
             listOf("mixed", "crit", "hit", "graze", "miss") to listOf(undeclared("mixed")),
         )
-        assertEquals(verdicts, verdicts.keys.associateWith { asked(WIDE, it) })
+
+        // When
+        val actual = expected.keys.associateWith { asked(WIDE, it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "cased …" rows: outcomes whose keys differ only by case are two outcomes, each with its own result.
     @Test
     fun outcomesAreToldApartByCase() {
+        // Given
         val cased = Outcomes(keys("hit", "Hit", "miss"))
-        val verdicts = mapOf<List<String>, List<Finding>?>(
+        val expected = mapOf<List<String>, List<Finding>?>(
             listOf("hit", "Hit", "miss") to null,
             listOf("hit", "miss") to listOf(uncovered("Hit")),
             listOf("Hit", "miss") to listOf(uncovered("hit")),
         )
-        assertEquals(verdicts, verdicts.keys.associateWith { asked(cased, it) })
+
+        // When
+        val actual = expected.keys.associateWith { asked(cased, it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "d6 miss,9,x,1" row, where Kotlin differs on purpose. TypeScript reports 1, 9, x: a JavaScript object lists
     // keys that look like numbers first, in number order. Kotlin keeps the results as the adventure wrote them.
     @Test
     fun undeclaredResultsAreFoundInTheOrderWritten() {
-        assertEquals(
-            listOf(undeclared("9"), undeclared("x"), undeclared("1"), uncovered("hit"), uncovered("mixed")),
-            asked(D6, listOf("miss", "9", "x", "1")),
-        )
+        // Given
+        val results = listOf("miss", "9", "x", "1")
+        val expected = listOf(undeclared("9"), undeclared("x"), undeclared("1"), uncovered("hit"), uncovered("mixed"))
+
+        // When
+        val actual = asked(D6, results)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "keys x, 2, 1" row, where Kotlin differs on purpose for the same reason: TypeScript looks through the
     // results as 1, 2, x and so reports xc, xb, xa. Kotlin goes through them as written.
     @Test
     fun aChecksResultsAreLookedThroughInTheOrderWritten() {
+        // Given
         val hall = ReferenceOrigin.InScene(sceneId("hall"))
-        val numbered = adventure(
-            scenes = hallWith(
-                check("x" to effects(goto("xa")), "2" to effects(goto("xb")), "1" to effects(goto("xc"))),
-            ),
-            outcomes = Outcomes(keys("x", "2", "1")),
+        val scenes = hallWith(
+            check("x" to effects(goto("xa")), "2" to effects(goto("xb")), "1" to effects(goto("xc"))),
         )
-        assertEquals(
-            listOf("xa", "xb", "xc").map<String, Finding> { UnknownReference(Reference.Scene(sceneId(it)), hall) },
-            findings(numbered),
-        )
+        val outcomes = Outcomes(keys("x", "2", "1"))
+        val expected: List<Finding> =
+            listOf("xa", "xb", "xc").map { UnknownReference(Reference.Scene(sceneId(it)), hall) }
+
+        // When
+        val actual = findings(adventure(scenes = scenes, outcomes = outcomes))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "every check of every scene" row: a faulty check first, last and alone among a scene's choices, in the first,
     // a middle and the last scene, each finding naming its own scene; the attic's check is sound.
     @Test
     fun everyCheckOfEverySceneIsAsked() {
-        val checks = adventure(
-            scenes = listOf(
-                scene("hall", checkOf("hit", "mixed"), choice(goto("attic")), checkOf("hit", "mixed", "miss", "nope")),
-                scene("attic", checkOf("notMiss", "miss"), choice(goto("cellar"))),
-                scene("end"),
-                scene("cellar", choice(goto("end")), checkOf("notMiss", "mixed", "miss")),
-            ),
+        // Given
+        val scenes = listOf(
+            scene("hall", checkOf("hit", "mixed"), choice(goto("attic")), checkOf("hit", "mixed", "miss", "nope")),
+            scene("attic", checkOf("notMiss", "miss"), choice(goto("cellar"))),
+            scene("end"),
+            scene("cellar", choice(goto("end")), checkOf("notMiss", "mixed", "miss")),
         )
-        assertEquals(listOf(uncovered("miss"), undeclared("nope"), twice("mixed", "cellar")), findings(checks))
+        val expected = listOf(uncovered("miss"), undeclared("nope"), twice("mixed", "cellar"))
+
+        // When
+        val actual = findings(adventure(scenes = scenes))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "a check's condition, cover and results" row: what a check choice names is looked up like a direct choice's
@@ -138,35 +169,44 @@ class OutcomeCoverageTest {
     // wrong with the cover in between.
     @Test
     fun aChecksResultsNameThingsLikeAnyEffects() {
+        // Given
         val hall = ReferenceOrigin.InScene(sceneId("hall"))
-        val naming = adventure(
-            scenes = hallWith(
-                check(
-                    "nope" to effects(goto("x2")), "hit" to effects(reveal("x3"), goto("attic")),
-                    "miss" to effects(goto("x4")),
-                    condition = clockAt("x1"),
-                ),
+        val scenes = hallWith(
+            check(
+                "nope" to effects(goto("x2")), "hit" to effects(reveal("x3"), goto("attic")),
+                "miss" to effects(goto("x4")),
+                condition = clockAt("x1"),
             ),
         )
-        assertEquals(
-            listOf(
-                UnknownReference(Reference.Clock(clockId("x1")), hall), undeclared("nope"), uncovered("mixed"),
-                UnknownReference(Reference.Scene(sceneId("x2")), hall),
-                UnknownReference(Reference.Secret(secretId("x3")), hall),
-                UnknownReference(Reference.Scene(sceneId("x4")), hall),
-            ),
-            findings(naming),
+        val expected = listOf(
+            UnknownReference(Reference.Clock(clockId("x1")), hall), undeclared("nope"), uncovered("mixed"),
+            UnknownReference(Reference.Scene(sceneId("x2")), hall),
+            UnknownReference(Reference.Secret(secretId("x3")), hall),
+            UnknownReference(Reference.Scene(sceneId("x4")), hall),
         )
+
+        // When
+        val actual = findings(adventure(scenes = scenes))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // Without its "miss" the caller's map is one outcome short, and with "nope" it has one too many.
     @Test
     fun aCheckKeepsItsResultsWhenTheCallersMapChanges() {
+        // Given
         val results =
             listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { OutcomeName(it) to effects(goto("attic")) }
-        val check = Choice.Check(null, null, results)
+        val check = Choice.Check<Nothing, Nothing>(null, null, results)
+        val expected = null
+
+        // When
         results.remove(OutcomeName("miss"))
         results[OutcomeName("nope")] = effects(goto("x1"))
-        assertEquals(null, findings(adventure(scenes = hallWith(check))))
+        val actual = findings(adventure(scenes = hallWith(check)))
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

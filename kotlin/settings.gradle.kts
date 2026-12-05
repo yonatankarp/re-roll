@@ -13,7 +13,12 @@
 //                     StoryState is where a run's story stands: Adventure.begin gives the first one, and it changes
 //                     only by applying a StoryEvent, which holds what came of something (a clock's new value), never
 //                     what was asked for. A Condition answers whether it holds in a StoryState.
-//                     Depends on kernel only.
+//                     Running a StoryFrame (the effects still to happen, a scene to enter) gives the events and the
+//                     frames that come next and changes nothing. The story asks the run's rule system through its own
+//                     port, Rules, typed by that system's classes of effect and predicate, and names no system.
+//                     To come: the scene's decision, dead ends and endings; then checks, encounters, the director's
+//                     beats and companions.
+//                     Depends on kernel only; its tests also use testing/system-d6.
 // To come, in this order, each with the tests that prove it:
 //   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).

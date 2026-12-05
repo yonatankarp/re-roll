@@ -1,9 +1,13 @@
 package com.yonatankarp.reroll.story
 
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+
 /** What comes of putting an adventure together: the adventure, or everything that keeps it from being one. */
-sealed interface AdventureResult {
-    class Built internal constructor(val adventure: Adventure) : AdventureResult
+sealed interface AdventureResult<out E : SystemEffect, out P : SystemPredicate> {
+    class Built<out E : SystemEffect, out P : SystemPredicate> internal constructor(val adventure: Adventure<E, P>) :
+        AdventureResult<E, P>
 
     /** [findings] is never empty. */
-    class Refused internal constructor(val findings: List<Finding>) : AdventureResult
+    class Refused internal constructor(val findings: List<Finding>) : AdventureResult<Nothing, Nothing>
 }

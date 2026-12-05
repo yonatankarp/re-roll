@@ -12,6 +12,8 @@ import com.yonatankarp.reroll.story.ReferenceOrigin.InScene
 import com.yonatankarp.reroll.story.ReferenceOrigin.InVariant
 import com.yonatankarp.reroll.story.ReferenceOrigin.KnownBy
 import com.yonatankarp.reroll.story.ReferenceOrigin.StartScene
+import com.yonatankarp.reroll.testing.d6.GainLuck
+import com.yonatankarp.reroll.testing.d6.HasLuck
 
 private fun aScene(id: String) = Reference.Scene(sceneId(id))
 
@@ -37,7 +39,8 @@ class AdventureTest {
     // AdventureInfoSchema: a resource is min(0) ("resources" rows).
     @Test
     fun noResourceStartsBelowNothing() {
-        val verdicts = mapOf(
+        // Given
+        val expected = mapOf(
             mapOf("gold" to -1) to "Resource gold can't start at -1",
             mapOf("gold" to 0) to null,
             mapOf("gold" to 1) to null,
@@ -45,16 +48,19 @@ class AdventureTest {
             mapOf("gold" to 1, "food" to -3, "oil" to 1) to "Resource food can't start at -3",
             mapOf("gold" to 1, "food" to 1, "oil" to -4) to "Resource oil can't start at -4",
         )
-        assertEquals(
-            verdicts,
-            verdicts.keys.associateWith { resources -> refusal { adventure(resources = resources) } },
-        )
+
+        // When
+        val actual = expected.keys.associateWith { resources -> refusal { adventure(resources = resources) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "world" and "every known name" rows: the first, middle and last of each kind, one of
     // them a resource that starts at 0.
     @Test
     fun anAdventureThatNamesOnlyWhatItDeclaresIsBuilt() {
+        // Given
         val everyEffect = listOf("hall", "attic", "cellar").map(::goto) +
             listOf("dread", "tide", "dusk").map(::advance) +
             listOf("hale", "finch", "crow").map(::adjustAttitude) +
@@ -66,44 +72,51 @@ class AdventureTest {
             listOf("hale", "finch", "crow").map { attitude(it) } +
             listOf("gold", "food", "oil").map { resourceAt(it) } +
             flagIs("lit")
-        val sound = adventure(
-            scenes = hallWith(
-                choice(*everyEffect.toTypedArray()),
-                choice(goto("attic"), condition = Condition.AllOf(everyLeaf)),
-            ),
+        val namingEverything = hallWith(
+            choice(*everyEffect.toTypedArray()),
+            choice(goto("attic"), condition = Condition.AllOf(everyLeaf)),
         )
-        assertNull(findings(sound))
-        assertNull(findings(adventure()))
+        val namingNothing = hallWith()
+        val expected = listOf(null, null)
+
+        // When
+        val actual = listOf(namingEverything, namingNothing).map { findings(adventure(scenes = it)) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "other kinds, …" rows: each kind is asked for a name that only another kind knows.
     @Test
     fun aNameOfAnotherKindIsUnknown() {
-        val effects = adventure(
-            scenes = hallWith(
-                choice(
-                    goto("dread"), advance("hale"), adjustAttitude("letter"), adjustResource("rats"), start("gold"),
-                    reveal("hall"),
-                ),
-            ),
+        // Given
+        val effects = choice(
+            goto("dread"), advance("hale"), adjustAttitude("letter"), adjustResource("rats"), start("gold"),
+            reveal("hall"),
         )
-        assertEquals(
-            listOf<Finding>(
-                aScene("dread") from HALL, aClock("hale") from HALL, anNpc("letter") from HALL,
-                aResource("rats") from HALL, anEncounter("gold") from HALL, aSecret("hall") from HALL,
-            ),
-            findings(effects),
-        )
-
         val leaves = listOf(visited("dread"), clockAt("hale"), attitude("gold"), resourceAt("hall"))
-        val expected = listOf<Finding>(
+        fun asked(condition: Condition<Nothing>) =
+            findings(adventure(scenes = hallWith(choice(goto("attic"), condition = condition))))
+        val expectedInCondition = listOf<Finding>(
             aScene("dread") from HALL, aClock("hale") from HALL, anNpc("gold") from HALL, aResource("hall") from HALL,
         )
-        fun asked(condition: Condition) =
-            findings(adventure(scenes = hallWith(choice(goto("attic"), condition = condition))))
-        assertEquals(expected, asked(Condition.AllOf(leaves)))
-        assertEquals(expected, asked(Condition.AnyOf(leaves)))
-        assertEquals(expected.map(::listOf), leaves.map(::asked))
+        val expectedInEffects = listOf<Finding>(
+            aScene("dread") from HALL, aClock("hale") from HALL, anNpc("letter") from HALL,
+            aResource("rats") from HALL, anEncounter("gold") from HALL, aSecret("hall") from HALL,
+        )
+        val expectedAlone = expectedInCondition.map(::listOf)
+
+        // When
+        val actualInEffects = findings(adventure(scenes = hallWith(effects)))
+        val actualInAll = asked(Condition.AllOf(leaves))
+        val actualInAny = asked(Condition.AnyOf(leaves))
+        val actualAlone = leaves.map(::asked)
+
+        // Then
+        assertEquals(expectedInEffects, actualInEffects)
+        assertEquals(expectedInCondition, actualInAll)
+        assertEquals(expectedInCondition, actualInAny)
+        assertEquals(expectedAlone, actualAlone)
     }
 
     // "everything wrong at once" row: every rule broken in one adventure, and every finding reported, in
@@ -115,6 +128,44 @@ class AdventureTest {
     // and its condition is not.
     @Test
     fun findsEverythingWrongAtOnceInTheOrderTypeScriptDoes() {
+        // Given
+        val dread = InClock(clockId("dread"))
+        val omen = InVariant(variantId("omen"))
+        val rats = AfterEncounter(EncounterId("rats"))
+        val mob = AfterEncounter(EncounterId("mob"))
+        val hale = KnownBy(npcId("hale"))
+        val crow = KnownBy(npcId("crow"))
+        val letter = ClueOf(secretId("letter"))
+        val well = ClueOf(secretId("well"))
+        val b1 = InBeat(beatId("b1"))
+        val cellar = InScene(sceneId("cellar"))
+        val expected = listOf(
+            Duplicate.Scene(sceneId("cellar")), Duplicate.Npc(npcId("finch")), Duplicate.Clock(clockId("dread")),
+            Duplicate.Faction(FactionId(slug("house"))), Duplicate.Secret(secretId("knock")),
+            Duplicate.Encounter(EncounterId("ghost")), Duplicate.Variant(variantId("omen")),
+            Duplicate.Beat(beatId("b1")),
+            aClock("x13") from dread, anNpc("x14") from dread, aResource("x15") from InClock(clockId("dusk")),
+            anEncounter("x19") from omen, anEncounter("x20") from omen,
+            aSecret("x21") from InVariant(variantId("weather")),
+            aScene("x26") from rats, aScene("x27") from rats, aScene("x28") from rats,
+            aScene("x30") from mob, aScene("x29") from mob,
+            aSecret("x10") from hale, aSecret("x11") from hale, aSecret("x12") from crow, aSecret("x12") from crow,
+            aScene("x16") from letter, aScene("x17") from letter, aScene("x18") from well, aScene("x18") from well,
+            aScene("x22") from b1, anNpc("x23") from b1, aClock("x31") from InBeat(beatId("b2")),
+            aScene("x24") from b1, aScene("x25") from b1,
+            aScene("x3") from HALL, aScene("x1") from HALL, aScene("x2") from HALL,
+            aClock("x32") from HALL, undeclared("nope"), twice("hit"), uncovered("miss"),
+            aScene("x33") from HALL, aSecret("x34") from HALL,
+            aClock("x5") from HALL, anNpc("x6") from HALL, aScene("x4") from HALL,
+            aResource("x8") from cellar, aScene("x9") from cellar, aSecret("x7") from cellar,
+            aSecret("x7") from cellar,
+            undeclared("zz", "cellar"), undeclared("aa", "cellar"), uncovered("mixed", "cellar"),
+            uncovered("miss", "cellar"),
+            aScene("x-start") from StartScene,
+            unreachable("tower"), unreachable("shore"), NoReachableEnding,
+        )
+
+        // When
         val everythingWrong = adventure(
             startScene = "x-start",
             resources = mapOf("gold" to 1),
@@ -188,44 +239,10 @@ class AdventureTest {
                 encounter("ghost"),
             ),
         )
-        val dread = InClock(clockId("dread"))
-        val omen = InVariant(variantId("omen"))
-        val rats = AfterEncounter(EncounterId("rats"))
-        val mob = AfterEncounter(EncounterId("mob"))
-        val hale = KnownBy(npcId("hale"))
-        val crow = KnownBy(npcId("crow"))
-        val letter = ClueOf(secretId("letter"))
-        val well = ClueOf(secretId("well"))
-        val b1 = InBeat(beatId("b1"))
-        val cellar = InScene(sceneId("cellar"))
-        assertEquals(
-            listOf(
-                Duplicate.Scene(sceneId("cellar")), Duplicate.Npc(npcId("finch")), Duplicate.Clock(clockId("dread")),
-                Duplicate.Faction(FactionId(slug("house"))), Duplicate.Secret(secretId("knock")),
-                Duplicate.Encounter(EncounterId("ghost")), Duplicate.Variant(variantId("omen")),
-                Duplicate.Beat(beatId("b1")),
-                aClock("x13") from dread, anNpc("x14") from dread, aResource("x15") from InClock(clockId("dusk")),
-                anEncounter("x19") from omen, anEncounter("x20") from omen,
-                aSecret("x21") from InVariant(variantId("weather")),
-                aScene("x26") from rats, aScene("x27") from rats, aScene("x28") from rats,
-                aScene("x30") from mob, aScene("x29") from mob,
-                aSecret("x10") from hale, aSecret("x11") from hale, aSecret("x12") from crow, aSecret("x12") from crow,
-                aScene("x16") from letter, aScene("x17") from letter, aScene("x18") from well, aScene("x18") from well,
-                aScene("x22") from b1, anNpc("x23") from b1, aClock("x31") from InBeat(beatId("b2")),
-                aScene("x24") from b1, aScene("x25") from b1,
-                aScene("x3") from HALL, aScene("x1") from HALL, aScene("x2") from HALL,
-                aClock("x32") from HALL, undeclared("nope"), twice("hit"), uncovered("miss"),
-                aScene("x33") from HALL, aSecret("x34") from HALL,
-                aClock("x5") from HALL, anNpc("x6") from HALL, aScene("x4") from HALL,
-                aResource("x8") from cellar, aScene("x9") from cellar, aSecret("x7") from cellar,
-                aSecret("x7") from cellar,
-                undeclared("zz", "cellar"), undeclared("aa", "cellar"), uncovered("mixed", "cellar"),
-                uncovered("miss", "cellar"),
-                aScene("x-start") from StartScene,
-                unreachable("tower"), unreachable("shore"), NoReachableEnding,
-            ),
-            findings(everythingWrong),
-        )
+        val actual = findings(everythingWrong)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "inexact encounters" row: an encounter's id is the system's text, compared as written.
@@ -234,11 +251,16 @@ class AdventureTest {
     // start "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
     @Test
     fun anEncounterIsKnownByItsExactId() {
-        val inexact = adventure(
-            scenes = hallWith(choice(start("rats"), start("mob"), start("Road Side"), start("ghost"))),
-            encounters = listOf(encounter("Rats"), encounter("mob "), encounter("Road Side"), encounter("ghost")),
-        )
-        assertEquals(listOf<Finding>(anEncounter("rats") from HALL, anEncounter("mob") from HALL), findings(inexact))
+        // Given
+        val scenes = hallWith(choice(start("rats"), start("mob"), start("Road Side"), start("ghost")))
+        val encounters = listOf(encounter("Rats"), encounter("mob "), encounter("Road Side"), encounter("ghost"))
+        val expected = listOf<Finding>(anEncounter("rats") from HALL, anEncounter("mob") from HALL)
+
+        // When
+        val actual = findings(adventure(scenes = scenes, encounters = encounters))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "repeated parts" row: a part listed twice is a duplicate, and is still checked twice, down to one effect or
@@ -247,6 +269,7 @@ class AdventureTest {
     // their own check, reports it for each listing.
     @Test
     fun aPartListedTwiceIsCheckedTwice() {
+        // Given
         val advance = advance("x1")
         val threshold = ClockThreshold(1, effects(advance, advance))
         val house = faction("house", Clock(clockId("dread"), 3, listOf(threshold, threshold)))
@@ -254,13 +277,29 @@ class AdventureTest {
         val omen = Variant(variantId("omen"), listOf(option, option))
         val rats = encounter("rats", onVictory = effects(goto("x3")))
         val hale = npc("hale", "x4")
-        val letter = secret("letter", "x5", "x5")
+        val clue = clue("x5", "The same clue, written twice")
+        val letter = Secret(secretId("letter"), listOf(clue, clue))
         val tide = clockAt("x6")
         val beat = beat("b", "attic", Condition.AllOf(listOf(tide, tide)))
         val mood = attitude("x7")
         val choice = choice(goto("hall"), condition = Condition.AnyOf(listOf(mood, mood)))
         val shared = effects(reveal("x8"))
         val hall = scene("hall", choice, choice, check("hit" to shared, "mixed" to shared, "miss" to shared))
+        val expected = listOf(
+            Duplicate.Scene(sceneId("hall")), Duplicate.Npc(npcId("hale")), Duplicate.Clock(clockId("dread")),
+            Duplicate.Faction(FactionId(slug("house"))), Duplicate.Secret(secretId("letter")),
+            Duplicate.Encounter(EncounterId("rats")), Duplicate.Variant(variantId("omen")),
+            Duplicate.Beat(beatId("b")),
+        ) +
+            List(8) { aClock("x1") from InClock(clockId("dread")) } +
+            List(4) { aSecret("x2") from InVariant(variantId("omen")) } +
+            List(2) { aScene("x3") from AfterEncounter(EncounterId("rats")) } +
+            List(2) { aSecret("x4") from KnownBy(npcId("hale")) } +
+            List(4) { aScene("x5") from ClueOf(secretId("letter")) } +
+            List(4) { aClock("x6") from InBeat(beatId("b")) } +
+            List(2) { List(4) { anNpc("x7") from HALL } + List(3) { aSecret("x8") from HALL } }.flatten()
+
+        // When
         val repeated = adventure(
             scenes = listOf(hall, hall, scene("attic")),
             npcs = listOf(hale, hale),
@@ -270,22 +309,10 @@ class AdventureTest {
             beats = listOf(beat, beat),
             encounters = listOf(rats, rats),
         )
-        assertEquals(
-            listOf(
-                Duplicate.Scene(sceneId("hall")), Duplicate.Npc(npcId("hale")), Duplicate.Clock(clockId("dread")),
-                Duplicate.Faction(FactionId(slug("house"))), Duplicate.Secret(secretId("letter")),
-                Duplicate.Encounter(EncounterId("rats")), Duplicate.Variant(variantId("omen")),
-                Duplicate.Beat(beatId("b")),
-            ) +
-                List(8) { aClock("x1") from InClock(clockId("dread")) } +
-                List(4) { aSecret("x2") from InVariant(variantId("omen")) } +
-                List(2) { aScene("x3") from AfterEncounter(EncounterId("rats")) } +
-                List(2) { aSecret("x4") from KnownBy(npcId("hale")) } +
-                List(4) { aScene("x5") from ClueOf(secretId("letter")) } +
-                List(4) { aClock("x6") from InBeat(beatId("b")) } +
-                List(2) { List(4) { anNpc("x7") from HALL } + List(3) { aSecret("x8") from HALL } }.flatten(),
-            findings(repeated),
-        )
+        val actual = findings(repeated)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "encounters b, 1" row, where Kotlin differs on purpose. TypeScript reports x2 before x1: it keeps encounter
@@ -293,125 +320,208 @@ class AdventureTest {
     // encounters as the adventure listed them.
     @Test
     fun encountersAreCheckedInTheOrderListed() {
-        val listed = adventure(
-            encounters = listOf(
-                encounter("b", onVictory = effects(goto("x1"))), encounter("1", onVictory = effects(goto("x2"))),
-            ),
+        // Given
+        val encounters = listOf(
+            encounter("b", onVictory = effects(goto("x1"))), encounter("1", onVictory = effects(goto("x2"))),
         )
-        assertEquals(
-            listOf<Finding>(
-                aScene("x1") from AfterEncounter(EncounterId("b")), aScene("x2") from AfterEncounter(EncounterId("1")),
-            ),
-            findings(listed),
+        val expected = listOf<Finding>(
+            aScene("x1") from AfterEncounter(EncounterId("b")), aScene("x2") from AfterEncounter(EncounterId("1")),
         )
+
+        // When
+        val actual = findings(adventure(encounters = encounters))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "flag …" rows: validateAdventure asks nothing of a flag, wherever it
     // stands among the leaves, and still reports the leaves around it.
     @Test
     fun aFlagIsNeverDeclared() {
-        fun asked(condition: Condition, beat: Condition? = null) = findings(
+        // Given
+        fun asked(condition: Condition<Nothing>, beat: Condition<Nothing>? = null) = findings(
             adventure(
                 scenes = hallWith(choice(goto("attic"), condition = condition)),
                 beats = listOfNotNull(beat?.let { beat("b", "attic", it) }),
             ),
         )
-        val around = listOf<Finding>(aClock("x1") from HALL, aClock("x2") from HALL)
-        assertNull(asked(flagIs("nobody-declared-me")))
-        assertEquals(
-            around,
-            asked(Condition.AllOf(listOf(flagIs("f1"), clockAt("x1"), flagIs("f2"), clockAt("x2"), flagIs("f3")))),
+        val all = Condition.AllOf(listOf(flagIs("f1"), clockAt("x1"), flagIs("f2"), clockAt("x2"), flagIs("f3")))
+        val any = Condition.AnyOf(listOf(clockAt("x1"), flagIs("f1"), clockAt("x2")))
+        val expectedAround = listOf<Finding>(aClock("x1") from HALL, aClock("x2") from HALL)
+        val expectedInABeat = listOf<Finding>(aClock("x3") from InBeat(beatId("b")))
+
+        // When
+        val actualAlone = asked(flagIs("nobody-declared-me"))
+        val actualInAll = asked(all)
+        val actualInAny = asked(any)
+        val actualInABeat = asked(flagIs("f0"), beat = Condition.AllOf(listOf(flagIs("f1"), clockAt("x3"))))
+
+        // Then
+        assertNull(actualAlone)
+        assertEquals(expectedAround, actualInAll)
+        assertEquals(expectedAround, actualInAny)
+        assertEquals(expectedInABeat, actualInABeat)
+    }
+
+    // "what a flag, a system effect and a system predicate name" rows of oracle-story7.ts: validateAdventure looks
+    // none of them up among the adventure's own things, wherever each stands, and still reports what is around it.
+    @Test
+    fun aFlagSetAndWhatOnlyTheRuleSystemKnowsNameNothingOfTheAdventures() {
+        // Given
+        fun gainLuck(amount: Int) = system(GainLuck(amount))
+        fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
+        val toAttic = effects(goto("attic"))
+        val choices = mapOf(
+            "effects" to
+                choice(setFlag("x0"), goto("x1"), gainLuck(1), reveal("x2"), setFlag("x3"), gainLuck(2)),
+            "all" to Choice.Direct(
+                null,
+                Condition.AllOf(listOf(hasLuck(1), clockAt("x1"), hasLuck(2), visited("x2"), hasLuck(3))),
+                toAttic,
+            ),
+            "any" to Choice.Direct(null, Condition.AnyOf(listOf(clockAt("x1"), hasLuck(2), visited("x2"))), toAttic),
+            "leaf" to Choice.Direct(null, hasLuck(1), effects(gainLuck(1), setFlag("x0"))),
         )
-        assertEquals(around, asked(Condition.AnyOf(listOf(clockAt("x1"), flagIs("f1"), clockAt("x2")))))
-        assertEquals(
-            listOf<Finding>(aClock("x3") from InBeat(beatId("b"))),
-            asked(flagIs("f0"), beat = Condition.AllOf(listOf(flagIs("f1"), clockAt("x3")))),
+        val expected = mapOf(
+            "effects" to listOf(aScene("x1") from HALL, aSecret("x2") from HALL),
+            "all" to listOf(aClock("x1") from HALL, aScene("x2") from HALL),
+            "any" to listOf(aClock("x1") from HALL, aScene("x2") from HALL),
+            "leaf" to null,
         )
+
+        // When
+        val actual = choices.mapValues { (_, choice) ->
+            val hall = Scene(sceneId("hall"), listOf(choice, choice(goto("attic"))))
+            findings(
+                Adventure.of(
+                    D6, sceneId("hall"), emptyMap(), listOf(hall, scene("attic")), emptyList(), emptyList(),
+                    emptyList(), emptyList(), emptyList(), emptyList(),
+                ),
+            )
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // tests/loader.test.ts, "loads both sample adventures with the test system": goblin-ambush and haunted-house
-    // of tests/fixtures/adventures, as far as this model can write them down yet. It has no effect that sets a flag
-    // and none of the system's own effects or predicates, so those are left out, and with them haunted-house's
-    // one variant, whose options only set flags.
+    // of tests/fixtures/adventures, with the d6 system's own effect and predicate where the fixtures use them.
     @Test
-    fun theStorySkeletonOfEachFixtureAdventureIsBuilt() {
-        val goblinAmbush = Adventure.of(
-            D6, sceneId("road"), emptyMap(),
-            listOf(
-                scene(
-                    "road",
-                    check(
-                        "notMiss" to effects(goto("fight")),
-                        "miss" to effects(start("roadside"), goto("fight")),
+    fun eachFixtureAdventureIsBuilt() {
+        // Given
+        val goblinAmbush = {
+            Adventure.of(
+                D6, sceneId("road"), emptyMap(),
+                listOf(
+                    scene(
+                        "road",
+                        check(
+                            "notMiss" to effects(setFlag("spotted-ambush"), goto("fight")),
+                            "miss" to effects(start("roadside"), goto("fight")),
+                        ),
+                        choice(goto("village")),
                     ),
-                    choice(goto("village")),
+                    Scene(sceneId("fight"), listOf(choice(system(GainLuck(1)), goto("safe-road")))),
+                    scene("village"),
+                    scene("safe-road"),
                 ),
-                scene("fight", choice(goto("safe-road"))),
-                scene("village"),
-                scene("safe-road"),
-            ),
-            listOf(npc("elder", "goblin-pact")), emptyList(), listOf(secret("goblin-pact", "road", "village")),
-            emptyList(), emptyList(), listOf(encounter("roadside")),
-        )
-        assertNull(findings(goblinAmbush))
-
+                listOf(npc("elder", "goblin-pact")), emptyList(), listOf(secret("goblin-pact", "road", "village")),
+                emptyList(), emptyList<Beat<Nothing>>(), listOf(encounter("roadside")),
+            )
+        }
         val dread = Clock(clockId("rising-dread"), 3, listOf(ClockThreshold(3, effects(goto("doors-seal")))))
-        val hauntedHouse = Adventure.of(
-            D6, sceneId("hallway"), emptyMap(),
+        val ghostMood = Variant(
+            variantId("ghost-mood"),
             listOf(
-                scene(
-                    "hallway",
-                    choice(advance("rising-dread"), goto("cellar-door")),
-                    choice(
-                        adjustAttitude("caretaker"), reveal("buried-letter"), goto("cellar-door"),
-                        condition = attitude("caretaker", Bounds.AtLeast(-1)),
-                    ),
-                ),
-                scene(
-                    "cellar-door",
-                    check(
-                        "hit" to effects(goto("escape")),
-                        "mixed" to effects(advance("rising-dread"), goto("escape")),
-                        "miss" to effects(goto("doors-seal")),
-                    ),
-                ),
-                scene("footsteps-above", choice(goto("cellar-door"))),
-                scene("doors-seal"),
-                scene("escape"),
+                VariantOption(1, effects(setFlag("ghost-mournful"))),
+                VariantOption(2, effects(setFlag("ghost-furious"))),
             ),
-            listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")))),
-            listOf(faction("the-house", dread)),
-            listOf(
-                secret("buried-letter", "hallway", "cellar-door"),
-                secret("what-knocks", "cellar-door", "footsteps-above"),
-            ),
-            emptyList(),
-            listOf(beat("footsteps", "footsteps-above", Condition.AllOf(listOf(clockAt("rising-dread"))))),
-            emptyList(),
         )
-        assertNull(findings(hauntedHouse))
+        val footsteps = Beat(
+            beatId("footsteps"), sceneId("footsteps-above"),
+            Condition.AllOf(listOf(clockAt("rising-dread"), Condition.System(HasLuck(1)))), 1,
+        )
+        val hauntedHouse = {
+            Adventure.of(
+                D6, sceneId("hallway"), emptyMap(),
+                listOf(
+                    scene(
+                        "hallway",
+                        choice(advance("rising-dread"), goto("cellar-door")),
+                        choice(
+                            adjustAttitude("caretaker"), reveal("buried-letter"), goto("cellar-door"),
+                            condition = attitude("caretaker", Bounds.AtLeast(-1)),
+                        ),
+                    ),
+                    scene(
+                        "cellar-door",
+                        check(
+                            "hit" to effects(goto("escape")),
+                            "mixed" to effects(advance("rising-dread"), goto("escape")),
+                            "miss" to effects(goto("doors-seal")),
+                        ),
+                    ),
+                    scene("footsteps-above", choice(goto("cellar-door"))),
+                    scene("doors-seal"),
+                    scene("escape"),
+                ),
+                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")))),
+                listOf(faction("the-house", dread)),
+                listOf(
+                    secret("buried-letter", "hallway", "cellar-door"),
+                    secret("what-knocks", "cellar-door", "footsteps-above"),
+                ),
+                listOf(ghostMood), listOf(footsteps), emptyList(),
+            )
+        }
+        val expected = listOf(null, null)
+
+        // When
+        val actual = listOf(findings(goblinAmbush()), findings(hauntedHouse()))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // The adventure is checked and kept as its own copies: what the caller does to its collections afterwards
-    // reaches neither the NPCs nor the resources the story begins with.
+    // reaches neither the NPCs nor the resources the story begins with, nor the clue a secret is revealed by.
     @Test
     fun keepsItsPartsWhenTheCallersCollectionsChange() {
+        // Given
         val npcs = mutableListOf(npcAt("hale", 2), npcAt("finch", -1))
         val resources = mutableMapOf(resourceId("gold") to 4)
-        val adventure = built(
-            Adventure.of(
-                D6, sceneId("hall"), resources, listOf(scene("hall")), npcs, emptyList(), emptyList(), emptyList(),
-                emptyList(), emptyList(),
+        val secrets = mutableListOf(
+            Secret(
+                secretId("letter"),
+                listOf(clue("hall", "Ash in the grate"), clue("attic", "A page under the bed")),
             ),
         )
+        val adventure = built(
+            Adventure.of(
+                D6, sceneId("hall"), resources, listOf(scene("hall", choice(goto("attic"))), scene("attic")), npcs,
+                emptyList(), secrets, emptyList(), emptyList(), emptyList(),
+            ),
+        )
+        val expectedAttitudes = listOf(2, -1, 0)
+        val expectedResources = listOf(4, 0)
+        val expectedRevealed = listOf(secretRevealed("letter"), clueRevealed("letter", "Ash in the grate"))
+
+        // When
         npcs[0] = npcAt("hale", 7)
         npcs.removeLast()
         npcs += npcAt("crow", 3)
         resources[resourceId("gold")] = 9
         resources[resourceId("food")] = 1
-
+        secrets[0] = Secret(secretId("letter"), listOf(clue("hall", "Swapped"), clue("attic", "Swapped too")))
         val story = adventure.begin()
-        assertEquals(listOf(2, -1, 0), listOf("hale", "finch", "crow").map { story.attitude(npcId(it)) })
-        assertEquals(listOf(4, 0), listOf("gold", "food").map { story.resource(resourceId(it)) })
+        val actualRevealed = adventure.run(StoryFrame.ApplyEffects(effects(reveal("letter"))), story, d6Rules()).events
+        val actualAttitudes = listOf("hale", "finch", "crow").map { story.attitude(npcId(it)) }
+        val actualResources = listOf("gold", "food").map { story.resource(resourceId(it)) }
+
+        // Then
+        assertEquals(expectedAttitudes, actualAttitudes)
+        assertEquals(expectedResources, actualResources)
+        assertEquals(expectedRevealed, actualRevealed)
     }
 }

@@ -7,7 +7,11 @@ kotlin {
     jvm()
     sourceSets {
         commonMain.dependencies { api(project(":kernel")) }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            // The fixture rule system, so the story is tested against a real one. Main code sees the kernel only.
+            implementation(project(":testing:system-d6"))
+        }
     }
 }
 

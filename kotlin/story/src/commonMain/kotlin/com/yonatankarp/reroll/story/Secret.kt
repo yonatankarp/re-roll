@@ -1,11 +1,13 @@
 package com.yonatankarp.reroll.story
 
-/** [clueScenes] holds the scene of each clue, so a scene with two clues is there twice. */
-class Secret(val id: SecretId, clueScenes: List<SceneId>) {
-    val clueScenes: List<SceneId> = clueScenes.toList()
+class Secret(val id: SecretId, clues: List<Clue>) {
+    val clues: List<Clue> = clues.toList()
 
     init {
         // One clue is a bottleneck: miss it and the secret is lost.
-        require(this.clueScenes.size >= 2) { "Secret $id needs at least two clues" }
+        require(this.clues.size >= 2) { "Secret $id needs at least two clues" }
     }
+
+    /** The clue a party in [scene] finds: the first that lies there, or the secret's first when none does. */
+    fun clueIn(scene: SceneId?): Clue = clues.find { it.scene == scene } ?: clues.first()
 }

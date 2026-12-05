@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.story
 
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+
 /** A side in the story, and the clocks that count its plans down. */
-class Faction(val id: FactionId, clocks: List<Clock>) {
-    val clocks: List<Clock> = clocks.toList()
+class Faction<out E : SystemEffect>(val id: FactionId, clocks: List<Clock<E>>) {
+    val clocks: List<Clock<E>> = clocks.toList()
 }

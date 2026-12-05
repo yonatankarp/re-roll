@@ -1,23 +1,32 @@
 package com.yonatankarp.reroll.story
 
 import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.kernel.system.SystemEffect
 
-/** One thing a choice, a clock, a variant or the end of an encounter does to the story. */
-sealed interface StoryEffect {
-    class Goto(val scene: SceneId) : StoryEffect
+/**
+ * One thing a choice, a clock, a variant or the end of an encounter does to the story. [E] is the rule system's own
+ * class of effect, so a story only ever holds what its system can apply. A story with no such effect has `Nothing`.
+ */
+sealed interface StoryEffect<out E : SystemEffect> {
+    data class SetFlag(val flag: FlagId, val value: Boolean) : StoryEffect<Nothing>
 
-    class AdvanceClock(val clock: ClockId, val by: Int) : StoryEffect {
+    data class Goto(val scene: SceneId) : StoryEffect<Nothing>
+
+    data class AdvanceClock(val clock: ClockId, val by: Int) : StoryEffect<Nothing> {
         init {
             // A clock only runs forward, so it never drops below 0 and no threshold fires twice.
             require(by >= 1) { "Clock $clock can't advance by $by" }
         }
     }
 
-    class AdjustAttitude(val npc: NpcId) : StoryEffect
+    data class AdjustAttitude(val npc: NpcId, val by: Int) : StoryEffect<Nothing>
 
-    class AdjustResource(val resource: ResourceId) : StoryEffect
+    data class AdjustResource(val resource: ResourceId, val by: Int) : StoryEffect<Nothing>
 
-    class StartEncounter(val encounter: EncounterId) : StoryEffect
+    data class StartEncounter(val encounter: EncounterId) : StoryEffect<Nothing>
 
-    class Reveal(val secret: SecretId) : StoryEffect
+    data class Reveal(val secret: SecretId) : StoryEffect<Nothing>
+
+    /** Something only the rule system can do. */
+    data class System<E : SystemEffect>(val effect: E) : StoryEffect<E>
 }

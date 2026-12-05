@@ -6,51 +6,75 @@ import kotlin.test.assertSame
 import com.yonatankarp.reroll.story.Bounds.AtLeast
 import com.yonatankarp.reroll.story.Bounds.AtMost
 import com.yonatankarp.reroll.story.Bounds.Between
+import com.yonatankarp.reroll.testing.d6.HasLuck
 
-private class Asked(val what: String, val condition: Condition, val atTheOpening: Boolean, val whenBusy: Boolean)
+private class Asked(
+    val what: String,
+    val condition: Condition<Nothing>,
+    val atTheOpening: Boolean,
+    val whenBusy: Boolean,
+)
+
+private fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
 
 class ConditionTest {
     // ConditionSchema's visited leaf: atLeast is min(1) ("visited" rows of oracle-story.ts).
     @Test
     fun aSceneIsVisitedAtLeastOnce() {
-        assertEquals(
-            mapOf(
-                -1 to "Visited at least -1 times is always true",
-                0 to "Visited at least 0 times is always true",
-                1 to null,
-                2 to null,
-            ),
-            listOf(-1, 0, 1, 2).associateWith { times -> refusal { Condition.Visited(sceneId("hall"), times) } },
+        // Given
+        val expected = mapOf(
+            -1 to "Visited at least -1 times is always true",
+            0 to "Visited at least 0 times is always true",
+            1 to null,
+            2 to null,
         )
+
+        // When
+        val actual = expected.keys.associateWith { times -> refusal { Condition.Visited(sceneId("hall"), times) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // ConditionSchema: all and any are min(1) ("all/any" rows of oracle-story.ts).
     @Test
     fun allAndAnyNeedALeaf() {
+        // Given
+        val none = emptyList<Condition.Leaf<Nothing>>()
         val one = listOf(visited("hall"))
-        assertEquals(
-            listOf(
-                "A condition on all of nothing says nothing", null, "A condition on any of nothing never holds", null,
-            ),
-            listOf(
-                refusal { Condition.AllOf(emptyList()) },
-                refusal { Condition.AllOf(one) },
-                refusal { Condition.AnyOf(emptyList()) },
-                refusal { Condition.AnyOf(one) },
-            ),
+        val expected = listOf(
+            "A condition on all of nothing says nothing", null, "A condition on any of nothing never holds", null,
         )
+
+        // When
+        val actual = listOf(
+            refusal { Condition.AllOf(none) },
+            refusal { Condition.AllOf(one) },
+            refusal { Condition.AnyOf(none) },
+            refusal { Condition.AnyOf(one) },
+        )
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun allAndAnyKeepTheirLeavesWhenTheCallersListChanges() {
-        val first = visited("hall")
-        val leaves = mutableListOf<Condition.Leaf>(first)
+        // Given
+        val expected = visited("hall")
+        val leaves = mutableListOf<Condition.Leaf<Nothing>>(expected)
         val all = Condition.AllOf(leaves)
         val any = Condition.AnyOf(leaves)
+
+        // When
         leaves.clear()
         leaves += clockAt("dread")
-        assertSame(first, all.leaves.single())
-        assertSame(first, any.leaves.single())
+        val actualInAll = all.leaves.single()
+        val actualInAny = any.leaves.single()
+
+        // Then
+        assertSame(expected, actualInAll)
+        assertSame(expected, actualInAny)
     }
 
     // evaluateLeaf in engine/story/runtime.ts, asked of the two stories of Fixtures.kt ("leaves on opening and
@@ -58,6 +82,7 @@ class ConditionTest {
     // the adventure declares no storm, favor or stranger: each reads as down or as 0.
     @Test
     fun aLeafAsksItsOwnPartOfTheStory() {
+        // Given
         val rows = listOf(
             Asked("flag lit is up", flagIs("lit"), false, true),
             Asked("flag lit is down", flagIs("lit", false), true, false),
@@ -90,28 +115,69 @@ class ConditionTest {
         )
         val opening = opening()
         val busy = busy()
-        assertEquals(
-            rows.map { it.what to (it.atTheOpening to it.whenBusy) },
-            rows.map { it.what to (it.condition.holds(opening) to it.condition.holds(busy)) },
-        )
+        val rules = d6Rules()
+        val expected = rows.map { it.what to (it.atTheOpening to it.whenBusy) }
+
+        // When
+        val actual = rows.map { it.what to (it.condition.holds(opening, rules) to it.condition.holds(busy, rules)) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // evaluateCondition: `all` is every leaf, `any` is some leaf ("all / any" rows). T is a leaf that holds in the
     // busy story (the hall was visited) and f one that does not (the cellar was not).
     @Test
     fun allNeedsEveryLeafAndAnyNeedsOne() {
-        val verdicts = mapOf(
+        // Given
+        val expected = mapOf(
             "T" to (true to true), "f" to (false to false),
             "TTT" to (true to true), "fTT" to (false to true), "TfT" to (false to true), "TTf" to (false to true),
             "fff" to (false to false), "Tff" to (false to true), "fTf" to (false to true), "ffT" to (false to true),
         )
         val busy = busy()
-        assertEquals(
-            verdicts,
-            verdicts.keys.associateWith { pattern ->
-                val leaves = pattern.map { if (it == 'T') visited("hall") else visited("cellar") }
-                Condition.AllOf(leaves).holds(busy) to Condition.AnyOf(leaves).holds(busy)
-            },
+        val rules = d6Rules()
+
+        // When
+        val actual = expected.keys.associateWith { pattern ->
+            val leaves = pattern.map { if (it == 'T') visited("hall") else visited("cellar") }
+            Condition.AllOf(leaves).holds(busy, rules) to Condition.AnyOf(leaves).holds(busy, rules)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // evaluateLeaf's `case "system"`: the rule system answers, from its own state ("system predicate" rows of
+    // oracle-story7.ts; tests/engine.test.ts "runs a system's story effect and predicate"). The predicate is
+    // d6:hasLuck of tests/fixtures/system-d6, asked in runs whose player has no luck on record, then 0, 1, 2 and 3.
+    // T and f are the story leaves of the test above.
+    @Test
+    fun whatOnlyTheRuleSystemKnowsIsAskedOfIt() {
+        // Given
+        val held = visited("hall")
+        val failed = visited("cellar")
+        val verdicts = mapOf(
+            "luck 1" to (hasLuck(1) to listOf(false, false, true, true, true)),
+            "luck 2" to (hasLuck(2) to listOf(false, false, false, true, true)),
+            "luck 3" to (hasLuck(3) to listOf(false, false, false, false, true)),
+            "all T, luck 2, T" to
+                (Condition.AllOf(listOf(held, hasLuck(2), held)) to listOf(false, false, false, true, true)),
+            "any f, luck 2, f" to
+                (Condition.AnyOf(listOf(failed, hasLuck(2), failed)) to listOf(false, false, false, true, true)),
+            "all luck 1, luck 2" to
+                (Condition.AllOf(listOf(hasLuck(1), hasLuck(2))) to listOf(false, false, false, true, true)),
+            "any luck 3, luck 2" to
+                (Condition.AnyOf(listOf(hasLuck(3), hasLuck(2))) to listOf(false, false, false, true, true)),
         )
+        val busy = busy()
+        val runs = listOf(null, 0, 1, 2, 3).map(::d6Rules)
+        val expected = verdicts.mapValues { (_, row) -> row.second }
+
+        // When
+        val actual = verdicts.mapValues { (_, row) -> runs.map { rules -> row.first.holds(busy, rules) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

@@ -1,7 +1,10 @@
 package com.yonatankarp.reroll.story
 
-class Scene(val id: SceneId, choices: List<Choice>) {
-    val choices: List<Choice> = choices.toList()
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+
+class Scene<out E : SystemEffect, out P : SystemPredicate>(val id: SceneId, choices: List<Choice<E, P>>) {
+    val choices: List<Choice<E, P>> = choices.toList()
 
     /** With nothing left to choose, the story is over. A choice that is closed, or goes nowhere, still is one. */
     val isEnding: Boolean get() = choices.isEmpty()

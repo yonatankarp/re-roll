@@ -6,19 +6,22 @@ import kotlin.test.assertNull
 
 private val FILLER = effects(adjustResource("gold"))
 
+/** An adventure of these parts, yet to be put together: calling it gives what is found against it. */
 private fun story(
     startScene: String,
-    scenes: List<Scene>,
-    factions: List<Faction> = emptyList(),
-    variants: List<Variant> = emptyList(),
-    beats: List<Beat> = emptyList(),
-    encounters: List<EncounterOutcomes> = emptyList(),
-) = findings(
-    Adventure.of(
-        D6, sceneId(startScene), mapOf(resourceId("gold") to 1), scenes, emptyList(), factions, emptyList(), variants,
-        beats, encounters,
-    ),
-)
+    scenes: List<Scene<Nothing, Nothing>>,
+    factions: List<Faction<Nothing>> = emptyList(),
+    variants: List<Variant<Nothing>> = emptyList(),
+    beats: List<Beat<Nothing>> = emptyList(),
+    encounters: List<EncounterOutcomes<Nothing>> = emptyList(),
+): () -> List<Finding>? = {
+    findings(
+        Adventure.of(
+            D6, sceneId(startScene), mapOf(resourceId("gold") to 1), scenes, emptyList(), factions, emptyList(),
+            variants, beats, encounters,
+        ),
+    )
+}
 
 // The ways into a scene that only reachability reads. Each scene named "by-…" has that one way in and no other.
 private val WAYS = listOf(
@@ -29,18 +32,20 @@ private val WAYS = listOf(
 
 /** everyWayIn of oracle-story6.ts: the adventure with every way in but [without]. */
 private fun everyWayIn(without: String?): List<Finding>? {
-    fun way(name: String, effects: Effects = effects(goto(name))): Effects? = effects.takeIf { name != without }
-    fun result(outcome: String, name: String, effects: Effects = effects(goto(name))) =
+    fun way(name: String, effects: Effects<Nothing> = effects(goto(name))): Effects<Nothing>? =
+        effects.takeIf { name != without }
+    fun result(outcome: String, name: String, effects: Effects<Nothing> = effects(goto(name))) =
         outcome to (way(name, effects) ?: FILLER)
     val hall = scene(
         "hall",
         *listOfNotNull(
-            way("by-choice")?.let { Choice.Direct(null, null, it) },
-            way("by-first-goto", effects(goto("by-first-goto"), goto("hall")))?.let { Choice.Direct(null, null, it) },
+            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+            way("by-first-goto", effects(goto("by-first-goto"), goto("hall")))
+                ?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
             way(
                 "by-second-goto",
                 effects(adjustResource("gold"), goto("hall"), goto("by-second-goto"), adjustResource("gold")),
-            )?.let { Choice.Direct(null, null, it) },
+            )?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
             way("by-condition")?.let { Choice.Direct(null, flagIs("never"), it) },
             check(
                 result("hit", "by-hit"), result("mixed", "by-mixed"),
@@ -49,7 +54,7 @@ private fun everyWayIn(without: String?): List<Finding>? {
         ).toTypedArray(),
     )
     val others = WAYS.map { if (it == "by-beat") scene(it, choice(goto("deep"))) else scene(it) }
-    return story(
+    val everyWay = story(
         "hall",
         listOf(hall) + others + scene("deeper") + scene("deep", choice(goto("deeper"))),
         factions = listOf(
@@ -84,6 +89,7 @@ private fun everyWayIn(without: String?): List<Finding>? {
             encounter("mob", onDefeat = way("by-last-encounter")),
         ),
     )
+    return everyWay()
 }
 
 // Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, section
@@ -94,10 +100,11 @@ class ReachabilityTest {
     // scene, a reachable ending, and its ENDING_SCENES, a start that is the ending).
     @Test
     fun everySceneCanBeComeToAndTheStoryCanEnd() {
+        // Given
         val toHall = choice(goto("hall"))
         val toAttic = choice(goto("attic"))
         val toEnd = choice(goto("end"))
-        val verdicts = mapOf<String, Pair<List<Finding>?, List<Finding>?>>(
+        val verdicts = mapOf<String, Pair<List<Finding>?, () -> List<Finding>?>>(
             "start alone" to (null to story("start", listOf(scene("start")))),
             "island" to (listOf(unreachable("island")) to story("start", listOf(scene("start"), scene("island")))),
             "island by beat" to (
@@ -158,29 +165,39 @@ class ReachabilityTest {
                 (listOf("hit", "mixed", "miss").map { uncovered(it, "attic") } + NoReachableEnding) to
                     story("hall", listOf(scene("hall", toAttic), scene("attic", check())))
                 ),
-            // The same scene, not one like it: each listing is found.
+            // The same scene, not one like it: each listing is actual.
             "an unreachable scene listed twice" to (
                 listOf(Duplicate.Scene(sceneId("island")), unreachable("island"), unreachable("island")) to
                     scene("island").let { island -> story("hall", listOf(scene("hall"), island, island)) }
                 ),
         )
-        assertEquals(verdicts.mapValues { it.value.first }, verdicts.mapValues { it.value.second })
+        val expected = verdicts.mapValues { it.value.first }
+
+        // When
+        val actual = verdicts.mapValues { (_, row) -> row.second() }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "unknown start" and "unknown start, beat" rows: a start scene the adventure doesn't have leads nowhere, and
     // whatever else the story can turn up in still counts.
     @Test
     fun aStartSceneThatIsUnknownLeadsNowhere() {
+        // Given
         val scenes = listOf(scene("hall", choice(goto("attic"))), scene("attic"))
         val unknownStart = UnknownReference(Reference.Scene(sceneId("nope")), ReferenceOrigin.StartScene)
-        assertEquals(
+        val stories = listOf(story("nope", scenes), story("nope", scenes, beats = listOf(beat("b", "attic"))))
+        val expected = listOf(
             listOf(unknownStart, unreachable("hall"), unreachable("attic"), NoReachableEnding),
-            story("nope", scenes),
-        )
-        assertEquals(
             listOf(unknownStart, unreachable("hall")),
-            story("nope", scenes, beats = listOf(beat("b", "attic"))),
         )
+
+        // When
+        val actual = stories.map { it() }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "a scene listed twice …" rows: such an adventure is refused for the duplicate, and what else is found is
@@ -188,9 +205,9 @@ class ReachabilityTest {
     // has no choices.
     @Test
     fun aSceneListedTwiceLeadsWhereItsLastListingDoes() {
+        // Given
         val twice = Duplicate.Scene(sceneId("hall"))
-        assertEquals(
-            listOf(twice, unreachable("attic")),
+        val stories = listOf(
             story(
                 "hall",
                 listOf(
@@ -198,9 +215,16 @@ class ReachabilityTest {
                     scene("end"),
                 ),
             ),
+            story("hall", listOf(scene("hall"), scene("hall", choice(goto("hall"))))),
+            story("hall", listOf(scene("hall", choice(goto("hall"))), scene("hall"))),
         )
-        assertEquals(listOf<Finding>(twice), story("hall", listOf(scene("hall"), scene("hall", choice(goto("hall"))))))
-        assertEquals(listOf<Finding>(twice), story("hall", listOf(scene("hall", choice(goto("hall"))), scene("hall"))))
+        val expected = listOf(listOf(twice, unreachable("attic")), listOf(twice), listOf(twice))
+
+        // When
+        val actual = stories.map { it() }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "every way in" and "without by-…" rows: a direct choice, a goto that is the first of two, one that is neither
@@ -210,26 +234,34 @@ class ReachabilityTest {
     // and with the beat's scene, the two that are reached only through it.
     @Test
     fun everyWayIntoASceneCounts() {
-        assertNull(everyWayIn(without = null))
-        assertEquals(
-            WAYS.associateWith { listOf(unreachable(it)) } +
-                ("by-beat" to listOf(unreachable("by-beat"), unreachable("deeper"), unreachable("deep"))),
-            WAYS.associateWith { everyWayIn(without = it) },
-        )
+        // Given
+        val nothing: String? = null
+        val expectedWithoutOne = WAYS.associateWith { listOf(unreachable(it)) } +
+            ("by-beat" to listOf(unreachable("by-beat"), unreachable("deeper"), unreachable("deep")))
+
+        // When
+        val actualWithEveryWay = everyWayIn(without = nothing)
+        val actualWithoutOne = WAYS.associateWith { everyWayIn(without = it) }
+
+        // Then
+        assertNull(actualWithEveryWay)
+        assertEquals(expectedWithoutOne, actualWithoutOne)
     }
 
     // "a result the system never declared …" and "without that result" rows: the shed is reached, though the
     // result that leads to it is one the check can never come to.
     @Test
     fun aResultTheSystemNeverDeclaredStillLeadsSomewhere() {
+        // Given
         val declared = arrayOf("hit", "mixed", "miss").map { it to effects(goto("attic")) }.toTypedArray()
-        assertEquals(
-            listOf<Finding>(undeclared("nope")),
-            findings(adventure(scenes = hallWith(check(*declared, "nope" to effects(goto("shed")))) + scene("shed"))),
-        )
-        assertEquals(
-            listOf<Finding>(unreachable("shed")),
-            findings(adventure(scenes = hallWith(check(*declared)) + scene("shed"))),
-        )
+        val withIt = hallWith(check(*declared, "nope" to effects(goto("shed")))) + scene("shed")
+        val withoutIt = hallWith(check(*declared)) + scene("shed")
+        val expected = listOf(listOf(undeclared("nope")), listOf<Finding>(unreachable("shed")))
+
+        // When
+        val actual = listOf(withIt, withoutIt).map { findings(adventure(scenes = it)) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

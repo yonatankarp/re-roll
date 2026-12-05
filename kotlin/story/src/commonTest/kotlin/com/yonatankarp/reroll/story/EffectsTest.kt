@@ -8,17 +8,32 @@ class EffectsTest {
     // an encounter outcome's ("… []" and "no effects" rows of oracle-story.ts, all refused).
     @Test
     fun needsAnEffect() {
-        assertEquals("Something has to happen: no effects given", refusal { Effects(emptyList()) })
+        // Given
+        val none = emptyList<StoryEffect<Nothing>>()
+        val expected = "Something has to happen: no effects given"
+
+        // When
+        val actual = refusal { Effects(none) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun keepsItsEffectsInOrderWhenTheCallersListChanges() {
+        // Given
         val first = goto("hall")
         val second = reveal("letter")
         val given = mutableListOf(first, second)
         val effects = Effects(given)
+        val expected = listOf(first, second)
+
+        // When
         given.reverse()
         given.clear()
-        assertEquals(listOf<StoryEffect>(first, second), effects.all)
+        val actual = effects.all
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
