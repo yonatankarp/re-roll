@@ -67,9 +67,9 @@ class AbilityTest {
         val expected = "An ability score is 1 to 30, not 31"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Ability.Score.of(31) }
+        val actual = assertFailsWith<IllegalArgumentException> { Ability.Score.of(31) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 }

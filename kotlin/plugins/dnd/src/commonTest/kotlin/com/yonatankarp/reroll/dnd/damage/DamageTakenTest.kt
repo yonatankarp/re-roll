@@ -11,10 +11,10 @@ class DamageTakenTest {
         val expected = "A creature can't be hurt by -1"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DamageTaken.Hurt(-1) }
+        val actual = assertFailsWith<IllegalArgumentException> { DamageTaken.Hurt(-1) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -23,9 +23,9 @@ class DamageTakenTest {
         val expected = "A creature can't be healed by -1"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DamageTaken.Healed(-1) }
+        val actual = assertFailsWith<IllegalArgumentException> { DamageTaken.Healed(-1) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 }

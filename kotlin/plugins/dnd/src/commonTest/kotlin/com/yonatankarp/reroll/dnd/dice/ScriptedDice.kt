@@ -9,5 +9,9 @@ class ScriptedDice(faces: List<Int>) : Dice {
     /** The faces not rolled yet. */
     val left: List<Int> get() = coming.toList()
 
-    override fun below(count: Int): Int = coming.removeFirst() - 1
+    override fun below(count: Int): Int {
+        val face = coming.removeFirst()
+        require(face <= count) { "A d$count can't show $face" }
+        return face - 1
+    }
 }

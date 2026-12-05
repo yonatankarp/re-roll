@@ -68,10 +68,10 @@ class DiceExpressionTest {
         val expected = "\"d6\" must look like 2d6"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression.of("d6") }
+        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression.of("d6") }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -80,10 +80,10 @@ class DiceExpressionTest {
         val expected = "Dice come at least one at a time, not 0"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(0, 6) }
+        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(0, 6) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -92,10 +92,10 @@ class DiceExpressionTest {
         val expected = "A die has at least one side, not 0"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, 0) }
+        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, 0) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -322,6 +322,22 @@ class DiceExpressionTest {
         assertEquals(expected, actual)
     }
 
+    // The TypeScript game would roll every one of them. Here the number of dice rolled is an Int.
+    @Test
+    fun rollingMoreDiceThanAnIntHoldsIsRefused() {
+        // Given
+        val dice = ScriptedDice(listOf(1))
+        val expected = "4294967294 dice are too many to roll"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            DiceExpression(Int.MAX_VALUE, 1).roll(dice, times = 2)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The TypeScript game rolls nothing and gives 0. Nothing in it asks for that.
     @Test
     fun rollingNoTimesOverIsRefused() {
@@ -330,9 +346,9 @@ class DiceExpressionTest {
         val expected = "Dice are rolled at least once over, not 0 times"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, 6).roll(dice, times = 0) }
+        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, 6).roll(dice, times = 0) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 }

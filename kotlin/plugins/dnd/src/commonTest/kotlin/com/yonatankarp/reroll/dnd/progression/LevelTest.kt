@@ -41,9 +41,9 @@ class LevelTest {
         val expected = "A level is 1 to 20, not 0"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Level.of(0) }
+        val actual = assertFailsWith<IllegalArgumentException> { Level.of(0) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 }

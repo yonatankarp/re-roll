@@ -45,9 +45,9 @@ class XpTest {
         val expected = "Experience Points can't be -1"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Xp.of(-1) }
+        val actual = assertFailsWith<IllegalArgumentException> { Xp.of(-1) }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 }

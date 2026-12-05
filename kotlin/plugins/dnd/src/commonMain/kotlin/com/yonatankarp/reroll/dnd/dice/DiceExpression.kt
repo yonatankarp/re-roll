@@ -12,9 +12,9 @@ data class DiceExpression(val count: Int, val sides: Int) {
     /** The total of every die, rolled one after another. [times] multiplies the dice, not the total. */
     fun roll(dice: Dice, times: Int): Int {
         require(times >= 1) { "Dice are rolled at least once over, not $times times" }
-        var total = 0
-        repeat(count * times) { total += dice.roll(sides) }
-        return total
+        val rolled = count.toLong() * times
+        require(rolled <= Int.MAX_VALUE) { "$rolled dice are too many to roll" }
+        return (1..rolled.toInt()).sumOf { dice.roll(sides) }
     }
 
     companion object {
