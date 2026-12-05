@@ -4,8 +4,12 @@
 //   kernel            Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
 //                     seam a rule system implements. Depends on nothing.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on kernel only, as a plugin would.
-//   story             Domain: an adventure's scenes, choices, clocks, secrets, variants and beats, what each may hold, and
-//                     the names an adventure uses without declaring. Depends on kernel only.
+//   story             Domain: an adventure's scenes, choices, clocks, secrets, variants and beats, and what each may
+//                     hold.
+//                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
+//                     every finding against it. Today that is each name used but never declared; the rest of the
+//                     whole-adventure checks (duplicates, reachability, outcome coverage) join that factory.
+//                     Depends on kernel only.
 // To come, in this order, each with the tests that prove it:
 //   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).

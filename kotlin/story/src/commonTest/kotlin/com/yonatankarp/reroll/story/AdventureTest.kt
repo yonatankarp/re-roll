@@ -2,7 +2,16 @@ package com.yonatankarp.reroll.story
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import com.yonatankarp.reroll.kernel.system.EncounterId
+import com.yonatankarp.reroll.story.ReferenceOrigin.AfterEncounter
+import com.yonatankarp.reroll.story.ReferenceOrigin.ClueOf
+import com.yonatankarp.reroll.story.ReferenceOrigin.InBeat
+import com.yonatankarp.reroll.story.ReferenceOrigin.InClock
+import com.yonatankarp.reroll.story.ReferenceOrigin.InScene
+import com.yonatankarp.reroll.story.ReferenceOrigin.InVariant
+import com.yonatankarp.reroll.story.ReferenceOrigin.KnownBy
+import com.yonatankarp.reroll.story.ReferenceOrigin.StartScene
 
 private fun npc(id: String, vararg knows: String) = Npc(npcId(id), knows.map(::secretId))
 
@@ -18,10 +27,11 @@ private fun beat(scene: String, condition: Condition? = null) = Beat(sceneId(sce
 private fun encounter(id: String, onVictory: Effects? = null, onDefeat: Effects? = null, onFlee: Effects? = null) =
     EncounterOutcomes(EncounterId(id), onVictory, onDefeat, onFlee)
 
-// The names each kind knows are disjoint, so looking a name up among the wrong kind's never finds it.
+// The names each kind knows are disjoint, so looking a name up among the wrong kind's never finds it. Gold starts
+// at 0: a resource the party has none of is still one the adventure declares.
 private fun adventure(
     startScene: String = "hall",
-    resources: Map<String, Int> = mapOf("gold" to 1, "food" to 2, "oil" to 3),
+    resources: Map<String, Int> = mapOf("gold" to 0, "food" to 2, "oil" to 3),
     scenes: List<Scene> = listOf(scene("hall"), scene("attic"), scene("cellar")),
     npcs: List<Npc> = listOf(npc("hale"), npc("finch"), npc("crow")),
     clocks: List<Clock> = listOf(clock("dread"), clock("tide"), clock("dusk")),
@@ -29,15 +39,38 @@ private fun adventure(
     variants: List<Variant> = emptyList(),
     beats: List<Beat> = emptyList(),
     encounters: List<EncounterOutcomes> = listOf(encounter("rats"), encounter("ghost"), encounter("mob")),
-) = Adventure(
+) = Adventure.of(
     sceneId(startScene), resources.mapKeys { resourceId(it.key) }, scenes, npcs, clocks, secrets, variants, beats,
     encounters,
 )
 
+/** What kept the adventure from being built, or null when it was. */
+private fun findings(result: AdventureResult): List<UnknownReference>? = when (result) {
+    is AdventureResult.Built -> null
+    is AdventureResult.Refused -> result.findings
+}
+
 private fun hallWith(vararg choices: Choice) = listOf(scene("hall", *choices), scene("attic"), scene("cellar"))
 
-// Every expected verdict and message is what validateAdventure in engine/story/adventure.ts gives for the same
-// adventure (oracle-story.ts, the row named in each comment), less the file name it puts in front.
+private fun aScene(id: String) = Reference.Scene(sceneId(id))
+
+private fun aClock(id: String) = Reference.Clock(clockId(id))
+
+private fun anNpc(id: String) = Reference.Npc(npcId(id))
+
+private fun aResource(id: String) = Reference.Resource(resourceId(id))
+
+private fun anEncounter(id: String) = Reference.Encounter(EncounterId(id))
+
+private fun aSecret(id: String) = Reference.Secret(secretId(id))
+
+private infix fun Reference.from(origin: ReferenceOrigin) = UnknownReference(this, origin)
+
+private val HALL = InScene(sceneId("hall"))
+
+// Which references are unknown, and in what order, is what validateAdventure in engine/story/adventure.ts reports
+// for the same adventure (oracle-story.ts, the row named in each comment): its `unknown clock "x13"` is aClock("x13")
+// here. Where each comes from is the part the test data puts it in, which TypeScript only gives as a file name.
 class AdventureTest {
     // AdventureInfoSchema: a resource is min(0) ("resources" rows).
     @Test
@@ -56,9 +89,10 @@ class AdventureTest {
         )
     }
 
-    // "every known name in an effect" and "… in a condition" rows: the first, middle and last of each kind.
+    // "every known name in an effect" and "… in a condition" rows: the first, middle and last of each kind, one of
+    // them a resource that starts at 0.
     @Test
-    fun aSoundAdventureNamesNothingUnknown() {
+    fun anAdventureThatNamesOnlyWhatItDeclaresIsBuilt() {
         val everyEffect = listOf("hall", "attic", "cellar").map(::goto) +
             listOf("dread", "tide", "dusk").map(::advance) +
             listOf("hale", "finch", "crow").map(::adjustAttitude) +
@@ -75,7 +109,7 @@ class AdventureTest {
                 choice(goto("attic"), condition = Condition.AllOf(everyLeaf)),
             ),
         )
-        assertEquals(emptyList(), sound.unknownReferences())
+        assertNull(findings(sound))
     }
 
     // "names of other kinds" rows: each kind is asked for a name that only another kind knows.
@@ -91,27 +125,28 @@ class AdventureTest {
         )
         assertEquals(
             listOf(
-                "unknown scene \"dread\"", "unknown clock \"hale\"", "unknown NPC \"letter\"",
-                "unknown resource \"rats\"", "unknown encounter \"gold\"", "unknown secret \"hall\"",
+                aScene("dread") from HALL, aClock("hale") from HALL, anNpc("letter") from HALL,
+                aResource("rats") from HALL, anEncounter("gold") from HALL, aSecret("hall") from HALL,
             ),
-            effects.unknownReferences(),
+            findings(effects),
         )
 
         val leaves = listOf(visited("dread"), clockAt("hale"), attitude("gold"), resourceAt("hall"))
         val expected = listOf(
-            "unknown scene \"dread\"", "unknown clock \"hale\"", "unknown NPC \"gold\"", "unknown resource \"hall\"",
+            aScene("dread") from HALL, aClock("hale") from HALL, anNpc("gold") from HALL, aResource("hall") from HALL,
         )
         fun asked(condition: Condition) =
-            adventure(scenes = hallWith(choice(goto("attic"), condition = condition))).unknownReferences()
+            findings(adventure(scenes = hallWith(choice(goto("attic"), condition = condition))))
         assertEquals(expected, asked(Condition.AllOf(leaves)))
         assertEquals(expected, asked(Condition.AnyOf(leaves)))
         assertEquals(expected.map(::listOf), leaves.map(::asked))
     }
 
     // The "everywhere" row: an unknown name, numbered as written, in every place an adventure can name something,
-    // at the start, in the middle and at the end of each list, and three of them (x7, x12, x18) twice.
+    // at the start, in the middle and at the end of each list, and three of them (x7, x12, x18) twice. The middle
+    // beat's scene is known and its condition is not.
     @Test
-    fun reportsEveryUnknownNameInTheOrderTypeScriptDoes() {
+    fun findsEveryUnknownNameInTheOrderTypeScriptDoes() {
         val everywhere = adventure(
             startScene = "x-start",
             resources = mapOf("gold" to 1),
@@ -154,7 +189,9 @@ class AdventureTest {
                 variant(effects(goto("hall")), effects(reveal("x21"))),
             ),
             beats = listOf(
-                beat("x22", attitude("x23")), beat("attic"), beat("x24", Condition.AllOf(listOf(visited("x25")))),
+                beat("x22", attitude("x23")),
+                beat("attic", clockAt("x31")),
+                beat("x24", Condition.AllOf(listOf(visited("x25")))),
             ),
             encounters = listOf(
                 encounter("rats", effects(goto("x26")), effects(goto("x27")), effects(goto("x28"))),
@@ -162,23 +199,80 @@ class AdventureTest {
                 encounter("mob", onVictory = effects(goto("x30")), onFlee = effects(goto("x29"))),
             ),
         )
+        val dread = InClock(clockId("dread"))
+        val rats = AfterEncounter(EncounterId("rats"))
+        val mob = AfterEncounter(EncounterId("mob"))
+        val hale = KnownBy(npcId("hale"))
+        val crow = KnownBy(npcId("crow"))
+        val letter = ClueOf(secretId("letter"))
+        val well = ClueOf(secretId("well"))
+        val cellar = InScene(sceneId("cellar"))
         assertEquals(
             listOf(
-                "unknown clock \"x13\"", "unknown NPC \"x14\"", "unknown resource \"x15\"",
-                "unknown encounter \"x19\"", "unknown encounter \"x20\"", "unknown secret \"x21\"",
-                "unknown scene \"x26\"", "unknown scene \"x27\"", "unknown scene \"x28\"",
-                "unknown scene \"x30\"", "unknown scene \"x29\"",
-                "unknown secret \"x10\"", "unknown secret \"x11\"",
-                "unknown secret \"x12\"", "unknown secret \"x12\"",
-                "unknown scene \"x16\"", "unknown scene \"x17\"",
-                "unknown scene \"x18\"", "unknown scene \"x18\"",
-                "unknown scene \"x22\"", "unknown NPC \"x23\"", "unknown scene \"x24\"", "unknown scene \"x25\"",
-                "unknown scene \"x3\"", "unknown scene \"x1\"", "unknown scene \"x2\"",
-                "unknown clock \"x5\"", "unknown NPC \"x6\"", "unknown scene \"x4\"",
-                "unknown resource \"x8\"", "unknown scene \"x9\"", "unknown secret \"x7\"", "unknown secret \"x7\"",
-                "unknown scene \"x-start\"",
+                aClock("x13") from dread, anNpc("x14") from dread, aResource("x15") from InClock(clockId("dusk")),
+                anEncounter("x19") from InVariant, anEncounter("x20") from InVariant, aSecret("x21") from InVariant,
+                aScene("x26") from rats, aScene("x27") from rats, aScene("x28") from rats,
+                aScene("x30") from mob, aScene("x29") from mob,
+                aSecret("x10") from hale, aSecret("x11") from hale, aSecret("x12") from crow, aSecret("x12") from crow,
+                aScene("x16") from letter, aScene("x17") from letter, aScene("x18") from well, aScene("x18") from well,
+                aScene("x22") from InBeat, anNpc("x23") from InBeat, aClock("x31") from InBeat,
+                aScene("x24") from InBeat, aScene("x25") from InBeat,
+                aScene("x3") from HALL, aScene("x1") from HALL, aScene("x2") from HALL,
+                aClock("x5") from HALL, anNpc("x6") from HALL, aScene("x4") from HALL,
+                aResource("x8") from cellar, aScene("x9") from cellar, aSecret("x7") from cellar,
+                aSecret("x7") from cellar,
+                aScene("x-start") from StartScene,
             ),
-            everywhere.unknownReferences(),
+            findings(everywhere),
+        )
+    }
+
+    // "encounter ids differ by case or spaces" row: an encounter's id is the system's text, compared as written.
+    @Test
+    fun anEncounterIsKnownByItsExactId() {
+        val inexact = adventure(
+            scenes = hallWith(choice(start("rats"), start("mob"), start("ghost"))),
+            encounters = listOf(encounter("Rats"), encounter("mob "), encounter("ghost")),
+        )
+        assertEquals(listOf(anEncounter("rats") from HALL, anEncounter("mob") from HALL), findings(inexact))
+    }
+
+    // "repeated parts" row: a part listed twice is checked twice, down to one effect or one leaf used twice. The
+    // one difference: TypeScript keeps encounter outcomes by id, so it reports x3 once where Kotlin, which leaves
+    // duplicate ids to their own check, reports it for each listing.
+    @Test
+    fun aPartListedTwiceIsCheckedTwice() {
+        val advance = advance("x1")
+        val threshold = ClockThreshold(1, effects(advance, advance))
+        val dread = Clock(clockId("dread"), 3, listOf(threshold, threshold))
+        val option = VariantOption(1, effects(reveal("x2")))
+        val variant = Variant(listOf(option, option))
+        val rats = encounter("rats", onVictory = effects(goto("x3")))
+        val hale = npc("hale", "x4")
+        val letter = secret("letter", "x5", "x5")
+        val tide = clockAt("x6")
+        val beat = beat("attic", Condition.AllOf(listOf(tide, tide)))
+        val mood = attitude("x7")
+        val choice = choice(goto("hall"), condition = Condition.AnyOf(listOf(mood, mood)))
+        val hall = scene("hall", choice, choice)
+        val repeated = adventure(
+            scenes = listOf(hall, hall, scene("attic")),
+            npcs = listOf(hale, hale),
+            clocks = listOf(dread, dread),
+            secrets = listOf(letter, letter),
+            variants = listOf(variant, variant),
+            beats = listOf(beat, beat),
+            encounters = listOf(rats, rats),
+        )
+        assertEquals(
+            List(8) { aClock("x1") from InClock(clockId("dread")) } +
+                List(4) { aSecret("x2") from InVariant } +
+                List(2) { aScene("x3") from AfterEncounter(EncounterId("rats")) } +
+                List(2) { aSecret("x4") from KnownBy(npcId("hale")) } +
+                List(4) { aScene("x5") from ClueOf(secretId("letter")) } +
+                List(4) { aClock("x6") from InBeat } +
+                List(8) { anNpc("x7") from HALL },
+            findings(repeated),
         )
     }
 
@@ -191,38 +285,6 @@ class AdventureTest {
             scenes = hallWith(choice(start("Road Side"), start("road-side"))),
             encounters = listOf(encounter("Road Side"), encounter("rats")),
         )
-        assertEquals(listOf("unknown encounter \"road-side\""), named.unknownReferences())
-    }
-
-    @Test
-    fun keepsItsPartsWhenTheCallersCollectionsChange() {
-        val resources = mutableMapOf(resourceId("gold") to 1)
-        val scenes = mutableListOf(
-            scene(
-                "hall",
-                choice(
-                    goto("attic"), advance("dread"), adjustAttitude("hale"), adjustResource("gold"), start("rats"),
-                    reveal("letter"),
-                ),
-            ),
-            scene("attic"),
-        )
-        val npcs = mutableListOf(npc("hale"))
-        val clocks = mutableListOf(clock("dread"))
-        val secrets = mutableListOf(secret("letter", "hall", "attic"))
-        val variants = mutableListOf(variant(effects(goto("x1")), effects(goto("hall"))))
-        val beats = mutableListOf(beat("x2"))
-        val encounters = mutableListOf(encounter("rats"))
-        val adventure =
-            Adventure(sceneId("hall"), resources, scenes, npcs, clocks, secrets, variants, beats, encounters)
-        resources.clear()
-        scenes.clear()
-        npcs.clear()
-        clocks.clear()
-        secrets.clear()
-        variants.clear()
-        beats.clear()
-        encounters.clear()
-        assertEquals(listOf("unknown scene \"x1\"", "unknown scene \"x2\""), adventure.unknownReferences())
+        assertEquals(listOf(anEncounter("road-side") from HALL), findings(named))
     }
 }

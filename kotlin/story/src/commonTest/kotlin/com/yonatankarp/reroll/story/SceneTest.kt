@@ -5,15 +5,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 class SceneTest {
-    // validateAdventure reports `duplicate choice id` per scene; here the scene can't be built ("choices" rows of
-    // oracle-story.ts). Choices without an id are known by their place, so any number of them is fine.
+    // validateAdventure reports `scene "hall": duplicate choice id "a"`; here the scene can't be built, and says the
+    // same of the first id it meets again ("choices" rows of oracle-story.ts, whose first message this is). Choices
+    // without an id are known by their place, so any number of them is fine.
     @Test
     fun twoChoicesCannotShareAnId() {
-        val shared = "Scene hall has two choices with one id"
         val verdicts = mapOf(
-            listOf("a", "a", "b") to shared,
-            listOf("a", "b", "a") to shared,
-            listOf("b", "a", "a") to shared,
+            listOf("a", "a", "b") to "Scene hall: duplicate choice id \"a\"",
+            listOf("a", "b", "a") to "Scene hall: duplicate choice id \"a\"",
+            listOf("b", "a", "a") to "Scene hall: duplicate choice id \"a\"",
+            listOf("a", "b", "b", "a") to "Scene hall: duplicate choice id \"b\"",
+            listOf("c", "b", "a", "b") to "Scene hall: duplicate choice id \"b\"",
+            listOf("a", "b", "a", "b") to "Scene hall: duplicate choice id \"a\"",
             listOf("a", "b", "c") to null,
             listOf(null, null, "a") to null,
             listOf(null, null, null) to null,

@@ -4,7 +4,9 @@ class Scene(val id: SceneId, choices: List<Choice>) {
     val choices: List<Choice> = choices.toList()
 
     init {
-        val ids = this.choices.mapNotNull { it.id }
-        require(ids.toSet().size == ids.size) { "Scene $id has two choices with one id" }
+        val taken = mutableSetOf<ChoiceId>()
+        for (choice in this.choices.mapNotNull { it.id }) {
+            require(taken.add(choice)) { "Scene $id: duplicate choice id \"$choice\"" }
+        }
     }
 }
