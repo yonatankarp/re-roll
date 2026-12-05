@@ -389,6 +389,20 @@ describe("stat blocks the parser used to skip", () => {
       "moss-servant",
       "moss-guard",
     ]);
+    const spirit = frame(
+      "Basic-Text-Frame stat-block-background",
+      "Moss Spirit",
+    ).replace("15</p>", "11 + the level of the spell</p>");
+    expect(parseCompanionsFromHtml(spirit, "my-book")).toMatchObject([
+      {
+        slug: "moss-spirit",
+        entry: {
+          name: "Moss Spirit",
+          size: "tiny",
+          abilities: { str: 10, cha: 10 },
+        },
+      },
+    ]);
   });
 });
 
