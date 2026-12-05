@@ -61,7 +61,8 @@ class DecisionTest {
     fun anAnswerThatIsNoOptionNeverReachesTheResume() {
         val seen = mutableListOf<OptionId>()
         val asked = decision(resume = { answer -> seen += answer; Picked(answer) })
-        assertFailsWith<IllegalArgumentException> { asked.answered(OptionId("zzz")) }
+        val refused = assertFailsWith<IllegalArgumentException> { asked.answered(OptionId("zzz")) }
+        assertEquals("Decision d has no option \"zzz\"", refused.message)
         assertEquals(emptyList(), seen)
     }
 

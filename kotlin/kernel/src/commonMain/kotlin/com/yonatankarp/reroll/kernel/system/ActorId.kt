@@ -9,8 +9,6 @@ value class ActorId(val value: String) {
         require(value.isNotBlank()) { "An actor id can't be blank" }
     }
 
-    override fun toString(): String = value
-
     companion object {
         val PLAYER = ActorId("player")
     }

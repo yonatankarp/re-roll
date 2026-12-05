@@ -96,6 +96,8 @@ class SystemDefinitionTest {
             listOf(Kind("d6:round", Round::class), Kind("d6:round", OtherRound::class), Kind("d6:luck", Luck::class)),
             listOf(Kind("d6:round", Round::class), Kind("d6:luck", Luck::class), Kind("d6:round", OtherRound::class)),
             listOf(Kind("d6:luck", Luck::class), Kind("d6:round", Round::class), Kind("d6:round", OtherRound::class)),
+            listOf(Kind("d6:round", Round::class), Kind("d6:round", Round::class), Kind("d6:round", OtherRound::class)),
+            listOf(Kind("d6:round", OtherRound::class), Kind("d6:round", Round::class), Kind("d6:round", Round::class)),
         )
         for (kinds in pairs) {
             val row = kinds.joinToString { "${it.name}=${it.type.simpleName}" }
