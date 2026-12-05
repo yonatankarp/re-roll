@@ -115,6 +115,18 @@
       #state dd {
         margin: 0;
       }
+      #next dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 12px;
+        font-size: 14px;
+      }
+      #next dt {
+        color: #6b5a44;
+      }
+      #next dd {
+        margin: 0;
+      }
       .bad {
         color: #a01c1c;
       }
@@ -217,6 +229,12 @@
         this POC.</span
       >
       <ul id="journal"></ul>
+      <button id="go-on" type="button">Go on to the next scene →</button>
+      <span class="note"
+        >Shows what the next scene would read from the state above. Free actions
+        there aren't wired up.</span
+      >
+      <div id="next"></div>
     </section>
     <table>
       <thead>

@@ -99,13 +99,14 @@ export const SCENE = {
     },
   ] satisfies readonly Target[] as readonly Target[],
   // Free actions with no roll still spend time.
-  clock: { name: "The gate shuts at dusk", size: 4 },
+  clock: { name: "The gate shuts at dusk", size: 6 },
   // People who would see what the hero does; 2024 attitudes run hostile, indifferent, friendly.
   witnesses: { brenna: 1, marl: 2 } as Readonly<Record<string, number>>,
   // The scene's own improvise hooks; one that fits beats the general outcomes.
   hooks: [
     {
       id: "feed-horse",
+      target: "thistle",
       embed: "I feed the horse an apple, a carrot or a handful of oats",
       line: "Thistle crunches it and leans into your hand, calmer already.",
       effect: "advantage on your next Animal Handling check",
@@ -115,12 +116,34 @@ export const SCENE = {
 
 export interface Hook {
   readonly id: string;
+  readonly target: string; // the hook only fires when the action is aimed here
   readonly embed: string;
   readonly line: string;
   readonly effect: string;
 }
 
 export const ATTITUDES = ["hostile", "indifferent", "friendly"] as const;
+
+// The scene after the gate, which only reads what the free actions changed (options 1 and 2).
+export const NEXT = {
+  inside: {
+    title: "Harrowford Market at Dusk",
+    text: "Lamps are being lit along the stalls. Marl unloads his cart, and Brenna, off duty now, walks the square.",
+    present: ["brenna", "marl"],
+  },
+  outside: {
+    title: "Outside the Walls",
+    text: "The gate is barred for the night. Rain runs off the wall, and the road behind you is dark.",
+    present: [],
+  },
+} as const;
+
+// Stock reactions by attitude: what a narrator model (option 3) would write instead.
+export const GREETINGS: Readonly<Record<(typeof ATTITUDES)[number], string>> = {
+  hostile: "{name} sees you and scowls.",
+  indifferent: "{name} glances at you and looks away.",
+  friendly: "{name} waves you over with a smile.",
+};
 
 export const SKILLS: readonly Skill[] = [
   {
@@ -262,6 +285,12 @@ export const NO_ROLL: readonly NoRoll[] = [
     id: "ordinary",
     embed:
       "I do something ordinary that needs no skill: sit down, eat, drink, sleep, yawn, wait, walk over or wave",
+    line: "You do so. Nothing much comes of it.",
+  },
+  {
+    id: "ordinary",
+    embed:
+      "I rest, sit on something, lean against it, stand around, take off my boots or put down my pack",
     line: "You do so. Nothing much comes of it.",
   },
   {

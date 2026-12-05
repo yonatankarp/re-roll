@@ -1,6 +1,8 @@
 import {
   ATTITUDES,
+  GREETINGS,
   type KeywordGuess,
+  NEXT,
   NO_ROLL,
   SCENE,
   SKILLS,
@@ -95,6 +97,7 @@ function drawScene(): void {
 let clock = 0;
 const attitudes: Record<string, number> = { ...SCENE.witnesses };
 const advantages: string[] = [];
+let rudeness = 0; // the town's memory of rude acts, for the reputation rule
 const usedHooks = new Set<string>(); // a hook fires once; after that the general tiers apply
 function drawState(): void {
   list($("state"), [
@@ -141,6 +144,66 @@ function drawOutcome(): void {
   );
   ($("confirm") as HTMLButtonElement).disabled = outcome?.apply === undefined;
 }
+// The next scene: nothing here is written for the free actions; general rules and stock lines
+// read the state they left. Each line says which mechanism made it.
+function drawNext(): void {
+  const lines: [string, string][] = [];
+  const shut = clock >= SCENE.clock.size;
+  const scene = shut ? NEXT.outside : NEXT.inside;
+  if (shut) {
+    lines.push(
+      [
+        "Rule: time",
+        "You took too long and the gate shut: no long rest out here tonight.",
+      ],
+      ["Rule: time", "Roll for a wandering encounter at night (1 in 6)."],
+      ["Rule: time", `${targetName("marl")} got his cart in without you.`],
+    );
+  }
+  const attitude = (id: string): (typeof ATTITUDES)[number] =>
+    ATTITUDES[attitudes[id] ?? 1] ?? "hostile";
+  for (const id of scene.present) {
+    lines.push([
+      "Stock reaction",
+      GREETINGS[attitude(id)].replace("{name}", targetName(id)),
+    ]);
+  }
+  if (!shut) {
+    const prices = { hostile: 0, indifferent: 10, friendly: 8 };
+    const price = prices[attitude("marl")];
+    lines.push([
+      "Rule: attitude → trade",
+      price === 0
+        ? `Buy supplies from ${targetName("marl")}: he won't sell to you.`
+        : `Buy supplies from ${targetName("marl")}: ${String(price)} gp${price < 10 ? " (a friend's price)" : ""}.`,
+    ]);
+    const social = {
+      hostile: " with disadvantage",
+      indifferent: " normally",
+      friendly: " with advantage",
+    }[attitude("brenna")];
+    lines.push([
+      "Rule: attitude → social checks",
+      `[Persuasion DC 12] Ask ${targetName("brenna")} about the road north: rolled${social}.`,
+    ]);
+    if (rudeness >= 2)
+      lines.push([
+        "Rule: reputation",
+        "Word of your manners has spread: the watch follows you, so Stealth and Sleight of Hand in town have disadvantage.",
+      ]);
+  }
+  for (const effect of advantages)
+    lines.push(["Carried over", `You still have ${effect}.`]);
+  const box = $("next");
+  const heading = document.createElement("h2");
+  heading.textContent = `Next: ${scene.title}`;
+  const text = document.createElement("p");
+  text.textContent = scene.text;
+  const dl = document.createElement("dl");
+  list(dl, lines);
+  box.replaceChildren(heading, text, dl);
+}
+
 function confirm(): void {
   if (outcome?.apply === undefined) return;
   outcome.apply();
@@ -238,12 +301,15 @@ function showEmbed(): void {
       : skillName(top1.id);
   // A check choice only matches when it rolls the suggested skill; a bluff isn't "talk your way past".
   const bestSkill = SCENE.choices.find((each) => each.id === best?.id)?.skill;
-  const sameSkill = bestSkill === undefined || bestSkill === skill?.id;
+  // A choice with no check matches on its words alone: the player just takes it, with no roll.
+  const direct =
+    best !== undefined && bestSkill === undefined && best.score >= limit;
   const matched =
-    skill !== undefined &&
-    best !== undefined &&
-    best.score >= limit &&
-    sameSkill;
+    direct ||
+    (skill !== undefined &&
+      best !== undefined &&
+      best.score >= limit &&
+      bestSkill === skill.id);
   const choice =
     best === undefined
       ? "—"
@@ -256,10 +322,18 @@ function showEmbed(): void {
   const hookScore = lastEmbed.hooks.find((each) => !usedHooks.has(each.id));
   const hook =
     !matched && hookScore !== undefined && hookScore.score >= limit
-      ? SCENE.hooks.find((each) => each.id === hookScore.id)
+      ? SCENE.hooks.find(
+          (each) => each.id === hookScore.id && each.target === target?.id,
+        )
       : undefined;
   const said = `“${lastText}”`;
-  if (hook !== undefined) {
+  if (direct) {
+    outcome = {
+      lines: [
+        `That's the choice ${choiceLabel(best.id)}: it applies its own results, with no roll.`,
+      ],
+    };
+  } else if (hook !== undefined) {
     outcome = {
       lines: [
         said,
@@ -280,9 +354,10 @@ function showEmbed(): void {
       lines: [said, kind?.line ?? "", tick(), ...(rude ? witnessed() : [])],
       apply: () => {
         clock = Math.min(SCENE.clock.size, clock + 1);
-        if (rude)
-          for (const id of Object.keys(attitudes))
-            attitudes[id] = Math.max(0, (attitudes[id] ?? 0) - 1);
+        if (!rude) return;
+        rudeness += 1;
+        for (const id of Object.keys(attitudes))
+          attitudes[id] = Math.max(0, (attitudes[id] ?? 0) - 1);
       },
     };
   } else if (unsure) {
@@ -305,7 +380,14 @@ function showEmbed(): void {
   }
   drawOutcome();
   list($("embed"), [
-    ["Suggest", hook === undefined ? verdict : `Scene hook: ${hook.id}`],
+    [
+      "Suggest",
+      direct
+        ? "No roll: an existing choice"
+        : hook === undefined
+          ? verdict
+          : `Scene hook: ${hook.id}`,
+    ],
     ["Skills", top(lastEmbed.skills, skillName, 3)],
     ["Target", top(lastEmbed.targets, targetName, 2)],
     ["Choice", choice],
@@ -444,6 +526,7 @@ drawScene();
 drawState();
 drawOutcome();
 $("confirm").addEventListener("click", confirm);
+$("go-on").addEventListener("click", drawNext);
 send(embedWorker, { kind: "embed", id: 0, text: "" });
 let typing: ReturnType<typeof setTimeout> | undefined;
 action.addEventListener("input", () => {
