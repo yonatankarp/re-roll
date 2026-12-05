@@ -606,6 +606,25 @@ describe("2014-format books", () => {
     expect(parseSpeciesTraits(page, "older-book")).toHaveLength(3);
   });
 
+  it("takes a spell's classes from a table of spells, as Tasha's prints them", () => {
+    const page = `<h2>Spells</h2>
+      <table><tr><th>Level</th><th>Spell</th><th>Class</th></tr>
+      <tr><td>1</td><td><a href="#x">Moss Burst</a></td><td>Druid, Wizard</td></tr></table>
+      <h2>Spell Descriptions</h2>
+      <h3>Moss Burst</h3>
+      <p class="Core-Metadata">1st-level evocation</p>
+      <p><strong>Casting Time:</strong> 1 action</p>
+      <p><strong>Range:</strong> 30 feet</p>
+      <p><strong>Components:</strong> V</p>
+      <p><strong>Duration:</strong> Instantaneous</p>
+      <p>Moss bursts.</p>`;
+    const [burst] = splitSpells(spellTextFromHtml(page));
+    expect(burst?.data).toMatchObject({
+      name: "Moss Burst",
+      classNames: ["Druid", "Wizard"],
+    });
+  });
+
   it("turns spells into plain text with the classes from their spell lists", () => {
     const [burst, spark] = splitSpells(spellTextFromHtml(olderPage));
     expect(burst?.problem).toBeNull();
