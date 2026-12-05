@@ -144,7 +144,9 @@ class AdventureTest {
                 clock("dusk", effects(adjustResource("x15"))),
             ),
             secrets = listOf(
-                secret("letter", "x16", "hall", "x17"), secret("knock", "hall", "attic"), secret("well", "cellar", "x18", "x18"),
+                secret("letter", "x16", "hall", "x17"),
+                secret("knock", "hall", "attic"),
+                secret("well", "cellar", "x18", "x18"),
             ),
             variants = listOf(
                 variant(effects(start("x19")), effects(goto("hall")), effects(start("x20"))),
