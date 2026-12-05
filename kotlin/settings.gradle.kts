@@ -4,8 +4,9 @@
 //   kernel            Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
 //                     seam a rule system implements. Depends on nothing.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on kernel only, as a plugin would.
+//   story             Domain: an adventure's scenes, choices, clocks, secrets, variants and beats, what each may hold, and
+//                     the names an adventure uses without declaring. Depends on kernel only.
 // To come, in this order, each with the tests that prove it:
-//   story             Domain: scenes, clocks, secrets. Depends on kernel.
 //   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on kernel only.
@@ -26,3 +27,4 @@ dependencyResolutionManagement {
 rootProject.name = "re-roll"
 include(":kernel")
 include(":testing:system-d6")
+include(":story")
