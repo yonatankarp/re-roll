@@ -18,23 +18,28 @@ class ClockTest {
     // ClockSchema: max is min(1).
     @Test
     fun aClockHasAtLeastOneStep() {
-        assertEquals(
-            mapOf(
-                -1 to "Clock dread needs a max of 1 or more, not -1",
-                0 to "Clock dread needs a max of 1 or more, not 0",
-                1 to null,
-                2 to null,
-            ),
-            listOf(-1, 0, 1, 2).associateWith { max -> refusal { clock(max) } },
+        // Given
+        val expected = mapOf(
+            -1 to "Clock dread needs a max of 1 or more, not -1",
+            0 to "Clock dread needs a max of 1 or more, not 0",
+            1 to null,
+            2 to null,
         )
+
+        // When
+        val actual = expected.keys.associateWith { max -> refusal { clock(max) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // ClockSchema: a threshold's value is min(1). validateAdventure: "4 is above its max", which TypeScript reports
     // as an issue and Kotlin refuses to build.
     @Test
     fun aThresholdIsAStepTheClockCanReach() {
+        // Given
         val unreachable = "Clock dread: 4 is above its max"
-        val verdicts = mapOf(
+        val expected = mapOf(
             listOf(-1) to "A clock starts at 0, so it can't reach -1",
             listOf(0) to "A clock starts at 0, so it can't reach 0",
             listOf(1) to null,
@@ -47,16 +52,27 @@ class ClockTest {
             // Neither ordered nor distinct: thresholds may come in any order and two may share a value.
             listOf(3, 3, 1) to null,
         )
-        assertEquals(verdicts, verdicts.keys.associateWith { values -> refusal { clock(3, *values.toIntArray()) } })
+
+        // When
+        val actual = expected.keys.associateWith { values -> refusal { clock(3, *values.toIntArray()) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun keepsItsThresholdsWhenTheCallersListChanges() {
-        val first = threshold(1)
-        val thresholds = mutableListOf(first)
+        // Given
+        val expected = threshold(1)
+        val thresholds = mutableListOf(expected)
         val clock = Clock(clockId("dread"), 3, thresholds)
+
+        // When
         thresholds.clear()
         thresholds += threshold(2)
-        assertSame(first, clock.thresholds.single())
+        val actual = clock.thresholds.single()
+
+        // Then
+        assertSame(expected, actual)
     }
 }

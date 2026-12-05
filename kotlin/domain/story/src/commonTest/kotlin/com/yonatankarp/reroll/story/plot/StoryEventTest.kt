@@ -14,29 +14,37 @@ class StoryEventTest {
     // or more, so it is never advanced to less than 1.
     @Test
     fun aClockAdvancesToAtLeastOne() {
-        assertEquals(
-            mapOf(
-                -1 to "Clock dread can't have advanced to -1",
-                0 to "Clock dread can't have advanced to 0",
-                1 to null,
-                2 to null,
-            ),
-            listOf(-1, 0, 1, 2).associateWith { value -> refusal { clockAdvanced("dread", value) } },
+        // Given
+        val expected = mapOf(
+            -1 to "Clock dread can't have advanced to -1",
+            0 to "Clock dread can't have advanced to 0",
+            1 to null,
+            2 to null,
         )
+
+        // When
+        val actual = expected.keys.associateWith { value -> refusal { clockAdvanced("dread", value) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // runApplyEffects: `Math.max(0, …)`, "a party can't owe" (tests/engine.test.ts "party resources": 50 gold less
     // 500 is 0).
     @Test
     fun aResourceIsNeverOwed() {
-        assertEquals(
-            mapOf(
-                -2 to "The party can't owe: resource gold can't be at -2",
-                -1 to "The party can't owe: resource gold can't be at -1",
-                0 to null,
-                1 to null,
-            ),
-            listOf(-2, -1, 0, 1).associateWith { value -> refusal { resourceAdjusted("gold", value) } },
+        // Given
+        val expected = mapOf(
+            -2 to "The party can't owe: resource gold can't be at -2",
+            -1 to "The party can't owe: resource gold can't be at -1",
+            0 to null,
+            1 to null,
         )
+
+        // When
+        val actual = expected.keys.associateWith { value -> refusal { resourceAdjusted("gold", value) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

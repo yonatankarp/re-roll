@@ -16,7 +16,8 @@ class SceneTest {
     // without an id are known by their place, so any number of them is fine.
     @Test
     fun twoChoicesCannotShareAnId() {
-        val verdicts = mapOf(
+        // Given
+        val expected = mapOf(
             listOf("a", "a", "b") to "Scene hall: duplicate choice id \"a\"",
             listOf("a", "b", "a") to "Scene hall: duplicate choice id \"a\"",
             listOf("b", "a", "a") to "Scene hall: duplicate choice id \"a\"",
@@ -27,42 +28,54 @@ class SceneTest {
             listOf(null, null, "a") to null,
             listOf(null, null, null) to null,
         )
-        assertEquals(
-            verdicts,
-            verdicts.keys.associateWith { ids ->
-                val choices = ids.map { choice(goto("hall"), id = it) }
-                refusal { Scene(sceneId("hall"), choices) }
-            },
-        )
+
+        // When
+        val actual = expected.keys.associateWith { ids ->
+            val choices = ids.map { choice(goto("hall"), id = it) }
+            refusal { Scene(sceneId("hall"), choices) }
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "ids …" rows of oracle-story6.ts: a check choice's id is taken like a direct choice's, whichever of the two
     // comes first, and two choices of either kind with different ids are fine.
     @Test
     fun aCheckChoiceSharesItsScenesIdsWithEveryOtherChoice() {
+        // Given
         fun direct(id: String) = choice(goto("attic"), id = id)
         fun check(id: String) = check("hit" to effects(goto("attic")), id = id)
         val taken = "Scene hall: duplicate choice id \"a\""
-        val verdicts = mapOf(
+        val rows = mapOf(
             "direct a, check a" to (taken to listOf(direct("a"), check("a"))),
             "check a, direct a" to (taken to listOf(check("a"), direct("a"))),
             "check a, check a" to (taken to listOf(check("a"), check("a"))),
             "direct a, check b" to (null to listOf(direct("a"), check("b"))),
             "check a, check b" to (null to listOf(check("a"), check("b"))),
         )
-        assertEquals(
-            verdicts.mapValues { it.value.first },
-            verdicts.mapValues { (_, row) -> refusal { Scene(sceneId("hall"), row.second) } },
-        )
+        val expected = rows.mapValues { it.value.first }
+
+        // When
+        val actual = rows.mapValues { (_, row) -> refusal { Scene(sceneId("hall"), row.second) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun keepsItsChoicesWhenTheCallersListChanges() {
-        val first = choice(goto("hall"), id = "a")
-        val choices = mutableListOf(first)
+        // Given
+        val expected = choice(goto("hall"), id = "a")
+        val choices = mutableListOf(expected)
         val scene = Scene(sceneId("hall"), choices)
+
+        // When
         choices += choice(goto("hall"), id = "a")
         choices.removeFirst()
-        assertSame(first, scene.choices.single())
+        val actual = scene.choices.single()
+
+        // Then
+        assertSame(expected, actual)
     }
 }

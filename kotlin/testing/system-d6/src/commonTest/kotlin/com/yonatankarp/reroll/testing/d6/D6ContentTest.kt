@@ -12,23 +12,54 @@ class D6ContentTest {
     // EncounterSchema in tests/fixtures/system-d6/index.ts: foes is min(1).
     @Test
     fun anEncounterNeedsAFoe() {
-        assertFailsWith<IllegalArgumentException> { D6Encounter(Encounter.Id("roadside"), emptyList()) }
+        // Given
+        val expected = "Encounter roadside needs a foe"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { D6Encounter(Encounter.Id("roadside"), emptyList()) }
+
+        // Then
+        assertEquals(expected, actual.message)
     }
 
     @Test
     fun anEncounterKeepsItsFoesWhenTheCallersListChanges() {
+        // Given
         val foes = mutableListOf(id("a:foe/x"))
         val encounter = D6Encounter(Encounter.Id("roadside"), foes)
+        val expected = listOf(id("a:foe/x"))
+
+        // When
         foes.clear()
-        assertEquals(listOf(id("a:foe/x")), encounter.foes)
+        val actual = encounter.foes
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // The fixture's schemas: gainLuck's amount and hasLuck's atLeast are both min(1).
     @Test
     fun luckIsCountedFromOne() {
-        for (amount in listOf(0, -1)) {
-            assertFailsWith<IllegalArgumentException>("gain $amount") { GainLuck(amount) }
-            assertFailsWith<IllegalArgumentException>("at least $amount") { HasLuck(amount) }
+        // Given
+        val expectedGains = mapOf(
+            0 to "Luck is gained one or more at a time, not 0",
+            -1 to "Luck is gained one or more at a time, not -1",
+        )
+        val expectedAsks = mapOf(
+            0 to "Having at least 0 luck is always true",
+            -1 to "Having at least -1 luck is always true",
+        )
+
+        // When
+        val actualGains = expectedGains.keys.associateWith { amount ->
+            assertFailsWith<IllegalArgumentException> { GainLuck(amount) }.message
         }
+        val actualAsks = expectedAsks.keys.associateWith { atLeast ->
+            assertFailsWith<IllegalArgumentException> { HasLuck(atLeast) }.message
+        }
+
+        // Then
+        assertEquals(expectedGains, actualGains)
+        assertEquals(expectedAsks, actualAsks)
     }
 }

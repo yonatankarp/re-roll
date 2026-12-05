@@ -20,13 +20,19 @@ class FactionTest {
     // afterwards would make "dread" unknown and "tide" a duplicate.
     @Test
     fun keepsItsClocksWhenTheCallersListChanges() {
+        // Given
         val clocks = mutableListOf(clock("dread"), clock("tide"))
         val house = Faction(Faction.Id(slug("house")), clocks)
+        val expected =
+            listOf(UnknownReference(Reference.Clock(clockId("dusk")), ReferenceOrigin.InScene(sceneId("hall"))))
+
+        // When
         clocks[0] = clock("tide")
         clocks += clock("dusk")
-        assertEquals(
-            listOf(UnknownReference(Reference.Clock(clockId("dusk")), ReferenceOrigin.InScene(sceneId("hall")))),
-            findings(adventure(scenes = hallWith(choice(advance("dread"), advance("dusk"))), factions = listOf(house))),
-        )
+        val actual =
+            findings(adventure(scenes = hallWith(choice(advance("dread"), advance("dusk"))), factions = listOf(house)))
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

@@ -8,15 +8,19 @@ class BoundsTest {
     // oracle-story5.ts). A most below the least is accepted there too, and lets nothing through.
     @Test
     fun bothEndsAreLetThrough() {
-        val allowed = mapOf(
+        // Given
+        val rows = mapOf(
             "at least 2" to (Bounds.AtLeast(2) to listOf(2, 3, 4, 5, 6)),
             "at most 2" to (Bounds.AtMost(2) to listOf(-3, -2, -1, 0, 1, 2)),
             "1 to 3" to (Bounds.Between(1, 3) to listOf(1, 2, 3)),
             "5 to 3" to (Bounds.Between(5, 3) to emptyList()),
         )
-        assertEquals(
-            allowed.mapValues { (_, row) -> row.second },
-            allowed.mapValues { (_, row) -> (-3..6).filter(row.first::allows) },
-        )
+        val expected = rows.mapValues { (_, row) -> row.second }
+
+        // When
+        val actual = rows.mapValues { (_, row) -> (-3..6).filter(row.first::allows) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

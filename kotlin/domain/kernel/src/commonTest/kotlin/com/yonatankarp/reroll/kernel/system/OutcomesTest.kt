@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.kernel.system
 
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
@@ -15,54 +14,71 @@ class OutcomesTest {
     // middle and last, so no position goes unchecked.
     @Test
     fun refusesBadOutcomeSets() {
+        // Given
         val good = "ok" to keys("a")
         val fine = "fine" to keys("a")
+        val unique = "outcome keys must be unique"
+        val unknown = "outcome group \"g\" has unknown key \"x\""
         val broken = listOf<Pair<String, () -> Outcomes>>(
-            "at least one outcome" to { Outcomes(emptyList()) },
-            "unique" to { Outcomes(keys("a", "a", "b")) },
-            "unique" to { Outcomes(keys("a", "b", "a")) },
-            "unique" to { Outcomes(keys("b", "a", "a")) },
-            "group \"a\" has the same name" to { Outcomes(keys("a", "b", "c"), groups("a" to keys("b"))) },
-            "group \"b\" has the same name" to { Outcomes(keys("a", "b", "c"), groups("b" to keys("a"))) },
-            "group \"c\" has the same name" to { Outcomes(keys("a", "b", "c"), groups("c" to keys("a"))) },
-            "group \"g\" has unknown key \"x\"" to { Outcomes(keys("a", "b"), groups("g" to keys("x", "a", "b"))) },
-            "group \"g\" has unknown key \"x\"" to { Outcomes(keys("a", "b"), groups("g" to keys("a", "x", "b"))) },
-            "group \"g\" has unknown key \"x\"" to { Outcomes(keys("a", "b"), groups("g" to keys("a", "b", "x"))) },
-            "group \"g\" has unknown key \"x\"" to { Outcomes(keys("a"), groups("g" to keys("x"), good, fine)) },
-            "group \"g\" has unknown key \"x\"" to { Outcomes(keys("a"), groups(good, "g" to keys("x"), fine)) },
-            "group \"g\" has unknown key \"x\"" to { Outcomes(keys("a"), groups(good, fine, "g" to keys("x"))) },
+            "must declare at least one outcome" to { Outcomes(emptyList()) },
+            unique to { Outcomes(keys("a", "a", "b")) },
+            unique to { Outcomes(keys("a", "b", "a")) },
+            unique to { Outcomes(keys("b", "a", "a")) },
+            "outcome group \"a\" has the same name as a key" to
+                { Outcomes(keys("a", "b", "c"), groups("a" to keys("b"))) },
+            "outcome group \"b\" has the same name as a key" to
+                { Outcomes(keys("a", "b", "c"), groups("b" to keys("a"))) },
+            "outcome group \"c\" has the same name as a key" to
+                { Outcomes(keys("a", "b", "c"), groups("c" to keys("a"))) },
+            unknown to { Outcomes(keys("a", "b"), groups("g" to keys("x", "a", "b"))) },
+            unknown to { Outcomes(keys("a", "b"), groups("g" to keys("a", "x", "b"))) },
+            unknown to { Outcomes(keys("a", "b"), groups("g" to keys("a", "b", "x"))) },
+            unknown to { Outcomes(keys("a"), groups("g" to keys("x"), good, fine)) },
+            unknown to { Outcomes(keys("a"), groups(good, "g" to keys("x"), fine)) },
+            unknown to { Outcomes(keys("a"), groups(good, fine, "g" to keys("x"))) },
         )
-        for ((message, build) in broken) {
-            assertContains(assertFailsWith<IllegalArgumentException>(message) { build() }.message.orEmpty(), message)
-        }
+        val expected = broken.map { (message, _) -> message }
+
+        // When
+        val actual = broken.map { (_, build) -> assertFailsWith<IllegalArgumentException> { build() }.message }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun keepsItsKeysAndGroupsWhenTheCallersCollectionsChange() {
+        // Given
         val callerKeys = keys("hit", "miss").toMutableList()
         val members = keys("hit").toMutableList()
         val groups = mutableMapOf<Outcomes.Name, List<Outcomes.Key>>(Outcomes.Name("good") to members)
         val outcomes = Outcomes(callerKeys, groups)
+        val expectedKeys = keys("hit", "miss")
+        val expectedNamed = listOf(keys("hit"), null)
+
+        // When
         callerKeys += Outcomes.Key("hit")
         members += Outcomes.Key("nonsense")
         groups[Outcomes.Name("bad")] = keys("nonsense")
         groups.remove(Outcomes.Name("good"))
-        assertEquals(keys("hit", "miss"), outcomes.keys)
-        assertEquals(
-            listOf(keys("hit"), null),
-            listOf("good", "bad").map { outcomes.named(Outcomes.Name(it)) },
-        )
+        val actualKeys = outcomes.keys
+        val actualNamed = listOf("good", "bad").map { outcomes.named(Outcomes.Name(it)) }
+
+        // Then
+        assertEquals(expectedKeys, actualKeys)
+        assertEquals(expectedNamed, actualNamed)
     }
 
     // checkResults in engine/story/adventure.ts: `keys.includes(name) ? [name] : own(groups, name)`. A key stands
     // for itself, wherever it was declared; a group for its members, as listed; a name must match exactly.
     @Test
     fun aNameIsAKeyOrAGroupOfThem() {
+        // Given
         val outcomes = Outcomes(
             keys("a", "b", "c"),
             groups("pair" to keys("c", "a"), "one" to keys("b"), "none" to emptyList(), "twice" to keys("b", "b")),
         )
-        val meant = mapOf(
+        val expected = mapOf(
             "a" to keys("a"),
             "b" to keys("b"),
             "c" to keys("c"),
@@ -76,6 +92,11 @@ class OutcomesTest {
             "pair " to null,
             "ab" to null,
         )
-        assertEquals(meant, meant.keys.associateWith { outcomes.named(Outcomes.Name(it)) })
+
+        // When
+        val actual = expected.keys.associateWith { outcomes.named(Outcomes.Name(it)) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

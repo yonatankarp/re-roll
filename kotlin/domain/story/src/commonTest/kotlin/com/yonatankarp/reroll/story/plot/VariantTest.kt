@@ -15,41 +15,59 @@ class VariantTest {
     // VariantSchema: options is min(2).
     @Test
     fun needsTwoOptions() {
-        assertEquals(
-            mapOf(
-                0 to "A variant needs at least two options to differ by",
-                1 to "A variant needs at least two options to differ by",
-                2 to null,
-                3 to null,
-            ),
-            listOf(0, 1, 2, 3).associateWith { count ->
-                refusal { Variant(variantId("omen"), List(count) { option() }) }
-            },
+        // Given
+        val expected = mapOf(
+            0 to "A variant needs at least two options to differ by",
+            1 to "A variant needs at least two options to differ by",
+            2 to null,
+            3 to null,
         )
+
+        // When
+        val actual = expected.keys.associateWith { count ->
+            refusal { Variant(variantId("omen"), List(count) { option() }) }
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // VariantSchema: an option's weight is positive.
     @Test
     fun anOptionsWeightIsPositive() {
-        assertEquals(
-            mapOf(
-                -1 to "A variant option needs a weight of 1 or more, not -1",
-                0 to "A variant option needs a weight of 1 or more, not 0",
-                1 to null,
-                2 to null,
-            ),
-            listOf(-1, 0, 1, 2).associateWith { weight -> refusal { option(weight) } },
+        // Given
+        val expected = mapOf(
+            -1 to "A variant option needs a weight of 1 or more, not -1",
+            0 to "A variant option needs a weight of 1 or more, not 0",
+            1 to null,
+            2 to null,
         )
+
+        // When
+        val actual = expected.keys.associateWith { weight -> refusal { option(weight) } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun keepsItsOptionsWhenTheCallersListChanges() {
-        val kept = listOf(option(), option(2))
-        val options = kept.toMutableList()
+        // Given
+        val expectedFirst = option()
+        val expectedSecond = option(2)
+        val expectedCount = 2
+        val options = mutableListOf(expectedFirst, expectedSecond)
         val variant = Variant(variantId("omen"), options)
+
+        // When
         options.removeLast()
-        assertEquals(2, variant.options.size)
-        assertSame(kept[0], variant.options[0])
-        assertSame(kept[1], variant.options[1])
+        val actualCount = variant.options.size
+        val actualFirst = variant.options[0]
+        val actualSecond = variant.options[1]
+
+        // Then
+        assertEquals(expectedCount, actualCount)
+        assertSame(expectedFirst, actualFirst)
+        assertSame(expectedSecond, actualSecond)
     }
 }

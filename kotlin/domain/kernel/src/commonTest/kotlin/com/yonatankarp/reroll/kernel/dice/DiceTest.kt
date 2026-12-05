@@ -42,54 +42,93 @@ class DiceTest {
 
     @Test
     fun aSeedGivesTheSequenceTheTypeScriptEngineGives() {
-        for (vector in vectors) {
+        // Given
+        val expected = vectors.associate { it.seed to Triple(it.start, it.rolls, it.end) }
+
+        // When
+        val actual = vectors.associate { vector ->
             val start = RngState.fromSeed(vector.seed)
-            assertEquals(vector.start, start, "start state for \"${vector.seed}\"")
             val dice = SeededDice(start)
-            assertEquals(vector.rolls, counts.map(dice::below), "rolls for \"${vector.seed}\"")
-            assertEquals(vector.end, dice.state, "end state for \"${vector.seed}\"")
+            val rolls = counts.map(dice::below)
+            vector.seed to Triple(start, rolls, dice.state)
         }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun diceResumedFromASavedStateCarryOnTheSameSequence() {
+        // Given
         val whole = SeededDice(RngState.fromSeed("save me"))
         val expected = List(40) { whole.roll(20) }
-
         val first = SeededDice(RngState.fromSeed("save me"))
+
+        // When
         val before = List(15) { first.roll(20) }
         val resumed = SeededDice(first.state)
         val after = List(25) { resumed.roll(20) }
+        val actual = before + after
 
-        assertEquals(expected, before + after)
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun recordsEachRollInOrderWithTheRangeItWasRolledIn() {
+        // Given
         val dice = SeededDice(RngState.fromSeed("re-roll"))
-        dice.below(20)
-        dice.below(20)
-        val d6 = dice.roll(6)
         // From the "re-roll" vector: 14, 18, then below(6) is 5, which a d6 shows as 6.
-        assertEquals(6, d6)
-        assertEquals(listOf(Dice.Roll(20, 14), Dice.Roll(20, 18), Dice.Roll(6, 5)), dice.rolls)
+        val expectedD6 = 6
+        val expectedRolls = listOf(Dice.Roll(20, 14), Dice.Roll(20, 18), Dice.Roll(6, 5))
+
+        // When
+        dice.below(20)
+        dice.below(20)
+        val actualD6 = dice.roll(6)
+        val actualRolls = dice.rolls
+
+        // Then
+        assertEquals(expectedD6, actualD6)
+        assertEquals(expectedRolls, actualRolls)
     }
 
     @Test
     fun aDieShowsEveryFaceAndNothingElse() {
+        // Given
         val dice = SeededDice(RngState.fromSeed("faces"))
-        val seen = List(2000) { dice.roll(20) }.toSet()
-        assertEquals((1..20).toSet(), seen)
+        val expected = (1..20).toSet()
+
+        // When
+        val actual = List(2000) { dice.roll(20) }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun refusesADieWithNoFacesAndDrawsNothing() {
+        // Given
         val start = RngState.fromSeed("empty")
         val dice = SeededDice(start)
-        for (count in listOf(0, -1, Int.MIN_VALUE)) {
-            assertFailsWith<IllegalArgumentException> { dice.below(count) }
+        val expectedRefusals = mapOf(
+            0 to "Dice can't roll below 0",
+            -1 to "Dice can't roll below -1",
+            Int.MIN_VALUE to "Dice can't roll below -2147483648",
+        )
+        val expectedState = start
+        val expectedRolls = emptyList<Dice.Roll>()
+
+        // When
+        val actualRefusals = expectedRefusals.keys.associateWith { count ->
+            assertFailsWith<IllegalArgumentException> { dice.below(count) }.message
         }
-        assertEquals(start, dice.state)
-        assertEquals(emptyList(), dice.rolls)
+        val actualState = dice.state
+        val actualRolls = dice.rolls
+
+        // Then
+        assertEquals(expectedRefusals, actualRefusals)
+        assertEquals(expectedState, actualState)
+        assertEquals(expectedRolls, actualRolls)
     }
 }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.kernel.system
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class OutcomeNameTest {
@@ -8,8 +9,16 @@ class OutcomeNameTest {
     // an outcome group's name had in Outcomes.
     @Test
     fun cannotBeBlank() {
-        for (text in listOf("", " ", "\t\n")) {
-            assertFailsWith<IllegalArgumentException>("\"$text\" should be refused") { Outcomes.Name(text) }
+        // Given
+        val blank = listOf("", " ", "\t\n")
+        val expected = blank.associateWith { "An outcome name can't be blank" }
+
+        // When
+        val actual = blank.associateWith { text ->
+            assertFailsWith<IllegalArgumentException> { Outcomes.Name(text) }.message
         }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

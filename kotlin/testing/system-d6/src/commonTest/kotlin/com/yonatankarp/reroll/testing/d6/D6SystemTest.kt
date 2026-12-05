@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.testing.d6
 
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.system.ActorId
@@ -14,10 +15,8 @@ import com.yonatankarp.reroll.kernel.system.SystemEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 // Every expected value here is what the TypeScript fixture (tests/fixtures/system-d6/index.ts) says or gives for the
 // same seed (scratchpad oracle-d6.ts). The Kotlin dice are the same generator, so the numbers must match.
@@ -33,155 +32,284 @@ private fun round(seed: String) = D6System.runFrame(D6Frame.Round(E, listOf(X, Y
 
 private fun costDecision() = assertIs<AwaitDecision>(round("round-0").frames.single()).decision
 
+/** What a round came to when it stops to ask the player, as a test can compare it. */
+private data class Asked(
+    val events: List<SystemEvent>,
+    val id: String,
+    val actor: ActorId,
+    val prompt: String,
+    val options: List<Pair<String, String>>,
+)
+
 class D6SystemTest {
     @Test
     fun startsEachPartyMemberWithLuckFromTheDice() {
+        // Given
         val party = listOf("player", "companion-1", "companion-2", "companion-3").map(::ActorId)
-        val expected = mapOf("oracle:world" to listOf(1, 1, 2, 0), "seed-2:world" to listOf(2, 1, 1, 1))
-        for ((seed, luck) in expected) {
-            val state = D6System.createRun(RunSetup(party, dice(seed)))
-            assertEquals(D6State(party.zip(luck).toMap()), state, seed)
-        }
+        val rows = mapOf("oracle:world" to listOf(1, 1, 2, 0), "seed-2:world" to listOf(2, 1, 1, 1))
+        val expected = rows.mapValues { (_, luck) -> D6State(party.zip(luck).toMap()) }
+
+        // When
+        val actual = rows.keys.associateWith { seed -> D6System.createRun(RunSetup(party, dice(seed))) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun resolvesAChecksOutcomeFromOneDie() {
+        // Given
         // Seeds check-0 to check-11 roll 3 3 6 6 3 6 3 4 2 2 5 3.
-        val low = listOf("mixed", "mixed", "hit", "hit", "mixed", "hit", "mixed", "mixed", "miss", "miss", "hit", "mixed")
-        val high = listOf("miss", "miss", "hit", "hit", "miss", "hit", "miss", "mixed", "miss", "miss", "mixed", "miss")
-        for ((risk, outcomes) in listOf(Risk.Low to low, Risk.High to high)) {
-            outcomes.forEachIndexed { seed, outcome ->
-                val result = D6System.resolveCheck(D6Check(risk), dice("check-$seed"))
-                assertEquals(outcome, result.outcome.value, "$risk risk, seed check-$seed")
-                val opportunity = if (outcome == "miss") listOf(NarrativeEvent.GmOpportunity) else emptyList()
-                assertEquals<List<SystemEvent>>(opportunity, result.events, "$risk risk, seed check-$seed")
-                assertEquals(emptyList(), result.frames)
-            }
+        val low =
+            listOf("mixed", "mixed", "hit", "hit", "mixed", "hit", "mixed", "mixed", "miss", "miss", "hit", "mixed")
+        val high =
+            listOf("miss", "miss", "hit", "hit", "miss", "hit", "miss", "mixed", "miss", "miss", "mixed", "miss")
+        val rows = listOf(Risk.Low to low, Risk.High to high).flatMap { (risk, outcomes) ->
+            outcomes.mapIndexed { seed, outcome -> Triple(risk, seed, outcome) }
         }
+        val opportunity: List<SystemEvent> = listOf(NarrativeEvent.GmOpportunity)
+        val expected = rows.associate { (risk, seed, outcome) ->
+            val events = if (outcome == "miss") opportunity else emptyList()
+            "$risk risk, seed check-$seed" to Triple(outcome, events, emptyList<Frame>())
+        }
+
+        // When
+        val actual = rows.associate { (risk, seed, _) ->
+            val result = D6System.resolveCheck(D6Check(risk), dice("check-$seed"))
+            "$risk risk, seed check-$seed" to Triple(result.outcome.value, result.events, result.frames)
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun startsAnEncounterWithARoundAgainstEveryFoe() {
-        val started = D6System.startEncounter(D6Encounter(Encounter.Id("roadside"), listOf(X, Y)))
-        assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.EncounterStarted(Encounter.Id("roadside"))), started.events)
-        assertEquals<List<Frame>>(listOf(D6Frame.Round(Encounter.Id("roadside"), listOf(X, Y))), started.frames)
+        // Given
+        val roadside = Encounter.Id("roadside")
+        val expectedEvents: List<SystemEvent> = listOf(NarrativeEvent.EncounterStarted(roadside))
+        val expectedFrames: List<Frame> = listOf(D6Frame.Round(roadside, listOf(X, Y)))
+
+        // When
+        val actual = D6System.startEncounter(D6Encounter(roadside, listOf(X, Y)))
+
+        // Then
+        assertEquals(expectedEvents, actual.events)
+        assertEquals(expectedFrames, actual.frames)
     }
 
     @Test
     fun aRoundOfFiveOrSixDefeatsTheFirstFoe() {
-        for (seed in listOf(1, 2, 3, 5, 7, 11)) {
-            val result = round("round-$seed")
-            assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.ActorDefeated(ActorId("a:foe/x"))), result.events, "seed $seed")
-            assertEquals<List<Frame>>(listOf(D6Frame.Round(E, listOf(Y))), result.frames, "seed $seed")
-        }
+        // Given
+        val seeds = listOf(1, 2, 3, 5, 7, 11)
+        val defeated: List<SystemEvent> = listOf(NarrativeEvent.ActorDefeated(ActorId("a:foe/x")))
+        val next: List<Frame> = listOf(D6Frame.Round(E, listOf(Y)))
+        val expected = seeds.associateWith { defeated to next }
+
+        // When
+        val actual = seeds.associateWith { seed -> round("round-$seed").let { it.events to it.frames } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // Seeds 0 and 9 roll 3. Seed 23 rolls 4 (scratchpad oracle-d6-more.ts), the edge below a defeat.
     @Test
     fun aRoundOfThreeOrFourAsksThePlayerForACost() {
-        for (seed in listOf(0, 9, 23)) {
+        // Given
+        val seeds = listOf(0, 9, 23)
+        val asked = Asked(
+            events = emptyList(),
+            id = "d6:cost:e:a:foe/x",
+            actor = ActorId("player"),
+            prompt = "You win through, but at what cost?",
+            options = listOf("spendLuck" to "Spend your luck", "takeTime" to "Take your time"),
+        )
+        val expected = seeds.associateWith { asked }
+
+        // When
+        val actual = seeds.associateWith { seed ->
             val result = round("round-$seed")
-            assertEquals(emptyList(), result.events, "seed $seed")
-            val decision = assertIs<AwaitDecision>(result.frames.single(), "seed $seed").decision
-            assertEquals("d6:cost:e:a:foe/x", decision.id)
-            assertEquals(ActorId("player"), decision.actor)
-            assertEquals("You win through, but at what cost?", decision.prompt)
-            assertEquals(
-                listOf("spendLuck" to "Spend your luck", "takeTime" to "Take your time"),
+            val decision = (result.frames.single() as AwaitDecision).decision
+            Asked(
+                result.events, decision.id, decision.actor, decision.prompt,
                 decision.options.map { it.id.value to it.label },
             )
         }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun aRoundOfOneOrTwoStallsAndIsFoughtAgain() {
-        for (seed in listOf(4, 6, 8, 10)) {
-            val result = round("round-$seed")
-            assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.GmOpportunity), result.events, "seed $seed")
-            assertEquals<List<Frame>>(listOf(D6Frame.Round(E, listOf(X, Y))), result.frames, "seed $seed")
-        }
+        // Given
+        val seeds = listOf(4, 6, 8, 10)
+        val opportunity: List<SystemEvent> = listOf(NarrativeEvent.GmOpportunity)
+        val again: List<Frame> = listOf(D6Frame.Round(E, listOf(X, Y)))
+        val expected = seeds.associateWith { opportunity to again }
+
+        // When
+        val actual = seeds.associateWith { seed -> round("round-$seed").let { it.events to it.frames } }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // TypeScript emits encounterEnded with no outcome, which meant won.
     @Test
     fun aRoundWithNoFoesEndsTheEncounter() {
+        // Given
         val dice = dice("z")
-        val result = D6System.runFrame(D6Frame.Round(E, emptyList()), dice)
-        assertEquals<List<SystemEvent>>(listOf(NarrativeEvent.EncounterEnded(Encounter.Id("e"))), result.events)
-        assertEquals(emptyList(), result.frames)
-        assertEquals(emptyList(), dice.rolls, "an ended encounter must not use up a roll")
+        val expectedEvents: List<SystemEvent> = listOf(NarrativeEvent.EncounterEnded(Encounter.Id("e")))
+        val expectedFrames = emptyList<Frame>()
+        val expectedRolls = emptyList<Dice.Roll>()
+
+        // When
+        val actual = D6System.runFrame(D6Frame.Round(E, emptyList()), dice)
+        val actualRolls = dice.rolls
+
+        // Then
+        assertEquals(expectedEvents, actual.events)
+        assertEquals(expectedFrames, actual.frames)
+        assertEquals(expectedRolls, actualRolls, "an ended encounter must not use up a roll")
     }
 
     @Test
     fun payingWithLuckDefeatsTheFoe() {
-        val result = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), dice("z"))
-        assertEquals(listOf(LuckChanged(ActorId("player"), -1), NarrativeEvent.ActorDefeated(ActorId("a:foe/x"))), result.events)
-        assertEquals<List<Frame>>(listOf(D6Frame.Round(E, listOf(Y))), result.frames)
+        // Given
+        val expectedEvents: List<SystemEvent> =
+            listOf(LuckChanged(ActorId("player"), -1), NarrativeEvent.ActorDefeated(ActorId("a:foe/x")))
+        val expectedFrames: List<Frame> = listOf(D6Frame.Round(E, listOf(Y)))
+
+        // When
+        val actual = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), dice("z"))
+
+        // Then
+        assertEquals(expectedEvents, actual.events)
+        assertEquals(expectedFrames, actual.frames)
     }
 
     @Test
     fun takingTimeFightsTheSameRoundAgain() {
-        val waited = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), dice("z"))
-        assertEquals(emptyList(), waited.events)
-        assertEquals<List<Frame>>(listOf(D6Frame.Round(E, listOf(X, Y))), waited.frames)
+        // Given
+        val expectedEvents = emptyList<SystemEvent>()
+        val expectedWaitedFrames: List<Frame> = listOf(D6Frame.Round(E, listOf(X, Y)))
+        val expectedNobodyLeftFrames: List<Frame> = listOf(D6Frame.Round(E, emptyList()))
 
-        val nobodyLeft = D6System.runFrame(D6Frame.PayCost(E, emptyList(), Cost.SpendLuck), dice("z"))
-        assertEquals(emptyList(), nobodyLeft.events, "luck is not spent on a foe who is not there")
-        assertEquals<List<Frame>>(listOf(D6Frame.Round(E, emptyList())), nobodyLeft.frames)
+        // When
+        val actualWaited = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), dice("z"))
+        val actualNobodyLeft = D6System.runFrame(D6Frame.PayCost(E, emptyList(), Cost.SpendLuck), dice("z"))
+
+        // Then
+        assertEquals(expectedEvents, actualWaited.events)
+        assertEquals(expectedWaitedFrames, actualWaited.frames)
+        assertEquals(expectedEvents, actualNobodyLeft.events, "luck is not spent on a foe who is not there")
+        assertEquals(expectedNobodyLeftFrames, actualNobodyLeft.frames)
     }
 
     // The TypeScript resume frame is d6:payCost with the answer added.
     @Test
     fun theCostDecisionResumesIntoPayingIt() {
-        assertEquals<Frame>(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), costDecision().answered(Option.Id("spendLuck")))
-        assertEquals<Frame>(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), costDecision().answered(Option.Id("takeTime")))
+        // Given
+        val expectedSpend: Frame = D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck)
+        val expectedTake: Frame = D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime)
+
+        // When
+        val actualSpend = costDecision().answered(Option.Id("spendLuck"))
+        val actualTake = costDecision().answered(Option.Id("takeTime"))
+
+        // Then
+        assertEquals(expectedSpend, actualSpend)
+        assertEquals(expectedTake, actualTake)
     }
 
     // CostSchema in the fixture allows only these two answers.
     @Test
     fun aCostIsOneOfTheTwoOnOffer() {
-        for (answer in listOf("nonsense", "SpendLuck", "spendluck")) {
-            assertFailsWith<IllegalArgumentException>("\"$answer\"") { ChooseCost(E, listOf(X, Y)).answered(Option.Id(answer)) }
+        // Given
+        val answers = listOf("nonsense", "SpendLuck", "spendluck")
+        val expected = answers.associateWith { "Not a cost: $it" }
+
+        // When
+        val actual = answers.associateWith { answer ->
+            assertFailsWith<IllegalArgumentException> {
+                ChooseCost(E, listOf(X, Y)).answered(Option.Id(answer))
+            }.message
         }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun onlyLuckChangesChangeState() {
-        assertEquals(
-            D6State(mapOf(ActorId("player") to 0)),
-            D6System.applyEvent(PLAYER_WITH_ONE_LUCK, LuckChanged(ActorId("player"), -1)),
-        )
-        assertEquals(
-            D6State(mapOf(ActorId("c") to 2)),
-            D6System.applyEvent(D6State(emptyMap()), LuckChanged(ActorId("c"), 2)),
-            "an actor nobody has heard of starts from no luck",
-        )
-        assertEquals(
-            D6State(mapOf(ActorId("player") to 1, ActorId("c") to 2)),
-            D6System.applyEvent(PLAYER_WITH_ONE_LUCK, LuckChanged(ActorId("c"), 2)),
-            "one actor's luck leaves the others' alone",
-        )
-        assertSame(PLAYER_WITH_ONE_LUCK, D6System.applyEvent(PLAYER_WITH_ONE_LUCK, NarrativeEvent.GmOpportunity))
+        // Given
+        val expectedSpent = D6State(mapOf(ActorId("player") to 0))
+        val expectedNewcomer = D6State(mapOf(ActorId("c") to 2))
+        val expectedBoth = D6State(mapOf(ActorId("player") to 1, ActorId("c") to 2))
+        val expectedUntouched = PLAYER_WITH_ONE_LUCK
+
+        // When
+        val actualSpent = D6System.applyEvent(PLAYER_WITH_ONE_LUCK, LuckChanged(ActorId("player"), -1))
+        val actualNewcomer = D6System.applyEvent(D6State(emptyMap()), LuckChanged(ActorId("c"), 2))
+        val actualBoth = D6System.applyEvent(PLAYER_WITH_ONE_LUCK, LuckChanged(ActorId("c"), 2))
+        val actualUntouched = D6System.applyEvent(PLAYER_WITH_ONE_LUCK, NarrativeEvent.GmOpportunity)
+
+        // Then
+        assertEquals(expectedSpent, actualSpent)
+        assertEquals(expectedNewcomer, actualNewcomer, "an actor nobody has heard of starts from no luck")
+        assertEquals(expectedBoth, actualBoth, "one actor's luck leaves the others' alone")
+        assertSame(expectedUntouched, actualUntouched)
     }
 
     @Test
     fun gainingLuckIsAnEventForThePlayer() {
-        val result = D6System.applyEffect(GainLuck(2))
-        assertEquals<List<SystemEvent>>(listOf(LuckChanged(ActorId("player"), 2)), result.events)
-        assertEquals(emptyList(), result.frames)
+        // Given
+        val expectedEvents: List<SystemEvent> = listOf(LuckChanged(ActorId("player"), 2))
+        val expectedFrames = emptyList<Frame>()
+
+        // When
+        val actual = D6System.applyEffect(GainLuck(2))
+
+        // Then
+        assertEquals(expectedEvents, actual.events)
+        assertEquals(expectedFrames, actual.frames)
     }
 
     @Test
     fun hasLuckComparesThePlayersLuck() {
-        assertTrue(D6System.holds(HasLuck(1), PLAYER_WITH_ONE_LUCK))
-        assertFalse(D6System.holds(HasLuck(2), PLAYER_WITH_ONE_LUCK))
-        assertFalse(D6System.holds(HasLuck(1), D6State(emptyMap())))
-        assertFalse(D6System.holds(HasLuck(1), D6State(mapOf(ActorId("c") to 5))), "a companion's luck is not the player's")
+        // Given
+        val rows = mapOf(
+            "at least 1, with 1" to (HasLuck(1) to PLAYER_WITH_ONE_LUCK),
+            "at least 2, with 1" to (HasLuck(2) to PLAYER_WITH_ONE_LUCK),
+            "at least 1, with none on record" to (HasLuck(1) to D6State(emptyMap())),
+            "a companion's luck is not the player's" to (HasLuck(1) to D6State(mapOf(ActorId("c") to 5))),
+        )
+        val expected = mapOf(
+            "at least 1, with 1" to true,
+            "at least 2, with 1" to false,
+            "at least 1, with none on record" to false,
+            "a companion's luck is not the player's" to false,
+        )
+
+        // When
+        val actual = rows.mapValues { (_, row) -> D6System.holds(row.first, row.second) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // The fixture's decidePolicy: decision.options[0].id.
     @Test
     fun anActorWithoutAPlayerTakesTheFirstOption() {
-        assertEquals("spendLuck", D6System.decidePolicy(costDecision()).value)
+        // Given
+        val expected = "spendLuck"
+
+        // When
+        val actual = D6System.decidePolicy(costDecision()).value
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

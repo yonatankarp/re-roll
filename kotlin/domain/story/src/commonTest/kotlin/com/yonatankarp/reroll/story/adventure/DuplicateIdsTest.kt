@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.kernel.system.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
+import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.fixtures.adventure
 import com.yonatankarp.reroll.story.fixtures.beat
 import com.yonatankarp.reroll.story.fixtures.beatId
@@ -25,7 +26,6 @@ import com.yonatankarp.reroll.story.fixtures.variantId
 import com.yonatankarp.reroll.story.plot.Faction
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 // Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, section
 // "DuplicateIdsTest", the row named in each comment): its `duplicate id "hale"` among the NPCs is
@@ -35,7 +35,8 @@ class DuplicateIdsTest {
     // order they come, so three of one id are two findings and two ids repeating by turns are found by turns.
     @Test
     fun anIdAlreadyTakenIsFoundEachTimeItComesAgain() {
-        val verdicts = mapOf(
+        // Given
+        val rows = mapOf(
             listOf("hale", "hale", "finch", "crow") to listOf("hale"),
             listOf("hale", "finch", "hale", "crow") to listOf("hale"),
             listOf("hale", "finch", "crow", "hale") to listOf("hale"),
@@ -44,10 +45,13 @@ class DuplicateIdsTest {
             listOf("hale", "hale", "hale") to listOf("hale", "hale"),
             listOf("hale", "finch", "crow") to null,
         )
-        assertEquals(
-            verdicts.mapValues { (_, again) -> again?.map { Duplicate.Npc(npcId(it)) } },
-            verdicts.keys.associateWith { ids -> findings(adventure(npcs = ids.map { npc(it) })) },
-        )
+        val expected = rows.mapValues { (_, again) -> again?.map { Duplicate.Npc(npcId(it)) } }
+
+        // When
+        val actual = rows.keys.associateWith { ids -> findings(adventure(npcs = ids.map { npc(it) })) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "every kind" row: in each kind one id taken three times and then another twice, the later-sorting one first,
@@ -55,35 +59,42 @@ class DuplicateIdsTest {
     // first, in the order their factions and then each faction's clocks are listed.
     @Test
     fun everyKindOfThingIsChecked() {
+        // Given
         val options = arrayOf(effects(goto("hall")), effects(goto("attic")))
-        val everyKind = adventure(
-            scenes = listOf(
-                scene("hall", choice(goto("attic")), choice(goto("cellar"))),
-                scene("cellar"), scene("attic"), scene("cellar"), scene("cellar"), scene("attic"),
+        val expected = listOf(
+            listOf("cellar", "cellar", "attic").map { Duplicate.Scene(sceneId(it)) },
+            listOf("finch", "finch", "crow").map { Duplicate.Npc(npcId(it)) },
+            listOf("tide", "tide", "dusk").map { Duplicate.Clock(clockId(it)) },
+            listOf("sea", "sea", "moon").map { Duplicate.Faction(Faction.Id(slug(it))) },
+            listOf("well", "well", "knock").map { Duplicate.Secret(secretId(it)) },
+            listOf("mob", "mob", "ghost").map { Duplicate.Encounter(Encounter.Id(it)) },
+            listOf("weather", "weather", "mood").map { Duplicate.Variant(variantId(it)) },
+            listOf("third", "third", "second").map { Duplicate.Beat(beatId(it)) },
+        ).flatten()
+
+        // When
+        val actual = findings(
+            adventure(
+                scenes = listOf(
+                    scene("hall", choice(goto("attic")), choice(goto("cellar"))),
+                    scene("cellar"), scene("attic"), scene("cellar"), scene("cellar"), scene("attic"),
+                ),
+                npcs = listOf("hale", "finch", "crow", "finch", "finch", "crow").map { npc(it) },
+                factions = listOf(
+                    faction("house", clock("dread"), clock("tide")), faction("sea", clock("dusk")), faction("moon"),
+                    faction("sea", clock("tide")), faction("sea"), faction("moon", clock("tide"), clock("dusk")),
+                ),
+                secrets =
+                    listOf("letter", "well", "knock", "well", "well", "knock").map { secret(it, "hall", "attic") },
+                encounters = listOf("rats", "mob", "ghost", "mob", "mob", "ghost").map { encounter(it) },
+                variants =
+                    listOf("omen", "weather", "mood", "weather", "weather", "mood").map { variant(it, *options) },
+                beats = listOf("first", "third", "second", "third", "third", "second").map { beat(it, "attic") },
             ),
-            npcs = listOf("hale", "finch", "crow", "finch", "finch", "crow").map { npc(it) },
-            factions = listOf(
-                faction("house", clock("dread"), clock("tide")), faction("sea", clock("dusk")), faction("moon"),
-                faction("sea", clock("tide")), faction("sea"), faction("moon", clock("tide"), clock("dusk")),
-            ),
-            secrets = listOf("letter", "well", "knock", "well", "well", "knock").map { secret(it, "hall", "attic") },
-            encounters = listOf("rats", "mob", "ghost", "mob", "mob", "ghost").map { encounter(it) },
-            variants = listOf("omen", "weather", "mood", "weather", "weather", "mood").map { variant(it, *options) },
-            beats = listOf("first", "third", "second", "third", "third", "second").map { beat(it, "attic") },
         )
-        assertEquals(
-            listOf(
-                listOf("cellar", "cellar", "attic").map { Duplicate.Scene(sceneId(it)) },
-                listOf("finch", "finch", "crow").map { Duplicate.Npc(npcId(it)) },
-                listOf("tide", "tide", "dusk").map { Duplicate.Clock(clockId(it)) },
-                listOf("sea", "sea", "moon").map { Duplicate.Faction(Faction.Id(slug(it))) },
-                listOf("well", "well", "knock").map { Duplicate.Secret(secretId(it)) },
-                listOf("mob", "mob", "ghost").map { Duplicate.Encounter(Encounter.Id(it)) },
-                listOf("weather", "weather", "mood").map { Duplicate.Variant(variantId(it)) },
-                listOf("third", "third", "second").map { Duplicate.Beat(beatId(it)) },
-            ).flatten(),
-            findings(everyKind),
-        )
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "one id for one of each kind" row, the accepted neighbour of the refused rows above: an id is taken among
@@ -91,14 +102,22 @@ class DuplicateIdsTest {
     // variant and a beat.
     @Test
     fun thingsOfDifferentKindsMayShareAnId() {
-        val oneId = adventure(
-            npcs = listOf(npc("hall")),
-            factions = listOf(faction("hall", clock("hall"))),
-            secrets = listOf(secret("hall", "hall", "hall")),
-            encounters = listOf(encounter("hall")),
-            variants = listOf(variant("hall", effects(goto("hall")), effects(goto("attic")))),
-            beats = listOf(beat("hall", "hall")),
+        // Given
+        val expected: List<Finding>? = null
+
+        // When
+        val actual = findings(
+            adventure(
+                npcs = listOf(npc("hall")),
+                factions = listOf(faction("hall", clock("hall"))),
+                secrets = listOf(secret("hall", "hall", "hall")),
+                encounters = listOf(encounter("hall")),
+                variants = listOf(variant("hall", effects(goto("hall")), effects(goto("attic")))),
+                beats = listOf(beat("hall", "hall")),
+            ),
         )
-        assertNull(findings(oneId))
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
