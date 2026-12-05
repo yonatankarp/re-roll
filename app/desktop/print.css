@@ -1,0 +1,211 @@
+/* The character sheet on paper (engine/shell/print-sheet.ts): a Player's Handbook page in light ink,
+   whatever the screen's theme. On screen it stays hidden. */
+
+@media screen {
+  .print-sheet {
+    display: none;
+  }
+
+  /* After the party's tabs, at the end of their row. */
+  .print-button {
+    margin-left: auto;
+  }
+}
+
+@media print {
+  /* The parchment runs to the paper's edge, and the sheet keeps its own margin. */
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #f6efdc;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Only the sheet prints, and only after the player asked for it. */
+  body:has(> .print-sheet) > :not(.print-sheet),
+  body:has(> .print-sheet) dialog,
+  body:has(> .print-sheet) dialog::backdrop {
+    display: none !important;
+  }
+
+  .print-sheet {
+    color-scheme: light;
+    --bg: #f6efdc;
+    --panel: #fbf6e9;
+    --ink: #221b12;
+    --muted: #5e5240;
+    --line: #c9ad6a;
+    --edge: #86693a;
+    --accent: #58180d;
+    --rule: #922610;
+    --callout: #fdf1dc;
+    --callout-rule: #e69a28;
+
+    padding: 10mm;
+    color: var(--ink);
+    font: 8.5pt/1.3 var(--font-body);
+  }
+
+  .print-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 6mm;
+    padding-bottom: 2mm;
+  }
+
+  /* The tapered red rule under a stat block's name, here under the whole header. */
+  .print-head::after {
+    content: "";
+    grid-column: 1 / -1;
+    height: 3px;
+    background: linear-gradient(90deg, var(--rule), transparent);
+  }
+
+  .print-head h1 {
+    font: 26pt/1 var(--font-title);
+    color: var(--accent);
+  }
+
+  .print-head dl {
+    grid-template-columns: repeat(auto-fit, minmax(28mm, 1fr));
+    gap: 2mm 4mm;
+    font-size: inherit;
+  }
+
+  /* A filled-in form line: the value on a gold rule, its name under it. */
+  .print-head dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .print-head dd {
+    text-align: left;
+    font: 11pt/1.2 var(--font-head);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .print-head dt {
+    font: 6.5pt var(--font-caps);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .print-band {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+    gap: 5mm;
+    margin-top: 3mm;
+  }
+
+  .print-band.new-page {
+    break-before: page;
+    margin-top: 0;
+    padding-top: 10mm;
+  }
+
+  .print-sheet h3 {
+    margin: 3mm 0 1.5mm;
+    font: 11pt/1.1 var(--font-head);
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .print-column > section:first-child h3 {
+    margin-top: 0;
+  }
+
+  .print-sheet section:has(.boxes),
+  .print-sheet section:has(.marks),
+  .print-sheet .sheet-detail {
+    break-inside: avoid;
+  }
+
+  .print-sheet .boxes {
+    grid-template-columns: repeat(auto-fit, minmax(20mm, 1fr));
+    gap: 2mm;
+    margin: 0;
+  }
+
+  .print-sheet .box {
+    padding: 1.5mm 1mm;
+    box-shadow: none;
+    border-top: 2px solid var(--callout-rule);
+    border-bottom: 2px solid var(--callout-rule);
+    border-radius: 3px;
+  }
+
+  .print-sheet .box-label {
+    font-size: 6pt;
+  }
+
+  .print-sheet .box-value {
+    font-size: 15pt;
+  }
+
+  .print-sheet .box-note {
+    font-size: 7pt;
+  }
+
+  .print-sheet .marks {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  .print-sheet .marks li {
+    grid-template-columns: 2.6mm 2.2em minmax(0, 1fr) auto;
+    gap: 1.5mm;
+  }
+
+  .print-sheet .mark {
+    width: 2.4mm;
+    height: 2.4mm;
+    border-color: var(--ink);
+  }
+
+  .print-sheet .mark-value {
+    border-bottom: 0.5px solid var(--line);
+  }
+
+  .print-sheet dl {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0.5mm 3mm;
+    font-size: inherit;
+  }
+
+  .print-sheet dt {
+    color: var(--ink);
+  }
+
+  .print-sheet dd {
+    color: var(--muted);
+  }
+
+  .print-sheet .sheet-detail summary {
+    min-height: 0;
+    list-style: none;
+    font: bold 8.5pt/1.3 var(--font-body);
+  }
+
+  .print-sheet .sheet-value {
+    font: 6.5pt var(--font-caps);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .print-sheet .sheet-detail summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .print-sheet .sheet-detail p {
+    margin: 0.5mm 0 1.5mm;
+    font-size: 7.5pt;
+  }
+}

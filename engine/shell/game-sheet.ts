@@ -2,6 +2,7 @@ import type { GameView } from "./session.ts";
 import type { GamePage } from "./game-page.ts";
 import { button, el, lookArt, picture, replaceKeepingOpen } from "./dom.ts";
 import { meter, renderSheet } from "./sheet-view.ts";
+import { printSheet } from "./print-sheet.ts";
 
 // The top bar's summary of the player, and the character sheets with a tab for each party member.
 
@@ -107,6 +108,14 @@ export function drawSheets(
     panel.hidden = item !== shown;
     return panel;
   });
+  const print = button("Print or save as PDF", () => {
+    if (!shown) return;
+    page.ctx.act(() => printSheet(shown), {
+      busy: "",
+      failed: "The print dialog couldn't be opened.",
+    });
+  });
+  print.className = "print-button";
   page.sheetTabs.replaceChildren(
     ...(view.sheets.length > 1
       ? view.sheets.map((item) => {
@@ -126,6 +135,7 @@ export function drawSheets(
           return tab;
         })
       : []),
+    ...(shown ? [print] : []),
   );
   page.fullSheet.replaceChildren(...panels);
 }

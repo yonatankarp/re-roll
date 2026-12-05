@@ -179,6 +179,17 @@ export interface SheetView {
   readonly summary?: readonly SheetRow[];
   readonly tags?: readonly string[]; // such as conditions
   readonly sections: readonly SheetSection[];
+  readonly print?: PrintSheet; // laid out for paper; without it, the sections print in one column
+}
+
+// A character sheet laid out by the system to print or save as a PDF. A list row's detail prints under it.
+export interface PrintSheet {
+  readonly fields: readonly SheetRow[]; // beside the name, such as class and level
+  // Bands top to bottom, each a row of columns of sections.
+  readonly bands: readonly {
+    readonly columns: readonly (readonly SheetSection[])[];
+    readonly newPage?: boolean;
+  }[];
 }
 
 export interface CombatantView {
