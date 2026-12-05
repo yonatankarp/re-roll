@@ -19,10 +19,11 @@
 //                     To come: the scene's decision, dead ends and endings; then checks, encounters, the director's
 //                     beats and companions.
 //                     Depends on kernel only; its tests also use testing/system-d6.
+//   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
+//                     part of the rules: ability, progression. Depends on kernel only.
 // To come, in this order, each with the tests that prove it:
 //   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
-//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on kernel only.
 //   adapters/*        Driven adapters for run's ports: YAML content, JSON saves. The only place a file format appears.
 //                     The YAML manifest adapter reports "only an adventure can set precedence": the manifest model
 //                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
@@ -41,3 +42,4 @@ rootProject.name = "re-roll"
 include(":kernel")
 include(":testing:system-d6")
 include(":story")
+include(":plugins:dnd")
