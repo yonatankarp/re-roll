@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.story
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.GameEvent
 import com.yonatankarp.reroll.testing.d6.GainLuck
@@ -38,8 +39,14 @@ private val SCRATCHES = "Scratches on the door"
 // over the manor of Manor.kt. Dread stops at 5, tide at 3, dusk at 1; the busy story has dread at 2, crow at 5,
 // oil at 1 and stands in the hall.
 private val ROWS = listOf(
+    // A flag is set to what the effect says, whatever it was. Nothing about an effect asks whether the story is
+    // over: the "@ ended" rows give what the busy ones do.
     row(setFlag("lit"), "fresh", flagSet("lit", true)),
+    row(setFlag("lit"), "busy", flagSet("lit", true)),
+    row(setFlag("lit"), "ended", flagSet("lit", true)),
+    row(setFlag("lit", false), "fresh", flagSet("lit", false)),
     row(setFlag("lit", false), "busy", flagSet("lit", false)),
+    row(setFlag("barred"), "fresh", flagSet("barred", true)),
     row(setFlag("barred"), "busy", flagSet("barred", true)),
     // A clock below, at and past each threshold, and below, at and past its max.
     row(advance("dread", 1), "fresh", clockAdvanced("dread", 1)),
@@ -66,6 +73,7 @@ private val ROWS = listOf(
     // An attitude has no floor, and an NPC the story has not heard of starts at 0.
     row(adjustAttitude("crow", 2), "fresh", attitudeAdjusted("crow", 2)),
     row(adjustAttitude("crow", 2), "busy", attitudeAdjusted("crow", 7)),
+    row(adjustAttitude("crow", 2), "ended", attitudeAdjusted("crow", 7)),
     row(adjustAttitude("crow", 4), "busy", attitudeAdjusted("crow", 9)),
     row(adjustAttitude("crow", -3), "fresh", attitudeAdjusted("crow", -3)),
     row(adjustAttitude("crow", -3), "busy", attitudeAdjusted("crow", 2)),
@@ -76,6 +84,7 @@ private val ROWS = listOf(
     // A resource to just above 0, to 0 and past it (tests/engine.test.ts "party resources": can't go below zero).
     row(adjustResource("oil", -1), "fresh", resourceAdjusted("oil", 2)),
     row(adjustResource("oil", -1), "busy", resourceAdjusted("oil", 0)),
+    row(adjustResource("oil", -1), "ended", resourceAdjusted("oil", 0)),
     row(adjustResource("oil", -2), "busy", resourceAdjusted("oil", 0)),
     row(adjustResource("oil", -3), "fresh", resourceAdjusted("oil", 0)),
     row(adjustResource("oil", -4), "fresh", resourceAdjusted("oil", 0)),
@@ -88,6 +97,7 @@ private val ROWS = listOf(
     // "showing secrets").
     row(reveal("letter"), "fresh", secretRevealed("letter"), clueRevealed("letter", PAGE)),
     row(reveal("letter"), "busy", secretRevealed("letter"), clueRevealed("letter", ASH)),
+    row(reveal("letter"), "ended", secretRevealed("letter"), clueRevealed("letter", ASH)),
     row(reveal("letter"), "in attic", secretRevealed("letter"), clueRevealed("letter", PAGE)),
     row(reveal("letter"), "in cellar", secretRevealed("letter"), clueRevealed("letter", PAGE)),
     row(reveal("knock"), "busy", secretRevealed("knock"), clueRevealed("knock", SCRATCHES)),
@@ -96,7 +106,9 @@ private val ROWS = listOf(
     // The rule system's own effect: d6:gainLuck of tests/fixtures/system-d6.
     row(gainLuck(2), "fresh", luckChanged(2)),
     row(gainLuck(2), "busy", luckChanged(2)),
+    row(gainLuck(2), "ended", luckChanged(2)),
     row(gainLuck(1), "fresh", luckChanged(1)),
+    row(gainLuck(1), "busy", luckChanged(1)),
 )
 
 /** Effects run from a story of [manorStories] until nothing is left to run, and every event of that, in order. */
@@ -256,10 +268,11 @@ class RunFrameTest {
         val manor = manor()
         val stories = manorStories()
         val frame = StoryFrame.ApplyEffects(effects(goto("attic")))
-        val expected = List(2) { Came(emptyList(), emptyList(), listOf(sceneId("attic"))) }
+        val from = listOf("fresh", "busy", "ended")
+        val expected = List(3) { Came(emptyList(), emptyList(), listOf(sceneId("attic"))) }
 
         // When
-        val actual = listOf("fresh", "busy").map { came(manor.run(frame, stories.getValue(it), d6Rules())) }
+        val actual = from.map { came(manor.run(frame, stories.getValue(it), d6Rules())) }
 
         // Then
         assertEquals(expected, actual)
@@ -271,7 +284,10 @@ class RunFrameTest {
         // Given
         val manor = manor()
         val stories = manorStories()
-        val entries = listOf("attic" to "fresh", "attic" to "busy", "hall" to "busy")
+        val entries = listOf(
+            "attic" to "fresh", "hall" to "fresh", "attic" to "busy", "hall" to "busy", "attic" to "ended",
+            "hall" to "ended",
+        )
         val expected = entries.map { (scene, _) -> Came(listOf(entered(scene)), emptyList(), emptyList()) }
 
         // When
@@ -288,15 +304,15 @@ class RunFrameTest {
     fun theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn() {
         // Given
         val manor = manor()
-        val story = manorStories().getValue("busy")
+        val stories = listOf("fresh", "busy").map(manorStories()::getValue)
         val frames =
             listOf(effects(system(Toll(3))), effects(system(Toll(3)), AFTER)).map { StoryFrame.ApplyEffects(it) }
         val paid = listOf(TollPaid(3))
         val gate = listOf(Gate.Raise, Gate.Lower)
-        val expected = listOf(Came(paid, gate, emptyList()), Came(paid, gate, listOf(listOf(AFTER))))
+        val expected = List(2) { listOf(Came(paid, gate, emptyList()), Came(paid, gate, listOf(listOf(AFTER)))) }
 
         // When
-        val actual = frames.map { came(manor.run(it, story, TollRules)) }
+        val actual = stories.map { story -> frames.map { came(manor.run(it, story, TollRules)) } }
 
         // Then
         assertEquals(expected, actual)
@@ -332,6 +348,28 @@ class RunFrameTest {
 
         // When
         val actual = effects.map { refusal { manor.run(StoryFrame.ApplyEffects(effects(it)), story, d6Rules()) } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // runApplyEffects' `case "startEncounter"` hands the encounter to the rule system, which the story can't do
+    // until encounters are built. Until then the effect stops the run, so no story carries on as if the fight
+    // had been skipped.
+    @Test
+    fun startingAnEncounterStopsTheRunRatherThanSkippingIt() {
+        // Given
+        val manor = manor()
+        val stories = listOf("fresh", "busy").map(manorStories()::getValue)
+        val frame = StoryFrame.ApplyEffects(effects(start("rats"), AFTER))
+        val expected = List(2) {
+            "An operation is not implemented: Starting an encounter hands over to the rule system: slice 8"
+        }
+
+        // When
+        val actual = stories.map { story ->
+            assertFailsWith<NotImplementedError> { manor.run(frame, story, d6Rules()) }.message
+        }
 
         // Then
         assertEquals(expected, actual)

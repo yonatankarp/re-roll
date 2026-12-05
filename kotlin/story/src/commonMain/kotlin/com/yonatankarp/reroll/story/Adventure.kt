@@ -23,8 +23,9 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     private val resources: Map<ResourceId, Int> = resources.toMap()
     private val scenes: List<Scene<E, P>> = scenes.toList()
     private val npcs: List<Npc> = npcs.toList()
-    private val factions: List<Faction<E>> = factions.toList()
-    private val clocks: List<Clock<E>> = this.factions.flatMap { it.clocks }
+    // All the adventure keeps of its factions: nothing reads a faction once its id and its clocks are taken.
+    private val factionIds: List<FactionId> = factions.map { it.id }
+    private val clocks: List<Clock<E>> = factions.flatMap { it.clocks }
     private val secrets: List<Secret> = secrets.toList()
     private val variants: List<Variant<E>> = variants.toList()
     private val beats: List<Beat<P>> = beats.toList()
@@ -59,7 +60,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
         repeated(scenes.map { it.id }).map(Duplicate::Scene) +
             repeated(npcs.map { it.id }).map(Duplicate::Npc) +
             repeated(clocks.map { it.id }).map(Duplicate::Clock) +
-            repeated(factions.map { it.id }).map(Duplicate::Faction) +
+            repeated(factionIds).map(Duplicate::Faction) +
             repeated(secrets.map { it.id }).map(Duplicate::Secret) +
             repeated(encounters.map { it.encounter }).map(Duplicate::Encounter) +
             repeated(variants.map { it.id }).map(Duplicate::Variant) +

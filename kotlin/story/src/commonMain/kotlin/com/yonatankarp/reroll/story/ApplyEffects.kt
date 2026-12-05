@@ -3,18 +3,18 @@ package com.yonatankarp.reroll.story
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 
 /**
- * The first of [effects] happens. The rest wait in a frame of their own, so each effect finds the story as the
- * ones before it left it.
+ * The first effect of [frame] happens. The rest wait in a frame of their own, so each effect finds the story as
+ * the ones before it left it.
  */
 internal fun <E : SystemEffect> Adventure<E, *>.applyFirst(
-    effects: Effects<E>,
+    frame: StoryFrame.ApplyEffects<E>,
     story: StoryState,
     rules: Rules<E, *>,
 ): StoryResult<E> {
-    val rest = effects.all.drop(1)
-    return when (val effect = effects.all.first()) {
+    val rest = frame.effects.all.drop(1)
+    return when (val effect = frame.effects.all.first()) {
         is StoryEffect.SetFlag -> happened(rest, StoryEvent.FlagSet(effect.flag, effect.value))
-        // A goto is the last of its effects, so nothing is left to follow it.
+        // A frame keeps its goto last, so nothing is left to follow it.
         is StoryEffect.Goto -> StoryResult(storyFrames = listOf(StoryFrame.EnterScene(effect.scene)))
         is StoryEffect.AdvanceClock -> advance(clock(effect.clock), effect.by, story, rest)
         is StoryEffect.AdjustAttitude -> happened(rest, adjusted(effect, story))

@@ -2,8 +2,6 @@ package com.yonatankarp.reroll.kernel.plugin
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import com.yonatankarp.reroll.kernel.Version
 
 class SystemRequirementTest {
@@ -11,32 +9,44 @@ class SystemRequirementTest {
     // what satisfiesCaret says of that range (its "caret" rows, and tests/semver.test.ts for ^1 and ^0).
     @Test
     fun readsTheSystemBeforeTheAtSignAndTheRangeAfterIt() {
-        val rows = listOf(
-            Triple("d6@^1", "d6", mapOf(Version(1, 4, 0) to true, Version(2, 0, 0) to false)),
-            Triple(
-                "a.b@^1.2.3",
-                "a.b",
-                mapOf(Version(1, 2, 3) to true, Version(1, 9, 0) to true, Version(1, 2, 2) to false, Version(2, 0, 0) to false),
-            ),
-            Triple("0@^0", "0", mapOf(Version(0, 3, 0) to true, Version(1, 0, 0) to false)),
+        // Given
+        val expected = mapOf(
+            "rules@^1" to ("rules" to mapOf(Version(1, 4, 0) to true, Version(2, 0, 0) to false)),
+            "a.b@^1.2.3" to (
+                "a.b" to mapOf(
+                    Version(1, 2, 3) to true, Version(1, 9, 0) to true, Version(1, 2, 2) to false,
+                    Version(2, 0, 0) to false,
+                )
+                ),
+            "0@^0" to ("0" to mapOf(Version(0, 3, 0) to true, Version(1, 0, 0) to false)),
         )
-        for ((text, system, accepted) in rows) {
-            val requirement = assertNotNull(SystemRequirement.parse(text), text)
-            assertEquals(system, requirement.system.value, text)
-            assertEquals(accepted, accepted.mapValues { (version, _) -> requirement.range.accepts(version) }, text)
+
+        // When
+        val actual = expected.mapValues { (text, row) ->
+            SystemRequirement.parse(text)?.let { it.system.value to row.second.keys.associateWith(it.range::accepts) }
         }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // Every text the TypeScript SystemRequirementSchema rejects in oracle-2b.ts: a part missing, a part malformed,
-    // a second at sign before, between and after, and space at either end.
+    // a second at sign before, between and after, and space at either end. The last one the TypeScript schema
+    // accepts; a range part that does not fit an Int is refused on purpose (CaretRange).
     @Test
     fun rejectsTextThatIsNotSystemAtRange() {
+        // Given
         val malformed = listOf(
-            "", "@", "d6", "^1", "d6^1", "d6@", "@^1", "d6@1", "d6@^", "d6@~1", "d6@^1.2.3.4", "D6@^1", "d6:^1",
-            "^1@d6", "a@b@^1", "d6@@^1", "d6@^1@", "d6 @^1", "d6@^1 ", " d6@^1", "d6@^1\n",
+            "", "@", "rules", "^1", "rules^1", "rules@", "@^1", "rules@1", "rules@^", "rules@~1", "rules@^1.2.3.4",
+            "Rules@^1", "rules:^1", "^1@rules", "a@b@^1", "rules@@^1", "rules@^1@", "rules @^1", "rules@^1 ",
+            " rules@^1", "rules@^1\n", "rules@^99999999999",
         )
-        // The TypeScript schema accepts this one; a range part that does not fit an Int is refused on purpose (CaretRange).
-        assertNull(SystemRequirement.parse("d6@^99999999999"))
-        for (text in malformed) assertNull(SystemRequirement.parse(text), "\"$text\" should not parse")
+        val expected = malformed.associateWith<String, SystemRequirement?> { null }
+
+        // When
+        val actual = malformed.associateWith(SystemRequirement::parse)
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

@@ -1,10 +1,7 @@
 package com.yonatankarp.reroll.kernel.system
 
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import com.yonatankarp.reroll.kernel.CaretRange
 import com.yonatankarp.reroll.kernel.PluginId
 import com.yonatankarp.reroll.kernel.content.ContentKind
@@ -19,7 +16,7 @@ private val ASSETS = "assets" to ContentKind("asset")
 
 /** Why the definition is refused, or null when it is accepted. */
 private fun refusal(
-    id: String = "d6",
+    id: String = "rules",
     sdk: String = "^1",
     contentKinds: Map<String, ContentKind> = mapOf(FOES),
     kinds: List<Kind> = emptyList(),
@@ -30,96 +27,149 @@ private fun refusal(
     refused.message
 }
 
-private fun assertRefused(expected: String, actual: String?, row: String) =
-    assertContains(assertNotNull(actual, "$row should be refused"), expected, message = row)
-
 /** Every way to put [odd] among [others], keeping their order: first, between each pair, and last. */
-private fun <T> everyPosition(odd: T, others: List<T>) = (0..others.size).map { others.take(it) + odd + others.drop(it) }
+private fun <T> everyPosition(odd: T, others: List<T>) =
+    (0..others.size).map { others.take(it) + odd + others.drop(it) }
 
 class SystemDefinitionTest {
     // RESERVED_IDS in engine/kernel/system.ts.
     @Test
     fun refusesTheEnginesOwnIds() {
-        for (id in listOf("kernel", "story")) assertRefused("System $id: this id is reserved", refusal(id = id), id)
-        assertNull(refusal(id = "kernel2"))
+        // Given
+        val expected = mapOf(
+            "kernel" to "System kernel: this id is reserved",
+            "story" to "System story: this id is reserved",
+            "kernel2" to null,
+        )
+
+        // When
+        val actual = expected.keys.associateWith { refusal(id = it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // tests/system.test.ts "an incompatible SDK"; the SDK is 1.0.0, and a caret range is npm's.
     @Test
     fun refusesASystemWrittenForAnotherSdk() {
-        assertRefused("System d6: needs SDK ^99, not 1.0.0", refusal(sdk = "^99"), "^99")
-        for (sdk in listOf("^2", "^0.9", "^1.0.1", "^1.1")) assertRefused("needs SDK", refusal(sdk = sdk), sdk)
-        for (sdk in listOf("^1", "^1.0", "^1.0.0")) assertNull(refusal(sdk = sdk), sdk)
+        // Given
+        val expected = mapOf(
+            "^99" to "System rules: needs SDK ^99, not 1.0.0",
+            "^2" to "System rules: needs SDK ^2, not 1.0.0",
+            "^0.9" to "System rules: needs SDK ^0.9, not 1.0.0",
+            "^1.0.1" to "System rules: needs SDK ^1.0.1, not 1.0.0",
+            "^1.1" to "System rules: needs SDK ^1.1, not 1.0.0",
+            "^1" to null,
+            "^1.0" to null,
+            "^1.0.0" to null,
+        )
+
+        // When
+        val actual = expected.keys.associateWith { refusal(sdk = it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
-    // tests/system.test.ts "a reserved content folder", with the folder first, between and last.
+    // tests/system.test.ts "a reserved content folder", with the folder first, between and last. A folder called
+    // "asset" is not the reserved one.
     @Test
     fun refusesTheAssetsFolderAsAContentFolder() {
-        for (folders in everyPosition(ASSETS, listOf(FOES, TRICKS))) {
-            val row = folders.joinToString { it.first }
-            assertRefused("System d6: content folder \"assets\" is reserved", refusal(contentKinds = folders.toMap()), row)
-        }
-        assertNull(refusal(contentKinds = mapOf("asset" to ContentKind("asset"), FOES, TRICKS)))
+        // Given
+        val reserved = "System rules: content folder \"assets\" is reserved"
+        val folders = everyPosition(ASSETS, listOf(FOES, TRICKS)) +
+            listOf(listOf("asset" to ContentKind("asset"), FOES, TRICKS))
+        val expected = listOf(reserved, reserved, reserved, null)
+
+        // When
+        val actual = folders.map { refusal(contentKinds = it.toMap()) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // The part after the colon follows NAMESPACED_KIND in engine/kernel/events.ts: [A-Za-z][A-Za-z0-9-]*
     // (oracle.ts "event" rows). The part before it is the system's own id (assertNamespaced in system.ts).
     @Test
     fun aKindIsNamedSystemColonName() {
+        // Given
         val accepted = mapOf(
-            "d6:a" to true, "d6:z" to true, "d6:A" to true, "d6:Z" to true, "d6:m" to true, "d6:M" to true,
-            "d6:luckChanged" to true, "d6:pay-cost" to true, "d6:x9" to true, "d6:x-" to true,
-            "d6:1x" to false, "d6:-x" to false, "d6:x:y" to false, "d6:luck_changed" to false, "d6:" to false,
-            "d6:x y" to false, "d6:é" to false, "luckChanged" to false, "other:thing" to false, "d6luck" to false,
-            "D6:luck" to false, "d60:luck" to false, " d6:luck" to false,
+            "rules:a" to true, "rules:z" to true, "rules:A" to true, "rules:Z" to true, "rules:m" to true,
+            "rules:M" to true, "rules:luckChanged" to true, "rules:pay-cost" to true, "rules:x9" to true,
+            "rules:x-" to true,
+            "rules:1x" to false, "rules:-x" to false, "rules:x:y" to false, "rules:luck_changed" to false,
+            "rules:" to false, "rules:x y" to false, "rules:é" to false, "luckChanged" to false,
+            "other:thing" to false, "rulesluck" to false, "Rules:luck" to false, "rules0:luck" to false,
+            " rules:luck" to false,
         )
-        for ((name, ok) in accepted) {
-            val refused = refusal(kinds = listOf(Kind(name, Luck::class)))
-            if (ok) assertNull(refused, name) else assertRefused("\"$name\" must be namespaced as d6:name", refused, name)
+        val expected = accepted.mapValues { (name, ok) ->
+            if (ok) null else "System rules: \"$name\" must be namespaced as rules:name"
         }
+
+        // When
+        val actual = accepted.keys.associateWith { refusal(kinds = listOf(Kind(it, Luck::class))) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun everyKindIsCheckedWhereverItIsListed() {
-        val good = listOf(Kind("d6:round", Round::class), Kind("d6:luckChanged", Luck::class))
-        for (kinds in everyPosition(Kind("gainLuck", OtherRound::class), good)) {
-            val row = kinds.joinToString { it.name }
-            assertRefused("\"gainLuck\" must be namespaced as d6:name", refusal(kinds = kinds), row)
-        }
-        assertNull(refusal(kinds = good))
+        // Given
+        val good = listOf(Kind("rules:round", Round::class), Kind("rules:luckChanged", Luck::class))
+        val lists = everyPosition(Kind("gainLuck", OtherRound::class), good) + listOf(good)
+        val unnamed = "System rules: \"gainLuck\" must be namespaced as rules:name"
+        val expected = listOf(unnamed, unnamed, unnamed, null)
+
+        // When
+        val actual = lists.map { refusal(kinds = it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
-    // Rule: a name must lead back to one class, or a save could not tell which one it holds.
+    // Rule: a name must lead back to one class, or a save could not tell which one it holds. One class may be
+    // listed twice under one name, as a frame that is its own resume would be.
     @Test
     fun twoClassesCannotShareAName() {
-        val pairs = listOf(
-            listOf(Kind("d6:round", Round::class), Kind("d6:round", OtherRound::class), Kind("d6:luck", Luck::class)),
-            listOf(Kind("d6:round", Round::class), Kind("d6:luck", Luck::class), Kind("d6:round", OtherRound::class)),
-            listOf(Kind("d6:luck", Luck::class), Kind("d6:round", Round::class), Kind("d6:round", OtherRound::class)),
-            listOf(Kind("d6:round", Round::class), Kind("d6:round", Round::class), Kind("d6:round", OtherRound::class)),
-            listOf(Kind("d6:round", OtherRound::class), Kind("d6:round", Round::class), Kind("d6:round", Round::class)),
+        // Given
+        val round = Kind("rules:round", Round::class)
+        val otherRound = Kind("rules:round", OtherRound::class)
+        val luck = Kind("rules:luck", Luck::class)
+        val lists = listOf(
+            listOf(round, otherRound, luck),
+            listOf(round, luck, otherRound),
+            listOf(luck, round, otherRound),
+            listOf(round, round, otherRound),
+            listOf(otherRound, round, round),
+            listOf(round, luck, round),
         )
-        for (kinds in pairs) {
-            val row = kinds.joinToString { "${it.name}=${it.type.simpleName}" }
-            assertRefused("System d6: two classes are named \"d6:round\"", refusal(kinds = kinds), row)
-        }
-    }
+        val shared = "System rules: two classes are named \"rules:round\""
+        val expected = listOf(shared, shared, shared, shared, shared, null)
 
-    // One class may be listed twice under one name, as a frame that is its own resume would be.
-    @Test
-    fun oneClassMayBeListedTwiceUnderItsName() {
-        assertNull(refusal(kinds = listOf(Kind("d6:round", Round::class), Kind("d6:luck", Luck::class), Kind("d6:round", Round::class))))
+        // When
+        val actual = lists.map { refusal(kinds = it) }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun keepsItsContentAndKindsWhenTheCallersCollectionsChange() {
+        // Given
         val contentKinds = mutableMapOf(FOES)
-        val kinds = mutableListOf(Kind("d6:round", Round::class))
-        val definition =
-            SystemDefinition(PluginId.of("d6"), CaretRange.of("^1"), Outcomes(listOf(OutcomeKey("hit"))), contentKinds, kinds)
+        val kinds = mutableListOf(Kind("rules:round", Round::class))
+        val definition = SystemDefinition(
+            PluginId.of("rules"), CaretRange.of("^1"), Outcomes(listOf(OutcomeKey("hit"))), contentKinds, kinds,
+        )
+        val expected = setOf("foes") to listOf("rules:round")
+
+        // When
         contentKinds += ASSETS
         kinds += Kind("bad", Luck::class)
-        assertEquals(setOf("foes"), definition.contentKinds.keys)
-        assertEquals(listOf("d6:round"), definition.kinds.map { it.name })
+        val actual = definition.contentKinds.keys to definition.kinds.map { it.name }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
