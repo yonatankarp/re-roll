@@ -369,3 +369,40 @@ export function keywordGuess(text: string): KeywordGuess {
   }
   return { skill, target, choice: best.id, overlap: best.overlap };
 }
+
+// What a consequence model may name: the adventure's own people, groups, places, clocks and clues.
+// Anything else it proposes is refused, so it can't invent a cast, a place or a plot.
+export const ADVENTURE = {
+  people: [
+    { id: "brenna", group: "watch" },
+    { id: "marl", group: "traders" },
+    { id: "thistle", group: null },
+  ],
+  groups: [
+    { id: "watch", name: "Harrowford's town watch" },
+    { id: "traders", name: "the carters and merchants of the north road" },
+  ],
+  places: [
+    { id: "gate", name: "the toll gate" },
+    { id: "market", name: "Harrowford market" },
+    { id: "north-road", name: "the north road" },
+  ],
+  clocks: [
+    { id: "gate", name: "The gate shuts at dusk", size: 6 },
+    {
+      id: "word",
+      name: "Word of the hero spreads through Harrowford",
+      size: 4,
+    },
+  ],
+  clues: [
+    {
+      id: "false-bottom",
+      text: "Marl's cart has a false bottom with something hidden in it",
+    },
+    {
+      id: "missing-caravan",
+      text: "A caravan vanished on the north road last week",
+    },
+  ],
+} as const;

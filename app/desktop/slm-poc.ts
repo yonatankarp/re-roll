@@ -1,4 +1,13 @@
 import {
+  type Checked,
+  type Consequence,
+  askClaude,
+  askLocal,
+  check,
+  parse,
+} from "./slm-poc-llm.ts";
+import {
+  ADVENTURE,
   ATTITUDES,
   GREETINGS,
   type KeywordGuess,
@@ -105,16 +114,74 @@ const attitudes: Record<string, number> = { ...SCENE.witnesses };
 const advantages: string[] = [];
 let rudeness = 0; // the town's memory of rude acts, for the reputation rule
 const usedHooks = new Set<string>(); // a hook fires once; after that the general tiers apply
+// What the consequence model left: group attitudes, other clocks, flags, clues, and check changes
+// in force with their durations ("gate" is the scene clock above).
+const groupAttitudes: Record<string, number> = { watch: 1, traders: 1 };
+const clocks: Record<string, number> = { word: 0 };
+const flags = new Set<string>();
+const clues = new Set<string>();
+let active: { readonly id: string; readonly consequence: Consequence }[] = [];
+let nextId = 1;
+const journal: string[] = [];
+const level = (value: number | undefined): string =>
+  ATTITUDES[value ?? 1] ?? "hostile";
+const clockValue = (id: string): number =>
+  id === "gate" ? clock : (clocks[id] ?? 0);
+
+const whoName = (who: Consequence["who"]): string =>
+  who.kind === "party"
+    ? "the party"
+    : who.kind === "group"
+      ? (ADVENTURE.groups.find((each) => each.id === who.id)?.name ?? who.id)
+      : who.kind === "place"
+        ? (ADVENTURE.places.find((each) => each.id === who.id)?.name ?? who.id)
+        : targetName(who.id);
+const signed = (amount: number): string =>
+  `${amount > 0 ? "+" : ""}${String(amount)}`;
+function lasting(lasts: Consequence["lasts"]): string {
+  const text: Record<string, string> = {
+    scene: "this scene",
+    rest: "until the next long rest",
+    scenes: `${String(lasts.count)} scenes`,
+    until: `until ${lasts.until}`,
+    adventure: "the whole adventure",
+  };
+  return text[lasts.kind] ?? lasts.kind;
+}
+function describe(consequence: Consequence): string {
+  const { change } = consequence;
+  const text: Record<string, string> = {
+    attitude: `attitude ${signed(change.amount)}`,
+    check: `${skillName(change.key) === "—" ? change.key : skillName(change.key)} ${change.mode === "modifier" ? signed(change.amount) : change.mode}, ${lasting(consequence.lasts)}`,
+    clock: `clock ${change.key} +${String(change.amount)}`,
+    flag: `flag ${change.key} ${change.amount === 0 ? "cleared" : "set"}`,
+    clue: `clue ${change.key} found`,
+  };
+  return `${whoName(consequence.who)}: ${text[change.kind] ?? change.kind}`;
+}
+
 function drawState(): void {
   list($("state"), [
-    [
-      "Clock",
-      `${SCENE.clock.name}: ${String(clock)}/${String(SCENE.clock.size)}`,
-    ],
+    ...ADVENTURE.clocks.map(
+      (each) =>
+        [
+          "Clock",
+          `${each.name}: ${String(clockValue(each.id))}/${String(each.size)}`,
+        ] as const,
+    ),
     ...Object.entries(attitudes).map(
-      ([id, level]) => [targetName(id), ATTITUDES[level] ?? "hostile"] as const,
+      ([id, value]) => [targetName(id), level(value)] as const,
+    ),
+    ...ADVENTURE.groups.map(
+      (group) => [group.name, level(groupAttitudes[group.id])] as const,
     ),
     ["Advantage", advantages.join("; ") || "none"],
+    [
+      "In force",
+      active.map((each) => describe(each.consequence)).join("; ") || "none",
+    ],
+    ["Flags", [...flags].join(", ") || "none"],
+    ["Clues", [...clues].join(", ") || "none"],
   ]);
 }
 
@@ -144,6 +211,13 @@ function facts(decision: readonly string[]): string {
 }
 let outcome: Outcome | null = null;
 let lastText = "";
+// The consequence model's answer for the current outcome, after the game checked it.
+interface Pending {
+  readonly checked: readonly Checked[];
+  readonly ends: readonly string[];
+  readonly narration: string;
+}
+let pending: Pending | null = null;
 
 function tick(): string {
   return clock >= SCENE.clock.size
@@ -168,12 +242,17 @@ function drawOutcome(): void {
       return p;
     }),
   );
-  ($("confirm") as HTMLButtonElement).disabled = outcome?.apply === undefined;
+  ($("confirm") as HTMLButtonElement).disabled =
+    outcome === null || (outcome.apply === undefined && pending === null);
 }
 // The next scene: nothing here is written for the free actions; general rules and stock lines
 // read the state they left. Each line says which mechanism made it.
 function drawNext(): void {
   const lines: [string, string][] = [];
+  // Changes that last only this scene stay behind; the rest come along.
+  const carried = active.filter(
+    (each) => each.consequence.lasts.kind !== "scene",
+  );
   const shut = clock >= SCENE.clock.size;
   const scene = shut ? NEXT.outside : NEXT.inside;
   if (shut) {
@@ -208,9 +287,16 @@ function drawNext(): void {
       indifferent: " normally",
       friendly: " with advantage",
     }[attitude("brenna")];
+    // Check changes in force that touch this roll: on the hero (party), Brenna, or her watch.
+    const touching = carried.filter(
+      ({ consequence: { who, change } }) =>
+        change.kind === "check" &&
+        (change.key === "persuasion" || change.key === "all") &&
+        (who.kind === "party" || who.id === "brenna" || who.id === "watch"),
+    );
     lines.push([
       "Rule: attitude → social checks",
-      `[Persuasion DC 12] Ask ${targetName("brenna")} about the road north: rolled${social}.`,
+      `[Persuasion DC 12] Ask ${targetName("brenna")} about the road north: rolled${social}${touching.map(({ id, consequence }) => `; ${id}: ${consequence.change.mode === "modifier" ? signed(consequence.change.amount) : consequence.change.mode}`).join("")}.`,
     ]);
     if (rudeness >= 2)
       lines.push([
@@ -220,6 +306,30 @@ function drawNext(): void {
   }
   for (const effect of advantages)
     lines.push(["Carried over", `You still have ${effect}.`]);
+  for (const group of ADVENTURE.groups) {
+    const value = groupAttitudes[group.id] ?? 1;
+    if (value !== 1)
+      lines.push([
+        "Rule: group attitude",
+        `${group.name} are ${level(value)} toward you: its members greet you that way unless they know you.`,
+      ]);
+  }
+  for (const each of ADVENTURE.clocks.filter(
+    (one) => one.id !== "gate" && clockValue(one.id) >= one.size,
+  ))
+    lines.push(["Rule: clock", `${each.name}: full.`]);
+  for (const { id, consequence } of carried)
+    lines.push([
+      `Model ${id}`,
+      `${describe(consequence)} (${consequence.why})`,
+    ]);
+  if (flags.size > 0)
+    lines.push(["Flags", `The story remembers: ${[...flags].join(", ")}.`]);
+  for (const id of clues)
+    lines.push([
+      "Clue",
+      ADVENTURE.clues.find((each) => each.id === id)?.text ?? id,
+    ]);
   const box = $("next");
   const heading = document.createElement("h2");
   heading.textContent = `Next: ${scene.title}`;
@@ -231,18 +341,195 @@ function drawNext(): void {
 }
 
 function confirm(): void {
-  if (outcome?.apply === undefined) return;
-  outcome.apply();
+  if (outcome === null || (outcome.apply === undefined && pending === null))
+    return;
+  outcome.apply?.();
+  const applied = pending === null ? [] : applyProposal(pending);
+  // A model's words stand in for the player's words and the stock line; the rest is mechanics.
+  const words =
+    pending !== null && pending.narration !== ""
+      ? pending.narration
+      : narration;
+  const mechanics =
+    words === ""
+      ? outcome.lines
+      : outcome.apply === undefined
+        ? []
+        : outcome.lines.slice(2);
+  const text = [words, ...mechanics, ...applied].filter(Boolean).join(" ");
+  journal.push(text);
   const item = document.createElement("li");
-  // The narrator's words stand in for the player's words and the stock line; the rest is mechanics.
-  item.textContent =
-    narration === ""
-      ? outcome.lines.join(" ")
-      : [narration, ...outcome.lines.slice(2)].join(" ");
+  item.textContent = text;
   $("journal").prepend(item);
   outcome = null;
+  pending = null;
+  drawProposal();
   drawOutcome();
   drawState();
+}
+
+// Applies what the game accepted. Attitude, clock, flag and clue changes are permanent; check
+// changes join the list in force, with an id the model can end later.
+function applyProposal(answer: Pending): string[] {
+  active = active.filter((each) => !answer.ends.includes(each.id));
+  const notes = answer.ends.map((id) => `(${id} ends.)`);
+  for (const { consequence, ok } of answer.checked) {
+    if (!ok) continue;
+    const { who, change } = consequence;
+    let label = "";
+    if (change.kind === "attitude") {
+      const book = who.kind === "group" ? groupAttitudes : attitudes;
+      book[who.id] = Math.min(
+        2,
+        Math.max(0, (book[who.id] ?? 1) + change.amount),
+      );
+    } else if (change.kind === "clock") {
+      const size =
+        ADVENTURE.clocks.find((each) => each.id === change.key)?.size ?? 0;
+      if (change.key === "gate") clock = Math.min(size, clock + change.amount);
+      else
+        clocks[change.key] = Math.min(
+          size,
+          (clocks[change.key] ?? 0) + change.amount,
+        );
+    } else if (change.kind === "flag") {
+      if (change.amount === 0) flags.delete(change.key);
+      else flags.add(change.key);
+    } else if (change.kind === "clue") clues.add(change.key);
+    else {
+      const id = `c${String(nextId)}`;
+      nextId += 1;
+      active.push({ id, consequence });
+      label = `${id} `;
+    }
+    notes.push(`(${label}${describe(consequence)}: ${consequence.why})`);
+  }
+  return notes;
+}
+
+// Everything the consequence model may use: only these ids, as they stand now.
+function llmFacts(): string {
+  const roll = ($("roll") as HTMLSelectElement).value;
+  return [
+    `Scene: ${SCENE.title}. ${SCENE.text}`,
+    `The hero: ${SCENE.hero}.`,
+    "People (id: who; group; attitude toward the hero):",
+    ...ADVENTURE.people.map(
+      (person) =>
+        `- ${person.id}: ${SCENE.targets.find((each) => each.id === person.id)?.embed ?? person.id}; group ${person.group ?? "none"}; ${person.id in attitudes ? level(attitudes[person.id]) : "no attitude yet"}`,
+    ),
+    "Groups (id: who; attitude toward the hero):",
+    ...ADVENTURE.groups.map(
+      (group) =>
+        `- ${group.id}: ${group.name}; ${level(groupAttitudes[group.id])}`,
+    ),
+    "Places:",
+    ...ADVENTURE.places.map((place) => `- ${place.id}: ${place.name}`),
+    "Clocks (id: name, filled/size):",
+    ...ADVENTURE.clocks.map(
+      (each) =>
+        `- ${each.id}: ${each.name}, ${String(clockValue(each.id))}/${String(each.size)}`,
+    ),
+    "Clues the hero hasn't found:",
+    ...ADVENTURE.clues
+      .filter((each) => !clues.has(each.id))
+      .map((each) => `- ${each.id}: ${each.text}`),
+    `Clues found: ${[...clues].join(", ") || "none"}.`,
+    `Flags set: ${[...flags].join(", ") || "none"}.`,
+    "Consequences in force (id: what; why):",
+    ...(active.length === 0
+      ? ["- none"]
+      : active.map(
+          (each) =>
+            `- ${each.id}: ${describe(each.consequence)}; ${each.consequence.why}`,
+        )),
+    "Journal so far:",
+    ...(journal.length === 0
+      ? ["- nothing yet"]
+      : journal.slice(-5).map((line) => `- ${line}`)),
+    `What the hero does: "${lastText}"`,
+    "What the game decided:",
+    ...(outcome?.lines ?? []).map((line) => `- ${line}`),
+    `- Roll result: ${roll === "none" ? "no roll" : roll}.`,
+  ].join("\n");
+}
+
+function drawProposal(raw = "", facts = ""): void {
+  const box = $("proposal");
+  if (pending === null) {
+    box.replaceChildren();
+    return;
+  }
+  const words = document.createElement("p");
+  words.textContent = pending.narration;
+  const items = document.createElement("ul");
+  for (const { consequence, ok, note } of pending.checked) {
+    const item = document.createElement("li");
+    if (!ok) item.className = "refused";
+    item.textContent = `${ok ? "✓" : "✗"} ${describe(consequence)}: ${consequence.why}${note === "" ? "" : ` [${note}]`}`;
+    items.append(item);
+  }
+  if (pending.checked.length === 0) items.append("No lasting consequence.");
+  for (const id of pending.ends) {
+    const item = document.createElement("li");
+    item.textContent = `Ends ${id}.`;
+    items.append(item);
+  }
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Facts sent and raw answer";
+  const sent = document.createElement("pre");
+  sent.textContent = facts;
+  const got = document.createElement("pre");
+  got.textContent = raw;
+  details.append(summary, sent, got);
+  box.replaceChildren(words, items, details);
+}
+
+const value = (id: string): string => ($(id) as HTMLInputElement).value.trim();
+async function askModel(): Promise<void> {
+  const provider = value("provider");
+  if (outcome === null || provider === "") return;
+  const status = $("ask-status");
+  const asked = requestId;
+  const facts = llmFacts();
+  pending = null;
+  drawProposal();
+  status.classList.remove("bad");
+  status.textContent = "Asking…";
+  try {
+    const answer =
+      provider === "claude"
+        ? await askClaude(
+            {
+              apiKey: value("claude-key"),
+              model: value("claude-model"),
+              effort: value("claude-effort") as "low" | "medium" | "high",
+            },
+            facts,
+          )
+        : await askLocal(
+            {
+              baseUrl: value("local-url"),
+              model: value("local-model"),
+              apiKey: value("local-key"),
+            },
+            facts,
+          );
+    if (asked !== requestId) return; // the player has moved on to another action
+    const proposal = parse(answer.raw);
+    const result = check(
+      proposal,
+      active.map((each) => each.id),
+    );
+    pending = { ...result, narration: proposal.narration };
+    status.textContent = `${(answer.ms / 1000).toFixed(1)} s · ${answer.usage}`;
+    drawProposal(answer.raw, facts);
+  } catch (error) {
+    status.textContent = String(error);
+    status.classList.add("bad");
+  }
+  drawOutcome();
 }
 
 // One worker per model, so a slow chat answer never holds up the live embedding column.
@@ -471,6 +758,8 @@ const embedWorker = startWorker((reply) => {
     embedRuns += 1;
     lastEmbed = reply;
     showEmbed();
+    ($("roll") as HTMLSelectElement).value =
+      outcome?.apply === undefined ? "success" : "none";
     maybeNarrate();
   }
 });
@@ -618,6 +907,8 @@ function suggest(withChat: boolean): void {
   if (text === "") return;
   requestId += 1;
   narration = "";
+  pending = null;
+  drawProposal();
   $("narration").textContent = "";
   if (withChat) narrateFor = requestId;
   lastText = text;
@@ -637,6 +928,20 @@ drawState();
 drawOutcome();
 $("confirm").addEventListener("click", confirm);
 $("go-on").addEventListener("click", drawNext);
+const provider = $("provider") as HTMLSelectElement;
+const key = $("claude-key") as HTMLInputElement;
+key.value = sessionStorage.getItem("slm-poc-claude-key") ?? "";
+key.addEventListener("change", () => {
+  sessionStorage.setItem("slm-poc-claude-key", key.value);
+});
+provider.addEventListener("change", () => {
+  $("claude-settings").hidden = provider.value !== "claude";
+  $("local-settings").hidden = provider.value !== "local";
+  ($("ask") as HTMLButtonElement).disabled = provider.value === "";
+});
+$("ask").addEventListener("click", () => {
+  void askModel();
+});
 send(embedWorker, { kind: "embed", id: 0, text: "" });
 let typing: ReturnType<typeof setTimeout> | undefined;
 action.addEventListener("input", () => {

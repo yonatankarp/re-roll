@@ -130,6 +130,10 @@
       .bad {
         color: #a01c1c;
       }
+      #proposal li.refused {
+        color: #a01c1c;
+        text-decoration: line-through;
+      }
       pre {
         white-space: pre-wrap;
         font-size: 12px;
@@ -249,11 +253,81 @@
         Gemma 3 1B's split-weights build throws a runtime error. Testing 1–2B
         models needs a newer runtime.
       </p>
+      <h2>Consequence model</h2>
+      <p class="note">
+        A language model proposes what lasts from the action, from a fixed
+        vocabulary (attitude, check, clock, flag, clue) and only the ids below;
+        the game checks each one, and Confirm applies the ones it accepts.
+      </p>
+      <div class="row">
+        <label
+          >Provider
+          <select id="provider">
+            <option value="">off</option>
+            <option value="claude">Claude API</option>
+            <option value="local">Local (OpenAI-compatible server)</option>
+          </select></label
+        >
+        <label
+          >Roll result
+          <select id="roll">
+            <option value="none">no roll</option>
+            <option value="success">success</option>
+            <option value="failure">failure</option>
+          </select></label
+        >
+        <button id="ask" type="button" disabled>
+          Ask the consequence model
+        </button>
+        <span id="ask-status" class="note"></span>
+      </div>
+      <div class="row" id="claude-settings" hidden>
+        <label
+          >API key
+          <input id="claude-key" type="password" autocomplete="off" size="28"
+        /></label>
+        <label
+          >Model
+          <input id="claude-model" list="claude-models" value="claude-opus-5-5"
+        /></label>
+        <datalist id="claude-models">
+          <option value="claude-opus-5-5"></option>
+          <option value="claude-sonnet-5-5"></option>
+          <option value="claude-haiku-5-5"></option>
+        </datalist>
+        <label
+          >Effort
+          <select id="claude-effort">
+            <option>low</option>
+            <option selected>medium</option>
+            <option>high</option>
+          </select></label
+        >
+        <span class="note"
+          >The key stays in this tab (sessionStorage) and goes only to
+          api.anthropic.com.</span
+        >
+      </div>
+      <div class="row" id="local-settings" hidden>
+        <label
+          >Base URL
+          <input id="local-url" value="http://127.0.0.1:11434/v1" size="28"
+        /></label>
+        <label>Model <input id="local-model" value="gemma3:4b" /></label>
+        <label
+          >Key (optional)
+          <input id="local-key" type="password" autocomplete="off"
+        /></label>
+        <span class="note"
+          >Ollama :11434, LM Studio :1234, llama.cpp :8080.</span
+        >
+      </div>
+      <div id="proposal"></div>
       <br />
       <button id="confirm" type="button">Confirm</button>
       <span class="note"
-        >Only no-roll outcomes and scene hooks apply here; rolling isn't part of
-        this POC.</span
+        >Applies no-roll outcomes, scene hooks and the consequences the game
+        accepted; rolling itself isn't part of this POC.</span
       >
       <ul id="journal"></ul>
       <button id="go-on" type="button">Go on to the next scene →</button>
