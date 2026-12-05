@@ -11,7 +11,6 @@ private data class Snapshot(
     val clocks: Map<String, Int>,
     val attitudes: Map<String, Int>,
     val resources: Map<String, Int>,
-    val revealed: List<String>,
     val ended: EndReason?,
 )
 
@@ -22,7 +21,6 @@ private fun snapshot(story: StoryState) = Snapshot(
     clocks = listOf("dread", "tide", "dusk", "storm").associateWith { story.clock(clockId(it)) },
     attitudes = listOf("hale", "finch", "crow", "stranger").associateWith { story.attitude(npcId(it)) },
     resources = listOf("gold", "food", "oil", "favor").associateWith { story.resource(resourceId(it)) },
-    revealed = story.revealed.map { it.toString() },
     ended = story.ended,
 )
 
@@ -33,7 +31,6 @@ private val UNTOUCHED = Snapshot(
     clocks = mapOf("dread" to 0, "tide" to 0, "dusk" to 0, "storm" to 0),
     attitudes = mapOf("hale" to 0, "finch" to 0, "crow" to 0, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 0, "oil" to 0, "favor" to 0),
-    revealed = emptyList(),
     ended = null,
 )
 
@@ -49,7 +46,6 @@ private val BUSY = Snapshot(
     clocks = mapOf("dread" to 2, "tide" to 0, "dusk" to 0, "storm" to 0),
     attitudes = mapOf("hale" to 2, "finch" to -1, "crow" to 5, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 2, "oil" to 1, "favor" to 0),
-    revealed = listOf("well", "letter", "well"),
     ended = null,
 )
 
@@ -70,25 +66,27 @@ class StoryStateTest {
         )
     }
 
-    // "busy" row: ten events, each folded on top of the last.
+    // "busy" row: seven events, each folded on top of the last.
     @Test
     fun theBusyStoryIsWhatItsEventsMadeIt() {
         assertEquals(BUSY, snapshot(busy()))
     }
 
     // "one event on busy" rows: the change TypeScript's fold makes, and no other. It never refuses: a clock set
-    // back, a clock, NPC or resource the adventure never declared, a second ending and an event after the ending
-    // are all written as they come.
+    // back and a clock, NPC or resource the adventure never declared are written as they come. An ending changes
+    // nothing about that ("ended then …" rows; applyEvent has no branch on `ended`): every event folds onto the
+    // ended story as it does onto the busy one and leaves the ending be, and a second ending replaces the first.
     @Test
     fun eachEventChangesItsOwnPartAndNothingElse() {
         val busy = busy()
-        val changes = mapOf(
+        val changes = listOf(
             entered("cellar") to BUSY.copy(scene = "cellar", visits = BUSY.visits + ("cellar" to 1)),
             entered("hall") to BUSY.copy(visits = BUSY.visits + ("hall" to 3)),
             entered("attic") to BUSY.copy(scene = "attic", visits = BUSY.visits + ("attic" to 2)),
             flagSet("barred", true) to BUSY.copy(flags = BUSY.flags + ("barred" to true)),
             flagSet("lit", false) to BUSY.copy(flags = BUSY.flags + ("lit" to false)),
             flagSet("lit", true) to BUSY,
+            // Lowering a flag that was never raised leaves the raised one up.
             flagSet("seen", false) to BUSY,
             clockAdvanced("tide", 2) to BUSY.copy(clocks = BUSY.clocks + ("tide" to 2)),
             clockAdvanced("dread", 3) to BUSY.copy(clocks = BUSY.clocks + ("dread" to 3)),
@@ -100,22 +98,19 @@ class StoryStateTest {
             resourceAdjusted("food", 0) to BUSY.copy(resources = BUSY.resources + ("food" to 0)),
             resourceAdjusted("gold", 7) to BUSY.copy(resources = BUSY.resources + ("gold" to 7)),
             resourceAdjusted("favor", 1) to BUSY.copy(resources = BUSY.resources + ("favor" to 1)),
-            secretRevealed("knock") to BUSY.copy(revealed = listOf("well", "letter", "well", "knock")),
-            secretRevealed("well") to BUSY.copy(revealed = listOf("well", "letter", "well", "well")),
-            ended(EndReason.DeadEnd) to BUSY.copy(ended = EndReason.DeadEnd),
-            ended(EndReason.Ending) to BUSY.copy(ended = EndReason.Ending),
-            ended(EndReason.Defeat) to BUSY.copy(ended = EndReason.Defeat),
         )
-        assertEquals(changes.values.toList(), changes.keys.map { event -> snapshot(busy.apply(event)) })
+        assertEquals(changes.map { it.second }, changes.map { (event, _) -> snapshot(busy.apply(event)) })
+        assertEquals(BUSY.copy(ended = EndReason.DeadEnd), snapshot(busy.apply(ended(EndReason.DeadEnd))))
 
         val over = busy.apply(ended(EndReason.DeadEnd))
-        assertEquals(BUSY.copy(ended = EndReason.Defeat), snapshot(over.apply(ended(EndReason.Defeat))))
         assertEquals(
-            BUSY.copy(ended = EndReason.DeadEnd, clocks = BUSY.clocks + ("tide" to 1)),
-            snapshot(over.apply(clockAdvanced("tide", 1))),
+            changes.map { it.second.copy(ended = EndReason.DeadEnd) },
+            changes.map { (event, _) -> snapshot(over.apply(event)) },
         )
+        assertEquals(BUSY.copy(ended = EndReason.Defeat), snapshot(over.apply(ended(EndReason.Defeat))))
 
-        // Each fold gave a new story: the one they all started from is as it was.
+        // Each fold gave a new story: the ones they started from are as they were.
         assertEquals(BUSY, snapshot(busy))
+        assertEquals(BUSY.copy(ended = EndReason.DeadEnd), snapshot(over))
     }
 }

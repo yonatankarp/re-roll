@@ -27,7 +27,5 @@ sealed interface StoryEvent {
         }
     }
 
-    class SecretRevealed(val secret: SecretId) : StoryEvent
-
     class AdventureEnded(val reason: EndReason) : StoryEvent
 }

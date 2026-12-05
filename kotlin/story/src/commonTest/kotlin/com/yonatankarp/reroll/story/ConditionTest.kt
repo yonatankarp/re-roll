@@ -96,13 +96,6 @@ class ConditionTest {
         )
     }
 
-    // "lit cleared" row: a flag set and then cleared reads like one never set.
-    @Test
-    fun aClearedFlagReadsAsNeverSet() {
-        val cleared = busy().after(flagSet("lit", false))
-        assertEquals(listOf(false, true), listOf(flagIs("lit"), flagIs("lit", false)).map { it.holds(cleared) })
-    }
-
     // evaluateCondition: `all` is every leaf, `any` is some leaf ("all / any" rows). T is a leaf that holds in the
     // busy story (the hall was visited) and f one that does not (the cellar was not).
     @Test

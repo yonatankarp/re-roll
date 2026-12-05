@@ -1,9 +1,6 @@
 package com.yonatankarp.reroll.story
 
-/**
- * Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state.
- * [revealed] holds each secret as often as it was revealed, oldest first.
- */
+/** Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. */
 class StoryState private constructor(
     val scene: SceneId?,
     private val visits: Map<SceneId, Int>,
@@ -11,12 +8,11 @@ class StoryState private constructor(
     private val clocks: Map<ClockId, Int>,
     private val attitudes: Map<NpcId, Int>,
     private val resources: Map<ResourceId, Int>,
-    val revealed: List<SecretId>,
     val ended: EndReason?,
 ) {
     /** The story before anything has happened in it. */
     internal constructor(attitudes: Map<NpcId, Int>, resources: Map<ResourceId, Int>) :
-        this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptyList(), null)
+        this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, null)
 
     fun visits(scene: SceneId): Int = visits[scene] ?: 0
 
@@ -39,7 +35,6 @@ class StoryState private constructor(
         is StoryEvent.ClockAdvanced -> copy(clocks = clocks + (event.clock to event.value))
         is StoryEvent.AttitudeAdjusted -> copy(attitudes = attitudes + (event.npc to event.value))
         is StoryEvent.ResourceAdjusted -> copy(resources = resources + (event.resource to event.value))
-        is StoryEvent.SecretRevealed -> copy(revealed = revealed + event.secret)
         is StoryEvent.AdventureEnded -> copy(ended = event.reason)
     }
 
@@ -50,7 +45,6 @@ class StoryState private constructor(
         clocks: Map<ClockId, Int> = this.clocks,
         attitudes: Map<NpcId, Int> = this.attitudes,
         resources: Map<ResourceId, Int> = this.resources,
-        revealed: List<SecretId> = this.revealed,
         ended: EndReason? = this.ended,
-    ) = StoryState(scene, visits, flags, clocks, attitudes, resources, revealed, ended)
+    ) = StoryState(scene, visits, flags, clocks, attitudes, resources, ended)
 }

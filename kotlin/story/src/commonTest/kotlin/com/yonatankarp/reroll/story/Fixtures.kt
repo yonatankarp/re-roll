@@ -81,18 +81,15 @@ internal fun attitudeAdjusted(npc: String, value: Int) = StoryEvent.AttitudeAdju
 
 internal fun resourceAdjusted(resource: String, value: Int) = StoryEvent.ResourceAdjusted(resourceId(resource), value)
 
-internal fun secretRevealed(secret: String) = StoryEvent.SecretRevealed(secretId(secret))
-
 internal fun StoryState.after(vararg events: StoryEvent): StoryState =
     events.fold(this) { story, event -> story.apply(event) }
 
 // The two stories of oracle-story5.ts. No name of the opening is in sorted order, and busy has every part of the
-// story away from where it began, with a secret revealed twice.
+// story away from where it began.
 internal fun opening(): StoryState =
     storyOf(listOf(npcAt("hale", 2), npcAt("finch", -1), npcAt("crow", 0)), mapOf("gold" to 0, "food" to 2, "oil" to 3))
 
 internal fun busy(): StoryState = opening().after(
     entered("hall"), entered("attic"), entered("hall"), flagSet("lit", true), clockAdvanced("dread", 2),
-    attitudeAdjusted("crow", 5), resourceAdjusted("oil", 1), secretRevealed("well"), secretRevealed("letter"),
-    secretRevealed("well"),
+    attitudeAdjusted("crow", 5), resourceAdjusted("oil", 1),
 )

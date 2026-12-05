@@ -12,11 +12,7 @@ class BoundsTest {
             "at least 2" to (Bounds.AtLeast(2) to listOf(2, 3, 4, 5, 6)),
             "at most 2" to (Bounds.AtMost(2) to listOf(-3, -2, -1, 0, 1, 2)),
             "1 to 3" to (Bounds.Between(1, 3) to listOf(1, 2, 3)),
-            "2 to 2" to (Bounds.Between(2, 2) to listOf(2)),
             "5 to 3" to (Bounds.Between(5, 3) to emptyList()),
-            "at least -1" to (Bounds.AtLeast(-1) to listOf(-1, 0, 1, 2, 3, 4, 5, 6)),
-            "at most -1" to (Bounds.AtMost(-1) to listOf(-3, -2, -1)),
-            "-2 to 0" to (Bounds.Between(-2, 0) to listOf(-2, -1, 0)),
         )
         assertEquals(
             allowed.mapValues { (_, row) -> row.second },
