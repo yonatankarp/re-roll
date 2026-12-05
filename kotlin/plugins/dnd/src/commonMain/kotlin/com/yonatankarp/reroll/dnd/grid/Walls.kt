@@ -19,12 +19,14 @@ class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
      * Whether the step from a square to its neighbour [to] is a diagonal between two walls that meet at a corner,
      * which would slip through a wall drawn as a diagonal line of squares. An opened corner lets it through.
      */
-    fun cutsCorner(from: Square, to: Square): Boolean =
-        from.x != to.x &&
+    internal fun cutsCorner(from: Square, to: Square): Boolean {
+        require(from.feetTo(to) <= SQUARE_FEET) { "A step goes to a neighbouring square, not from $from to $to" }
+        return from.x != to.x &&
             from.y != to.y &&
             Square(to.x, from.y) in squares &&
             Square(from.x, to.y) in squares &&
             Corner(maxOf(from.x, to.x), maxOf(from.y, to.y)) !in openCorners
+    }
 
     companion object {
         /**
@@ -56,8 +58,10 @@ class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
                         if (joins(a, d, b, c) || joins(b, c, a, d)) Corner(x, y) else null
                     }
                 }
-                if (out.isEmpty()) return walls
-                walls = Walls(squares, walls.openCorners + out)
+                // No corner found, or (by a mistake here) none that is new: stop instead of going round for ever.
+                val opened = walls.openCorners + out
+                if (opened == walls.openCorners) return walls
+                walls = Walls(squares, opened)
             }
         }
     }

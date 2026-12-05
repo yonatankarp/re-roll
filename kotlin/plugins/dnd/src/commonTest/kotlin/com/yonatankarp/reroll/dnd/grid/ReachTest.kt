@@ -12,12 +12,14 @@ class ReachTest {
         val expected: List<String>,
         val openCorners: Set<Corner> = emptySet(),
         val squeeze: Boolean = false,
+        val start: Square? = null,
     )
 
     @Test
     fun aMoverReachesEachSquareAtItsCheapestInTheOrderTheTypeScriptGameFindsThem() {
-        // Given: s is the start, # a wall that can't be entered, W a wall that can, B a square that can't be entered
-        // and is no wall, ~ difficult, o occupied, O occupied and difficult. Each reach is "square/feet/path".
+        // Given: s is the start (S a start that can't be entered, `start` one that is not drawn), # a wall that can't
+        // be entered, W a wall that can, B a square that can't be entered and is no wall, ~ difficult, o occupied,
+        // O occupied and difficult. Each reach is "square/feet/path".
         val table = listOf(
             Row(
                 listOf("...", ".s.", "..."), feet = 5,
@@ -95,6 +97,33 @@ class ReachTest {
             Row(listOf("sW", "W."), feet = 5, expected = listOf("0,1/5/0,1", "1,0/5/1,0")),
             Row(listOf("sW", "W."), feet = 5, squeeze = true, expected = listOf("0,1/5/0,1", "1,0/5/1,0", "1,1/5/1,1")),
             Row(listOf("sB", "B."), feet = 5, expected = listOf("1,1/5/1,1")),
+            Row(listOf("s#", "#~"), feet = 30, expected = emptyList()),
+            Row(listOf("s#", "#~"), feet = 30, squeeze = true, expected = listOf("1,1/10/1,1")),
+            Row(listOf("s#", "#~"), feet = 30, openCorners = setOf(Corner(1, 1)), expected = listOf("1,1/10/1,1")),
+            Row(listOf("~#", "#s"), feet = 30, squeeze = true, expected = listOf("0,0/10/0,0")),
+            Row(listOf("S.."), feet = 10, expected = listOf("1,0/5/1,0", "2,0/10/1,0>2,0")),
+            Row(listOf("S~."), feet = 15, expected = listOf("1,0/10/1,0", "2,0/15/1,0>2,0")),
+            Row(
+                listOf("...", ".S.", "..."), feet = 5,
+                expected = listOf(
+                    "0,0/5/0,0", "0,1/5/0,1", "0,2/5/0,2", "1,0/5/1,0", "1,2/5/1,2", "2,0/5/2,0", "2,1/5/2,1",
+                    "2,2/5/2,2",
+                ),
+            ),
+            Row(listOf("S#", "#."), feet = 5, expected = emptyList()),
+            Row(listOf("..."), feet = 10, start = Square(3, 0), expected = listOf("2,0/5/2,0", "1,0/10/2,0>1,0")),
+            Row(
+                listOf("...", "..."), feet = 10, start = Square(3, 1),
+                expected = listOf("2,0/5/2,0", "2,1/5/2,1", "1,0/10/2,0>1,0", "1,1/10/2,0>1,1"),
+            ),
+            Row(listOf("...", "..."), feet = 5, start = Square(3, 2), expected = listOf("2,1/5/2,1")),
+            Row(listOf("...", "..."), feet = 10, start = Square(4, 0), expected = emptyList()),
+            Row(
+                listOf("..#", "..."), feet = 10, start = Square(3, 0),
+                expected = listOf("2,1/5/2,1", "1,0/10/2,1>1,0", "1,1/10/2,1>1,1"),
+            ),
+            Row(listOf("..~"), feet = 5, start = Square(3, 0), expected = emptyList()),
+            Row(listOf("..~"), feet = 10, start = Square(3, 0), expected = listOf("2,0/10/2,0")),
             Row(listOf("sW", "#."), feet = 5, expected = listOf("1,0/5/1,0")),
             Row(listOf("sWW"), feet = 10, expected = listOf("1,0/5/1,0", "2,0/10/1,0>2,0")),
             Row(listOf("s", "W", "W"), feet = 10, expected = listOf("0,1/5/0,1", "0,2/10/0,1>0,2")),
@@ -362,11 +391,11 @@ class ReachTest {
         // When
         val actual = table.map { row ->
             reachable(
-                start = squaresOf(row.rows, "s").single(),
+                start = row.start ?: squaresOf(row.rows, "sS").single(),
                 feet = row.feet,
                 grid = gridOf(row.rows),
                 walls = wallsOf(row.rows, "#W", row.openCorners),
-                blocked = squaresOf(row.rows, "#B").toSet(),
+                blocked = squaresOf(row.rows, "#BS").toSet(),
                 occupied = squaresOf(row.rows, "oO").toSet(),
                 difficult = squaresOf(row.rows, "~O").toSet(),
                 squeeze = row.squeeze,

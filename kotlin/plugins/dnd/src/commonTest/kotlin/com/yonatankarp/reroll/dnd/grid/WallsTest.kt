@@ -89,6 +89,19 @@ class WallsTest {
     }
 
     @Test
+    fun aStepThatIsNotToANeighbouringSquareIsRefused() {
+        // Given
+        val walls = wallsOf(listOf("..."), "#")
+        val expected = "A step goes to a neighbouring square, not from Square(x=0, y=0) to Square(x=2, y=0)"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { walls.cutsCorner(Square(0, 0), Square(2, 0)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun aCornerOnTheGridsTopOrLeftEdgeCannotBeBuilt() {
         // Given
         val refused = listOf(0 to 1, 1 to 0, -1 to 3)

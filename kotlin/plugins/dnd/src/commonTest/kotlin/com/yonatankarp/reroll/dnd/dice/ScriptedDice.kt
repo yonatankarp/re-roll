@@ -11,7 +11,7 @@ class ScriptedDice(faces: List<Int>) : Dice {
 
     override fun below(count: Int): Int {
         val face = coming.removeFirst()
-        require(face <= count) { "A d$count can't show $face" }
+        require(face in 1..count) { "A d$count can't show $face" }
         return face - 1
     }
 }

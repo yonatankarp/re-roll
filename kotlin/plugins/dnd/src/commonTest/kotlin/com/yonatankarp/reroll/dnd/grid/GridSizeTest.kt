@@ -14,6 +14,14 @@ class GridSizeTest {
         val alsoTaken: Set<Square> = emptySet(),
     )
 
+    private class Listed(
+        val grid: GridSize,
+        val starts: List<Square>,
+        val taken: Set<Square>,
+        val creatures: Int,
+        val expected: Map<String, Square>,
+    )
+
     private class Placed(
         val rows: List<String>,
         val party: Int,
@@ -21,11 +29,6 @@ class GridSizeTest {
         val expectedParty: Map<String, Square>,
         val expectedFoes: Map<String, Square>,
     )
-
-    // The road with the shipped roadside fight's start squares: 1 to 4 the party's, a to c the goblins'.
-    private val ROAD_STARTS = ROAD
-        .marked('1', Square(2, 4)).marked('2', Square(2, 5)).marked('3', Square(2, 6)).marked('4', Square(3, 5))
-        .marked('a', Square(9, 4)).marked('b', Square(9, 6)).marked('c', Square(10, 5))
 
     @Test
     fun aGridWithNoSquaresCannotBeBuilt() {
@@ -91,7 +94,7 @@ class GridSizeTest {
         // Given: # is taken, 1 to 9 are the party's start squares in order and a to i the foes', who are placed second
         val table = listOf(
             Placed(
-                ROAD_STARTS,
+                ROADSIDE,
                 party = 4, foes = 3,
                 expectedParty = mapOf(
                     "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
@@ -99,13 +102,13 @@ class GridSizeTest {
                 expectedFoes = mapOf("e1" to Square(9, 4), "e2" to Square(9, 6), "e3" to Square(10, 5)),
             ),
             Placed(
-                ROAD_STARTS,
+                ROADSIDE,
                 party = 1, foes = 1,
                 expectedParty = mapOf("p1" to Square(2, 4)),
                 expectedFoes = mapOf("e1" to Square(9, 4)),
             ),
             Placed(
-                ROAD_STARTS,
+                ROADSIDE,
                 party = 5, foes = 4,
                 expectedParty = mapOf(
                     "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
@@ -116,7 +119,7 @@ class GridSizeTest {
                 ),
             ),
             Placed(
-                ROAD_STARTS,
+                ROADSIDE,
                 party = 7, foes = 6,
                 expectedParty = mapOf(
                     "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
@@ -128,13 +131,13 @@ class GridSizeTest {
                 ),
             ),
             Placed(
-                ROAD_STARTS,
+                ROADSIDE,
                 party = 0, foes = 2,
                 expectedParty = emptyMap(),
                 expectedFoes = mapOf("e1" to Square(9, 4), "e2" to Square(9, 6)),
             ),
             Placed(
-                ROAD_STARTS,
+                ROADSIDE,
                 party = 14, foes = 0,
                 expectedParty = mapOf(
                     "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
@@ -240,27 +243,128 @@ class GridSizeTest {
     }
 
     @Test
-    fun aStartSquareAlreadyTakenIsPassedOver() {
-        // Given
-        val starts = listOf(Square(0, 0), Square(1, 0), Square(3, 0))
-        val taken = setOf(Square(1, 0))
-        val expected = mapOf("p1" to Square(0, 0), "p2" to Square(3, 0), "p3" to Square(2, 0))
+    fun aTakenStartIsPassedOverAndAStartOffTheGridIsTakenAsListed() {
+        // Given: the creatures p1, p2… in order, each with the start listed at its place
+        val table = listOf(
+            Listed(
+                GridSize(4, 1), creatures = 3,
+                starts = listOf(Square(0, 0), Square(1, 0), Square(3, 0)),
+                taken = setOf(Square(1, 0)),
+                expected = mapOf("p1" to Square(0, 0), "p2" to Square(3, 0), "p3" to Square(2, 0)),
+            ),
+            Listed(
+                GridSize(4, 1), creatures = 3,
+                starts = listOf(Square(0, 0), Square(0, 0), Square(3, 0)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(0, 0), "p2" to Square(3, 0), "p3" to Square(2, 0)),
+            ),
+            Listed(
+                GridSize(4, 1), creatures = 1,
+                starts = listOf(Square(0, 0), Square(1, 0), Square(3, 0)),
+                taken = setOf(Square(0, 0)),
+                expected = mapOf("p1" to Square(3, 0)),
+            ),
+            Listed(
+                GridSize(4, 1), creatures = 2,
+                starts = listOf(Square(0, 0), Square(1, 0), Square(3, 0)),
+                taken = setOf(Square(0, 0)),
+                expected = mapOf("p1" to Square(3, 0), "p2" to Square(1, 0)),
+            ),
+            Listed(
+                GridSize(4, 1), creatures = 1,
+                starts = listOf(Square(0, 0), Square(1, 0), Square(3, 0)),
+                taken = setOf(Square(0, 0), Square(3, 0)),
+                expected = mapOf("p1" to Square(2, 0)),
+            ),
+            Listed(
+                GridSize(4, 1), creatures = 2,
+                starts = listOf(Square(0, 0), Square(1, 0), Square(3, 0)),
+                taken = setOf(Square(1, 0)),
+                expected = mapOf("p1" to Square(0, 0), "p2" to Square(3, 0)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 2,
+                starts = listOf(Square(9, 9), Square(0, 0), Square(9, 9)),
+                taken = setOf(Square(9, 9)),
+                expected = mapOf("p2" to Square(0, 0)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 3,
+                starts = listOf(Square(9, 9), Square(0, 0), Square(9, 9)),
+                taken = setOf(Square(9, 9)),
+                expected = mapOf("p2" to Square(0, 0)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 1,
+                starts = listOf(Square(5, 5)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(5, 5)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 2,
+                starts = listOf(Square(5, 5)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(5, 5)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 1,
+                starts = listOf(Square(5, 5), Square(0, 0)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(5, 5)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 3,
+                starts = listOf(Square(5, 5), Square(0, 0)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(5, 5), "p2" to Square(0, 0), "p3" to Square(0, 1)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 3,
+                starts = listOf(Square(0, 0), Square(5, 5)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(0, 0), "p2" to Square(5, 5)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 2,
+                starts = listOf(Square(3, 0)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(3, 0), "p2" to Square(2, 0)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 1,
+                starts = listOf(Square(3, 3)),
+                taken = setOf(Square(3, 3)),
+                expected = mapOf("p1" to Square(2, 2)),
+            ),
+            Listed(
+                GridSize(3, 3), creatures = 3,
+                starts = listOf(Square(2, 2), Square(3, 3)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(2, 2), "p2" to Square(3, 3), "p3" to Square(1, 1)),
+            ),
+            Listed(
+                GridSize(1, 1), creatures = 2,
+                starts = listOf(Square(0, 0)),
+                taken = emptySet(),
+                expected = mapOf("p1" to Square(0, 0)),
+            ),
+            Listed(
+                GridSize(1, 1), creatures = 1,
+                starts = emptyList(),
+                taken = setOf(Square(0, 0)),
+                expected = emptyMap(),
+            ),
+            Listed(
+                GridSize(2, 1), creatures = 2,
+                starts = emptyList(),
+                taken = setOf(Square(0, 0)),
+                expected = mapOf("p1" to Square(1, 0)),
+            ),
+        )
+        val expected = table.map { it.expected }
 
         // When
-        val actual = GridSize(4, 1).place(actors("p", 3), starts, taken).byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun aStartSquareListedTwiceHoldsOnlyTheFirstCreature() {
-        // Given
-        val starts = listOf(Square(0, 0), Square(0, 0), Square(3, 0))
-        val expected = mapOf("p1" to Square(0, 0), "p2" to Square(3, 0), "p3" to Square(2, 0))
-
-        // When
-        val actual = GridSize(4, 1).place(actors("p", 3), starts, emptySet()).byName()
+        val actual = table.map { row -> row.grid.place(actors("p", row.creatures), row.starts, row.taken).byName() }
 
         // Then
         assertEquals(expected, actual)

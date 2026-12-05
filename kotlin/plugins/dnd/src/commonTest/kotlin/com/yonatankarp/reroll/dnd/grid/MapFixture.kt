@@ -36,6 +36,11 @@ val ROAD = listOf(
     "####...####..###",
 )
 
+/** The road with the shipped roadside fight's start squares: 1 to 4 the party's, a to c the goblins'. */
+val ROADSIDE = ROAD
+    .marked('1', Square(2, 4)).marked('2', Square(2, 5)).marked('3', Square(2, 6)).marked('4', Square(3, 5))
+    .marked('a', Square(9, 4)).marked('b', Square(9, 6)).marked('c', Square(10, 5))
+
 /** [rows] with [code] drawn over the squares at [marks]. */
 fun List<String>.marked(code: Char, vararg marks: Square): List<String> = mapIndexed { y, row ->
     row.mapIndexed { x, cell -> if (Square(x, y) in marks) code else cell }.joinToString("")
