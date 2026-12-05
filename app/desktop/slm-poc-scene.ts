@@ -1,0 +1,292 @@
+// Throwaway proof of concept (slm-poc.html): one hand-written scene and a no-model keyword baseline.
+// Nothing here reaches the game. Skill ids mirror SKILL_ABILITIES in the dnd5.5e plugin.
+
+export type SkillId =
+  | "acrobatics"
+  | "animalHandling"
+  | "arcana"
+  | "athletics"
+  | "deception"
+  | "history"
+  | "insight"
+  | "intimidation"
+  | "investigation"
+  | "medicine"
+  | "nature"
+  | "perception"
+  | "performance"
+  | "persuasion"
+  | "religion"
+  | "sleightOfHand"
+  | "stealth"
+  | "survival";
+
+export interface Skill {
+  readonly id: SkillId;
+  readonly name: string;
+  readonly bonus: number;
+  // Phrased the way a player types an action, since the embedding model compares sentences.
+  readonly embed: string;
+}
+
+export interface Choice {
+  readonly id: string;
+  readonly label: string;
+  readonly skill?: SkillId;
+  readonly dc?: number;
+}
+
+export interface Target {
+  readonly id: string;
+  readonly name: string;
+  readonly embed: string;
+  readonly words: readonly string[]; // for the keyword baseline
+}
+
+export const SCENE = {
+  title: "The Toll Gate at Harrowford",
+  text: "Rain hammers the gatehouse. A loaded cart blocks the road, its horse rearing in the traces, while a guard with a lantern squints at you from under the arch.",
+  hero: "Wren Ashdown, half-elf rogue, level 3",
+  choices: [
+    {
+      id: "calm-horse",
+      label: "Calm the panicked horse",
+      skill: "animalHandling",
+      dc: 12,
+    },
+    {
+      id: "talk-past",
+      label: "Talk your way past the guard",
+      skill: "persuasion",
+      dc: 14,
+    },
+    {
+      id: "climb-wall",
+      label: "Climb the wall beside the gate",
+      skill: "athletics",
+      dc: 13,
+    },
+    { id: "wait", label: "Wait for the rain to stop" },
+  ] satisfies readonly Choice[] as readonly Choice[],
+  targets: [
+    {
+      id: "brenna",
+      name: "Brenna, the gate guard",
+      embed:
+        "Brenna, the gate guard: a tired soldier with a lantern and a spear who checks travellers at the gate",
+      words: ["brenna", "guard", "soldier", "sentry", "watchman"],
+    },
+    {
+      id: "thistle",
+      name: "Thistle, the cart horse",
+      embed:
+        "Thistle, the cart horse: a frightened animal rearing and kicking in its harness",
+      words: ["thistle", "horse", "mare", "animal", "beast", "pony"],
+    },
+    {
+      id: "marl",
+      name: "Old Marl, the carter",
+      embed:
+        "Old Marl, the carter: a nervous old merchant who owns the cart and the horse",
+      words: ["marl", "carter", "merchant", "driver", "old man", "trader"],
+    },
+    {
+      id: "place",
+      name: "the place",
+      embed:
+        "the place itself: the town wall, the gate, the road, the loaded cart and the rain",
+      words: [],
+    },
+  ] satisfies readonly Target[] as readonly Target[],
+} as const;
+
+export const SKILLS: readonly Skill[] = [
+  {
+    id: "acrobatics",
+    name: "Acrobatics",
+    bonus: 5,
+    embed:
+      "I flip, tumble, balance on a ledge, dodge, roll away or keep my footing",
+  },
+  {
+    id: "animalHandling",
+    name: "Animal Handling",
+    bonus: 1,
+    embed:
+      "I calm, soothe, tame, ride or steady an animal such as a horse or a dog",
+  },
+  {
+    id: "arcana",
+    name: "Arcana",
+    bonus: 2,
+    embed:
+      "I recall what I know about magic, spells, runes, arcane symbols and magical items",
+  },
+  {
+    id: "athletics",
+    name: "Athletics",
+    bonus: 1,
+    embed:
+      "I climb a wall, jump a gap, swim, shove, grapple, lift or force something open",
+  },
+  {
+    id: "deception",
+    name: "Deception",
+    bonus: 5,
+    embed:
+      "I lie, bluff, trick, con or mislead someone into believing something false",
+  },
+  {
+    id: "history",
+    name: "History",
+    bonus: 2,
+    embed:
+      "I recall the history of a place, old wars, kingdoms, legends and noble families",
+  },
+  {
+    id: "insight",
+    name: "Insight",
+    bonus: 3,
+    embed:
+      "I read someone's face to tell if they are lying, nervous or hiding their intentions",
+  },
+  {
+    id: "intimidation",
+    name: "Intimidation",
+    bonus: 3,
+    embed: "I threaten, scare, bully or menace someone into doing what I want",
+  },
+  {
+    id: "investigation",
+    name: "Investigation",
+    bonus: 4,
+    embed:
+      "I examine clues, inspect a mechanism, study tracks or work out how something happened",
+  },
+  {
+    id: "medicine",
+    name: "Medicine",
+    bonus: 1,
+    embed:
+      "I tend wounds, stabilise the dying, treat an illness or work out what killed someone",
+  },
+  {
+    id: "nature",
+    name: "Nature",
+    bonus: 2,
+    embed:
+      "I recall what I know about plants, beasts, weather, terrain and the natural world",
+  },
+  {
+    id: "perception",
+    name: "Perception",
+    bonus: 5,
+    embed:
+      "I look around, listen, search for something hidden, spot danger or keep watch",
+  },
+  {
+    id: "performance",
+    name: "Performance",
+    bonus: 3,
+    embed:
+      "I sing, dance, play music, tell a story or put on a show for a crowd",
+  },
+  {
+    id: "persuasion",
+    name: "Persuasion",
+    bonus: 5,
+    embed:
+      "I convince, persuade, charm, negotiate with or reason honestly with someone",
+  },
+  {
+    id: "religion",
+    name: "Religion",
+    bonus: 0,
+    embed:
+      "I recall what I know about gods, prayers, holy symbols, rites and the undead",
+  },
+  {
+    id: "sleightOfHand",
+    name: "Sleight of Hand",
+    bonus: 7,
+    embed:
+      "I pick a pocket, palm an object, plant something on someone or pick a lock",
+  },
+  {
+    id: "stealth",
+    name: "Stealth",
+    bonus: 7,
+    embed: "I sneak, hide, creep quietly or slip past unseen in the shadows",
+  },
+  {
+    id: "survival",
+    name: "Survival",
+    bonus: 3,
+    embed:
+      "I track a creature, find my way, forage for food or survive in the wild",
+  },
+];
+
+// The no-model baseline: the first word stem that matches wins.
+const KEYWORDS: readonly (readonly [RegExp, SkillId])[] = [
+  [/\b(calm|sooth|tame|pet|ride|steady|gentl)/, "animalHandling"],
+  [
+    /\b(climb|jump|leap|swim|shove|push|grapple|lift|force|break|kick)/,
+    "athletics",
+  ],
+  [/\b(flip|tumbl|balanc|dodge|roll|acrobat)/, "acrobatics"],
+  [/\b(sneak|hide|creep|slip|stealth|quiet)/, "stealth"],
+  [/\b(lie|lying|bluff|trick|con\b|decei|pretend|fake|disguis)/, "deception"],
+  [/\b(threat|intimid|scare|menac|bully|glare)/, "intimidation"],
+  [/\b(persuad|convinc|charm|negotiat|reason|plead|ask|talk)/, "persuasion"],
+  [/\b(pickpocket|pocket|palm|steal|lock|pick)/, "sleightOfHand"],
+  [/\b(search|look|listen|spot|watch|scan|peer)/, "perception"],
+  [/\b(examin|inspect|investigat|study|clue|deduc)/, "investigation"],
+  [/\b(lying|sincere|motive|read (him|her|them)|sense)/, "insight"],
+  [/\b(heal|bandag|wound|treat|medic)/, "medicine"],
+  [/\b(track|forag|navigat|hunt|wild)/, "survival"],
+  [/\b(sing|danc|play|perform|juggl|story)/, "performance"],
+  [/\b(magic|spell|rune|arcane)/, "arcana"],
+  [/\b(god|pray|holy|divine|undead)/, "religion"],
+  [/\b(plant|herb|weather|beast|nature)/, "nature"],
+  [/\b(histor|legend|ancient|recall)/, "history"],
+];
+
+const STOP = new Set(
+  "i a an the to of and or my your you we our for at in on with by from that this it is try do".split(
+    " ",
+  ),
+);
+const words = (text: string): Set<string> =>
+  new Set(
+    text
+      .toLowerCase()
+      .split(/[^a-z']+/)
+      .filter((word) => word.length > 2 && !STOP.has(word)),
+  );
+
+export interface KeywordGuess {
+  readonly skill: SkillId | null;
+  readonly target: string;
+  readonly choice: string | null;
+  readonly overlap: number;
+}
+
+export function keywordGuess(text: string): KeywordGuess {
+  const lower = text.toLowerCase();
+  const skill = KEYWORDS.find(([pattern]) => pattern.test(lower))?.[1] ?? null;
+  const target =
+    SCENE.targets.find((target) =>
+      target.words.some((word) => new RegExp(`\\b${word}`).test(lower)),
+    )?.id ?? "place";
+  // A choice matches when it shares a content word with the action, or its skill is the guessed one.
+  const said = words(text);
+  let best: { id: string | null; overlap: number } = { id: null, overlap: 0 };
+  for (const choice of SCENE.choices) {
+    const label = words(choice.label);
+    let overlap = [...label].filter((word) => said.has(word)).length;
+    if (skill !== null && choice.skill === skill) overlap += 1;
+    if (overlap > best.overlap) best = { id: choice.id, overlap };
+  }
+  return { skill, target, choice: best.id, overlap: best.overlap };
+}

@@ -1,0 +1,329 @@
+import {
+  type KeywordGuess,
+  SCENE,
+  SKILLS,
+  keywordGuess,
+} from "./slm-poc-scene.ts";
+import type { PocReply, PocRequest, Scored } from "./slm-poc-worker.ts";
+
+// Throwaway proof of concept: shows what each approach would pre-fill for a typed action.
+
+const SAMPLES = [
+  "I try to calm the frightened horse",
+  "I climb the wall to look over",
+  "I bluff the guard that we're expected",
+  "I search the cart for anything hidden",
+];
+
+const $ = (id: string): HTMLElement => {
+  const found = document.getElementById(id);
+  if (found === null) throw new Error(`#${id} missing`);
+  return found;
+};
+const action = $("action") as HTMLTextAreaElement;
+const threshold = $("threshold") as HTMLInputElement;
+
+const skillName = (id: string | null): string =>
+  SKILLS.find((skill) => skill.id === id)?.name ?? "—";
+const targetName = (id: string): string =>
+  SCENE.targets.find((target) => target.id === id)?.name ?? id;
+const choiceLabel = (id: string): string => {
+  const choice = SCENE.choices.find((each) => each.id === id);
+  if (choice === undefined) return id;
+  return choice.skill === undefined
+    ? `“${choice.label}”`
+    : `“${choice.label}” (${skillName(choice.skill)} DC ${String(choice.dc)})`;
+};
+const mb = (bytes: number): string => `${(bytes / 1e6).toFixed(1)} MB`;
+const ms = (time: number): string => `${time.toFixed(0)} ms`;
+
+function list(
+  target: HTMLElement,
+  rows: readonly (readonly [string, string])[],
+): void {
+  target.replaceChildren(
+    ...rows.flatMap(([term, value]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = term;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      return [dt, dd];
+    }),
+  );
+}
+
+function drawScene(): void {
+  const scene = $("scene");
+  const left = document.createElement("div");
+  const right = document.createElement("div");
+  const heading = document.createElement("h2");
+  heading.textContent = SCENE.title;
+  const text = document.createElement("p");
+  text.textContent = SCENE.text;
+  const choices = document.createElement("ul");
+  for (const choice of SCENE.choices) {
+    const item = document.createElement("li");
+    item.textContent = choiceLabel(choice.id);
+    choices.append(item);
+  }
+  const people = document.createElement("ul");
+  for (const target of SCENE.targets.filter((each) => each.id !== "place")) {
+    const item = document.createElement("li");
+    item.textContent = target.name;
+    people.append(item);
+  }
+  left.append(heading, text, "Choices:", choices, "Characters:", people);
+  const hero = document.createElement("h2");
+  hero.textContent = SCENE.hero;
+  const skills = document.createElement("div");
+  skills.className = "skills";
+  for (const skill of SKILLS) {
+    const cell = document.createElement("span");
+    cell.textContent = `${skill.name} ${skill.bonus >= 0 ? "+" : ""}${String(skill.bonus)}`;
+    skills.append(cell);
+  }
+  right.append(hero, skills);
+  scene.append(left, right);
+}
+
+// One worker per model, so a slow chat answer never holds up the live embedding column.
+function startWorker(onReply: (reply: PocReply) => void): Worker {
+  const worker = new Worker(new URL("./slm-poc-worker.ts", import.meta.url), {
+    type: "module",
+  });
+  worker.addEventListener("message", (event: MessageEvent<PocReply>) => {
+    onReply(event.data);
+  });
+  return worker;
+}
+const send = (worker: Worker, request: PocRequest): void => {
+  worker.postMessage(request);
+};
+
+// What each approach said about the action being suggested, for the history table.
+interface Row {
+  readonly action: string;
+  keywords: string;
+  embed: string;
+  chat: string;
+  readonly cells: HTMLTableCellElement[];
+}
+let row: Row | null = null;
+function update(field: "keywords" | "embed" | "chat", text: string): void {
+  if (row === null) return;
+  row[field] = text;
+  const cell = row.cells[{ keywords: 1, embed: 2, chat: 3 }[field]];
+  if (cell) cell.textContent = text;
+}
+function newRow(text: string): void {
+  const tr = document.createElement("tr");
+  const cells = [0, 1, 2, 3].map(() => document.createElement("td"));
+  tr.append(...cells);
+  $("history").prepend(tr);
+  const [first] = cells;
+  if (first) first.textContent = text;
+  row = { action: text, keywords: "", embed: "", chat: "", cells };
+}
+
+function showKeywords(guess: KeywordGuess): void {
+  const choice =
+    guess.choice === null
+      ? "no match → general outcome"
+      : `${choiceLabel(guess.choice)} (${String(guess.overlap)} shared word${guess.overlap === 1 ? "" : "s"})`;
+  list($("keywords"), [
+    ["Skill", skillName(guess.skill)],
+    ["Target", targetName(guess.target)],
+    ["Choice", choice],
+    ["Time", "< 1 ms"],
+  ]);
+  update(
+    "keywords",
+    `${skillName(guess.skill)} · ${targetName(guess.target)} · ${guess.choice ?? "no match"}`,
+  );
+}
+
+// Embeddings: cosine scores against each label, top skill, top target, best choice over the threshold.
+let lastEmbed: Extract<PocReply, { type: "embed" }> | null = null;
+let embedRuns = 0;
+const top = (
+  scored: readonly Scored[],
+  name: (id: string) => string,
+  count: number,
+): string =>
+  scored
+    .slice(0, count)
+    .map((each) => `${name(each.id)} ${each.score.toFixed(2)}`)
+    .join(", ");
+function showEmbed(): void {
+  if (lastEmbed === null) return;
+  const [best] = lastEmbed.choices;
+  const [skill] = lastEmbed.skills;
+  const [target] = lastEmbed.targets;
+  const limit = Number(threshold.value);
+  // A check choice only matches when it rolls the suggested skill; a bluff isn't "talk your way past".
+  const bestSkill = SCENE.choices.find((each) => each.id === best?.id)?.skill;
+  const sameSkill = bestSkill === undefined || bestSkill === skill?.id;
+  const matched = best !== undefined && best.score >= limit && sameSkill;
+  const choice =
+    best === undefined
+      ? "—"
+      : matched
+        ? `${choiceLabel(best.id)} ${best.score.toFixed(2)}`
+        : best.score < limit
+          ? `no match → general outcome (best ${best.id} ${best.score.toFixed(2)} < ${limit.toFixed(2)})`
+          : `no match → general outcome (${best.id} ${best.score.toFixed(2)} rolls ${skillName(bestSkill ?? null)}, not ${skillName(skill?.id ?? null)})`;
+  list($("embed"), [
+    ["Skill", top(lastEmbed.skills, skillName, 3)],
+    ["Target", top(lastEmbed.targets, targetName, 2)],
+    ["Choice", choice],
+    ["Time", `${ms(lastEmbed.ms)}${embedRuns === 1 ? " (first, cold)" : ""}`],
+  ]);
+  update(
+    "embed",
+    `${skillName(skill?.id ?? null)} · ${targetName(target?.id ?? "")} · ${matched ? best.id : "no match"} · ${ms(lastEmbed.ms)}`,
+  );
+}
+
+function progress(status: HTMLElement, loaded: number, total: number): void {
+  status.textContent = `Downloading ${mb(loaded)} of ${mb(total)} (${total > 0 ? ((100 * loaded) / total).toFixed(0) : "0"}%)…`;
+}
+const readyText = (reply: Extract<PocReply, { type: "ready" }>): string =>
+  `Ready: ${mb(reply.bytes)} on ${reply.device} (${reply.dtype}), loaded in ${reply.seconds.toFixed(1)} s`;
+
+const embedStatus = $("embed-status");
+const embedWorker = startWorker((reply) => {
+  if (reply.type === "progress")
+    progress(embedStatus, reply.loaded, reply.total);
+  else if (reply.type === "ready") embedStatus.textContent = readyText(reply);
+  else if (reply.type === "error") {
+    embedStatus.textContent = reply.message;
+    embedStatus.classList.add("bad");
+  } else if (reply.type === "embed" && reply.id === requestId) {
+    embedRuns += 1;
+    lastEmbed = reply;
+    showEmbed();
+  }
+});
+
+// Chat: the model writes JSON; anything outside the scene's ids is shown as invalid, not fixed.
+let chatWorker: Worker | null = null;
+let chatRuns = 0;
+const chatStatus = $("chat-status");
+const chatLine = document.createElement("div");
+chatStatus.append(chatLine);
+function showChat(raw: string, time: number): void {
+  chatRuns += 1;
+  let parsed: { skill?: unknown; target?: unknown; choice?: unknown } = {};
+  let problem = "";
+  try {
+    parsed = JSON.parse(/\{[\s\S]*?\}/.exec(raw)?.[0] ?? "") as typeof parsed;
+  } catch {
+    problem = "not JSON";
+  }
+  const valid = (value: unknown, ids: readonly string[]): string | null =>
+    typeof value === "string" && ids.includes(value) ? value : null;
+  const skill = valid(
+    parsed.skill,
+    SKILLS.map((each) => each.id),
+  );
+  const target = valid(
+    parsed.target,
+    SCENE.targets.map((each) => each.id),
+  );
+  const choice =
+    parsed.choice === null || parsed.choice === "null"
+      ? "none"
+      : valid(
+          parsed.choice,
+          SCENE.choices.map((each) => each.id),
+        );
+  const show = (
+    value: string | null,
+    name: (id: string) => string,
+    said: unknown,
+  ): string =>
+    value === null
+      ? `invalid: ${said === undefined ? "missing" : JSON.stringify(said)}`
+      : name(value);
+  list($("chat"), [
+    ["Skill", show(skill, skillName, parsed.skill)],
+    ["Target", show(target, targetName, parsed.target)],
+    [
+      "Choice",
+      choice === "none"
+        ? "no match → general outcome"
+        : show(choice, choiceLabel, parsed.choice),
+    ],
+    ["Time", `${ms(time)}${chatRuns === 1 ? " (first, cold)" : ""}`],
+    ["Raw", problem === "" ? raw : `${problem}: ${raw}`],
+  ]);
+  update(
+    "chat",
+    `${skill === null ? "invalid" : skillName(skill)} · ${target === null ? "invalid" : targetName(target)} · ${choice ?? "invalid"} · ${ms(time)}`,
+  );
+}
+$("chat-on").addEventListener("change", (event) => {
+  const on = (event.target as HTMLInputElement).checked;
+  if (!on) {
+    chatWorker?.terminate();
+    chatWorker = null;
+    chatLine.textContent = "";
+    return;
+  }
+  chatLine.textContent = "Loading…";
+  chatWorker = startWorker((reply) => {
+    if (reply.type === "progress")
+      progress(chatLine, reply.loaded, reply.total);
+    else if (reply.type === "ready") chatLine.textContent = readyText(reply);
+    else if (reply.type === "error") {
+      chatLine.textContent = reply.message;
+      chatLine.classList.add("bad");
+    } else if (reply.type === "chat" && reply.id === requestId) {
+      showChat(reply.raw, reply.ms);
+    }
+  });
+  send(chatWorker, { kind: "chat", id: 0, text: "" });
+});
+
+let requestId = 0;
+function suggest(withChat: boolean): void {
+  const text = action.value.trim();
+  if (text === "") return;
+  requestId += 1;
+  // Only Suggest (or a sample) adds a row to the history; live typing just refreshes the columns.
+  if (withChat) newRow(text);
+  else row = null;
+  showKeywords(keywordGuess(text));
+  send(embedWorker, { kind: "embed", id: requestId, text });
+  if (withChat && chatWorker !== null) {
+    $("chat").replaceChildren("Thinking…");
+    send(chatWorker, { kind: "chat", id: requestId, text });
+  }
+}
+
+drawScene();
+send(embedWorker, { kind: "embed", id: 0, text: "" });
+let typing: ReturnType<typeof setTimeout> | undefined;
+action.addEventListener("input", () => {
+  clearTimeout(typing);
+  typing = setTimeout(() => {
+    suggest(false);
+  }, 400);
+});
+$("suggest").addEventListener("click", () => {
+  suggest(true);
+});
+threshold.addEventListener("input", () => {
+  $("threshold-value").textContent = Number(threshold.value).toFixed(2);
+  showEmbed();
+});
+for (const sample of SAMPLES) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = sample;
+  button.addEventListener("click", () => {
+    action.value = sample;
+    suggest(true);
+  });
+  $("samples").append(button);
+}

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Re-roll · SLM proof of concept</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <!-- Dev-only page: npm run ui serves it, the build leaves it out, and the app's CSP never sees it. -->
+    <style>
+      body {
+        font:
+          15px/1.45 Georgia,
+          serif;
+        background: #f4ead5;
+        color: #2b1d0e;
+        margin: 0 auto;
+        max-width: 1200px;
+        padding: 16px 24px 48px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 6px;
+        color: #58180d;
+      }
+      .note {
+        color: #6b5a44;
+        font-size: 13px;
+      }
+      .scene,
+      .column {
+        background: #fbf4e4;
+        border: 1px solid #c9b48c;
+        border-radius: 6px;
+        padding: 12px 14px;
+      }
+      .scene {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 8px 24px;
+        margin: 12px 0;
+      }
+      .scene ul {
+        margin: 4px 0;
+        padding-left: 18px;
+      }
+      .skills {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        font-size: 13px;
+        gap: 0 12px;
+      }
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        padding: 8px;
+        min-height: 56px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 6px 0 12px;
+      }
+      button {
+        font: inherit;
+        font-size: 13px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .column dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 10px;
+        margin: 8px 0 0;
+        font-size: 14px;
+      }
+      .column dt {
+        color: #6b5a44;
+      }
+      .column dd {
+        margin: 0;
+      }
+      .status {
+        font-size: 12px;
+        color: #6b5a44;
+        min-height: 2.6em;
+      }
+      .bad {
+        color: #a01c1c;
+      }
+      pre {
+        white-space: pre-wrap;
+        font-size: 12px;
+        margin: 4px 0 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+        margin-top: 16px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #d8c7a3;
+        text-align: left;
+        padding: 4px 6px;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Free action → suggestion: on-device model proof of concept</h1>
+    <p class="note">
+      A throwaway page. The player would always confirm the suggestion before
+      rolling, so no save depends on a model. Keywords need nothing; the
+      embedding model (≈23 MB) downloads on load; the chat model downloads only
+      when switched on.
+    </p>
+    <section class="scene" id="scene"></section>
+    <label for="action"><b>What do you do?</b></label>
+    <textarea
+      id="action"
+      placeholder="I try to calm the frightened horse"
+    ></textarea>
+    <div class="row">
+      <button id="suggest" type="button">Suggest</button>
+      <span id="samples"></span>
+      <label
+        >Match threshold
+        <input
+          id="threshold"
+          type="range"
+          min="0.2"
+          max="0.8"
+          step="0.01"
+          value="0.45"
+        />
+        <output id="threshold-value">0.45</output></label
+      >
+    </div>
+    <div class="columns">
+      <section class="column">
+        <h2>No model: keywords</h2>
+        <div class="status">Instant; nothing to download.</div>
+        <dl id="keywords"></dl>
+      </section>
+      <section class="column">
+        <h2>Model A: sentence embeddings</h2>
+        <div class="status" id="embed-status">Loading…</div>
+        <dl id="embed"></dl>
+      </section>
+      <section class="column">
+        <h2>Model B: small chat model</h2>
+        <div class="status" id="chat-status">
+          <label
+            ><input id="chat-on" type="checkbox" /> Switch on
+            Qwen2.5-0.5B-Instruct (483 MB q4f16 on WebGPU, 786 MB q4 on CPU).
+            Runs on Suggest only.</label
+          >
+        </div>
+        <dl id="chat"></dl>
+      </section>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Action</th>
+          <th>Keywords</th>
+          <th>Embeddings</th>
+          <th>Chat model</th>
+        </tr>
+      </thead>
+      <tbody id="history"></tbody>
+    </table>
+    <script type="module" src="./slm-poc.ts"></script>
+  </body>
+</html>
