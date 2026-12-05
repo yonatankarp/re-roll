@@ -33,6 +33,7 @@ const restrictImports = (...patterns) => ({
 
 export default defineConfig([
   globalIgnores([
+    "kotlin/",
     "node_modules/",
     "out/",
     "coverage/",
