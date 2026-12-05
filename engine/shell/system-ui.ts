@@ -180,6 +180,15 @@ export interface SheetView {
   readonly tags?: readonly string[]; // such as conditions
   readonly sections: readonly SheetSection[];
   readonly print?: PrintSheet; // laid out for paper; without it, the sections print in one column
+  readonly form?: FormSheet; // a fillable PDF of the system's own sheet, where the player keeps one
+}
+
+// A form-fillable PDF in the content folders and what to write in it, by field name: text, or a box ticked.
+// The shell fills the player's copy and saves it; without the file it prints the sheet instead.
+export interface FormSheet {
+  readonly path: string; // a content path, such as books/assets/...
+  readonly fields: Readonly<Record<string, string | boolean>>;
+  readonly textSize?: number; // for the multi-line fields, which otherwise grow their text to fill the box
 }
 
 // A character sheet laid out by the system to print or save as a PDF. A list row's detail prints under it,

@@ -3,6 +3,7 @@ import type { GamePage } from "./game-page.ts";
 import { button, el, lookArt, picture, replaceKeepingOpen } from "./dom.ts";
 import { meter, renderSheet } from "./sheet-view.ts";
 import { printSheet } from "./print-sheet.ts";
+import { fillSheet } from "./fill-sheet.ts";
 
 // The top bar's summary of the player, and the character sheets with a tab for each party member.
 
@@ -116,6 +117,22 @@ export function drawSheets(
     });
   });
   print.className = "print-button";
+  // The system's own sheet, filled in, where the player keeps a copy of its form; otherwise the printed one.
+  const fill = button("Fill official sheet", () => {
+    const form = shown?.form;
+    if (!shown || !form) return;
+    page.ctx.act(
+      async () => {
+        if (await fillSheet(page.ctx.game, form, shown.title)) return;
+        page.ctx.say(
+          `The official sheet isn't in your content folder (${form.path}), so here is Re-roll's own to print.`,
+        );
+        await printSheet(shown);
+      },
+      { busy: "", failed: "The official sheet couldn't be filled." },
+    );
+  });
+  fill.className = "print-button";
   page.sheetTabs.replaceChildren(
     ...(view.sheets.length > 1
       ? view.sheets.map((item) => {
@@ -136,6 +153,7 @@ export function drawSheets(
         })
       : []),
     ...(shown ? [print] : []),
+    ...(shown?.form ? [fill] : []),
   );
   page.fullSheet.replaceChildren(...panels);
 }

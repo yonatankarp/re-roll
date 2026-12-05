@@ -5,6 +5,7 @@ import { PregenSchema } from "../plugins/systems/dnd5.5e/core/schemas.ts";
 import { freshActor } from "../plugins/systems/dnd5.5e/core/state.ts";
 import { dndUi } from "../plugins/systems/dnd5.5e/ui/index.ts";
 import { printSheet } from "../plugins/systems/dnd5.5e/ui/print-sheet.ts";
+import { OFFICIAL_SHEET } from "../plugins/systems/dnd5.5e/ui/official-sheet.ts";
 import { testRun } from "./feat-fixtures.ts";
 
 const titles = (print: PrintSheet) =>
@@ -83,9 +84,21 @@ describe("the printed character sheet", () => {
       },
       [{ label: "Save DC", value: "13" }],
       [
-        { level: 0, slots: null, spells: [{ label: "Light", value: "" }] },
-        { level: 1, slots: "●●", spells: [{ label: "Bless", value: "" }] },
-        { level: 2, slots: null, spells: [] },
+        {
+          level: 0,
+          slots: null,
+          max: 0,
+          left: 0,
+          spells: [{ label: "Light", value: "" }],
+        },
+        {
+          level: 1,
+          slots: "●●",
+          max: 2,
+          left: 2,
+          spells: [{ label: "Bless", value: "" }],
+        },
+        { level: 2, slots: null, max: 0, left: 0, spells: [] },
       ],
     );
     expect(titles(print)).toEqual([
@@ -135,7 +148,7 @@ describe("the printed character sheet", () => {
     ]);
   });
 
-  it("prints a level 5 cleric's header, spells by level with slots, and casting numbers", async () => {
+  it("prints a level 5 cleric's header, spells by level with slots, and casting numbers, and fills the official sheet's form", async () => {
     const run = await testRun();
     const pregen = PregenSchema.parse(run.content("srd52:pregen/cleric"));
     const [first] = pregen.build.levels;
@@ -191,5 +204,22 @@ describe("the printed character sheet", () => {
       band.columns.flat().flatMap((section) => section.rows),
     );
     expect(all.some((row) => "option" in row)).toBe(false);
+    // The official sheet's form, from the same numbers: its odd field names, boxes and spell lines.
+    const { form } = sheet;
+    expect(form.path).toBe(OFFICIAL_SHEET);
+    expect(form.fields).toMatchObject({
+      CharacterName: "Aldane",
+      ClassLevel: "Cleric 5",
+      "Race ": "Human",
+      "SlotsTotal 19": "4",
+      "SlotsTotal 21": "2",
+      "Spells 1015": "Bless", // the first level 1 line, which the form numbers out of order
+      "Check Box 251": true, // and its prepared box
+      GP: "12",
+    });
+    expect(form.fields["SlotsRemaining 19"]).toBeUndefined(); // that box is the slots spent: none
+    // A ticked proficiency box beside each proficient save, and an empty one beside the rest.
+    expect(form.fields["Check Box 21"]).toBe(true); // Wisdom
+    expect(form.fields["Check Box 11"]).toBe(false); // Strength
   });
 });

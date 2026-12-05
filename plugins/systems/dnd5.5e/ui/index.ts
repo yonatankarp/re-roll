@@ -69,6 +69,7 @@ import {
 } from "../core/state.ts";
 import { parseState } from "./parse-state.ts";
 import { printSheet } from "./print-sheet.ts";
+import { officialSheet } from "./official-sheet.ts";
 import {
   type KnownAction,
   type Stats,
@@ -773,6 +774,12 @@ function sheetOf(
   const spellLevels = Array.from({ length: 10 }, (_, level) => ({
     level,
     slots: level === 0 ? null : (slots[level - 1] ?? null),
+    max: level === 0 || !stats.spellAbility ? 0 : (stats.slots[level - 1] ?? 0),
+    left:
+      level === 0 || !stats.spellAbility
+        ? 0
+        : (stats.slots[level - 1] ?? 0) -
+          (player.resourcesSpent[`slot:${String(level)}`] ?? 0),
     spells: spells
       .filter((action) => action.spellLevel === level)
       .map((action) => ({
@@ -1008,33 +1015,44 @@ function sheetOf(
     ],
   };
   const purse = Math.round((gold ?? 0) * 100); // in copper, as coins() counts it
+  const vitals = {
+    ac: String(stats.ac),
+    initiative: signed(stats.initiative),
+    speed: String(stats.speed),
+    proficiency: signed(stats.proficiency),
+    inspiration: player.heroicInspiration,
+    hp: String(player.hp),
+    maxHp: String(stats.maxHp),
+    tempHp: player.tempHp > 0 ? String(player.tempHp) : "",
+    hitDice: hitDiceLeft(player, access),
+    hitDiceOf: String(stats.level),
+    deathSaves: player.deathSaves,
+    coins: {
+      gp: Math.floor(purse / 100),
+      sp: Math.floor(purse / 10) % 10,
+      cp: purse % 10,
+    },
+    passivePerception: String(perception),
+  };
+  const printCasting =
+    casting.length > 0
+      ? [{ label: "Spellcasting class", value: classes }, ...casting]
+      : [];
   return {
     ...sheet,
     print: printSheet(
       sheet.sections,
       fields,
-      {
-        ac: String(stats.ac),
-        initiative: signed(stats.initiative),
-        speed: String(stats.speed),
-        proficiency: signed(stats.proficiency),
-        inspiration: player.heroicInspiration,
-        hp: String(player.hp),
-        maxHp: String(stats.maxHp),
-        tempHp: player.tempHp > 0 ? String(player.tempHp) : "",
-        hitDice: hitDiceLeft(player, access),
-        hitDiceOf: String(stats.level),
-        deathSaves: player.deathSaves,
-        coins: {
-          gp: Math.floor(purse / 100),
-          sp: Math.floor(purse / 10) % 10,
-          cp: purse % 10,
-        },
-        passivePerception: String(perception),
-      },
-      casting.length > 0
-        ? [{ label: "Spellcasting class", value: classes }, ...casting]
-        : [],
+      vitals,
+      printCasting,
+      spellLevels,
+    ),
+    form: officialSheet(
+      player.name,
+      sheet.sections,
+      fields,
+      vitals,
+      printCasting,
       spellLevels,
     ),
   };

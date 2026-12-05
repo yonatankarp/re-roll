@@ -3,7 +3,7 @@
 // block, attacks, equipment and coins in the middle, features on the right, and the spells on a page of their
 // own. The look is the game's own.
 
-interface Row {
+export interface Row {
   readonly label: string;
   readonly value: string;
   readonly detail?: string;
@@ -11,7 +11,7 @@ interface Row {
   readonly marked?: boolean;
 }
 
-interface Section {
+export interface Section {
   readonly title: string; // empty for a group of boxes with no heading
   readonly rows: readonly Row[];
   readonly layout?: "list" | "boxes" | "marks";
@@ -21,6 +21,8 @@ interface Section {
 export interface SpellLevel {
   readonly level: number; // 0 for cantrips
   readonly slots: string | null; // such as "●●○", or null with no slots of the level
+  readonly max: number; // slots of the level, 0 for cantrips
+  readonly left: number;
   readonly spells: readonly Row[];
 }
 
