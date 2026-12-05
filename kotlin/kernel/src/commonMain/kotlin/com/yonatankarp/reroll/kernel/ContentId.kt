@@ -1,17 +1,4 @@
-package reroll.kernel
-
-import kotlin.jvm.JvmInline
-
-@JvmInline
-value class PluginId private constructor(val value: String) {
-    override fun toString(): String = value
-
-    companion object {
-        private val PATTERN = Regex("[a-z0-9][a-z0-9.-]*")
-
-        fun parse(text: String): PluginId? = if (PATTERN.matches(text)) PluginId(text) else null
-    }
-}
+package com.yonatankarp.reroll.kernel
 
 /** How content refers to content: `plugin:kind/name`. */
 data class ContentId(val plugin: PluginId, val kind: String, val name: String) {
@@ -23,7 +10,7 @@ data class ContentId(val plugin: PluginId, val kind: String, val name: String) {
     override fun toString(): String = "$plugin:$kind/$name"
 
     companion object {
-        private val KIND = Regex("[a-z][a-z-]*")
+        internal val KIND = Regex("[a-z][a-z-]*")
         private val NAME = Regex("[a-z0-9][a-z0-9-]*")
 
         fun parse(text: String): ContentId? {

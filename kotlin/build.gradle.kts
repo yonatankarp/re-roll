@@ -1,3 +1,3 @@
 plugins {
-    kotlin("multiplatform") version "2.5.0" apply false
+    alias(libs.plugins.kotlin.multiplatform) apply false
 }

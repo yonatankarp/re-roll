@@ -1,4 +1,4 @@
-package reroll.kernel
+package com.yonatankarp.reroll.kernel
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -7,6 +7,15 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class ContentIdTest {
+    // PluginId.of is for ids written in code: the same rule as parse, but a bad id is an error, not a null.
+    @Test
+    fun aPluginIdWrittenInCodeMustBeValid() {
+        assertEquals(PluginId.parse("phb.2024"), PluginId.of("phb.2024"))
+        for (text in listOf("", "Not Valid", "-srd52")) {
+            assertFailsWith<IllegalArgumentException>("\"$text\"") { PluginId.of(text) }
+        }
+    }
+
     @Test
     fun splitsAnIdIntoPluginKindAndName() {
         val id = assertNotNull(ContentId.parse("phb.2024:monster-family/goblin-warrior-2"))

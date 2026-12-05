@@ -1,0 +1,9 @@
+package com.yonatankarp.reroll.testing.d6
+
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+
+data class GainLuck(val amount: Int) : SystemEffect {
+    init {
+        require(amount >= 1) { "Luck is gained one or more at a time, not $amount" }
+    }
+}

@@ -1,11 +1,21 @@
-package reroll.kernel
+package com.yonatankarp.reroll.kernel
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class VersionTest {
+    // CaretRange.of is for ranges written in code: the same rule as parse, but a bad range is an error, not a null.
+    @Test
+    fun aRangeWrittenInCodeMustBeValid() {
+        assertEquals("^1.2", CaretRange.of("^1.2").toString())
+        for (text in listOf("", "1", "^", "^1.2.3.4")) {
+            assertFailsWith<IllegalArgumentException>("\"$text\"") { CaretRange.of(text) }
+        }
+    }
+
     // The same table the TypeScript engine is held to (tests/semver.test.ts), which follows npm's caret rules.
     @Test
     fun caretRangeAcceptsWhatNpmWould() {

@@ -1,9 +1,9 @@
 plugins {
-    kotlin("multiplatform")
+    alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(libs.versions.jdk.get().toInt())
     jvm()
     sourceSets {
         commonTest.dependencies { implementation(kotlin("test")) }

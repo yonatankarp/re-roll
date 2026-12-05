@@ -1,13 +1,14 @@
 // The Kotlin rewrite of Re-roll. Self-contained: when it replaces the TypeScript game, this folder becomes the repo root.
 //
 // Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only):
-//   kernel            Domain core: ids, versions, dice. Depends on nothing.
+//   kernel            Domain core: ids, versions, dice, content kinds and the GameSystem seam a rule system
+//                     implements. Depends on nothing.
+//   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on kernel only, as a plugin would.
 // To come, in this order, each with the tests that prove it:
 //   story             Domain: scenes, clocks, secrets. Depends on kernel.
-//   run               Application: plugin registry, turn loop, saves, and the ports (Storage, ContentSource) they need.
-//   sdk               The only module a plugin may depend on. Re-exports kernel and story.
-//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on sdk only.
-//   adapters/*        Driven adapters for run's ports: YAML content, file storage.
+//   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
+//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on kernel only.
+//   adapters/*        Driven adapters for run's ports: YAML content, JSON saves. The only place a file format appears.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
 pluginManagement {
     repositories {
@@ -20,3 +21,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "re-roll"
 include(":kernel")
+include(":testing:system-d6")

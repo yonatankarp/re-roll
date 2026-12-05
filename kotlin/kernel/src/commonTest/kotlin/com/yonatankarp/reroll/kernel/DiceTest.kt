@@ -1,4 +1,4 @@
-package reroll.kernel
+package com.yonatankarp.reroll.kernel
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,4 +1,4 @@
-package reroll.kernel
+package com.yonatankarp.reroll.kernel
 
 /** The state of an sfc32 generator. It uses only integer operations, so every platform gives the same sequence. */
 data class RngState(val a: Int, val b: Int, val c: Int, val d: Int) {
@@ -40,39 +40,3 @@ private fun cyrb128(text: String): RngState {
     h1 = h1 xor h2 xor h3 xor h4
     return RngState(h1, h2 xor h1, h3 xor h1, h4 xor h1)
 }
-
-/** The only source of chance the domain may use. */
-interface Dice {
-    /** A whole number from 0 up to, but not including, [count]. */
-    fun below(count: Int): Int
-
-    /** A whole number from 1 to [sides]. */
-    fun roll(sides: Int): Int = below(sides) + 1
-}
-
-data class DiceRoll(val below: Int, val value: Int)
-
-/** Dice that remember what they rolled and where they stopped, so a run can log both and carry on later. */
-class SeededDice(start: RngState) : Dice {
-    var state: RngState = start
-        private set
-    private val recorded = mutableListOf<DiceRoll>()
-    val rolls: List<DiceRoll> get() = recorded
-
-    override fun below(count: Int): Int {
-        require(count >= 1) { "Dice can't roll below $count" }
-        // Rejecting the uneven tail avoids the bias a plain modulo would give.
-        val limit = UINT32_RANGE - UINT32_RANGE % count
-        while (true) {
-            val (next, drawn) = state.next()
-            state = next
-            if (drawn.toLong() < limit) {
-                val value = (drawn.toLong() % count).toInt()
-                recorded += DiceRoll(count, value)
-                return value
-            }
-        }
-    }
-}
-
-private const val UINT32_RANGE = 1L shl 32
