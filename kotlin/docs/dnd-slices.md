@@ -1,0 +1,989 @@
+# Kotlin rewrite: the D&D 5.5e track (slices D1 to D30)
+
+This file is the source of truth for the D&D track: edit it here, each session under its own slices' sections.
+Scripts named below (`oracle-dnd-*.ts`, `mutate-dnd*.py`, `gen-dnd-*.py`) lived in the session scratchpad of the
+machine that ran them and are not in the repository.
+
+Read-only design at first. Replaces placeholder slices 17 to 26 of
+`kotlin-slices.md` (the engine track; its slices are called
+"E<n>" below, e.g. E9 is the registry).
+
+How this was read. Read fully by me: `engine/kernel/system.ts`, `plugins/systems/dnd5.5e/core/index.ts`,
+`core/rules.ts`, every Kotlin file under `kotlin/kernel/.../system`, `D6System` and its types, the story port
+(`Rules`, `StoryFrame`, `RunFrame`, `Choice`, `EncounterOutcomes`), the engine plan up to section 3 and its headings.
+Surveyed by four read-only sub-agents (their coverage notes are repeated in section 6 as risks): schemas + stats +
+character files; the combat spine and spatial helpers; effects + reactions + add-on subsystems; between-fights
+rules + `state.ts` + tests + shipped data. NOT read line by line: the 96 leaf-effect, 262 passive and 103 modifier
+variants, `stats/character.ts` past line ~420, `worth.ts`, `leaf.ts` 910-1830, `areas.ts`, `school.ts`, test
+bodies. Nothing under any `books/` was opened. Oracle probe that proves the method works:
+`oracle-dnd-probe.ts` (run with `node <file>.ts` under Node 26,
+which strips types itself; there is no `tsx` in the worktree and none is needed).
+
+Naming rule (owner): an id value class is nested in the type it identifies and named `Id` (`Spell.Id`,
+`Monster.Id`, `CharacterClass.Id`), `@JvmInline value class Id(val value: String)`, validated, `toString()` = value.
+The same holds for any value object that belongs to exactly one type: nested and named without the owner's prefix
+(`Spell.Level`, `Weapon.Property`, `Actor.DeathSaves`, `Activation.Cost`). A value object several types share
+(`AbilityScore`, `DamageType`, `DiceExpression`, `Size`, `CreatureType`, `Duration`, `Dc`, `Coins`, `Level`) or with no
+owner stays top-level. Kernel/story ids are written in their future form here: `Encounter.Id`, `Scene.Id`,
+`Actor.Id` (today `EncounterId`, `SceneId`, `ActorId`), `Option.Id`, `Outcome.Key`.
+
+---
+
+## 1. Inventory of the TS plugin
+
+`plugins/systems/dnd5.5e/` is 86.8k lines: `core/` about 77k, `ui/` about 9.7k.
+
+| Area | Files | Lines | What it does | Depends on |
+|---|---|---|---|---|
+| System definition | `core/index.ts` | 760 | `defineSystem`: 40-odd content kinds, 26 story effects/predicates, 105 frame kinds, settings, `createRun`, `resolveCheck`, `startEncounter`, `nextDecision`, `rests`, `sceneEntered`, `sceneActions`, `decidePolicy`, `tactical`. Wraps every frame in `withReveal` (fog) | everything |
+| Content schemas | `schemas.ts`, `schemas/*` (20) | 6.7k | zod shapes of every content kind. Three big unions: `LeafEffect` 96 kinds, `Passive` 262, `Modifier` 103. `Resolution` = automatic / attack / save. `Formula` (12 term kinds), `Amount`, `Damage`, `ScaleStep` (5), `Targeting` (self / creatures / area, 7 shapes), `Check` (4 shapes), `ChoiceDef` (10), `ChoiceAnswer` (11), `Item` (6 types) | `#sdk` only. Order: basics → dice → modifiers → effects → activation → passives → features → entry kinds |
+| Plain rules | `rules.ts`, `multiclass.ts`, `carry.ts`, `wounds.ts`, `multiattack-uses.ts`, `feature-rules.ts` | ~450 | `rollD20`, `finalDamage`, `halved`, `concentrationDc`, slot table, carrying, health words | schemas only. Pure |
+| Derived statistics | `stats.ts`, `stats/*` (22) | 6.0k | `deriveStats(actor, access): Stats` (memoized): `characterStats` (one 1,100-line function), `monsterStats`, `summonStats`, abilities, AC, weapons, spell lists, formulas, dice, scaling, item numbers, spell rewrites | schemas, `state.ts` (Actor), and cyclically `metamagic`, `invocations`, `weapon-riders`, `cast-options`, `zones`, `combat/queries`, `environment`, `sight` |
+| State and reducer | `state.ts` | 2.9k | `DndState`, `Actor` (about 60 fields), `ActiveEffect`, 86 event kinds, `applyDndEvent` = `settleSides(settleSummons(settleForms(applyOne)))`, turn advance, damage, death saves, end of combat, rest and time folding | schemas, `forms.ts` (cycle) |
+| Space | `grid.ts`, `targeting.ts`, `sight.ts`, `fog.ts`, `zones.ts` | 2.8k | squares, distance, reachability (Dijkstra), cover (corner to corner), area shapes, light and senses, fog of war, zone geometry and zone modifiers | `grid`/`targeting` pure; the rest need state + content; `grid↔zones`, `sight↔zones` cycles |
+| Combat spine | `combat.ts`, `combat/{start,turn,decisions,options,actions,movement,queries,ids,anchor,strikes,casting,durations}.ts` | 7.2k | start of fight, initiative, turn menu, action payment, movement, opportunity attacks, end of turn, end of combat | state, stats, effects, reactions (cycles) |
+| Attack | `combat/attack.ts`, `combat/attack/*` (21) | 5.0k | attack roll, hit test, crit, reactions to a roll or hit, smites, mastery, miss riders, projectiles, concentration save | spine, effects, reactions |
+| Effect resolution | `combat/effects.ts`, `combat/effects/*` (20) | 7.3k | `resolveAction` (automatic / save / attack), `leafEvents` (one exhaustive switch), `dealEvents` (damage order), `rollSave`, costs, targets, healing, zero HP, spell zones | one strongly connected component with reactions, areas, school, queries, legendary |
+| Reactions and zones in play | `combat/reactions.ts`, `areas.ts`, `school.ts`, `counter.ts`, `dispel.ts` | 6.2k | moments (`react` frames), roll reactions, damage hooks, spell hooks, tables; zone ticks and entry; casting riders; Counterspell; Dispel | effects |
+| Add-on combat subsystems | `combat/{summon,companions,familiar,mounts,grapple,swallow,falling,water,fear,confusion,madness,duel,heads,trade,wish,weapon-spell,ranged-smite,spell-riders,form-choice,damage-choice,check-choice}.ts`, `legendary.ts`, `forms.ts` | 5.6k | each a special case; none is a clean leaf (the spine calls into all of them) | spine, effects |
+| Turn options | `actions.ts`, `actions/*` (13), `tactics.ts` | 3.3k | Dash, Dodge, Disengage, Hide, Help, Shove, Grapple, Study, Search, item use, bonus attacks, weapon mastery, `tacticalPolicy` | spine |
+| Policy | `policy.ts`, `actions/policy.ts`, `worth.ts` | 2.9k | monsters by fixed rules, the party by a worth judge (`makeJudge`), gear and build policies. Rolls no dice (`AVERAGE`) | nearly everything |
+| Class rules | `class-options.ts`, `class-rules.ts`, `trait-rules.ts`, `metamagic.ts`, `invocations.ts`, `weapon-riders.ts`, `cast-options.ts`, `movement-modes.ts` | 3.9k | in-fight class and species hooks | stats, spine |
+| Characters | `character.ts`, `character-sheet.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts`, `variants.ts`, `variant-rules.ts`, `tools.ts` | 4.6k | step-by-step creation, one-sheet creation (point buy), level-up, XP, companions' builds, re-picking answers, story-granted options | stats, content |
+| Between fights | `rest.ts`, `gear.ts`, `shop.ts`, `camp.ts`, `scene.ts`, `explore.ts`, `environment.ts` | 4.4k | rests, treasure and gear, shop, casting between fights, scene damage and gold, scene checks, environment and disease | stats, effects |
+| Import tooling | `import/*` (16) | 9.9k | HTML parsers for book pages | used by CLI only, plus `slugOf` (dispel) and `legendaryOf` (legendary) at run time |
+| Tooling | `lint.ts`, `glossary.ts` | 400 | check-pack lint; UI term linking | — |
+| UI | `ui/*` | 9.7k | board, dice, sound, creation and sheet views | out of scope (section 5.4) |
+
+### Not to be ported
+
+| TS | Why |
+|---|---|
+| `import/*`, `htmlParsers`, `importKinds`, `libraryKind` | Import tooling; never returns to the game seam (engine plan agrees). `slugOf` is 5 lines, re-written where Dispel needs it |
+| `legendary.ts` `legendOf` fallback that parses legendary/lair actions out of `monster.text` | Exists for stat blocks imported before the structured fields. The adapter requires the structured fields; D-late slice reads only them. If shipped `srd52` still has text-only legendary monsters this becomes a content fix, not code (open question Q7) |
+| `lint.ts`, `lint` hook | check-pack tooling; a tools module later |
+| `glossary.ts` | UI data, no mechanics |
+| `FRAME_KINDS`, `EVENT_SCHEMAS`, `frame()`, `dndEvent()`, `NS` string registries | Replaced by sealed `DndFrame`, `DndEvent` (engine plan 0.1) |
+| `combat/ids.ts` `encodeOption`/`parseOption` and every id that policy parses back | Replaced by typed choices (section 2, S6). The "must not change" rule was for saves |
+| Every "older saves" branch: hidden full-health potion option, hidden `create` option, optional `hadDisadvantage`, a creature with no square being in everyone's reach, `distanceFeet(null,…) = 0`, fights with no fog, `ActiveEffect.lasts`, `EffectEnded` with no `casterId`, items with versions counting as their first, creation `order` default, choices "never asked so old saves replay", swaps offered as scene actions for save reasons | Saves are a clean break |
+| `combat/water.ts` `underwater` fight flag | Set by no encounter since #216; only older saves reach it. `UNDERWATER_PASSIVES` used by `environment.ts` stays with the environment slice |
+| 2014-only: `SubclassSchema.edition`, 6-ability backgrounds with no feat, optional tool `ability`, the 2014 trap threat level, Sight Rot `penalty`, `DiseaseRecord.dc` (Cackle Fever 2014), `editionOf`/2014 precedence rank | The game plays 2024 only; a 2014 entry with a 2024 version is reference text. See Q5 for the two variant rules whose ids are `basic-rules-2014` |
+| Module-level caches (`deriveStats` WeakMaps, `fog.ts` Maps, `legendOf`, `circleOptions`, `walksOf`, `auraBuilds`) and `saves.ts` `let echoing` | Hidden state in the domain. Recompute; memoize later only on a measured need, behind a value the caller holds |
+| Dead: `bestSpeed`; types `ClassSwaps`, `DungeonFeature`, `CharacterOption`; barrel re-exports with no consumer (`FinishMoveSchema`, `LingeringSchema`, `MoveSchema`, `runAfterTurnStart`, `runAimArea`, `runMove`, `runPickTargets`, `downedEvents`, `incapacitatedEvents`); duplicate `ForetoldSchema`/`ForetoldUsedSchema` | Unused |
+| `tactical(decision)` regex | Only the bot reads it. Returns in D30 as a typed question on the decision, if the bot still needs it |
+
+---
+
+## 2. Seam fit
+
+### 2.1 Mapping
+
+| Kotlin generic | D&D type | Notes |
+|---|---|---|
+| `State` | `DndState` | actors, combat (nullable), gold, difficulty, ambient, since-long-rest… grows per slice |
+| `AnyCheck` | `DndCheck` (sealed: `Skill`, `Ability`, `Tool`, `Feature`) | TS `CheckSchema`'s four shapes |
+| `AnyEncounter` | `DndEncounter` | id, monsters with counts, battlemap, loot, lair, sunlight |
+| `OwnFrame` | `DndFrame` (sealed, ~100 at the end) | one class per TS frame kind that survives |
+| `Effect` | `DndEffect` (sealed, 24) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
+| `Predicate` | `DndPredicate` (sealed, 3) | `HasInspiration`, `HasGold`, `Understands` |
+| outcomes | `success`, `failure` | no groups |
+
+The D&D module depends on **kernel only**. It never needs `story`: the story reaches it through its own `Rules`
+port, which the run layer implements over `GameSystem`.
+
+### 2.2 Proposed seam changes (for the engine track)
+
+Each is "which type, what member, why". S1 to S4 block the first D slice that implements `GameSystem` (D13);
+everything before D13 needs none of them.
+
+**S1. Handlers must see the state.** `GameSystem.decideCheck(asked, dice)`, `startEncounter(encounter)`,
+`runFrame(frame, dice)`, `applyEffect(effect)`, `decidePolicy(decision)` take no `State`. d6 got away with it
+because its handlers read nothing. Every D&D handler reads the state (a check is the player's character's bonus;
+an attack is two actors' statistics). Proposed signatures:
+`decideCheck(asked, state, dice)`, `startEncounter(encounter, options, state, dice)`,
+`runFrame(frame, state, dice)`, `applyEffect(effect, state, dice)`, `decidePolicy(decision, state)`.
+`applyEffect` needs `dice` too (treasure rolls, scene damage, hit dice). `startEncounter` needs `dice` (initiative).
+The story's `Rules.apply(effect)` is unchanged: whoever implements it closes over state and dice.
+
+**S2. `startEncounter` needs the adventure's plans for how it may end.** Add kernel
+`EncounterOptions(canFlee, defeatContinues, standOffWins)` (already owed by E8) as a parameter. D&D stores all
+three in the fight and they decide how it ends.
+
+**S3. The ways an encounter ends, and the other shared events D&D emits.** `NarrativeEvent` today has
+`ActorDefeated`, `EncounterStarted`, `EncounterEnded` (won only), `GmOpportunity`. D&D emits and the engine reads:
+`EncounterEnded(encounter, outcome: Victory | Defeat | Flee)`, `PartyDefeated`, `ActorDowned(actor)`,
+`LevelGained(actor)`. All four are already in the engine plan's "returns in" table (E8, E11, "D&D slices");
+this confirms the D slices that first emit them: D14 (`EncounterEnded` outcomes, `PartyDefeated`), D17
+(`ActorDowned`), D25 (`LevelGained`). `ItemGained`/`ItemLost`: TS D&D never emits them (grep finds none in core);
+do not add them for D&D.
+
+**S4. The system must be given the run's content, and the cleanest way is at construction.** TS passes
+`content(id)`/`contentIds()` into every call. Proposal: the kernel gains no content parameter anywhere. Instead a
+system is built for a run from that run's content: `class DndSystem(rulebook: Rulebook) : GameSystem<…>`, and the
+registry (E9) is handed a factory by the composition root. The kernel then needs one small type, a
+`fun interface SystemFactory<C> { fun forRun(content: C): GameSystem<…> }` or simply a lambda in `app`. Why: (a) the
+kernel cannot name `Rulebook`, and an untyped `Content.entry(id): ContentEntry?` would force a cast in every D&D
+lookup (rule 3); (b) `holds(predicate, state)` and `nextDecision(state)` need content too (`understands`, the turn
+menu) and would otherwise each grow a parameter. Consequence for d6: `object D6System` stays as it is (it reads no
+content today). `SystemDefinition` (id, sdk, outcomes, content kinds) stays static and separate, which it already is.
+
+**S5. `applyEvent` is too wide.** `applyEvent(state, event: SystemEvent)` accepts any system's events and the
+shared narrative ones, so a D&D reducer written as `when (event)` needs an `else` (rule 3). Proposal: a seventh type
+parameter `OwnEvent : SystemEvent`; `applyEvent(state: State, event: OwnEvent)`; and results that keep the two
+families apart without a cast, e.g. `SystemResult<out E>(events: List<Occurrence<E>>, frames)` with
+`sealed interface Occurrence<out E> { class Told(val event: NarrativeEvent); class Own<E>(val event: E) }`.
+The exact shape is the engine track's; the requirement is: the D&D reducer is handed only `DndEvent`, and the order
+of narrative and own events in one result is kept (the TS log is one ordered list). The TS D&D reducer has no case
+for any narrative event (grep of `state.ts`), so it never needs them.
+
+**S6. A decision must carry what is being asked, typed.** TS policy parses the decision id prefix
+(`dnd5.5e:turn:…`), splits option ids on `|` and reads `decision.resume.payload`. In Kotlin `Decision.resume` is
+private and `decidePolicy` gets a `Decision` it cannot look inside without a cast. Proposal:
+`class Decision<out R : Resume>(id, actor, prompt, options, val resume: R)`, an eighth type parameter
+`OwnResume : Resume` on `GameSystem`, `decidePolicy(decision: Decision<OwnResume>, state)`, and
+`nextDecision(state): Decision<OwnResume>?`. D&D's `DndResume` is then a sealed type (`TurnOf(actor, choices)`,
+`MoveTo(actor, squares)`, `PickTargets(…)`, `Reaction(…)`, `BuildStep(…)` …) whose members hold the typed choices;
+`answered(Option.Id)` finds the choice by the id the resume itself generated. This deletes `encodeOption`/
+`parseOption` and every prefix test. The engine holds `Decision<*>` for story decisions and never sends those to a
+system. If the engine track prefers not to make `Decision` generic, the alternative is a
+`SystemDecision<R>` beside the story's own decision type; either works for D&D.
+
+**S7. `Decision.policy`.** A flag "the system's policy answers this even though the actor is the player" (TS
+`policy: true`, set by `controlledChoice` while a foe controls the player's character). The turn loop (E11) reads
+it. Needed by the charm/dominate slice (D-late), not before; listed so E11 leaves room.
+
+**S8. Typed text answers.** Creation's name step lets the player type. Owed by the engine plan to "slice 21"
+(`Decision.text`, `TextAnswer`). D&D needs it in D26 (creation) and can ship D26 with suggested names only if it
+has not landed; say which when D26 starts.
+
+**S9. Run setup.** `RunSetup(party: List<Actor.Id>, dice)` is too narrow: D&D needs each member's name and role
+(player or companion; a companion is built with a random class not yet taken) and the chosen settings (difficulty,
+variant rules). Add `PartyMember(id, name, role)` and `settings` with `SystemSetting` (both already owed by E10).
+`SystemSetting.Option.undo` (Story difficulty lets the player take back a choice) is read by the session layer,
+not by D&D: the session track adds it.
+
+**S10. Between-scene hooks.** Three optional members (engine plan E-old-18): `rests(state): List<RestOption<Effect>>`,
+`sceneActions(state, here: SceneHere<AnyCheck>): List<SceneAction<Effect>>`, `sceneEntered(state): List<OwnEvent>`.
+Typed where TS had names: a rest or scene action carries the `Effect` value itself, not an effect name plus args.
+`SceneHere(checks: List<AnyCheck>, fights: Boolean)`. `SceneAction.hidden` is dropped (saves compat). Needed by
+D23 (rests), D22 (gear from the sheet), D-late (camp casting, swaps).
+
+**S11. Asking in the middle of a step (`context.ask`).** Ten call sites, all "may the player use a reaction/pick a
+square/pick an option" deep inside a save or damage computation (`playerTakes` in reactions, guards, roll
+reactions, Spell Turning, Feather Fall; `successTeleport`; leaf `choose`). TS throws `Asked`, the engine sets the
+step aside and re-runs it with the same dice and the answers so far. Without `ask` (tests, bots) the reaction is
+simply taken or the first option used. Recommendation: **do not build it until the reactions slices (D-late)**;
+every slice up to milestone B behaves as TS does with no `ask`, which is exactly what the TS bot plays. When it is
+built, keep the replay design (E-old-17) but typed and without exceptions as API: `runFrame(frame, state, dice,
+asker: Asker)` where `Asker.ask(question): Option.Id` is supplied by the engine. The alternative (rewriting ten
+deep computations as continuation frames) changes dice order and is a far larger port risk. Owner decision Q2.
+
+**S12. Precedence hook.** The registry (E9) needs D&D's ranking of plugins when entries of one name collide
+(`phb`, `monster-manual`, `dmg`, others, then `srd52`). A member on `SystemDefinition`:
+`precedence: (PluginId) -> Int` (lower first). The 2014 rank and `edition` hook are not ported.
+
+**Too wide today, harmless, leave:** `SystemDefinition.kinds` (names for saves) — D&D passes none until the save
+adapter (E15) reads them; listing ~200 kinds before that would break rule 5. `contentKinds: Map<String, ContentKind>`
+— D&D lists a kind in the slice that first models it.
+
+**Tightening already in the kernel that D&D must meet:** option ids unique within a decision. TS D&D can repeat
+one (two identical items to pick up use an index, so probably none do); typed choices make ids generated, so
+uniqueness is by construction.
+
+---
+
+## 3. Slices
+
+Module `kotlin/plugins/dnd` (target layout), package root `com.yonatankarp.reroll.dnd`, sub-packages by concept
+(`ability`, `dice`, `damage`, `grid`, `content`, `character`, `creature`, `state`, `combat`, `system`). One concept
+per file. No dependency but `kernel`.
+
+Rules that hold for every slice (not repeated below):
+- **Per-slice loop** as the engine track: oracle script first (`scratchpad/oracle-dnd-<n>.ts`, run with Node 26
+  against the worktree's TS source, output kept as `oracle-dnd-<n>.out`), then types and tests, `./gradlew
+  :plugins:dnd:check`, mutation pass, validator.
+- **Content in tests** is hand-built Kotlin fixtures in `commonTest` (`Srd.kt`: the goblin warrior, the four
+  pregens' class levels, a longsword…), numbers transcribed from shipped `plugins/rules/srd52` YAML (CC-BY, shipped).
+  The oracle loads the same entries through TS `loadAdventure("goblin-ambush")`. No YAML is read by D&D tests.
+- **Driving frames in tests** without the engine: a hand-written `settle(system, state, frames, dice, answers)` in
+  `commonTest` that runs frames, folds events and answers decisions, exactly as TS `tests/feat-fixtures.ts`
+  `settle` does. So no D slice before D30 waits for the engine's turn loop.
+- **Dice order is behaviour.** Kotlin dice are bit-identical to TS for a seed, so tests compare whole outcomes for
+  a seed AND for scripted dice (`ScriptedDice(rolls)`, a hand-written fake like TS `scripted`). A handler that
+  draws in a different order than TS fails its seeded test.
+- **Variants arrive with their reader.** The three unions (96/262/103) are never ported as a block. A slice adds
+  the sealed variants its own code interprets, and a burn-down list (section 5.3) tracks the rest.
+- **Value objects**: `parse` → null, `of` = `requireNotNull(parse)`; ids nested (`Monster.Id`).
+- **Deliberate differences that apply everywhere** (recorded once): typed frames/events/choices instead of kinds,
+  payloads and id codecs; no older-save or 2014 branch; no module caches; money in copper as an `Int`.
+
+### Phase 1: pure rules, kernel as it is today (start now)
+
+**D1. Abilities, skills, proficiency, levels.** Size S.
+Scope: the six abilities, the eighteen skills and the ability each uses, ability scores and their modifier,
+proficiency bonus by level, character level and the XP table.
+TS: `schemas/basics.ts` (abilities, skills, `SKILL_ABILITIES`), `stats/abilities.ts` (`abilityModifier`,
+`proficiencyBonus`, `bestMentalAbility`), `character.ts` (`XP_FOR_LEVEL`, `levelForXp`).
+Types: `enum Ability`; `enum Skill(val ability: Ability)`; `value class AbilityScore` (1..30; `modifier`);
+`class AbilityScores` (one score per ability, cannot miss one; `best(of: Set<Ability>)`); `value class Level`
+(1..20; `proficiencyBonus`); `value class Xp` (>= 0; `level`).
+Depends: kernel only (uses nothing of it yet).
+Oracle: the three functions over every valid input; `SKILL_ABILITIES` printed.
+Edge cases: modifier of odd scores below 10 rounds down (9 → -1, 1 → -5); 30 → +10; proficiency steps at 5, 9,
+13, 17; XP exactly on a threshold, one below, above the level-20 threshold; `bestMentalAbility` tie order.
+
+Deviations (D1 as built, branch `claude/kotlin-dnd`; oracle `oracle-dnd-d1.ts`/`.out`, mutants `mutate-dnd-d1.py`):
+- Packages by part of the rules (owner's rule 11): `ability` (`Ability`, `Ability.Score`, `AbilityScores`, `Skill`) and
+  `progression` (`Level`, `Xp`). Neither reads the other.
+- `Ability.Score` is nested (the owner's nesting example), not a top-level `AbilityScore`. Its `modifier` is an `Int`:
+  no `Ability.Modifier` type, since nothing would read one.
+- `AbilityScores.bestMental()` instead of `best(of: Set<Ability>)`: TS has only `bestMentalAbility`, so a set would
+  have no oracle and no reader. D5's `bestAbilityMod` can widen it.
+- Deliberate differences from TS: a score outside 1..30, a level outside 1..20 and negative XP cannot be built; TS's
+  functions take any number (`proficiencyBonus(21)` is 7, `levelForXp(-1)` is 0). A monster's proficiency bonus (by
+  CR, up to +9) therefore cannot come from `Level`: D8 holds it as the stat block's own number.
+- Abilities and skills are named by their enum names; TS ids (`str`, `animalHandling`) are the YAML adapter's.
+
+Owed by later slices (from the D1 to D3 review):
+- Content with an ability score of 0 or above 30 must go through `Ability.Score.parse` in the adapter and be
+  reported, never through `of`.
+- The slice that consumes `DamageTaken.Healed` (D17) must emit nothing for `Healed(0)`: TS yields no events for `-0`.
+- The slice that ports `worth.ts`/`fog.ts` needs a per-fight share type that rounds as JavaScript does (a half goes
+  up): `Difficulty.partyShare`'s `(a + 1) / 3` and `(3a + 1) / 2` hold only for a third and for half again.
+
+**D2. Dice expressions and the d20 test.** Size S.
+Scope: `NdM` notation, rolling it (with the critical-hit multiplier on the dice count), and the d20 with
+Advantage/Disadvantage, reroll-ones and the third die.
+TS: `schemas/dice.ts` (`DiceSchema`), `stats/dice.ts` (`diceCount`, `rollDiceNotation`, `rerollingOnes`),
+`rules.ts` (`rollD20`).
+Types: `data class DiceExpression(count, sides)` with `parse`/`of` (both >= 1, no leading zero); `enum Edge
+{ None, Advantage, Disadvantage }` with `Edge.of(advantage: Boolean, disadvantage: Boolean)` (both cancel);
+`data class D20Roll(natural, rolls)`; `fun Dice.d20(edge, rerollOnes, thirdDie): D20Roll`;
+`fun DiceExpression.roll(dice, times): Int`.
+Depends: kernel `Dice`.
+Oracle: `rollD20` and `rollDiceNotation` under `createDice(rngFromSeed(seed))` for 20 seeds per option set.
+Edge cases: both edges cancel and draw ONE die; Advantage with third die draws three; reroll-ones rerolls each die
+once and keeps a second 1; `0d6`, `1d0`, `d6`, `01d6`, `1d6+1` refused; multiplier 2 doubles dice, not the total.
+
+Deviations (D2 as built; oracle `oracle-dnd-d2.ts`/`.out`, mutants `mutate-dnd-d2.py`): package `dice`, reads the kernel's `Dice` only.
+- `D20Roll` is a plain class with an internal constructor, not a data class: only `Dice.d20` builds one, so it cannot
+  hold a `natural` that is not among its `rolls`.
+- `d20(edge, rerollOnes, thirdDie)` and `roll(dice, times)` have no default arguments: no main code would read one.
+- Deliberate differences from TS: `roll` refuses `times` below 1 (TS rolls nothing and gives 0; nothing asks for it);
+  `parse` refuses a count or sides beyond an `Int` (TS has no largest number). Both pinned by tests.
+- Not ported here: `rerollingOnes` (its only reader is `rollAmount`, D5) and `diceCount` (it is
+  `DiceExpression.count`).
+- One mutant survives and is equivalent on the JVM, the only target: `\d` for `[0-9]` (both ASCII-only there).
+
+After review: `roll` refuses more dice than an `Int` holds (`count * times`, checked as a `Long`) instead of
+overflowing to no dice at all; TS would roll every one. A deliberate difference, on the smaller surface (`parse`
+still reads `2147483647d1`). The mutant `<` for `<=` on that bound survives: killing it means rolling 2,147,483,647
+dice. The dice are summed with `sumOf` over `1..n`, which draws in the same order as the loop did.
+
+**D3. Damage and what a creature does with it.** Size S.
+Scope: damage types, Resistance/Vulnerability/Immunity/absorption/flat adjustments in SRD order, halving,
+the Concentration DC, the death-save outcome, the difficulty's share of damage to the party, wound words.
+TS: `schemas/basics.ts` (damage types), `rules.ts` (`finalDamage`, `halved`, `concentrationDc`), `state.ts`
+(`deathSaveOutcome`, `DIFFICULTIES`), `combat/effects/damage.ts` (`DAMAGE_TO_PARTY`, the `max(1, round(x*mult))`
+rule), `wounds.ts` (`wounds`).
+Types: `enum DamageType` (13); `class DamageResponse(adjustments, resistances, vulnerabilities, immunities,
+absorbs)` with `fun taken(amount, type): DamageTaken` (`sealed`: `Hurt(amount)`, `Healed(amount)` — TS returns a
+negative number for absorption); `enum Difficulty { Story, Normal, Hard }` with `partyShare(amount)`;
+`sealed interface DeathSave { Revived; Success; Failures(count) }` from `DeathSave.of(natural, total)`;
+`enum Wounds`.
+Depends: nothing.
+Oracle: each function over a table (confirmed by the probe: 7 fire with Resistance and Vulnerability → 6;
+adjustment -10 → 0; absorbed → heals 7; Concentration DC 10, 10, 11, 30, 30 for damage 1, 19, 22, 61, 100).
+Edge cases: adjustment below zero floors at 0 before Resistance; Resistance then Vulnerability, not the reverse
+(7 → 6, not 7); immunity beats everything but absorption; Story share of 1 damage stays 1; death save natural 20,
+natural 1 (two failures), total exactly 10 and 9.
+
+Deviations (D3 as built; oracle `oracle-dnd-d3.ts`/`.out`, mutants `mutate-dnd-d3.py`, generator `gen-dnd-d3.py`):
+- Packages: `damage` (`DamageType`, `DamageResponse`, `DamageTaken`, `halved`, `concentrationDc`), `difficulty`
+  (`Difficulty`), `health` (`DeathSave`, `Wounds`). None reads another.
+- `halved` and `concentrationDc` are top-level functions giving an `Int`; `Dc` arrives with D13.
+- Absorbing no damage, or less than none, is `Healed(0)`. TS returns `-0`, which its caller does not count as
+  negative, so it goes down the damage path and comes to nothing there. Either way nothing happens.
+- `DamageResponse`'s five parts are all required (the test fixture has the defaults).
+- `Difficulty.partyShare` works in whole numbers (`(a + 1) / 3`, `(3a + 1) / 2`) instead of TS's
+  `round(a * share)`: Kotlin's `round` sends a half to the even number and JavaScript's sends it up. Equal on every
+  oracle row (1..40, 99..101, 1000, 1001). It is not told the target's side (D17 asks only for the party) and knows
+  nothing of a fight's lowered share (`combat.damageToParty`, `worth.ts`/`fog.ts`): the slice that ports that needs a
+  share that is not the enum's.
+- `scaledForParty` is not exported, so the oracle repeats its one line over the exported `damageToParty`.
+- `DeathSave.Failures(count)` takes only 1 or 2. `natural` and `total` stay plain `Int`s, as in TS.
+- `Wounds` are enum names, not strings; `healthNote` (UI text over `deriveStats`) is not ported.
+- One mutant survives and is equivalent: `hp > maxHp / 2` for `hp * 2 > maxHp` (the same for whole numbers).
+
+**D4a. The grid: squares, distance, placement, reachable squares.** Size M.
+Scope: a square, feet between squares, the default two-sided layout, placing on a map with start squares, the
+nearest open square, and which squares a mover can reach for a number of feet (difficult terrain, walls, corner
+cutting, occupied squares, squeezing).
+TS: `grid.ts` (`distanceFeet`, `rangeFeet`, `squareKey`/`parseSquare`, `placeSides`, `placeOnMap`, `nearestOpen`,
+`wallSet`, `cutsCorner`, `openedCorners`, `reachableSquares` without the jump option).
+Types: `data class Square(x, y)` (`parse("x,y")`; `feetTo`); `value class Feet` (multiple of 5? TS allows any
+int — keep `Int >= 0`); `class GridSize(width, height)` (>= 1); `class Walls` (set of squares + opened corners);
+`data class Reach(square, feet, path)`; `class Terrain(difficult: Set<Square>)` (grows in D4b/D28);
+`fun reachable(start, feet, grid, walls, blocked, occupied, terrain): List<Reach>`; `Placement.sides(…)`,
+`Placement.onMap(…)`.
+Depends: nothing.
+Oracle: each function on the goblin-ambush road map's wall codes (shipped) and on small hand grids.
+Edge cases: diagonal = 5 ft (Chebyshev); diagonal between two walls is cut unless the corner is opened; difficult
+costs double and an odd remainder strands the mover; an occupied square can be passed (ally) but not stopped on —
+confirm which in the oracle; result order (TS order is the Dijkstra visit order; the Kotlin list must match because
+policy picks "first"); 7 party members wrap to a second row; more creatures than start squares fall back to
+`nearestOpen`.
+Deliberate difference: a creature always has a square (the null-square branches are saves compat).
+
+Deviations (D4a as built; oracle `oracle-dnd-d4a.ts`/`.out`, generator `gen-dnd-d4a.py`, mutants `mutate-dnd-d4a.py`):
+package `grid`, reads the kernel's `ActorId` and no other package.
+- `Square(x, y)` cannot be left of or above the grid (TS: any numbers; its neighbours are bounds-checked after they
+  are built). It has no `parse` and no text key: in TS the key is what a set holds, here the `Square` is. Reading
+  "x,y" text is the adapter's.
+- No `Feet` type: feet are an `Int`, as TS, and a negative allowance reaches nothing. "Any distance" (TS `Infinity`,
+  used only by the corner opening) is `Int.MAX_VALUE` inside `Walls.opening`.
+- No `Terrain` class yet: `reachable` takes `difficult: Set<Square>`. `Terrain` arrives with its second field (D4b).
+- `Walls(squares, openCorners)` with nested `Walls.Corner` (the point where four squares meet, x and y at least 1),
+  not a set of text keys with `open:` entries. `Walls.cutsCorner(from, to)` takes the neighbour stepped to, not
+  `dx, dy`. `Walls.opening(squares, grid, party, foes)` is `openedCorners` and gives the `Walls`; its corners are a
+  set, so the order TS lists them in is not kept (nothing reads it).
+- As in TS, walls do not block by themselves: `reachable` is told `blocked` apart (pinned by the `W` rows).
+- `reachable` has `squeeze` but not `jump` (plan) nor `cost` (Plant Growth's, with its zone slice). Without `cost` a
+  square is never reached more cheaply after it was queued, so TS's "reached more cheaply since" skip and its skip
+  of the step that stays put are dead here and not written; the slice that adds `cost` must bring the first back.
+- `placeOnMap` is `GridSize.place(ids, starts, taken)`: it gives the positions and changes nothing, so the caller
+  adds them to `taken` before placing the other side (TS adds to the caller's set). As TS, a creature with no room
+  gets no square; D14 decides what a fight does with that (the plan's "a creature always has a square").
+- `Placement` is only what `Placement.sides` gives (grid and positions), built by nothing else.
+- `rangeFeet` ("touch" 5, "self" 0) is not here: it arrives with D8's targeting, where a range is first held.
+- Deliberate difference: a grid is at least 1 by 1.
+- Mutation: 148 mutants, then the 15 survivors again after 11 new oracle rows (`mutate-dnd-d4a-b.py`). Nine stayed
+  alive; eight are equivalent and one was not (corrected below): `nearestOpen` not marking its start as seen (it is looked at twice, still taken); a
+  creature past the listed starts wrapping round to an earlier one (always taken by then); a pinch found with one of its two walls only (with one
+  wall the diagonal is walkable, so both squares are in the region or neither); `cutsCorner` with its squares
+  swapped (symmetric); "already costed" for "not cheaper" and keeping the first way in (a square is never reached
+  more cheaply later, see above); and `(width - 2n) / 2` for `(width - (2n - 1)) / 2` (the width is always even).
+  Mutants that never end (a corner opened for ever, a search that revisits) were stopped after a minute and counted
+  as killed.
+- Corrected after review: "stopping at the first creature with no room" is NOT equivalent. With starts
+  `9,9 0,0 9,9` on a 3 by 3 grid and `9,9` taken, the first creature has no room and the second still takes `0,0`.
+  Pinned, with a start off the grid taken as listed, a displaced creature taking the last listed start, a corner cut
+  into a difficult square, and a start that is blocked or outside the grid (`mutate-dnd-d4a-c.py`: 11 of 12 killed;
+  the survivor is `out.isEmpty()` for the no-progress guard, which is what the guard equals while the code is right).
+- Kept as TS: `nearestOpen` gives its start back when that is open even off the grid, and `place` takes a listed
+  start off the grid, so both can give squares outside the grid. `reachable` walks out of a blocked start and in
+  from a start just outside.
+- `Reach` is built only by `reachable` (internal constructor). `Walls.cutsCorner` is internal and refuses a step
+  that is not to a neighbouring square. `Walls.opening` returns when a round opens nothing new, so a mistake there
+  ends instead of hanging.
+- Accepted limits: `Square.feetTo` wraps past 429 million squares apart, and a roll's total past an `Int` (some
+  billion faces); neither is reachable from a map or a stat block.
+- For D14: TS writes `openCorners` into the fight-started payload as an ordered array (`combat/start.ts`); here they
+  are a set, so D14 either pins an order or records that the payload's order may differ. `Walls` gets `equals`, with
+  a test, in the slice that first puts walls in state.
+
+**D4b. The grid: cover and areas.** Size M.
+Scope: cover between two squares by the corner-to-corner method, lines, and whether a point is in an area
+(sphere, cube, emanation, ring, wall, cone, line).
+TS: `grid.ts` (`coverBetween`, `alongLine`, `lineFrom`, `inArea`, map codes `# ~ h t d x` via `codeKeys`),
+`targeting.ts` (`aimSquares`, `covers`, `caughtBy`, `directionName`; NOT `aimScore`/`nextPick`, which are policy, D20).
+Types: `sealed interface Cover { None; Half; ThreeQuarters; Total }` with `acBonus`; `sealed interface Area.Shape`
+(seven, each with its size invariant); `class Area(shape, origin, aim)` with `contains(square)`; `class
+Battlemap(grid, walls, half, threeQuarters, difficult, dim, dark, partyStarts, monsterStarts)` built by
+`Battlemap.of(rows: List<String>)` → sealed result with typed findings (ragged rows, unknown code, too few starts).
+Depends: D4a.
+Oracle: `coverBetween` and `inArea` over grids of points printed as ASCII maps; `BattlemapSchema` on malformed rows.
+Edge cases: creatures give half cover only; total cover when no corner sees any corner; a cone's width at its far
+end; a self-range cube pushed out along the aim; a line of width 5 vs 10; a ring excludes its centre.
+
+**D5. Formulas and amounts.** Size M.
+Scope: the content's arithmetic: a formula (base + terms, with a minimum) evaluated against a creature's numbers,
+and an amount (dice + formula bonus, reroll-ones, half dice, highest) rolled.
+TS: `schemas/dice.ts` (`FormulaSchema`, `AmountSchema`), `stats/formulas.ts` (`evaluateFormula`, `atSlotLevel`),
+`stats/dice.ts` (`rollAmount`, `scaledDice`).
+Types: `sealed interface Formula.Term` — only the kinds a shipped level-1-to-3 SRD pregen feature, SRD weapon or goblin
+uses (expected: `AbilityMod`, `Proficiency`, `ClassLevel`, `Level`, `Scaling`, `SpellMod`; confirm by grepping
+`srd52` YAML in the oracle step; the rest join the burn-down list); `class Formula(base, terms, min)`;
+`interface Numbers` (what a formula may read: ability modifiers, proficiency, level, class levels, scaling values,
+spell ability) — implemented by `Stats` in D9; `class Amount(dice, bonus, …)`; `fun Amount.roll(numbers, dice,
+times): Int`.
+Depends: D1, D2.
+Oracle: `evaluateFormula`/`rollAmount` with a hand-built `Stats` literal.
+Edge cases: `min` applied after the sum; `classLevel` half rounded down vs `roundUp`; half dice rounds up; a
+critical doubles dice but not the bonus; an amount with no dice.
+
+**D6. Equipment: weapons, armour, shields, and Armor Class.** Size M.
+Scope: the three item types a level-1 character wears or wields, weapon proficiency, the attack a weapon gives,
+and AC from armour, shield and Dexterity.
+TS: `schemas/items.ts` (weapon, armor, shield parts only), `stats/weapons.ts` (`weaponProficient`,
+`weaponActivation`, `unarmedStrike`, `plainWeapon`), `stats/armor-class.ts` (`ownAc`, `bestAc` for plain armour),
+`shop.ts` cost unit.
+Types: `sealed interface Item { val id: Item.Id; val name; val cost: Coins?; val weight }` with `Weapon`
+(category, damage `Damage`, properties `Set<Weapon.Property>`, mastery, range), `Armor` (type, base, dex cap,
+strength, stealth disadvantage), `Shield(bonus)`; `enum Weapon.Property` (10); `enum Weapon.Mastery` (8);
+`value class Coins` (copper, >= 0; `parse` of the YAML gp number is the adapter's); `class Damage(amount, type)`;
+`value class ArmorClass`.
+Depends: D1, D2, D3, D5.
+Oracle: `weaponActivation` and `bestAc` for each SRD weapon/armour the four pregens carry.
+Edge cases: finesse takes the better of STR/DEX; versatile; thrown range; heavy armour ignores DEX; medium caps
+at +2; a shield without armour; unarmed strike = 1 + STR mod (confirm); not proficient → no proficiency bonus.
+
+**D7. Classes, species, backgrounds and a character's build.** Size M.
+Scope: the content a build names, the build itself (its base scores, origin and per-level answers), and what
+follows from it without any feature: final ability scores, hit points, class levels, saving-throw and skill
+proficiencies, spell slots (single class and the multiclass table).
+TS: `schemas/classes.ts`, `species.ts`, `backgrounds.ts`, `characters.ts` (`CharacterBuild`, the answer kinds a
+pregen uses), `stats/abilities.ts` (`buildAbilities`), `multiclass.ts` (`multiclassSlots`), the maxHp line of
+`stats/character.ts`, `character.ts` (`levelEntry` hit-point rule).
+Types: `class CharacterClass` (`Id`, hit die, primary abilities, saves, weapon/armour training, spellcasting
+ability, levels: grants, choices, slots, scaling); `class Species` (`Id`, size, speed, traits); `class Background`
+(`Id`, three abilities, feat, skills); `enum Size`; `class CharacterBuild` built by `CharacterBuild.of(…)` →
+sealed result with typed findings (no level, a class with no data for a level, an increase outside the
+background's abilities, more than +2 on one score); `sealed interface CharacterBuild.Answer` (only the kinds read here: `Skills`,
+`Abilities`, `Subclass`; others with their slice); `class SpellSlots`.
+Depends: D1.
+Oracle: `buildAbilities`, `multiclassSlots`, and `deriveStats(...).{abilities,maxHp,slots,classLevels,savingThrows,
+skills}` for the four pregens at their level and after TS `levelTo` 2 and 3.
+Edge cases: an increase capped at 20 (30 with `max: 30`), never lowering; level-1 hit points are the die maximum,
+later levels die/2 + 1; CON modifier applies to every level; slots for one caster come from the class, for two or
+more from the table (full / half rounded up / third rounded down); fewer than two casters → the class's own.
+
+**D8. Monsters and what they can do.** Size M.
+Scope: a stat block, the model of an activation as far as a plain attack needs it (cost, creature targeting,
+attack resolution with damage), and a monster's derived statistics and known actions.
+TS: `schemas/monsters.ts`, `schemas/activation.ts` + `schemas/effects.ts` (only `cost` action/bonus/reaction,
+`targeting.creatures`, `resolution.attack` with `flatBonus`/weapon/spell types and `damage`), `stats/monsters.ts`
+(`monsterStats` for a plain stat block), `stats/model.ts` (`Stats`, `KnownAction` — the fields read so far),
+`stats/bonuses.ts` (`attackBonus`), `multiattack-uses.ts`.
+Types: `class Monster` (`Id`, AC, hp, speed, size, abilities, proficiency, saves, initiative, creature type,
+actions, multiattack); `enum CreatureType` (14); `class Activation(cost, targeting, resolution)`; `sealed
+interface Activation.Cost`; `sealed interface Activation.Targeting` (`Creatures(count, range, side)` now); `sealed interface Activation.Resolution`
+(`Attack(kind, bonus, damage, onHit)` now; `Save`, `Automatic` in D21); `class KnownAction` (`Id`, name,
+activation); `class Stats` (the derived numbers; implements D5 `Numbers`).
+Depends: D1 to D6.
+Oracle: `deriveStats` of a monster actor for `srd52:monster/goblin-warrior`, `goblin-ambush:monster/chief`,
+`commoner`, and two with Multiattack; `attackBonus`.
+Edge cases: a flat attack bonus vs a computed one; initiative printed vs DEX; multiattack text with "two X and one
+Y"; a monster with no actions.
+Note: passives (`packTactics` etc.) are NOT modelled here; each arrives with the slice that reads it.
+
+**D9a. A character's statistics: martial level 1 to 3.** Size M.
+Scope: `Stats` for a character: abilities, proficiency, AC from worn gear, speed, saves, skills, weapon actions
+with proficiency, for the SRD fighter and rogue pregens through level 3, with the features those levels grant
+modelled only as far as they change a number here.
+TS: `stats/character.ts` (the non-spell path), `stats/derive.ts` (dispatch only), `stats/features.ts`
+(`collectFeatureData` for grants), `schemas/features.ts` (name, passives, resources, activations — fields read),
+`state.ts` (`equipped`, `effectiveBuild` minus swaps/reincarnation).
+Types: `class Feature` (`Id`, passives, activations, resources); `sealed interface Passive` (first variants, named
+in the oracle step by listing what fighter/rogue levels 1-3 grant in `srd52`); `class ResourceDef`; `class
+Rulebook` — the run's content as D&D reads it: typed lookups (`item(id)`, `monster(id)`, `characterClass(id)`…),
+ids in precedence order; built by `Rulebook.of(entries…)` → sealed result with typed findings for a reference to
+nothing (what TS `references` checked).
+Depends: D1 to D8.
+Oracle: full `deriveStats` JSON for the two pregens at levels 1, 2, 3 (TS `levelTo` from `tests/class-features.ts`).
+Edge cases: expertise doubles proficiency; two-weapon and versatile actions listed once each; armour without
+training (`untrainedArmor`); an unequipped (stowed) weapon gives no action.
+
+**D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
+Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip
+scaling tier, and spell actions for the SRD cleric and wizard pregens through level 3.
+TS: `schemas/spells.ts`, `stats/spell-lists.ts` (class spells, answers), `stats/bonuses.ts` (`spellAttackBonus`,
+`spellSaveDc`), `stats/scaling.ts` (`cantripTier`, `scaleActivation` for `addDice`), the spell path of
+`stats/character.ts`.
+Types: `class Spell` (`Id`, `Level`, `School`, classes, duration, activation, upcast, cantrip scaling);
+`enum Spell.School`; `value class Spell.Level` (0..9); `sealed interface Duration` (shared with effects, top-level); `sealed interface ScaleStep` (`AddDice` now); `CharacterBuild.Answer.Spells`.
+Depends: D9a. (Its activations' `Save`/`Automatic` resolutions are only *held* here; D21 interprets them. If the
+validator reads that as "a type its slice doesn't use", move `Activation.Resolution.Save/Automatic` to D21 and let D9b list
+only attack cantrips and slot counts; decide when the slice starts.)
+Oracle: `deriveStats` for cleric and wizard pregens at 1, 2, 3: `slots`, `spellAbility`, action ids, save DC.
+Edge cases: cantrip dice at level 5 boundary (tier function tested to 17 even if the pregens stop at 3); a spell
+on two class lists; prepared count; a ritual.
+
+### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
+
+**D10. Actors, hit points and dying.** Size M.
+Scope: the D&D state aggregate and its first events: an actor (identity, side, source, hp, temp hp, death saves,
+position), and folding damage, healing, temporary hit points, death saves and stabilising.
+TS: `state.ts`: `ActorSchema` (identity, hp/death fields), `StateSchema` (`actors`, `difficulty`), `freshActor`,
+`applyDamage`, `applyDeathSave`, `isDown`, `isDead`, `isStable`, `unconscious`, the reducer cases `damaged`,
+`healed`, `tempHpGained`, `deathSaveRolled`, `stabilized`, `hpSet`.
+Types: `class Actor` (`Actor.Id` is the kernel's; `side: Actor.Side`; `source: sealed Actor.Source { Character(build),
+Monster(Monster.Id) }`; `hp`, `tempHp`, `deathSaves: Actor.DeathSaves(successes 0..3, failures 0..3)`); `class DndState
+: SystemState` with `apply(event: DndEvent): DndState`; `sealed interface DndEvent : SystemEvent` (`Damaged(actor,
+amount, critical, massive)`, `Healed(actor, amount)`, `TempHpGained`, `DeathSaveRolled(natural, total)`,
+`Stabilized`).
+Depends: D3; kernel. (`Source.Character` needs D7's build; if D7 is not done, start with `Monster` only.)
+Oracle: `applyDndEvent` on hand-built states, state printed after each event.
+Edge cases: temp hp absorbs first; damage while down adds a failure, two on a critical; massive damage sets three
+failures; damage un-stabilises; healing from 0 clears death saves; temp hp keeps the larger, never adds; three
+successes stabilise; natural 20 revives at 1 hp; hp never below 0 nor above max (max comes from `Stats`: the
+event carries the capped amount, per "payloads carry outcomes").
+
+**D11. Conditions, active effects and their durations.** Size M.
+Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
+when it ends), what conditions imply (incapacitated, speed 0, can't heal), exhaustion, and folding
+`effectAdded`/`effectEnded`/`conditionRemoved`/`exhaustionChanged`.
+TS: `schemas/basics.ts` (conditions), `state.ts` (`ActiveEffectSchema` core fields, `EndsSchema`, `hasCondition`,
+`INCAPACITATING`, `cannotHeal`, `exhaustionEvents`, reducer cases), `combat/effects/lasting.ts` (`effectEnds`,
+`lingersFor`), `stats/bonuses.ts` (`exhaustionOf`), `stats/resistances.ts` (`immuneToCondition`).
+Types: `enum Condition` (14); `class ActiveEffect(source, caster, what: sealed { Has(condition), Changes(modifier) },
+ends: ActiveEffect.Ends?)`; `enum ActiveEffect.Ends`; `sealed interface Modifier` (first variants: only those a D13-to-D21 reader uses —
+expected `Bonus`, `Advantage`/`Disadvantage` on a roll kind, `Resistance`; fixed in the oracle step);
+`value class Actor.Exhaustion` (0..6); events `EffectAdded`, `EffectEnded`, `ConditionRemoved`, `ExhaustionChanged`.
+Depends: D10.
+Oracle: `applyDndEvent`, `hasCondition`, `effectEnds`, `lingersFor` tables.
+Edge cases: the same condition from two sources ends only when both end; exhaustion 6 kills (`exhaustedToDeath`);
+immunity to a condition means the event is never produced (so the test is on the producer, D21); `ends` for each
+duration shape.
+
+**D12. Resources, turn budget and inventory.** Size S.
+Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
+once-per-turn marks, what it carries, wears and has stowed, and the party's gold.
+TS: `state.ts` (`budget`, `usedThisTurn`, `resourcesSpent`, `inventory`, `stowed`, `gold`; cases `budgetSpent`,
+`resourceSpent`, `resourceRestored`, `oncePerTurnUsed`, `actionRegained`, `reactionRegained`, `treasureFound`,
+`goldSpent`, `gearChanged`), `combat/queries.ts` (`canAfford`, `slotToSpend`).
+Types: `class Actor.Budget(action, bonusAction, reaction)`; `sealed interface Resource.Key { Slot(level); HitDice;
+Pool(ResourceDef.Id) }` (TS string keys `slot:N`); `class Actor.Spent`; `class Actor.Inventory` (multiset of `Item.Id`,
+equipped/stowed); events as named. `Coins` from D6.
+Depends: D6, D10.
+Oracle: reducer cases; `canAfford`/`slotToSpend` with a hand `Stats`.
+Edge cases: spending more than is left is a producer bug — the reducer clamps or throws? (pin down what TS does);
+restoring "all"; gold in TS is gp floats rounded to 2 dp — Kotlin copper `Int` (deliberate difference; the test
+compares after converting the oracle's value).
+
+### Phase 3: the system (needs seam changes S1 to S5; S6 before D20)
+
+**D13. `DndSystem`: a run, choosing a pregen, inspiration, scene checks.** Size M.
+Scope: the first thing that implements `GameSystem`: definition (id `dnd5.5e`, outcomes success/failure, the
+content kinds modelled so far), difficulty setting, `createRun` (the player with no character yet), the
+choose-character decision over pregens and `CharacterChosen`, `GrantInspiration`/`HasInspiration`, and
+`decideCheck` for skill and ability checks.
+TS: `index.ts` (`createRun` player branch, `characterChosen` frame, `characterActor`, `pregenBuild` "fullest class
+by name", `resolveCheck`, inspiration effect/predicate), `combat/decisions.ts` (the `chooseCharacter` decision),
+`schemas/characters.ts` (`PregenSchema`), `explore.ts` (`sceneCheck` skill/ability path), `actions/checks.ts`
+(`abilityCheck`), `stats/bonuses.ts` (`checkBonus`).
+Types: `class DndSystem(rulebook) : GameSystem<…>`; `class Pregen` (`Id`, name, hero, build, equipment);
+`sealed interface DndCheck : Check` (`Skill(skill, dc, ability?)`, `Ability(ability, dc)`; `Tool`/`Feature` with
+D22/D-late); `value class Dc` (>= 0? TS min — pin down); `sealed interface DndFrame : SystemFrame`
+(`CharacterChosen(pregen)`); `sealed interface DndEffect`/`DndPredicate` first members; events `CharacterChosen`,
+`InspirationGranted`, `RollReported`.
+Depends: D7, D9a/b, D10 to D12; kernel S1, S4, S5, S9 (settings part).
+Oracle: `dnd55e.createRun`, `nextDecision`, the `characterChosen` frame, `resolveCheck` for seeds 0..19 with each
+pregen (perception DC 12 and athletics DC 13, the two shipped checks), `tests/ability-checks.test.ts` cases that
+run on shipped data.
+Edge cases: no character yet → the only decision is choosing one; a failed check emits `GmOpportunity`, a passed
+one does not; a pregen's class replaced by the same-named class of a higher-precedence plugin; inspiration already
+held; a check by a character with Disadvantage from a condition (D11).
+Deliberate difference: companions are NOT built here (TS `createRun` builds them with `buildCompanion`); they
+arrive in D26 with creation. Until then a run with companions is refused by `createRun` with a typed finding, not
+silently changed. (If the engine's first D&D run needs companions earlier, pull the `autoPlay` half of D26 forward.)
+
+**D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
+Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two
+rows, the three encounter options), the turn decision with only Pass, ending a turn, advancing to the next
+(skipping the dead and stable), and the ways a fight ends with the shared events for each.
+TS: `schemas/encounters.ts`, `combat/start.ts` (`startCombat` minus surprise, familiars, lair, wards),
+`combat/decisions.ts` (`nextDndDecision` turn + death-save decisions), `combat/turn.ts` (`runEndTurn`,
+`runAdvanceTurn`, `runCheckCombatEnd`, `fightOver`, `STAND_OFF_ROUNDS`), `combat/queries.ts` (`combatEnded`,
+`currentActor`, `allies`, `enemies`), `combat/actions.ts` (`deathSaveEvents`), `state.ts` (`combatStarted`,
+`turnAdvanced`, `combatEnded`; `advanceTurn`, `turnStarts`, `endCombat`, `settleSides` trivial case).
+Types: `class DndEncounter : Encounter` (monsters with counts >= 1, battlemap, loot); `class Combat` (encounter,
+order, index, round, grid, walls, terrain, options); `sealed interface DndResume : Resume` (`TurnOf`, `DeathSave`);
+`sealed interface TurnChoice` (`Pass`, later members per slice); frames `TakeAction`, `EndTurn`, `AdvanceTurn`,
+`CheckCombatEnd`; events `CombatStarted` (carries order and positions: outcomes, not the rolls), `TurnAdvanced`,
+`CombatEnded`.
+Depends: D4a/b, D8, D10 to D13; kernel S2, S3.
+Oracle: `startCombat` for the two shipped encounters with seeds 0..9 (order, positions); a scripted fight of
+passes to a stand-off; death-save decisions to death and to stability; each ending.
+Edge cases: initiative ties keep listing order; monster ids `<encounter>:<slug>-<n>`; a stand-off after 10 calm
+rounds ends as flee when `canFlee && !standOffWins`, else as a win with no loot; the player dead is always
+`PartyDefeated`; the party down with the player alive and `defeatContinues` is `EncounterEnded(Defeat)`; downed
+party members get up at 1 hp after a won fight; the dead and the stable are skipped; round increments at wrap.
+
+**D15. Moving.** Size M.
+Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
+terrain from the map, and other creatures' squares.
+TS: `combat/movement.ts` (`runMove`, `runFinishMove`, minus opportunity attacks and bring-along),
+`combat/queries.ts` (`speedLeft`, `moveSquares`), `tactics.ts` (`walkSpeed`, `speedOf` plain case), `sight.ts`
+(`terrainOf`, `difficultSquares`), `state.ts` (`moved` case), `actions/after-move.ts` (the plain path).
+Types: `DndResume.MoveTo(actor, reaches)`; `TurnChoice.Move`; frames `Move`, `FinishMove`, `AfterMove`; event
+`Moved(actor, to, feet)`.
+Depends: D14.
+Oracle: `moveSquares` on the road map for each start square; a move then the next turn decision (TS re-asks the
+turn with a new id; Kotlin re-asks with the choices that remain).
+Edge cases: prone/grappled/zero-speed conditions (D11) give no Move; moving through an ally but not ending there;
+`stay`; feet already moved carry into the next Move the same turn.
+
+**D16. The attack roll.** Size M.
+Scope: an attack choice against a target in reach or range, paying its cost, the d20 with the Advantage and
+Disadvantage sources that conditions, cover and range give, the hit test (natural 20, natural 1, AC + cover),
+and the report of the roll. No damage yet beyond handing a hit to D17.
+TS: `combat/actions.ts` (`runTakeAction` attack path, `castAction` cost path for an attack), `combat/effects/
+costs.ts` (budget only), `combat/queries.ts` (`reaches`, `meleeReach`, `inReach`, `findAction`, `attackRoutine`),
+`combat/attack/attack-roll.ts` (`runAttackRoll`: the `judge`, edge collection — only condition/cover/long-range/
+adjacent-foe sources), `combat/attack/attack-kind.ts`, `sight.ts` (`coverFor`, `coverBonus`), `state.ts`
+(`forAttacker`, `budgetSpent`).
+Types: `TurnChoice.Use(action, target)`; frame `AttackRoll(attacker, target, action)`; `class AttackOutcome`
+(sealed `Miss`, `Hit(critical)`); event `RollReported(actor, against, natural, total, target, success)`.
+Depends: D15 (reach uses positions), D11.
+Oracle: `runAttackRoll` through TS `settle` with scripted d20s: goblin vs each pregen and back, at each cover.
+Edge cases: natural 1 misses even if the total hits; natural 20 hits and crits whatever the AC; exactly AC hits;
+ranged attack with a foe adjacent → Disadvantage; target prone: Advantage within 5 ft, Disadvantage beyond;
+attacker blinded/poisoned/restrained; unseen target; long range; total cover gives no option at all; both
+edges cancel however many of each.
+
+**D17. Dealing damage, dropping to 0, and the after-action.** Size M.
+Scope: rolling a hit's damage (critical doubles dice), the order a creature's defences apply, the difficulty's
+share for the party, the damaged event, downed vs defeated, the Concentration save, multiattack follow-ups, and
+ending the turn when nothing more can be done.
+TS: `combat/attack/hit.ts` (`runApplyHit`, `landHit` plain path), `combat/effects/damage.ts` (`dealEvents`,
+`damageEvents`, `scaledForParty`, `takenEvents` plain path), `combat/effects/zero-hp.ts` (plain path),
+`combat/effects/concentration.ts`, `combat/attack/concentration.ts`, `stats/resistances.ts` (`damageResponses`
+from stat block and effects), `combat/effects/multiattack.ts`, `combat/actions.ts` (`runUseAction`),
+`combat/turn.ts` (`runAfterAction`), `index.ts` (`afterAction`, `keepsActing`).
+Types: frames `ApplyHit`, `ConcentrationSave`, `UseAction`, `AfterAction`; events use D10's `Damaged`; narrative
+`ActorDowned`, `ActorDefeated`; `class Hit(amount, type)`.
+Depends: D16.
+Oracle: `dealEvents` with scripted dice for resisted/vulnerable/immune targets at each difficulty; a full scripted
+round goblin vs fighter; the two shipped encounters played with a fixed script to the end.
+Edge cases: an enemy at 0 is defeated, a party member is downed; massive damage (remaining >= max hp) kills
+outright; Story difficulty: `max(1, round(x/3))` and only for the party; Concentration DC `max(10, half)` capped 30;
+two damage parts with different types resisted separately; the turn ends by itself when no action is affordable
+and no square reachable.
+After D17 the two shipped encounters can be fought by plain attackers. That is the first thing worth showing.
+
+**D18. Opportunity attacks and the common actions.** Size M.
+Scope: leaving a foe's reach provokes; Dash, Disengage, Dodge, Help, Hide (the plain DC 15 form), Stabilise,
+Stand up; picking up and the Flee choice with its escape.
+TS: `combat/movement.ts` (`provokers`, `opportunity`), `actions/options.ts` (`tacticOptions`, `withTactics`),
+`actions/run.ts` (`runTactic` for these), `actions/ids.ts`, `actions/hide.ts`, `actions/common.ts`, `tactics.ts`
+(`dodging`, `hasTactic`, `bonusDashFeet`), `legendary.ts` (`runFlee`, `fleeOptions`).
+Types: `enum Tactic`; `TurnChoice.Tactic(…)`, `TurnChoice.Flee`; `ActiveEffect.what` gains `Tactic`; frames
+`Escape`; events reuse.
+Depends: D17.
+Oracle: `tacticOptions` for player vs monster vs companion; each tactic through `settle`; `provokers` on paths.
+Edge cases: Disengage stops provoking; a reaction already spent; monsters get the reduced set; Dodge gives
+attackers Disadvantage only while the dodger can see them and is not incapacitated; fleeing provokes from each foe
+in reach, then ends the encounter as fled.
+
+**D19. Grapple, Shove and weapon mastery.** Size M.
+Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon
+masteries on a hit or miss.
+TS: `actions/contests.ts` (`saveDc`, `betterSave`, `pushEvents`), `combat/grapple.ts`, `grid.ts` (`pushTo`),
+`actions/mastery.ts` (`runMasteryHit`, `runMasteryMiss`), `tactics.ts` (`masteryOf`, `weaponOf`), `actions/
+bonus-attacks.ts` (Light/Nick off-hand attack).
+Types: frames `MasteryHit`, `MasteryMiss`; `Modifier`/`ActiveEffect` gain what Sap, Slow, Vex, Topple need.
+Depends: D18, D6.
+Oracle: each mastery through `settle` with a fighter pregen; `saveDc`; `pushTo` against walls.
+Edge cases: Graze damage on a miss equals the ability modifier and can't be raised; Push needs Large or smaller;
+Topple's save DC; Nick once per turn; a grappled creature's speed 0 and the grappler dragging (half speed).
+
+**D20. Policy: how monsters and the party play.** Size L → split.
+ - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
+   lowest-hp target not behind three-quarters cover; stepping toward a target; first-option rules for simple
+   decisions. TS: `policy.ts` (`choosePolicy` monster path, `stepToward`, `reachesFrom`, `moveOf`), `targeting.ts`
+   (`aimScore`, `nextPick`), `actions/policy.ts` (`tacticalPolicy` ordering). Needs kernel S6.
+ - **D20b. The party's judge.** Size M-L; re-cut after reading `worth.ts` (1,643 lines, not read line by line).
+   `makeJudge`, `partyChoice`, `AVERAGE` dice, `damageToPartyFor`. Split by what is judged (attacks; healing;
+   area and control) if it is L.
+Types: `class Policy` internals; `object AverageDice : Dice`.
+Depends: D18 (D19 for mastery preference); S6.
+Oracle: `decidePolicy` on recorded positions: for a seed, play the shipped encounter in TS with policy for every
+actor and log (decision, answer); Kotlin must give the same answers. This is the strongest fidelity test of the
+track: any drift anywhere earlier shows here.
+Edge cases: flee when foes' hp > 3x allies'; ties broken by listing order; a target behind cover skipped; no
+dice drawn by policy (assert the dice state is unchanged).
+
+**D21. Spells and saves: paying, targeting, resolving.** Size L → split.
+ - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,
+   who an area catches (cover, walls). TS: `combat/effects/costs.ts`, `combat/effects/targets.ts`,
+   `combat/actions.ts` (`runPickTargets`, `runAimArea`), `combat/queries.ts` (`upcastSlots`, `withUpcasts`,
+   `targetCount`, `aimsFor`), `targeting.ts` (`pickOptions`). Types: `DndResume.PickTargets`, `AimArea`;
+   `Activation.Targeting.Area`, `Activation.Targeting.Self`; frames `PickTargets`, `AimArea`.
+ - **D21b. Saves and the save/automatic branches.** Size M. `rollSave` (plain path), the save branch's damage
+   scaling (full / half / none — the pure `scaled`), shared damage rolled once, the automatic branch, and the
+   leaf effects the pregens' level 1-3 spells use: `heal`, `tempHp`, `applyCondition`, `modifier`; starting and
+   ending Concentration. TS: `combat/effects/saves.ts`, `combat/effects/resolution.ts` (seams 2 to 4 of the
+   survey), `combat/effects/leaf.ts` (those cases), `combat/effects/healing.ts`, `combat/effects/lasting.ts`,
+   `combat/durations.ts` (`expiredEvents`, `lastsFor`), `state.ts` (`concentrationStarted/Ended`,
+   `removeConcentration`). Types: `Activation.Resolution.Save`, `Activation.Resolution.Automatic`; `sealed interface LeafEffect` (first
+   four); events `SaveRolled`, `ConcentrationStarted`, `ConcentrationEnded`.
+Depends: D17, D9b, D11.
+Oracle: each SRD spell the cleric and wizard pregens have at levels 1 to 3, cast through `settle` with scripted
+dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tests/areas.test.ts`.
+Edge cases: half damage rounds down; one damage roll shared by all targets; a save with cover bonus; a new
+Concentration spell ends the old one; healing capped at the room left; healing a downed ally clears death saves;
+upcast adds dice; a cantrip costs no slot; no slot left → not offered.
+
+**D22. Treasure, gear, potions and the shop.** Size M.
+Scope: the `treasure` effect and the gear decision after it (equip, stow), drinking a potion in and out of a
+fight, the shop (stock, prices, discount, buying and selling), `HasGold`/`SpendGold`.
+TS: `gear.ts` (`treasure`, `gearOptions`, `changed`, `gearStep`/`gearAnswer`, `drink`, `useItem`; not attunement,
+replicate, study, coat, store-spell), `shop.ts` (all), `scene.ts` (`spendGold`, `hasGold`), `schemas/items.ts`
+(gear with healing; magic item only as "has no price"), `policy.ts` (`gearPolicy`).
+Types: `Item.Gear`; `class Loot(gold, items, goldEach)`; `class Shop(merchant, stock, discount 0..100)`; effects
+`Treasure`, `Shop`, `SpendGold`, `Drink`; predicate `HasGold`; frames `GearStep`, `ShopStep`, `UseItem`; events
+`TreasureFound`, `GearChanged`, `Traded`, `ItemUsed`, `GoldSpent`.
+Depends: D12, D13 (D17 for drinking in a fight). Scene actions from the sheet need S10.
+Oracle: goblin-ambush's two shops and its treasure, each option answered; `buyPriceCp`/`sellPriceCp` tables;
+`tests/shop.test.ts`, `tests/gear.test.ts` shipped cases.
+Edge cases: a discount applies to non-magic items only; a magic item cannot be sold; limited stock runs out
+(`shopBought`); can't afford → not offered; `goldEach` times living characters; spending capped at what the party
+has; the answer is re-checked against the options offered.
+Note: the Ring of Protection in the rearguard loot needs attunement to matter. Attunement is D-late (magic items);
+until then the ring is found and carried and does nothing — record as an owed item, and check with the oracle
+that TS also needs an attune step before it counts (it does: `canAttune`).
+
+**D23. Rests.** Size M.
+Scope: which rests are on offer, a short rest (spending Hit Dice by decision, companions spending theirs), a long
+rest, what each gives back, and the hours that pass.
+TS: `rest.ts` (`availableRests`, `shortRestStep`/`Answer`, `companionsSpend`, `finishRest`, `recovered`,
+`rechargeAmount`), `trait-rules.ts` (`hitDieRoll`, `hitDieHealing` plain), `state.ts` (`rested`, `restFinished`,
+`timePassed` basic folding, `REST_HOURS`).
+Types: effects `ShortRest`, `LongRest`; frames `ShortRestStep`, `CompanionsSpend`, `FinishRest`; events `Rested`
+(carries what was recovered — the outcome), `RestFinished`, `TimePassed`.
+Depends: D12, D13; kernel S10 (`rests`).
+Oracle: `recovered` for each pregen's resources; a short rest with scripted hit dice; a long rest from a hurt,
+spent state; `tests/hit-points.test.ts` shipped cases.
+Edge cases: a hit die heals die + CON, at least 1; a long rest gives back half the hit dice (pin the rounding in
+the oracle); no rest in a fight; long rest heals to full and lowers exhaustion by one; the 24-hour wait label.
+
+**D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
+D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
+Action, Expertise, subclass), D24c cleric (Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
+casting, subclass). Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
+those levels and the passive/leaf/modifier kinds they use.
+TS: `class-rules.ts`, `combat/strikes.ts` (`sneakDice`), `trait-rules.ts`, the matching `Passive` cases in
+`stats/character.ts` and `combat/attack/*`.
+Depends: D19 (fighter, rogue), D21 (cleric, wizard), D23 (recharges).
+Oracle: `tests/class-features.test.ts` (its non-book half), `tests/srd-classes.test.ts`, per-feature `settle` runs.
+Edge cases: per feature; always "once per turn", "recharges on", and "can't be used while" rules.
+
+**D25. XP and levelling up.** Size M.
+Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
+as decisions (the choice kinds levels 2 and 3 of the four SRD classes ask), companions levelling by policy.
+TS: `character.ts` (`awardXp`, `levelUp`, `advanceParty`, `runBuildStep`/`buildAnswer` for class steps,
+`classStep`, `levelChoices`, `choiceOptions`, `levelEntry`, `advanceEvents`, `autoPlay`/`pickStep`, `buildPolicy`).
+Types: effects `AwardXp`, `LevelUp`; `sealed interface ChoiceDef` (the kinds reached); `class Draft`; `DndResume.
+BuildStep`; frames `AdvanceParty`, `BuildStep`; events `XpAwarded`, `CharacterAdvanced`; narrative `LevelGained`.
+Depends: D24 (so a new level's features play), D9.
+Oracle: goblin-ambush's `levelUp` from each pregen with every option path at level 2; `buildPolicy` answers for
+seeds; hp after.
+Edge cases: a class with no data for the next level stays put; the dead do not advance; XP that crosses two
+levels advances twice; hp rises by the gain and by a raised CON for all levels.
+
+**D26. Creating a character.** Size L → split.
+ - **D26a. Step-by-step creation and companions.** Size M. Origin steps (class, background, species, scores,
+   increase), name, `finishedCharacter`, starting gear, `buildCompanion` in `createRun`. TS: `character.ts`
+   (origin half), `tools.ts`. Needs S8 for typed names (or ships with suggested names), S9 for roles.
+ - **D26b. The one-sheet creation and point buy.** Size M. TS: `character-sheet.ts`.
+Depends: D25. Oracle: `tests/character.test.ts`, `tests/character-sheet.test.ts` shipped cases;
+`tests/creation-details.test.ts` if present in the worktree.
+Edge cases: point-buy budget 27 and cost table; standard array placed by class priority; a companion never takes
+a class already taken; species-first order.
+
+**D27. Surprise, hiding and searching.** Size S-M. The `surprise` effect and Disadvantage on initiative; Hide and
+Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
+`actions/hide.ts`, `fog.ts` (`unseenFoe`, `searchStep`). Depends: D18. Oracle: `tests/senses.test.ts` shipped cases.
+
+**D28. Light, senses and the fog of war.** Size M.
+Scope: light at a square, darkvision and other senses, what a viewer sees, the squares the party has revealed,
+which foes each side knows about, and the reveal after every step (`withReveal`), including the reweighing of the
+party's damage share that it does.
+TS: `sight.ts` (`lightAt`, `sensesOf`, `seeing`, `blindedTo`), `fog.ts` (`fogged`, `partySight`, `knows`,
+`knownFoes`, `revealedSquares`, `withReveal`), `state.ts` (`squaresSeen`, `damageShareLowered`).
+Depends: D17. Needed before D30 because both shipped encounters have a battlemap, and a battlemap fight has fog,
+which changes whom policy targets.
+Oracle: `revealedSquares` on the road map from each start; `knownFoes` before and after moving; `tests/fog.test.ts`.
+Edge cases: dim light and darkvision; a foe heard but unseen; revealed squares only grow; monsters know everything.
+Deliberate difference: no `MAPS_KEPT` cache.
+
+**D29. Content kinds and references for the registry.** Size S.
+Scope: `DndSystem.definition.contentKinds` complete for every kind modelled, the `precedence` hook (S12), and
+`Rulebook.of` findings wired to what the registry reports. Mostly a check that D6-D26 each registered their kind.
+Depends: E9 (registry) for the reader. Oracle: per-kind entry counts of TS `loadRun` for `srd52` + `goblin-ambush`.
+
+**D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
+Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content
+adapter (section 5), D13 to D28.
+Oracle: dice-trace parity with TS for N seeds (same seed and policy → the same rolls in the same order, to the
+same ending); then the defeat rate inside the Normal band as the TS bot reports it.
+Expectation to state plainly: full trace parity needs every rule the bot's run touches to be ported, including
+ones no slice above names (a passive on a pregen feature, a potion rule). D30 is where those surface; budget a
+gap-closing pass, each gap a small slice with its own oracle.
+
+### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
+
+These are named so nothing is forgotten, not designed. Sizes are of the family.
+
+| # | Family | TS | Size | Needs |
+|---|---|---|---|---|
+| D31 | Reactions as moments (`react` frames), then roll reactions, damage hooks, spell hooks, guards | `combat/reactions.ts`, `attack/{roll-reactions,hit-reactions,guards,retaliation}.ts` | XL (5-6 slices) | S11 (`ask`) for the player's own |
+| D32 | Zones and areas in play (ticks, entry, walls, bursts, light) | `zones.ts`, `combat/areas.ts`, `effects/spell-zones.ts` | L (3) | D21 |
+| D33 | Remaining leaf effects, by the survey's six groups | `effects/leaf.ts`, `resolution.ts` inline kinds | XL (6+) | D21; burn-down list |
+| D34 | Counterspell, Dispel, casting riders, metamagic, cast options, invocations, multi-turn casting | `counter.ts`, `dispel.ts`, `school.ts`, `metamagic.ts`, `class-options.ts`, `cast-options.ts`, `invocations.ts`, `casting.ts` | XL | D31 |
+| D35 | Smites, strikes, projectiles, miss riders, weapon riders, ranged smite | `attack/{smite,strike-options,projectile,miss,riders,hit-features,hit-saves}.ts`, `strikes.ts`, `weapon-riders.ts`, `ranged-smite.ts`, `spell-riders.ts` | L (3) | D17 |
+| D36 | Magic items: attunement and its save, charges, curses, variants, replicate, study, coat, store spell | `gear.ts` rest, `stats/items.ts`, `variants.ts`, `effects/magic-items.ts`, `actions/items.ts` | L (3) | D22 |
+| D37 | Summons, familiars, feature companions, retinue | `summon.ts`, `companions.ts`, `familiar.ts`, `stats/{companions,monsters}.ts` summon parts | L (3) | D21 |
+| D38 | Forms: Wild Shape, Polymorph, shape-shifting | `forms.ts`, `form-choice.ts` | M-L | D21 |
+| D39 | Legendary and lair actions, legendary resistance, multi-headed, swallow | `legendary.ts`, `heads.ts`, `swallow.ts` | L (3) | D21 |
+| D40 | Mounts, height and falling, movement modes, anchors, teleport, forced movement | `mounts.ts`, `falling.ts`, `movement-modes.ts`, `anchor.ts`, `effects/forced-movement.ts` | L (3) | D15 |
+| D41 | Fear, confusion, madness, duel, charm/control (`policy` flag S7), trade | `fear.ts`, `confusion.ts`, `madness.ts`, `duel.ts`, `trade.ts` | L (3) | D21 |
+| D42 | Environment, disease, hazards, scene damage, tool and feature checks | `environment.ts`, `scene.ts` `sceneDamage`, `explore.ts` rest, `tools.ts` | L (3) | D21, D23 |
+| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
+| D44 | Classes beyond the four SRD pregens and levels beyond 3; species traits; feats | rest of `stats/character.ts`, `trait-rules.ts`, `class-rules.ts`, `feature-rules.ts` | XL, one slice per class and tier | D24 |
+| D45 | Variant rules, carrying and encumbrance, wish | `variant-rules.ts`, `carry.ts`, `wish.ts` | M | Q5 |
+| D46 | Lint and coverage as a tools module | `lint.ts` | S | after everything |
+
+---
+
+## 4. Dependency graph
+
+```
+D1 ─┬─ D5 ─┬─ D6 ─┬─ D8 ─── D9a ── D9b ─┐
+D2 ─┤      │      │                     │
+D3 ─┼──────┘      └─ D7 ────────────────┤
+    │                                   ├─ D13 ─ D14 ─ D15 ─ D16 ─ D17 ─┬─ D18 ─ D19 ─ D20a ─ D20b ─┐
+D4a ─ D4b ──────────────────────────────┤                               ├─ D21a ─ D21b ─ D24c,d    │
+D3 ── D10 ─ D11 ─ D12 ──────────────────┘                               ├─ D28                      ├─ D30
+                                          D13 ─┬─ D22                   └─ D27 (after D18)          │
+                                               └─ D23 ─ D24a-d ─ D25 ─ D26a ─ D26b ───────────────┘
+                                          D29 (needs E9)
+```
+
+**Can start NOW, against the kernel as it stands, with no seam change:** D1, D2, D3, D4a. Then, as their inputs
+land and still with no seam change: D4b, D5, D6, D7, D8, D9a, D9b, D10, D11, D12. That is twelve slices (fourteen
+with the a/b splits) of pure rules and state.
+
+**Parallel sets (disjoint files and packages):**
+- Wave 1: D1 (`ability`), D2 (`dice`), D3 (`damage`), D4a (`grid`) — four agents at once.
+- Wave 2: D4b (`grid`), D5 (`dice` formula files), D10 (`state`), then D6 / D7 (`content`, different files; both
+  touch nothing shared but `Rulebook`, which D9a introduces, so no clash).
+- Wave 3: D8, D11, D12 in parallel; then D9a → D9b in sequence (same files).
+- After D17: D18, D21a, D28 in parallel; D22 and D23 in parallel with all combat slices (they only need D12, D13).
+- The one shared file is the sealed roots (`DndEvent`, `DndFrame`, `DndResume`, `TurnChoice`, `LeafEffect`,
+  `Modifier`, `Passive`). Kotlin sealed subclasses may live in any file of the same package and module, so each
+  slice adds its own files; only the system's `when` dispatch (`DndSystem.runFrame`, `DndState.apply`) is edited by
+  every slice. Keep those two as thin `when`s that delegate, so parallel slices conflict on one line each.
+
+**Must wait for kernel seam changes (engine track edits the kernel; small):**
+- D13 onward: S1 (state in handlers), S4 (content at construction), S5 (own events), S9 (party roles, settings).
+- D14: S2 (`EncounterOptions`), S3 (encounter outcomes, `PartyDefeated`). D17: `ActorDowned`. D25: `LevelGained`.
+- D20: S6 (typed decision for policy). D22/D23: S10 (scene hooks) for the sheet actions and rests offer; their
+  effects and frames do not need it.
+- D31: S11 (`ask`). D41: S7.
+
+**Must wait for the engine's run / turn-loop slices:** only D29 (registry, E9) and D30 (E9 to E16). No other D
+slice needs the run layer, because tests drive frames with a local `settle`, as the TS tests do.
+
+---
+
+## 5. Content
+
+### 5.1 What is domain
+
+Every entry kind D&D plays is a domain class in `plugins/dnd` with a nested `Id`, built only valid:
+`CharacterClass`, `Subclass`, `Species`, `Background`, `Feat`, `Feature`, `Spell`, `Item` (sealed: `Weapon`,
+`Armor`, `Shield`, `Gear`, `Tool`, `MagicItem`), `Monster`, `Companion`, `Pregen`, and later `RollTable`, `Trap`,
+`Hazard`, `Poison`, `Disease`, `EnvironmentalEffect`, `DungeonFeature`, `EncounterBudget`. The mechanics inside
+them are domain sealed hierarchies: `Activation`, `Cost`, `Targeting`, `Resolution`, `LeafEffect`, `Passive`,
+`Modifier`, `Formula`/`Term`, `Amount`, `Damage`, `Duration`, `ScaleStep`, `ChoiceDef`, `Answer`.
+The adventure-side values are domain too: `DndEncounter`, `DndCheck`, `DndEffect`, `DndPredicate`, `Battlemap`.
+`Rulebook` is the run's content as D&D reads it: typed lookups in precedence order; `Rulebook.of(…)` returns the
+rulebook or typed findings (a reference to nothing; a pregen naming a class with no level data).
+Text kinds that play never reads (glossary, lore, monster families, lairs' prose, downtime) are NOT D&D domain;
+they are the UI's concern later.
+
+### 5.2 What the later YAML adapter must provide (not designed here)
+
+- For each content folder D&D declares, decode an entry file into that kind's domain class, reporting a typed
+  finding per entry that does not fit (the zod error's replacement).
+- Decode an adventure's `encounters.yaml` into `DndEncounter`, a scene's `check:` into `DndCheck`, a
+  `{kind: system, effect: "dnd5.5e:…", args}` into the `DndEffect`, and a system predicate into `DndPredicate`.
+- Resolve `playsAs` (twin entries share one encoding) and `replaces`, apply precedence (S12), and leave out any
+  entry with `reprint` (a 2014 entry that has a 2024 version) from what plays.
+- Derived item versions (TS `deriveItem`, ids `<id>--<n>`): either the adapter expands them or `Rulebook` derives
+  on lookup; decide in D36.
+- Hand D&D a `Rulebook` (through S4's factory) and the kernel its generic view (ids, for references and the hash).
+- Because this adapter must name D&D classes, it is a D&D-specific adapter module (e.g. `adapters/dnd-yaml`,
+  depending on `plugins/dnd` and the generic YAML adapter), not part of the generic one. The engine track's E14
+  should leave that seam: "a system's entry decoders are supplied to the content adapter".
+
+### 5.3 Growing the model: the burn-down list
+
+`srd52` uses far more variant kinds than the slices to milestone B model. Until a kind has a reader, the domain
+has no class for it (rule 5), so the adapter must be able to say "this entry uses a kind not played yet" as a
+typed finding and still load the rest of the pack. Recommendation: the adapter drops the unplayed *piece* (one
+passive, one leaf effect) and reports `NotPlayedYet(entry, kind)`; the count per kind is the track's burn-down
+chart and goes to zero. Milestone B's parity test (D30) is what proves no dropped piece mattered to that run.
+The alternative (refuse the whole entry) would empty the pack for months. Owner decision Q3.
+
+### 5.4 The UI later (out of scope; only what it will ask of the domain)
+
+The board: positions, grid, walls, terrain, light, revealed squares, reachable squares for the mover, area
+previews (`Area.contains`), cover. Dice and cues: the log-only events (`RollReported`, `SaveRolled`, rolled
+faces). The sheet: `Stats`, inventory, resources, the creation `Draft` and each step's prompt, options and
+recommendation; print sheet. The shop: stock, prices. Glossary links. None of this needs a new domain type beyond
+read access to what the slices already build, except glossary text (a UI content kind).
+
+---
+
+## 6. Risks and open questions
+
+**Q1. Size.** The TS core without import tooling is about 66k lines. D1 to D30 port roughly a quarter of it
+(the path of two shipped adventures with four pregens to level 3); D31 to D46 are the other three quarters and
+are 40 to 60 more sittings. *Recommendation:* accept milestone B as the track's first deliverable, and decide the
+order of D31+ by what the owner's books need first (measured with the burn-down list over those packs), not by TS
+file order.
+
+**Q2. `ask` (S11).** *Recommendation:* postpone to D31; until then the player's reactions are taken
+automatically, as for the TS bot. Then keep replay semantics, typed. Rewriting ten computations as continuations
+is riskier than one engine feature.
+
+**Q3. Unplayed content kinds (5.3).** *Recommendation:* drop the piece, report `NotPlayedYet`, burn down to zero.
+
+**Q4. Fidelity target.** Seeded dice are bit-identical, so trace parity with TS is possible and is the strongest
+oracle; it also forbids any tidy-up that reorders rolls (for example rolling all saves before all damage).
+*Recommendation:* parity is the rule through milestone B; a rule fix that changes draw order is a recorded
+deliberate difference with the TS issue it would also fix.
+
+**Q5. Two variant rules have `basic-rules-2014` ids** (`ENCUMBRANCE`, `SKILLS_WITH_DIFFERENT_ABILITIES`).
+"Only 2014 entries with no 2024 version play." *Recommendation:* the owner confirms they have no 2024 version;
+if so they play and D45 ports them, otherwise drop them.
+
+**Q6. Reducer rules that are not plain folds.** `applyDndEvent` re-derives after every event (`settleSides`,
+`settleSummons`, `settleForms`), `turnAdvanced` runs the whole turn-start rule set, `endCombat` rewrites the
+party. This is "state changes only by folding events", but the fold holds rules, so a rules change rewrites
+history on replay — which the TS doc forbids for payloads. *Recommendation:* port as is (fidelity), keep these
+rules inside `DndState.apply`, and record it; turning them into explicit outcome events is a redesign to propose
+after milestone B, not during the port.
+
+**Q7. Legendary actions parsed from prose at run time** (`legendOf` → `import/monsters.ts`). *Recommendation:*
+not ported; if shipped or book stat blocks lack the structured fields, fix the content with the existing TS
+importer before D39. Needs one grep over the packs by someone allowed to read them.
+
+**Q8. Cycles.** Effects, reactions, areas, school, queries and legendary are one strongly connected component in
+TS, and `stats` imports combat modules. Kotlin compiles cycles inside one module, so this does not block, but
+"one concept per file, small slices" does not survive a literal port. *Recommendation:* the cuts the survey found
+(a damage applier, a save roller, reaction hooks as interfaces inside the plugin) are introduced by the slice
+that first needs the second implementation, never ahead of it; until D31 the "hooks" are simply absent.
+
+**Q9. The typed-decision change (S6) is the largest seam change** and touches the story's decisions too.
+*Recommendation:* settle its shape with the engine track before D14 defines `DndResume`, even though D20 is its
+first real reader, so D14 to D19 do not build on a `Resume` shape that then changes.
+
+**Q10. D9b holds resolutions that only D21 interprets**, and D8/D9 `Stats` fields may be read only by later
+slices. The validator may refuse them. *Recommendation:* each slice lists in its oracle step exactly which fields
+its tests assert, and a field with no assertion moves to the slice that reads it.
+
+**Q11. What was not read.** The 461 variant definitions, most of `stats/character.ts`, `worth.ts`, `areas.ts`,
+`school.ts`, two thirds of `leaf.ts`, and test bodies were surveyed by export, comment and grep, not line by
+line. Sizes for D20b, D24 and D31+ are therefore estimates, and each of those slices starts with a read-and-recut
+step. Test grouping in the survey is by file name. The dead-code list is grep-by-name.
+
+**Q12. Companions before creation.** D13 refuses a run with companions until D26a. If the engine wants a D&D run
+with companions before then, move `buildCompanion`/`autoPlay` into D25. *Recommendation:* decide when E10
+(starting a run) lands.
+
+## Owner decision (2026-12-05): risk 2 approved
+The owner approved loading only the rules data the game can already play. The three content unions (leaf effects, passives, modifiers) are modelled slice by slice, never up front; the YAML adapter reports every unplayed piece as a typed `NotPlayedYet` finding, and that list is the burn-down for D31+.
