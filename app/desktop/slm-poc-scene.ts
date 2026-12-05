@@ -227,6 +227,14 @@ export const SKILLS: readonly Skill[] = [
   },
 ];
 
+// Actions that need no roll at all. The best of these competes with the skills, so an ordinary or
+// silly action is narrated rather than forced into the nearest skill.
+export const NO_ROLL: readonly string[] = [
+  "I do something ordinary that needs no skill: sit down, eat, drink, wait, walk over or wave",
+  "I relieve myself, spit, scratch, yawn, sleep or do something rude or gross",
+  "I say hello, shrug, laugh, nod or chat about the weather",
+];
+
 // The no-model baseline: the first word stem that matches wins.
 const KEYWORDS: readonly (readonly [RegExp, SkillId])[] = [
   [/\b(calm|sooth|tame|pet|ride|steady|gentl)/, "animalHandling"],

@@ -22,6 +22,7 @@ const $ = (id: string): HTMLElement => {
 };
 const action = $("action") as HTMLTextAreaElement;
 const threshold = $("threshold") as HTMLInputElement;
+const floor = $("floor") as HTMLInputElement;
 
 const skillName = (id: string | null): string =>
   SKILLS.find((skill) => skill.id === id)?.name ?? "—";
@@ -157,13 +158,26 @@ const top = (
 function showEmbed(): void {
   if (lastEmbed === null) return;
   const [best] = lastEmbed.choices;
-  const [skill] = lastEmbed.skills;
+  const [top1] = lastEmbed.skills;
   const [target] = lastEmbed.targets;
   const limit = Number(threshold.value);
+  // No roll when an ordinary action fits better than any skill; no suggestion when nothing fits well.
+  const noRoll = top1 === undefined || lastEmbed.noRoll >= top1.score;
+  const unsure = !noRoll && top1.score < Number(floor.value);
+  const skill = noRoll || unsure ? undefined : top1;
+  const verdict = noRoll
+    ? `No roll: it just happens (${lastEmbed.noRoll.toFixed(2)} ≥ best skill)`
+    : unsure
+      ? `Unsure: no skill reaches ${Number(floor.value).toFixed(2)}, the player picks`
+      : skillName(top1.id);
   // A check choice only matches when it rolls the suggested skill; a bluff isn't "talk your way past".
   const bestSkill = SCENE.choices.find((each) => each.id === best?.id)?.skill;
   const sameSkill = bestSkill === undefined || bestSkill === skill?.id;
-  const matched = best !== undefined && best.score >= limit && sameSkill;
+  const matched =
+    skill !== undefined &&
+    best !== undefined &&
+    best.score >= limit &&
+    sameSkill;
   const choice =
     best === undefined
       ? "—"
@@ -173,14 +187,15 @@ function showEmbed(): void {
           ? `no match → general outcome (best ${best.id} ${best.score.toFixed(2)} < ${limit.toFixed(2)})`
           : `no match → general outcome (${best.id} ${best.score.toFixed(2)} rolls ${skillName(bestSkill ?? null)}, not ${skillName(skill?.id ?? null)})`;
   list($("embed"), [
-    ["Skill", top(lastEmbed.skills, skillName, 3)],
+    ["Suggest", verdict],
+    ["Skills", top(lastEmbed.skills, skillName, 3)],
     ["Target", top(lastEmbed.targets, targetName, 2)],
     ["Choice", choice],
     ["Time", `${ms(lastEmbed.ms)}${embedRuns === 1 ? " (first, cold)" : ""}`],
   ]);
   update(
     "embed",
-    `${skillName(skill?.id ?? null)} · ${targetName(target?.id ?? "")} · ${matched ? best.id : "no match"} · ${ms(lastEmbed.ms)}`,
+    `${noRoll ? "no roll" : unsure ? "unsure" : skillName(top1.id)} · ${targetName(target?.id ?? "")} · ${matched ? best.id : "no match"} · ${ms(lastEmbed.ms)}`,
   );
 }
 
@@ -315,6 +330,10 @@ $("suggest").addEventListener("click", () => {
 });
 threshold.addEventListener("input", () => {
   $("threshold-value").textContent = Number(threshold.value).toFixed(2);
+  showEmbed();
+});
+floor.addEventListener("input", () => {
+  $("floor-value").textContent = Number(floor.value).toFixed(2);
   showEmbed();
 });
 for (const sample of SAMPLES) {

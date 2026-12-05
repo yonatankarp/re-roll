@@ -4,7 +4,7 @@ import {
   env,
   pipeline,
 } from "@huggingface/transformers";
-import { SCENE, SKILLS } from "./slm-poc-scene.ts";
+import { NO_ROLL, SCENE, SKILLS } from "./slm-poc-scene.ts";
 
 // Throwaway proof of concept (slm-poc.html). The page starts this worker twice, one per model,
 // so a slow chat answer never holds up the live embedding suggestions.
@@ -43,6 +43,7 @@ export type PocReply =
       readonly id: number;
       readonly ms: number;
       readonly skills: readonly Scored[];
+      readonly noRoll: number; // the best score among the NO_ROLL sentences
       readonly targets: readonly Scored[];
       readonly choices: readonly Scored[];
     }
@@ -93,6 +94,7 @@ const downloaded = (): number =>
 interface Embedder {
   readonly extract: FeatureExtractionPipeline;
   readonly skills: number[][];
+  readonly noRoll: number[][];
   readonly targets: number[][];
   readonly choices: number[][];
 }
@@ -120,6 +122,7 @@ async function loadEmbedder(): Promise<Embedder> {
   // The scene's labels are embedded once, so a suggestion only embeds what the player typed.
   const embedder: Embedder = {
     extract,
+    noRoll: await embed(extract, NO_ROLL),
     skills: await embed(
       extract,
       SKILLS.map((skill) => skill.embed),
@@ -235,6 +238,7 @@ async function handle(request: PocRequest): Promise<void> {
       reply({
         type: "embed",
         id: request.id,
+        noRoll: Math.max(...model.noRoll.map((vector) => dot(vector, query))),
         skills: rank(
           SKILLS.map((skill) => skill.id),
           model.skills,
