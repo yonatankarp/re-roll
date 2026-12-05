@@ -182,12 +182,14 @@ export interface SheetView {
   readonly print?: PrintSheet; // laid out for paper; without it, the sections print in one column
 }
 
-// A character sheet laid out by the system to print or save as a PDF. A list row's detail prints under it.
+// A character sheet laid out by the system to print or save as a PDF. A list row's detail prints under it,
+// and a section with an empty title prints without a heading, such as a group of boxes.
 export interface PrintSheet {
   readonly fields: readonly SheetRow[]; // beside the name, such as class and level
   // Bands top to bottom, each a row of columns of sections.
   readonly bands: readonly {
     readonly columns: readonly (readonly SheetSection[])[];
+    readonly widths?: readonly number[]; // each column's share of the band; equal without
     readonly newPage?: boolean;
   }[];
 }

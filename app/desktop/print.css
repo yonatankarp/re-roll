@@ -99,7 +99,6 @@
 
   .print-band {
     display: grid;
-    grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
     gap: 5mm;
     margin-top: 3mm;
   }
@@ -121,16 +120,37 @@
     margin-top: 0;
   }
 
+  .print-sheet h3:empty {
+    display: none;
+  }
+
+  .print-sheet section:has(h3:empty) {
+    margin-top: 2mm;
+  }
+
   .print-sheet section:has(.boxes),
   .print-sheet section:has(.marks),
   .print-sheet .sheet-detail {
     break-inside: avoid;
   }
 
+  .print-column {
+    container-type: inline-size;
+  }
+
+  /* A group of boxes in one row, as a paper sheet's combat block; down a narrow column, such as abilities. */
   .print-sheet .boxes {
-    grid-template-columns: repeat(auto-fit, minmax(20mm, 1fr));
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 2mm;
     margin: 0;
+  }
+
+  @container (max-width: 30mm) {
+    .print-sheet .boxes {
+      grid-auto-flow: row;
+    }
   }
 
   .print-sheet .box {

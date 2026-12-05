@@ -18,22 +18,13 @@ const rowsOf = (print: PrintSheet, title: string) =>
     .find((section: SheetSection) => section.title === title)?.rows ?? [];
 
 describe("the printed character sheet", () => {
-  it("lays the screen's sections out as a two-page 5e sheet, without buttons", () => {
+  it("lays the screen's sections out as a paper 5e sheet, with spells on a page of their own and no buttons", () => {
     const print = printSheet(
       [
         {
-          title: "Combat",
-          layout: "boxes",
-          rows: [{ label: "AC", value: "16" }],
-        },
-        {
-          title: "Senses",
-          rows: [{ label: "Passive Perception", value: "13" }],
-        },
-        {
           title: "Abilities",
           layout: "boxes",
-          rows: [{ label: "STR", value: "+1" }],
+          rows: [{ label: "STR", value: "+1", note: "13" }],
         },
         {
           title: "Saving throws",
@@ -52,6 +43,7 @@ describe("the printed character sheet", () => {
         {
           title: "Equipment",
           rows: [
+            { label: "Gold", value: "12 gp" },
             {
               label: "Mace",
               value: "Equipped",
@@ -74,6 +66,21 @@ describe("the printed character sheet", () => {
         { title: "Picks", rows: [{ label: "Change a cantrip", value: "" }] },
       ],
       [{ label: "Class and level", value: "Cleric 1" }],
+      {
+        ac: "16",
+        initiative: "+2",
+        speed: "30",
+        proficiency: "+2",
+        inspiration: true,
+        hp: "7",
+        maxHp: "10",
+        tempHp: "",
+        hitDice: "1d8",
+        hitDiceOf: "1",
+        deathSaves: { successes: 1, failures: 2 },
+        coins: { gp: 12, sp: 3, cp: 7 },
+        passivePerception: "13",
+      },
       [{ label: "Save DC", value: "13" }],
       [
         { level: 0, slots: null, spells: [{ label: "Light", value: "" }] },
@@ -82,18 +89,32 @@ describe("the printed character sheet", () => {
       ],
     );
     expect(titles(print)).toEqual([
-      [["Combat"]],
       [
-        ["Abilities", "Saving throws"],
-        ["Skills"],
-        ["Attacks and actions", "Spellcasting", "Equipment"],
+        ["Abilities"],
+        ["", "Saving throws", "Skills", ""],
+        ["Combat", "", "", "Attacks and spellcasting", "Equipment", "Coins"],
+        ["Features and traits"],
       ],
-      [["Cantrips", "Level 1"], ["Features and traits"]],
+      [["Spellcasting"]],
+      [["Cantrips"], ["Level 1"], []],
     ]);
-    expect(print.bands[2]?.newPage).toBe(true);
-    expect(rowsOf(print, "Combat").map((row) => row.label)).toEqual([
-      "AC",
-      "Passive Perception",
+    expect(print.bands[1]?.newPage).toBe(true);
+    expect(rowsOf(print, "Abilities")).toEqual([
+      { label: "Strength", value: "+1", note: "13" },
+    ]);
+    const boxes =
+      print.bands[0]?.columns.flat().flatMap((section) => section.rows) ?? [];
+    expect(boxes).toContainEqual({ label: "Heroic inspiration", value: "●" });
+    expect(boxes).toContainEqual({
+      label: "Death save failures",
+      value: "●●○",
+    });
+    expect(rowsOf(print, "Coins").map((row) => row.value)).toEqual([
+      "7",
+      "3",
+      "0",
+      "12",
+      "0",
     ]);
     expect(rowsOf(print, "Level 1")).toEqual([
       { label: "Slots", value: "●●" },
@@ -102,11 +123,11 @@ describe("the printed character sheet", () => {
     expect(rowsOf(print, "Saving throws")).toEqual([
       { label: "Strength", value: "+3", marked: true },
     ]);
-    // Paper keeps a feature's text, and nothing to press or open elsewhere.
+    // Paper keeps a feature's text, and nothing to press or open elsewhere; the gold is in the coin boxes.
     expect(rowsOf(print, "Equipment")).toEqual([
       { label: "Mace", value: "Equipped" },
     ]);
-    expect(rowsOf(print, "Attacks and actions")).toEqual([
+    expect(rowsOf(print, "Attacks and spellcasting")).toEqual([
       { label: "Mace", value: "+3" },
     ]);
     expect(rowsOf(print, "Features and traits")).toEqual([
@@ -161,6 +182,7 @@ describe("the printed character sheet", () => {
       expect.objectContaining({ label: "Revivify" }),
     );
     expect(rowsOf(print, "Spellcasting").map((row) => row.label)).toEqual([
+      "Spellcasting class",
       "Ability",
       "Save DC",
       "Attack",

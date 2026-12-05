@@ -1007,9 +1007,36 @@ function sheetOf(
       },
     ],
   };
+  const purse = Math.round((gold ?? 0) * 100); // in copper, as coins() counts it
   return {
     ...sheet,
-    print: printSheet(sheet.sections, fields, casting, spellLevels),
+    print: printSheet(
+      sheet.sections,
+      fields,
+      {
+        ac: String(stats.ac),
+        initiative: signed(stats.initiative),
+        speed: String(stats.speed),
+        proficiency: signed(stats.proficiency),
+        inspiration: player.heroicInspiration,
+        hp: String(player.hp),
+        maxHp: String(stats.maxHp),
+        tempHp: player.tempHp > 0 ? String(player.tempHp) : "",
+        hitDice: hitDiceLeft(player, access),
+        hitDiceOf: String(stats.level),
+        deathSaves: player.deathSaves,
+        coins: {
+          gp: Math.floor(purse / 100),
+          sp: Math.floor(purse / 10) % 10,
+          cp: purse % 10,
+        },
+        passivePerception: String(perception),
+      },
+      casting.length > 0
+        ? [{ label: "Spellcasting class", value: classes }, ...casting]
+        : [],
+      spellLevels,
+    ),
   };
 }
 

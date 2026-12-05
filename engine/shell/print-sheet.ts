@@ -47,7 +47,9 @@ export async function printSheet(sheet: SheetView): Promise<void> {
           ),
         ),
       );
-      row.style.setProperty("--columns", String(band.columns.length));
+      row.style.gridTemplateColumns = (band.widths ?? band.columns.map(() => 1))
+        .map((share) => `minmax(0, ${String(share)}fr)`)
+        .join(" ");
       return row;
     }),
   );
