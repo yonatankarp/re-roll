@@ -43,7 +43,8 @@ export type PocReply =
       readonly id: number;
       readonly ms: number;
       readonly skills: readonly Scored[];
-      readonly noRoll: number; // the best score among the NO_ROLL sentences
+      readonly noRoll: readonly Scored[];
+      readonly hooks: readonly Scored[];
       readonly targets: readonly Scored[];
       readonly choices: readonly Scored[];
     }
@@ -95,6 +96,7 @@ interface Embedder {
   readonly extract: FeatureExtractionPipeline;
   readonly skills: number[][];
   readonly noRoll: number[][];
+  readonly hooks: number[][];
   readonly targets: number[][];
   readonly choices: number[][];
 }
@@ -122,7 +124,14 @@ async function loadEmbedder(): Promise<Embedder> {
   // The scene's labels are embedded once, so a suggestion only embeds what the player typed.
   const embedder: Embedder = {
     extract,
-    noRoll: await embed(extract, NO_ROLL),
+    noRoll: await embed(
+      extract,
+      NO_ROLL.map((each) => each.embed),
+    ),
+    hooks: await embed(
+      extract,
+      SCENE.hooks.map((hook) => hook.embed),
+    ),
     skills: await embed(
       extract,
       SKILLS.map((skill) => skill.embed),
@@ -238,7 +247,16 @@ async function handle(request: PocRequest): Promise<void> {
       reply({
         type: "embed",
         id: request.id,
-        noRoll: Math.max(...model.noRoll.map((vector) => dot(vector, query))),
+        noRoll: rank(
+          NO_ROLL.map((each) => each.id),
+          model.noRoll,
+          query,
+        ),
+        hooks: rank(
+          SCENE.hooks.map((hook) => hook.id),
+          model.hooks,
+          query,
+        ),
         skills: rank(
           SKILLS.map((skill) => skill.id),
           model.skills,

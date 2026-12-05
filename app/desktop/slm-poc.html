@@ -96,6 +96,25 @@
         color: #6b5a44;
         min-height: 2.6em;
       }
+      .outcome {
+        margin-top: 12px;
+      }
+      .outcome p {
+        margin: 2px 0;
+      }
+      #state {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 10px;
+        font-size: 13px;
+        margin: 10px 0 0;
+      }
+      #state dt {
+        color: #6b5a44;
+      }
+      #state dd {
+        margin: 0;
+      }
       .bad {
         color: #a01c1c;
       }
@@ -189,6 +208,16 @@
         </p>
       </section>
     </div>
+    <section class="column outcome">
+      <h2>If the player confirms the embeddings' suggestion</h2>
+      <div id="outcome"></div>
+      <button id="confirm" type="button">Confirm</button>
+      <span class="note"
+        >Only no-roll outcomes and scene hooks apply here; rolling isn't part of
+        this POC.</span
+      >
+      <ul id="journal"></ul>
+    </section>
     <table>
       <thead>
         <tr>

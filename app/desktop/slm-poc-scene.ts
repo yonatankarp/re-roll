@@ -98,7 +98,29 @@ export const SCENE = {
       words: [],
     },
   ] satisfies readonly Target[] as readonly Target[],
+  // Free actions with no roll still spend time.
+  clock: { name: "The gate shuts at dusk", size: 4 },
+  // People who would see what the hero does; 2024 attitudes run hostile, indifferent, friendly.
+  witnesses: { brenna: 1, marl: 2 } as Readonly<Record<string, number>>,
+  // The scene's own improvise hooks; one that fits beats the general outcomes.
+  hooks: [
+    {
+      id: "feed-horse",
+      embed: "I feed the horse an apple, a carrot or a handful of oats",
+      line: "Thistle crunches it and leans into your hand, calmer already.",
+      effect: "advantage on your next Animal Handling check",
+    },
+  ] satisfies readonly Hook[] as readonly Hook[],
 } as const;
+
+export interface Hook {
+  readonly id: string;
+  readonly embed: string;
+  readonly line: string;
+  readonly effect: string;
+}
+
+export const ATTITUDES = ["hostile", "indifferent", "friendly"] as const;
 
 export const SKILLS: readonly Skill[] = [
   {
@@ -229,10 +251,30 @@ export const SKILLS: readonly Skill[] = [
 
 // Actions that need no roll at all. The best of these competes with the skills, so an ordinary or
 // silly action is narrated rather than forced into the nearest skill.
-export const NO_ROLL: readonly string[] = [
-  "I do something ordinary that needs no skill: sit down, eat, drink, wait, walk over or wave",
-  "I relieve myself, spit, scratch, yawn, sleep or do something rude or gross",
-  "I say hello, shrug, laugh, nod or chat about the weather",
+export interface NoRoll {
+  readonly id: "ordinary" | "rude" | "chat";
+  readonly embed: string;
+  readonly line: string; // the stock line the journal shows after the player's own words
+}
+
+export const NO_ROLL: readonly NoRoll[] = [
+  {
+    id: "ordinary",
+    embed:
+      "I do something ordinary that needs no skill: sit down, eat, drink, sleep, yawn, wait, walk over or wave",
+    line: "You do so. Nothing much comes of it.",
+  },
+  {
+    id: "rude",
+    embed:
+      "I relieve myself, spit at someone, belch, make a rude gesture, insult someone or do something gross",
+    line: "You do so. It doesn't go unnoticed.",
+  },
+  {
+    id: "chat",
+    embed: "I say hello, shrug, laugh, nod or chat about the weather",
+    line: "Nobody has much to say back.",
+  },
 ];
 
 // The no-model baseline: the first word stem that matches wins.

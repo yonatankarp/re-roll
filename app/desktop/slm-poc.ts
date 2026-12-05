@@ -1,5 +1,7 @@
 import {
+  ATTITUDES,
   type KeywordGuess,
+  NO_ROLL,
   SCENE,
   SKILLS,
   keywordGuess,
@@ -83,8 +85,71 @@ function drawScene(): void {
     cell.textContent = `${skill.name} ${skill.bonus >= 0 ? "+" : ""}${String(skill.bonus)}`;
     skills.append(cell);
   }
-  right.append(hero, skills);
+  const state = document.createElement("dl");
+  state.id = "state";
+  right.append(hero, skills, state);
   scene.append(left, right);
+}
+
+// The mock outcome state: what Confirm changes. Page-only, where the real feature would fold events.
+let clock = 0;
+const attitudes: Record<string, number> = { ...SCENE.witnesses };
+const advantages: string[] = [];
+const usedHooks = new Set<string>(); // a hook fires once; after that the general tiers apply
+function drawState(): void {
+  list($("state"), [
+    [
+      "Clock",
+      `${SCENE.clock.name}: ${String(clock)}/${String(SCENE.clock.size)}`,
+    ],
+    ...Object.entries(attitudes).map(
+      ([id, level]) => [targetName(id), ATTITUDES[level] ?? "hostile"] as const,
+    ),
+    ["Advantage", advantages.join("; ") || "none"],
+  ]);
+}
+
+interface Outcome {
+  readonly lines: readonly string[];
+  readonly apply?: () => void; // only outcomes with no roll; rolling isn't part of this POC
+}
+let outcome: Outcome | null = null;
+let lastText = "";
+
+function tick(): string {
+  return clock >= SCENE.clock.size
+    ? "The gate is already shut for the night."
+    : clock + 1 === SCENE.clock.size
+      ? `The clock fills (${String(SCENE.clock.size)}/${String(SCENE.clock.size)}): the gate shuts for the night.`
+      : `Time passes: ${SCENE.clock.name} ${String(clock + 1)}/${String(SCENE.clock.size)}.`;
+}
+function witnessed(): string[] {
+  return Object.entries(attitudes).map(([id, level]) =>
+    level === 0
+      ? `${targetName(id)} saw that, and is already hostile.`
+      : `${targetName(id)} saw that: ${ATTITUDES[level] ?? ""} → ${ATTITUDES[level - 1] ?? ""}.`,
+  );
+}
+function drawOutcome(): void {
+  const box = $("outcome");
+  box.replaceChildren(
+    ...(outcome?.lines ?? []).map((line) => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      return p;
+    }),
+  );
+  ($("confirm") as HTMLButtonElement).disabled = outcome?.apply === undefined;
+}
+function confirm(): void {
+  if (outcome?.apply === undefined) return;
+  outcome.apply();
+  const item = document.createElement("li");
+  item.textContent = outcome.lines.join(" ");
+  $("journal").prepend(item);
+  outcome = null;
+  drawOutcome();
+  drawState();
 }
 
 // One worker per model, so a slow chat answer never holds up the live embedding column.
@@ -162,11 +227,12 @@ function showEmbed(): void {
   const [target] = lastEmbed.targets;
   const limit = Number(threshold.value);
   // No roll when an ordinary action fits better than any skill; no suggestion when nothing fits well.
-  const noRoll = top1 === undefined || lastEmbed.noRoll >= top1.score;
+  const noRollScore = lastEmbed.noRoll[0]?.score ?? 0;
+  const noRoll = top1 === undefined || noRollScore >= top1.score;
   const unsure = !noRoll && top1.score < Number(floor.value);
   const skill = noRoll || unsure ? undefined : top1;
   const verdict = noRoll
-    ? `No roll: it just happens (${lastEmbed.noRoll.toFixed(2)} ≥ best skill)`
+    ? `No roll: it just happens (${noRollScore.toFixed(2)} ≥ best skill)`
     : unsure
       ? `Unsure: no skill reaches ${Number(floor.value).toFixed(2)}, the player picks`
       : skillName(top1.id);
@@ -186,11 +252,68 @@ function showEmbed(): void {
         : best.score < limit
           ? `no match → general outcome (best ${best.id} ${best.score.toFixed(2)} < ${limit.toFixed(2)})`
           : `no match → general outcome (${best.id} ${best.score.toFixed(2)} rolls ${skillName(bestSkill ?? null)}, not ${skillName(skill?.id ?? null)})`;
+  // What would happen if the player confirmed: the tiers, then the no-roll extras.
+  const hookScore = lastEmbed.hooks.find((each) => !usedHooks.has(each.id));
+  const hook =
+    !matched && hookScore !== undefined && hookScore.score >= limit
+      ? SCENE.hooks.find((each) => each.id === hookScore.id)
+      : undefined;
+  const said = `“${lastText}”`;
+  if (hook !== undefined) {
+    outcome = {
+      lines: [
+        said,
+        hook.line,
+        `Scene hook ${hook.id}: ${hook.effect}.`,
+        tick(),
+      ],
+      apply: () => {
+        advantages.push(hook.effect);
+        usedHooks.add(hook.id);
+        clock = Math.min(SCENE.clock.size, clock + 1);
+      },
+    };
+  } else if (noRoll) {
+    const kind = NO_ROLL.find((each) => each.id === lastEmbed?.noRoll[0]?.id);
+    const rude = kind?.id === "rude";
+    outcome = {
+      lines: [said, kind?.line ?? "", tick(), ...(rude ? witnessed() : [])],
+      apply: () => {
+        clock = Math.min(SCENE.clock.size, clock + 1);
+        if (rude)
+          for (const id of Object.keys(attitudes))
+            attitudes[id] = Math.max(0, (attitudes[id] ?? 0) - 1);
+      },
+    };
+  } else if (unsure) {
+    outcome = {
+      lines: ["The player picks a skill, then it resolves as a roll would."],
+    };
+  } else if (matched) {
+    const authored = SCENE.choices.find((each) => each.id === best.id);
+    outcome = {
+      lines: [
+        `Roll ${skillName(top1.id)} against DC ${String(authored?.dc)}: “${authored?.label ?? ""}” applies its own results.`,
+      ],
+    };
+  } else {
+    outcome = {
+      lines: [
+        `Roll ${skillName(top1.id)}: a success earns a general outcome (attitude +1, a clue, advantage or a clock tick).`,
+      ],
+    };
+  }
+  drawOutcome();
   list($("embed"), [
-    ["Suggest", verdict],
+    ["Suggest", hook === undefined ? verdict : `Scene hook: ${hook.id}`],
     ["Skills", top(lastEmbed.skills, skillName, 3)],
     ["Target", top(lastEmbed.targets, targetName, 2)],
     ["Choice", choice],
+    [
+      "No roll",
+      top(lastEmbed.noRoll, (id) => id, 3) +
+        `; hook ${top(lastEmbed.hooks, (id) => id, 1)}`,
+    ],
     ["Time", `${ms(lastEmbed.ms)}${embedRuns === 1 ? " (first, cold)" : ""}`],
   ]);
   update(
@@ -305,6 +428,7 @@ function suggest(withChat: boolean): void {
   const text = action.value.trim();
   if (text === "") return;
   requestId += 1;
+  lastText = text;
   // Only Suggest (or a sample) adds a row to the history; live typing just refreshes the columns.
   if (withChat) newRow(text);
   else row = null;
@@ -317,6 +441,9 @@ function suggest(withChat: boolean): void {
 }
 
 drawScene();
+drawState();
+drawOutcome();
+$("confirm").addEventListener("click", confirm);
 send(embedWorker, { kind: "embed", id: 0, text: "" });
 let typing: ReturnType<typeof setTimeout> | undefined;
 action.addEventListener("input", () => {
