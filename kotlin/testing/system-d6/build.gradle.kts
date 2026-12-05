@@ -6,7 +6,7 @@ kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     jvm()
     sourceSets {
-        commonMain.dependencies { api(project(":kernel")) }
+        commonMain.dependencies { api(project(":domain:kernel")) }
         commonTest.dependencies { implementation(kotlin("test")) }
     }
 }
