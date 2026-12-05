@@ -409,12 +409,8 @@ export function runMove(
   const to = parseSquare(payload.answer);
   if (payload.answer === STAY || !to) return {};
   if (payload.rest && isDown(actor)) return {};
-  const step = moveSquares(
-    actor,
-    state,
-    deriveStats(actor, context),
-    context,
-  ).find(({ square }) => squareKey(square) === payload.answer);
+  const walks = moveSquares(actor, state, deriveStats(actor, context), context);
+  const step = walks.find(({ square }) => squareKey(square) === payload.answer);
   if (!step) {
     if (payload.rest) return {};
     throw new Error(`${actor.name} can't reach ${payload.answer}`);
@@ -422,9 +418,19 @@ export function runMove(
   // A walk into the reach of a reaction such as Polearm Master's stops on the square it enters, for the reaction,
   // and then goes on from there.
   // So does a walk into an area that acts on whoever enters it, as Moonbeam, for its save.
+  // A walk can't stop in another creature's space, so it stops on the next square it can, the last if need be, as
+  // areaEntry's does.
   const entered = enteredAt(actor, step.path, context);
   const entry = areaEntry(actor, step.path, context);
-  const at = Math.min(entered ?? Infinity, entry?.index ?? Infinity);
+  const stops = new Set(walks.map(({ square }) => squareKey(square)));
+  let at = Math.min(entered ?? Infinity, entry?.index ?? Infinity);
+  for (
+    let square = step.path[at];
+    square && at < step.path.length - 1 && !stops.has(squareKey(square));
+    square = step.path[at]
+  ) {
+    at += 1;
+  }
   const cut = step.path[at];
   if (cut && at < step.path.length - 1) {
     return {

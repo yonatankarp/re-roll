@@ -704,6 +704,37 @@ describe("reactions to walks, turns and Initiative", () => {
     ]);
   });
 
+  it("stops a walk for Polearm Master on the next square it can stand on when another creature holds the one it enters", async () => {
+    const run = await testRun();
+    const at: Record<string, [number, number]> = {
+      player: [2, 0],
+      foe: [6, 0],
+    };
+    const walk = (state: DndState) =>
+      payloads(
+        settle(
+          run,
+          state,
+          [frame("move", { actor: "foe", answer: "1,2" })],
+          scripted([]).dice,
+        ).events,
+        "moved",
+      ).map((item) => item.to as { x: number; y: number });
+    const [stop] = walk(board([hero(["polearm"]), foeOf()], at, "foe"));
+    if (!stop) throw new Error("the open walk didn't stop");
+    // The foe's ally stands where the open walk stopped, as Deadfall's Bram once found (re-roll-books r47449109429-2).
+    const guard = foeOf([], { id: "guard" });
+    const blocked = board(
+      [hero(["polearm"]), foeOf(), guard],
+      { ...at, guard: [stop.x, stop.y] },
+      "foe",
+    );
+    const moves = walk(blocked);
+    expect(moves).toHaveLength(2);
+    expect(moves[0]).not.toEqual(stop);
+    expect(moves[1]).toEqual({ x: 1, y: 2 });
+  });
+
   it("casts a damaging cantrip at a creature leaving the bearer's reach, as War Caster does", async () => {
     const run = await testRun();
     const state = board(
