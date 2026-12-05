@@ -9,7 +9,7 @@ data class DiceExpression(val count: Int, val sides: Int) {
         require(sides >= 1) { "A die has at least one side, not $sides" }
     }
 
-    /** The total of every die, rolled one after another. [times] multiplies the dice, not the total: a Critical Hit's 2. */
+    /** The total of every die, rolled one after another. [times] multiplies the dice, not the total. */
     fun roll(dice: Dice, times: Int): Int {
         require(times >= 1) { "Dice are rolled at least once over, not $times times" }
         var total = 0

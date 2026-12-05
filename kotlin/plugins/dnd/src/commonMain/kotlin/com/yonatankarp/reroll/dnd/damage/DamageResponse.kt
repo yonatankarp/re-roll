@@ -1,0 +1,33 @@
+package com.yonatankarp.reroll.dnd.damage
+
+/**
+ * How a creature takes damage: flat [adjustments] to any of it, and the types it resists, is vulnerable to, is immune
+ * to or absorbs. Each counts once, however many sources grant it.
+ */
+class DamageResponse(
+    adjustments: List<Int>,
+    resistances: Set<DamageType>,
+    vulnerabilities: Set<DamageType>,
+    immunities: Set<DamageType>,
+    absorbs: Set<DamageType>,
+) {
+    private val adjustments = adjustments.toList()
+    private val resistances = resistances.toSet()
+    private val vulnerabilities = vulnerabilities.toSet()
+    private val immunities = immunities.toSet()
+    private val absorbs = absorbs.toSet()
+
+    /**
+     * What [amount] damage of [type] comes to. Absorbing heals by the whole amount and Immunity takes none; otherwise
+     * the adjustments come first and can't take it below 0, then Resistance halves it rounded down, then
+     * Vulnerability doubles it.
+     */
+    fun taken(amount: Int, type: DamageType): DamageTaken {
+        if (type in absorbs) return DamageTaken.Healed(maxOf(0, amount))
+        if (type in immunities) return DamageTaken.Hurt(0)
+        var total = maxOf(0, amount + adjustments.sum())
+        if (type in resistances) total = halved(total)
+        if (type in vulnerabilities) total *= 2
+        return DamageTaken.Hurt(total)
+    }
+}

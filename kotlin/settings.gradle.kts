@@ -20,7 +20,8 @@
 //                     beats and companions.
 //                     Depends on kernel only; its tests also use testing/system-d6.
 //   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
-//                     part of the rules: ability, progression, dice. Depends on kernel only.
+//                     part of the rules: ability, progression, dice, damage, difficulty, health. No package reads
+//                     another. Depends on kernel only.
 // To come, in this order, each with the tests that prove it:
 //   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
