@@ -390,19 +390,13 @@ class ReachTest {
 
         // When
         val actual = table.map { row ->
-            reachable(
+            terrainOf(row.rows, walls = "#W", difficult = "~O", openCorners = row.openCorners).reachable(
                 start = row.start ?: squaresOf(row.rows, "sS").single(),
                 feet = row.feet,
-                grid = gridOf(row.rows),
-                walls = wallsOf(row.rows, "#W", row.openCorners),
                 blocked = squaresOf(row.rows, "#BS").toSet(),
                 occupied = squaresOf(row.rows, "oO").toSet(),
-                difficult = squaresOf(row.rows, "~O").toSet(),
                 squeeze = row.squeeze,
-            ).map { reach ->
-                val path = reach.path.joinToString(">") { "${it.x},${it.y}" }
-                "${reach.square.x},${reach.square.y}/${reach.feet}/$path"
-            }
+            ).map { it.text() }
         }
 
         // Then

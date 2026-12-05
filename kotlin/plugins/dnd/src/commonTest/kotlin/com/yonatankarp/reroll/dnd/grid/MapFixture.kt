@@ -15,6 +15,53 @@ fun gridOf(rows: List<String>) = GridSize(rows.first().length, rows.size)
 fun wallsOf(rows: List<String>, codes: String, openCorners: Set<Walls.Corner> = emptySet()) =
     Walls(squaresOf(rows, codes).toSet(), openCorners)
 
+/**
+ * The ground drawn by [rows]: walls on the squares with any of the [walls] codes, difficult terrain on those with any
+ * of [difficult], h half cover and t three-quarters cover.
+ */
+fun terrainOf(
+    rows: List<String>,
+    walls: String = "#",
+    difficult: String = "~",
+    openCorners: Set<Walls.Corner> = emptySet(),
+) = Terrain(
+    gridOf(rows), wallsOf(rows, walls, openCorners),
+    difficult = squaresOf(rows, difficult).toSet(),
+    half = squaresOf(rows, "h").toSet(),
+    threeQuarters = squaresOf(rows, "t").toSet(),
+)
+
+/** The grid drawn as one string per row, each square as the character [code] gives it. */
+fun drawn(grid: GridSize, code: (Square) -> Char): List<String> =
+    (0 until grid.height).map { y -> (0 until grid.width).joinToString("") { x -> code(Square(x, y)).toString() } }
+
+/** Cover as a map draws it: 0 none, 2 half, 5 three-quarters, T total. */
+fun Cover.code(): Char = when (this) {
+    Cover.None -> '0'
+    Cover.Half -> '2'
+    Cover.ThreeQuarters -> '5'
+    Cover.Total -> 'T'
+}
+
+/** A reach as "square/feet/path", the path's squares joined by >. */
+fun Reach.text(): String = "${square.x},${square.y}/$feet/" + path.joinToString(">") { "${it.x},${it.y}" }
+
+/**
+ * The map drawn by [rows], where 1 to 9 are the party's start squares in order and a to i the monsters'. A test of
+ * something else fails here when the map is refused.
+ */
+fun battlemapOf(rows: List<String>): Battlemap = battlemapOf(
+    rows.map { row -> row.map { if (it.isLetterOrDigit() && it !in "htdxw") '.' else it }.joinToString("") },
+    squaresOf(rows, "123456789"),
+    squaresOf(rows, "abcdefghi"),
+)
+
+fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>): Battlemap =
+    when (val result = Battlemap.of(codes.first().length, codes.size, codes, party, monsters)) {
+        is Battlemap.Result.Built -> result.battlemap
+        is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
+    }
+
 /** So many creatures, named [prefix]1, [prefix]2 and so on. */
 fun actors(prefix: String, count: Int): List<ActorId> = List(count) { ActorId("$prefix${it + 1}") }
 

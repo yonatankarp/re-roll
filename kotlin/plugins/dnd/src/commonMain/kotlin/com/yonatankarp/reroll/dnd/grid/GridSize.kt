@@ -1,7 +1,5 @@
 package com.yonatankarp.reroll.dnd.grid
 
-import com.yonatankarp.reroll.kernel.system.ActorId
-
 /** How many squares a fight's grid is across and down: at least one each way. */
 data class GridSize(val width: Int, val height: Int) {
     init {
@@ -25,19 +23,11 @@ data class GridSize(val width: Int, val height: Int) {
         return null
     }
 
-    /**
-     * Puts each creature on the start square listed for it, and one whose square is [taken] or that has none listed on
-     * the open square nearest the last one listed. A creature the grid has no room left for gets no square.
-     */
-    fun place(ids: List<ActorId>, starts: List<Square>, taken: Set<Square>): Map<ActorId, Square> {
-        val filled = taken.toMutableSet()
-        val positions = mutableMapOf<ActorId, Square>()
-        ids.forEachIndexed { index, id ->
-            val listed = starts.getOrNull(index)?.takeIf { it !in filled }
-            val square = listed ?: nearestOpen(starts.lastOrNull() ?: Square(0, 0), filled) ?: return@forEachIndexed
-            positions[id] = square
-            filled += square
-        }
-        return positions
-    }
+    /** Where an area that starts at a creature on [origin] can be aimed: its neighbours, clockwise from north. */
+    fun aimsAround(origin: Square): List<Square> =
+        Direction.entries.mapNotNull { origin.step(it.dx, it.dy) }.filter { it in this }
+
+    /** Where an area cast up to [feet] away from [origin] can be aimed: row by row from the top. */
+    fun aimsWithin(origin: Square, feet: Int): List<Square> =
+        (0 until height).flatMap { y -> (0 until width).map { x -> Square(x, y) } }.filter { origin.feetTo(it) <= feet }
 }

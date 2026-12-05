@@ -2,9 +2,28 @@ package com.yonatankarp.reroll.dnd.grid
 
 import com.yonatankarp.reroll.kernel.system.ActorId
 
-/** Where a fight begins when it has no map: a bare grid and each creature's square on it. */
+/** Where a fight begins: its grid and each creature's square on it. */
 class Placement internal constructor(val grid: GridSize, val positions: Map<ActorId, Square>) {
     companion object {
+        /**
+         * Puts each creature on the start square listed for it, and one whose square is [taken] or that has none
+         * listed on the open square nearest the last one listed. A creature the grid has no room left for gets no
+         * square.
+         */
+        fun onMap(grid: GridSize, ids: List<ActorId>, starts: List<Square>, taken: Set<Square>): Map<ActorId, Square> {
+            val filled = taken.toMutableSet()
+            val positions = mutableMapOf<ActorId, Square>()
+            ids.forEachIndexed { index, id ->
+                val listed = starts.getOrNull(index)?.takeIf { it !in filled }
+                val square = listed
+                    ?: grid.nearestOpen(starts.lastOrNull() ?: Square(0, 0), filled)
+                    ?: return@forEachIndexed
+                positions[id] = square
+                filled += square
+            }
+            return positions
+        }
+
         /**
          * The enemies along the top and the party along the bottom, 30 feet apart, six to a row with a square between
          * neighbours, each row centred. A side's later rows go behind its first.

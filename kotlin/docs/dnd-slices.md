@@ -396,6 +396,53 @@ Oracle: `coverBetween` and `inArea` over grids of points printed as ASCII maps; 
 Edge cases: creatures give half cover only; total cover when no corner sees any corner; a cone's width at its far
 end; a self-range cube pushed out along the aim; a line of width 5 vs 10; a ring excludes its centre.
 
+Deviations (D4b as built; oracle `oracle-dnd-d4b.ts`/`.out`, generator `gen-dnd-d4b.py`, mutants
+`mutate-dnd-d4b.py`): still package `grid`, which reads the kernel's `ActorId` and no other package.
+- `Cover` is an enum (`None`, `Half`, `ThreeQuarters`, `Total`, in that order, so the greater cover is the greater
+  value) with `acBonus`, not a sealed interface: it is a closed set with no data. `Total` adds 0, as TS `coverBonus`.
+- New `Terrain(grid, walls, difficult, half, threeQuarters)`: the ground a fight is on. `reachable` moved onto it
+  (D4a's top-level function is gone) and `cover(from, to, creatures)` is `coverBetween`. A mover's `blocked` and
+  `occupied` squares stay parameters, since they differ for each mover; the difficult and cover squares can no
+  longer be passed in the wrong place. Zones that add walls, cover or difficult ground (later slices) build a
+  `Terrain` with them added.
+- `Area` is built by `Area.aimedAt(shape, origin, aim)` or `Area.fromSelf(shape, origin, toward)` (TS `covers` with
+  range "self": a cube's middle is pushed out one square for each 10 feet of its side) and answers `square in area`
+  (TS `inArea`). Its middle is kept as two `Int`s, not a `Square`, because a pushed-out cube by the map's edge is
+  centred off the grid. `Area.Shape` is sealed, seven shapes, each size at least 5 feet (TS: any number; every
+  shipped size is a multiple of 5 from 5 up). A wall's and a line's `width` is always given, 5 for the plain one (TS:
+  optional, 10 or more when written).
+- Only the "across" half of `lineFrom` is here (a wall's ends), inside `Area`; the blast from the caster (Gust of
+  Wind's zone) comes with its zone slice. `alongLine` is likewise private to the wall.
+- Rounding in the wall's ends is JavaScript's (a half goes up): `floor(x + 0.5)`, not Kotlin's `round`.
+- `aimSquares` is `GridSize.aimsAround(origin)` (range self: the neighbours, clockwise from north) and
+  `GridSize.aimsWithin(origin, feet)`; which one applies is the targeting's range, D8/D21. `directionName` is
+  `Direction.between(origin, aim)`: an enum of eight, null for a square that is no neighbour (TS: ""). Its English
+  names ("North-east") are the UI's.
+- `caughtBy` is not here: it needs actors and a targeting's side (D21). `rangeFeet` still waits for D8.
+- `placeOnMap` is now `Placement.onMap(grid, ids, starts, taken)` (it was `GridSize.place` in D4a), and
+  `Battlemap.place(party, monsters)` does what `combat/start.ts` does with it: the party first, then the monsters, on
+  what the walls and the party leave. `GridSize` keeps the grid's own questions (`contains`, `nearestOpen`, aims).
+- `Battlemap.of(columns, rows, codes, party, monsters)` gives `Result.Built` or `Result.Refused(findings)`, the
+  findings typed and in the order `BattlemapSchema` reports its issues: columns, rows, each row's unknown code, a
+  side with no start, the row count, each row's length, each start off the map or in a wall, the monsters out of the
+  party's reach. Not carried over: the image, its size and crop (the picture is the UI's and the adapter's), and
+  `light`. The codes `d`, `x` and `w` are read as open ground and not kept: dim light, darkness and water arrive
+  with the slices that read them (sight, water). "Fewer monster starts than monsters" is the encounter's check (D14).
+- A `Battlemap` holds its `Terrain` and the two sides' starts, and is built only by `of`. The walls' corners are
+  opened when a fight starts (`Walls.opening`, D14 composes it with the positions `place` gives).
+- Kept as TS: cover is counted with no walls "near" as no wall cover at all, even from or into a wall square; a
+  creature or cover square on either end gives nothing.
+- Mutation: 178 mutants (`mutate-dnd-d4b.py`), then the survivors and five that had not compiled again after new
+  oracle rows (`mutate-dnd-d4b-b.py`). Six stay alive and are equivalent. In the segment test: leaving out the
+  early "parallel to this edge and outside it" return, or taking "on the edge" as outside too, and leaving out the
+  "clipped to nothing" return, since in each case the clipped middle is then not strictly inside the square. In a
+  cone or line: either half of "aimed at the caster's own square, or the caster's own square is asked about" alone
+  (the other half, or the not-a-number that dividing by a zero length gives, already answers no), and `>=` for `>`
+  at the far end (a point is never exactly half a square past the length: that needs a whole number to equal a
+  half). The pinch test's `gcd` is pinned by a map found by search (`search-gcd.ts`).
+
+D1 to D4b are built on `claude/kotlin-dnd`. D5 onward is another session's, on a branch cut from it.
+
 **D5. Formulas and amounts.** Size M.
 Scope: the content's arithmetic: a formula (base + terms, with a minimum) evaluated against a creature's numbers,
 and an amount (dice + formula bonus, reroll-ones, half dice, highest) rolled.

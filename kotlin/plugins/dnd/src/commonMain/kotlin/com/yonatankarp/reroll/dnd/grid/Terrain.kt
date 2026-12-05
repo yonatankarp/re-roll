@@ -1,0 +1,122 @@
+package com.yonatankarp.reroll.dnd.grid
+
+/**
+ * The ground a fight is on: its grid, its [walls], the squares of difficult terrain, and the squares that give half
+ * or three-quarters cover to whatever is aimed across them.
+ */
+class Terrain(
+    val grid: GridSize,
+    val walls: Walls,
+    difficult: Set<Square>,
+    half: Set<Square>,
+    threeQuarters: Set<Square>,
+) {
+    private val difficult = difficult.toSet()
+    private val half = half.toSet()
+    private val threeQuarters = threeQuarters.toSet()
+
+    /**
+     * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
+     * It can't enter [blocked] squares nor stop on [occupied] ones, entering difficult terrain costs double, and it
+     * can't cut a corner of the walls unless it can [squeeze].
+     */
+    fun reachable(
+        start: Square,
+        feet: Int,
+        blocked: Set<Square>,
+        occupied: Set<Square>,
+        squeeze: Boolean,
+    ): List<Reach> {
+        val cost = linkedMapOf(start to 0)
+        val from = mutableMapOf<Square, Square>()
+        // Cheapest first, from one bucket per 5 feet spent, since a square costs a multiple of 5 feet.
+        val buckets = mutableListOf(mutableListOf(start))
+        var bucket = 0
+        while (bucket < buckets.size) {
+            val spent = bucket * SQUARE_FEET
+            for (at in buckets[bucket]) {
+                for ((dx, dy) in STEPS) {
+                    val square = at.step(dx, dy) ?: continue
+                    if (square !in grid || square in blocked || (!squeeze && walls.cutsCorner(at, square))) continue
+                    val total = spent + if (square in difficult) SQUARE_FEET * 2 else SQUARE_FEET
+                    if (total > feet || total >= (cost[square] ?: Int.MAX_VALUE)) continue
+                    cost[square] = total
+                    from[square] = at
+                    while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Square>()
+                    buckets[total / SQUARE_FEET] += square
+                }
+            }
+            bucket += 1
+        }
+        return cost.entries
+            .filter { (square, spent) -> spent > 0 && square !in occupied }
+            .map { (square, spent) ->
+                Reach(square, spent, generateSequence(square) { from[it] }.toList().asReversed().drop(1))
+            }
+    }
+
+    /**
+     * The cover a target on [to] has against something coming from [from], as on the DMG's grid: lines from the
+     * attacker's best corner to the target square's four corners, each one through a wall being blocked. One or two
+     * blocked is half cover, three is three-quarters, four is total. Cover squares and [creatures] standing between
+     * the two (not on either end) give at least their own cover; a creature gives half.
+     */
+    fun cover(from: Square, to: Square, creatures: Set<Square>): Cover {
+        // Only squares in the box the two span, other than the two themselves, can be in the way.
+        val box = (minOf(from.y, to.y)..maxOf(from.y, to.y)).flatMap { y ->
+            (minOf(from.x, to.x)..maxOf(from.x, to.x)).map { x -> Square(x, y) }
+        }.filter { it != from && it != to }
+        val nearWalls = box.filter { it in walls.squares }
+        val blocked = if (nearWalls.isEmpty()) {
+            0
+        } else {
+            corners(from).minOf { (cx, cy) ->
+                corners(to).count { (tx, ty) ->
+                    nearWalls.any { crosses(cx.toDouble(), cy.toDouble(), tx.toDouble(), ty.toDouble(), it) } ||
+                        walls.stops(cx, cy, tx, ty)
+                }
+            }
+        }
+        if (blocked >= 4) return Cover.Total
+        fun between(squares: Set<Square>) =
+            box.any { it in squares && crosses(from.x + 0.5, from.y + 0.5, to.x + 0.5, to.y + 0.5, it) }
+        val fromWalls = if (blocked == 3) Cover.ThreeQuarters else if (blocked > 0) Cover.Half else Cover.None
+        val fromSquares = when {
+            between(threeQuarters) -> Cover.ThreeQuarters
+            between(half) || between(creatures) -> Cover.Half
+            else -> Cover.None
+        }
+        return maxOf(fromWalls, fromSquares)
+    }
+}
+
+/** The four points where a square meets its neighbours. */
+private fun corners(square: Square): List<Pair<Int, Int>> =
+    (0..1).flatMap { dx -> (0..1).map { dy -> square.x + dx to square.y + dy } }
+
+/**
+ * Whether the segment from a to b passes through the inside of [square], not just along an edge or through a corner.
+ * Clipped to the square's box, then its middle must be strictly inside.
+ */
+private fun crosses(ax: Double, ay: Double, bx: Double, by: Double, square: Square): Boolean {
+    val dx = bx - ax
+    val dy = by - ay
+    var enter = 0.0
+    var leave = 1.0
+    val edges = listOf(-dx to ax - square.x, dx to square.x + 1 - ax, -dy to ay - square.y, dy to square.y + 1 - ay)
+    for ((p, q) in edges) {
+        if (p == 0.0) {
+            if (q < 0) return false
+            continue
+        }
+        val t = q / p
+        if (p < 0) enter = maxOf(enter, t) else leave = minOf(leave, t)
+    }
+    if (leave - enter < EPSILON) return false
+    val mx = ax + dx * (enter + leave) / 2
+    val my = ay + dy * (enter + leave) / 2
+    fun inside(value: Double, low: Int) = value > low + EPSILON && value < low + 1 - EPSILON
+    return inside(mx, square.x) && inside(my, square.y)
+}
+
+private const val EPSILON = 1e-9
