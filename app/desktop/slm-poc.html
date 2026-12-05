@@ -165,11 +165,16 @@
         <div class="status" id="chat-status">
           <label
             ><input id="chat-on" type="checkbox" /> Switch on
-            Qwen2.5-0.5B-Instruct (483 MB q4f16 on WebGPU, 786 MB q4 on CPU).
-            Runs on Suggest only.</label
+            Qwen2.5-0.5B-Instruct (786 MB, q4; WebGPU when there is one). Runs
+            on Suggest only.</label
           >
         </div>
         <dl id="chat"></dl>
+        <p class="note">
+          From the POC run: valid JSON in about 1 s on WebGPU, but the answers
+          are mostly wrong (choice ids given as skills, the horse as the target
+          of a climb). The q4f16 build (483 MB) wrote garbage.
+        </p>
       </section>
     </div>
     <table>

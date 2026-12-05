@@ -162,7 +162,8 @@ async function loadChat(): Promise<TextGenerationPipeline> {
       ? await navigator.gpu.requestAdapter().catch(() => null)
       : null;
   const device = adapter === null ? "wasm" : "webgpu";
-  const dtype = adapter?.features.has("shader-f16") === true ? "q4f16" : "q4";
+  // q4f16 (483 MB) wrote garbage on WebGPU in the POC run, so q4 (786 MB) on either device.
+  const dtype = "q4";
   if (env.backends.onnx.wasm) env.backends.onnx.wasm.numThreads = 1; // see loadEmbedder
   const generate = await pipeline("text-generation", CHAT_MODEL, {
     dtype,
