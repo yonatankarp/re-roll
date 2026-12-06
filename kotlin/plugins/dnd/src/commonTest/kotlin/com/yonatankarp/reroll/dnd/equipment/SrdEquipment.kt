@@ -234,7 +234,7 @@ object SrdEquipment {
         setOf(Weapon.Property.Finesse, Weapon.Property.Reach),
         null,
     )
-    val chainMail = Armor(Armor.Type.Heavy, 16, Armor.Dexterity.Ignored)
+    val chainMail = Armor(Armor.Type.Heavy, 16, Armor.Dexterity.Ignored, strength = 13)
     val leatherArmor = Armor(Armor.Type.Light, 11, Armor.Dexterity.Added)
     val scaleMail = Armor(Armor.Type.Medium, 14, Armor.Dexterity.AddedUpTo(2))
     val breastplate = Armor(Armor.Type.Medium, 14, Armor.Dexterity.AddedUpTo(2))

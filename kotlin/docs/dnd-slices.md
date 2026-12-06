@@ -860,6 +860,69 @@ Oracle: full `deriveStats` JSON for the two pregens at levels 1, 2, 3 (TS `level
 Edge cases: expertise doubles proficiency; two-weapon and versatile actions listed once each; armour without
 training (`untrainedArmor`); an unequipped (stowed) weapon gives no action.
 
+Deviations (D9a as built, branch `claude/kotlin-dnd-rules`; oracle `oracle-dnd-d9a.ts`/`.out` run from the worktree,
+mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
+- What the oracle shows: TS `deriveStats` of the fighter and rogue pregens (Human, their gear, levels 2 and 3 spliced
+  on with the subclass answer at 3) at levels 1, 2 and 3, and an ablation that empties each feature's passives in turn
+  and compares the fields this slice owns (abilities, proficiency, AC, speed, saves, skills, expertise, untrained
+  armour, the weapon and unarmed actions with their bonus and damage). Of 55 feature-and-level pairs, only Defense
+  changes any of them (+1 AC in armour, at each of the fighter's levels); the other 52 change nothing. Levels 2 and 3
+  of either class grant nothing that moves these numbers.
+- Packages: new `feature` (`Feature`, `Feat`, `Passive`), reading nothing. `character` gains `Character`,
+  `Equipped` and `Species` and now reads `action`, `equipment` and `feature` as well. No cycle.
+- `Passive` has one variant, `ArmorClassInArmor(bonus)` (TS `modifier: bonus to ac, armor: any`), the only passive
+  the ablation shows moving a number here. `Feature(passives)` and `Feat(grants)` hold only what reaches it: the
+  fighter's Fighting Style answer names the Defense feat, which grants the Defense feature. No `Feature.Id`,
+  activations or `ResourceDef`: Second Wind, Action Surge, Alert, Steady Aim and their pools change no number here
+  and arrive with the slice that plays features' actions; initiative (Alert), resources, scaling, the passives
+  list, Remarkable Athlete, Second-Story Work and the rest likewise. No `Rulebook`: nothing in D9a resolves an id
+  (the build takes its content, as D7's does); it arrives with the first lookup by id, the YAML adapter or D14.
+- `CharacterBuild.Answer` gains `Expertise(skills)` (TS `skills` with `expertise: true`: those skills are proficient
+  too) and `Feats(feats)`. The build gives `expertise`, `passives` (what the features of every feat answered do) and
+  `classes` (each class once, in the order first taken). Class grants, species traits and the background's feat give
+  no passive here, so they are not modelled; nor is the `Subclass` answer (Champion and Thief at level 3 change
+  nothing here). "Expertise doubles the proficiency bonus" is the check bonus, not a number of the sheet: it waits for
+  the checks slice, which reads `expertise`.
+- `CharacterClass` gains `weaponTraining` and `armorTraining` (D6's types, from the class's `weapons`,
+  `martialWeaponProperties` and `armor`). The character is proficient with a weapon when any class covers it, and
+  trained with an armour type or shields when any class is (`ArmorTraining.plus`), as TS unions every class's.
+- `Character(build, species, equipped)` is the character as it plays. It gives:
+  - `proficiency`: the bonus at the sum of all class levels.
+  - `armorClass`: D6's `armorClass` over the best of the armours worn (10 plus Dexterity without any) with the best
+    shield held, plus `ArmorClassInArmor` bonuses while any armour is worn. TS takes the best base and the best
+    shield the same way (pinned with two armours and two shields).
+  - `untrainedArmor`: any armour worn of a type the classes together don't train.
+  - `speed`: the species' speed, 10 less when any armour worn asks more Strength than the score (`Armor.strength`,
+    owed by D6), never below 0. Carrying weight (TS `encumberedSpeed`, capacity 15 times Strength) is not here:
+    items have no weight yet, and no pregen comes near its capacity; it arrives with the carrying slice.
+  - `actions`: each weapon to hand once (two daggers give one), in the order given, its throw right after it, then
+    the Unarmed Strike; a weapon is swung in both hands unless a shield is held, trained in shields or not.
+  Abilities, Hit Points, saving throws, skills and expertise are the build's.
+- D8's two attack models are reconciled the D8 way: a weapon's `Weapon.Attack` becomes an `action.Attack(bonus,
+  damage)`, the bonus being the proficiency bonus when proficient plus the ability's modifier (TS `attackBonus`'s
+  computed branch, no item bonuses, exhaustion or ordeal). Range and normal range stay on `Weapon.Attack`: targeting
+  is not yet on a known action (D13 brings it for monsters and characters alike). `KnownAction.Id` gains
+  `Wielded(weapon)`, `Thrown(weapon)` and `UnarmedStrike` (TS `weapon:<item>`, `throw:<item>`, `unarmed-strike`).
+  Feature actions, which TS lists between the weapons and the Unarmed Strike, are not here.
+- `Equipped` is what is on and to hand: `Wielded(id, weapon)`, `Worn(armor)`, `Held(shield)`. Stowing is the
+  inventory's (TS `equipped`, the inventory without the stowed, one copy per stowed entry): the caller hands over
+  what is equipped. Gear that is no weapon, armour or shield (thieves' tools) is not handed over.
+- `Species(speed)`: the walking speed only; traits arrive with the first trait that moves a number.
+- The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
+  scaling tables, and `ScalingKey` refuses TS's `mod:<ability>` keys); its weapons' damage reads only ability
+  modifiers. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
+  `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both stay owed.
+- `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; it defaults to null so
+  the D6 tests the engine track is reworking need no change. Only chain mail asks Strength in
+  the shipped srd52 equipment (13).
+- Test fixtures: `CharacterClass` fixtures carry every transcribed class's weapon and armour training; the fighter
+  pregen answers Defense, the rogue pregen answers its expertise as `Expertise`. D7's `Pregens.kt`, `Srd.kt` and
+  `BuildFixture.kt` changed for that; `CharacterBuildTest` (being reworked upstream) did not.
+- Tests are scenarios on the fighter and rogue: armour class, armour training, speed, proficiency, weapon actions,
+  and the build's expertise, feats and classes. Each test kills at least one planted defect; four that killed none
+  went (a shield without training, which D6 pins; the rogue's leather; trained armour not untrained; the species'
+  speed). Mutation: 29 mutants, all killed, none equivalent.
+
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip
 scaling tier, and spell actions for the SRD cleric and wizard pregens through level 3.

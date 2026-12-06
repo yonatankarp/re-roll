@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
+import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -9,7 +11,8 @@ import kotlin.jvm.JvmInline
 
 /**
  * A class as a build reads it: its hit die, the saving throws it makes a character proficient in when taken first,
- * the [levels] it has data for, and whether its slots are Pact Magic's.
+ * the [levels] it has data for, whether its slots are Pact Magic's, and the weapons and armour it trains a character
+ * with.
  */
 class CharacterClass(
     val id: Id,
@@ -18,6 +21,8 @@ class CharacterClass(
     levels: Map<Level, SpellSlots>,
     /** Its slots are Pact Magic's, which isn't Spellcasting: they stay out of the multiclass table. */
     val pactMagic: Boolean,
+    val weaponTraining: WeaponTraining,
+    val armorTraining: ArmorTraining,
 ) {
     val savingThrows: Set<Ability> = savingThrows.toSet()
 

@@ -22,17 +22,26 @@ import com.yonatankarp.reroll.dnd.ability.Skill.Stealth
 import com.yonatankarp.reroll.dnd.ability.Skill.Survival
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the
-// level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here (skills and ability
-// increases); the subclass answer at level 3 changes nothing a build derives.
+// level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here (skills, expertise, ability
+// increases, and the fighter's Defense, the one feat whose features change a number); the subclass answer at level 3
+// changes nothing a build derives.
 
 /** The first [count] levels of [all]. */
 private fun upTo(count: Int, all: List<LevelEntry>) = all.take(count)
 
 fun fighterPregen(count: Int) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
-    upTo(count, listOf(level(FIGHTER, skills(Perception, Survival), skills(Insight)), level(FIGHTER), level(FIGHTER))),
+    upTo(
+        count,
+        listOf(
+            level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight)),
+            level(FIGHTER),
+            level(FIGHTER),
+        ),
+    ),
 )
 
 fun roguePregen(count: Int) = buildOf(
@@ -43,7 +52,7 @@ fun roguePregen(count: Int) = buildOf(
             level(
                 ROGUE,
                 skills(Perception, Acrobatics, Deception, Investigation),
-                skills(Stealth, Perception),
+                expertise(Stealth, Perception),
                 skills(Insight),
             ),
             level(ROGUE),

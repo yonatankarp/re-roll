@@ -1,0 +1,85 @@
+package com.yonatankarp.reroll.dnd.character
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Shield
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.equipment.armorClass
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.progression.Level
+
+/** A character as it plays: its build, its species, and what it has on and to hand, with the numbers they give. */
+class Character(private val build: CharacterBuild, private val species: Species, equipped: List<Equipped>) {
+    private val equipped: List<Equipped> = equipped.toList()
+
+    private val armour: List<Armor> = this.equipped.mapNotNull { item ->
+        when (item) {
+            is Equipped.Worn -> item.armor
+            is Equipped.Wielded, is Equipped.Held -> null
+        }
+    }
+
+    private val shield: Shield? = this.equipped.mapNotNull { item ->
+        when (item) {
+            is Equipped.Held -> item.shield
+            is Equipped.Wielded, is Equipped.Worn -> null
+        }
+    }.maxByOrNull { it.bonus }
+
+    /** What every class of the character trains it with, together. */
+    private val training = build.classes.map { it.armorTraining }.reduce { all, next -> all + next }
+
+    /** The proficiency bonus at the character's level, all its classes counted. */
+    val proficiency: Int = Level.of(build.classLevels.values.sumOf { it.value }).proficiencyBonus
+
+    /**
+     * The best Armor Class the armour worn gives (10 plus Dexterity without any), the shield's bonus with training in
+     * shields from any class, and what features add while armour is worn.
+     */
+    val armorClass: Int = run {
+        val worn = armour.ifEmpty { listOf(null) }.maxOf { armorClass(build.abilities, it, shield, training) }
+        val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
+            when (passive) {
+                is Passive.ArmorClassInArmor -> passive.bonus
+            }
+        }
+        worn + inArmor
+    }
+
+    /** Whether any armour worn is of a type no class of the character trains it with. */
+    val untrainedArmor: Boolean = armour.any { !training.covers(it) }
+
+    /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
+    val speed: Int =
+        maxOf(0, species.speed - if (armour.any { it.slows(build.abilities[Ability.Strength]) }) SLOWED else 0)
+
+    /**
+     * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike. A
+     * weapon is swung in both hands unless a shield is held.
+     */
+    val actions: List<KnownAction> = buildList {
+        val wielded = equipped.mapNotNull { item ->
+            when (item) {
+                is Equipped.Wielded -> item
+                is Equipped.Worn, is Equipped.Held -> null
+            }
+        }.distinctBy { it.id }
+        for (item in wielded) {
+            val proficient = build.classes.any { it.weaponTraining.covers(item.weapon) }
+            val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null)
+            add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing)))
+            item.weapon.thrown(build.abilities, proficient)?.let { add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it))) }
+        }
+        add(KnownAction(KnownAction.Id.UnarmedStrike, attackOf(Weapon.unarmedStrike(build.abilities))))
+    }
+
+    /** A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit. */
+    private fun attackOf(attack: Weapon.Attack) = Attack(
+        (if (attack.proficient) proficiency else 0) + build.abilities[attack.ability].modifier,
+        listOf(attack.damage),
+    )
+}
+
+private const val SLOWED = 10

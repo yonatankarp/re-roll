@@ -1,0 +1,102 @@
+package com.yonatankarp.reroll.dnd.character
+
+import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
+import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
+import com.yonatankarp.reroll.dnd.ability.Ability.Strength
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.ability.Skill.Acrobatics
+import com.yonatankarp.reroll.dnd.ability.Skill.Deception
+import com.yonatankarp.reroll.dnd.ability.Skill.Insight
+import com.yonatankarp.reroll.dnd.ability.Skill.Investigation
+import com.yonatankarp.reroll.dnd.ability.Skill.Perception
+import com.yonatankarp.reroll.dnd.ability.Skill.Stealth
+import com.yonatankarp.reroll.dnd.ability.Skill.Survival
+import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Shield
+import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.formula.FakeNumbers
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
+
+// The SRD fighter and rogue pregens as they play: a Human (speed 30, from plugins/rules/srd52/species/core.yaml) with
+// the pregen's gear on and to hand. The rogue's thieves' tools are left out: nothing here reads them.
+
+val HUMAN = Species(30)
+
+fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))
+
+fun wielded(name: String, weapon: Weapon) = Equipped.Wielded(srdItem(name), weapon)
+
+fun worn(armor: Armor) = Equipped.Worn(armor)
+
+fun held(shield: Shield) = Equipped.Held(shield)
+
+val longsword = wielded("longsword", SrdEquipment.longsword)
+val shortbow = wielded("shortbow", SrdEquipment.shortbow)
+val shortsword = wielded("shortsword", SrdEquipment.shortsword)
+val dagger = wielded("dagger", SrdEquipment.dagger)
+val spear = wielded("spear", SrdEquipment.spear)
+val rapier = wielded("rapier", SrdEquipment.rapier)
+val handCrossbow = wielded("hand-crossbow", SrdEquipment.handCrossbow)
+
+val FIGHTER_GEAR = listOf(longsword, shortbow, worn(SrdEquipment.chainMail), held(SrdEquipment.shield))
+val ROGUE_GEAR = listOf(shortsword, shortbow, worn(SrdEquipment.leatherArmor))
+
+fun theFighter(level: Int = 1, gear: List<Equipped> = FIGHTER_GEAR) =
+    Character(fighterPregen(level).built(), HUMAN, gear)
+
+fun theRogue(level: Int = 1, gear: List<Equipped> = ROGUE_GEAR) = Character(roguePregen(level).built(), HUMAN, gear)
+
+/** The fighter pregen with another base Strength score, before the background's +2. */
+fun theFighterWithStrength(strength: Int, gear: List<Equipped>, species: Species = HUMAN) = Character(
+    buildOf(
+        abilityScores(strength, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+        listOf(level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight))),
+    ).built(),
+    species,
+    gear,
+)
+
+/** The fighter pregen with [rogueLevels] Rogue levels after its Fighter level. */
+fun theFighterWithRogueLevels(rogueLevels: Int, gear: List<Equipped>) = Character(
+    buildOf(
+        abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+        listOf(level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight))) +
+            levels(ROGUE, rogueLevels),
+    ).built(),
+    HUMAN,
+    gear,
+)
+
+/** The rogue pregen with one Fighter level after its Rogue level. */
+fun theRogueWithAFighterLevel(gear: List<Equipped>) = Character(
+    buildOf(
+        abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
+        listOf(
+            level(
+                ROGUE,
+                skills(Perception, Acrobatics, Deception, Investigation),
+                expertise(Stealth, Perception),
+                skills(Insight),
+            ),
+            level(FIGHTER),
+        ),
+    ).built(),
+    HUMAN,
+    gear,
+)
+
+/** An action as its id, its bonus to hit, and each damage rolled once on the seed roll-0 as type total:dice drawn. */
+fun described(action: KnownAction, abilities: AbilityScores): String {
+    val rolls = action.attack.damage.joinToString(" ; ") { damage ->
+        val dice = SeededDice(RngState.fromSeed("roll-0"))
+        val total = damage.amount.roll(FakeNumbers(abilities = abilities), dice, times = 1)
+        "${damage.type} $total:" + dice.rolls.joinToString(",") { "d${it.below}" }
+    }
+    return "${action.id} +${action.attack.bonus} $rolls"
+}
