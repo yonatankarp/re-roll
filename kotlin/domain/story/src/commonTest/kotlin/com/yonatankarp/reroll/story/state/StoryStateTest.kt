@@ -30,7 +30,10 @@ import com.yonatankarp.reroll.story.fixtures.storyOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Everything a story answers, for names it has heard of and names it has not (storm, stranger, favor). */
+/**
+ * Everything a story answers, for names it has heard of and names it has not (storm, stranger, favor; the beat luck).
+ * A part the story gains joins this in the slice that adds it, or a fold that wipes it goes unseen.
+ */
 private data class Snapshot(
     val scene: String?,
     val visits: Map<String, Int>,
@@ -39,6 +42,8 @@ private data class Snapshot(
     val attitudes: Map<String, Int>,
     val resources: Map<String, Int>,
     val revealed: Map<String, Boolean>,
+    val fired: Map<String, Boolean>,
+    val lastEncounter: Encounter.Outcome?,
     val ended: EndReason?,
 )
 
@@ -50,6 +55,8 @@ private fun snapshot(story: StoryState) = Snapshot(
     attitudes = listOf("hale", "finch", "crow", "stranger").associateWith { story.attitude(npcId(it)) },
     resources = listOf("gold", "food", "oil", "favor").associateWith { story.resource(resourceId(it)) },
     revealed = listOf("letter", "knock", "well").associateWith { story.revealed(secretId(it)) },
+    fired = listOf("storm", "toll", "luck").associateWith { story.fired(beatId(it)) },
+    lastEncounter = story.lastEncounter,
     ended = story.ended,
 )
 
@@ -61,6 +68,8 @@ private val UNTOUCHED = Snapshot(
     attitudes = mapOf("hale" to 0, "finch" to 0, "crow" to 0, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 0, "oil" to 0, "favor" to 0),
     revealed = mapOf("letter" to false, "knock" to false, "well" to false),
+    fired = mapOf("storm" to false, "toll" to false, "luck" to false),
+    lastEncounter = null,
     ended = null,
 )
 
@@ -77,6 +86,8 @@ private val BUSY = Snapshot(
     attitudes = mapOf("hale" to 2, "finch" to -1, "crow" to 5, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 2, "oil" to 1, "favor" to 0),
     revealed = mapOf("letter" to false, "knock" to true, "well" to false),
+    fired = mapOf("storm" to false, "toll" to true, "luck" to false),
+    lastEncounter = Encounter.Outcome.Flee,
     ended = null,
 )
 
@@ -119,15 +130,17 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // "busy" row: eight events, each folded on top of the last.
+    // "busy" row, and the "busier" row of oracle-story8b.mts: the eight events and then the toll beat fired and the
+    // mob fled, each folded on top of the last.
     @Test
     fun theBusyStoryIsWhatItsEventsMadeIt() {
         // Given
         val opening = opening()
+        val fled = encounterEnded("mob", Encounter.Outcome.Flee)
         val expected = BUSY
 
         // When
-        val busy = opening.after(*becomingBusy())
+        val busy = opening.after(*becomingBusy(), beatFired("toll")).apply(fled)
         val actual = snapshot(busy)
 
         // Then
@@ -140,7 +153,9 @@ class StoryStateTest {
     // onto the ended story as it does onto the busy one and leaves the ending be, and a second ending replaces the
     // first. The four rows before the ending are "folding the reveal events" of oracle-story7.ts: a secret revealed
     // is out, one that was out already stays so, and a clue is told to the player without the story keeping
-    // anything of it.
+    // anything of it. The busy story has fired a beat and fled an encounter, and every row is a row of "one event on
+    // the busy story that has fired toll and fled the mob" (oracle-story8b.mts): no event but a beat fired touches
+    // the beats fired, and none here how the last encounter ended.
     @Test
     fun eachEventChangesItsOwnPartAndNothingElse() {
         // Given
@@ -169,9 +184,10 @@ class StoryStateTest {
             secretRevealed("knock") to BUSY,
             secretRevealed("well") to BUSY.copy(revealed = BUSY.revealed + ("well" to true)),
             clueRevealed("letter", "Ash in the grate") to BUSY,
-            // "... onto the busy story" rows of oracle-story8.ts: a beat fired and a check resolved change none
-            // of this.
-            beatFired("storm") to BUSY,
+            // A beat fired joins the one that had, firing that one again changes nothing, and a check resolved
+            // changes nothing at all.
+            beatFired("storm") to BUSY.copy(fired = BUSY.fired + ("storm" to true)),
+            beatFired("toll") to BUSY,
             checkResolved("hit") to BUSY,
             ended(EndReason.Defeat) to BUSY.copy(ended = EndReason.Defeat),
         )
@@ -245,15 +261,18 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // "won @ busy" to "beaten, then ended with no outcome @ ended" rows of oracle-story8.ts: the end of an encounter
-    // changes nothing a story answered before there were encounters, in a story that goes on or one that is over.
+    // The encounterEnded rows of oracle-story8b.mts: the end of an encounter changes how the last one ended and
+    // nothing else, the beats fired included, in a story that goes on or one that is over. The busy story fled its
+    // last one, so fleeing again changes nothing.
     @Test
     fun theEndOfAnEncounterChangesNothingElse() {
         // Given
         val busy = busy()
         val over = busy.apply(ended(EndReason.DeadEnd))
         val outcomes = Encounter.Outcome.entries
-        val expected = outcomes.map { BUSY to BUSY.copy(ended = EndReason.DeadEnd) }
+        val expected = outcomes.map {
+            BUSY.copy(lastEncounter = it) to BUSY.copy(lastEncounter = it, ended = EndReason.DeadEnd)
+        }
 
         // When
         val actual = outcomes.map { outcome ->

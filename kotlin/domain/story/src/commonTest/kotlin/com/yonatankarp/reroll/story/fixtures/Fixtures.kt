@@ -252,12 +252,14 @@ internal fun StoryState.afterAll(events: List<GameEvent>): StoryState = events.f
 internal fun StoryState.after(vararg events: StoryEvent): StoryState =
     events.fold(this) { story, event -> story.apply(event) }
 
-// The two stories of oracle-story5.ts, the busy one with a secret out as well (oracle-story7.ts). No name of the
-// opening is in sorted order, and busy has every part of the story away from where it began.
+// The two stories of oracle-story5.ts, the busy one with a secret out as well (oracle-story7.ts), a beat fired and
+// an encounter fled (oracle-story8b.mts). No name of the opening is in sorted order, and busy has every part of the
+// story away from where it began.
 internal fun opening(): StoryState =
     storyOf(listOf(npcAt("hale", 2), npcAt("finch", -1), npcAt("crow", 0)), mapOf("gold" to 0, "food" to 2, "oil" to 3))
 
-internal fun busy(): StoryState = opening().after(*becomingBusy())
+internal fun busy(): StoryState =
+    opening().after(*becomingBusy(), beatFired("toll")).apply(encounterEnded("mob", Encounter.Outcome.Flee))
 
 internal fun becomingBusy(): Array<StoryEvent> = arrayOf(
     entered("hall"), entered("attic"), entered("hall"), flagSet("lit", true), clockAdvanced("dread", 2),

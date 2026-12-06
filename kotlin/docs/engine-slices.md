@@ -1863,6 +1863,15 @@ Kernel packages are as section 12 has them: `encounter` still depends on nothing
 - **The check choice with an id is the ford's, not the gatehouse's.** Slice 7b asked for one in the gatehouse;
   adding a choice there would move every place its 7b rows name. The ford's `leap` is found by its id and by its
   place (`1`) in `ResolveCheckTest`, and the mutant slice 7b named (`… && it is Choice.Direct`) is killed.
+- **A check answered with a group's name has no result.** When a rule system answers a check with the name of a
+  group (`notMiss`) and not a declared key, TS's `resolveResults` finds `results["notMiss"]` and carries on;
+  `Choice.Check.result` throws `No result covers the outcome "notMiss"` (`scene/Choice.kt`), since a group's name
+  is not a member of any group. A group's name is not an outcome: the kernel's `GameSystem.resolveCheck` refuses
+  any outcome the system never declared, so this is reachable only through the bare `Rules` port, and the slice
+  that implements `Rules` over a `GameSystem` (18) must call `resolveCheck`, never `decideCheck`.
+- **`direct` throws on a dice answer at or above the total weight** (`NoSuchElementException` from `first`); TS's
+  `runDirector` falls out of its loop and returns nothing. Real dice answer below what they are asked, so only a
+  fake can give one.
 - Still as built before: a system effect and `startEncounter` are given no dice and no state (section 9).
 
 ### Corrections to earlier sections
@@ -1970,12 +1979,34 @@ survivor (below); a test added can only kill more, and the mutants they aim at w
 |---|---|
 | 10 | `Adventure.of` takes the adventure's `Party` and `startRun` draws from it with the world dice: nothing reads a party until then, so the adventure does not hold one. |
 | 10 | The loop folds every `NarrativeEvent.EncounterEnded` into the story (`StoryState.apply`) as well as into the system. The test driver (`afterAll` in `Fixtures.kt`) does it with a type test, like the two families of events section 9 left untyped. |
-| 10 | Whoever implements `Rules` over a `GameSystem` should call `resolveCheck`, which refuses an outcome the system never declared. Through the bare port such an outcome reaches `Choice.Check.result`, which throws TS's "No result covers the outcome". |
+| 18 (new number, 14.6) | Whoever implements `Rules` over a `GameSystem` (`SystemRules`) must call `resolveCheck`, not `decideCheck`: it refuses an outcome the system never declared. Through the bare port such an outcome reaches `Choice.Check.result`, which throws "No result covers the outcome" as TS does, except for a group's name, where TS carries on (a deliberate difference, above). |
+| 18 (new number) | `settle` hands `direct` the step's real dice, which cannot answer at or above the total weight; `direct` throws on such an answer where TS returns nothing (a deliberate difference, above). |
+| every slice (standing) | Any new `StoryState` field joins the `Snapshot` of `StoryStateTest` in the slice that adds it, with a busy story that holds it, or a fold that wipes it goes unseen (slice 8's fix round, below). |
 | 11 | `partyDefeated` and what `defeatContinues` means for it are the loop's: the story only says whether the adventure wrote a defeat. |
 | 15 | `StoryFrame.AfterEncounter` and `StoryFrame.Director` wait on the stack and must be written to a save; `AfterEncounter`'s constructor is public for the load. `StoryState` now also keeps the beats fired and how the last encounter ended. |
 | 18 | `sceneEntered` when a scene is entered; rests and scene actions in `resolve`. |
 | 23 | `GameSystem.startEncounter` takes `Encounter.Options` (and whatever dice or state the fight needs) with the first system that reads them, and `Rules.start` implementations pass them on. `Encounter.Outcome.Defeat` and `Flee` have no emitter in main code until then. |
 | UI | `Npc.name`, `pronouns`, `motive` (above). |
+
+### Slice 8, validator round
+
+The validator failed the slice on one gap. `StoryStateTest.eachEventChangesItsOwnPartAndNothingElse` compared a
+snapshot without the beats fired or the last encounter, over a busy story that held neither, so twelve mutants
+lived: `fired = emptySet()` in the fold of `ClockAdvanced`, `SecretRevealed`, `AdventureEnded` and `ClueRevealed`,
+and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `FlagSet`, `AttitudeAdjusted` and
+`ResourceAdjusted`. TS's `applyEvent` keeps both.
+
+- The busy story (`busy()` in `Fixtures.kt`) has now fired the toll beat and fled the mob, and `Snapshot` holds
+  `fired` (storm, toll, and luck, which never fires) and `lastEncounter`. `becomingBusy()` is still the eight
+  events, as the manor's stories fold them.
+- Expected rows: "one event on the busy story that has fired toll and fled the mob" of `oracle-story8b.mts` (the
+  slice's oracle with one section added): `applyEvent` on that story and on it ended, printing every key of the
+  story that changed. A row for `beatFired("toll")`, already fired, is new; `theEndOfAnEncounterChangesNothingElse`
+  now expects the outcome kept and nothing else changed.
+- No other test snapshots a `StoryState`: `Kept`, in the same file, already held both.
+- All twelve mutants are killed by `eachEventChangesItsOwnPartAndNothingElse`; `fired = emptySet()` in
+  `AdventureEnded` also by `theEndOfAnEncounterChangesNothingElse`.
+- No test was added: story 110, kernel 43, d6 19.
 
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
@@ -2499,7 +2530,9 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 | a lambda resume refused in a wait (11, validator) | 11, 16 |
 | `Adventure.of` takes the `Party` (13) | 15 |
 | the loop folds `EncounterEnded` into the story (13) | 16 |
-| `Rules` over a system calls `resolveCheck` (13) | 18 |
+| `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 |
+| `direct` on a dice answer at or above the total weight (13, fix round) | 18: the step's real dice cannot give one; stays a deliberate difference |
+| a new `StoryState` field joins the `StoryStateTest` snapshot (13, fix round) | standing: every slice that adds one; none to milestone A is planned to |
 | `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 |
 | `startEncounter` takes the options (13, "23") | 9 |
 | `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
