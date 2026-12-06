@@ -11,10 +11,10 @@ class DndStateTest {
     fun `an event changes only its own actor`() {
         // Given
         val state = DndState(listOf(aFighterAt(hp = 3), aGoblinAt(hp = 7, tempHp = 2)))
-        val expected = DndState(listOf(aDyingFighter(tempHp = 9), aGoblinAt(hp = 7, tempHp = 2)))
+        val expected = DndState(listOf(aDyingFighter(), aGoblinAt(hp = 7, tempHp = 2)))
 
         // When
-        val actual = state.apply(damage(5)).apply(temporaryHitPoints(9))
+        val actual = state.apply(damage(5))
 
         // Then
         assertEquals(expected, actual)
@@ -51,15 +51,13 @@ class DndStateTest {
         // Given
         val state = DndState(listOf(aFighterAt(hp = 4), aGoblinAt(hp = 7)))
         val expected = DndState(listOf(aFighterAt(hp = 4), aGoblinAt(hp = 7)))
-        val expectedAfter = DndState(listOf(aDyingFighter(), aGoblinAt(hp = 7)))
 
         // When
-        val actualAfter = state.apply(damage(6))
+        state.apply(damage(6))
         val actual = state
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedAfter, actualAfter)
     }
 
     @Test

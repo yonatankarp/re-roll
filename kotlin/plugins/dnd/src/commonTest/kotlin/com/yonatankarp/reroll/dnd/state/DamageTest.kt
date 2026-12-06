@@ -135,6 +135,19 @@ class DamageTest {
     }
 
     @Test
+    fun `massive damage the temporary hit points take in full still fails three death saves`() {
+        // Given
+        val fighter = aFighterAt(hp = 10, tempHp = 5)
+        val expected = aFighterAt(hp = 10, tempHp = 2, failures = 3)
+
+        // When
+        val actual = fighter.after(massiveDamage(3))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `massive damage fails three death saves even when hit points are left`() {
         // Given
         val fighter = aFighterAt(hp = 20)

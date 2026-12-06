@@ -15,10 +15,10 @@ fun aDyingFighter(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
 
 /** The fighter at 0 Hit Points with three successes: no more Death Saving Throws. */
 fun aStableFighter(failures: Int = 0, tempHp: Int = 0) =
-    aDyingFighter(successes = Actor.DeathSaves.MOST, failures = failures, tempHp = tempHp)
+    aDyingFighter(successes = 3, failures = failures, tempHp = tempHp)
 
 /** The fighter at 0 Hit Points with three failures. */
-fun aDeadFighter(successes: Int = 0) = aDyingFighter(successes = successes, failures = Actor.DeathSaves.MOST)
+fun aDeadFighter(successes: Int = 0) = aDyingFighter(successes = successes, failures = 3)
 
 /** A goblin, an enemy, at [hp] Hit Points. */
 fun aGoblinAt(hp: Int, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =

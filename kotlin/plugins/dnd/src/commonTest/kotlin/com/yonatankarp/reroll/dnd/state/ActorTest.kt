@@ -27,7 +27,6 @@ class ActorTest {
     fun `a dying fighter is dead at three failed death saves and not before`() {
         // Given
         val table = listOf(
-            Row(aDyingFighter(), expected = false),
             Row(aDyingFighter(failures = 2), expected = false),
             Row(aDeadFighter(), expected = true),
         )
@@ -74,7 +73,6 @@ class ActorTest {
         // Given
         val table = listOf(
             Row(aDyingFighter(successes = 2), expected = false),
-            Row(aStableFighter(), expected = true),
             Row(aStableFighter(failures = 2), expected = true),
             Row(aDeadFighter(successes = 3), expected = false),
         )
@@ -114,20 +112,12 @@ class ActorTest {
     }
 
     @Test
-    fun `hit points and temporary hit points are never below 0`() {
+    fun `hit points are never below 0`() {
         // Given
-        val table = listOf(
-            Triple(-1, 0, "Hit Points can't be -1"),
-            Triple(Int.MIN_VALUE, 0, "Hit Points can't be ${Int.MIN_VALUE}"),
-            Triple(5, -1, "Temporary Hit Points can't be -1"),
-            Triple(-3, -2, "Hit Points can't be -3"),
-        )
-        val expected = table.map { it.third }
+        val expected = "Hit Points can't be -1"
 
         // When
-        val actual = table.map { (hp, tempHp, _) ->
-            assertFailsWith<IllegalArgumentException> { aFighterAt(hp = hp, tempHp = tempHp) }.message
-        }
+        val actual = assertFailsWith<IllegalArgumentException> { aFighterAt(hp = -1) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -136,31 +126,53 @@ class ActorTest {
     @Test
     fun `no hit points and the largest there are are kept`() {
         // Given
-        val table = listOf(0 to 0, Int.MAX_VALUE to Int.MAX_VALUE, 0 to Int.MAX_VALUE)
+        val table = listOf(0, Int.MAX_VALUE)
         val expected = table
 
         // When
-        val actual = table.map { (hp, tempHp) -> aFighterAt(hp = hp, tempHp = tempHp).let { it.hp to it.tempHp } }
+        val actual = table.map { aFighterAt(hp = it).hp }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `death saves are 0 to 3 of each`() {
+    fun `temporary hit points are never below 0`() {
+        // Given
+        val expected = "Temporary Hit Points can't be -1"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aFighterAt(hp = 5, tempHp = -1) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no temporary hit points and the largest there are are kept`() {
+        // Given
+        val table = listOf(0, Int.MAX_VALUE)
+        val expected = table
+
+        // When
+        val actual = table.map { aFighterAt(hp = 0, tempHp = it).tempHp }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `death save successes are 0 to 3`() {
         // Given
         val table = listOf(
-            Triple(-1, 0, "Death save successes are 0 to 3, not -1"),
-            Triple(4, 0, "Death save successes are 0 to 3, not 4"),
-            Triple(0, -1, "Death save failures are 0 to 3, not -1"),
-            Triple(0, 4, "Death save failures are 0 to 3, not 4"),
-            Triple(Int.MAX_VALUE, Int.MIN_VALUE, "Death save successes are 0 to 3, not ${Int.MAX_VALUE}"),
+            -1 to "Death save successes are 0 to 3, not -1",
+            4 to "Death save successes are 0 to 3, not 4",
         )
-        val expected = table.map { it.third }
+        val expected = table.map { it.second }
 
         // When
-        val actual = table.map { (successes, failures, _) ->
-            assertFailsWith<IllegalArgumentException> { Actor.DeathSaves(successes, failures) }.message
+        val actual = table.map { (count, _) ->
+            assertFailsWith<IllegalArgumentException> { Actor.DeathSaves(count, 0) }.message
         }
 
         // Then
@@ -168,15 +180,44 @@ class ActorTest {
     }
 
     @Test
-    fun `none and three of each are death saves`() {
+    fun `no successes and three are kept`() {
         // Given
-        val table = listOf(0 to 0, 3 to 0, 0 to 3, 3 to 3)
+        val table = listOf(0, 3)
         val expected = table
 
         // When
-        val actual = table.map { (successes, failures) ->
-            Actor.DeathSaves(successes, failures).let { it.successes to it.failures }
+        val actual = table.map { Actor.DeathSaves(it, 0).successes }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `death save failures are 0 to 3`() {
+        // Given
+        val table = listOf(
+            -1 to "Death save failures are 0 to 3, not -1",
+            4 to "Death save failures are 0 to 3, not 4",
+        )
+        val expected = table.map { it.second }
+
+        // When
+        val actual = table.map { (count, _) ->
+            assertFailsWith<IllegalArgumentException> { Actor.DeathSaves(0, count) }.message
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no failures and three are kept`() {
+        // Given
+        val table = listOf(0, 3)
+        val expected = table
+
+        // When
+        val actual = table.map { Actor.DeathSaves(0, it).failures }
 
         // Then
         assertEquals(expected, actual)

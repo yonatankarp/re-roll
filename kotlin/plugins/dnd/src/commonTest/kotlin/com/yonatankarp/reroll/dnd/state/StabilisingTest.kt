@@ -55,4 +55,17 @@ class StabilisingTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `stabilising a goblin at 0 hit points gives it three successes and no failure`() {
+        // Given
+        val goblin = aGoblinAt(hp = 0, failures = 1)
+        val expected = aGoblinAt(hp = 0, successes = 3)
+
+        // When
+        val actual = goblin.after(stabilising(GOBLIN))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

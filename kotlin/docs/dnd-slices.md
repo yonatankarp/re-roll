@@ -1079,6 +1079,11 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     Nothing rolls a d20 off its faces, and a feature that turns a roll into another (Survivor's 18 counting as a 20)
     still names a face. It stays an `Int` with a `require`, not a type of its own: `D20Roll.natural` (D2) and
     `DeathSave.of` (D3) read the same face as an `Int`, so a face type is one change across D2, D3 and D10 together.
+    It is owed by D16 (the attack roll), the next slice to read a d20 face.
+- Owed by later slices, folded by the old engine's reducer and not here: `damaged` also ends the effects that end on
+  damage (`endsOnDamage`) or with the Temporary Hit Points (`endsWithTempHp`), owed by D11, and clears the fight's
+  calm count (`combat.calmRounds`) unless only Temporary Hit Points took the damage, owed by D14; `healed` also drops
+  the time a creature has lain dead (`deadHours`, `reposed`, `dust`, `deadRounds`), owed by D43 (time for the dead).
 - Kept as TS: an event for an actor not in the state fails (`checkNotNull`, TS throws "Unknown actor"): the rules
   only make events for their own actors, so it is a fault, not an outcome. Massive damage sets three failures even
   above 0 Hit Points or on an enemy; healing by 0 clears death saves; `Stabilized` sets three successes even above 0.
@@ -1100,19 +1105,26 @@ on a natural 20). Damage asks whether the actor was at 0 Hit Points (TS `wasDown
 Test rework (rule 9, after merging `claude/kotlin-dnd-rules` at `b821bc3`): `DndStateTest`'s one test over 36 scenarios
 (422 lines) is one test per step, each an actor before, one event and the actor after, from fixtures named in the domain
 (`aFighterAt`, `aDyingFighter`, `aStableFighter`, `aDeadFighter`, `aGoblinAt`, `damage`, `aCriticalHit`,
-`massiveDamage`, `healing`, `aDeathSave`, `stabilising`), in files by subject: `DamageTest` 188 lines/14 tests,
+`massiveDamage`, `healing`, `aDeathSave`, `stabilising`), in files by subject: `DamageTest` 201 lines/15 tests,
 `DamageWhileDownTest` 227/17, `DeathSavingThrowTest` 188/14, `HealingTest` 111/8, `TemporaryHitPointsTest` 71/5,
-`StabilisingTest` 58/4, and `DndStateTest` 91/6 for the state itself. Every expected actor is the old row's, compared
+`StabilisingTest` 71/5, and `DndStateTest` 89/6 for the state itself. Every expected actor is the old row's, compared
 whole (the printed `Seen` is gone; down, dead and stable are `ActorTest`'s). Eight of the 70 steps repeated another's
 start and event and were dropped: 4 damage on 4 Hit Points (as 8 on 8), a second 1-point hit on a stable fighter and on
 a dying one, a dead fighter's second critical, healing 9 by 1 and 8 by 2 (as 4 by 5), a natural 20 at two failures (as
-at two and two), and a hit from 1 to 0 (as 8 to 0). `ActorTest`'s 36-row cross product is 14 rows, one test or small
+at two and two), and a hit from 1 to 0 (as 8 to 0). `ActorTest`'s 36-row cross product is 12 rows, one test or small
 table per question (down; dead for a dying fighter, a fighter that is up, a goblin; stable likewise), each row catching
-a distinct defect (184 lines/11 tests). Names are sentences, and no source names the old engine. `DeathSaveRolled` now
-refuses a `counts` off the d20 (above), tested in `DndEventTest` (74/4). Mutation, in a clone, `state` tests only: the
-reviewer's 11 mutants and 26 of our own on `Actor.kt`, `DndState.kt` and `DndEvent.kt`; before, 36 of 37 killed; after,
-the same 36, and 2 more of our own on the new `counts` check, both killed. The one alive in both is the reviewer's
-`wasDown` asking the side too: equivalent, as `wasDown` is read only where the side is asked already.
+a distinct defect (225 lines/15 tests, each field's bounds a test of its own). Names are sentences, and no source names
+the old engine. `DeathSaveRolled` now refuses a `counts` off the d20 (above), tested in `DndEventTest` (113/8, one event
+per test). Mutation, in a clone, `state` tests only: the reviewer's 11 mutants and 26 of our own on `Actor.kt`,
+`DndState.kt` and `DndEvent.kt`; before, 36 of 37 killed; after, the same 36, and 2 more of our own on the new `counts`
+check, both killed. The one alive in both is the reviewer's `wasDown` asking the side too: equivalent, as `wasDown` is
+read only where the side is asked already. Validator round 1: the fixtures write three successes and three failures as
+3, not the main code's `MOST`, so the tests where counts stop at three would fail if `MOST` grew; two scenarios the old
+engine settles were missing, massive damage the Temporary Hit Points take in full (Hit Points 10 and 5 temporary, 3
+massive: 2 temporary and three failures) and stabilising a goblin at 0 (one failure: three successes and none), both
+from the old engine; the `Int.MIN_VALUE` rows, two 0-failure rows and a second event in the state tests caught nothing
+the others miss and are gone. The same mutants again: the same 38 killed, and the validator's three survivors (massive
+damage asking for damage past the Temporary Hit Points, `Stabilized` for the party only, `MOST` 4) killed.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
@@ -1130,6 +1142,8 @@ Oracle: `applyDndEvent`, `hasCondition`, `effectEnds`, `lingersFor` tables.
 Edge cases: the same condition from two sources ends only when both end; exhaustion 6 kills (`exhaustedToDeath`);
 immunity to a condition means the event is never produced (so the test is on the producer, D21); `ends` for each
 duration shape.
+Owed from D10: `Damaged` ends the effects that end on damage (`endsOnDamage`), and those that end with the Temporary
+Hit Points (`endsWithTempHp`) once damage leaves none.
 
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
@@ -1194,6 +1208,7 @@ Edge cases: initiative ties keep listing order; monster ids `<encounter>:<slug>-
 rounds ends as flee when `canFlee && !standOffWins`, else as a win with no loot; the player dead is always
 `PartyDefeated`; the party down with the player alive and `defeatContinues` is `EncounterEnded(Defeat)`; downed
 party members get up at 1 hp after a won fight; the dead and the stable are skipped; round increments at wrap.
+Owed from D10: `Damaged` clears the fight's calm count (`calmRounds`) unless only Temporary Hit Points took it.
 
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
