@@ -5,6 +5,10 @@ sealed interface Problem {
     val message: String
 
     data class WrongShape(val expected: Shape, val received: Shape) : Problem {
+        init {
+            require(expected != received) { "A value of the shape expected is of the right shape" }
+        }
+
         override val message: String get() = "Invalid input: expected ${expected.word}, received ${received.word}"
     }
 

@@ -53,6 +53,10 @@ class Catalog internal constructor(
         }
 
         data class IdNotFolder(override val plugin: String, override val file: String, val id: PluginId) : Finding {
+            init {
+                require(id.value != plugin) { "A manifest whose id is its folder's name is of its folder" }
+            }
+
             override val issue: Issue get() = Issue(plugin, file, "manifest id \"$id\" must match its folder name")
         }
 
@@ -62,6 +66,10 @@ class Catalog internal constructor(
             val kind: Kind,
             val folder: KindFolder,
         ) : Finding {
+            init {
+                require(kind != folder.kind) { "A manifest of its folder's kind belongs there" }
+            }
+
             override val issue: Issue
                 get() = Issue(plugin, file, "kind \"${kind.word}\" does not belong in ${folder.word}/")
         }

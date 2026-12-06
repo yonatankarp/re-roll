@@ -64,8 +64,8 @@
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
 //                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
-//                     The YAML manifest adapter reports "only an adventure can set precedence": the manifest model
-//                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
+//                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
+//                     manifest's precedence and drops it. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
 // Outside the hexagon:

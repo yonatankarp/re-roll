@@ -7319,6 +7319,9 @@ part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle
 - **A number in hex or octal** is a finite number however long (`shortcut` in `YamlDocument`); the old engine reads
   one of hundreds of digits as `Infinity`. Only the word "received" could differ.
 - **`worlds/` is not scanned**: world plugins are Later (14.5). A root's `worlds/` is neither read nor checked.
+- Registered in `differences.json` as `manifest-version-numbers` (`notWithShippedContent`): the numbers past `Int`
+  and the zeros, the one difference that changes which manifests are taken. The others change only words, or are
+  Later, which `blackbox.md` section 7 does not list.
 - **"only an adventure can set precedence"** is not reported: `precedence` is read and dropped (Later, with
   precedence), as the old scan accepts it and only its loader reports it.
 
@@ -7336,7 +7339,8 @@ part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle
 
 ### Tests
 
-Kernel 217, story 201, run 243, application 111, adapters/content-yaml 44 (new), d6 21, tools/architecture 29.
+Kernel 217, story 201, run 243, application 111, adapters/content-yaml 45 (new), d6 21, tools/architecture 29 (run
+and application as slice 23's validator round left them).
 
 | File | Tests |
 |---|---|
@@ -7352,6 +7356,7 @@ Kernel 217, story 201, run 243, application 111, adapters/content-yaml 44 (new),
 | `ScanFilesTest` | every file a plugin may not hold, in path order, before the manifests' (16 findings); a plugin with such files still handed on; a root with no kind folders |
 | `ScanManifestTest` | every manifest that cannot be a plugin of its folder (22 findings); only a manifest of its folder handed on; a manifest that leads out of the storage |
 | `ScanCopiesTest` | a copy is only of a plugin that was read; every copy that was read handed on |
+| `FindingTest` | `a finding of nothing wrong cannot be made`: an id that is its folder's name, a kind that is its folder's, a value of the shape expected (rule 2, as `AnotherSystem` and `AnotherAdventure` refuse being the same) |
 | `ShippedPluginsTest` | `plugins` and `tests/fixtures` scan clean, each manifest printed as written, and together hold two adventures twice |
 
 Every expected issue, order and message is the oracle's, but for the recorded differences, which are the decision.
@@ -7390,6 +7395,9 @@ Runner `mut.py`; list `muts24.json`, verdicts with the killing tests in `muts24.
   the kind checked before the id; the kind or the id unchecked; the listing unsorted, by folder name, in reverse; a
   kind folder's symlink followed; a missing kind folder walked; `.DS_Store` listed; the escape unchecked, its words;
   a folder read as no manifest.
+
+Then the three `require`s that keep a finding from saying nothing is wrong (`mutsRequire.json`, `mutsRequire.out`):
+each dropped is killed by `FindingTest`.
 
 Survivors: **`Yaml.Mapping.get` taking the last of a key** is equivalent: a map with a key twice is unreadable before
 anything looks a key up. **The reason of an unreadable document emptied** is not compared, by decision: its words are

@@ -80,6 +80,13 @@
       "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences; Slice 21, validator round)"
     },
     {
+      "id": "manifest-version-numbers",
+      "what": "A plugin manifest whose version or caret range has a number past 2^31 - 1 is refused (\"version: must be x.y.z\", and the range's words); the old game takes any run of digits. Zeros written before a number are dropped, so such a version prints without them.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every manifest under plugins/ and tests/fixtures prints as it is written (ShippedPluginsTest).",
+      "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine)"
+    },
+    {
       "id": "another-adventures-save-refused",
       "what": "A save kept under one adventure's name whose header names another adventure is refused as another adventure's; the old game opens the adventure the save's own header names and plays it.",
       "visible": "no",
