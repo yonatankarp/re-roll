@@ -25,6 +25,9 @@ classDiagram
     class `NarrativeEvent.GmOpportunity` {
         <<data object>>
     }
+    class `NarrativeEvent.PartyDefeated` {
+        <<data object>>
+    }
     class `Occurrence`~out V : SystemEvent~ {
         <<sealed interface>>
     }
@@ -43,6 +46,7 @@ classDiagram
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `NarrativeEvent` <|.. `NarrativeEvent.PartyDefeated`
     `Occurrence` <|.. `Occurrence.Own` : Occurrence#lt;V#gt;
     `Occurrence` <|.. `Occurrence.Told` : Occurrence#lt;Nothing#gt;
     `Occurrence.Told` --> `NarrativeEvent` : event

@@ -396,7 +396,7 @@ everything above.
 | TypeScript | Kotlin |
 |---|---|
 | `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
-| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated`: not in the kernel yet. Built in slice 10 and removed in its fix round; it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first |
+| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated` (`data object`). Built in slice 10, removed in its fix round, and back in the kernel for D14 to emit; the run's fold changes nothing on it, and slice 20's loop follows it with `AdventureEnded(Defeat)` |
 | `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
 
 ### Test sources
