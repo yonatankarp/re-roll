@@ -12,7 +12,4 @@ sealed interface NarrativeEvent {
     data class EncounterEnded(val encounter: Encounter.Id, val outcome: Encounter.Outcome) : NarrativeEvent
 
     data object GmOpportunity : NarrativeEvent
-
-    /** The party has lost, and the adventure with it. */
-    data object PartyDefeated : NarrativeEvent
 }

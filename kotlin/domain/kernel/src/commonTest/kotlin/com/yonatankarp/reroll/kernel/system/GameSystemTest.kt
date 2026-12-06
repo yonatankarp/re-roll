@@ -136,6 +136,33 @@ class GameSystemTest {
         assertEquals(expected, actual)
     }
 
+    // The rows of scratchpad slice10/oracle-coin-frames.ts: a check lists the frames it asks for, the first to run
+    // first, and the kernel hands the list on as it came.
+    @Test
+    fun aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem() {
+        // Given
+        val coins = mapOf("fair" to FAIR, "flipped" to FLIPPED, "three-faced" to THREE_FACED, "edge" to listOf("edge"))
+        val spins = listOf(Spin(1), Spin(2))
+        val expected = mapOf(
+            ("fair" to "coin-0") to spins,
+            ("fair" to "coin-6") to spins,
+            ("flipped" to "coin-0") to spins,
+            ("flipped" to "coin-6") to spins,
+            ("three-faced" to "coin-0") to spins,
+            ("three-faced" to "coin-6") to spins,
+            ("edge" to "coin-0") to spins,
+            ("edge" to "coin-6") to spins,
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (coin, seed) ->
+            CoinSystem.resolveCheck(Toss, Coin(coins.getValue(coin)), dice(seed)).frames
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // "createRun" rows, without the oracle's purse, which is the sum of the rolls beside it. A setting chosen picks
     // the coin, one for some other setting does not; each companion costs one roll, in the party's order, and a
     // player none; the holder is whoever has the player's role, by name, wherever in the party they stand.

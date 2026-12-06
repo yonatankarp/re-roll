@@ -2068,7 +2068,7 @@ methods touch typed values. What it costs:
 |---|---|---|---|
 | S1 | handlers are handed the state and the dice, `decidePolicy` too (section 15) | 9, built | yes (D13) |
 | S2 | `startEncounter` takes `Encounter.Options` | 9, built | yes (D14) |
-| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: slice 10, built (section 16), read by 20. `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | 10, built | yes (`PartyDefeated`) |
+| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: added with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first (it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | D14 or 20 | yes (`PartyDefeated`) |
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` | 11 | yes: its shape is fixed here, before D14 defines `DndResume` |
@@ -2094,7 +2094,7 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 | # | Module | Scope | Depends on |
 |---|---|---|---|
 | 9 | `domain/kernel` | handlers see state and dice; encounter options; run setup (S1, S2, S9) | 8 |
-| 10 | `domain/kernel` | a system's own events; `PartyDefeated` (S5, S3) | 9 |
+| 10 | `domain/kernel` | a system's own events (S5) | 9 |
 | 11 | `domain/kernel` | typed decisions and typed next steps (S6) | 10 |
 | 12 | `domain/kernel` | plugin manifests and choosing a run's plugins | 8 |
 | 13 | `domain/kernel` | content entries, replacements, the library | 12 |
@@ -2149,21 +2149,23 @@ well; `SystemSetting.options`, `default` and `label` are private; two rules adde
 **Built: section 16, which says where it differs from the lines below** (`NarrativeEvent` is no longer a
 `SystemEvent` nor `SystemEvent` a `GameEvent`; `Occurrence` is a `GameEvent` until slice 14; `Occurrence`'s
 parameter is bounded by `SystemEvent`; the story's `Rules` returns `SystemResult<SystemEvent>`; `CoinSystem` gained
-an event of its own; `PartyDefeated` is pinned by the compiler only until slice 20).
+an event of its own; `PartyDefeated` is not built: it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first).
 
 - Module `domain/kernel`, packages `event`, `check`, `system`.
 - `GameSystem` gains `OwnEvent : SystemEvent`; `applyEvent(state, event: OwnEvent)`.
 - `Occurrence<out V>` (sealed): `Told(event: NarrativeEvent)`, `Own(event: V)`. `SystemResult<out V>` and
   `CheckResult<out V>` hold `List<Occurrence<V>>`, in the order they happened.
-- `NarrativeEvent.PartyDefeated`.
+- `NarrativeEvent.PartyDefeated`: not built here (rule 5: no emitter, no reader, no test). It arrives with
+  its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first.
 - TS: `kernel/events.ts` (`NarrativeEvent`, `NamespacedEvent`), `applyEvent` (`turn.ts` 68-76).
 - Deliberate difference: a narrative event is not folded into the system. TS hands the system both families;
-  neither d6 nor the D&D reducer has a case for a narrative one (D&D plan, S5).
+  neither d6 nor the D&D reducer `applyOne` has a case for a narrative one (D&D plan, S5). D&D's settle passes do
+  run on every event, narrative included: D13 decides how they run without one (section 16, fix round).
 - Tests: `CoinSystem` and d6 keep their rows, with events wrapped; `D6System.applyEvent` loses its "anything else
   returns the same state" row, which can no longer be written.
-- Readers: 14 (the story passes results on), 16 (the fold), 20 (`PartyDefeated`), D13.
+- Readers: 14 (the story passes results on), 16 (the fold), D13.
 - Settles: half of the 7a validator's "two families of events behind one marker"; section 2's "`PartyDefeated`:
-  slice 11" (the kernel half).
+  slice 11" is not settled here: it goes with the event, to D14 or slice 20.
 
 #### 11. kernel: typed decisions and typed next steps (S6)
 
@@ -2180,7 +2182,9 @@ an event of its own; `PartyDefeated` is pinned by the compiler only until slice 
   typed seam, 0.2). Both go into `rename-map.md` when the slice lands.
 - d6: `ChooseCost : Resume<D6Frame>`. Story: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>`.
 - TS: `DecisionSchema`, `awaitDecision`, `AWAIT_FRAME` (`kernel/system.ts`, `kernel/events.ts`).
-- Tests: `DecisionTest` (an answer gives the resume's own frame, no type test in the test); d6's cost decision row.
+- Tests: `DecisionTest` (an answer gives the resume's own frame, no type test in the test); d6's cost decision row,
+  which loses its cast `result.frames.single() as AwaitDecision` (`D6SystemTest.kt` 222, rule 3): with `Next.Ask` the
+  test opens the decision by an exhaustive `when`.
 - Readers: 14, 16, 19, 20, D14 (`DndResume`), D20 (policy).
 - Settles: 7b's "third thing left untyped"; the 7b validator's "a decision whose resume is a lambda must be refused
   in `AwaitDecision`" (only a `Decision<OwnFrame, OwnResume>` can be asked by a system, so the scene's decision
@@ -2267,6 +2271,9 @@ an event of its own; `PartyDefeated` is pinned by the compiler only until slice 
   `StoryState.apply`; `Own` goes to `system.applyEvent`.
 - TS: `applyEvent` (`turn.ts` 62-148), `GameStateSchema` (`kernel/events.ts`).
 - Oracle: `applyEvent` run on each event with the d6 system, from several states.
+- The fold's first test includes a result that interleaves `Own` and `Told` (own, told, own, told and told, own,
+  told), so an occurrence folded out of its place is seen, and a system whose `OwnEvent` is `Nothing`, whose every
+  occurrence is a `Told` and whose `applyEvent` is never called.
 - Not ported: `partyIds` and `companions` in the state (no reader before the UI's party view; Later).
 - Settles: section 0.3's "`GameState`, `RunEvent`, `Input` move to `run`"; the 7a validator's two notes (run half);
   slice 8's "the loop folds every `EncounterEnded` into the story".
@@ -2325,7 +2332,8 @@ an event of its own; `PartyDefeated` is pinned by the compiler only until slice 
 - With no system frame on top, the loop asks `system.nextDecision(state)`. A decision whose actor is not the player
   is answered by `system.decidePolicy`, with the step's dice recorded; an answer that is none of its options throws
   TS's "Policy chose unknown option".
-- `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`.
+- `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`. `NarrativeEvent.PartyDefeated` is added here unless
+  D14 has added it already: it joins the kernel with its first emitter or reader (section 16, fix round).
 - TS: `waitingDecision`, the policy branch and `partyDefeated` in `settle`.
 - Tests: a test-only turn-based system in the run's test sources, ported from the inline system of
   `tests/engine.test.ts` "a turn-based system with interrupts". Oracle: that block's first two cases and "party
@@ -2495,7 +2503,7 @@ an event of its own; `PartyDefeated` is pinned by the compiler only until slice 
 | `Encounter.references`, `SystemEffect.references` (2, 8) | 13; collected in 15; checked in 26 |
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; kept or deleted by 14 |
-| `PartyDefeated` (2, 13) | 10 (built, section 16), 20 |
+| `PartyDefeated` (2, 13) | D14 or 20, whichever lands first: it arrives with its first emitter or reader (16, fix round) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
 | `Decision.text`, `TextAnswer` (2) | Later (S8) |
@@ -2551,7 +2559,10 @@ an event of its own; `PartyDefeated` is pinned by the compiler only until slice 
 | `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 |
 | `startEncounter` takes the options (13, "23") | 9 |
 | `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
-| first behaviour pin of `NarrativeEvent.PartyDefeated` (16) | 20: `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`. Nothing before it tells of the event or reads it; D14 emits it |
+| `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test |
+| D&D's settle passes (`settleForms`, `settleSummons`, `settleSides`) run on every event in TS, narrative included, and `settleSides` is not idempotent (16, fix round) | D13: decides and records, as a deliberate difference, whether each own event settles to a fixed point or settles once and lags until the next own event |
+| the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 |
+| the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 |
 | first behaviour pin of what `applyEvent` is handed (16) | 16: the fold hands `Own` to `system.applyEvent` and keeps `Told` from it |
 | `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14: the system's answer leaves `StoryResult.events`, `GameEvent` goes and the supertype with it |
 | the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (test half), 16 |
@@ -2939,7 +2950,7 @@ interface GameEvent                                        // unchanged; StoryEv
 interface SystemEvent                                      // was `: GameEvent`; an event of one system's own
 sealed interface NarrativeEvent {                          // was `: SystemEvent`
     ActorDefeated, EncounterStarted, EncounterEnded, GmOpportunity   // unchanged
-    data object PartyDefeated : NarrativeEvent             // new
+    // PartyDefeated: built here and removed in the fix round (below); it arrives with D14 or slice 20
 }
 sealed interface Occurrence<out V : SystemEvent> : GameEvent {       // new
     data class Told(val event: NarrativeEvent) : Occurrence<Nothing>
@@ -3042,11 +3053,12 @@ frame     -> adventure, scene, state
   families (`applyEvent`, `engine/run/turn.ts` 68-76). The d6 fixture returns the state it was handed for every
   narrative kind ("narrative" rows of `oracle-events.out`), and the D&D reducer has no case for one: no narrative
   kind is matched anywhere under `plugins/systems/dnd5.5e/core` (grep for each `case "<kind>"` and
-  `kind === "<kind>"`). So nothing shipped reads one there, and a system that wants to react to its own defeat or
-  to the end of its encounter says so with an event of its own beside the narrative one.
+  `kind === "<kind>"`). So no reducer case reads one there, and a system that wants to react to its own defeat or
+  to the end of its encounter says so with an event of its own beside the narrative one. **Corrected in the fix
+  round (below): D&D's settle passes do run on a narrative event in TS, and D13 owes a decision about them.**
 - **An event says which family it is of where it is made**, in the wrapper, not by its kind's spelling
   (`isNamespacedEvent` tests for a colon).
-- **`PartyDefeated` carries nothing**, as `partyDefeated` in TS.
+- `PartyDefeated` is not built (fix round, below).
 - Not in this slice and not differences yet: `checkResolved` and `clueRevealed` are story events here (sections 7
   and 13); `actorDowned` and `levelGained` come with D17 and D25; `itemGained` and `itemLost` never (S3).
 
@@ -3056,12 +3068,14 @@ Under the exception recorded in section 15 (a seam member whose only main-code r
 
 | Member | Reader to come | Pinned in slice 10 by | First behaviour pin |
 |---|---|---|---|
-| `NarrativeEvent.PartyDefeated` | D14 emits it, slice 20 reads it | the compiler only: nothing here tells of it and nothing reads it. The story's test fold names it in its exhaustive `when` and does nothing with it | slice 20: `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)` |
 | `GameSystem.applyEvent(state, event: OwnEvent)` | slice 16 (the fold), D13 | `D6SystemTest.aLuckChangeChangesThatActorsLuckAndNoOtherActors` pins d6's reducer; that the kernel hands a system only its own events is the compiler's, there being no kernel code that hands it any | slice 16: `Own` goes to `system.applyEvent`, `Told` does not |
 | `Occurrence.Told`, `Occurrence.Own` | slice 16 | every d6 and story test that compares events: the d6 system makes them and the story passes them on in order | slice 10 |
 | `CheckResult.events` through `resolveCheck` | slice 18 | `GameSystemTest.aCheckHandsOnWhatHappenedInTheOrderItHappened` | slice 10 |
+| `CheckResult.frames` through `resolveCheck` | slice 18 | `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` (fix round) | slice 10 |
 
-No test was written for `PartyDefeated`: one would build the object and compare it with itself.
+No test could be written for `PartyDefeated` (one would build the object and compare it with itself), which is
+why the fix round removed it: rule 5 allows a member no reader and no test only under the exception of section 15,
+and the engine, not the D&D plugin, is its reader.
 
 ### Tests
 
@@ -3114,7 +3128,10 @@ carried from earlier slices were not run again beyond the story's three pass-thr
 | 14 | The story's `Rules` stops returning `…<SystemEvent>`: its `X` is the system's whole answer, occurrences typed by the system's own event. The system's answer leaves `StoryResult.events`, `GameEvent` is deleted and `Occurrence` loses that supertype. `Playthrough` and `afterAll` lose their type tests. |
 | 16 | The fold: `Own(event)` goes to `system.applyEvent`, `Told(event)` does not; `Told(EncounterEnded)` also goes to `StoryState.apply`. The plan's `Happened.Told` and `Happened.Own` are `Occurrence.Told` and `Occurrence.Own`: `Happened` holds an `Occurrence<V>` where it listed the two, so the run does not copy the kernel's pair. First behaviour pin of what `applyEvent` is handed. |
 | 18 | `Rules` over a `GameSystem` hands on `resolveCheck`'s events in order (pinned in the kernel by `aCheckHandsOnWhatHappenedInTheOrderItHappened`). |
-| 20 | `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)` (`settle`, `engine/run/turn.ts` 293): the first behaviour pin of `PartyDefeated`. |
+| 11 | Remove the cast `(result.frames.single() as AwaitDecision)` at `testing/system-d6/…/D6SystemTest.kt` 222 (rule 3): `Next.Ask` lets the test open the decision by an exhaustive `when`. |
+| 16, also | The fold's first test includes a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing`. |
+| 20 or D14 | `NarrativeEvent.PartyDefeated` is added by whichever lands first, with its first emitter (D14) or reader (20: `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`, `settle`, `engine/run/turn.ts` 293). |
+| D13 | How D&D's settle passes run without narrative events, recorded as a deliberate difference (fix round, below). |
 | 28, 29 | A saved occurrence says which family it is of; a system's own event is written by that system's seam. |
 
 ### For the D&D track, when it merges this
@@ -3128,7 +3145,78 @@ carried from earlier slices were not run again beyond the story's three pass-thr
 - `NarrativeEvent` is not a `SystemEvent`: a narrative event cannot be an `OwnEvent`, and the reducer is never
   handed one. Where the TS system both tells of something and changes its own state for it, the Kotlin system lists
   an event of its own beside the narrative one.
-- S3: `NarrativeEvent.PartyDefeated` exists for D14 to tell of; `EncounterEnded(encounter, outcome)` has been there
-  since slice 8. `ActorDowned` and `LevelGained` are added by D17 and D25.
+- S3: `NarrativeEvent.PartyDefeated` does not exist yet. It arrives with its first emitter or reader, D14 on the
+  D&D track or engine slice 20, whichever lands first: if D14 lands first, D14 adds it to the kernel with the test
+  of the defeat that tells of it. `EncounterEnded(encounter, outcome)` has been there since slice 8. `ActorDowned`
+  and `LevelGained` are added by D17 and D25.
+- D13 decides how the settle passes run. TS `applyDndEvent` (`core/state.ts` 1960-1961) is
+  `settleSides(settleSummons(settleForms(state, applyOne(state, event))))`, so the three passes run after every
+  event, a narrative one included, though `applyOne` has no case for a narrative kind. `settleSides` (1713-1733) is
+  one pass over the actors reading the sides of the state it was handed, so it is not idempotent: where control is
+  chained (A controls B, B controls C) a second pass can change a side again, and in TS a later narrative event is
+  such a second pass. The Kotlin reducer is never handed a narrative event, so D13 picks one and records it as a
+  deliberate difference: settle to a fixed point on each own event (Kotlin is then ahead of TS by up to one event
+  in a chained-control state), or settle once per own event and lag until the next own event. "An own event beside
+  the narrative one" is for a real reaction to the thing told; it is not the answer to this lagging pass. It never
+  happens in shipped play (the validator probed 5,772 states from the golden saves and bot runs).
 - Still to come before D14 defines `DndResume`: S6 (slice 11), which adds the frames' typing to `SystemResult` and
   `CheckResult`.
+
+### Fix round
+
+The validator failed the slice; one commit answers it. Oracles and the mutant run are in the same scratchpad
+folder: `oracle-start-own.ts` (`.out`, 24 rows), `oracle-coin-frames.ts` (`.out`, 8 rows), `mutfix.py`,
+`mutfix.out`.
+
+1. **A system's own event through an encounter's start was unpinned.** Every fixture that starts an encounter
+   listed only `Told`, so `StartEncounter` could drop every `Own` or sort them first and no test failed. The
+   story's `ScriptedRules` takes a `blow`: the player's luck changed between the encounter's start and its end,
+   an `Own(LuckChanged)` between the two `Told`. `StartEncounterTest.whatTheRuleSystemAsksForComesBeforeTheStorysWait`
+   runs the rats and the mob, won and fled, with no blow, a blow of -1 and one of 2, each with no frames and with
+   two: the 24 rows of `oracle-start-own.out`, which is `runStoryFrame` over slice 8's ford with a rule system
+   whose `startEncounter` lists the same three events. `PlaythroughTest` keeps its rows: its scripted rules have
+   no blow.
+2. **Rule 2: `SystemResult` and `CheckResult` store copies** of their events and frames; a caller that adds to
+   its list afterwards no longer changes the result. `SystemResultTest` and `CheckResultTest`, one test each
+   (`keepsItsEventsAndFramesWhenTheCallersCollectionsChange`), after `RunSetupTest`'s.
+3. **Frames through `GameSystem.resolveCheck` were unpinned**: no kernel check listed a frame. `CoinSystem` has a
+   frame of its own, `Spin(turns)`, and its check asks for `Spin(1)` and then `Spin(2)`;
+   `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` reads them through the kernel's
+   `resolveCheck` for four coins by two seeds (`oracle-coin-frames.out`). `CoinSystem.runFrame` answers a `Spin`
+   with nothing and no test calls it: the kernel has no code that runs a frame (slice 20's test system pins that).
+4. **Rule 5: `NarrativeEvent.PartyDefeated` is removed**, with its branch in the story's test fold. It had no
+   emitter, no main-code reader and no test, and its reader is the engine's loop, not the D&D plugin, so section
+   15's exception does not cover it. Like `ActorDowned` and `LevelGained` it arrives with its first emitter or
+   reader: D14 on the D&D track or engine slice 20, whichever lands first. `rename-map.md` keeps its row for that
+   day. The two mutants of the pass above that swapped an event for `PartyDefeated` cannot be written any more;
+   the tests that killed them stand.
+5. **The record of "a narrative event is not folded into the system" was incomplete.** True as written: the D&D
+   reducer `applyOne` (`plugins/systems/dnd5.5e/core/state.ts`) has no case for a narrative kind. Missed:
+   `applyDndEvent` (1960-1961) wraps it as `settleSides(settleSummons(settleForms(state, applyOne(state, event))))`,
+   so the settle pass runs on every event, narrative ones included, and `settleSides` (1713-1733) is a single pass
+   that is not idempotent: in a chained-control state a later narrative event can change a side. It never happens
+   in shipped play (the validator probed 5,772 states from the golden saves and bot runs). The design still
+   carries D&D, and no kernel code changes for it; D13 decides how the settle passes run without narrative events
+   (to a fixed point on each own event, Kotlin then ahead of TS by up to one event, or once per own event, lagging
+   until the next) and records the choice as a deliberate difference. Listing an own event beside the narrative
+   one covers a real reaction, not this lagging pass. The D&D-track notes above and the owed table at 14.4 carry
+   it against D13.
+
+Also recorded for later slices (the owed table above and 14.4): slice 16's first test of the fold includes a
+result interleaving `Own` and `Told` and a system whose `OwnEvent` is `Nothing`; slice 11 removes the cast at
+`D6SystemTest.kt` 222.
+
+Mutants, one at a time in the worktree, `gtimeout 10m` each. All eight killed:
+
+| Mutant | Killed by |
+|---|---|
+| `StartEncounter`: `result.events.filterNot { it is Occurrence.Own }` | `StartEncounterTest.whatTheRuleSystemAsksForComesBeforeTheStorysWait` |
+| `StartEncounter`: `result.events.sortedBy { it is Occurrence.Told }` | the same |
+| `SystemResult.events` not copied | `SystemResultTest.keepsItsEventsAndFramesWhenTheCallersCollectionsChange` |
+| `SystemResult.frames` not copied | the same |
+| `CheckResult.events` not copied | `CheckResultTest.keepsItsEventsAndFramesWhenTheCallersCollectionsChange` |
+| `CheckResult.frames` not copied | the same |
+| `resolveCheck` drops the frames | `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` |
+| `resolveCheck` reverses the frames | the same |
+
+Tests after the round: kernel 58 (was 55), story 110, d6 19.

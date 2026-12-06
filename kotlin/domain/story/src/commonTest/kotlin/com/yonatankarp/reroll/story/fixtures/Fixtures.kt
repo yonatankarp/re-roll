@@ -257,7 +257,7 @@ internal fun StoryState.afterAll(events: List<GameEvent>): StoryState = events.f
         is Occurrence.Told -> when (val told = event.event) {
             is NarrativeEvent.EncounterEnded -> story.apply(told)
             is NarrativeEvent.ActorDefeated, is NarrativeEvent.EncounterStarted,
-            NarrativeEvent.GmOpportunity, NarrativeEvent.PartyDefeated,
+            NarrativeEvent.GmOpportunity,
             -> story
         }
         else -> story

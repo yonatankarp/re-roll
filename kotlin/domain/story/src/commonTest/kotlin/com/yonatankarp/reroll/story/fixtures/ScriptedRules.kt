@@ -18,8 +18,8 @@ import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /**
  * A rule system that rolls nothing: every check comes out as [check], which need not be an outcome any system declares,
- * with a GM opportunity and a point of luck lost, and every encounter is over as soon as it starts, ended as [fight].
- * Either asks for [frames] of the system's own. Luck is the d6 system's, as [luck] has it. It remembers each check and
+ * with a GM opportunity and a point of luck lost, and every encounter is over as soon as it starts, ended as [fight],
+ * the player's luck changed by [blow] in between when there is one. Either asks for [frames] of the system's own. Luck is the d6 system's, as [luck] has it. It remembers each check and
  * each encounter it was handed.
  */
 internal class ScriptedRules(
@@ -27,6 +27,7 @@ internal class ScriptedRules(
     private val fight: Encounter.Outcome = Encounter.Outcome.Victory,
     private val frames: List<Frame> = emptyList(),
     luck: Int? = null,
+    private val blow: Int? = null,
 ) : Rules<GainLuck, HasLuck, D6Check, D6Encounter> {
     private val d6 = d6Rules(luck)
     private val resolved = mutableListOf<D6Check>()
@@ -46,8 +47,9 @@ internal class ScriptedRules(
     override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<LuckChanged> {
         begun += encounter.id.value to options
         return SystemResult(
-            listOf(
+            listOfNotNull(
                 Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
+                blow?.let { Occurrence.Own(LuckChanged(ActorId.PLAYER, it)) },
                 Occurrence.Told(NarrativeEvent.EncounterEnded(encounter.id, fight)),
             ),
             frames,

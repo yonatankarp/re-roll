@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
@@ -17,6 +19,7 @@ import com.yonatankarp.reroll.story.fixtures.start
 import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.testing.d6.D6Frame
+import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -174,9 +177,10 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // "starting an encounter as scripted" rows: `frames: [...(result.frames ?? []), afterEncounter]`. The rats and
-    // the mob, each won and fled, on the far bank: the system's events and its frames as it gave them, then the
-    // story's wait.
+    // "starting an encounter as scripted" rows, and the same with a blow (scratchpad slice10/oracle-start-own.ts):
+    // `frames: [...(result.frames ?? []), afterEncounter]`. The rats and the mob, each won and fled, on the far bank,
+    // with no blow and with the player's luck changed between the start and the end: the system's events, its own
+    // among those every system shares, and its frames as it gave them, then the story's wait.
     @Test
     fun whatTheRuleSystemAsksForComesBeforeTheStorysWait() {
         // Given
@@ -185,19 +189,26 @@ class StartEncounterTest {
         val frames: List<Frame> =
             listOf(D6Frame.Round(Encounter.Id("x"), emptyList()), D6Frame.Round(Encounter.Id("y"), emptyList()))
         val fights = listOf("rats", "mob").flatMap { encounter ->
-            listOf(Encounter.Outcome.Victory, Encounter.Outcome.Flee).map { encounter to it }
+            listOf(Encounter.Outcome.Victory, Encounter.Outcome.Flee).flatMap { outcome ->
+                listOf(null, -1, 2).map { Triple(encounter, outcome, it) }
+            }
         }
-        val expected = fights.map { (encounter, outcome) ->
-            val events = listOf(encounterStarted(encounter), toldEnded(encounter, outcome))
+        val between = mapOf(
+            null to emptyList(),
+            -1 to listOf(Occurrence.Own(LuckChanged(ActorId.PLAYER, -1))),
+            2 to listOf(Occurrence.Own(LuckChanged(ActorId.PLAYER, 2))),
+        )
+        val expected = fights.map { (encounter, outcome, blow) ->
+            val events = listOf(encounterStarted(encounter)) + between.getValue(blow) + toldEnded(encounter, outcome)
             val wait = listOf(Encounter.Id(encounter) to AFTER)
             listOf(Came(events, emptyList(), wait), Came(events, frames, wait))
         }
 
         // When
-        val actual = fights.map { (encounter, outcome) ->
+        val actual = fights.map { (encounter, outcome, blow) ->
             val frame = StoryFrame.ApplyEffects(Effects(listOf(start(encounter)) + AFTER))
             listOf(emptyList(), frames).map {
-                came(ford.run(frame, story, ScriptedRules("hit", outcome, frames = it), LoadedDice()))
+                came(ford.run(frame, story, ScriptedRules("hit", outcome, frames = it, blow = blow), LoadedDice()))
             }
         }
 

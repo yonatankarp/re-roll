@@ -9,6 +9,9 @@ import com.yonatankarp.reroll.kernel.frame.Frame
  * one listed first.
  */
 class SystemResult<out V : SystemEvent>(
-    val events: List<Occurrence<V>> = emptyList(),
-    val frames: List<Frame> = emptyList(),
-)
+    events: List<Occurrence<V>> = emptyList(),
+    frames: List<Frame> = emptyList(),
+) {
+    val events: List<Occurrence<V>> = events.toList()
+    val frames: List<Frame> = frames.toList()
+}
