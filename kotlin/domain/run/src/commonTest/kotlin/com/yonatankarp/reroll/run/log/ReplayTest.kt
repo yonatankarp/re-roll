@@ -152,9 +152,9 @@ class ReplayTest {
         assertEquals(expected, actual)
     }
 
-    // The same three plays, where the old game's plays of them ended.
+    // The same three plays: each ends on the safe road, on the dice its seed last rolled.
     @Test
-    fun `a replay of the goblins ends with the dice and the scene the old game ended with`() {
+    fun `a replay of the goblins ends on the safe road on the dice each seed last rolled`() {
         // Given
         val goblins = Game(D6System, goblinAmbush)
         val plays = mapOf(

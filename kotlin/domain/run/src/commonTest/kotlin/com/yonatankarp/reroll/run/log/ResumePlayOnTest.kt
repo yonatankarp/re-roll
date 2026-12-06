@@ -94,9 +94,9 @@ class ResumePlayOnTest {
         assertEquals(expected, actual)
     }
 
-    // The same saves played on: each ends where the old game's fight from mid ended.
+    // The same saves played on: each ends at the arena's end, on the dice the fight from mid last rolled.
     @Test
-    fun `a fight saved after any entry and played on ends with the dice and the scene the old game ended with`() {
+    fun `a fight saved after any entry and played on ends at the end scene on the dice it last rolled`() {
         // Given
         val options = arrayOf("0", "act", "block", "act")
         val turns = arena.turnsOf("mid", *options)
@@ -136,9 +136,9 @@ class ResumePlayOnTest {
         assertEquals(expected, actual)
     }
 
-    // The same saves played on: each ends where the old game's goblins from ambush ended.
+    // The same saves played on: each ends on the safe road, on the dice the goblins from ambush last rolled.
     @Test
-    fun `the goblins saved after any entry and played on end with the dice and the scene the old game ended with`() {
+    fun `the goblins saved after any entry and played on end on the safe road on the dice they last rolled`() {
         // Given
         val goblins = Game(D6System, goblinAmbush)
         val options = arrayOf("0", "takeTime", "spendLuck", "0")

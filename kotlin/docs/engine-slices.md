@@ -6564,7 +6564,8 @@ its commit, since slice 22 was in the tree when the report came.
      option of its own, threw "Policy chose unknown option" while the settled check ran the policy; the old engine
      loads it and hands the monster's decision to the player. Kotlin refuses it as `Unsettled` (the deliberate
      difference already recorded), now without asking the policy (`a save waiting on a decision for a monster that
-     would cheat is refused as unsettled without asking it`).
+     would cheat is refused as unsettled without asking it`). No test name or comment names the old engine: its values
+     are cited here only.
    The settled check no longer settles: a run is settled when its story has ended, or a decision for the player waits,
    read as `pending` reads it (a story's decision is always the player's), and a run with nothing stacked and no
    scene is not. That is the old check's meaning (settling records nothing exactly then), with no work run, no policy
@@ -6578,10 +6579,10 @@ its commit, since slice 22 was in the tree when the report came.
 3. **Rule 9.** `LogEntryTest`, `SaveTest`, `ReplayedTest` and `ResumptionTest` write each table's expected column out
    row by row. `ResumeDefeatTest` takes the run up in each test's `// When`.
 4. **Rule 6.** Beside each test whose expected value is the engine's own play, one pinned to the old engine's values
-   (`slice21/oracle-log.out`): `ReplayTest`, `a replay of the goblins ends with the dice and the scene the old game
-   ended with`; `ResumeTest`, `a save taken up again waits on the decision the old game waited on there`;
-   `ResumePlayOnTest`, the fight and the goblins saved after any entry and played on end with the old game's dice and
-   scene. `FoldTest`'s first already has its pinned twin, `a log folded up to each entry leaves the play dice and the
+   (`slice21/oracle-log.out`): `ReplayTest`, `a replay of the goblins ends on the safe road on the dice each seed last
+   rolled`; `ResumeTest`, `a save of the house taken up again waits on the choices of the scene the run had come to`;
+   `ResumePlayOnTest`, `a fight saved after any entry and played on ends at the end scene on the dice it last rolled`
+   and `the goblins saved after any entry and played on end on the safe road on the dice they last rolled`. `FoldTest`'s first already has its pinned twin, `a log folded up to each entry leaves the play dice and the
    scene where the run left them`.
 5. **Recorded for later.**
    - (28) A log cut in the middle of a piece of work that lands on a state that looks settled resumes in both engines

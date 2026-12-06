@@ -41,9 +41,9 @@ class ResumeTest {
         assertEquals(expected, actual)
     }
 
-    // The same saves: what the old game's load of each waited on.
+    // The same saves: the decision each waits on, the scene's choices the run had come to.
     @Test
-    fun `a save taken up again waits on the decision the old game waited on there`() {
+    fun `a save of the house taken up again waits on the choices of the scene the run had come to`() {
         // Given
         val log = house.logOf("hallway", "0", "0", "0")
         val expected = listOf(
