@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.difficulty
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 // A share of the party's damage, as a fight weighs it: the share of each amount, rounded with a half going up, never
 // under 1. The shares are those the shipped fights start with.
@@ -60,24 +59,26 @@ class PartyShareTest {
     fun `a share of nothing is no share`() {
         // Given
         val fraction = 0.0
+        val expected: PartyShare? = null
 
         // When
         val actual = PartyShare.parse(fraction)
 
         // Then
-        assertNull(actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `a share below nothing is no share`() {
         // Given
         val fraction = -0.5
+        val expected: PartyShare? = null
 
         // When
         val actual = PartyShare.parse(fraction)
 
         // Then
-        assertNull(actual)
+        assertEquals(expected, actual)
     }
 
     @Test

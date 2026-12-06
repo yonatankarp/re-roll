@@ -134,6 +134,7 @@ val ARENA_RULES = DndSystem(
                 (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
+            items = emptyMap(),
         )
     ) {
         is Rulebook.Result.Built -> result.rulebook

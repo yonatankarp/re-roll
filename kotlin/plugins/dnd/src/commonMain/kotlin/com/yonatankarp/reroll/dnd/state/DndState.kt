@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -10,7 +12,8 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
- * player chose, and the [combat] going on, if any.
+ * player chose, the [combat] going on, if any, what each merchant has sold the party, and how long since it last had a
+ * Long Rest.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -18,8 +21,14 @@ class DndState(
     val gold: Coins = Coins.None,
     val difficulty: Difficulty = Difficulty.Normal,
     val combat: Combat? = null,
+    shopBought: Map<Merchant, List<ContentId>> = emptyMap(),
+    /** The hours since the party's last Long Rest ended: null before its first. */
+    val sinceLongRest: Int? = null,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    /** What each merchant has sold the party, in the order bought, each time it was bought. */
+    val shopBought: Map<Merchant, List<ContentId>> = shopBought.mapValues { it.value.toList() }
 
     init {
         require(this.actors.size == actors.size) { "Two actors share an id" }
@@ -28,6 +37,11 @@ class DndState(
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
+        // Rests are all that passes time, so they are the clock a Long Rest a day is counted by.
+        is DndEvent.RestFinished -> when (event.rest) {
+            Rest.Long -> copy(sinceLongRest = event.hours)
+            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
+        }
         is DndEvent.RollReported -> this
         is DndEvent.CombatStarted -> copy(
             actors = actors.values.toList() + event.monsters,
@@ -45,6 +59,15 @@ class DndState(
         )
         is DndEvent.ItemPickedUp -> pickedUp(event)
         is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = gold + event.gold)
+        is DndEvent.Traded -> if (event.bought) {
+            copy(
+                actors = actorsAfter(event),
+                gold = gold lessUpTo event.price,
+                shopBought = shopBought + (event.merchant to shopBought[event.merchant].orEmpty() + event.item),
+            )
+        } else {
+            copy(actors = actorsAfter(event), gold = gold + event.price)
+        }
         // Damage beyond what Temporary Hit Points take breaks a fight's calm.
         is DndEvent.Damaged -> copy(
             actors = actorsAfter(event),
@@ -57,7 +80,9 @@ class DndState(
         actors: List<Actor> = this.actors.values.toList(),
         gold: Coins = this.gold,
         combat: Combat? = this.combat,
-    ) = DndState(actors, gold, difficulty, combat)
+        shopBought: Map<Merchant, List<ContentId>> = this.shopBought,
+        sinceLongRest: Int? = this.sinceLongRest,
+    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
@@ -171,6 +196,11 @@ class DndState(
                 inventory = Actor.Inventory(actor.inventory.items + event.items, actor.inventory.stowed + event.stowed),
             )
             is DndEvent.GearChanged -> actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed))
+            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event))
+            is DndEvent.Rested -> actor.rested(event)
+            is DndEvent.ItemUsed -> actor.copy(
+                inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
+            )
             is DndEvent.CharacterChosen -> actor.copy(
                 build = event.build,
                 hp = event.hp,
@@ -183,12 +213,14 @@ class DndState(
     }
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
-        other.difficulty == difficulty && other.combat == combat
+        other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
+        other.sinceLongRest == sinceLongRest
 
-    override fun hashCode(): Int = listOf(actors, gold, difficulty, combat).hashCode()
+    override fun hashCode(): Int = listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest).hashCode()
 
     override fun toString(): String =
-        "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat)"
+        "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
+            "sinceLongRest=$sinceLongRest)"
 }
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
@@ -204,6 +236,33 @@ private fun Actor.damaged(event: DndEvent.Damaged): Actor {
         hp = maxOf(0, hp - remaining),
         deathSaves = if (event.massive) counted.copy(failures = MOST) else counted.plus(0, hitWhileDown),
     )
+}
+
+// A Long Rest heals to the maximum and clears Temporary Hit Points and Death Saving Throws, and takes away a level of
+// Exhaustion; either rest leaves spent only what it did not give back.
+private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
+    Rest.Short -> copy(spent = event.spent)
+    Rest.Long -> copy(
+        spent = event.spent,
+        hp = event.maxHp,
+        tempHp = 0,
+        deathSaves = Actor.DeathSaves.None,
+        exhaustion = exhaustion + -1,
+    )
+}
+
+// Bought, it is carried, in the pack when it goes there; sold, one copy goes, from the pack before from what is at
+// hand.
+private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if (event.bought) {
+    Actor.Inventory(items + event.item, if (event.stowed) stowed + event.item else stowed)
+} else {
+    Actor.Inventory(items.lessOne(event.item), stowed.lessOne(event.item))
+}
+
+/** The list with the first copy of [item] taken out, so two daggers become one. */
+internal fun List<ContentId>.lessOne(item: ContentId): List<ContentId> {
+    val at = indexOf(item)
+    return if (at < 0) this else take(at) + drop(at + 1)
 }
 
 // Any healing clears the Death Saving Throws, even none at 0 Hit Points.

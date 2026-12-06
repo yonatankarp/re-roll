@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -131,15 +132,50 @@ class Actor(
         }
     }
 
-    /** Something a creature spends and gets back, as a level of spell slot, its Hit Dice or a feature's uses. */
-    @JvmInline
-    value class Resource private constructor(private val name: String) {
-        override fun toString(): String = name
+    /**
+     * Something a creature spends and gets back: its Hit Dice, a level of spell slot, or any other pool, as a feature's
+     * uses. Each is named as the content names it: "hitDice", "slot:1" to "slot:9", or the pool's own name.
+     */
+    sealed interface Resource {
+        /** The Hit Point Dice it spends to heal while resting, counted from its first level up. */
+        data object HitDice : Resource {
+            override fun toString(): String = "hitDice"
+        }
+
+        /** Its spell slots of one [level], 1 to 9. */
+        data class SpellSlot(val level: Int) : Resource {
+            init {
+                require(level in 1..HIGHEST_SLOT) { "Spell slots are of level 1 to $HIGHEST_SLOT, not $level" }
+            }
+
+            override fun toString(): String = "slot:$level"
+        }
+
+        /** Any other resource, by its non-blank name. */
+        class Pool internal constructor(private val name: String) : Resource {
+            override fun equals(other: Any?): Boolean = other is Pool && other.name == name
+
+            override fun hashCode(): Int = name.hashCode()
+
+            override fun toString(): String = name
+        }
 
         companion object {
-            fun parse(name: String): Resource? = if (name.isNotBlank()) Resource(name) else null
+            /** The resource [name] names; null for a blank name. */
+            fun parse(name: String): Resource? {
+                val level = name.removePrefix(SLOT).takeIf { name.startsWith(SLOT) }?.toIntOrNull()
+                return when {
+                    name.isBlank() -> null
+                    name == HitDice.toString() -> HitDice
+                    level != null && level in 1..HIGHEST_SLOT -> SpellSlot(level)
+                    else -> Pool(name)
+                }
+            }
 
             fun of(name: String): Resource = requireNotNull(parse(name)) { "A resource has a name" }
+
+            private const val SLOT = "slot:"
+            private const val HIGHEST_SLOT = 9
         }
     }
 
@@ -167,6 +203,19 @@ class Actor(
             }
             val left = this[resource] - back
             return Spent(if (left > 0) counts + (resource to left) else counts - resource)
+        }
+
+        /** What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot. */
+        internal fun afterRest(rest: Rest): Spent = when (rest) {
+            Rest.Short -> this
+            Rest.Long -> Spent(
+                counts.filterKeys {
+                    when (it) {
+                        Resource.HitDice, is Resource.SpellSlot -> false
+                        is Resource.Pool -> true
+                    }
+                },
+            )
         }
 
         override fun equals(other: Any?): Boolean = other is Spent && other.counts == counts

@@ -34,6 +34,45 @@ class ThrownWeaponsTest {
     }
 
     @Test
+    fun `a thrown dagger still lies where it landed when a goblin moves`() {
+        // Given
+        val fight = aFightWithTheFighterCarrying(DAGGER).after(DndEvent.WeaponThrown(PLAYER, DAGGER, Square(5, 9)))
+        val expected = listOf(Combat.Dropped(DAGGER, Square(5, 9), PLAYER))
+
+        // When
+        val actual = fight.after(DndEvent.Moved(GOBLIN, Square(6, 4), 5)).combat?.dropped
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown dagger still lies where it landed when the turn passes`() {
+        // Given
+        val fight = aFightWithTheFighterCarrying(DAGGER).after(DndEvent.WeaponThrown(PLAYER, DAGGER, Square(5, 9)))
+        val expected = listOf(Combat.Dropped(DAGGER, Square(5, 9), PLAYER))
+
+        // When
+        val actual = fight.after(DndEvent.TurnAdvanced).combat?.dropped
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown dagger still lies where it landed when a goblin is hurt`() {
+        // Given
+        val fight = aFightWithTheFighterCarrying(DAGGER).after(DndEvent.WeaponThrown(PLAYER, DAGGER, Square(5, 9)))
+        val expected = listOf(Combat.Dropped(DAGGER, Square(5, 9), PLAYER))
+
+        // When
+        val actual = fight.after(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false)).combat?.dropped
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `of two daggers, one stowed, throwing one leaves the stowed one`() {
         // Given
         val fight = aFightWithTheFighterCarrying(DAGGER, DAGGER, stowed = listOf(DAGGER))

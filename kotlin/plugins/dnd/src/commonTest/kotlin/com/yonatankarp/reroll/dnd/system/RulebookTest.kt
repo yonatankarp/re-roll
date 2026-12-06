@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 private fun findingsOf(vararg pregens: Pregen): List<Rulebook.Finding> =
-    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS)) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = emptyMap())) {
         is Rulebook.Result.Built -> emptyList()
         is Rulebook.Result.Refused -> result.findings
     }
@@ -33,7 +33,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the pregens`() {
         // Given
         val given = mutableListOf(SRD_FIGHTER)
-        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS)) {
+        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = emptyMap())) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }
@@ -125,7 +125,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the armour`() {
         // Given
         val given = mutableMapOf(srdItem("leather-armor") to SrdEquipment.leatherArmor)
-        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS)) {
+        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = emptyMap())) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }
@@ -205,7 +205,7 @@ class RulebookTest {
         // Given
         val weapons = mutableMapOf(srdItem("mace") to SrdEquipment.mace)
         val shields = mutableMapOf(srdItem("shield") to SrdEquipment.shield)
-        val built = Rulebook.of(listOf(SRD_FIGHTER), SRD_ARMOUR, weapons, shields, SRD_MONSTERS)
+        val built = Rulebook.of(listOf(SRD_FIGHTER), SRD_ARMOUR, weapons, shields, SRD_MONSTERS, items = emptyMap())
         val rulebook = when (val result = built) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")

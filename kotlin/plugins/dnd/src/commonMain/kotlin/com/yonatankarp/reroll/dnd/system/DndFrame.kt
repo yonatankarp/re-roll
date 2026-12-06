@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
@@ -11,7 +14,7 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 /** A step the D&D rules run themselves. */
 sealed interface DndFrame : SystemFrame {
     /** The player chose to play [pregen]. */
-    class CharacterChosen(val pregen: Pregen) : DndFrame
+    data class CharacterChosen(val pregen: Pregen) : DndFrame
 
     /** [actor] does what it chose with its turn. */
     data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame
@@ -87,4 +90,72 @@ sealed interface DndFrame : SystemFrame {
 
     /** Whether the fight is over: one side beaten, or the player's character dead. */
     data object CheckCombatEnd : DndFrame
+
+    /** A moment the player's character chooses what to put on or take off, having chosen [step] times already. */
+    sealed interface ChoosingGear : DndFrame {
+        val step: Int
+    }
+
+    /** The player's character chooses what to put on of what was just found, the [gold] and the [items]. */
+    class GearStep(override val step: Int, val gold: Coins, items: List<ContentId>) : ChoosingGear {
+        val items: List<ContentId> = items.toList()
+
+        init {
+            require(step >= 0) { "A choice has been made no times or more, not $step" }
+        }
+
+        override fun equals(other: Any?): Boolean =
+            other is GearStep && other.step == step && other.gold == gold && other.items == items
+
+        override fun hashCode(): Int = listOf(step, gold, items).hashCode()
+
+        override fun toString(): String = "GearStep(step=$step, gold=$gold, items=$items)"
+    }
+
+    /** The player's character, resting, chooses what to put on or take off of everything it carries. */
+    data class GearAtRest(override val step: Int) : ChoosingGear {
+        init {
+            require(step >= 0) { "A choice has been made no times or more, not $step" }
+        }
+    }
+
+    /** The player's character takes [item] from its pack and puts it on, then chooses again after [step]. */
+    data class Equip(val item: ContentId, val step: ChoosingGear) : DndFrame
+
+    /** The player's character puts [item] it has at hand in its pack, then chooses again after [step]. */
+    data class Stow(val item: ContentId, val step: ChoosingGear) : DndFrame
+
+    /** The player's character keeps its gear as it is. */
+    data object CarryOn : DndFrame
+
+    /** The player is shown the wares of [shop], having traded there [step] times already. */
+    data class ShopStep(val step: Int, val shop: Shop) : DndFrame {
+        init {
+            require(step >= 0) { "A trade has been made no times or more, not $step" }
+        }
+    }
+
+    /** The player buys [item] at the shop of [step], then is shown its wares again. */
+    data class Buy(val item: ContentId, val step: ShopStep) : DndFrame
+
+    /** The player sells [item] at the shop of [step], then is shown its wares again. */
+    data class Sell(val item: ContentId, val step: ShopStep) : DndFrame
+
+    /** The player leaves the shop. */
+    data object LeaveShop : DndFrame
+
+    /** The player's character rests an hour, spending Hit Dice to heal while it chooses to, or changing its gear. */
+    data object ShortRestStep : DndFrame
+
+    /** The player's character spends its next Hit Die to heal. */
+    data object SpendHitDie : DndFrame
+
+    /** The player's character changes its gear while resting, then goes on resting. */
+    data object GearWhileResting : DndFrame
+
+    /** The party's other members spend their Hit Dice until healed, and the Short Rest ends. */
+    data object CompanionsSpend : DndFrame
+
+    /** The party's [rest] ends, and gives back what it gives. */
+    data class FinishRest(val rest: Rest) : DndFrame
 }

@@ -22,6 +22,10 @@ classDiagram
     class `DndEncounter.Finding` {
         <<sealed interface>>
     }
+    class `DndEncounter.Finding.NameFieldedTwice` {
+        <<data>>
+        +name: String
+    }
     class `DndEncounter.Finding.NoMonsters` {
         <<data object>>
     }
@@ -43,6 +47,7 @@ classDiagram
     class `DndEncounter.Result.Refused` {
         +findings: List#lt;DndEncounter.Finding#gt;
     }
+    `DndEncounter.Finding` <|.. `DndEncounter.Finding.NameFieldedTwice`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NoMonsters`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.TooFewStarts`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Built`

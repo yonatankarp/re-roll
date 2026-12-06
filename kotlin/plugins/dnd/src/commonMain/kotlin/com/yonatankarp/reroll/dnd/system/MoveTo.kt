@@ -22,6 +22,12 @@ class MoveTo(val actor: ActorId, reaches: List<Terrain.Reach>) : DndResume {
     /** The answer that moves to [square], or stays put with none. */
     internal fun toward(square: Square?): Option.Id = square?.option ?: STAY.id
 
+    override fun equals(other: Any?): Boolean = other is MoveTo && other.actor == actor && other.reaches == reaches
+
+    override fun hashCode(): Int = listOf(actor, reaches).hashCode()
+
+    override fun toString(): String = "MoveTo(actor=$actor, reaches=$reaches)"
+
     private companion object {
         val STAY = Option(Option.Id("stay"), "Stay where you are")
     }

@@ -28,6 +28,8 @@ classDiagram
     }
     class `KnownAction.Id` {
         <<sealed interface>>
+        +isSpell: Boolean
+        +thrownWeapon: ContentId?
     }
     class `KnownAction.Id.Cast` {
         <<data>>

@@ -47,9 +47,12 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Terr
         .filter { reach -> fears.none { reach.square.feetTo(it) < from.feetTo(it) } }
 }
 
-/** Its walking speed: its character's in the armour it wears, or its stat block's. */
+/**
+ * Its walking speed: its character's in the armour it wears, or its stat block's, 5 feet less for each level of
+ * Exhaustion, and never below 0.
+ */
 internal fun Actor.walkingSpeed(rulebook: Rulebook): Int =
-    build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed
+    maxOf(0, (build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels)
 
 /** The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0. */
 internal fun Actor.walkSpeed(rulebook: Rulebook): Int {
@@ -73,6 +76,8 @@ private fun Actor.fearSources(state: DndState) = effects
 private const val SQUARE = 5
 
 private const val SLOWED_BY = 10
+
+private const val EXHAUSTED_BY = 5
 
 private const val CRAWLING = 2
 

@@ -142,6 +142,8 @@ val FIGHTER_REARGUARD_BY_POLICY_ON_NORMAL = Replay(
     "encounter ended victory",
     "fight over",
     "treasure",
+    "> player: equip:srd52:item/scale-mail (asked)",
+    "> player: done (asked)",
 )
 
 val CLERIC_REARGUARD_BY_POLICY_ON_HARD = Replay(
@@ -343,4 +345,6 @@ val FIGHTER_REARGUARD_BY_POLICY_ON_STORY = Replay(
     "encounter ended victory",
     "fight over",
     "treasure",
+    "> player: equip:srd52:item/scale-mail (asked)",
+    "> player: done (asked)",
 )

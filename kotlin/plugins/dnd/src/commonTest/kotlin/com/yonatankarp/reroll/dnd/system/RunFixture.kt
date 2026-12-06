@@ -53,7 +53,7 @@ val SRD_ARMOUR = mapOf(
 )
 
 fun rulebookOf(vararg pregens: Pregen): Rulebook =
-    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS)) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, SrdItems.catalogue)) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
     }

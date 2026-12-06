@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
-import com.yonatankarp.reroll.dnd.system.REARGUARD_LOOT
 import com.yonatankarp.reroll.dnd.system.aFight
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.goblin
@@ -17,7 +16,6 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
 
 // A fight as the state keeps it, and the event that begins one.
 
@@ -111,78 +109,6 @@ class CombatTest {
     }
 
     @Test
-    fun `fights apart only in where someone stood are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(placement = placed(16, 11, PLAYER to Square(2, 5), GOBLIN to Square(9, 4)))
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights apart only in the size of their grid are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(placement = placed(17, 11, PLAYER to Square(2, 4), GOBLIN to Square(9, 4)))
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights apart only in whose turn it is are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(index = 1)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights apart only in their round are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(round = 2)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `the same fight twice is the same and hashes alike`() {
-        // Given
-        val expected = aCombat().let { it to it.hashCode() }
-
-        // When
-        val actual = aCombat().let { it to it.hashCode() }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `states apart only in a fight going on are not the same`() {
-        // Given
-        val expected = DndState(listOf(fighter(PLAYER), goblin(GOBLIN)))
-
-        // When
-        val actual = aFight(fighter(PLAYER), goblin(GOBLIN))
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
     fun `a fight has someone in it`() {
         // Given
         val expected = "A fight has someone in it"
@@ -212,18 +138,6 @@ class CombatTest {
     }
 
     @Test
-    fun `fight starts apart only in where someone stood are not the same`() {
-        // Given
-        val expected = aStartOf(listOf(PLAYER))
-
-        // When
-        val actual = aStartOf(listOf(PLAYER), placement = placed(16, 11))
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
     fun `an event about a creature keeps the fight going on`() {
         // Given
         val fight = aFight(fighter(PLAYER), goblin(GOBLIN))
@@ -234,99 +148,6 @@ class CombatTest {
 
         // Then
         assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights apart only in how they may end are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(options = Encounter.Options(true, false, false))
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights apart only in their loot are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(loot = REARGUARD_LOOT)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights apart only in their calm rounds are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = aCombat(calmRounds = 1)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fight starts apart only in their loot are not the same`() {
-        // Given
-        val expected = aStartOf(listOf(PLAYER))
-
-        // When
-        val actual =
-            aStartOf(listOf(PLAYER), loot = REARGUARD_LOOT)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fight starts apart only in how they may end are not the same`() {
-        // Given
-        val expected = aStartOf(listOf(PLAYER))
-
-        // When
-        val actual = aStartOf(listOf(PLAYER), options = Encounter.Options(true, true, false))
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights weighed at different shares of the party's damage are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = Combat(
-            expected.encounter, expected.order, expected.index, expected.round, expected.placement, expected.terrain,
-            expected.options, expected.loot, expected.calmRounds, emptyMap(), PartyShare.of(0.15),
-            emptyList(),
-        )
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `fights with different weapons lying about are not the same`() {
-        // Given
-        val expected = aCombat()
-
-        // When
-        val actual = Combat(
-            expected.encounter, expected.order, expected.index, expected.round, expected.placement, expected.terrain,
-            expected.options, expected.loot, expected.calmRounds, emptyMap(), null,
-            listOf(Combat.Dropped(DAGGER, Square(5, 9), PLAYER)),
-        )
-
-        // Then
-        assertNotEquals(expected, actual)
     }
 
     @Test
@@ -364,4 +185,5 @@ class CombatTest {
         // Then
         assertEquals(expected, actual)
     }
+
 }

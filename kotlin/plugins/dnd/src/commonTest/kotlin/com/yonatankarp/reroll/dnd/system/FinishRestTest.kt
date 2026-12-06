@@ -1,0 +1,111 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private val PLAYER = ActorId.PLAYER
+
+/** Hit Dice, two first-level slots and a pool of some feature's uses spent. */
+private val SPENT = Actor.Spent(
+    mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("test:pool") to 1),
+)
+
+/**
+ * The hurt, Exhausted fighter with Temporary Hit Points and much spent, a dying ally, a dead one, and a goblin.
+ */
+private fun aWearyParty(exhaustion: Int = 2): DndState {
+    val run = aRunAs(SRD_FIGHTER)
+        .withPlayer { it.copy(hp = 3, tempHp = 4, exhaustion = Actor.Exhaustion.of(exhaustion), spent = SPENT) }
+    return run.joinedBy(
+        fighter(ALLY, hp = 0, successes = 2, failures = 1).copy(spent = hitDiceSpent(1)),
+        fighter(ActorId("dead"), hp = 0, failures = 3).copy(spent = hitDiceSpent(1)),
+        goblin(hp = 3),
+    )
+}
+
+class FinishRestTest {
+    @Test
+    fun `a short rest gives nothing back to the living and its hour passes`() {
+        // Given
+        val expected = listOf(
+            Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Short, 12, SPENT)),
+            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Short, 12, hitDiceSpent(1))),
+            Occurrence.Own(DndEvent.RestFinished(Rest.Short, 1)),
+        )
+
+        // When
+        val actual = aWearyParty().running(DndFrame.FinishRest(Rest.Short)).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest gives back Hit Dice and slots, a human's Heroic Inspiration, and eight hours pass`() {
+        // Given
+        val expected = listOf(
+            Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)))),
+            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Long, 12, Actor.Spent.Nothing)),
+            Occurrence.Own(DndEvent.InspirationGranted(PLAYER)),
+            Occurrence.Own(DndEvent.InspirationGranted(ALLY)),
+            Occurrence.Own(DndEvent.RestFinished(Rest.Long, 8)),
+        )
+
+        // When
+        val actual = aWearyParty().running(DndFrame.FinishRest(Rest.Long)).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `after a long rest the living are whole, a level less Exhausted, and the dead and the foe as they were`() {
+        // Given
+        val party = aWearyParty()
+        val player = party.player.copy(
+            hp = 12, tempHp = 0, exhaustion = Actor.Exhaustion.of(1),
+            spent = Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)), heroicInspiration = true,
+        )
+        val ally = party.actors.getValue(ALLY)
+            .copy(hp = 12, deathSaves = Actor.DeathSaves.None, spent = Actor.Spent.Nothing, heroicInspiration = true)
+        val expected = listOf(player, ally, party.actors.getValue(ActorId("dead")), party.actors.getValue(GOBLIN))
+
+        // When
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).actors.values.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest leaves no Exhaustion at none`() {
+        // Given
+        val party = aWearyParty(exhaustion = 0)
+        val expected = Actor.Exhaustion.of(0)
+
+        // When
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).player.exhaustion
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest starts the count of hours since it`() {
+        // Given
+        val party = aWearyParty()
+        val expected = 8
+
+        // When
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).sinceLongRest
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

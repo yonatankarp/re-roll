@@ -149,6 +149,7 @@ val TACTIC_RULES = DndSystem(
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + TACTIC_GOBLINS,
+            items = emptyMap(),
         )
     ) {
         is Rulebook.Result.Built -> result.rulebook

@@ -1634,6 +1634,37 @@ mutants `mutate-dnd-d13.py` outputs `mutate-dnd-d13-r2*.out`; merged onto the re
   but its control (a wall bound), its three survivors (the proficiency bonus or a skill's share of it fixed at 2,
   expertise as 2 more) among them. Every one of the 112 tests kills at least one mutant.
 
+After review (D13, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d13.json`):
+- Untrained armour hampers only Strength and Dexterity checks: the wizard in chain mail makes a plain Constitution,
+  Intelligence and Charisma check on one d20 (seed check-0: 19, totals 21, 22 and 19), as TS's. The rows are one
+  table in `ArmourCheckTest`; Wisdom was already pinned by the Perception check.
+- Deliberate difference, owed to D24c: Divine Order's Thaumaturge is not played. The srd52 cleric pregen answers it,
+  and in TS it adds the Wisdom modifier (at least 1) to Arcana and Religion checks; the Kotlin cleric fixture leaves the
+  answer out and a character's check bonus reads no feature. On a natural 8 against DC 12 the old engine's cleric
+  makes Religion 12 (a success) and Arcana 10 (a failure); the Kotlin cleric makes 9 and 7, both failures. History,
+  with no bonus, is 7 in both. It shows wherever the cleric makes either check: a scene's check, and in TS a fight's
+  Study of a creature (an Arcana check for the goblin warrior), which Kotlin does not offer yet. Not played here
+  because it is not small: no class feature of a character's own class reaches its build yet (only feats and
+  subclasses do), so it needs class-level grants, a variant answer in every `when` over a build's answers, a new
+  passive in every `when` over passives, and the Thaumaturge's own cantrip choice. That is D24c's scope, which D9a
+  already handed Divine Order's other variant, Protector.
+- The settle passes (engine plan, "For the D&D track"): TS runs `settleSides(settleSummons(settleForms(...)))` after
+  every event, a narrative one included. Kotlin has none of the three yet, since nothing they settle (control of
+  another creature, summons, shapes) is modelled; `DndState.apply` settles nothing. Decision: when they come, they
+  settle once after each of the system's own events, in TS's order (forms, then summons, then sides), and not to a fixed
+  point. Where TS runs a second pass on a later narrative event, Kotlin lags until the next own event: a chained-control
+  state (A controls B, B controls C) can settle one own event later than in TS. Once per own event keeps a run of own
+  events equal to TS's step by step, which a fixed point would not; the lag never happens in shipped play (the
+  engine track's validator probed 5,772 states). The slices that bring them carry this: summons (D37), forms (D38)
+  and charm and control (D41); each adds its own pass with its test, at its place in TS's order (forms, summons,
+  sides).
+- Tests: one table test in `ArmourCheckTest` (three rows).
+- Mutation, against D13's check test classes (`ArmourCheckTest`, `CheckEdgeTest`, `SceneCheckTest`,
+  `LevelFiveCheckTest`, `CheckBeforeChoosingTest`): 6 and a control, all 6 killed (each of Constitution, Intelligence,
+  Wisdom and Charisma added to the hampered abilities, the review's Constitution among them; Strength and Dexterity
+  each taken out).
+
 
 **D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
 Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two
@@ -1729,6 +1760,21 @@ Owed by later slices (from D14a):
 - D21: effects ending as a turn starts (`ends`). D26: Alert's Initiative Swap and companions' Initiative.
 - The policy beyond the first choice (tactics, D20); surprise and the rest of the start's riders with their slices.
 
+After review (D14a, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d14a.json`):
+- An encounter fielding monsters of one name on two lines (the same monster twice, or two plugins' monsters of one
+  name) is refused with a typed `DndEncounter.Finding.NameFieldedTwice(name)`, each name once in the order first
+  fielded, after `NoMonsters` and before `TooFewStarts`. Deliberate difference: TS names a monster's creatures by the
+  last part of its id and the number on its line (`start.ts`), so the second line's creatures take the first line's
+  ids; the oracle shows the order `player, twice:goblin-warrior-1, twice:goblin-warrior-2, twice:goblin-warrior-1`
+  with 3 actors, one goblin taking two turns and the third goblin never fielded. The first Kotlin build gave both
+  creatures one id and the fold threw "Two actors share an id". Refusing it as written is the rule 2 answer; no
+  shipped encounter does it.
+- Tests: three in `DndEncounterTest`.
+- Mutation, against `DndEncounterTest`, `FightStartTest` and `InitiativeTest`: 5 distinct and a control, all killed
+  (no check, two lines not enough, by content id instead of name, names sorted, one finding per line); a sixth, the
+  check skipped, repeats the first.
+
 Deviations (D14b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14b.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mutate-dnd-d14b-*.out`):
 - Merged `origin/claude/kotlin-dnd` first (engine slices 16 and 17, and the kernel's `NarrativeEvent.PartyDefeated`,
@@ -1767,6 +1813,26 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mu
 Owed by later slices (from D14b):
 - D22: the gear step after loot is found. D36: an item's pools rolled as it is found. D23: effects that linger past
   a fight. The checks of whether a fight is over after attacks (D16, D17), where TS asks it after every action.
+
+After review (D14b, review round; the other Mac's review of D13 to D18b, mutants `mutate-dnd-review.py` with
+`mut-review-d14b.json` to `-3.json`):
+- Every `DndFrame` and `DndResume` compares by value (engine plan section 23), so a decision asked twice of one state
+  is the same decision, its resume included, and a replay of one run compares equal within one rulebook. `DndFrame.CharacterChosen` and
+  `MissedAttack` (D16's) are data classes; `TurnOf`, `ChooseCharacter` and `MoveTo` (D15's), which copy what they are
+  given, have `equals`, `hashCode` and `toString` over their properties, as `Actor` does. `Terrain.Reach`, which
+  `MoveTo` holds, compares by value too and keeps its own copy of its path.
+- A `Pregen` compares by its id alone: the rulebook holds one pregen for each id, and its `CharacterBuild` has no
+  value equality (it would need its classes, species, background, feats and spells to have it too, none of which any
+  other reader compares). A pregen built twice under one id is the same pregen.
+- Owed: `CharacterBuild` has no value equality, so `Actor` and `DndEvent.CharacterChosen` compare a build by identity
+  and two runs whose rulebooks were built separately compare unequal; it goes to whichever slice first compares
+  across two loads of the content (the YAML adapter or resuming a save).
+- Tests: `DecisionSamenessTest` (10), `PregenSamenessTest` (2), `ReachSamenessTest` (4). No oracle: TS compares
+  plain data by value throughout, which is what this round gives the Kotlin.
+- Mutation, against the sameness tests and the decisions' own (`ChooseCharacterTest`, `TurnDecisionTest`,
+  `CharacterChosenFrameTest`, `MovingTurnTest`, `InspirationRerollTest`): 20 and a control, all 20 killed (each
+  `equals` by identity, each property left out, each `hashCode` by identity, each data class made plain). Two (a move
+  ignoring its reaches, a reach ignoring its path) survived the first run and were killed by new tests.
 
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
@@ -1841,6 +1907,21 @@ Owed by later slices (from D15):
   attack they make). Dash and the other tactics (their slice). Sizes, squeezing and the other movement modes (their
   slices). Zones' costs and barriers (`Terrain.reachable`'s `cost`, D21 with the zones). The fog of war's ordering of
   squares by the foes the party sees (the sight slice).
+
+After review (D15, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d15.json`):
+- Exhaustion now lowers speed, as TS's `deriveStats`: 5 feet a level, for characters and monsters, never below 0.
+  `walkingSpeed` takes it off, so moving, Dash and standing up (half of it) all follow, and Slowed comes off after.
+  The first build left it out: the fighter at Exhaustion 2 was offered 30 feet to move and to dash, the old engine 20.
+  D18a's and D18b's tests set no Exhaustion on a creature that moves, so none of their numbers changed.
+- Where to move: the foes are those in the Initiative order (TS `enemies`), and one with no square stands 0 feet from
+  every square (TS `distanceFeet` of a missing square), so then the squares come by cost alone. The first build
+  measured every creature with a square, in the order or not, and skipped one with none.
+- `LongJump`'s guard on each of its three distances is tested.
+- Tests: `ExhaustedMovingTest` (7), `MoveOrderTest` (3), `LongJumpTest` (4).
+- Mutation, against D15's test classes (`MovingTurnTest`, `MoveSquaresTest`, `MoveOrderTest`, `LongJumpTest`,
+  `ExhaustedMovingTest`, `FinishMoveTest`, `StandUpTest`): 12 and a control, all 12 killed, the review's two among
+  them (no Exhaustion on speed; the running jump unchecked).
 
 **D16. The attack roll.** Size M.
 Scope: an attack choice against a target in reach or range, paying its cost, the d20 with the Advantage and
@@ -2286,6 +2367,42 @@ Owed by later slices (from D18b):
   stabilising as TS's tactics do. D24: Cunning Action's Bonus Action Hide. D27: Search, the hidden mark's Stealth total,
   light and darkness for hiding. The reactions slice: Shield, sparing the wizard's Unarmed Strike.
 
+After review (D18b, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d18b.json` and `-2.json`):
+- Declining the Heroic Inspiration reroll ends the Help on the target, as TS's `inspiration` frame does on `keep`; it
+  still does not give a hider away. D19a had already made keeping the miss spend the target's openings (with the
+  attacker's next-attack effects); this round adds the review's case end to end: the helped goblin on 6,5, the inspired
+  fighter on 5,5 with the longsword, d20s 2 and 3, the player declining.
+- A thrown weapon lying where it landed stays there when a creature moves, when the turn passes and when someone is
+  hurt (TS's reducers keep `combat.dropped` through `moved`, `turnAdvanced` and `damaged`); none of the three was
+  tested.
+- Tests: one in `HelpedAttackTest`, three in `ThrownWeaponsTest`.
+- Mutation, against D18b's test classes (help, hiding, throwing, picking up, the reroll): 6 and a control, all 6
+  killed, the review's two among them (keeping the miss spending nothing; moving dropping the weapons lying about).
+  Two (the turn passing, the calm broken) survived the first run and were killed by the new tests.
+
+After review (D13 to D18b, review round: fixtures, architecture and notes; the review's items 11 and 12 and its notes,
+none of which changes what the rules do):
+- Monster fixtures as shipped: the xorn is immune to poison and dashes with its Bonus Action (its Charge, as the srd52
+  YAML's `bonusTactics: [dash]`); the Apparatus of the Crab is immune to poison and psychic damage, the Avatar of
+  Death to necrotic and poison. No expected value read them; every test still passes.
+- `docs/architecture.md`: the game core row names `claude/kotlin-dnd-rules` (D1 to D19b) beside `claude/kotlin-dnd`
+  (D1 to D12); section 3.5 is as of D19b and draws `state -> action` (`Actor` and `ActiveEffect` read `Tactic`) and
+  `state -> ability` (`DndEvent` reads `Ability`, since D19b's saves); `settings.gradle.kts` says so too. The
+  generated parts and `docs/classes` are regenerated.
+- Rule 5: `Difficulty.partyShare` had no reader in main code since the fight's own share came in (D17a); it went, and
+  `DifficultyTest` reads the difficulty's `share`.
+- Rule 3: `KnownAction.Id` answers `isSpell` and `thrownWeapon` with an exhaustive `when`, which Savage Attacker,
+  Opportunity Attacks and throwing read instead of `!is Cast` and `filterIsInstance<Thrown>`. Mutation against the
+  hit, Opportunity Attack, throw and turn tests: 4 and a control, all 4 killed.
+- `DamageResponse.taken` has its KDoc back; `DndSystem`'s Dodge result is on one line.
+- Rule 9: the two tests that tested two things are split (where to move answered with a square and with stay; edges
+  cancelling and a paralyzed target hit critically, the first row new from the oracle: 10, total 15, a hit on one d20);
+  the dash test asks for the farthest square, 60 feet, instead of a count of 322 squares (both the oracle's); the two
+  `PartyShareTest` refusals name their expected null; "DC" is spelt out in a test name. `AttackChoiceTest` gives who
+  may be attacked to a new `AttackTargetsTest` (8 tests), and `CombatTest` its sameness cases to `CombatSamenessTest`
+  (14), so each file is under 300 lines.
+
 **D19. Grapple, Shove and weapon mastery.** Size M.
 Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon
 masteries on a hit or miss.
@@ -2559,6 +2676,87 @@ Note: the Ring of Protection in the rearguard loot needs attunement to matter. A
 until then the ring is found and carried and does nothing — record as an owed item, and check with the oracle
 that TS also needs an attune step before it counts (it does: `canAttune`).
 
+Deviations (D22 as built, on lane 2; oracle `oracle-dnd-d22.ts`, its sections named below):
+- Built: `equipment.Item(name, cost?, healing?)` with `resale` (half the cost rounded down, null at nothing);
+  `Rulebook.of` takes every item (`items`, empty unless given) and answers `item(id)`; `treasure.Coins` gains `times`,
+  ordering and `toString` as TS's `coins` ("12 gp, 5 sp", "0 gp"); package `shop`: `Merchant` (a non-blank name, the
+  key what was sold is kept under) and `Shop(merchant, stock, discount 0..100)` with `Shop.Stock(item, price?,
+  quantity >= 1?)` and `priceOf` (stock price else the item's cost, less the discount, rounded half up, in `Long`);
+  effects `Treasure(gold, items, goldEach)`, `SpendGold`, `VisitShop` (the plan's `Shop`, renamed so it does not
+  shadow the class) and `Drink`; predicate `HasGold`; frames `GearStep(step, gold, items)`, `Equip`, `CarryOn`,
+  `ShopStep(step, shop)`, `Buy`, `Sell`, `LeaveShop`; resumes `GearChoice` and `ShopChoice`; events `Traded` and
+  `ItemUsed`; `DndState.shopBought`; `TurnChoice.Drink`; `Amount.doubledAverage`.
+- The fight's loot (D14b's owed gear step) is followed by the gear step: `fightOver` now returns the whole result,
+  the `TreasureFound` and next the `GearStep`, as TS's `checkCombatEnd` calls `treasure` ("a won fight's loot").
+- Deliberate differences from TS:
+  - One flat `Item`, not the plan's `Item.Gear` beside a magic item: the shipped Potion of Healing is a `magicItem`
+    with a cost and healing, and nothing this slice reads tells gear from a magic item. The plan's edge case "a
+    discount applies to non-magic items only" is not TS: the merchant's `discount` takes off every price, the potion's
+    too ("buy prices": 2.5 gp at 20% off is 2 gp); only the party's own discount (TS `partyDiscount`, `shopDiscount`
+    passives such as Crafter) spares magic items, and no shipped content has one, so it is not modelled. "A magic item
+    cannot be sold" is "an item with no cost fetches nothing" (`sellPriceCp`), which `resale` keeps.
+  - A stock price is `Coins`. TS takes gold pieces as a float and rounds `price * 100` (0.005 gp is 1 copper, 12.345
+    gp is 1235): that conversion is the content adapter's.
+  - The gear step after a find offers only `equip:`, as TS's `found` step does (it never offers `stow:` nor
+    attunement). Stowing and the gear step with nothing found are read only by the sheet (S10) and the short rest's
+    gear option: D23.
+  - Fractional gold: `spendGold` and `hasGold` take whole gold pieces from 1 (zod `int().min(1)`), and every purse
+    TS can reach sits on the copper grid, where its `round(x * 100) / 100` is exact ("gold folded": 9.99 gp sells for
+    1 copper to 10 gp and buys for 999 copper to 0.01 gp; 123456.78 gp less 100000 is 23456.78). So D12's and D13's
+    owed rounding for a scene's fare does not arise and is closed; `Coins` cannot hold an off-grid amount. D21's
+    costs (`combat/effects/costs.ts`) stay owed. `SpendGold` and `HasGold` take any amount above none, as `Coins`;
+    whole gold pieces are the adapter's to give.
+  - The policy leaves a shop. TS's bot never asks its policy at a shop: a shop decision is not among its `tactical`
+    ones, so the bot picks an option at random (`engine/tools/bot.ts`). Asked directly, TS's `decidePolicy` falls
+    through to its turn policy and takes the last option ("policy": it sells the shield the fighter wears).
+  - Drinking in a fight emits `ItemUsed` with the healing, not through a `UseItem` frame: TS's frame exists so darts
+    and rolls that look the action up again find the item; a potion's events come out in the same order either way.
+  - A potion at full health is not offered (TS offers it hidden, for older saves; saves are a clean break). The turn
+    still waits on it, as TS's `runAfterAction` counts any affordable action: a wizard at full health with its
+    action spent and a potion at hand is asked, with only the end of its turn to choose ("a wizard's turn").
+  - The answer to a gear step is checked against the options offered by the decision (the kernel's `Decision`);
+    TS's `gearAnswer` does not check it (an `equip:` of a ring not offered still stows). The shop re-checks a
+    purchase or sale against what is on offer when it runs, as TS's `shopAnswer` does.
+- Order the potion comes in a turn's options: where it was come by among the weapons at hand, before the Unarmed
+  Strike and spells (TS lists a character's actions by its distinct items at hand, potions and weapons alike).
+  TS's Second Wind sits between them, which comes with D24a.
+- Tests: 143 new (`TradedTest` 8, `ItemUsedTest` 3, `CoinsToldTest` 1, `CoinsTimesTest` 6, `ItemTest` 4,
+  `MerchantTest` 3, `ShopPriceTest` 7, `ShopTest` 5, `TreasureTest` 10, `FoundGearTest` 12, `EquipTest` 8,
+  `GearPolicyTest` 17, `DrinkTest` 9, `DrinkOfferedTest` 8, `DrinkInFightTest` 10, `ShopWaresTest` 11, `TradingTest`
+  11, `PurseTest` 6, `LootGearTest` 4), all values from the oracle. The shared rulebook of the tests now has every
+  item (`SrdItems.catalogue`), so the rearguard replay plays its gear step; its log is unchanged.
+- Mutation (`mutate-dnd-d22.py`, outputs `mutate-dnd-d22-*.out`, the final run `-f1` to `-f3`): 81 mutants against
+  D22's 19 test classes, the control (D14b's stand-off rounds) surviving as it should, 79 killed, one equivalent. The
+  first run of the first 78 killed 71: one did not compile and was replaced, and of the five survivors four were
+  killed by tests added for them (gold for each member and an enemy character; the gear step's gold after
+  `goldEach`; gear in the pack from an earlier find; two dice that average more than one larger die). The equivalent
+  one: "a better weapon at a worse Armor Class" can't arise from one item put on, since armour never changes a
+  weapon's hit and a weapon never changes the Armor Class. The best weapon at hand is tested with the deciding weapon first, last and
+  weakest (mutants 78 to 80). Putting on a shield stows the shield worn, which with the one SRD shield can't be told
+  from keeping it.
+
+After review (D22, value equality): every frame and resume D22 adds compares by value, so a seed replayed twice gives
+equal logs: `GearChoice` and `ShopChoice` gain `equals` (the frames, `Shop` and the offers already had it).
+`SameAskedTwiceTest` (5): the same find's gear step and the same wares asked twice are equal, and the same answer is
+the same frame; another discount or another find is not. Each of the two `equals` removed fails it.
+
+Owed by later slices (from D22):
+- S10 (scene actions from the sheet): changing gear, drinking and the TS `changeGear` effect as sheet actions
+  (`sceneGearActions`); the `Drink` effect is built and is what the sheet will call.
+- D23: `stow:` and the gear step with nothing found (the short rest's gear option).
+- D36: attunement (the Ring of Protection is found and carried and does nothing; TS also needs the attune step
+  before its +1 counts, "the ring of protection": AC 19 carried, 20 attuned), curses that bind an item (`boundTo`,
+  which hides a sale and a stow), an item's pools rolled as it is found or bought (`gainRolls`).
+- `Item.Id` (owed by D12): still the kernel's `ContentId`. The rename touches `Actor.Inventory`, the events, the
+  encounter's loot and the pregens, files the combat lane edits at the same time: a decision for the coordinator,
+  once both lanes are integrated.
+- The party's own shop discount (`partyDiscount`, Crafter): with the slice that plays that feat's passive.
+- Tool checks and tool proficiency (passed on by D13): no shipped adventure has a tool check; D42 (tools).
+- Content checks of the items a treasure or a shop names (TS `checking loot`): the YAML adapter.
+- `Rulebook.of`'s `items` defaults to none so the rulebooks built before D22 stay as they were, but a rulebook with no
+  items fails the first gear step after a find or any shop (`itemNamed`): the YAML adapter, which gives every item,
+  or the integration drops the default.
+
 **D23. Rests.** Size M.
 Scope: which rests are on offer, a short rest (spending Hit Dice by decision, companions spending theirs), a long
 rest, what each gives back, and the hours that pass.
@@ -2572,6 +2770,58 @@ Oracle: `recovered` for each pregen's resources; a short rest with scripted hit 
 spent state; `tests/hit-points.test.ts` shipped cases.
 Edge cases: a hit die heals die + CON, at least 1; a long rest gives back half the hit dice (pin the rounding in
 the oracle); no rest in a fight; long rest heals to full and lowers exhaustion by one; the 24-hour wait label.
+
+Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`, its sections named below):
+- Built without the rest offer (S10's `rests` is not in the kernel yet): effects `ShortRest` and `LongRest`; frames
+  `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend`, `FinishRest(rest)`, and the gear step at
+  rest `GearAtRest(step)` with `Stow` (D22's owed `stow:`); resume `ShortRestChoice(die?, gear)`; events
+  `Rested(actor, rest, maxHp, spent)` and `RestFinished(rest, hours)`; `DndState.sinceLongRest`; package `rest` with
+  `Rest { Short(1 hour), Long(8) }`; `CharacterBuild.hitDice` (in the order the levels were taken); and the rest
+  policy (spend while it may, then change gear when a change makes the character better, then finish).
+- D12's owed typed resource keys: `Actor.Resource` is sealed, `HitDice`, `SpellSlot(level 1..9)` and `Pool(name)`,
+  parsed from the names the content gives (`hitDice`, `slot:N`, anything else); `of`, `parse` and `toString` keep
+  D12's names, so its tests stand. A `slot:0` or `slot:10` is a pool, as TS keys only ever name slots 1 to 9.
+- D22's gear step is now two moments under `DndFrame.ChoosingGear`: `GearStep` (a find) and `GearAtRest`.
+  `GearChoice` holds `GearChoice.Change.Equip` and `Stow`; `Equip` and `Stow` carry the moment they ask again. The
+  file `FoundGear.kt` became `Treasure.kt` and `ChangingGear.kt`. At rest each item offers putting on, then
+  stowing, item by item in the order first carried ("the gear step with nothing found").
+- Human Resourceful: a long rest gives each member a feature names Heroic Inspiration (TS `restInspiration`, the
+  `human-traits` feature every SRD pregen has: "finishing a rest", two `inspirationGranted`). `Species` gains its
+  `traits` (features, empty unless given), the build's passives take them first, as TS does, and
+  `Passive.InspirationAfterRest(rest)` is the self-only variant the human plays. D9b's two tests that list the
+  fighter's passives now start with it, and the shared `HUMAN` test species has the trait.
+- Deliberate differences from TS:
+  - The gear step at rest is told "Change your gear.": TS adds "You are attuned to N of 3 items.", which is D36's.
+  - What a rest gives back is a long rest's Hit Dice and spell slots; a feature's own uses come back by its resource
+    definition's recharges (TS `resourceDefs`, "recovered": Second Wind one on a short rest, all on a long one;
+    Arcane Recovery's slots on the wizard's short rest), which no Kotlin feature has yet: D24a (Second Wind), D24d
+    (Arcane Recovery). Pact Magic's short-rest slots: with the first Pact Magic class. Until then a short rest gives
+    nothing back and a pool stays spent through a long rest.
+  - The plan's "a long rest gives back half the hit dice" is not TS: the oracle gives back all ("recovered":
+    `hitDice` is cleared on a long rest).
+  - No `TimePassed`: its producers are a scene's hour (S10 `sceneEntered`) and the environment (D42), and what it
+    folds, a dead member's hours and effects that linger, has no reader yet. Effects that linger past a fight (D11's
+    owed `lingers`, D14b's) can't exist: every effect ends with the fight and nothing adds one outside it, so a rest
+    has none to end; the slice that brings an effect outlasting a fight brings `lingers` and what rests do to it.
+  - No rest in a fight and the 24-hour wait's label belong to the offer (S10); `sinceLongRest` is what the wait
+    will read ("hours since the last long rest").
+  - Not modelled, each with its slice: a Chef's meal, Sewer Plague's halved dice and a disease's hampered rest (D42),
+    regeneration over the hour, temporary Hit Points or inspiration for allies as a rest ends, Decanting's item,
+    Portent, familiars and companions found again (D26), shorter long rests (`restHours`, Trance), Memorize Spell's
+    swaps, a long rest's `keepHp` and `exhaustionFloor` (D42). No SRD pregen has any of them.
+- Tests: 68 new (`RestedTest` 6, `SinceLongRestTest` 2, `ResourceKindsTest` 5, `ShortRestStepTest` 13, `HitDieTest`
+  11, `CompanionsSpendTest` 8, `FinishRestTest` 5, `GearAtRestTest` 9, `RestPolicyTest` 6, and 3 in
+  `SameAskedTwiceTest`: the short rest and the gear at rest compare by value), every value from the oracle.
+- Mutation (`mutate-dnd-d23.py`, outputs `mutate-dnd-d23-*.out`): 56 mutants against D23's test classes, the control
+  (D22's resale rounding) surviving as it should, all 55 others killed. One survived the first run, the Hit Die
+  rolled always being the first: scripted dice can't tell a d8 from a d10, so a test on seeded dice was added.
+
+Owed by later slices (from D23):
+- S10: the rest offer (no rest in a fight, the 24-hour wait read from `sinceLongRest`), and the sheet's gear actions.
+- Feature recharges at rests (D24a Second Wind, D24d Arcane Recovery), and Pact Magic's short-rest slots.
+- `TimePassed`, lingering effects ended by rests, and a dead member's hours: their slices (S10, D42, the slice of the
+  first effect that outlasts a fight).
+- Spells or features that give a short rest's benefits (TS `shortRestFor`, `givenDice`): their slices.
 
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning

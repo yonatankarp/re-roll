@@ -20,10 +20,14 @@ fun printed(dice: String?, bonus: Int?, type: DamageType) = Damage(
 fun action(name: String, bonus: Int, range: Int, vararg damage: Damage) =
     Monster.Action(name, Attack(bonus, damage.toList(), Attack.Range(range, normal = null)))
 
+/** Immunity to [types] of damage, and no other defence. */
+private fun immuneTo(vararg types: DamageType) =
+    DamageResponse(emptyList(), emptySet(), emptySet(), types.toSet(), emptySet())
+
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
-// the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage responses (none of these
-// prints any), the goblin warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide (other passives,
-// speeds, size, type and the rest arrive with the slices that read them).
+// the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
+// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash
+// (other passives, speeds, size, type and the rest arrive with the slices that read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -68,7 +72,7 @@ object SrdMonsters {
         null,
         initiative = 0,
         speed = 30,
-        damageResponse = DamageResponse.None,
+        damageResponse = immuneTo(DamageType.Poison, DamageType.Psychic),
         advantageDamage = null,
         bonusTactics = emptySet(),
     )
@@ -82,7 +86,7 @@ object SrdMonsters {
         null,
         initiative = 3,
         speed = 60,
-        damageResponse = DamageResponse.None,
+        damageResponse = immuneTo(DamageType.Necrotic, DamageType.Poison),
         advantageDamage = null,
         bonusTactics = emptySet(),
     )
@@ -98,9 +102,9 @@ object SrdMonsters {
             "straight toward an enemy it can sense.",
         initiative = 0,
         speed = 20,
-        damageResponse = DamageResponse.None,
+        damageResponse = immuneTo(DamageType.Poison),
         advantageDamage = null,
-        bonusTactics = emptySet(),
+        bonusTactics = setOf(Tactic.Dash),
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
