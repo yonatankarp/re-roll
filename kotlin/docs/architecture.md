@@ -251,12 +251,65 @@ flowchart BT
             package_story_state --> package_story_scene
         end
     end
+    subgraph layer_plugins["Plugins (rule systems)"]
+        subgraph module_plugins_dnd["The D&D 5.5e rule system — plugins/dnd"]
+            package_dnd_ability["ability"]
+            package_dnd_action["action"]
+            package_dnd_character["character"]
+            package_dnd_condition["condition"]
+            package_dnd_creature["creature"]
+            package_dnd_damage["damage"]
+            package_dnd_dice["dice"]
+            package_dnd_difficulty["difficulty"]
+            package_dnd_equipment["equipment"]
+            package_dnd_feature["feature"]
+            package_dnd_formula["formula"]
+            package_dnd_grid["grid"]
+            package_dnd_health["health"]
+            package_dnd_monster["monster"]
+            package_dnd_progression["progression"]
+            package_dnd_spellcasting["spellcasting"]
+            package_dnd_state["state"]
+            package_dnd_treasure["treasure"]
+            package_dnd_action --> package_dnd_damage
+            package_dnd_action --> package_dnd_spellcasting
+            package_dnd_character --> package_dnd_ability
+            package_dnd_character --> package_dnd_action
+            package_dnd_character --> package_dnd_dice
+            package_dnd_character --> package_dnd_equipment
+            package_dnd_character --> package_dnd_feature
+            package_dnd_character --> package_dnd_progression
+            package_dnd_character --> package_dnd_spellcasting
+            package_dnd_creature --> package_dnd_ability
+            package_dnd_creature --> package_dnd_action
+            package_dnd_creature --> package_dnd_formula
+            package_dnd_damage --> package_dnd_formula
+            package_dnd_equipment --> package_dnd_ability
+            package_dnd_equipment --> package_dnd_damage
+            package_dnd_equipment --> package_dnd_dice
+            package_dnd_equipment --> package_dnd_formula
+            package_dnd_formula --> package_dnd_ability
+            package_dnd_formula --> package_dnd_dice
+            package_dnd_monster --> package_dnd_ability
+            package_dnd_monster --> package_dnd_action
+            package_dnd_monster --> package_dnd_creature
+            package_dnd_spellcasting --> package_dnd_damage
+            package_dnd_spellcasting --> package_dnd_dice
+            package_dnd_spellcasting --> package_dnd_formula
+            package_dnd_spellcasting --> package_dnd_progression
+            package_dnd_state --> package_dnd_condition
+            package_dnd_state --> package_dnd_dice
+            package_dnd_state --> package_dnd_health
+            package_dnd_state --> package_dnd_treasure
+        end
+    end
     subgraph layer_testing["Testing"]
         subgraph module_testing_system_d6["The d6 rule system for tests — testing/system-d6"]
             package_testing_d6["d6"]
         end
     end
     module_domain_story --> module_domain_kernel
+    module_plugins_dnd --> module_domain_kernel
     module_testing_system_d6 --> module_domain_kernel
 ```
 <!-- end generated: components -->
@@ -453,9 +506,24 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: domain/kernel, domain/story, testing/system-d6
+modules: domain/kernel, domain/story, plugins/dnd, testing/system-d6
 module: domain/story -> domain/kernel
+module: plugins/dnd -> domain/kernel
 module: testing/system-d6 -> domain/kernel
+dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
+dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
+                 kernel.content
+dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
+dnd.damage -> dnd.formula
+dnd.dice -> kernel.dice
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
+dnd.feature -> kernel.content
+dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
+dnd.grid -> kernel.actor
+dnd.monster -> dnd.ability, dnd.action, dnd.creature
+dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
+dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
+             kernel.system
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -476,33 +544,10 @@ story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kern
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 testing.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
               kernel.frame, kernel.plugin, kernel.system, kernel.version
-kernel.actor, kernel.dice, kernel.frame, kernel.version -> (none)
+dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure, kernel.actor, kernel.dice,
+kernel.frame, kernel.version -> (none)
 ```
 <!-- end generated: baseline -->
-
-`plugins/dnd` is not on this branch. Its edges, derived on `claude/kotlin-dnd-rules` at `9070256` with the same rule,
-until it merges and the block above takes it in:
-
-```text
-sha 9070256560711323f424480751e7050676558c2e (plugins/dnd)
-module: plugins/dnd -> domain/kernel
-dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
-dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
-                 kernel.content
-dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
-dnd.damage -> dnd.formula
-dnd.dice -> kernel.dice
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
-dnd.feature -> kernel.content
-dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
-dnd.grid -> kernel.actor
-dnd.monster -> dnd.ability, dnd.action, dnd.creature
-dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
-dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
-             kernel.system
-dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure -> (none)
-cycles: none (packages), none (modules)
-```
 
 ## 4. Ports and adapters
 
@@ -633,6 +678,7 @@ included, so a box can hold more than its members show: what a class holds is it
 |---|---|
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
+| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `testing/system-d6` | [`testing.d6`](classes/testing/system-d6/testing.d6.md) |
 <!-- end generated: index -->
 

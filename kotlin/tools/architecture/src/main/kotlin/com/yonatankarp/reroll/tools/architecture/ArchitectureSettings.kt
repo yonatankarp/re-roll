@@ -47,6 +47,7 @@ val architectureSettings = Settings(
         "domain/kernel" to "Rule-system seam and shared vocabulary",
         "domain/story" to "Adventures and scenes",
         "testing/system-d6" to "The d6 rule system for tests",
+        "plugins/dnd" to "The D&D 5.5e rule system",
     ),
     hiddenMembers = listOf(
         // What the compiler writes for a data class, a value class and an enum.
