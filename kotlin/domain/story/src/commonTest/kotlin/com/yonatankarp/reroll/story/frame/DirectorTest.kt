@@ -24,7 +24,7 @@ private class Directed(
     val name = "$story, luck $luck, die $die"
     val came = when (fires) {
         null -> Came(null, emptyList(), emptyList())
-        else -> Came(null, listOf(beatFired(fires.first)), listOf(sceneId(fires.second)))
+        else -> Came(null, listOf(beatFired(fires.first)), listOf(StoryFrame.EnterScene(sceneId(fires.second))))
     }
 }
 

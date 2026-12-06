@@ -499,6 +499,11 @@ What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped.
 
 ### Test sources
 
+Since the test rework (engine-slices section 22) `SelectionTest` is `SelectionOrderTest`, `SelectionMissingTest`,
+`SelectionCycleTest`, `SelectionVersionTest`, `SelectionSdkTest`, `SelectionSystemTest`,
+`SelectionSeveralFindingsTest` and `SelectionInstalledTwiceTest`, and `Plugins.kt` has `plugin`, `system`, `id`,
+`range`, `version`, `version1Of`, `runOf`, `loaded`, `ruleSystem` and `findings` (`Case` and `Seen` went).
+
 New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
 `Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.ranges are equal when written with the same numbers`. Every
 `SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says its id version outcomes and content kinds` also
@@ -540,6 +545,12 @@ What slice 13 (content entries, replacements, the library) added. Apply it after
 New: `kernel.library.LibraryTest`, with `Card` (`Card.kt`: `card`, `content`) and `Packs.kt` (`pack`, `Pack`,
 `Case`, `Seen`, `built`, `refused`, `selected`, `library`, `made`, `expected`).
 
+Since the test rework (engine-slices section 22): `LibraryTest`, `LibraryDeclaredEntriesTest`,
+`LibraryReplacementTest`, `LibraryReplacementRulesTest`, `LibraryReferencesTest`, `LibraryAdventureNamesTest`,
+`LibraryRingTest`, `LibraryReachTest` and `LibrarySeveralFindingsTest`, with `Entry` (`Entry.kt`: `entry`, `content`)
+and `Packs.kt` (`pack`, `Pack`, `aBestiary`, `anExpansion`, `anAdventure`, `theBestiary`, `theExpansion`, `theMill`,
+`theFord`, `libraryOf`, `playing`, `findings`, and the names of the packs and their entries).
+
 ## Slice 14
 
 What slice 14 (the rule system's answer stays typed) reshaped. Apply it after everything above.
@@ -579,3 +590,52 @@ storyFrames)` is `Came(made: Made?, events: List<StoryEvent>, frames)`, with `Ma
 `RunFrameTest`'s `Row` has `made`, and its rows of the system's own effect are written `made(…)`;
 `ResolveCheckTest`'s `checked(…)` takes what the system told and the outcome apart; `StartEncounterTest`'s
 `Started.round` is `Started.made`. New: `StoryResultTest.keeps its events and frames when the callers lists change`.
+
+## Slice 14, validator round
+
+| Before | After |
+|---|---|
+| `filterIsInstance<StoryEffect.Goto>()`, `it is StoryEffect.Goto` (`StoryFrame.kt`, `Reachability.kt`) | `com.yonatankarp.reroll.story.scene.destination` (internal extension of `StoryEffect<*>`: the scene a goto leads to, else null) |
+| `RunFrameTest.the frames the rule system asks for come before the storys own` | `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` |
+| `ResolveCheckTest.what the rule system makes of a check comes before the storys own` | `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame` |
+| `StartEncounterTest.what the rule system asks for comes before the storys wait` | `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` |
+
+Test sources: `WatchedRules.applied`; new
+`RunFrameTest.the rule system is handed its own effect once wherever it stands among the others`.
+
+## Slice 15
+
+The plan is `engine-slices.md` section 14.3 (slice 15); what was built is its section 21.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `kernel.encounter.Encounter { id }` | gains `val references: List<ContentId>` |
+| `kernel.system.SystemEffect` (a marker) | `interface SystemEffect { val references: List<ContentId> }` |
+| `testing.d6.D6Encounter`, `GainLuck` | `references` is the encounter's `foes`; `GainLuck` names nothing |
+| `story.scene.Npc(id, attitude, knows)` | `Npc(id, attitude, knows, statsId: ContentId?)` |
+| `story.scene.Effects`, a class with a public constructor | a data class with a private constructor; `Effects(list)` is the companion's `invoke`, which copies |
+| `story.frame.StoryFrame.ApplyEffects`, `AfterEncounter`, classes with public constructors | data classes with private constructors; `ApplyEffects(effects)` and `AfterEncounter(encounter, effects)` are each companion's `invoke` |
+| `Adventure.of(outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters)` | gains a last parameter, `party: Party` |
+| `Adventure.startScene`, `Adventure.variants` (private) | internal: `story.frame.opening` reads them |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Adventure.party` (`AdventureInfoSchema.party`, `engine/story/adventure.ts`) | `Adventure.party: Party` |
+| the variant loop of `startRun` and `stack: [enterSceneFrame(startScene), ...variantFrames]` (`engine/run/turn.ts` 429-451) | `fun <E> Adventure<E, *, *, *>.opening(dice: Dice): List<StoryFrame<E>>` (`story.frame`), the first one listed to run first; one variant's roll is `Variant.rolled(dice): Variant.Option<E>` |
+| `AdventureResult.contentReferences` (`validateAdventure`, `engine/story/adventure.ts` 364, 430-455, 571) | `Adventure.references: List<ContentId>` |
+| `EncounterDef.references`, `StoryEffectDef.references` (`engine/kernel/system.ts`) | `Encounter.references`, `SystemEffect.references` |
+| `NpcSchema.statsId` | `Npc.statsId` |
+| a variant option's `id`, `story.variants` | not ported: nothing reads which option was rolled |
+
+### Test sources
+
+New: `fixtures/Caravan.kt` (`caravan`, `theWeather`, `theGuard`, `theCargo`, the options' effects `CLEAR` to `SPICE`,
+`foe`, `lure`, `worldDice`), `fixtures/Lure.kt` (a system effect that names a foe), `frame/OpeningTest.kt`,
+`adventure/AdventureContentTest.kt`, `adventure/AdventurePartyTest.kt`. `Fixtures.kt`: `adventure(…)` takes a
+`party`, `faction(…)` is generic in the effect. `Playing.kt`: `Came.frames` is a `List<StoryFrame<*>>`, with
+`frameOf(effects)` to spell a frame of effects; `Turn.then` and `offered(StoryDecision)` are a `Put` (`Offered`,
+`TheEnd`, `NoWayOn`) where they were `Any`. `Toll` names nothing.

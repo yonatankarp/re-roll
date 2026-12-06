@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice
 import com.yonatankarp.reroll.story.finding.UncoveredOutcome
 import com.yonatankarp.reroll.story.finding.UndeclaredOutcome
 import com.yonatankarp.reroll.story.finding.UnreachableScene
+import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Bounds
 import com.yonatankarp.reroll.story.scene.Choice
@@ -120,15 +121,16 @@ internal fun refusal(build: () -> Unit): String? = try {
 
 internal fun clue(scene: String, text: String) = Clue(sceneId(scene), text)
 
-internal fun npcAt(id: String, attitude: Int) = Npc(npcId(id), attitude, emptyList())
+internal fun npcAt(id: String, attitude: Int) = Npc(npcId(id), attitude, emptyList(), null)
 
-internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map(::secretId))
+internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map(::secretId), null)
 
 /** A clock of three steps, with a threshold at each of the first steps for the effects given. */
 internal fun clock(id: String, vararg thresholds: Effects<Nothing>) =
     Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> Clock.Threshold(index + 1, effects) })
 
-internal fun faction(id: String, vararg clocks: Clock<Nothing>) = Faction(Faction.Id(slug(id)), clocks.toList())
+internal fun <E : SystemEffect> faction(id: String, vararg clocks: Clock<E>) =
+    Faction(Faction.Id(slug(id)), clocks.toList())
 
 /** A secret with a clue in each of these scenes. */
 internal fun secret(id: String, vararg clueScenes: String) =
@@ -181,9 +183,10 @@ internal fun adventure(
     encounters: List<EncounterOutcomes<Nothing, D6Encounter>> =
         listOf(encounter("rats"), encounter("ghost"), encounter("mob")),
     outcomes: Outcomes = D6,
+    party: Party = Party(),
 ) = Adventure.of(
     outcomes, sceneId(startScene), resources.mapKeys { resourceId(it.key) }, scenes, npcs, factions, secrets,
-    variants, beats, encounters,
+    variants, beats, encounters, party,
 )
 
 /** What kept the adventure from being built, or null when it was. */
@@ -213,6 +216,7 @@ internal fun storyOf(npcs: List<Npc>, resources: Map<String, Int>): StoryState =
     Adventure.of(
         D6, sceneId("hall"), resources.mapKeys { resourceId(it.key) }, listOf(scene("hall")), npcs, emptyList(),
         emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
+        Party(),
     ),
 ).begin()
 

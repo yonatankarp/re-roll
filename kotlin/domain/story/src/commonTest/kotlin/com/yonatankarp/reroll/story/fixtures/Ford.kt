@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.story.fixtures
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Bounds
 import com.yonatankarp.reroll.story.scene.Choice
@@ -119,6 +120,7 @@ internal fun ford(
         listOf(npcAt("keeper", 0)),
         listOf(faction("river", Clock(clockId("flood"), 3, emptyList()))),
         emptyList(), emptyList(), beats, encounters,
+        Party(),
     ),
 )
 

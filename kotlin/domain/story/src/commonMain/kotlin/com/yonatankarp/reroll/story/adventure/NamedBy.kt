@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.story.finding.Reference
 import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Effects
@@ -18,6 +19,21 @@ internal fun namedBy(effects: Effects<*>): List<Reference> = effects.all.mapNotN
         is StoryEffect.Reveal -> Reference.Secret(effect.secret)
         // What a system's effect names is the system's content, not the adventure's.
         is StoryEffect.System -> null
+    }
+}
+
+/** The rule system's content these effects name, in order: what each of the system's own effects among them names. */
+internal fun contentNamedBy(effects: Effects<*>): List<ContentId> = effects.all.flatMap { effect ->
+    when (effect) {
+        is StoryEffect.System -> effect.effect.references
+        is StoryEffect.SetFlag,
+        is StoryEffect.Goto,
+        is StoryEffect.AdvanceClock,
+        is StoryEffect.AdjustAttitude,
+        is StoryEffect.AdjustResource,
+        is StoryEffect.StartEncounter,
+        is StoryEffect.Reveal,
+        -> emptyList()
     }
 }
 

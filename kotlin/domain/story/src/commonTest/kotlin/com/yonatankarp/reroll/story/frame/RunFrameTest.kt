@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.story.fixtures.Logged
 import com.yonatankarp.reroll.story.fixtures.Toll
 import com.yonatankarp.reroll.story.fixtures.TollPaid
 import com.yonatankarp.reroll.story.fixtures.TollRules
+import com.yonatankarp.reroll.story.fixtures.WatchedRules
 import com.yonatankarp.reroll.story.fixtures.Winch
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
@@ -269,8 +270,9 @@ class RunFrameTest {
         val manor = manor()
         val stories = manorStories()
         val rules = d6Rules()
-        val expected =
-            ROWS.associate { it.name to Came(it.made, it.events, listOfNotNull(it.setsOff.ifEmpty { null })) }
+        val expected = ROWS.associate { row ->
+            row.name to Came(row.made, row.events, listOfNotNull(row.setsOff.ifEmpty { null }?.let(::frameOf)))
+        }
 
         // When
         val actual = ROWS.associate { row ->
@@ -290,7 +292,8 @@ class RunFrameTest {
         val manor = manor()
         val stories = manorStories()
         val rules = d6Rules()
-        val expected = ROWS.associate { it.name to Came(it.made, it.events, listOf(listOf(AFTER) + it.setsOff)) }
+        val expected =
+            ROWS.associate { it.name to Came(it.made, it.events, listOf(frameOf(listOf(AFTER) + it.setsOff))) }
 
         // When
         val actual = ROWS.associate { row ->
@@ -310,7 +313,7 @@ class RunFrameTest {
         val stories = manorStories()
         val frame = StoryFrame.ApplyEffects(effects(goto("attic")))
         val from = listOf("fresh", "busy", "ended")
-        val expected = List(3) { Came(null, emptyList(), listOf(sceneId("attic"))) }
+        val expected = List(3) { Came(null, emptyList(), listOf(StoryFrame.EnterScene(sceneId("attic")))) }
 
         // When
         val actual = from.map { came(manor.run(frame, stories.getValue(it), d6Rules(), LoadedDice())) }
@@ -341,11 +344,12 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // The frames a system's effect asks for come before what was still to happen, and its events come in the order
-    // the effect lists them. The effect has the gate raised,
-    // waits on a decision of its own and has the gate lowered, and the story hands all three on as they came.
+    // The effect lists two events, has the gate raised, waits on a decision of its own and has the gate lowered. The
+    // story hands that answer on as it came, events and what the system wants next each in the system's order, and
+    // beside it only what was still to happen, in a frame of the story's own. Which of the two goes first is not the
+    // story's to say and is not seen here.
     @Test
-    fun `the frames the rule system asks for come before the storys own`() {
+    fun `what the rule system makes of its own effect is handed on whole beside what was still to happen`() {
         // Given
         val manor = manor()
         val stories = listOf("fresh", "busy").map(manorStories()::getValue)
@@ -356,11 +360,45 @@ class RunFrameTest {
             "toll:winch", ActorId.PLAYER, "The gate sticks. Which way?", listOf("raise" to "Up", "lower" to "Down"),
         )
         val toll = Made(paid, listOf(Wanted.Run(Gate.Raise), Wanted.Waiting(winch, Winch), Wanted.Run(Gate.Lower)))
+        val afterwards = listOf(frameOf(listOf(AFTER)))
         val expected =
-            List(2) { listOf(Came(toll, emptyList(), emptyList()), Came(toll, emptyList(), listOf(listOf(AFTER)))) }
+            List(2) { listOf(Came(toll, emptyList(), emptyList()), Came(toll, emptyList(), afterwards)) }
 
         // When
         val actual = stories.map { story -> frames.map { came(manor.run(it, story, TollRules, LoadedDice())) } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Each frame of effects played until nothing waits: the system's effect alone, first, in the middle and last.
+    // Wherever it stands the system is handed it once, and never the story's own effects around it.
+    @Test
+    fun `the rule system is handed its own effect once wherever it stands among the others`() {
+        // Given
+        val manor = manor()
+        val story = manorStories().getValue("fresh")
+        val standing = mapOf(
+            "alone" to listOf(gainLuck(2)),
+            "first" to listOf(gainLuck(3), FIRST, SECOND),
+            "in the middle" to listOf(FIRST, gainLuck(4), SECOND),
+            "last" to listOf(FIRST, SECOND, gainLuck(5)),
+            "first and last" to listOf(gainLuck(1), FIRST, gainLuck(6)),
+        )
+        val expected = mapOf(
+            "alone" to listOf(GainLuck(2)),
+            "first" to listOf(GainLuck(3)),
+            "in the middle" to listOf(GainLuck(4)),
+            "last" to listOf(GainLuck(5)),
+            "first and last" to listOf(GainLuck(1), GainLuck(6)),
+        )
+
+        // When
+        val actual = standing.mapValues { (_, effects) ->
+            val rules = WatchedRules(d6Rules())
+            manor.play(StoryFrame.ApplyEffects(Effects(effects)), story, rules, LoadedDice())
+            rules.applied
+        }
 
         // Then
         assertEquals(expected, actual)

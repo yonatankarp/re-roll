@@ -1,4 +1,4 @@
-// The Kotlin rewrite of Re-roll. Self-contained: when it replaces the TypeScript game, this folder becomes the repo root.
+// Re-roll in Kotlin. Self-contained: this folder is to become the repo root.
 //
 // Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only).
 // domain/ is a folder that groups the domain's modules, not a module itself:
@@ -7,7 +7,7 @@
 //   domain/story      Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
 //                     variants and beats, and what each may hold.
 //                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
-//                     every finding against it, as typed values, in the order the TypeScript validator reports them.
+//                     every finding against it, as typed values, each check's in a fixed order.
 //                     The findings: an id taken twice, a name used but never declared, a check whose results miss,
 //                     repeat or invent one of the system's outcomes, a scene nothing leads to, no ending to come to.
 //                     StoryState is where a run's story stands: Adventure.begin gives the first one, and it changes

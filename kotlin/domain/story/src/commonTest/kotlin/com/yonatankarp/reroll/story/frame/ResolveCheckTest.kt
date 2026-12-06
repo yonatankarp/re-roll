@@ -52,7 +52,7 @@ private fun checked(
     result: List<StoryEffect<GainLuck>>,
     rolls: List<Dice.Roll>,
 ) = Checked(
-    answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(result)), rolls,
+    answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(frameOf(result))), rolls,
 )
 
 // Checks resolved by the d6 system. The leap from the road is answered by its id: a choice with an id has no place.
@@ -265,11 +265,12 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // What the system made of the check comes first, then the story's own event and its own frame: the system's
-    // two events and what it asked for (a round, a wait on its cost decision, another round) in the order it gave
-    // them. The story rolls nothing itself.
+    // What the system made of the check is handed on as it came: its two events and what it asked for (a round, a
+    // wait on its cost decision, another round), each in the order it gave them. Beside it stand only the story's own
+    // event, the outcome, and its own frame, the result named for it. Which of the two goes first is not the story's
+    // to say and is not seen here. The story rolls nothing itself.
     @Test
-    fun `what the rule system makes of a check comes before the storys own`() {
+    fun `what the rule system makes of a check is handed on whole beside the storys own event and frame`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -279,7 +280,7 @@ class ResolveCheckTest {
                 Came(
                     Made(listOf(GM_OPPORTUNITY, luckChanged(-1)), frames),
                     listOf(checkResolved(row.outcome)),
-                    listOf(row.result),
+                    listOf(frameOf(row.result)),
                 )
             }
         }
@@ -314,9 +315,9 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // "=> fumble" rows: resolveResults throws `No result covers the outcome "fumble"`. Adventure.of sees to it that
-    // every outcome of the system's has a result, so only a rule system that answers with an outcome it never
-    // declared gets here. The kernel's GameSystem refuses to; the port has no such guard.
+    // A check that comes out as "fumble", which the system never declared. Adventure.of sees to it that every
+    // outcome of the system's has a result, so only a rule system that answers with an outcome it never declared
+    // gets here. The kernel's GameSystem refuses to answer so; rules that stand in for one in a test can.
     @Test
     fun `a check that comes out as nothing the system declares has no result`() {
         // Given

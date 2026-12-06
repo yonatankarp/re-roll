@@ -30,3 +30,17 @@ sealed interface StoryEffect<out E : SystemEffect> {
     /** Something only the rule system can do. */
     data class System<E : SystemEffect>(val effect: E) : StoryEffect<E>
 }
+
+/** The scene it sends the story to, or null when it sends it nowhere. */
+internal val StoryEffect<*>.destination: Scene.Id?
+    get() = when (this) {
+        is StoryEffect.Goto -> scene
+        is StoryEffect.SetFlag,
+        is StoryEffect.AdvanceClock,
+        is StoryEffect.AdjustAttitude,
+        is StoryEffect.AdjustResource,
+        is StoryEffect.StartEncounter,
+        is StoryEffect.Reveal,
+        is StoryEffect.System,
+        -> null
+    }

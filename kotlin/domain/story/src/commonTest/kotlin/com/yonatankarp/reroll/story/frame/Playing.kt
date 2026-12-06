@@ -18,7 +18,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.fixtures.Logged
 import com.yonatankarp.reroll.story.fixtures.afterAll
+import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.Rules
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
 import com.yonatankarp.reroll.testing.d6.ChooseCost
@@ -27,10 +29,9 @@ import com.yonatankarp.reroll.testing.d6.D6Frame
 
 /**
  * What running a frame came to, as a test can compare it: what the rule system made of what it was handed, or null
- * when it was handed nothing; the story's own events; then a frame of effects by its effects, an entry by its scene,
- * the wait for an encounter by the encounter and what was still to happen, the director's turn as itself.
+ * when it was handed nothing; the story's own events; then the story's own frames.
  */
-internal data class Came(val made: Made?, val events: List<StoryEvent>, val frames: List<Any>)
+internal data class Came(val made: Made?, val events: List<StoryEvent>, val frames: List<StoryFrame<*>>)
 
 /** A rule system's result, as a test can compare it: what it says happened, and what it wants next. */
 internal data class Made(val events: List<Occurrence<SystemEvent>>, val next: List<Wanted>)
@@ -59,16 +60,14 @@ internal fun <V : SystemEvent, F : SystemFrame, R : Resume<F>> came(
         )
     },
     result.events,
-    result.frames.map { frame ->
-        when (frame) {
-            is StoryFrame.ApplyEffects -> frame.effects.all
-            is StoryFrame.EnterScene -> frame.scene
-            is StoryFrame.ResolveChoice -> frame
-            is StoryFrame.AfterEncounter -> frame.encounter to frame.effects
-            StoryFrame.Director -> frame
-        }
-    },
+    result.frames,
 )
+
+/** The frame in which these effects wait their turn. */
+internal fun <E : SystemEffect> frameOf(effects: List<StoryEffect<E>>) = StoryFrame.ApplyEffects(Effects(effects))
+
+/** What a scene puts to the player, as a test can compare it. */
+internal sealed interface Put
 
 /** A decision as a test can compare it: its options as each one's id and label. */
 internal data class Offered(
@@ -76,15 +75,22 @@ internal data class Offered(
     val actor: ActorId,
     val prompt: String,
     val options: List<Pair<String, String>>,
-)
+) : Put
+
+/** The scene has no choices: the story is over. */
+internal data object TheEnd : Put
+
+/** The scene has choices and every one of them is closed. */
+internal data object NoWayOn : Put
 
 internal fun offered(asked: Decision<*, *>) =
     Offered(asked.id, asked.actor, asked.prompt, asked.options.map { it.id.value to it.label })
 
 /** What a scene offers, as a test can compare it: the decision by what it holds, an end as itself. */
-internal fun offered(decision: StoryDecision): Any = when (decision) {
+internal fun offered(decision: StoryDecision): Put = when (decision) {
     is StoryDecision.Asked -> offered(decision.decision)
-    StoryDecision.Ending, StoryDecision.DeadEnd -> decision
+    StoryDecision.Ending -> TheEnd
+    StoryDecision.DeadEnd -> NoWayOn
 }
 
 private val FOE_W = requireNotNull(ContentId.parse("a:foe/w"))
@@ -123,7 +129,7 @@ internal val ROUND_ASK_ROUND_CAME: List<Wanted> = listOf(
 )
 
 /** After one answer: what happened, and what the scene the story then stands in offers. */
-internal data class Turn(val events: List<Logged>, val then: Any)
+internal data class Turn(val events: List<Logged>, val then: Put)
 
 /** A story as a trail leaves it between two answers, so the next step starts where the last one ended. */
 internal class Playthrough<E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(

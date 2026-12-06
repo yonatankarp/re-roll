@@ -10,364 +10,269 @@ import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.scene.StoryEffect
+import com.yonatankarp.reroll.story.state.StoryState
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What the choice that started the encounter still had to do, each by a name.
-private val RESTS: Map<String, List<StoryEffect<GainLuck>>> = mapOf(
-    "nothing" to emptyList(),
-    "one" to listOf(setFlag("after")),
-    "two" to listOf(setFlag("after"), setFlag("later")),
-    "one twice" to listOf(setFlag("after"), setFlag("after")),
-    "goto first" to listOf(goto("camp"), setFlag("after")),
-)
+// What the choice that started the encounter still had to do.
+private val AFTER = setFlag("after")
+private val LATER = setFlag("later")
 
-/** The wait for one encounter's end, run where a story of the ford stands: the effects that then wait, if any. */
-private class Ended(val encounter: String, val rest: String, val story: String, effects: List<StoryEffect<GainLuck>>) {
-    val name = "$encounter, $rest @ $story"
-    val came = Came(null, emptyList(), if (effects.isEmpty()) emptyList() else listOf(effects))
-}
+/** The wait for the end of [encounter], holding what the choice that started it [stillHadToDo]. */
+private fun theEndOf(encounter: String, vararg stillHadToDo: StoryEffect<GainLuck>) =
+    StoryFrame.AfterEncounter(Encounter.Id(encounter), stillHadToDo.toList())
 
-private fun ended(encounter: String, rest: String, story: String, vararg effects: StoryEffect<GainLuck>) =
-    Ended(encounter, rest, story, effects.toList())
+/** A story that says nothing itself and leaves one frame of [effects] to run, or none when there are none. */
+private fun followedBy(vararg effects: StoryEffect<GainLuck>) =
+    Came(null, emptyList(), if (effects.isEmpty()) emptyList() else listOf(frameOf(effects.toList())))
 
-// Every encounter of the ford's and one it
-// lacks (bandits), with nothing, one effect, two effects, one effect twice and a goto before an effect still to happen,
-// from stories whose last encounter was won, lost, fled, fled and then won, or never was.
-private val ENDED = listOf(
-    // <ended>
-    ended("rats", "nothing", "on the far bank"),
-    ended("rats", "nothing", "won"),
-    ended("rats", "nothing", "beaten"),
-    ended("rats", "nothing", "fled", goto("far")),
-    ended("rats", "nothing", "fled, then won"),
-    ended("rats", "nothing", "fled from nowhere"),
-    ended("rats", "nothing", "lost, fled", goto("cave")),
-    ended("rats", "nothing", "nowhere"),
-    ended("rats", "one", "on the far bank", setFlag("after")),
-    ended("rats", "one", "won", setFlag("after")),
-    ended("rats", "one", "beaten"),
-    ended("rats", "one", "fled", goto("far")),
-    ended("rats", "one", "fled, then won", setFlag("after")),
-    ended("rats", "one", "fled from nowhere"),
-    ended("rats", "one", "lost, fled", goto("cave")),
-    ended("rats", "one", "nowhere", setFlag("after")),
-    ended("rats", "two", "on the far bank", setFlag("after"), setFlag("later")),
-    ended("rats", "two", "won", setFlag("after"), setFlag("later")),
-    ended("rats", "two", "beaten"),
-    ended("rats", "two", "fled", goto("far")),
-    ended("rats", "two", "fled, then won", setFlag("after"), setFlag("later")),
-    ended("rats", "two", "fled from nowhere"),
-    ended("rats", "two", "lost, fled", goto("cave")),
-    ended("rats", "two", "nowhere", setFlag("after"), setFlag("later")),
-    ended("rats", "one twice", "on the far bank", setFlag("after"), setFlag("after")),
-    ended("rats", "one twice", "won", setFlag("after"), setFlag("after")),
-    ended("rats", "one twice", "beaten"),
-    ended("rats", "one twice", "fled", goto("far")),
-    ended("rats", "one twice", "fled, then won", setFlag("after"), setFlag("after")),
-    ended("rats", "one twice", "fled from nowhere"),
-    ended("rats", "one twice", "lost, fled", goto("cave")),
-    ended("rats", "one twice", "nowhere", setFlag("after"), setFlag("after")),
-    ended("rats", "goto first", "on the far bank", setFlag("after"), goto("camp")),
-    ended("rats", "goto first", "won", setFlag("after"), goto("camp")),
-    ended("rats", "goto first", "beaten"),
-    ended("rats", "goto first", "fled", goto("far")),
-    ended("rats", "goto first", "fled, then won", setFlag("after"), goto("camp")),
-    ended("rats", "goto first", "fled from nowhere"),
-    ended("rats", "goto first", "lost, fled", goto("cave")),
-    ended("rats", "goto first", "nowhere", setFlag("after"), goto("camp")),
-    ended("keeper", "nothing", "on the far bank", setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("keeper", "nothing", "won", setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("keeper", "nothing", "beaten"),
-    ended("keeper", "nothing", "fled", goto("far")),
-    ended("keeper", "nothing", "fled, then won", setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("keeper", "nothing", "fled from nowhere"),
-    ended("keeper", "nothing", "lost, fled", goto("cave")),
-    ended("keeper", "nothing", "nowhere", setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended(
-        "keeper", "one", "on the far bank", setFlag("after"), setFlag("won"), adjustResource("gold", 1), goto("camp"),
-    ),
-    ended("keeper", "one", "won", setFlag("after"), setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("keeper", "one", "beaten"),
-    ended("keeper", "one", "fled", goto("far")),
-    ended("keeper", "one", "fled, then won", setFlag("after"), setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("keeper", "one", "fled from nowhere"),
-    ended("keeper", "one", "lost, fled", goto("cave")),
-    ended("keeper", "one", "nowhere", setFlag("after"), setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended(
-        "keeper", "two", "on the far bank", setFlag("after"), setFlag("later"), setFlag("won"),
-        adjustResource("gold", 1), goto("camp"),
-    ),
-    ended(
-        "keeper", "two", "won", setFlag("after"), setFlag("later"), setFlag("won"), adjustResource("gold", 1),
-        goto("camp"),
-    ),
-    ended("keeper", "two", "beaten"),
-    ended("keeper", "two", "fled", goto("far")),
-    ended(
-        "keeper", "two", "fled, then won", setFlag("after"), setFlag("later"), setFlag("won"),
-        adjustResource("gold", 1), goto("camp"),
-    ),
-    ended("keeper", "two", "fled from nowhere"),
-    ended("keeper", "two", "lost, fled", goto("cave")),
-    ended(
-        "keeper", "two", "nowhere", setFlag("after"), setFlag("later"), setFlag("won"), adjustResource("gold", 1),
-        goto("camp"),
-    ),
-    ended(
-        "keeper", "one twice", "on the far bank", setFlag("after"), setFlag("after"), setFlag("won"),
-        adjustResource("gold", 1), goto("camp"),
-    ),
-    ended(
-        "keeper", "one twice", "won", setFlag("after"), setFlag("after"), setFlag("won"), adjustResource("gold", 1),
-        goto("camp"),
-    ),
-    ended("keeper", "one twice", "beaten"),
-    ended("keeper", "one twice", "fled", goto("far")),
-    ended(
-        "keeper", "one twice", "fled, then won", setFlag("after"), setFlag("after"), setFlag("won"),
-        adjustResource("gold", 1), goto("camp"),
-    ),
-    ended("keeper", "one twice", "fled from nowhere"),
-    ended("keeper", "one twice", "lost, fled", goto("cave")),
-    ended(
-        "keeper", "one twice", "nowhere", setFlag("after"), setFlag("after"), setFlag("won"), adjustResource("gold", 1),
-        goto("camp"),
-    ),
-    ended(
-        "keeper", "goto first", "on the far bank", setFlag("after"), setFlag("won"), adjustResource("gold", 1),
-        goto("camp"),
-    ),
-    ended("keeper", "goto first", "won", setFlag("after"), setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("keeper", "goto first", "beaten"),
-    ended("keeper", "goto first", "fled", goto("far")),
-    ended(
-        "keeper", "goto first", "fled, then won", setFlag("after"), setFlag("won"), adjustResource("gold", 1),
-        goto("camp"),
-    ),
-    ended("keeper", "goto first", "fled from nowhere"),
-    ended("keeper", "goto first", "lost, fled", goto("cave")),
-    ended("keeper", "goto first", "nowhere", setFlag("after"), setFlag("won"), adjustResource("gold", 1), goto("camp")),
-    ended("wolves", "nothing", "on the far bank"),
-    ended("wolves", "nothing", "won"),
-    ended("wolves", "nothing", "beaten", setFlag("mauled"), adjustResource("rope", -1), goto("camp")),
-    ended("wolves", "nothing", "fled", goto("far")),
-    ended("wolves", "nothing", "fled, then won"),
-    ended("wolves", "nothing", "fled from nowhere"),
-    ended("wolves", "nothing", "lost, fled", goto("cave")),
-    ended("wolves", "nothing", "nowhere"),
-    ended("wolves", "one", "on the far bank", setFlag("after")),
-    ended("wolves", "one", "won", setFlag("after")),
-    ended("wolves", "one", "beaten", setFlag("mauled"), adjustResource("rope", -1), goto("camp")),
-    ended("wolves", "one", "fled", goto("far")),
-    ended("wolves", "one", "fled, then won", setFlag("after")),
-    ended("wolves", "one", "fled from nowhere"),
-    ended("wolves", "one", "lost, fled", goto("cave")),
-    ended("wolves", "one", "nowhere", setFlag("after")),
-    ended("wolves", "two", "on the far bank", setFlag("after"), setFlag("later")),
-    ended("wolves", "two", "won", setFlag("after"), setFlag("later")),
-    ended("wolves", "two", "beaten", setFlag("mauled"), adjustResource("rope", -1), goto("camp")),
-    ended("wolves", "two", "fled", goto("far")),
-    ended("wolves", "two", "fled, then won", setFlag("after"), setFlag("later")),
-    ended("wolves", "two", "fled from nowhere"),
-    ended("wolves", "two", "lost, fled", goto("cave")),
-    ended("wolves", "two", "nowhere", setFlag("after"), setFlag("later")),
-    ended("wolves", "one twice", "on the far bank", setFlag("after"), setFlag("after")),
-    ended("wolves", "one twice", "won", setFlag("after"), setFlag("after")),
-    ended("wolves", "one twice", "beaten", setFlag("mauled"), adjustResource("rope", -1), goto("camp")),
-    ended("wolves", "one twice", "fled", goto("far")),
-    ended("wolves", "one twice", "fled, then won", setFlag("after"), setFlag("after")),
-    ended("wolves", "one twice", "fled from nowhere"),
-    ended("wolves", "one twice", "lost, fled", goto("cave")),
-    ended("wolves", "one twice", "nowhere", setFlag("after"), setFlag("after")),
-    ended("wolves", "goto first", "on the far bank", setFlag("after"), goto("camp")),
-    ended("wolves", "goto first", "won", setFlag("after"), goto("camp")),
-    ended("wolves", "goto first", "beaten", setFlag("mauled"), adjustResource("rope", -1), goto("camp")),
-    ended("wolves", "goto first", "fled", goto("far")),
-    ended("wolves", "goto first", "fled, then won", setFlag("after"), goto("camp")),
-    ended("wolves", "goto first", "fled from nowhere"),
-    ended("wolves", "goto first", "lost, fled", goto("cave")),
-    ended("wolves", "goto first", "nowhere", setFlag("after"), goto("camp")),
-    ended("ghost", "nothing", "on the far bank"),
-    ended("ghost", "nothing", "won"),
-    ended("ghost", "nothing", "beaten"),
-    ended("ghost", "nothing", "fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "nothing", "fled, then won"),
-    ended("ghost", "nothing", "fled from nowhere", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "nothing", "lost, fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "nothing", "nowhere"),
-    ended("ghost", "one", "on the far bank", setFlag("after")),
-    ended("ghost", "one", "won", setFlag("after")),
-    ended("ghost", "one", "beaten"),
-    ended("ghost", "one", "fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "one", "fled, then won", setFlag("after")),
-    ended("ghost", "one", "fled from nowhere", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "one", "lost, fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "one", "nowhere", setFlag("after")),
-    ended("ghost", "two", "on the far bank", setFlag("after"), setFlag("later")),
-    ended("ghost", "two", "won", setFlag("after"), setFlag("later")),
-    ended("ghost", "two", "beaten"),
-    ended("ghost", "two", "fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "two", "fled, then won", setFlag("after"), setFlag("later")),
-    ended("ghost", "two", "fled from nowhere", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "two", "lost, fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "two", "nowhere", setFlag("after"), setFlag("later")),
-    ended("ghost", "one twice", "on the far bank", setFlag("after"), setFlag("after")),
-    ended("ghost", "one twice", "won", setFlag("after"), setFlag("after")),
-    ended("ghost", "one twice", "beaten"),
-    ended("ghost", "one twice", "fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "one twice", "fled, then won", setFlag("after"), setFlag("after")),
-    ended("ghost", "one twice", "fled from nowhere", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "one twice", "lost, fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "one twice", "nowhere", setFlag("after"), setFlag("after")),
-    ended("ghost", "goto first", "on the far bank", setFlag("after"), goto("camp")),
-    ended("ghost", "goto first", "won", setFlag("after"), goto("camp")),
-    ended("ghost", "goto first", "beaten"),
-    ended("ghost", "goto first", "fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "goto first", "fled, then won", setFlag("after"), goto("camp")),
-    ended("ghost", "goto first", "fled from nowhere", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "goto first", "lost, fled", setFlag("fled"), setFlag("haunted")),
-    ended("ghost", "goto first", "nowhere", setFlag("after"), goto("camp")),
-    ended("mob", "nothing", "on the far bank", adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "nothing", "won", adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "nothing", "beaten", setFlag("robbed"), setFlag("shamed"), goto("bank")),
-    ended("mob", "nothing", "fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "nothing", "fled, then won", adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "nothing", "fled from nowhere", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "nothing", "lost, fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "nothing", "nowhere", adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "one", "on the far bank", setFlag("after"), adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "one", "won", setFlag("after"), adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "one", "beaten", setFlag("robbed"), setFlag("shamed"), goto("bank")),
-    ended("mob", "one", "fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "one", "fled, then won", setFlag("after"), adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "one", "fled from nowhere", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "one", "lost, fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "one", "nowhere", setFlag("after"), adjustResource("gold", 2), setFlag("feared")),
-    ended(
-        "mob", "two", "on the far bank", setFlag("after"), setFlag("later"), adjustResource("gold", 2),
-        setFlag("feared"),
-    ),
-    ended("mob", "two", "won", setFlag("after"), setFlag("later"), adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "two", "beaten", setFlag("robbed"), setFlag("shamed"), goto("bank")),
-    ended("mob", "two", "fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended(
-        "mob", "two", "fled, then won", setFlag("after"), setFlag("later"), adjustResource("gold", 2),
-        setFlag("feared"),
-    ),
-    ended("mob", "two", "fled from nowhere", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "two", "lost, fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "two", "nowhere", setFlag("after"), setFlag("later"), adjustResource("gold", 2), setFlag("feared")),
-    ended(
-        "mob", "one twice", "on the far bank", setFlag("after"), setFlag("after"), adjustResource("gold", 2),
-        setFlag("feared"),
-    ),
-    ended("mob", "one twice", "won", setFlag("after"), setFlag("after"), adjustResource("gold", 2), setFlag("feared")),
-    ended("mob", "one twice", "beaten", setFlag("robbed"), setFlag("shamed"), goto("bank")),
-    ended("mob", "one twice", "fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended(
-        "mob", "one twice", "fled, then won", setFlag("after"), setFlag("after"), adjustResource("gold", 2),
-        setFlag("feared"),
-    ),
-    ended("mob", "one twice", "fled from nowhere", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "one twice", "lost, fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended(
-        "mob", "one twice", "nowhere", setFlag("after"), setFlag("after"), adjustResource("gold", 2), setFlag("feared"),
-    ),
-    ended(
-        "mob", "goto first", "on the far bank", setFlag("after"), adjustResource("gold", 2), setFlag("feared"),
-        goto("camp"),
-    ),
-    ended("mob", "goto first", "won", setFlag("after"), adjustResource("gold", 2), setFlag("feared"), goto("camp")),
-    ended("mob", "goto first", "beaten", setFlag("robbed"), setFlag("shamed"), goto("bank")),
-    ended("mob", "goto first", "fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended(
-        "mob", "goto first", "fled, then won", setFlag("after"), adjustResource("gold", 2), setFlag("feared"),
-        goto("camp"),
-    ),
-    ended("mob", "goto first", "fled from nowhere", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "goto first", "lost, fled", setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")),
-    ended("mob", "goto first", "nowhere", setFlag("after"), adjustResource("gold", 2), setFlag("feared"), goto("camp")),
-    ended("bandits", "nothing", "on the far bank"),
-    ended("bandits", "nothing", "won"),
-    ended("bandits", "nothing", "beaten"),
-    ended("bandits", "nothing", "fled", goto("far")),
-    ended("bandits", "nothing", "fled, then won"),
-    ended("bandits", "nothing", "fled from nowhere"),
-    ended("bandits", "nothing", "lost, fled", goto("cave")),
-    ended("bandits", "nothing", "nowhere"),
-    ended("bandits", "one", "on the far bank", setFlag("after")),
-    ended("bandits", "one", "won", setFlag("after")),
-    ended("bandits", "one", "beaten"),
-    ended("bandits", "one", "fled", goto("far")),
-    ended("bandits", "one", "fled, then won", setFlag("after")),
-    ended("bandits", "one", "fled from nowhere"),
-    ended("bandits", "one", "lost, fled", goto("cave")),
-    ended("bandits", "one", "nowhere", setFlag("after")),
-    ended("bandits", "two", "on the far bank", setFlag("after"), setFlag("later")),
-    ended("bandits", "two", "won", setFlag("after"), setFlag("later")),
-    ended("bandits", "two", "beaten"),
-    ended("bandits", "two", "fled", goto("far")),
-    ended("bandits", "two", "fled, then won", setFlag("after"), setFlag("later")),
-    ended("bandits", "two", "fled from nowhere"),
-    ended("bandits", "two", "lost, fled", goto("cave")),
-    ended("bandits", "two", "nowhere", setFlag("after"), setFlag("later")),
-    ended("bandits", "one twice", "on the far bank", setFlag("after"), setFlag("after")),
-    ended("bandits", "one twice", "won", setFlag("after"), setFlag("after")),
-    ended("bandits", "one twice", "beaten"),
-    ended("bandits", "one twice", "fled", goto("far")),
-    ended("bandits", "one twice", "fled, then won", setFlag("after"), setFlag("after")),
-    ended("bandits", "one twice", "fled from nowhere"),
-    ended("bandits", "one twice", "lost, fled", goto("cave")),
-    ended("bandits", "one twice", "nowhere", setFlag("after"), setFlag("after")),
-    ended("bandits", "goto first", "on the far bank", setFlag("after"), goto("camp")),
-    ended("bandits", "goto first", "won", setFlag("after"), goto("camp")),
-    ended("bandits", "goto first", "beaten"),
-    ended("bandits", "goto first", "fled", goto("far")),
-    ended("bandits", "goto first", "fled, then won", setFlag("after"), goto("camp")),
-    ended("bandits", "goto first", "fled from nowhere"),
-    ended("bandits", "goto first", "lost, fled", goto("cave")),
-    ended("bandits", "goto first", "nowhere", setFlag("after"), goto("camp")),
-    // </ended>
-)
-
-// Every expected value is what the end of an encounter sets off in the ford of Ford.kt.
+// The ford plans nothing for the rats, a victory over the keeper, a defeat by the wolves, a flight from the ghost,
+// and all three for the mob. Its stories stand on the far bank after the last encounter was won, lost or fled.
 class AfterEncounterTest {
-    // What the choice planned next assumes a win, so only a win carries on with it, and then the adventure's own
-    // victory follows, its goto replacing the choice's. A story in which no encounter has ended reads as a win.
-    // A defeat does what the adventure wrote for it, or nothing. A flight does what
-    // the adventure wrote, or else goes back into the scene the story stands in, wherever that is, and does nothing
-    // from nowhere. The last encounter to end is the one that counts. An encounter the adventure lacks has nothing
-    // planned. Where nothing happens no frame is asked for.
+    private val ford = ford()
+
+    private fun story(name: String) = fordStories().getValue(name)
+
+    private fun after(frame: StoryFrame.AfterEncounter<GainLuck>, story: StoryState) =
+        came(ford.run(frame, story, d6Rules(), LoadedDice()))
+
     @Test
-    fun `how the encounter ended decides what the story does next`() {
+    fun `after a fight won the story carries on with what the choice still had to do`() {
         // Given
-        val ford = ford()
-        val stories = fordStories()
-        val expected = ENDED.associate { it.name to it.came }
+        val won = story("won")
+        val expected = followedBy(AFTER, LATER)
 
         // When
-        val actual = ENDED.associate { row ->
-            val frame = StoryFrame.AfterEncounter(Encounter.Id(row.encounter), RESTS.getValue(row.rest))
-            row.name to came(ford.run(frame, stories.getValue(row.story), d6Rules(), LoadedDice()))
-        }
+        val actual = after(theEndOf("rats", AFTER, LATER), won)
 
         // Then
         assertEquals(expected, actual)
     }
 
-    // "an encounter is known by its exact id", the `after` rows, in the story that fled: only the mob's own id finds
-    // what the adventure wrote for fleeing the mob. Any other spelling is an encounter the adventure lacks, with
-    // nothing planned, so the party goes back into the scene it stands in.
+    @Test
+    fun `nothing follows a fight won when the choice had nothing left and the adventure planned nothing`() {
+        // Given
+        val won = story("won")
+        val expected = followedBy()
+
+        // When
+        val actual = after(theEndOf("rats"), won)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an effect the choice still had to do twice is done twice`() {
+        // Given
+        val won = story("won")
+        val expected = followedBy(AFTER, AFTER)
+
+        // When
+        val actual = after(theEndOf("rats", AFTER, AFTER), won)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The keeper beaten sets a flag, goes to the camp and gives gold, as written. The goto is made last.
+    @Test
+    fun `what the adventure planned for a victory follows what the choice still had to do`() {
+        // Given
+        val won = story("won")
+        val expected = followedBy(AFTER, setFlag("won"), adjustResource("gold", 1), goto("camp"))
+
+        // When
+        val actual = after(theEndOf("keeper", AFTER), won)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The choice still had to go to the camp and then set a flag. The mob beaten goes nowhere.
+    @Test
+    fun `a goto the choice still had to make is made after everything the victory does`() {
+        // Given
+        val won = story("won")
+        val expected = followedBy(AFTER, adjustResource("gold", 2), setFlag("feared"), goto("camp"))
+
+        // When
+        val actual = after(theEndOf("mob", goto("camp"), AFTER), won)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The choice still had to go to the camp, and so does the keeper beaten.
+    @Test
+    fun `of the gotos of the choice and of the victory one is made`() {
+        // Given
+        val won = story("won")
+        val expected = followedBy(AFTER, setFlag("won"), adjustResource("gold", 1), goto("camp"))
+
+        // When
+        val actual = after(theEndOf("keeper", goto("camp"), AFTER), won)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The wolves have only a defeat planned and the ghost only a flight.
+    @Test
+    fun `what the adventure planned for a defeat or a flight is not done after a victory`() {
+        // Given
+        val won = story("won")
+        val expected = mapOf("wolves" to followedBy(AFTER), "ghost" to followedBy(AFTER))
+
+        // When
+        val actual = expected.keys.associateWith { after(theEndOf(it, AFTER), won) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a story in which no encounter has ended reads as a win`() {
+        // Given
+        val stories = listOf("on the far bank", "nowhere")
+        val asAfterAWin = followedBy(AFTER, setFlag("won"), adjustResource("gold", 1), goto("camp"))
+        val expected = stories.associateWith { asAfterAWin }
+
+        // When
+        val actual = stories.associateWith { after(theEndOf("keeper", AFTER), story(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The story fled the mob and then beat the rats.
+    @Test
+    fun `the last encounter to end is the one that counts`() {
+        // Given
+        val fledThenWon = story("fled, then won")
+        val expected = followedBy(AFTER, LATER, adjustResource("gold", 2), setFlag("feared"))
+
+        // When
+        val actual = after(theEndOf("mob", AFTER, LATER), fledThenWon)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // What the choice planned next assumed a win.
+    @Test
+    fun `after a defeat the story does what the adventure planned for it and not what the choice still had to do`() {
+        // Given
+        val beaten = story("beaten")
+        val expected = mapOf(
+            "wolves" to followedBy(setFlag("mauled"), adjustResource("rope", -1), goto("camp")),
+            "mob" to followedBy(setFlag("robbed"), setFlag("shamed"), goto("bank")),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { after(theEndOf(it, AFTER, LATER), beaten) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The rats have nothing planned and the ghost only a flight.
+    @Test
+    fun `nothing follows a defeat the adventure planned nothing for`() {
+        // Given
+        val beaten = story("beaten")
+        val expected = mapOf("rats" to followedBy(), "ghost" to followedBy())
+
+        // When
+        val actual = expected.keys.associateWith { after(theEndOf(it, AFTER), beaten) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The story may stand on the far bank, in a cave the ford does not have, or nowhere at all.
+    @Test
+    fun `after a flight the story does what the adventure planned for it wherever it stands`() {
+        // Given
+        val stories = listOf("fled", "lost, fled", "fled from nowhere")
+        val expected = stories.associateWith { followedBy(setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")) }
+
+        // When
+        val actual = stories.associateWith { after(theEndOf("mob", AFTER), story(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The rats have nothing planned and the wolves only a defeat. An earlier scene could lead on along paths that
+    // assume a win, so the party goes back to where the fight began: the far bank.
+    @Test
+    fun `a flight the adventure planned nothing for goes back into the scene the story stands in`() {
+        // Given
+        val fled = story("fled")
+        val expected = mapOf("rats" to followedBy(goto("far")), "wolves" to followedBy(goto("far")))
+
+        // When
+        val actual = expected.keys.associateWith { after(theEndOf(it, AFTER), fled) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a flight goes back into the scene the story stands in though the adventure lacks it`() {
+        // Given
+        val lostAndFled = story("lost, fled")
+        val expected = followedBy(goto("cave"))
+
+        // When
+        val actual = after(theEndOf("wolves", AFTER), lostAndFled)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing follows a flight with nothing planned in a story that stands nowhere`() {
+        // Given
+        val fledFromNowhere = story("fled from nowhere")
+        val expected = followedBy()
+
+        // When
+        val actual = after(theEndOf("rats", AFTER), fledFromNowhere)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The ford has no bandits.
+    @Test
+    fun `an encounter the adventure lacks has nothing planned however it ended`() {
+        // Given
+        val expected = mapOf(
+            "won" to followedBy(AFTER, LATER),
+            "beaten" to followedBy(),
+            "fled" to followedBy(goto("far")),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { after(theEndOf("bandits", AFTER, LATER), story(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // In the story that fled: only the mob's own id finds what the adventure wrote for fleeing the mob. Any other
+    // spelling is an encounter the adventure lacks, with nothing planned, so the party goes back into the scene it
+    // stands in.
     @Test
     fun `what the adventure planned is found by the encounters exact id`() {
         // Given
-        val ford = ford()
-        val fled = fordStories().getValue("fled")
-        val back = listOf(listOf(goto("far")))
+        val fled = story("fled")
+        val back = listOf(frameOf(listOf(goto("far"))))
         val expected = mapOf(
-            "mob" to listOf(listOf(setFlag("ran"), adjustAttitude("keeper", 1), goto("camp"))),
+            "mob" to listOf(frameOf(listOf(setFlag("ran"), adjustAttitude("keeper", 1), goto("camp")))),
             "MOB" to back,
             "Mob" to back,
             "mob " to back,
@@ -377,8 +282,7 @@ class AfterEncounterTest {
 
         // When
         val actual = expected.keys.associateWith { encounter ->
-            val frame = StoryFrame.AfterEncounter(Encounter.Id(encounter), RESTS.getValue("one"))
-            came(ford.run(frame, fled, d6Rules(), LoadedDice())).frames
+            after(theEndOf(encounter, AFTER), fled).frames
         }
 
         // Then

@@ -14,7 +14,7 @@ internal fun range(text: String) = CaretRange.of(text)
 
 internal fun version(text: String) = Version.of(text)
 
-/** A plugin's manifest as a row writes one: version 1.0.0 for SDK ^1 and the system coins@^1 unless said. */
+/** A plugin's manifest: version 1.0.0, written for SDK ^1 and the rule system coins@^1, unless said. */
 internal fun plugin(
     id: String,
     version: String = "1.0.0",
@@ -33,34 +33,30 @@ internal fun plugin(
 internal fun system(id: String, version: String) =
     SystemDefinition(id(id), version(version), range("^1"), Outcomes(listOf(Outcomes.Key("hit"))), emptyMap())
 
-/** A selection as a test can compare it: the plugins in the order they load and the system, or the findings. */
-internal data class Seen(val order: List<String>, val system: String?, val findings: List<Selection.Finding>)
+/** Requirements of version 1 of each of [ids], as most manifests write them. */
+internal fun version1Of(vararg ids: String) = ids.map { it to "^1" }
 
-internal fun selected(order: List<String>, system: String) = Seen(order, system, emptyList())
+/** The run of [requested] out of the plugins [installed], with the rule system coins 1.0.0 installed unless said. */
+internal fun runOf(
+    requested: String,
+    installed: List<PluginManifest>,
+    systems: List<SystemDefinition> = listOf(system("coins", "1.0.0")),
+) = Selection.of(installed, id(requested), systems)
 
-internal fun refused(vararg findings: Selection.Finding) = Seen(emptyList(), null, findings.toList())
-
-internal fun seen(selection: Selection) = when (selection) {
-    is Selection.Selected -> Seen(
-        selection.order.map { it.id.value },
-        "${selection.system.id} ${selection.system.version}",
-        emptyList(),
-    )
-    is Selection.Refused -> Seen(emptyList(), null, selection.findings)
+/** The ids of the plugins of a run that was chosen, in the order they load. */
+internal fun Selection.loaded(): List<String> = when (this) {
+    is Selection.Selected -> order.map { it.id.value }
+    is Selection.Refused -> error("No run: $findings")
 }
 
-/** One row of a table: the plugins and systems installed, the plugin asked for, and what is to be made of it. */
-internal class Case(
-    val name: String,
-    val installed: List<PluginManifest>,
-    val requested: String,
-    val systems: List<SystemDefinition>,
-    val expected: Seen,
-)
-
-/** What choosing comes to for each of [cases], by its name. */
-internal fun chosen(cases: List<Case>) = cases.associate { case ->
-    case.name to seen(Selection.of(case.installed, id(case.requested), case.systems))
+/** The rule system of a run that was chosen, as its id and version. */
+internal fun Selection.ruleSystem(): String = when (this) {
+    is Selection.Selected -> "${system.id} ${system.version}"
+    is Selection.Refused -> error("No run: $findings")
 }
 
-internal fun expected(cases: List<Case>) = cases.associate { it.name to it.expected }
+/** What kept the run from being chosen, or nothing when it was. */
+internal fun Selection.findings(): List<Selection.Finding> = when (this) {
+    is Selection.Selected -> emptyList()
+    is Selection.Refused -> findings
+}

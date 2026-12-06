@@ -1,7 +1,12 @@
 package com.yonatankarp.reroll.kernel.encounter
 
+import com.yonatankarp.reroll.kernel.content.ContentId
+
 interface Encounter {
     val id: Id
+
+    /** The content it names, in the order it names it: what must be there for it to be played. */
+    val references: List<ContentId>
 
     /** An adventure's own name for one of its encounters. */
     @JvmInline

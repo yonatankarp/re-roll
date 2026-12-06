@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Bounds
 import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Clock
@@ -85,6 +86,7 @@ internal fun gatehouse(): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = b
         listOf(npcAt("crow", 0)),
         listOf(faction("house", Clock(clockId("dread"), 3, emptyList()))),
         emptyList(), emptyList(), emptyList(), emptyList(),
+        Party(),
     ),
 )
 

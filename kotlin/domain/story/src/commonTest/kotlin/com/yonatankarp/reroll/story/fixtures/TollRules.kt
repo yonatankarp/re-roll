@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -16,7 +17,9 @@ import com.yonatankarp.reroll.story.scene.Rules
 import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.D6Encounter
 
-internal data class Toll(val coins: Int) : SystemEffect
+internal data class Toll(val coins: Int) : SystemEffect {
+    override val references: List<ContentId> get() = emptyList()
+}
 
 internal data class TollPaid(val coins: Int) : SystemEvent
 

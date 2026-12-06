@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 private fun answer(scene: String, answer: String) = StoryFrame.ResolveChoice(sceneId(scene), Option.Id(answer))
 
 /** A choice made: nothing has happened yet, and its effects wait in one frame. */
-private fun waiting(vararg effects: StoryEffect<GainLuck>) = Came(null, emptyList(), listOf(effects.toList()))
+private fun waiting(vararg effects: StoryEffect<GainLuck>) = Came(null, emptyList(), listOf(frameOf(effects.toList())))
 
 // Every expected value is what resolving a choice gives for the gatehouse of Gatehouse.kt, each row named
 // `scene "answer" @ story`.

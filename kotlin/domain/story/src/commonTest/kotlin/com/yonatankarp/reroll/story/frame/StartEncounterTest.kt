@@ -17,12 +17,14 @@ import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.start
 import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.D6Frame
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private val AFTER = listOf(setFlag("after"), setFlag("later"))
+private val NOTHING = emptyList<StoryEffect<Nothing>>()
 
 /**
  * One encounter started where a story of the ford stands, with the player's luck: what the rule system is told
@@ -141,7 +143,8 @@ class StartEncounterTest {
         val ford = ford()
         val stories = fordStories()
         val expected = STARTED.associate { row ->
-            val wait = if (row.waits) listOf(Encounter.Id(row.encounter) to emptyList<Nothing>()) else emptyList()
+            val after = StoryFrame.AfterEncounter(Encounter.Id(row.encounter), NOTHING)
+            val wait = listOfNotNull(after.takeIf { row.waits })
             row.name to Came(row.made, emptyList(), wait)
         }
 
@@ -163,7 +166,7 @@ class StartEncounterTest {
         val ford = ford()
         val stories = fordStories()
         val expected = STARTED.associate { row ->
-            val then = if (row.waits) Encounter.Id(row.encounter) to AFTER else AFTER
+            val then = if (row.waits) StoryFrame.AfterEncounter(Encounter.Id(row.encounter), AFTER) else frameOf(AFTER)
             row.name to Came(row.made, emptyList(), listOf(then))
         }
 
@@ -177,13 +180,13 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // What the system asks for comes before the story's wait for the encounter's end.
-    // The rats and the mob, each won and fled, on the far bank,
-    // with no blow and with the player's luck changed between the start and the end: the system's events, its own
-    // among those every system shares, and what it asked for as it gave it (a round, a wait on its cost decision,
-    // another round), then the story's wait.
+    // The rats and the mob, each won and fled, on the far bank, with no blow and with the player's luck changed
+    // between the start and the end. What the system made of the start is handed on as it came: its events, its own
+    // among those every system shares, and what it asked for (a round, a wait on its cost decision, another round),
+    // each in the order it gave them. Beside it stands only the story's wait for the encounter's end. Which of the
+    // two goes first is not the story's to say and is not seen here.
     @Test
-    fun `what the rule system asks for comes before the storys wait`() {
+    fun `what the rule system makes of the start of an encounter is handed on whole beside the storys wait`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the far bank")
@@ -199,7 +202,7 @@ class StartEncounterTest {
         )
         val expected = fights.map { (encounter, outcome, blow) ->
             val events = listOf(encounterStarted(encounter)) + between.getValue(blow) + toldEnded(encounter, outcome)
-            val wait = listOf(Encounter.Id(encounter) to AFTER)
+            val wait = listOf(StoryFrame.AfterEncounter(Encounter.Id(encounter), AFTER))
             listOf(
                 Came(Made(events, emptyList()), emptyList(), wait),
                 Came(Made(events, ROUND_ASK_ROUND_CAME), emptyList(), wait),
