@@ -2643,7 +2643,7 @@ in the order the encounters are listed, also where TS does not).
 | the folder half of "an id its plugin does not own": an id of another kind than its folder's (19) | 25 |
 | each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25, 26 |
 | a plugin's declaring findings stand, in TS, among the issues of reading its files and before its adventure's (19) | 25, 26 |
-| `Library.entry` has no reader in main code (19) | Later (S4): the system factory `SystemFiles.system(entries)`, D29. Until then the rows of `LibraryTest` that build pin it |
+| `Library.entry` has no reader in main code (19) | Later (S4): the system factory `SystemFiles.system(entries)`, D29. Until then the library's tests that build one pin it |
 | twins (`playsAs`): read after every other entry, "plays as unknown entry", "without requiring its plugin", "a different kind" (19) | D&D plan (D29, D36), with `playsAs` |
 | derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
 | `Registry.contentIds`: the ids that play, by precedence then id (19) | Later, with precedence |
@@ -2763,7 +2763,7 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    names, or an entry that would replace one of them). With nothing leading in, `loadRun` succeeds and
    `registry.content(id)` gives nothing for every id of the ring, their own included: a `replaces` mistyped as the
    entry's own id, or as an entry that replaces it back, makes content vanish with no issue. `Library.of` ports that
-   as it is today (section 19; three rows of `LibraryTest.an id finds the entry that replaced its own`). Should Kotlin
+   as it is today (section 19; the first three tests of `LibraryRingTest`). Should Kotlin
    report it instead? *Recommendation:* yes, as a finding: `ReplacementCycle(plugin, through = the entry,
    from = the entry)` for each entry of a ring, whether or not anything leads in, recorded as a deliberate
    difference. No shipped pack under `plugins/` or `tests/fixtures` can depend on the silence, since an entry that
@@ -4092,7 +4092,8 @@ library   -> content, plugin, selection
 
 Kernel 74 (was 66), story 112, d6 19.
 
-- `LibraryTest` (8), each a table printed by the oracle, one per group:
+- As written then; section 22 has the tests as they are now. `LibraryTest` (8), each a table printed by the oracle,
+  one per group:
   `a plugin declares entries only under its own id` (15 rows: alone, first, in the middle, last, every entry, in each
   plugin in load order, a plugin left out of the run),
   `an id is declared once` (13: the first and the second, the first and the last, the two in the middle, three times,
@@ -4195,8 +4196,8 @@ are printed by `slice13/oracle-library.ts`, which gained a ninth group (115 case
 1. **A plugin's second and third requirement were read by no row** (must-fix). Group `reach`, five rows of
    `loadRun`: an adventure that replaces an entry, links to another and names it, where both belong to the second
    of its two requirements, to what that second one requires, to the third of three, to what the third requires,
-   and, for contrast, to what the first requires. `LibraryTest.a plugin requires all that each of its requirements requires`
-   holds them and kills the three mutants of the `reach` line that lived: only the first requirement read
+   and, for contrast, to what the first requires. `LibraryReachTest` (then one table,
+   `LibraryTest.a plugin requires all that each of its requirements requires`) holds them and kills the three mutants of the `reach` line that lived: only the first requirement read
    (`take(1)`), a third not read (`take(2)`), and the reach of every requirement after the first not followed.
 2. **Digits of other scripts.** `Regex("\\p{Nd}+")` for `\\d+` in `Version.kt` lived. Three texts through
    `VERSION_PATTERN` (`oracle-version2.ts`, all refused) joined
@@ -4759,3 +4760,67 @@ the generated `equals` beyond removing `data`; the lists carried for files this 
 - An NPC's `statsId` is a `ContentId` of the system's content, held to the adventure plugin's requirements like any
   reference.
 - Nothing else of the seam changed.
+
+## 22. Test rework (rule 9)
+
+Rule 9 asks that a test read as a scenario in the domain's words and that a generated table of cases is no
+substitute. The tables of the library and of the selection were rewritten by hand as scenarios, one behaviour each,
+in files by behaviour. Test sources only: no main code and no behaviour changed.
+
+The world the kernel's tests play in is invented, since the kernel names no rule system: the `bestiary` is the base
+rules pack, with monsters (`bestiary:monster/goblin`, a wolf, a bear) and the items they carry (a club); the
+`expansion`, the `armoury`, the `homebrew` and the `wilderness` are further rules packs; `the-mill` and `the-ford`
+are adventures. The rule systems are still `coins`, `tiles`, `cards` and `runes`.
+
+Every expected value is the old engine's: each scenario was run through `scanPlugins` and `loadRun` with the names
+it has now (`rework/oracle-library.ts` and `rework/oracle-selection.ts` in the session's scratchpad, made from the
+slices' oracles), and the Kotlin tests passed against those answers unchanged.
+
+The acceptance test was the planted defects: every mutant the slices and their validators recorded as killed is
+still killed, one at a time in a clone.
+
+### The library
+
+| | Before | After |
+|---|---|---|
+| Files | `LibraryTest.kt` 2,349 lines, `Card.kt` 17, `Packs.kt` 56 | nine test files of 88 to 345 lines (1,711 in all), `Entry.kt` 16, `Packs.kt` 101 |
+| Tests | 9, holding 115 generated cases | 87, holding 97 scenarios (five tests hold one behaviour first, in the middle and last) |
+| Implementer's 80 mutants (section 19) | 78 killed, 2 equivalent | 78 killed, 2 equivalent |
+| Validator's 63 of `Library.kt`, first round | 59 killed, 3 lived, 1 does not compile | 60 killed, 2 lived (the implementer's two equivalents again), 1 does not compile |
+| Validator's 8, second round | 6 killed, 2 lived | 8 killed |
+| The three `reach` mutants of the fix round | 3 killed | 3 killed |
+
+- `LibraryTest` (5): what a library holds, a pack left out of the run, and the two shaped like the fixture packs
+  (`an adventure on expanded rules plays the expansions entries in place of the ones they replace`,
+  `an adventure on the base rules alone plays them as they are`).
+- `LibraryDeclaredEntriesTest` (15): `NotOwn` and `DeclaredTwice`, each alone, wherever listed, several in order,
+  pack by pack as they load, and which copy is read.
+- `LibraryReplacementTest` (7): what plays under an id; a replaced entry's references unchecked
+  (`what a replaced entry refers to is not held to anything`); a reference held to the pack of the id as written
+  (`a pack may refer to an entry that a pack it does not require replaced`).
+- `LibraryReplacementRulesTest` (17): `ReplacesUnknown`, `ReplacesUnrequired`, `ReplacesAnotherKind` and
+  `AlreadyReplaced`, each alone and by position, and which is asked before which.
+- `LibraryReferencesTest` (12) and `LibraryAdventureNamesTest` (9): `UnknownReference` and `ReferenceUnrequired`,
+  from an entry and from what a pack names besides.
+- `LibraryRingTest` (13): rings nothing leads into, which are let be (the first four), and `ReplacementCycle`.
+- `LibraryReachTest` (5): the second and third requirement and what each requires.
+- `LibrarySeveralFindingsTest` (4): one of every finding at once, and the order of packs and of entries.
+
+Left out on purpose, with what still pins the behaviour: an entry replacing one of its own pack declared before it
+(the chain in one pack); a requirement two levels down for a replacement, a reference and a name (the reach tests);
+the reference and the name to an entry declared under another's id (the replacement of one); a name of an adventure
+that names nothing; an entry of a ring replaced again without references (the one with references).
+
+Three scenarios had to be respelt after the first mutation run: with packs named for what they are, three orders
+"as the packs load" fell together with the order of their ids, and the declaring pass sorted by id lived. The mill
+now requires the wilderness, which loads first and sorts last, and the ford requires the mill
+(`entries under the id of another pack are found pack by pack in the order they load`,
+`ids declared twice are found pack by pack in the order they load`,
+`what adventures name is found pack by pack in the order they load`). Three recorded mutants no longer matched the
+source as spelt (`Result.Refused(findings)` is now `Result.Refused(findings.toList())`) and were run respelt.
+The two reach mutants that had lived in the validator's second round are killed by `LibraryReachTest`, as they have
+been since slice 14.
+
+A library is no longer compared as `Seen` by an entry's name: `Entry` has no name, and a test compares the entry
+that plays (`playing(ids)`) or the findings (`findings()`).
+

@@ -540,6 +540,12 @@ What slice 13 (content entries, replacements, the library) added. Apply it after
 New: `kernel.library.LibraryTest`, with `Card` (`Card.kt`: `card`, `content`) and `Packs.kt` (`pack`, `Pack`,
 `Case`, `Seen`, `built`, `refused`, `selected`, `library`, `made`, `expected`).
 
+Since the test rework (engine-slices section 22): `LibraryTest`, `LibraryDeclaredEntriesTest`,
+`LibraryReplacementTest`, `LibraryReplacementRulesTest`, `LibraryReferencesTest`, `LibraryAdventureNamesTest`,
+`LibraryRingTest`, `LibraryReachTest` and `LibrarySeveralFindingsTest`, with `Entry` (`Entry.kt`: `entry`, `content`)
+and `Packs.kt` (`pack`, `Pack`, `aBestiary`, `anExpansion`, `anAdventure`, `theBestiary`, `theExpansion`, `theMill`,
+`theFord`, `libraryOf`, `playing`, `findings`, and the names of the packs and their entries).
+
 ## Slice 14
 
 What slice 14 (the rule system's answer stays typed) reshaped. Apply it after everything above.
