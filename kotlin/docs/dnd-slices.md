@@ -1634,6 +1634,36 @@ mutants `mutate-dnd-d13.py` outputs `mutate-dnd-d13-r2*.out`; merged onto the re
   but its control (a wall bound), its three survivors (the proficiency bonus or a skill's share of it fixed at 2,
   expertise as 2 more) among them. Every one of the 112 tests kills at least one mutant.
 
+After review (D13, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d13.json`):
+- Untrained armour hampers only Strength and Dexterity checks: the wizard in chain mail makes a plain Constitution,
+  Intelligence and Charisma check on one d20 (seed check-0: 19, totals 21, 22 and 19), as TS's. The rows are one
+  table in `ArmourCheckTest`; Wisdom was already pinned by the Perception check.
+- Deliberate difference, owed to D24c: Divine Order's Thaumaturge is not played. The srd52 cleric pregen answers it,
+  and in TS it adds the Wisdom modifier (at least 1) to Arcana and Religion checks; the Kotlin cleric fixture leaves the
+  answer out and a character's check bonus reads no feature. On a natural 8 against DC 12 the old engine's cleric
+  makes Religion 12 (a success) and Arcana 10 (a failure); the Kotlin cleric makes 9 and 7, both failures. History,
+  with no bonus, is 7 in both. It shows wherever the cleric makes either check: a scene's check, and in TS a fight's
+  Study of a creature (an Arcana or Religion check by its type), which Kotlin does not offer yet. Not played here
+  because it is not small: no class feature of a character's own class reaches its build yet (only feats and
+  subclasses do), so it needs class-level grants, a variant answer in every `when` over a build's answers, a new
+  passive in every `when` over passives, and the Thaumaturge's own cantrip choice. That is D24c's scope, which D9a
+  already handed Divine Order's other variant, Protector.
+- The settle passes (engine plan, "For the D&D track"): TS runs `settleSides(settleSummons(settleForms(...)))` after
+  every event, a narrative one included. Kotlin has none of the three yet, since nothing they settle (control of
+  another creature, summons, shapes) is modelled; `DndState.apply` settles nothing. Decision: when they come, they
+  settle once after each of the system's own events, in TS's order (forms, then summons, then sides), and not to a fixed
+  point. Where TS runs a second pass on a later narrative event, Kotlin lags until the next own event: a chained-control
+  state (A controls B, B controls C) can settle one own event later than in TS. Once per own event keeps a run of own
+  events equal to TS's step by step, which a fixed point would not; the lag never happens in shipped play (the
+  engine track's validator probed 5,772 states). The slices that bring them carry this: summons (D37), forms (D38)
+  and charm and control (D41); each adds its own pass with its test, in that order within the settle.
+- Tests: one table test in `ArmourCheckTest` (three rows).
+- Mutation, against D13's check test classes (`ArmourCheckTest`, `CheckEdgeTest`, `SceneCheckTest`,
+  `LevelFiveCheckTest`, `CheckBeforeChoosingTest`): 6 and a control, all 6 killed (each of Constitution, Intelligence,
+  Wisdom and Charisma added to the hampered abilities, the review's Constitution among them; Strength and Dexterity
+  each taken out).
+
 
 **D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
 Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two
