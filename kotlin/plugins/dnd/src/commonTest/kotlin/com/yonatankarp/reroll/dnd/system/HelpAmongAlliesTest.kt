@@ -74,7 +74,8 @@ class HelpAmongAlliesTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly(hp = 0) to Square(15, 16), anAlly(ALLY_2, hp = 0) to Square(16, 16),
             anAlly(ALLY_3) to Square(20, 20), aGoblin() to Square(5, 4),
         )
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) +
+            grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -90,7 +91,8 @@ class HelpAmongAlliesTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(20, 20), anAlly(ALLY_2, hp = 0) to Square(15, 16),
             anAlly(ALLY_3, hp = 0) to Square(16, 16), aGoblin() to Square(5, 4),
         )
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) +
+            grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()

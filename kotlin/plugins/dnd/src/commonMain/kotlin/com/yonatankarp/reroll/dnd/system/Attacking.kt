@@ -28,7 +28,7 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
 }
 
 /** How [this] creature looks to whoever picks it as a target: a party member by its Hit Points, a foe by its wounds. */
-private fun Actor.looks(rulebook: Rulebook): TurnChoice.Use.Looks = when (side) {
+internal fun Actor.looks(rulebook: Rulebook): TurnChoice.Use.Looks = when (side) {
     Actor.Side.Party -> TurnChoice.Use.Looks.HitPoints(hp)
     Actor.Side.Enemy -> TurnChoice.Use.Looks.Hurt(Wounds.of(hp, statBlock(rulebook).stats().maxHp))
 }

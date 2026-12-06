@@ -13,10 +13,10 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * What this creature can do on its turn besides attacking and moving, in the order offered: standing up from Prone
- * when it has half its speed left to spend (or no square to spend it on), the tactics its Bonus Action allows, and
- * with its action still to spend, Dash, Dodge and making a dying ally beside it Stable. The player alone may also
- * Disengage, Hide and Help with its action: every other creature is played by the rules' policy, which never takes
- * them. A creature down or Incapacitated can do none of it.
+ * when it has half its speed left to spend (or no square to spend it on), an off-hand attack, the tactics its Bonus
+ * Action allows, and with its action still to spend, Dash, Dodge, making a dying ally beside it Stable and escaping a
+ * grapple. The player alone may also Disengage, Hide, Help, Grapple and Shove with its action: every other creature is
+ * played by the rules' policy, which never takes them. A creature down or Incapacitated can do none of it.
  */
 internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
@@ -28,6 +28,7 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     val canDash = speed > 0 && !has(Condition.Grappled) && !has(Condition.Restrained)
     val choices = mutableListOf<TurnChoice>()
     if (canStand) choices += TurnChoice.StandUp(half)
+    choices += offHandAttacks(state, rulebook)
     if (budget.bonusAction) {
         val bonus = TurnChoice.Spending.BonusAction
         val allowed = bonusTactics(rulebook)
@@ -46,10 +47,11 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     if (canDash) choices += TurnChoice.Dash(speed, action)
     choices += TurnChoice.Dodge(action)
     choices += dyingBeside(state)
+    choices += escaping(state, rulebook)
     if (id != ActorId.PLAYER) return choices
     choices += TurnChoice.Disengage(action)
     if (mayHide(state)) choices += TurnChoice.Hide(action)
-    return choices + helping(state)
+    return choices + helping(state) + grapplingAndShoving(state, rulebook)
 }
 
 /**

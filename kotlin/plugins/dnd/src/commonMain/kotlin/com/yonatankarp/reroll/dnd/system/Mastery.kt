@@ -96,10 +96,7 @@ internal fun DndState.masteryHit(
             NOTHING
         }
         Weapon.Mastery.Push -> {
-            val from = combat.placement.positions[attacker]
-            val start = combat.placement.positions[target]
-            val blocked = actors.values.filter { it.id != target && !it.isDead }.mapNotNull { combat.placement.positions[it.id] }
-            val to = if (hit.isDown || from == null || start == null) null else combat.terrain.pushed(from, start, PUSH, blocked.toSet())
+            val to = if (hit.isDown) null else pushedTo(combat.placement.positions[attacker], hit, PUSH)
             if (to == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, to, 0)), emptyList())
         }
         Weapon.Mastery.Cleave -> cleaving(hitting, action, hit, rulebook)

@@ -25,14 +25,23 @@ internal fun Actor.rollSave(ability: Ability, dc: Dc, rulebook: Rulebook, dice: 
     val dexterity = ability == Ability.Dexterity
     val edge = Edge.of(advantage = dexterity && dodging(rulebook), disadvantage = dexterity && has(Condition.Restrained))
     val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
+    val total = natural.value + saveBonus(ability, rulebook)
+    val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
+    return SavingThrow(rolled.success, rolled)
+}
+
+/**
+ * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
+ * its character is proficient in, and 2 less for each level of Exhaustion.
+ */
+internal fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) {
         build.abilities[ability].modifier + if (ability in build.savingThrows) build.proficiency else 0
     } else {
         statBlock(rulebook).stats().abilities[ability].modifier
-    } - EXHAUSTION_PENALTY * exhaustion.levels
-    val rolled = DndEvent.RollReported(id, natural, natural.value + bonus, DndEvent.RollReported.Against.Save(ability, dc))
-    return SavingThrow(rolled.success, rolled)
+    }
+    return bonus - EXHAUSTION_PENALTY * exhaustion.levels
 }
 
 private const val EXHAUSTION_PENALTY = 2

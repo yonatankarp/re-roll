@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.health.Wounds
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -82,6 +84,40 @@ sealed interface TurnChoice {
         override val option get() = Option(Option.Id("pickUp|$place"), "Pick up $item")
     }
 
+    /** Grapple [foe] with an Unarmed Strike: it saves against [dc] or is Grappled. */
+    data class Grapple(val foe: ActorId, val dc: Dc) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:grapple|${foe.value}"), "Grapple ${foe.value} (DC ${dc.value})")
+    }
+
+    /** Shove [foe] with an Unarmed Strike: it saves against [dc], or falls Prone or is pushed 5 feet away, as [how] says. */
+    data class Shove(val foe: ActorId, val how: How, val dc: Dc) : TurnChoice {
+        override val option
+            get() = Option(Option.Id("tactic:shove|${foe.value}|${how.id}"), "Shove ${foe.value} ${how.words} (DC ${dc.value})")
+
+        enum class How(val id: String, val words: String) {
+            Prone("prone", "prone"),
+            Away("push", "5 ft away"),
+        }
+    }
+
+    /** Escape [grappler]'s grapple, left by [source], with Athletics or Acrobatics against [dc]. */
+    data class Escape(val grappler: ActorId, val source: ActiveEffect.Source, val dc: Dc) : TurnChoice {
+        override val option
+            get() = Option(
+                Option.Id("tactic:escape|${grappler.value}|$source"),
+                "Escape ${grappler.value}'s grapple (Athletics or Acrobatics, DC ${dc.value})",
+            )
+    }
+
+    /** Attack [target] with the Light weapon of [action] in the other hand, free with [nick] or else the Bonus Action. */
+    data class OffHand(val action: KnownAction.Id, val target: ActorId, val looks: Use.Looks, val nick: Boolean) : TurnChoice {
+        override val option
+            get() = Option(
+                Option.Id("tactic:offhand|${target.value}|${action.key}"),
+                "Off-hand ${action.key}: ${target.value} (${looks.text})" + if (nick) ", with Nick" else "",
+            )
+    }
+
     /** Run from the fight, giving the [attacks] Opportunity Attacks of the foes it leaves the reach of. */
     data class Flee(val attacks: Int) : TurnChoice {
         override val option: Option
@@ -137,7 +173,7 @@ sealed interface TurnChoice {
 }
 
 /** How an option names an action: by its kind and what it is made with. */
-private val KnownAction.Id.key: String
+internal val KnownAction.Id.key: String
     get() = when (this) {
         is KnownAction.Id.Printed -> "monster:$index"
         is KnownAction.Id.Wielded -> "weapon:$weapon"

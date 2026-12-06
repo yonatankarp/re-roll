@@ -57,7 +57,9 @@ internal val Actor.criticalFrom: D20Face
     get() = build?.passives.orEmpty().mapNotNull { passive ->
         when (passive) {
             is Passive.CriticalRange -> passive.from
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker -> null
+            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+            Passive.TwoWeaponFighting,
+            -> null
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
 

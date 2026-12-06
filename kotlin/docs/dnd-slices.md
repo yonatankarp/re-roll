@@ -2391,6 +2391,58 @@ Owed by later slices (from D19b):
 - D19c: Grapple, Shove, escaping, dragging, the Light and Nick off-hand attack. D21: the rest of saving throws (monster
   proficiencies, bonuses, Legendary Resistance, rerolls). Sizes: Push's Large-or-smaller limit.
 
+Deviations (D19c as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d19c.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19c.py`, outputs `mutate-dnd-d19c-a.out` and `-b.out`):
+- Split: D19c is Grapple, Shove, escaping a grapple, grapples ending as the fight is looked at, and the off-hand
+  attack after a Light weapon (with Nick and Two-Weapon Fighting). Dragging a grappled creature (the grappler's half
+  speed, where each dragged creature ends up, Opportunity Attacks sparing what is dragged) is D19d's.
+- What the oracle shows (TS `nextDecision`, `takeAction` with each choice, `checkCombatEnd` on held creatures,
+  `afterAction`):
+  - The player alone grapples and shoves, last of its tactics: each foe still standing within 5 feet, in the order,
+    grappled unless the player holds it already, shoved Prone unless Prone, shoved 5 feet away where it can go
+    ("Grapple goblin (DC 13)"; the DC is 8, the Strength modifier and the proficiency bonus). The target saves with
+    the better of its Strength and Dexterity (Strength on a tie); a failure leaves it Grappled (`tactic:grapple`) or
+    Prone (`tactic:shove`) until ended, or pushes it 5 feet as D19b's Push does. Then `checkCombatEnd` and
+    `afterAction`.
+  - Anyone with its action may escape each grapple holding it (one for each grappler and source), after Dodge and
+    Stabilise: Athletics or Acrobatics, whichever it adds more to (Athletics on a tie), against 8, the grappler's
+    Strength modifier and proficiency bonus (10 with the grappler gone); a success ends that grapple.
+  - As the fight is looked at, before whether it is over, each grapple on a creature in the order ends whose grappler
+    is gone, down or Incapacitated, or more than 5 feet away (no square: 0 feet).
+  - An attack with a Light weapon marks the turn `light:<action>`. Then, once a turn (`offhand`), another Light melee
+    weapon, or a second of the same at hand, may attack a foe still standing in its reach, after standing up and
+    before the Bonus Action tactics, for the Bonus Action or free once a turn (`mastery:nick`) with a weapon whose Nick
+    the character mastered ("Off-hand ...: goblin (unhurt), with Nick"); it deals no damage from the ability modifier
+    unless the character has Two-Weapon Fighting. An off-hand attack to make keeps the turn open after the action.
+- Built: `TurnChoice` `Grapple`, `Shove` (`How`: `Prone`, `Away`), `Escape`, `OffHand`; `system/Grappling.kt`
+  (`grapples`, `escapeDc`, `unarmedDc`, the offers, `grappled`, `shoved`, `escaped`, `releasedGrapples`, `pushedTo`,
+  which D19b's Push now shares); `system/OffHand.kt`; `Passive.TwoWeaponFighting`; `saveBonus` and `checkBonus` as
+  pieces of their own; the turn's Light marks on an attack.
+- Deliberate differences and choices:
+  - Two-Weapon Fighting is read as a passive its feat grants (`Passive.TwoWeaponFighting`), where TS reads the feat's
+    id; the content adapter grants it.
+  - Sizes are not modelled, so a Grapple or Shove may target any foe (TS: no more than one size larger; every modelled
+    stat block is). A monster grapple's printed escape DC and reach wait for stat blocks whose actions grapple.
+  - Not played: Dual Wielder, Crossbow Expert's light crossbow, Pole Strike, Hew, the Attack action's traded attacks
+    (`strike`), Powerful Build's and the like's Advantage to escape, Freedom of Movement's slip.
+- Earlier slices' tests changed: the player's turns beside a foe now end with grappling and shoving
+  (`AttackChoiceTest`, `TurnDecisionTest`, `MovingTurnTest`, `StandUpTest`, `TacticChoiceTest`, `FleeChoiceTest`,
+  `HelpChoiceTest`, `HelpAmongAlliesTest`, `HideChoiceTest`), a grappled creature's with its escape, and D18b's
+  `ThrowTest` expects the dagger's Light mark; `THE_PLAYERS_TACTICS_HELD` went.
+- Cleave settled (the D19b reports disagreed): its second attack goes to the foe with the fewest current Hit Points,
+  the most hurt (TS sorts by `hp` ascending; `oracle-dnd-d19c-cleave.out`). `CleaveTest` pins it with two goblins
+  differing only in Hit Points, the hurt one last and, new here, first in the order.
+- Tests: 54 new in `GrappleChoiceTest` (9), `GrappleTakenTest` (9), `EscapeTest` (7), `GrappleReleaseTest` (10) and
+  `OffHandTest` (19), and one more in `CleaveTest`.
+- Mutation: 52 mutants against D19c's own test classes, the control (D15's run-up) surviving; 50 killed and one
+  equivalent: Acrobatics winning a tie, which gives the same total (the report keeps only the DC). Two survived the
+  first run and were killed by new tests (a goblin as strong as it is quick; a longsword at hand), and every new test
+  kills at least one.
+
+Owed by later slices (from D19c):
+- D19d: dragging a grappled creature. D20: the policy grappling, shoving, escaping and attacking off-hand as TS's
+  tactics do. Sizes: the Grapple and Shove size limit. The stat blocks that grapple: their escape DC and reach.
+
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
    lowest-hp target not behind three-quarters cover; stepping toward a target; first-option rules for simple

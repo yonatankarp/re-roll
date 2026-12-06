@@ -64,7 +64,7 @@ class MovingTurnTest {
     fun `a creature held in place is offered no move`() {
         // Given
         val grappled = aRoadsideFight().withPlayer { it.copy(effects = listOf(conditioned(Condition.Grappled))) }
-        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + THE_PLAYERS_TACTICS_HELD + PASS
+        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + DODGE_OPTION + escapeOption(PLAYER, 13) + DISENGAGE_OPTION + PASS
 
         // When
         val actual = grappled.turn().options
@@ -152,7 +152,8 @@ class MovingTurnTest {
         val goblins = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)
         val attacks = listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike")
             .flatMap { key -> goblins.map { attackOption(key, it, "unhurt") } }
-        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + THE_PLAYERS_TACTICS + PASS
+        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + THE_PLAYERS_TACTICS +
+            grapplingAndShoving(ROADSIDE_GOBLIN_1) + grapplingAndShoving(ROADSIDE_GOBLIN_2) + PASS
 
         // When
         val actual = aRoadsideFight().movedTo(Square(5, 5)).movedTo(Square(8, 5)).turn().let { it.id to it.options }

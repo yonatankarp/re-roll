@@ -49,7 +49,7 @@ class BonusTacticChoiceTest {
         // Given
         val grappled = aSwiftGoblin().copy(effects = listOf(given(Condition.Grappled, by = PLAYER)))
         val fight = anArena(grappled to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = AT_THE_FIGHTER + BONUS_DODGE_OPTION + DODGE_OPTION + PASS
+        val expected = AT_THE_FIGHTER + BONUS_DODGE_OPTION + DODGE_OPTION + escapeOption(PLAYER, 13) + PASS
 
         // When
         val actual = fight.offeredTurn()

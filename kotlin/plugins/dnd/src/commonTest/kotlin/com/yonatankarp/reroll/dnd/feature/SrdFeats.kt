@@ -7,6 +7,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 fun featureId(name: String) = Feature.Id(requireNotNull(ContentId.parse("srd52:feature/$name")))
 
 /** The Defense fighting style: +1 to Armor Class while wearing armour. */
+/** Two-Weapon Fighting, whose extra attack with a Light weapon keeps the ability modifier. */
+val TWO_WEAPON_FIGHTING = Feat(Feature(featureId("two-weapon-fighting"), listOf(Passive.TwoWeaponFighting)))
+
 val DEFENSE = Feat(Feature(featureId("defense"), listOf(Passive.ArmorClassInArmor(1))))
 
 /** Savage Attacker, the Soldier's feat: once a turn, a weapon's damage dice rolled twice and the higher kept. */

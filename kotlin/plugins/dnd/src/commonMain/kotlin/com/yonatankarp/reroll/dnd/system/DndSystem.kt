@@ -126,6 +126,26 @@ class DndSystem(private val rulebook: Rulebook) :
                     state.stabilised(state.actors.getValue(frame.actor), frame.choice.ally, rulebook, dice),
                 next = doneActing(frame.actor),
             )
+            is TurnChoice.Grapple -> SystemResult(
+                events = listOf(spentAction(frame.actor)) +
+                    state.grappled(frame.actor, frame.choice.foe, frame.choice.dc, rulebook, dice).map { Occurrence.Own(it) },
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.Shove -> SystemResult(
+                events = listOf(spentAction(frame.actor)) + state.shoved(
+                    frame.actor, frame.choice.foe, frame.choice.how, frame.choice.dc, rulebook, dice,
+                ).map { Occurrence.Own(it) },
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.Escape -> SystemResult(
+                events = listOf(spentAction(frame.actor)) +
+                    state.escaped(frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice),
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.OffHand -> {
+                val (paid, attack) = state.actors.getValue(frame.actor).offHand(frame.choice)
+                SystemResult(events = paid.map { Occurrence.Own(it) }, next = listOf(Next.Run(attack)) + doneActing(frame.actor))
+            }
             is TurnChoice.PickUp ->
                 SystemResult(events = listOf(Occurrence.Own(DndEvent.ItemPickedUp(frame.actor, frame.choice.place))))
             is TurnChoice.Flee -> {
@@ -143,7 +163,8 @@ class DndSystem(private val rulebook: Rulebook) :
                 // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
                 val throws = routine.filterIsInstance<KnownAction.Id.Thrown>()
                     .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it.weapon, frame.choice.target)) }
-                SystemResult(events = listOf(spentAction(frame.actor)), next = rolls + throws + doneActing(frame.actor))
+                val marked = attacker.lightAttackMarks(frame.choice.action, rulebook).map { Occurrence.Own(it) }
+                SystemResult(events = listOf(spentAction(frame.actor)) + marked, next = rolls + throws + doneActing(frame.actor))
             }
         }
         is DndFrame.Move -> {
@@ -224,7 +245,9 @@ class DndSystem(private val rulebook: Rulebook) :
             SystemResult(events = dealt, next = mastery + Next.Run(DndFrame.CheckCombatEnd))
         }
         DndFrame.EndTurn -> endTurn(state)
-        DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
+        // Grapples that no longer hold end first, as the fight is looked at.
+        DndFrame.CheckCombatEnd ->
+            SystemResult(events = state.releasedGrapples().map { Occurrence.Own(it) } + fightOver(state, rulebook))
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -303,13 +326,15 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
-     * left with something that costs one, its Bonus Action left with a tactic it may take with it, or somewhere to
-     * move.
+     * left with something that costs one, its Bonus Action left with a tactic it may take with it, an off-hand attack to
+     * make, or somewhere to move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
         val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
         val canTakeTactic = budget.bonusAction && bonusTactics(rulebook).isNotEmpty()
-        return (canAct || canTakeTactic || squaresToMove(state, rulebook).isNotEmpty()) && !isDown && !isIncapacitated
+        val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
+        return (canAct || canTakeTactic || canAttackAgain || squaresToMove(state, rulebook).isNotEmpty()) &&
+            !isDown && !isIncapacitated
     }
 
     /** The Reaction a foe spends on its Opportunity [attack]. */

@@ -33,7 +33,8 @@ class AttackChoiceTest {
     fun `the fighter beside a goblin may swing, shoot or strike it before its other choices`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS +
+            grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -64,7 +65,7 @@ class AttackChoiceTest {
         )
         val expected = atTheGoblin("weapon:srd52:item/shortsword") +
             listOf(GOBLIN, GOBLIN_2, GOBLIN_3).map { attackOption(SHORTBOW_KEY, it, "unhurt") } +
-            atTheGoblin(UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS + PASS
+            atTheGoblin(UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
         val actual = fight.offered()
@@ -80,7 +81,7 @@ class AttackChoiceTest {
         val expected = atTheGoblin(
             "weapon:srd52:item/dagger", "throw:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
             "spell:srd52:spell/ray-of-frost",
-        ) + MOVE + THE_PLAYERS_TACTICS + PASS
+        ) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
         val actual = fight.offered()
@@ -107,7 +108,7 @@ class AttackChoiceTest {
         // Given: the cleric knows Guiding Bolt, a level 1 spell
         val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS +
-            PASS
+            grapplingAndShoving(GOBLIN, dc = 11) + PASS
 
         // When
         val actual = fight.offered()
@@ -253,7 +254,8 @@ class AttackChoiceTest {
         // Given
         val grappled = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Grappled, by = GOBLIN)))
         val fight = anArena(grappled to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY) + THE_PLAYERS_TACTICS_HELD + PASS
+        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY) + DODGE_OPTION + escapeOption(GOBLIN, 9) +
+            DISENGAGE_OPTION + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -322,7 +324,8 @@ class AttackChoiceTest {
         val looks = listOf(GOBLIN to "wounded", GOBLIN_2 to "bloodied", GOBLIN_3 to "bloodied")
         val expected = listOf(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY).flatMap { key ->
             looks.map { (goblin, note) -> attackOption(key, goblin, note) }
-        } + MOVE + THE_PLAYERS_TACTICS + PASS
+        } + MOVE + THE_PLAYERS_TACTICS +
+            grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + grapplingAndShoving(GOBLIN_3) + PASS
 
         // When
         val actual = fight.offered()
@@ -351,7 +354,7 @@ class AttackChoiceTest {
         val charmed = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Charmed, by = GOBLIN)))
         val fight = anArena(charmed to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4))
         val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY, target = GOBLIN_2) + MOVE +
-            THE_PLAYERS_TACTICS + PASS
+            THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
 
         // When
         val actual = fight.offered()

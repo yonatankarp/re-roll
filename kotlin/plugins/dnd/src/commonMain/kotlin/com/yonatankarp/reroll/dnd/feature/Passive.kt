@@ -15,4 +15,7 @@ sealed interface Passive {
 
     /** Attack rolls land as Critical Hits on a d20 of [from] or more, as Improved Critical's 19. */
     data class CriticalRange(val from: D20Face) : Passive
+
+    /** The extra attack with a Light weapon in the other hand keeps the ability modifier, as Two-Weapon Fighting's. */
+    data object TwoWeaponFighting : Passive
 }

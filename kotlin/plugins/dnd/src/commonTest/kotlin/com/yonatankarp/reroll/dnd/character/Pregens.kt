@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
+import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
@@ -68,6 +69,17 @@ fun fighterPregenWith(subclass: Subclass, fighterLevels: Int, rogueLevels: Int =
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
     listOf(FIGHTER_LEVEL_1) + levels(ROGUE, rogueLevels) +
         (2..fighterLevels).map { if (it == 3) level(FIGHTER, subclass(subclass)) else level(FIGHTER) },
+)
+
+/** The rogue pregen at level 1, taking Two-Weapon Fighting besides. */
+fun roguePregenFightingWithTwoWeapons() = buildOf(
+    abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
+    listOf(
+        level(
+            ROGUE, skills(Perception, Acrobatics, Deception, Investigation), expertise(Stealth, Perception),
+            weaponMastery("shortsword", "shortbow"), skills(Insight), feats(SAVAGE_ATTACKER), feats(TWO_WEAPON_FIGHTING),
+        ),
+    ),
 )
 
 fun roguePregen(count: Int) = buildOf(

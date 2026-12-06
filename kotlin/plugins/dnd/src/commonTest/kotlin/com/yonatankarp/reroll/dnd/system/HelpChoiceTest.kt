@@ -24,7 +24,8 @@ class HelpChoiceTest {
     fun `the fighter beside a goblin and an ally may help against the goblin or help the ally, after its other tactics`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) + helpCheckOption(ALLY) + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) + helpCheckOption(ALLY) +
+            grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -37,7 +38,8 @@ class HelpChoiceTest {
     fun `the fighter with an ally far off may still help against the goblin beside it`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(15, 15), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) +
+            grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -57,7 +59,8 @@ class HelpChoiceTest {
             listOf(GOBLIN, GOBLIN_2).map { attackOption(key, it, "unhurt") }
         }
         val helps = listOf(helpAttackOption(GOBLIN), helpAttackOption(GOBLIN_2), helpCheckOption(ALLY), helpCheckOption(ALLY_2))
-        val expected = attacks + MOVE + THE_PLAYERS_TACTICS + helps + PASS
+        val expected = attacks + MOVE + THE_PLAYERS_TACTICS + helps +
+            grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -87,7 +90,8 @@ class HelpChoiceTest {
     fun `the fighter beside a dying ally may make it stable after dodging, and has no one standing to help`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly(hp = 0) to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + dashOption() + DODGE_OPTION + stabiliseOption(ALLY) + DISENGAGE_OPTION + PASS
+        val expected = AT_THE_GOBLIN + MOVE + dashOption() + DODGE_OPTION + stabiliseOption(ALLY) + DISENGAGE_OPTION +
+            grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -100,7 +104,7 @@ class HelpChoiceTest {
     fun `a dying ally 10 feet off is out of reach to make stable`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly(hp = 0) to Square(5, 7), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -114,7 +118,7 @@ class HelpChoiceTest {
         // Given
         val stable = fighter(ALLY, hp = 0, successes = 3)
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), stable to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -128,7 +132,7 @@ class HelpChoiceTest {
         // Given
         val dead = fighter(ALLY, hp = 0, failures = 3)
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), dead to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -172,7 +176,7 @@ class HelpChoiceTest {
         val blinded = aGoblin(effects = listOf(given(Condition.Blinded, by = PLAYER)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly(hp = 0) to Square(5, 6), blinded to Square(5, 4))
         val expected = AT_THE_GOBLIN + MOVE + dashOption() + DODGE_OPTION + stabiliseOption(ALLY) + DISENGAGE_OPTION +
-            HIDE_OPTION + PASS
+            HIDE_OPTION + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()

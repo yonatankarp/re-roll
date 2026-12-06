@@ -38,11 +38,7 @@ internal fun Actor.rollCheck(
     val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) }
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard
     val natural = dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural
-    val bonus = if (build != null) {
-        checkBonus(build, ability, skill)
-    } else {
-        statBlock(rulebook).stats().abilities[ability].modifier
-    } - EXHAUSTION_PENALTY * exhaustion.levels
+    val bonus = checkBonus(ability, skill, rulebook)
     return DndEvent.RollReported(id, natural, natural.value + bonus, DndEvent.RollReported.Against.Check(check.dc))
 }
 
@@ -57,6 +53,16 @@ internal fun DndState.checkedInAFight(actor: Actor, check: DndCheck, rulebook: R
     }
     val spent = if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(actor.id, HELP_SOURCE, null))) else emptyList()
     return CheckInAFight(listOf(Occurrence.Own(rolled)) + spent, rolled.success)
+}
+
+/**
+ * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier and proficiency bonus
+ * with a skill it has (twice it with expertise), a monster's ability modifier, and 2 less for each level of Exhaustion.
+ */
+internal fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
+    val build = build
+    val bonus = if (build != null) checkBonus(build, ability, skill) else statBlock(rulebook).stats().abilities[ability].modifier
+    return bonus - EXHAUSTION_PENALTY * exhaustion.levels
 }
 
 /** The ability's modifier, and the proficiency bonus with a skill the character has (twice it with expertise). */

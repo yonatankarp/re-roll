@@ -63,6 +63,18 @@ class CleaveTest {
     }
 
     @Test
+    fun `it cleaves to the most hurt goblin when that goblin comes first in the order`() {
+        // Given
+        val expected = cleavingTo(GOBLIN_2)
+
+        // When
+        val actual = aGreataxeHit(aGoblin(GOBLIN_2, hp = 3) to Square(6, 4), aGoblin(GOBLIN_3) to Square(4, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `between goblins as hurt it cleaves to the first in the order`() {
         // Given
         val expected = cleavingTo(GOBLIN_2)

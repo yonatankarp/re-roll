@@ -57,7 +57,9 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
             when (passive) {
                 is Passive.ArmorClassInArmor -> passive.bonus
-                Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker -> 0
+                Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
+                Passive.TwoWeaponFighting,
+                -> 0
             }
         }
         worn + inArmor

@@ -31,10 +31,14 @@ classDiagram
     class `Passive.SavageAttacker` {
         <<data object>>
     }
+    class `Passive.TwoWeaponFighting` {
+        <<data object>>
+    }
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.SavageAttacker`
+    `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
     `Feature` --> `Passive` : passives
 ```

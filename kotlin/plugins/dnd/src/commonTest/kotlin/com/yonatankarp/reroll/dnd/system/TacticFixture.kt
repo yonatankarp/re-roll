@@ -79,9 +79,6 @@ fun fleeOption(attacks: Int = 0) = Option(
 /** What the player may do with its whole turn besides attacking and moving: Dash its 30 feet, Dodge or Disengage. */
 val THE_PLAYERS_TACTICS = listOf(dashOption(), DODGE_OPTION, DISENGAGE_OPTION)
 
-/** What the player may do held in place, where a Dash takes it nowhere: Dodge or Disengage. */
-val THE_PLAYERS_TACTICS_HELD = listOf(DODGE_OPTION, DISENGAGE_OPTION)
-
 /** What a goblin warrior may do with its whole turn besides attacking and moving: Nimble Escape's Disengage, Dash, Dodge. */
 val A_GOBLINS_TACTICS = listOf(BONUS_DISENGAGE_OPTION, dashOption(), DODGE_OPTION)
 
@@ -89,15 +86,17 @@ val A_GOBLINS_TACTICS = listOf(BONUS_DISENGAGE_OPTION, dashOption(), DODGE_OPTIO
 val THE_PLAIN_TACTICS = listOf(dashOption(), DODGE_OPTION)
 
 /**
- * A goblin warrior made up with [bonusTactics] for its Bonus Action, a walking [speed] and its [actions], under
- * `test:monster/<name>`.
+ * A goblin warrior made up with [bonusTactics] for its Bonus Action, a walking [speed], its [actions], its [strength]
+ * and [dexterity], under `test:monster/<name>`.
  */
 private fun aGoblinWarriorWho(
     bonusTactics: Set<Tactic> = emptySet(),
     speed: Int = 30,
     actions: List<Monster.Action> = SCIMITAR_AND_SHORTBOW,
+    strength: Int = 8,
+    dexterity: Int = 15,
 ) = Monster(
-    15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, actions, null,
+    15, 10, abilityScores(strength, dexterity, 10, 10, 8, 8), 2, 1, actions, null,
     initiative = 2,
     speed = speed,
     damageResponse = DamageResponse.None,
@@ -119,6 +118,7 @@ val TACTIC_GOBLINS = mapOf(
     "spear" to aGoblinWarriorWho(
         actions = SCIMITAR_AND_SHORTBOW.reversed() + action("Glaive", 4, 10, printed("1d6", 2, DamageType.Slashing)),
     ),
+    "brute" to aGoblinWarriorWho(strength = 14, dexterity = 14),
     "glaive" to aGoblinWarriorWho(
         actions = SCIMITAR_AND_SHORTBOW.take(1) + action("Glaive", 4, 10, printed("1d6", 2, DamageType.Slashing)),
     ),
@@ -148,6 +148,9 @@ fun anArcherGoblin(id: ActorId = GOBLIN) = aGoblin(id, statBlock = testMonster("
 
 /** A goblin warrior whose scimitar reaches 10 feet. */
 fun aPikeGoblin(id: ActorId = GOBLIN) = aGoblin(id, statBlock = testMonster("pike"))
+
+/** A goblin warrior as strong as it is quick: Strength and Dexterity both 14. */
+fun aBruteGoblin(id: ActorId = GOBLIN) = aGoblin(id, statBlock = testMonster("brute"))
 
 /** A goblin warrior with its scimitar, reaching 5 feet, and after it a glaive reaching 10. */
 fun aGlaiveGoblin(id: ActorId = GOBLIN) = aGoblin(id, statBlock = testMonster("glaive"))
@@ -264,4 +267,30 @@ fun openedBy(helper: ActorId) = ActiveEffect(
 fun helpedWithChecksBy(helper: ActorId) = ActiveEffect(
     ActiveEffect.Source.of("tactic:help"), helper, ActiveEffect.What.Changes(Modifier.AdvantageOnChecks),
     ActiveEffect.Lasts.UntilCastersNextTurn,
+)
+
+/** Grapple [foe], against [dc]. */
+fun grappleOption(foe: ActorId, dc: Int = 13) = Option(Option.Id("tactic:grapple|${foe.value}"), "Grapple ${foe.value} (DC $dc)")
+
+/** Shove [foe] prone, against [dc]. */
+fun shoveProneOption(foe: ActorId, dc: Int = 13) =
+    Option(Option.Id("tactic:shove|${foe.value}|prone"), "Shove ${foe.value} prone (DC $dc)")
+
+/** Shove [foe] 5 feet away, against [dc]. */
+fun shoveAwayOption(foe: ActorId, dc: Int = 13) =
+    Option(Option.Id("tactic:shove|${foe.value}|push"), "Shove ${foe.value} 5 ft away (DC $dc)")
+
+/** What the player may do to [foe] beside it with an Unarmed Strike, against [dc]: grapple it and shove it either way. */
+fun grapplingAndShoving(foe: ActorId, dc: Int = 13, away: Boolean = true) =
+    listOf(grappleOption(foe, dc), shoveProneOption(foe, dc)) + if (away) listOf(shoveAwayOption(foe, dc)) else emptyList()
+
+/** Escape [grappler]'s grapple left by [source], against [dc]. */
+fun escapeOption(grappler: ActorId, dc: Int, source: String = "test:effect") = Option(
+    Option.Id("tactic:escape|${grappler.value}|$source"),
+    "Escape ${grappler.value}'s grapple (Athletics or Acrobatics, DC $dc)",
+)
+
+/** A grapple made with an Unarmed Strike, by [by]. */
+fun grappledBy(by: ActorId) = ActiveEffect(
+    ActiveEffect.Source.of("tactic:grapple"), by, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded,
 )

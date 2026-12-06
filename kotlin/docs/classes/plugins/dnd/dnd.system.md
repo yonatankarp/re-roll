@@ -212,9 +212,22 @@ classDiagram
         +option: Option
         +spending: TurnChoice.Spending
     }
+    class `TurnChoice.Escape` {
+        <<data>>
+        +dc: Dc
+        +grappler: ActorId
+        +option: Option
+        +source: ActiveEffect.Source
+    }
     class `TurnChoice.Flee` {
         <<data>>
         +attacks: Int
+        +option: Option
+    }
+    class `TurnChoice.Grapple` {
+        <<data>>
+        +dc: Dc
+        +foe: ActorId
         +option: Option
     }
     class `TurnChoice.HelpAttack` {
@@ -237,6 +250,14 @@ classDiagram
         +feetLeft: Int
         +option: Option
     }
+    class `TurnChoice.OffHand` {
+        <<data>>
+        +action: KnownAction.Id
+        +looks: TurnChoice.Use.Looks
+        +nick: Boolean
+        +option: Option
+        +target: ActorId
+    }
     class `TurnChoice.Pass` {
         <<data object>>
         +option: Option
@@ -246,6 +267,20 @@ classDiagram
         +item: ContentId
         +option: Option
         +place: Int
+    }
+    class `TurnChoice.Shove` {
+        <<data>>
+        +dc: Dc
+        +foe: ActorId
+        +how: TurnChoice.Shove.How
+        +option: Option
+    }
+    class `TurnChoice.Shove.How` {
+        <<enum>>
+        Prone
+        Away
+        +id: String
+        +words: String
     }
     class `TurnChoice.Spending` {
         <<enum>>
@@ -328,13 +363,17 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Escape`
     `TurnChoice` <|.. `TurnChoice.Flee`
+    `TurnChoice` <|.. `TurnChoice.Grapple`
     `TurnChoice` <|.. `TurnChoice.HelpAttack`
     `TurnChoice` <|.. `TurnChoice.HelpCheck`
     `TurnChoice` <|.. `TurnChoice.Hide`
     `TurnChoice` <|.. `TurnChoice.Move`
+    `TurnChoice` <|.. `TurnChoice.OffHand`
     `TurnChoice` <|.. `TurnChoice.Pass`
     `TurnChoice` <|.. `TurnChoice.PickUp`
+    `TurnChoice` <|.. `TurnChoice.Shove`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Use`
@@ -347,6 +386,8 @@ classDiagram
     `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
     `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
+    `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks
+    `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
 ```
