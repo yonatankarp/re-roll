@@ -1342,7 +1342,7 @@ of the file named.
 | `grid/ReachTest.kt` | 404 | 1 | needs rework: done | One function over 92 maps: walls, difficult terrain, occupied squares, squeezing, the budget and the order found are separate behaviours. Eight map codes are explained in one comment. |
 | `damage/DamageResponseTest.kt` | 344 | 2 | needs rework: done | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
 | `formula/AmountTest.kt` | 340 | 5 | needs rework: done | The seeded table holds unrelated amounts (Second Wind, Sneak Attack, Divine Spark) labelled by strings; each is a scenario. The seed columns themselves are justified. |
-| `grid/PlacementOnMapTest.kt` | 306 | 2 | needs rework | Two functions over 37 placements, each a different behaviour (a taken start, a start off the grid, the nearest open square). The same shape BattlemapPlaceTest had. |
+| `grid/PlacementOnMapTest.kt` | 306 | 2 | needs rework: done | Two functions over 37 placements, each a different behaviour (a taken start, a start off the grid, the nearest open square). The same shape BattlemapPlaceTest had. |
 | `formula/FormulaTest.kt` | 246 | 9 | fine | One behaviour a test, named for the term. The shipped formulas by pregen are a table of one behaviour. |
 | `grid/CoverTest.kt` | 240 | 2 | needs rework | One function over 42 maps: walls, half and three-quarters cover, creatures and corners are separate behaviours. |
 | `equipment/ArmorClassTest.kt` | 219 | 3 | needs rework | One table mixes no armour, light, medium and heavy armour, the shield with and without training and untrained armour; its header comment lists what the rows are instead of the tests naming them. |
@@ -1379,9 +1379,9 @@ of the file named.
 | `damage/DamageTypeTest.kt` | 21 | 1 | fine | One behaviour a test. |
 | `dice/DieTest.kt` | 19 | 1 | fine | One behaviour a test. |
 
-Still to rework, in this order: `PlacementOnMapTest`, `CoverTest`, `ArmorClassTest`, `D20RollTest`, the first test of
-`WallsTest` and the split of `DiceExpressionTest`. The fixture comments that name the shipped `plugins/rules/srd52`
-YAML stay: that content ships with the Kotlin game.
+Still to rework, in this order: `CoverTest`, `ArmorClassTest`, `D20RollTest`, the first test of `WallsTest` and the
+split of `DiceExpressionTest`. The fixture comments that name the shipped `plugins/rules/srd52` YAML stay: that
+content ships with the Kotlin game.
 
 ### What was reworked
 
@@ -1398,6 +1398,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `grid/ReachTest.kt` | 404, 1 | `ReachBlockedTest.kt` 338/20, `ReachDifficultTerrainTest.kt` 223/11, `ReachFromOffTheMapTest.kt` 123/7, `ReachOnTheRoadTest.kt` 209/8, `ReachOpenedCornersTest.kt` 239/11, `ReachTest.kt` 312/14, `ReachWallCornersTest.kt` 224/11, `Move.kt` (62 lines) | 1730, 82 | 14 of 14 (`Terrain.reachable`) | the same 14 |
 | `damage/DamageResponseTest.kt` | 344, 2 | `DamageAbsorbTest.kt` 112/6, `DamageAdjustmentTest.kt` 194/11, `DamageImmunityTest.kt` 102/6, `DamageResistanceTest.kt` 104/7, `DamageResponseTest.kt` 79/4, `DamageVulnerabilityTest.kt` 91/6 | 682, 40 | 14 of 14 (`DamageResponse.kt`) | the same 14 |
 | `formula/AmountTest.kt` | 340, 5 | `AmountBonusTest.kt` 103/6, `AmountDiceTest.kt` 154/8, `AmountScaledDiceTest.kt` 263/15, `AmountTest.kt` 121/8, `AmountRolls.kt` (54 lines) | 695, 37 | 14 of 14 (`Amount.kt`) | the same 14 |
+| `grid/PlacementOnMapTest.kt` | 306, 2 | `PlacementOnMapStartsTest.kt` 307/20, `PlacementOnMapTest.kt` 312/19 | 619, 39 | 14 of 14 (`Placement.onMap`, `GridSize.nearestOpen`, one in `Battlemap.place`) | the same 14 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1457,3 +1458,9 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   `sneakAttack`, `strengthDamage`, `feebleCreature`, `aClericWithSparkDice(n)`, `aRogueWithSneakAttackDice(n)`. The
   test of the order of draws asserts the draws alone: its total is seed 3 of the row beside it. Every expected value
   is the old table's. The table of refused times stays.
+- **Placement on a map.** A scenario each, in two files: creatures placed on a drawn map (`startsOn`, `takenOn` in
+  `MapFixture.kt`; `o` is a creature placed before, so the monsters' half of an old row is a scenario of its own with
+  the party drawn in), and starts that are taken, listed twice or off the grid, given as squares. Every expected
+  value is a row's of the old tables. Not repeated: the monsters' halves of the six roadside rows, which
+  `BattlemapPlaceTest` holds through `Battlemap.place`, and the party's halves of two rows that say what another
+  scenario says (one creature on its start; two on two).

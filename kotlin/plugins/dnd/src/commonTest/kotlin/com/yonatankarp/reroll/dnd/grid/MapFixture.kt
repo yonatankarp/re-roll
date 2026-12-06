@@ -107,3 +107,9 @@ val ROADSIDE = ROAD
 fun List<String>.marked(code: Char, vararg marks: Square): List<String> = mapIndexed { y, row ->
     row.mapIndexed { x, cell -> if (Square(x, y) in marks) code else cell }.joinToString("")
 }
+
+/** The start squares drawn 1 to 9 on a map, in that order. */
+fun startsOn(rows: List<String>): List<Square> = squaresOf(rows, "123456789")
+
+/** The squares of a drawn map that nobody can be placed on: # a wall and o a creature placed before. */
+fun takenOn(rows: List<String>): Set<Square> = squaresOf(rows, "#o").toSet()
