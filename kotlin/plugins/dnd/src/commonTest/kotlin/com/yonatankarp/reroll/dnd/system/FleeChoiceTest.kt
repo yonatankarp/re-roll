@@ -210,4 +210,20 @@ class FleeChoiceTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `of three goblins only the middle one, beside the fighter, counts for an opportunity attack`() {
+        // Given
+        val fight = anArena(
+            thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(15, 15), aGoblin(GOBLIN_2) to Square(5, 4),
+            aGoblin(GOBLIN_3) to Square(20, 20),
+        ).thatThePartyMayFlee()
+        val expected = listOf(fleeOption(1))
+
+        // When
+        val actual = fight.fleeing()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

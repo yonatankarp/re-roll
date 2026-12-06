@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /** What a creature can do when its turn comes, and the option that picks it. */
@@ -40,13 +41,45 @@ sealed interface TurnChoice {
     /** Disengage with [spending]: leaving a foe's reach provokes no Opportunity Attack until the next turn. */
     data class Disengage(val spending: Spending) : TurnChoice {
         override val option
-            get() = Option(spending.id(Tactic.Disengage), spending.label(Tactic.Disengage, "no Opportunity Attacks this turn"))
+            get() = Option(
+                spending.id(Tactic.Disengage),
+                spending.label(Tactic.Disengage, "no Opportunity Attacks this turn"),
+            )
     }
 
     /** Dodge with [spending]: attacks against it have Disadvantage until its next turn. */
     data class Dodge(val spending: Spending) : TurnChoice {
         override val option
-            get() = Option(spending.id(Tactic.Dodge), spending.label(Tactic.Dodge, "attacks against you have Disadvantage"))
+            get() = Option(
+                spending.id(Tactic.Dodge),
+                spending.label(Tactic.Dodge, "attacks against you have Disadvantage"),
+            )
+    }
+
+    /** Hide with [spending]: a Stealth check against DC 15. */
+    data class Hide(val spending: Spending) : TurnChoice {
+        override val option get() = Option(spending.id(Tactic.Hide), spending.label(Tactic.Hide, "Stealth, DC 15"))
+    }
+
+    /** Distract [foe], so that the next attack against it has Advantage. */
+    data class HelpAttack(val foe: ActorId) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:help|${foe.value}"), "Help an ally attack ${foe.value}")
+    }
+
+    /** Help [ally] with its next check. */
+    data class HelpCheck(val ally: ActorId) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:help|${ally.value}"), "Help ${ally.value} with a check")
+    }
+
+    /** Make the dying [ally] Stable with a Wisdom (Medicine) check against DC 10. */
+    data class Stabilise(val ally: ActorId) : TurnChoice {
+        override val option
+            get() = Option(Option.Id("tactic:help|${ally.value}"), "Stabilize ${ally.value} (Medicine, DC 10)")
+    }
+
+    /** Pick up the [item] lying at [place] among the weapons thrown in the fight. */
+    data class PickUp(val place: Int, val item: ContentId) : TurnChoice {
+        override val option get() = Option(Option.Id("pickUp|$place"), "Pick up $item")
     }
 
     /** Run from the fight, giving the [attacks] Opportunity Attacks of the foes it leaves the reach of. */

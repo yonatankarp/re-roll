@@ -50,6 +50,7 @@ private fun aCombat(
 ) = Combat(
     ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement, terrain, options, loot, calmRounds, moved,
     partyShare = null,
+    emptyList(),
 )
 
 class CombatTest {
@@ -62,6 +63,7 @@ class CombatTest {
             listOf(fighter(PLAYER), goblin(GOBLIN)),
             combat = Combat(
                 ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD, ROAD_GROUND, NO_WAY_OUT, null, 0, emptyMap(), null,
+                emptyList(),
             ),
         )
 
@@ -304,6 +306,23 @@ class CombatTest {
         val actual = Combat(
             expected.encounter, expected.order, expected.index, expected.round, expected.placement, expected.terrain,
             expected.options, expected.loot, expected.calmRounds, emptyMap(), PartyShare.of(0.15),
+            emptyList(),
+        )
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights with different weapons lying about are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = Combat(
+            expected.encounter, expected.order, expected.index, expected.round, expected.placement, expected.terrain,
+            expected.options, expected.loot, expected.calmRounds, emptyMap(), null,
+            listOf(Combat.Dropped(DAGGER, Square(5, 9), PLAYER)),
         )
 
         // Then

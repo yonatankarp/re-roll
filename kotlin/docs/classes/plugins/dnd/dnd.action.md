@@ -53,6 +53,7 @@ classDiagram
         Dash
         Disengage
         Dodge
+        Hide
     }
     `KnownAction.Id` <|.. `KnownAction.Id.Cast`
     `KnownAction.Id` <|.. `KnownAction.Id.Printed`

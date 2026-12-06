@@ -185,6 +185,7 @@ private fun DndState.sharing(share: PartyShare): DndState {
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
             combat.options, combat.loot, combat.calmRounds, emptyMap(), share,
+            combat.dropped,
         ),
     )
 }

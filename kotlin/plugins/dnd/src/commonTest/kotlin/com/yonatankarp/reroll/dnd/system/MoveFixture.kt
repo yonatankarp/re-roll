@@ -41,6 +41,7 @@ fun aField(vararg others: Pair<Actor, Square>): DndState {
         A_FIGHT, standing.map { it.first.id }, 0, 1,
         placed(10, 9, *standing.map { (actor, square) -> actor.id to square }.toTypedArray()), openGround(10, 9),
         NO_WAY_OUT, null, 0, emptyMap(), null,
+        emptyList(),
     )
     return DndState(standing.map { it.first }, combat = combat)
 }

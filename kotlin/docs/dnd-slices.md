@@ -2190,7 +2190,10 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d18a.py`, outputs `mu
     acts) are not queued. Dodge's Advantage on Dexterity saves waits for saves (D21).
   - The plan's edge case "Dodge only while the dodger can see them" is not TS's rule: TS's `dodging` checks no sight,
     and Kotlin follows TS.
-  - The turn's id is TS's, so standing up with no square leaves it unchanged, as in TS.
+  - The turn's id is TS's, so standing up with no square leaves it unchanged, as in TS. The run only checks an answer
+    against the decision waiting now (`Stepping.refusal`), so a repeated id is harmless.
+  - Bonus Action attacks keeping a turn open, which D17b handed to D18, go to D19 with `bonus-attacks.ts` (the Light
+    and Nick off-hand attack): no level 1 pregen can make one (the oracle's turns offer no `tactic:offhand`).
 - Earlier slices' tests changed: the turn's options now hold the tactics in D14's `TurnDecisionTest` (2), D16b's
   `AttackChoiceTest` (22, one renamed) and D15's `MovingTurnTest` (6, three renamed; the move now queues
   `FinishMove`); `ChooseCharacterTest` names the two new frames; stat blocks made in tests name their Bonus Action
@@ -2212,6 +2215,76 @@ Owed by later slices (from D18a):
   foe, Dodge, fleeing). D21: Dodge's Advantage on Dexterity saves. D24: characters' Bonus Action tactics (Cunning
   Action). D27: Study and Search. The reactions slice: Ready, asking the player before its Opportunity Attack (S11),
   Sentinel, War Caster, Polearm Master and the other reactions to movement.
+
+Deviations (D18b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d18b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d18b.py`, outputs `mutate-dnd-d18b-a.out` to `-c.out`):
+- What the oracle shows (TS `nextDecision` on fights set up by hand, with Study, Grapple, Shove, Ready, Search, escapes
+  and Second Wind filtered and listed apart; `takeAction` with Hide, Help, stabilising, throwing and picking up;
+  `attackRoll` from hiding and at a helped creature; `throwWeapon`; the fold of `weaponThrown`, `itemPickedUp` and
+  `combatEnded`; a throw played out):
+  - Hide (the plain DC 15 form) is offered to a creature not already hidden when each foe still standing is Blinded or
+    sees it only from behind at least Three-Quarters Cover (no foe standing: always): the player with its action after
+    Disengage, a goblin with Nimble Escape's Bonus Action after its Disengage. It spends that part of the turn, then a
+    Stealth check (a monster's is its ability's modifier, less 2 a level of Exhaustion); a success adds Invisible and
+    the hidden mark, both under `tactic:hide` and lasting until ended; then `checkCombatEnd` and `afterAction` either
+    way. A hidden creature provokes no Opportunity Attack, and its attack roll ends `tactic:hide`'s effects once
+    reported, hit or miss, after any Help it spends.
+  - Help is the player's: with an ally still standing, each foe still standing within 5 feet ("Help an ally attack
+    goblin"), then each ally standing within 5 feet ("Help ally with a check"). Anyone with its action may make a
+    dying ally within 5 feet Stable ("Stabilize ally (Medicine, DC 10)", after Dodge); all three are `tactic:help|<id>`.
+    Help on a foe gives Advantage on the next attack against it, by anyone, until the helper's next turn; every such
+    effect ends after that roll (two helps, two endings). Help on an ally gives Advantage on its checks; its next check
+    ends the help. Stabilising is a Wisdom (Medicine) check against DC 10, `stabilized` on a success. Each then queues
+    `checkCombatEnd` and `afterAction`. A miss that asks the player whether to reroll with Heroic Inspiration spends
+    neither a Help nor the hiding.
+  - A throw is offered as an attack after the weapon's swing. Taking it spends the action and queues the roll, then
+    `throwWeapon`, then `checkCombatEnd` and `afterAction`. `throwWeapon` lets the weapon go (only one still at hand,
+    not stowed) onto the target's square, else the thrower's, else 0,0. Once a turn, for free, a creature (monsters
+    too) may pick up a weapon lying within 5 feet (`pickUp|<place>`, after its attacks, before Move); it goes to hand
+    and marks the turn `pickedUp`. As the fight ends, what lies about goes back to whoever threw it.
+- Built: `Tactic.Hide` (the goblin warrior's Nimble Escape now gives `Disengage` and `Hide`); `Modifier`
+  `OpenToTheNextAttack` and `AdvantageOnChecks`; `Combat.dropped` (`Combat.Dropped`, kept as turns pass and creatures
+  move); events `WeaponThrown` and `ItemPickedUp` (with its turn `MARK`), folded as above and on `CombatEnded`;
+  `TurnChoice` `Hide`, `HelpAttack`, `HelpCheck`, `Stabilise`, `PickUp`; frame `ThrowWeapon`; `system/Hiding.kt`,
+  `system/Helping.kt`, `system/PickingUp.kt`; the ability check (`rollCheck`) now made by any creature, a monster from
+  its stat block, with Advantage from an effect, and `checkedInAFight` ending the Help it used; the attack roll's
+  `spent` events; the offer of throws (D16b had left them out).
+- Deliberate differences and choices:
+  - Labels name the creature and the item by id, as D14a and D16b decided ("Pick up srd52:item/dagger").
+  - A monster's check reads no skills: the stat blocks modelled print none (the goblin warrior's Stealth is its
+    Dexterity), so `Monster` holds no skills until a stat block that prints them is played.
+  - Not played: a character's Bonus Action Hide (Cunning Action, D24), Skulker's and the Cloak of Elvenkind's edges,
+    Naturally Stealthy (no pregen is a halfling), Nature's Mantle, light and darkness (`seeing` none, `lightAt`), the
+    hidden mark's Stealth total (read only by Search, D27, and Supreme Sneak), Tag Team's swap, Harper's ranges and
+    riders, Understanding of Death, Bonus Action Help, Returning weapons, War Bond's summoning, and the Light
+    property's `light:` turn mark a throw or stab writes (with the Light property's extra attack, D19). The monsters'
+    Search, which TS offers once a party member is hidden, is D27's.
+  - The wizard with no dagger at hand makes an Opportunity Attack with its Unarmed Strike, where TS spares it for its
+    Reaction's other use, Shield. Shield is a reaction these rules do not play yet; the reactions slice brings both.
+- Earlier slices' tests changed: D16b's `AttackChoiceTest` (the wizard's throw, renamed; Hide behind Three-Quarters
+  Cover; Help for the ally beside the fighter); `ChooseCharacterTest` and `ShippedFightReplayTest` name the new frame
+  and events; every `Combat` built in tests holds its dropped weapons; `SrdMonsters` gives the goblin warrior Hide.
+- Tests: 76 new in `HideChoiceTest` (12), `HideTakenTest` (9), `HiddenTest` (8), `HelpChoiceTest` (11),
+  `HelpTakenTest` (7), `HelpedAttackTest` (7), `ThrowTest` (8), `PickUpTest` (7) and `ThrownWeaponsTest` (7), and
+  one in `CombatTest` (dropped weapons in a fight's equality). Then 24 more, for D18a and D18b alike, putting the
+  element that decides each any, all or first question first, in the middle and last: `MarksAmongOtherEffectsTest`
+  (11: a Dodge, Disengage, hidden, Dash mark, an opening and a help for checks behind or between other effects),
+  `HelpAmongAlliesTest` (5: the dying ally, and the one ally standing, among three), three foes in `HideChoiceTest`,
+  a shortbow, scimitar and glaive in `OpportunityAttackerTest` (2), three weapons lying about in `PickUpTest` (2) and
+  three goblins in `FleeChoiceTest` (1).
+- Mutation: 64 mutants against D18b's own test classes (and `CombatTest`), the control (D15's run-up) surviving; all
+  63 others killed. Two survived the first run and were killed by new tests (a hidden rogue at a helped goblin, for the
+  order of the endings; a dagger 10 feet off, for the reach of picking up), and every new test kills at least one (a
+  dagger 20 feet off went, as the 10-foot one's). Then 21 positional mutants (`mutate-dnd-d18b-positions.py`), each
+  question asked of only its first or only its last element (the marks, the openings, the help for checks, the foes
+  hidden from, a foe's actions and the foes in the order for Opportunity Attacks, the weapons lying about, the allies
+  to stabilise and the friends that make Help worth it), the control surviving and all 20 others killed by the
+  positional tests.
+
+Owed by later slices (from D18b):
+- D19: the Light property's extra attack and its `light:` mark. D20: the policy picking up for the party, hiding and
+  stabilising as TS's tactics do. D24: Cunning Action's Bonus Action Hide. D27: Search, the hidden mark's Stealth total,
+  light and darkness for hiding. The reactions slice: Shield, sparing the wizard's Unarmed Strike.
 
 **D19. Grapple, Shove and weapon mastery.** Size M.
 Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon

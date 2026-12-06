@@ -129,6 +129,7 @@ class MovedTest {
         val actual = Combat(
             combat.encounter, combat.order, combat.index, combat.round, placed(10, 10), openGround(11, 10),
             combat.options, combat.loot, combat.calmRounds, emptyMap(), null,
+            combat.dropped,
         )
 
         // Then
@@ -146,6 +147,7 @@ class MovedTest {
             Combat(
                 combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
                 combat.options, combat.loot, combat.calmRounds, mapOf(PLAYER to -5), null,
+                combat.dropped,
             )
         }.message
 

@@ -188,6 +188,7 @@ fun anArena(vararg standing: Pair<Actor, Square>, terrain: Terrain = openGround(
         A_FIGHT, standing.map { it.first.id }, 0, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
         terrain, NO_WAY_OUT, null, 0, emptyMap(), null,
+        emptyList(),
     )
     return DndState(standing.map { it.first }, combat = combat)
 }
@@ -204,6 +205,7 @@ fun DndState.withOutsider(actor: Actor, square: Square): DndState {
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, placement, combat.terrain, combat.options,
             combat.loot, combat.calmRounds, emptyMap(), combat.partyShare,
+            combat.dropped,
         ),
     )
 }
@@ -220,6 +222,7 @@ fun DndState.withoutSquare(actor: ActorId): DndState {
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, placement, combat.terrain, combat.options,
             combat.loot, combat.calmRounds, emptyMap(), combat.partyShare,
+            combat.dropped,
         ),
     )
 }

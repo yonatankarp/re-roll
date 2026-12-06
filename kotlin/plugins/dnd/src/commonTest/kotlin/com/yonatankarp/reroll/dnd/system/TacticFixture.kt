@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -43,6 +45,23 @@ fun bonusDashOption(feet: Int = 30) =
 
 val BONUS_DODGE_OPTION =
     Option(Option.Id("tactic:bonus-dodge"), "Dodge as a Bonus Action (attacks against you have Disadvantage)")
+
+val HIDE_OPTION = Option(Option.Id("tactic:hide"), "Hide (Stealth, DC 15)")
+
+val BONUS_HIDE_OPTION = Option(Option.Id("tactic:bonus-hide"), "Hide as a Bonus Action (Stealth, DC 15)")
+
+/** Distract [foe] for the next attack against it. */
+fun helpAttackOption(foe: ActorId) = Option(Option.Id("tactic:help|${foe.value}"), "Help an ally attack ${foe.value}")
+
+/** Help [ally] with its next check. */
+fun helpCheckOption(ally: ActorId) = Option(Option.Id("tactic:help|${ally.value}"), "Help ${ally.value} with a check")
+
+/** Make the dying [ally] Stable. */
+fun stabiliseOption(ally: ActorId) =
+    Option(Option.Id("tactic:help|${ally.value}"), "Stabilize ${ally.value} (Medicine, DC 10)")
+
+/** Pick up the [item] lying at [place]. */
+fun pickUpOption(place: Int, item: String) = Option(Option.Id("pickUp|$place"), "Pick up $item")
 
 /** Stand up from Prone for [feet] of movement. */
 fun standUpOption(feet: Int = 15) = Option(Option.Id("tactic:stand"), "Stand up ($feet ft of movement)")
@@ -97,6 +116,9 @@ private val TACTICAL_GOBLINS = mapOf(
     "slow" to aGoblinWarriorWho(bonusTactics = setOf(Tactic.Disengage), speed = 5),
     "archer" to aGoblinWarriorWho(actions = SCIMITAR_AND_SHORTBOW.drop(1)),
     "pike" to aGoblinWarriorWho(actions = listOf(action("Scimitar", 4, 10, printed("1d6", 2, DamageType.Slashing)))),
+    "spear" to aGoblinWarriorWho(
+        actions = SCIMITAR_AND_SHORTBOW.reversed() + action("Glaive", 4, 10, printed("1d6", 2, DamageType.Slashing)),
+    ),
     "glaive" to aGoblinWarriorWho(
         actions = SCIMITAR_AND_SHORTBOW.take(1) + action("Glaive", 4, 10, printed("1d6", 2, DamageType.Slashing)),
     ),
@@ -133,6 +155,20 @@ fun aGlaiveGoblin(id: ActorId = GOBLIN) = aGoblin(id, statBlock = testMonster("g
 /** The glaive goblin's second printed action, its Glaive. */
 val GLAIVE = KnownAction.Id.Printed(1)
 
+/** A goblin warrior with its shortbow, its scimitar and a glaive reaching 10 feet, printed in that order. */
+fun aSpearGoblin(id: ActorId = GOBLIN) = aGoblin(id, statBlock = testMonster("spear"))
+
+/** The spear goblin's second printed action, its Scimitar. */
+val SCIMITAR_AFTER_A_SHORTBOW = KnownAction.Id.Printed(1)
+
+/** The spear goblin's third printed action, its Glaive. */
+val GLAIVE_LAST = KnownAction.Id.Printed(2)
+
+/** An effect that changes nothing a fight reads, [by] a creature: a deafness. */
+fun aDeafness(by: ActorId = ActorId("deafener")) = ActiveEffect(
+    ActiveEffect.Source.of("test:effect"), by, ActiveEffect.What.Has(Condition.Deafened), ActiveEffect.Lasts.UntilEnded,
+)
+
 /** The mark [tactic] leaves on a creature, taken by [by] until its next turn. */
 fun tookThe(tactic: Tactic, by: ActorId) = ActiveEffect(
     ActiveEffect.Source.of("tactic:${tactic.name.lowercase()}"),
@@ -155,6 +191,7 @@ fun DndState.thatThePartyMayFlee(standOffWins: Boolean = false, defeatContinues:
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain, options,
             combat.loot, combat.calmRounds, emptyMap(), combat.partyShare,
+            combat.dropped,
         ),
     )
 }
@@ -167,6 +204,7 @@ fun DndState.onTurn(index: Int): DndState {
         Combat(
             combat.encounter, combat.order, index, combat.round, combat.placement, combat.terrain, combat.options,
             combat.loot, combat.calmRounds, emptyMap(), combat.partyShare,
+            combat.dropped,
         ),
     )
 }
@@ -204,3 +242,26 @@ fun DndState.playedOut(first: DndFrame, vararg faces: Int): Pair<List<FrameRun>,
     }
     return ran to null
 }
+
+/** What hiding left on [hider]: the Invisible condition and the mark of having hidden. */
+fun hiding(hider: ActorId) = listOf(
+    ActiveEffect(
+        ActiveEffect.Source.of("tactic:hide"), hider, ActiveEffect.What.Has(Condition.Invisible),
+        ActiveEffect.Lasts.UntilEnded,
+    ),
+    ActiveEffect(
+        ActiveEffect.Source.of("tactic:hide"), hider, ActiveEffect.What.Took(Tactic.Hide), ActiveEffect.Lasts.UntilEnded,
+    ),
+)
+
+/** Help's effect, left by [helper]: Advantage on the next attack against the creature it is on. */
+fun openedBy(helper: ActorId) = ActiveEffect(
+    ActiveEffect.Source.of("tactic:help"), helper, ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack),
+    ActiveEffect.Lasts.UntilCastersNextTurn,
+)
+
+/** Help's effect, left by [helper]: Advantage on the checks of the creature it is on. */
+fun helpedWithChecksBy(helper: ActorId) = ActiveEffect(
+    ActiveEffect.Source.of("tactic:help"), helper, ActiveEffect.What.Changes(Modifier.AdvantageOnChecks),
+    ActiveEffect.Lasts.UntilCastersNextTurn,
+)

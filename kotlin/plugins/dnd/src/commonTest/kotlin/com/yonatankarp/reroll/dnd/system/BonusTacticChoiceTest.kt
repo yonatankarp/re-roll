@@ -20,7 +20,8 @@ class BonusTacticChoiceTest {
     fun `a goblin that may dash and dodge with its bonus action is offered both before its action's`() {
         // Given
         val fight = anArena(aSwiftGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = AT_THE_FIGHTER + moveOption(30) + bonusDashOption() + BONUS_DODGE_OPTION + THE_PLAIN_TACTICS + PASS
+        val expected = AT_THE_FIGHTER + moveOption(30) + bonusDashOption() + BONUS_DODGE_OPTION + THE_PLAIN_TACTICS +
+            PASS
 
         // When
         val actual = fight.offeredTurn()

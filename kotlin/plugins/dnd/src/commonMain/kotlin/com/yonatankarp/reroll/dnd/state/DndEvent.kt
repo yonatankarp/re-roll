@@ -211,9 +211,28 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** In a fight, [by] threw [item], which left its hand and landed on [at]. */
+    data class WeaponThrown(val by: ActorId, val item: ContentId, val at: Square) : DndEvent
+
     /**
-     * The fight ended: the monsters leave, and the party gets back its whole turn, up from 0 Hit Points at 1 unless
-     * dead, with no Death Saving Throws counted unless dead, and with no effect left on it.
+     * In a fight, the [actor] picked up the weapon at [place] among those lying where they landed, which it may do once
+     * a turn.
+     */
+    data class ItemPickedUp(val actor: ActorId, val place: Int) : DndEvent {
+        init {
+            require(place >= 0) { "A weapon lies at place 0 or more, not $place" }
+        }
+
+        companion object {
+            /** The mark picking something up leaves on the turn. */
+            val MARK: Actor.TurnMark = Actor.TurnMark.of("pickedUp")
+        }
+    }
+
+    /**
+     * The fight ended: weapons lying where they landed go back to whoever threw them, the monsters leave, and the party
+     * gets back its whole turn, up from 0 Hit Points at 1 unless dead, with no Death Saving Throws counted unless dead,
+     * and with no effect left on it.
      */
     data object CombatEnded : DndEvent
 

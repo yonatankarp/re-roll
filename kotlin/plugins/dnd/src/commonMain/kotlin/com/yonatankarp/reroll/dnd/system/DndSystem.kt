@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
@@ -61,8 +62,8 @@ class DndSystem(private val rulebook: Rulebook) :
         dice: Dice,
     ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
-        val build = checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(build, player.armourWorn(rulebook), asked, state, dice)
+        checkNotNull(player.build) { "The player has no character yet" }
+        val rolled = player.rollCheck(asked, state, rulebook, dice)
         if (rolled.success) return CheckResult(SUCCESS, listOf(Occurrence.Own(rolled)))
         return CheckResult(FAILURE, listOf(Occurrence.Own(rolled), Occurrence.Told(NarrativeEvent.GmOpportunity)))
     }
@@ -92,31 +93,57 @@ class DndSystem(private val rulebook: Rulebook) :
             is TurnChoice.Disengage -> SystemResult(events = took(frame.actor, Tactic.Disengage, frame.choice.spending))
             is TurnChoice.Dodge -> {
                 val dodged = took(frame.actor, Tactic.Dodge, frame.choice.spending)
-                // Dodging with the action is done with it, as an attack is; with the Bonus Action the turn simply goes on.
+                // Dodging with the action is done with it, as an attack is; with the Bonus Action the turn goes on.
                 when (frame.choice.spending) {
                     TurnChoice.Spending.Action -> SystemResult(
                         events = dodged,
-                        next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
+                            next = doneActing(frame.actor),
                     )
                     TurnChoice.Spending.BonusAction -> SystemResult(events = dodged)
                 }
             }
+            is TurnChoice.Hide -> SystemResult(
+                events = listOf(Occurrence.Own(DndEvent.BudgetSpent(frame.actor, frame.choice.spending.part))) +
+                    state.hidden(state.actors.getValue(frame.actor), rulebook, dice),
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.HelpAttack -> SystemResult(
+                events = listOf(
+                    spentAction(frame.actor),
+                    helped(frame.actor, frame.choice.foe, Modifier.OpenToTheNextAttack),
+                ),
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.HelpCheck -> SystemResult(
+                events = listOf(
+                    spentAction(frame.actor),
+                    helped(frame.actor, frame.choice.ally, Modifier.AdvantageOnChecks),
+                ),
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.Stabilise -> SystemResult(
+                events = listOf(spentAction(frame.actor)) +
+                    state.stabilised(state.actors.getValue(frame.actor), frame.choice.ally, rulebook, dice),
+                next = doneActing(frame.actor),
+            )
+            is TurnChoice.PickUp ->
+                SystemResult(events = listOf(Occurrence.Own(DndEvent.ItemPickedUp(frame.actor, frame.choice.place))))
             is TurnChoice.Flee -> {
                 val attacks = state.provokedByFleeing(state.actors.getValue(frame.actor), rulebook)
                 SystemResult(
-                    events = attacks.map { Occurrence.Own(DndEvent.BudgetSpent(it.foe.id, Actor.Budget.Part.Reaction)) },
+                    events = attacks.map { reactionSpent(it) },
                     next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
                         Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(frame.actor)),
                 )
             }
             is TurnChoice.Use -> {
                 val attacker = state.actors.getValue(frame.actor)
-                val rolls = attacker.routineOf(frame.choice.action, rulebook)
-                    .map { Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target)) }
-                SystemResult(
-                    events = listOf(Occurrence.Own(DndEvent.BudgetSpent(frame.actor, Actor.Budget.Part.Action))),
-                    next = rolls + Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.AfterAction(frame.actor)),
-                )
+                val routine = attacker.routineOf(frame.choice.action, rulebook)
+                val rolls = routine.map { Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target)) }
+                // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
+                val throws = routine.filterIsInstance<KnownAction.Id.Thrown>()
+                    .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it.weapon, frame.choice.target)) }
+                SystemResult(events = listOf(spentAction(frame.actor)), next = rolls + throws + doneActing(frame.actor))
             }
         }
         is DndFrame.Move -> {
@@ -127,9 +154,10 @@ class DndSystem(private val rulebook: Rulebook) :
             // The Opportunity Attacks come before the move, so one that drops the mover stops it where it stood.
             val attacks = state.provokedByWalking(mover, reach.path, rulebook)
             SystemResult(
-                events = attacks.map { Occurrence.Own(DndEvent.BudgetSpent(it.foe.id, Actor.Budget.Part.Reaction)) },
+                events = attacks.map { reactionSpent(it) },
                 next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
-                    Next.Run(DndFrame.FinishMove(frame.actor, frame.to, reach.feet)) + Next.Run(DndFrame.CheckCombatEnd),
+                    Next.Run(DndFrame.FinishMove(frame.actor, frame.to, reach.feet)) +
+                    Next.Run(DndFrame.CheckCombatEnd),
             )
         }
         is DndFrame.FinishMove -> {
@@ -152,6 +180,14 @@ class DndSystem(private val rulebook: Rulebook) :
             }
         }
         is DndFrame.Stay -> SystemResult()
+        is DndFrame.ThrowWeapon -> {
+            val thrower = state.actors[frame.thrower]
+            if (thrower == null) {
+                SystemResult()
+            } else {
+                SystemResult(events = state.thrown(thrower, frame.weapon, frame.target).map { Occurrence.Own(it) })
+            }
+        }
         is DndFrame.AttackRoll -> attackRolled(state, frame, dice)
         is DndFrame.Reroll -> SystemResult(
             events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
@@ -215,15 +251,18 @@ class DndSystem(private val rulebook: Rulebook) :
         } else {
             listOf(TurnChoice.Move(actor.feetLeft(state, rulebook)))
         }
-        val fleeing = if (actor.id == ActorId.PLAYER && combat.options.canFlee && !actor.isIncapacitated) {
+        val fleeing = if (actor.id == ActorId.PLAYER && combat.options.canFlee) {
             listOf(TurnChoice.Flee(state.provokedByFleeing(actor, rulebook).size))
         } else {
             emptyList()
         }
-        val turn = TurnOf(
-            actor.id,
-            attacking(actor, state) + moving + actor.tactics(state, rulebook) + fleeing + TurnChoice.Pass,
-        )
+        // An Incapacitated creature can only end its turn.
+        val choices = if (actor.isIncapacitated) {
+            emptyList()
+        } else {
+            actor.attacks(state, rulebook) + actor.pickingUp(state) + moving + actor.tactics(state, rulebook) + fleeing
+        }
+        val turn = TurnOf(actor.id, choices + TurnChoice.Pass)
         // What is left of the turn tells one decision from the next.
         val left = (if (actor.budget.action) "a" else "") + (if (actor.budget.bonusAction) "b" else "") +
             combat.moved(actor.id)
@@ -240,7 +279,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
-     * left with something that costs one, its Bonus Action left with a tactic it may take with it, or somewhere to move.
+     * left with something that costs one, its Bonus Action left with a tactic it may take with it, or somewhere to
+     * move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
         val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
@@ -248,9 +288,16 @@ class DndSystem(private val rulebook: Rulebook) :
         return (canAct || canTakeTactic || squaresToMove(state, rulebook).isNotEmpty()) && !isDown && !isIncapacitated
     }
 
-    /** The attacks [actor] can make: none while it is Incapacitated. */
-    private fun attacking(actor: Actor, state: DndState): List<TurnChoice> =
-        if (actor.isIncapacitated) emptyList() else actor.attacks(state, rulebook)
+    /** The Reaction a foe spends on its Opportunity [attack]. */
+    private fun reactionSpent(attack: OpportunityAttack) =
+        Occurrence.Own(DndEvent.BudgetSpent(attack.foe.id, Actor.Budget.Part.Reaction))
+
+    /** The part of its turn [actor] spends on an action. */
+    private fun spentAction(actor: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(actor, Actor.Budget.Part.Action))
+
+    /** What follows [actor] doing what it chose with its action: whether the fight is over, then what is left to do. */
+    private fun doneActing(actor: ActorId) =
+        listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(actor)))
 
     /**
      * The attack roll, reported. A hit is dealt next, at whoever the attack went to; the player missing with Heroic
@@ -265,15 +312,17 @@ class DndSystem(private val rulebook: Rulebook) :
             is DndEvent.RollReported.Against.Attack -> against.outcome
             is DndEvent.RollReported.Against.Check -> error("An attack roll is reported against its target")
         }
+        val spent = reported + rolled.spent.map { Occurrence.Own(it) }
         when (outcome) {
             is AttackOutcome.Hit -> {
                 val hit = DndFrame.ApplyHit(frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge)
-                return SystemResult(events = reported, next = listOf(Next.Run(hit)))
+                return SystemResult(events = spent, next = listOf(Next.Run(hit)))
             }
             AttackOutcome.Miss -> Unit
         }
         val attacker = state.actors.getValue(frame.attacker)
-        if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) return SystemResult(events = reported)
+        if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) return SystemResult(events = spent)
+        // Asked whether to reroll, nothing the roll would spend is spent yet.
         // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
         val missed = MissedAttack(frame.attacker, frame.action, rolled.target)
         val asked = Decision(

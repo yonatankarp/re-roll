@@ -74,11 +74,11 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the wizard beside a goblin may use its dagger, shortbow, unarmed strike and attack cantrips, not throw`() {
+    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its attack cantrips`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin(
-            "weapon:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
+            "weapon:srd52:item/dagger", "throw:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
             "spell:srd52:spell/ray-of-frost",
         ) + MOVE + THE_PLAYERS_TACTICS + PASS
 
@@ -106,7 +106,8 @@ class AttackChoiceTest {
     fun `a spell that spends a slot is not offered`() {
         // Given: the cleric knows Guiding Bolt, a level 1 spell
         val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS +
+            PASS
 
         // When
         val actual = fight.offered()
@@ -119,7 +120,8 @@ class AttackChoiceTest {
     fun `a goblin beside the fighter may slash or shoot it, which shows its hit points`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + MOVE + A_GOBLINS_TACTICS + PASS
+        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + MOVE +
+            A_GOBLINS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -132,7 +134,8 @@ class AttackChoiceTest {
     fun `a goblin diagonally beside the fighter may slash it`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(6, 5))
-        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + MOVE + A_GOBLINS_TACTICS + PASS
+        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + MOVE +
+            A_GOBLINS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -283,7 +286,8 @@ class AttackChoiceTest {
         val fight = anArena(
             thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = terrainOf(cover),
         )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + HIDE_OPTION +
+            PASS
 
         // When
         val actual = fight.offered()
@@ -346,7 +350,8 @@ class AttackChoiceTest {
         // Given
         val charmed = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Charmed, by = GOBLIN)))
         val fight = anArena(charmed to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY, target = GOBLIN_2) + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY, target = GOBLIN_2) + MOVE +
+            THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -359,7 +364,8 @@ class AttackChoiceTest {
     fun `a goblin with no square stands beside every foe, however far`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(25, 25)).withoutSquare(GOBLIN)
-        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + A_GOBLINS_TACTICS + PASS
+        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + A_GOBLINS_TACTICS +
+            PASS
 
         // When
         val actual = fight.offered()
@@ -372,7 +378,9 @@ class AttackChoiceTest {
     fun `an ally beside the fighter is no target`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 4), aGoblin() to Square(20, 20))
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS +
+            helpCheckOption(ALLY) +
+            PASS
 
         // When
         val actual = fight.offered()

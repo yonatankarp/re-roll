@@ -114,18 +114,27 @@ classDiagram
         ~at(index: Int, round: Int) Combat
         +calmRounds: Int
         +current: ActorId
+        +dropped: List#lt;Combat.Dropped#gt;
         +encounter: Encounter.Id
         ~hurt() Combat
         +index: Int
+        ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
         ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
+        ~pickedUp(place: Int) Combat
         +placement: Placement
         +round: Int
         +terrain: Terrain
+    }
+    class `Combat.Dropped` {
+        <<data>>
+        +at: Square
+        +by: ActorId
+        +item: ContentId
     }
     class `DndEvent` {
         <<sealed interface>>
@@ -217,6 +226,12 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.ItemPickedUp` {
+        <<data>>
+        +MARK: Actor.TurnMark$
+        +actor: ActorId
+        +place: Int
+    }
     class `DndEvent.Moved` {
         <<data>>
         +actor: ActorId
@@ -297,6 +312,12 @@ classDiagram
     class `DndEvent.TurnAdvanced` {
         <<data object>>
     }
+    class `DndEvent.WeaponThrown` {
+        <<data>>
+        +at: Square
+        +by: ActorId
+        +item: ContentId
+    }
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +apply(event: DndEvent) DndState
@@ -307,7 +328,13 @@ classDiagram
     class `Modifier` {
         <<sealed interface>>
     }
+    class `Modifier.AdvantageOnChecks` {
+        <<data object>>
+    }
     class `Modifier.NoHealing` {
+        <<data object>>
+    }
+    class `Modifier.OpenToTheNextAttack` {
         <<data object>>
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
@@ -343,11 +370,15 @@ classDiagram
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
+    `DndEvent` <|.. `DndEvent.WeaponThrown`
+    `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.NoHealing`
+    `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
@@ -360,6 +391,7 @@ classDiagram
     `Actor` *-- `Actor.Side` : side
     `Actor` *-- `Actor.Spent` : spent
     `Actor` --> `ActiveEffect` : effects
+    `Combat` *-- `Combat.Dropped` : dropped
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect

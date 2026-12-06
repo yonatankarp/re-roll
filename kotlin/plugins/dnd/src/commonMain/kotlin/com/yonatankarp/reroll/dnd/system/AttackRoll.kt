@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 
@@ -20,10 +21,11 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  *
  * The d20 has Advantage and Disadvantage from the conditions on either creature, from a target Prone within 5 feet
  * (beyond, Disadvantage), from a ranged attack with a foe beside the attacker or past its normal range, from a creature
- * that can't see the other, Blinded or Invisible, and Disadvantage at a target that is Dodging. The total is the d20,
- * the attack's bonus, and 2 less for each level of Exhaustion; it hits at the target's Armor Class with its cover
- * added. A natural 1 misses, and a d20 the attacker lands Critical Hits on (a natural 20 for most) hits as one; so does
- * any hit from within 5 feet on a target that is Paralyzed or Unconscious.
+ * that can't see the other, Blinded or Invisible, Advantage at a target that Help opened to the next attack, and
+ * Disadvantage at a target that is Dodging. The total is the d20, the attack's bonus, and 2 less for each level of
+ * Exhaustion; it hits at the target's Armor Class with its cover added. A natural 1 misses, and a d20 the attacker
+ * lands Critical Hits on (a natural 20 for most) hits as one; so does any hit from within 5 feet on a target that is
+ * Paralyzed or Unconscious.
  */
 internal fun DndState.attackRoll(
     attacker: ActorId,
@@ -47,7 +49,8 @@ internal fun DndState.attackRoll(
         !it.isDown && !it.isIncapacitated && feetBetween(it, attacking) <= WITHIN
     }
     val longRange = attack.range.normal?.let { feet > it } ?: false
-    val advantage = attacking.has(Condition.Invisible) || aimed.has(Condition.Blinded) ||
+    val opened = aimed.effects.filter { it.what == ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack) }
+    val advantage = opened.isNotEmpty() || attacking.has(Condition.Invisible) || aimed.has(Condition.Blinded) ||
         HELPLESS.any(aimed::has) || aimed.isUnconscious || (aimed.has(Condition.Prone) && close)
     val disadvantage = crowded || longRange || (aimed.has(Condition.Prone) && !close) ||
         attacking.grappledAwayFrom(aimed) || HAMPERING.any(attacking::has) || attacking.frightenedInSight(this) ||
@@ -64,11 +67,20 @@ internal fun DndState.attackRoll(
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome)
-    return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge)
+    val spent = opened.map { DndEvent.EffectEnded(aimed.id, it.source, null) } + attacking.givenAway()
+    return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
 }
 
-/** An attack roll made: its [report], the creature it went to, and the edge it was rolled with. */
-internal class AttackRolled(val report: DndEvent.RollReported, val target: ActorId, val edge: Edge)
+/**
+ * An attack roll made: its [report], the creature it went to, the edge it was rolled with, and what making it [spent]:
+ * each effect that opened the target to the next attack, and the attacker's hiding.
+ */
+internal class AttackRolled(
+    val report: DndEvent.RollReported,
+    val target: ActorId,
+    val edge: Edge,
+    val spent: List<DndEvent>,
+)
 
 /** The creatures on the other side from [actor] in the fight, in the Initiative order. */
 private fun DndState.foesOf(actor: Actor): List<Actor> =

@@ -22,8 +22,8 @@ fun action(name: String, bonus: Int, range: Int, vararg damage: Damage) =
 
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage responses (none of these
-// prints any), the goblin warrior's 1d4 more with Advantage and its Nimble Escape's Disengage (other passives, speeds,
-// size, type and the rest arrive with the slices that read them).
+// prints any), the goblin warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide (other passives,
+// speeds, size, type and the rest arrive with the slices that read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -38,7 +38,7 @@ object SrdMonsters {
         speed = 30,
         damageResponse = DamageResponse.None,
         advantageDamage = DiceExpression.of("1d4"),
-        bonusTactics = setOf(Tactic.Disengage),
+        bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
     )
     val goblinChief = Monster(
         15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,

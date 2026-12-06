@@ -32,10 +32,10 @@ internal fun DndState.provokedByFleeing(mover: Actor, rulebook: Rulebook): List<
 }
 
 /**
- * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of: none once it took the Disengage or
- * while it is Invisible. A foe makes one with its Reaction, and not while it is down, Incapacitated or Blinded, nor
- * when it has no square. It attacks with the first action it knows that is not a spell and reaches 10 feet or less,
- * of those whose reach the mover leaves.
+ * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of: none once it took the Disengage, nor
+ * while it is Invisible or hidden. A foe makes one with its Reaction, and not while it is down, Incapacitated or
+ * Blinded, nor when it has no square. It attacks with the first action it knows that is not a spell and reaches 10 feet
+ * or less, of those whose reach the mover leaves.
  */
 private fun DndState.provoked(
     mover: Actor,
@@ -43,7 +43,8 @@ private fun DndState.provoked(
     leaves: (reach: Int, foe: Square) -> Boolean,
 ): List<OpportunityAttack> {
     val combat = combat ?: return emptyList()
-    if (mover.took(Tactic.Disengage) > 0 || mover.has(Condition.Invisible)) return emptyList()
+    val unseen = mover.has(Condition.Invisible) || mover.took(Tactic.Hide) > 0
+    if (mover.took(Tactic.Disengage) > 0 || unseen) return emptyList()
     return combat.order.map(actors::getValue).filter { it.side != mover.side }.mapNotNull { foe ->
         val at = combat.placement.positions[foe.id]
         if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || foe.has(Condition.Blinded)) {

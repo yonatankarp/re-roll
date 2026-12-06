@@ -31,6 +31,7 @@ private fun aFightBegun(encounter: DndEncounter, difficulty: String, share: Doub
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
             combat.options, combat.loot, combat.calmRounds, emptyMap(), PartyShare.of(share),
+            combat.dropped,
         ),
     )
 }
@@ -105,6 +106,7 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved,
+        is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         -> null
     }
 }

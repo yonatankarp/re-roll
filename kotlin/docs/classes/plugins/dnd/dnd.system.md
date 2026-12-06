@@ -9,7 +9,12 @@ classDiagram
     class `AttackRolled` {
         +edge: Edge
         +report: DndEvent.RollReported
+        +spent: List#lt;DndEvent#gt;
         +target: ActorId
+    }
+    class `CheckInAFight` {
+        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+        +success: Boolean
     }
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
@@ -85,6 +90,12 @@ classDiagram
         <<data>>
         +actor: ActorId
         +choice: TurnChoice
+    }
+    class `DndFrame.ThrowWeapon` {
+        <<data>>
+        +target: ActorId
+        +thrower: ActorId
+        +weapon: ContentId
     }
     class `DndPredicate` {
         <<sealed interface>>
@@ -180,6 +191,21 @@ classDiagram
         +attacks: Int
         +option: Option
     }
+    class `TurnChoice.HelpAttack` {
+        <<data>>
+        +foe: ActorId
+        +option: Option
+    }
+    class `TurnChoice.HelpCheck` {
+        <<data>>
+        +ally: ActorId
+        +option: Option
+    }
+    class `TurnChoice.Hide` {
+        <<data>>
+        +option: Option
+        +spending: TurnChoice.Spending
+    }
     class `TurnChoice.Move` {
         <<data>>
         +feetLeft: Int
@@ -189,6 +215,12 @@ classDiagram
         <<data object>>
         +option: Option
     }
+    class `TurnChoice.PickUp` {
+        <<data>>
+        +item: ContentId
+        +option: Option
+        +place: Int
+    }
     class `TurnChoice.Spending` {
         <<enum>>
         Action
@@ -196,6 +228,11 @@ classDiagram
         ~id(tactic: Tactic) Option.Id
         ~label(tactic: Tactic, what: String) String
         +part: Actor.Budget.Part
+    }
+    class `TurnChoice.Stabilise` {
+        <<data>>
+        +ally: ActorId
+        +option: Option
     }
     class `TurnChoice.StandUp` {
         <<data>>
@@ -242,6 +279,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.TakeAction`
+    `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `MissedAttack`
@@ -263,8 +301,13 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
     `TurnChoice` <|.. `TurnChoice.Flee`
+    `TurnChoice` <|.. `TurnChoice.HelpAttack`
+    `TurnChoice` <|.. `TurnChoice.HelpCheck`
+    `TurnChoice` <|.. `TurnChoice.Hide`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.Pass`
+    `TurnChoice` <|.. `TurnChoice.PickUp`
+    `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.TakeAction` --> `TurnChoice` : choice
@@ -274,6 +317,7 @@ classDiagram
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending
     `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
     `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending
+    `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
 ```

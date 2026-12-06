@@ -14,8 +14,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * What this creature can do on its turn besides attacking and moving, in the order offered: standing up from Prone
  * when it has half its speed left to spend (or no square to spend it on), the tactics its Bonus Action allows, and
- * with its action still to spend, Dash and Dodge. The player alone may also Disengage with its action: every other
- * creature is played by the rules' policy, which never takes it. A creature down or Incapacitated can do none of it.
+ * with its action still to spend, Dash, Dodge and making a dying ally beside it Stable. The player alone may also
+ * Disengage, Hide and Help with its action: every other creature is played by the rules' policy, which never takes
+ * them. A creature down or Incapacitated can do none of it.
  */
 internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
@@ -36,6 +37,7 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
                 Tactic.Dash -> if (canDash) choices += TurnChoice.Dash(speed, bonus)
                 Tactic.Disengage -> if (took(Tactic.Disengage) == 0) choices += TurnChoice.Disengage(bonus)
                 Tactic.Dodge -> if (took(Tactic.Dodge) == 0) choices += TurnChoice.Dodge(bonus)
+                Tactic.Hide -> if (mayHide(state)) choices += TurnChoice.Hide(bonus)
             }
         }
     }
@@ -43,13 +45,16 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     val action = TurnChoice.Spending.Action
     if (canDash) choices += TurnChoice.Dash(speed, action)
     choices += TurnChoice.Dodge(action)
-    if (id == ActorId.PLAYER) choices += TurnChoice.Disengage(action)
-    return choices
+    choices += dyingBeside(state)
+    if (id != ActorId.PLAYER) return choices
+    choices += TurnChoice.Disengage(action)
+    if (mayHide(state)) choices += TurnChoice.Hide(action)
+    return choices + helping(state)
 }
 
 /**
- * [actor] stands up from Prone: no longer Prone, having spent half its speed, rounded up to the square, on the square it
- * stands on (with no square, nothing is spent).
+ * [actor] stands up from Prone: no longer Prone, having spent half its speed, rounded up to the square, on the square
+ * it stands on (with no square, nothing is spent).
  */
 internal fun DndState.standUp(actor: ActorId, feet: Int): List<Occurrence<DndEvent>> {
     val stood = Occurrence.Own(DndEvent.ConditionRemoved(actor, Condition.Prone))
@@ -57,7 +62,7 @@ internal fun DndState.standUp(actor: ActorId, feet: Int): List<Occurrence<DndEve
     return listOf(stood, Occurrence.Own(DndEvent.Moved(actor, square, feet)))
 }
 
-/** [actor] takes [tactic] with [spending]: the part of its turn is spent and the tactic marks it until its next turn. */
+/** [actor] takes [tactic] with [spending]: it spends that part of its turn and is marked until its next turn. */
 internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending) = listOf(
     Occurrence.Own(DndEvent.BudgetSpent(actor, spending.part)),
     Occurrence.Own(
@@ -74,8 +79,8 @@ internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending)
 )
 
 /**
- * Whether [this] creature is Dodging: it took the Dodge and is neither Grappled, Restrained nor Incapacitated, and has a
- * speed to move with.
+ * Whether [this] creature is Dodging: it took the Dodge and is neither Grappled, Restrained nor Incapacitated, and has
+ * a speed to move with.
  */
 internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0 && !has(Condition.Grappled) &&
     !has(Condition.Restrained) && !isIncapacitated && walkingSpeed(rulebook) > 0

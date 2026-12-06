@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
 /** A step the D&D rules run themselves. */
@@ -44,6 +45,9 @@ sealed interface DndFrame : SystemFrame {
         val critical: Boolean,
         val edge: Edge,
     ) : DndFrame
+
+    /** [thrower]'s [weapon], thrown at [target], leaves its hand and lands on the ground, hit or miss. */
+    data class ThrowWeapon(val thrower: ActorId, val weapon: ContentId, val target: ActorId) : DndFrame
 
     /** [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again. */
     data class Reroll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame

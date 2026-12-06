@@ -11,8 +11,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 /**
  * The attacks this creature can make on its turn: each action it knows that costs only the action it still has, at
  * each foe in the Initiative order still standing, within the action's reach or range, not behind Total Cover, and not
- * one that has it Charmed; action by action in the order known, foe by foe. A throw is not offered: the weapon would
- * land where it was thrown, which these rules don't play yet.
+ * one that has it Charmed; action by action in the order known, foe by foe.
  */
 internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
     if (!budget.action) return emptyList()
@@ -20,7 +19,7 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
     val foes = state.combat?.order.orEmpty().map(state.actors::getValue)
         .filter { it.side != side && !it.isDown && it.id !in charmers }
     return knownActions(rulebook)
-        .filter { it.cost == KnownAction.Cost.Action && it.id !is KnownAction.Id.Thrown }
+        .filter { it.cost == KnownAction.Cost.Action }
         .flatMap { action ->
             foes.filter {
                 state.feetBetween(this, it) <= action.attack.range.feet && state.coverAgainst(this, it) != Cover.Total

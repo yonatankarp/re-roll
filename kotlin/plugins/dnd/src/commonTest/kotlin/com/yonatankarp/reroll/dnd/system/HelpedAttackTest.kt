@@ -1,0 +1,127 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The next attack roll at a creature Help opened has Advantage, whoever makes it, and ends each such effect on it, hit
+// or miss, though not while the player is still asked whether to reroll a miss. The fighter on 5,5, a goblin warrior on
+// 5,4 that the ally on 5,6 helped against, on d20s showing the faces given.
+
+private val PLAYER = ActorId.PLAYER
+
+private fun helpEnded(on: ActorId) = Occurrence.Own(DndEvent.EffectEnded(on, ActiveEffect.Source.of("tactic:help"), null))
+
+private fun aHelpedGoblin(vararg more: ActiveEffect) = aGoblin(effects = listOf(openedBy(ALLY)) + more)
+
+private fun theFighterAt(goblin: Actor, heroicInspiration: Boolean = false) = anArena(
+    thePlayer(SRD_FIGHTER).copy(heroicInspiration = heroicInspiration) to Square(5, 5), goblin to Square(5, 4),
+    anAlly() to Square(5, 6),
+)
+
+class HelpedAttackTest {
+    @Test
+    fun `the fighter hits a helped goblin with advantage, which ends the help`() {
+        // Given
+        val expected = Attacked(listOf(reported(PLAYER, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN)), listOf(3, 15))
+
+        // When
+        val actual = attacked(theFighterAt(aHelpedGoblin()), PLAYER, LONGSWORD, GOBLIN, 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter missing a helped goblin ends the help too`() {
+        // Given
+        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS), helpEnded(GOBLIN)), listOf(3, 2))
+
+        // When
+        val actual = attacked(theFighterAt(aHelpedGoblin()), PLAYER, LONGSWORD, GOBLIN, 3, 2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter asked whether to reroll a miss has not spent the help yet`() {
+        // Given
+        val fight = theFighterAt(aHelpedGoblin(), heroicInspiration = true)
+        val expected = listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)) to "dnd5.5e:inspiration:player"
+
+        // When
+        val result = TACTIC_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(3, 2)))
+        val actual = result.events to when (val asked = result.next.single()) {
+            is Next.Ask -> asked.decision.id
+            is Next.Run -> null
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at a goblin helped against twice ends both helps`() {
+        // Given
+        val fight = anArena(
+            anAlly() to Square(5, 6), aHelpedGoblin(openedBy(PLAYER)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
+        )
+        val expected = Attacked(
+            listOf(reported(ALLY, 15, 20, GOBLIN, 17, A_HIT), helpEnded(GOBLIN), helpEnded(GOBLIN)), listOf(3, 15),
+        )
+
+        // When
+        val actual = attacked(fight, ALLY, UNARMED_STRIKE, GOBLIN, 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `help with checks gives no advantage to attacks against the goblin`() {
+        // Given
+        val fight = theFighterAt(aGoblin(effects = listOf(helpedWithChecksBy(ALLY))))
+        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(3))
+
+        // When
+        val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin attacking a fighter that its foes opened has advantage as well`() {
+        // Given
+        val opened = thePlayer(SRD_FIGHTER, effects = listOf(openedBy(GOBLIN_2)))
+        val fight = anArena(aGoblin() to Square(5, 4), opened to Square(5, 5))
+        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT), helpEnded(PLAYER)), listOf(3, 15))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a helped goblin's own attack has no advantage and keeps the help`() {
+        // Given
+        val fight = anArena(aHelpedGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
+        val expected = Attacked(listOf(reported(GOBLIN, 18, 22, PLAYER, 19, A_HIT)), listOf(18))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 18, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

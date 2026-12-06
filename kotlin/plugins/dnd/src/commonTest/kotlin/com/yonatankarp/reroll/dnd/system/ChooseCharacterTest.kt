@@ -88,7 +88,8 @@ class ChooseCharacterTest {
             is DndFrame.CharacterChosen -> frame.pregen
             is DndFrame.TakeAction, is DndFrame.Move, is DndFrame.Stay, is DndFrame.AttackRoll, is DndFrame.ApplyHit,
             is DndFrame.Reroll,
-            is DndFrame.KeepTheMiss, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape, DndFrame.EndTurn,
+            is DndFrame.KeepTheMiss, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape,
+            is DndFrame.ThrowWeapon, DndFrame.EndTurn,
             DndFrame.CheckCombatEnd,
             -> null
         }

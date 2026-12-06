@@ -4,4 +4,10 @@ package com.yonatankarp.reroll.dnd.state
 sealed interface Modifier {
     /** It regains no Hit Points while the effect lasts. */
     data object NoHealing : Modifier
+
+    /** The next attack roll against it has Advantage, whoever makes it, and ends the effect. */
+    data object OpenToTheNextAttack : Modifier
+
+    /** Its checks have Advantage while the effect lasts. */
+    data object AdvantageOnChecks : Modifier
 }

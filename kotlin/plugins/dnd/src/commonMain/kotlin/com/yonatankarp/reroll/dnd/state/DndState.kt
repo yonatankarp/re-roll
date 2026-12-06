@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.health.DeathSave
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
@@ -32,12 +33,17 @@ class DndState(
             actors = actors.values.toList() + event.monsters,
             combat = Combat(
                 event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
-                emptyMap(), event.partyShare,
+                emptyMap(), event.partyShare, emptyList(),
             ),
         )
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
         is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
+        is DndEvent.WeaponThrown -> copy(
+            actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
+            combat = combat?.landed(event.item, event.at, event.by),
+        )
+        is DndEvent.ItemPickedUp -> pickedUp(event)
         is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = gold + event.gold)
         // Damage beyond what Temporary Hit Points take breaks a fight's calm.
         is DndEvent.Damaged -> copy(
@@ -54,8 +60,8 @@ class DndState(
     ) = DndState(actors, gold, difficulty, combat)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
-    // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, and when the
-    // caster's turn was passed over or, as a round begins, when the caster has no place in the order.
+    // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, and when
+    // the caster's turn was passed over or, as a round begins, when the caster has no place in the order.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
@@ -86,9 +92,26 @@ class DndState(
         )
     }
 
-    // Only the party stays once a fight is over: the downed get up, the dead stay dead, and nothing lasts past it.
+    // A weapon picked up goes to hand, and the turn is marked; one no longer lying there changes nothing.
+    private fun pickedUp(event: DndEvent.ItemPickedUp): DndState {
+        val combat = combat ?: return this
+        val found = combat.dropped.getOrNull(event.place) ?: return this
+        return copy(
+            actors = actors.values.map {
+                if (it.id != event.actor) return@map it
+                it.copy(
+                    inventory = Actor.Inventory(it.inventory.items + found.item, it.inventory.stowed),
+                    usedThisTurn = it.usedThisTurn + DndEvent.ItemPickedUp.MARK,
+                )
+            },
+            combat = combat.pickedUp(event.place),
+        )
+    }
+
+    // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
+    // nothing lasts past it.
     private fun ended(): DndState = copy(
-        actors = actors.values.filter { it.side == Actor.Side.Party }.map {
+        actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(
                 hp = if (it.isDown && !it.isDead) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
@@ -99,6 +122,13 @@ class DndState(
         },
         combat = null,
     )
+
+    // Each weapon lying where it landed goes back to whoever threw it, while it is still in the run.
+    private fun gatheredUp(): List<Actor> = actors.values.map { actor ->
+        val back = combat?.dropped.orEmpty().filter { it.by == actor.id }.map { it.item }
+        if (back.isEmpty()) return@map actor
+        actor.copy(inventory = Actor.Inventory(actor.inventory.items + back, actor.inventory.stowed))
+    }
 
     // Every event about an actor is about one in the state: the rules made it for one.
     private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {
@@ -175,4 +205,11 @@ private fun Actor.deathSaveRolled(outcome: DeathSave): Actor = when (outcome) {
     DeathSave.Revived -> copy(hp = 1, deathSaves = Actor.DeathSaves.None)
     DeathSave.Success -> copy(deathSaves = deathSaves.plus(1, 0))
     is DeathSave.Failures -> copy(deathSaves = deathSaves.plus(0, outcome.count))
+}
+
+// What it carries with one [item] fewer: the first it came by.
+private fun Actor.without(item: ContentId): Actor {
+    val items = inventory.items.toMutableList()
+    items.remove(item)
+    return copy(inventory = Actor.Inventory(items, inventory.stowed))
 }

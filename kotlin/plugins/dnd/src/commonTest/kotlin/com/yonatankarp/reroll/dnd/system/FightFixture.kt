@@ -138,6 +138,7 @@ fun aFight(
     combat = Combat(
         A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), openGround(10, 10), options, loot, calmRounds,
         emptyMap(), null,
+        emptyList(),
     ),
 )
 

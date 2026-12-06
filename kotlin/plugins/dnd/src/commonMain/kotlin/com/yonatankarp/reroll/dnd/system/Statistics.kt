@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // A creature's numbers in play: a character's from its build and the gear at hand, a monster's from its stat block.
 
 /** What this creature has at hand: what it carries, less one copy for each item stowed. */
-private fun Actor.atHand(): List<ContentId> {
+internal fun Actor.atHand(): List<ContentId> {
     val atHand = inventory.items.toMutableList()
     inventory.stowed.forEach { atHand.remove(it) }
     return atHand
