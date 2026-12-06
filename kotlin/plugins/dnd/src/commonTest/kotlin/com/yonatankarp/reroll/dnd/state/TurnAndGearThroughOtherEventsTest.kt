@@ -20,8 +20,8 @@ class TurnAndGearThroughOtherEventsTest {
     @Test
     fun `damage leaves what a creature carries`() {
         // Given
-        val creature = hero(inventory = carrying(listOf(LONGSWORD)))
-        val expected = carrying(listOf(LONGSWORD))
+        val creature = hero(inventory = carrying(listOf(LONGSWORD, HEALING_POTION), stowed = listOf(HEALING_POTION)))
+        val expected = carrying(listOf(LONGSWORD, HEALING_POTION), stowed = listOf(HEALING_POTION))
 
         // When
         val actual = creature.after(damaged(HERO, 3)).inventory
@@ -33,8 +33,8 @@ class TurnAndGearThroughOtherEventsTest {
     @Test
     fun `damage leaves what a creature did once this turn`() {
         // Given
-        val creature = hero(usedThisTurn = listOf(mark("attack")))
-        val expected = listOf(mark("attack"))
+        val creature = hero(usedThisTurn = listOf(mark("attack"), mark("once:sneak-attack"), mark("attack")))
+        val expected = listOf(mark("attack"), mark("once:sneak-attack"), mark("attack"))
 
         // When
         val actual = creature.after(damaged(HERO, 3)).usedThisTurn

@@ -1158,6 +1158,10 @@ turn (`TurnAndGearThroughOtherEventsTest`, oracle "round 2"); creatures stowing 
 an item once and twice, are not the same. `mutate-dnd-d12-r2.py` (the validator's 48 mutants with D12's new tests named,
 against D12's own tests): all killed, the control mutant surviving as it should.
 
+After review (D12, round 3): the two "damage leaves" tests for what is carried and what was done once this turn hold a
+stowed item and repeated, ordered marks (oracle "round 3"); the validator's #49 and #51 (`mutate-dnd-d12-r3.py`)
+are killed by D12's own tests.
+
 ### Phase 3: the system (needs seam changes S1 to S5; S6 before D20)
 
 **D13. `DndSystem`: a run, choosing a pregen, inspiration, scene checks.** Size M.
