@@ -2010,7 +2010,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
-Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Nothing here is built.
+Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
+(section 15).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2065,15 +2066,15 @@ methods touch typed values. What it costs:
 
 | | What | Slice | Before D14? |
 |---|---|---|---|
-| S1 | handlers are handed the state and the dice | 9 | yes (D13) |
-| S2 | `startEncounter` takes `Encounter.Options` | 9 | yes (D14) |
+| S1 | handlers are handed the state and the dice, `decidePolicy` too (section 15) | 9, built | yes (D13) |
+| S2 | `startEncounter` takes `Encounter.Options` | 9, built | yes (D14) |
 | S3 | encounter outcomes: built in slice 8. `PartyDefeated`: slice 10, read by 20. `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | 10 | yes (`PartyDefeated`) |
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` | 10 | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` | 11 | yes: its shape is fixed here, before D14 defines `DndResume` |
 | S7 | `Decision.policy` | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
-| S9 | `RunSetup` with settings and party members | 9 (kernel), 17 (run resolves and fills them) | yes (D13) |
+| S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
 | S11 | asking in the middle of a step | later (D31) | no |
 | S12 | precedence hook | later, with precedence (D29) | no |
@@ -2120,6 +2121,9 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 
 #### 9. kernel: what a handler is handed (S1, S2, S9)
 
+**Built: section 15, which says where it differs from the lines below** (`decidePolicy` is handed the dice as
+well; `CoinSystem` grew an encounter, a frame and an effect; `SystemSetting.options` is private; two rules added).
+
 - Module `domain/kernel`, packages `system`, `encounter`.
 - `GameSystem`: `decideCheck(asked, state, dice)` and `resolveCheck(asked, state, dice)`;
   `startEncounter(encounter, options, state, dice)`; `runFrame(frame, state, dice)`;
@@ -2160,7 +2164,8 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 - Module `domain/kernel`, packages `decision`, `frame`, `system`, `check`.
 - `fun interface Resume<out F : Frame> { fun answered(answer: Option.Id): F }`.
 - `class Decision<out F : Frame, out R : Resume<F>>(id, actor, prompt, options, val resume: R)`; `answered` gives `F`.
-- `GameSystem` gains `OwnResume : Resume<OwnFrame>`; `decidePolicy(decision: Decision<OwnFrame, OwnResume>, state)`;
+- `GameSystem` gains `OwnResume : Resume<OwnFrame>`; `decidePolicy(decision: Decision<OwnFrame, OwnResume>, state,
+  dice)` (the dice are slice 9's, section 15);
   `nextDecision(state): Decision<OwnFrame, OwnResume>?`.
 - `Next<out F, out R>` (sealed): `Run(frame: F)`, `Ask(decision: Decision<F, R>)`. `SystemResult` and `CheckResult`
   hold `List<Next<F, R>>` where they held `List<Frame>`.
@@ -2600,9 +2605,216 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    seam. d6 reads none of them; in this branch their readers are the loop's test system (slice 20) and `CoinSystem`.
    Rule 5 asks for a reader in main code. *Recommendation:* allow it for the seam, since a seam's reader is a plugin
    by nature, and tell the validator; the alternative is to hold S1, S2 and S9 until slice 20, which blocks D13.
+   **Decided for slice 9 (the owner's default, on the recommendation):** allowed, as a recorded exception to rule 5.
+   Section 15 lists each such parameter and the test that pins it.
 4. **Where the Kotlin tests read the d6 fixture packs from.** `kotlin/` is meant to be self-contained, but the
    oracle runs the TS over `tests/fixtures`. *Recommendation:* read `../tests/fixtures` until the TS is deleted, then
    move the packs under `kotlin/testing/`; two copies would drift.
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
    the other way is a Compose UI generic in eight types, or a cast.
+
+## 15. Slice 9 in detail
+
+What a handler is handed: seam changes S1, S2 and the kernel half of S9. `domain/kernel` only, with
+`testing/system-d6` and the story's test fake `D6Rules` edited so they still compile. The story's port `Rules` does
+not change. Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice9/`:
+
+- `oracle-coin.ts` (output `oracle-coin.out`, 180 lines). Its first part runs `resolveSettings`
+  (`engine/run/turn.ts`) over the settings `SystemSettingTest` builds. Its second part is the kernel tests'
+  `CoinSystem` written over the TS seam's own shapes (`RunSetup`, `SystemContext`, `EncounterOptions` of
+  `engine/kernel/system.ts`) and rolled with the TS dice (`createDice(rngFromSeed(seed))`), so every number and
+  every roll in `GameSystemTest` is the TS generator's.
+- `oracle-d6.ts`, `oracle-d6-more.ts`, `oracle-d6-definition.ts` (25, 24 and 20 lines), the slice 2 scripts pointed
+  at this worktree and run again: the d6 fixture gives what it gave, and every expected value of `D6SystemTest` is
+  kept. The oracle hands each handler a player with one luck, and so do the tests now.
+
+### The seam as it is
+
+```kotlin
+abstract class GameSystem<State, AnyCheck, AnyEncounter, OwnFrame, Effect, Predicate>(val definition: SystemDefinition) {
+    abstract fun createRun(setup: RunSetup): State
+    fun resolveCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult
+    protected abstract fun decideCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult
+    abstract fun startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice): SystemResult
+    abstract fun runFrame(frame: OwnFrame, state: State, dice: Dice): SystemResult
+    abstract fun applyEffect(effect: Effect, state: State, dice: Dice): SystemResult
+    abstract fun holds(predicate: Predicate, state: State): Boolean                      // unchanged
+    abstract fun applyEvent(state: State, event: SystemEvent): State                     // unchanged
+    abstract fun decidePolicy(decision: Decision, state: State, dice: Dice): Option.Id
+    open fun nextDecision(state: State): Decision? = null                                // unchanged
+}
+
+class RunSetup(val settings: Map<SystemSetting.Id, Option.Id>, val party: List<PartyMember>, val dice: Dice)
+
+data class PartyMember(val id: ActorId, val name: String, val role: Role) { enum class Role { Player, Companion } }
+
+class SystemSetting(val id: Id, val label: String, options: List<Option>, private val default: Option.Id) {
+    fun resolve(chosen: Option.Id?): Option.Id
+    @JvmInline value class Id(val value: String)
+}
+
+class SystemDefinition(id, sdk, outcomes, contentKinds, kinds = emptyList(), settings: List<SystemSetting> = emptyList())
+```
+
+Files, all in `kernel.system`: `GameSystem.kt`, `RunSetup.kt`, `SystemDefinition.kt` changed; `PartyMember.kt`,
+`SystemSetting.kt` new. `kernel.encounter` did not change: `Encounter.Options` is slice 8's.
+
+The kernel's packages, derived from the imports after the change, are what section 12 drew. `system` already read
+`decision` (for `Decision` and `Option.Id`), so `SystemSetting` and `RunSetup` add no edge, and there is no cycle:
+
+```
+actor, encounter, frame, dice, version -> (nothing)
+event    -> actor, encounter
+decision -> actor, frame
+check    -> event, frame
+plugin   -> version
+content  -> plugin
+system   -> actor, check, content, decision, dice, encounter, event, frame, plugin, version
+```
+
+### Callers changed
+
+| Caller | Change |
+|---|---|
+| `testing.d6.D6System` | every handler takes the new parameters and reads none of the new ones, as the TS fixture reads neither its context's state nor its third argument; `createRun` keys luck by `PartyMember.id` |
+| `D6SystemTest` | hands each handler a player with one luck, as `oracle-d6.ts` does, an `Encounter.Options` and dice; the party is four `PartyMember`s. No expected value changed, 19 tests |
+| the story's `D6Rules` (test fixture) | `resolve` hands the system its state and the dice of the check; `apply` and `start` hand it the state, the options and a `LoadedDice()` with nothing loaded, which refuses a roll: the d6 system rolls for neither, so a roll there would now fail the story's tests |
+| `story.scene.Rules` | a comment only. The port is as slice 8 left it |
+| `ScriptedRules`, `TollRules`, `WatchedRules` | none: they implement `Rules`, not the seam |
+| kernel `CoinSystem`, `GameSystemTest` | rewritten (below) |
+
+### Rule 5: the recorded exception
+
+Decided by the owner's default on open question 3 (14.7). A seam parameter whose only main-code reader is the D&D
+plugin on `claude/kotlin-dnd` is allowed here, because D13 cannot implement `GameSystem` without it. d6 reads none
+of them, as its TS original does not. Each is pinned by a behaviour test over the kernel's hand-written
+`CoinSystem`, which reads it, so the test fails when the value handed over is another one or is dropped. Nothing
+else in the slice is under the exception.
+
+| Parameter | Reader to come | Pinned by (`GameSystemTest`) |
+|---|---|---|
+| `decideCheck`/`resolveCheck` `state` | D13 | `aCheckIsDecidedFromTheStateAndTheDiceItIsHanded`: four coins by four seeds; also `aCheckComesOutAsOneOfTheSystemsOutcomes`, whose outcome is now the state's |
+| `startEncounter` `options` | D14 | `anEncounterStartsFromThePlansTheStateAndTheDiceItIsHanded`: each of the six `Encounter.Options` that can be built, by three coins and two seeds; each of the three plans changes a row |
+| `startEncounter` `state`, `dice` | D14 | the same test: the two-headed coin wins on the dice that lose with the two-tailed one, and the fair coin lands differently on two seeds |
+| `runFrame` `state` | D14 | `aFrameIsRunOnTheStateAndTheDiceItIsHanded` |
+| `applyEffect` `state`, `dice` | D13 (treasure, scene damage) | `anEffectIsAppliedToTheStateWithTheDiceItIsHanded` |
+| `decidePolicy` `state`, `dice` | D20 (`state`), the build policy (`dice`) | `aPolicyAnswersFromTheStateAndTheDiceItIsHanded` |
+| `RunSetup.settings` | D13 | `aRunStartsFromTheSettingsThePartyAndTheDiceItIsHanded`: no setting, the default, the other option, and that option chosen for another setting |
+| `PartyMember.name`, `PartyMember.role` | D13 | the same test: a renamed player, a companion first, two players, no player |
+
+Every row also compares the rolls the handler made on the dice it was handed, so a handler that rolled on other
+dice, or once more, is seen. `SystemSetting.resolve`, `SystemSetting.id` and `SystemDefinition.settings` are not
+under the exception: each has a behaviour test of its own, and slice 17 reads all three.
+
+What these tests are and are not: the kernel has no loop yet, so the only moment kernel code hands a parameter on
+is `resolveCheck` calling `decideCheck`. The others show that a system can be written against the seam and is
+handed what the caller gave; that the loop gives the right state and the right dice at the right moment is slice
+18's and 20's to prove.
+
+### Where the plan and the TS disagreed, and what was decided
+
+1. **`decidePolicy` is handed the dice.** The plan (and S1 of the D&D plan) wrote `decidePolicy(decision, state)`.
+   TS hands a policy the same context as every handler (`systemContext(dice, current)` in `settle`,
+   `engine/run/turn.ts`), logs a roll it makes, and the D&D build policy rolls (`buildPolicy` ends in
+   `pickStep(step, context.dice)`, `plugins/systems/dnd5.5e/core/character.ts`). The TS wins:
+   `decidePolicy(decision, state, dice)`. Slice 11's line in 14.3 is corrected.
+2. **`CoinSystem` is one object with an encounter, a frame and an effect of its own**, where the plan had it read
+   its state for a check only. Each excepted parameter needs a handler that reads it.
+3. **A setting with no options has no rule of its own.** The plan lists "no options refused"; it is refused by the
+   rule that the default is one of the options, with that rule's message.
+4. **`SystemSetting.options` is private.** The plan lists `options` among its members. `resolve` is its only
+   reader until the setup screen (Later), and a public list with no reader is rule 5's.
+5. **`resolve` takes the option chosen for that setting, or null**, not the whole record of choices that
+   `resolveSettings` takes: finding a setting's choice in the record is slice 17's line.
+
+### Deliberate differences from the TS
+
+- **No `SystemContext`.** State and dice are parameters; `content`, `contentIds` and `setting` are not built (a
+  system gets its content when it is constructed, S4), and `ask` is Later (S11).
+- **`startEncounter(encounter, options, state, dice)`** where TS has `(encounter, context, options)`.
+- **A setting cannot be built wrong.** A default that is no option, two options with one id and a blank label are
+  refused; TS trusts the plugin. A setting's options are the kernel's `Option` (id and label): TS's `detail`, `undo`
+  and `variant` are the setup screen's and the session layer's (Later).
+- **Two settings of one system cannot share an id.** `RunSetup.settings` keeps one option for each id. In TS the
+  later setting wins (`Object.fromEntries`).
+- **A party member's name cannot be blank.** TS names the player's character "You" and each companion by a profile
+  the adventure schema has already checked (`min(1)`).
+- **A blank choice cannot be written.** TS resolves `""` to the default like any unknown id; an `Option.Id` cannot
+  be blank, so whoever reads a choice from outside gives null for it (slice 22).
+- **`RunSetup` does not check that it holds one option for each declared setting**, as TS's does not; slice 17
+  builds it from the definition, so it does.
+
+### Tests
+
+Kernel 57 (was 43), story 110, d6 19.
+
+- `GameSystemTest` (8, was 2): the six tests of the table above, `aCheckComesOutAsOneOfTheSystemsOutcomes` (its
+  three keys and three strays now come from the state handed in) and `aSystemWaitsOnNoDecisionUnlessItSaysSo`.
+- `SystemSettingTest` (5): `playsWithTheChosenOptionWhenItIsOneOfItsOwnAndItsDefaultOtherwise` (the "resolve"
+  rows: the default first, in the middle and last, a setting of one option, by eight choices: each option, another
+  setting's option, a wrong case, a trailing space, an unknown id and none);
+  `refusesADefaultThatIsNotOneOfItsOptions`; `refusesTwoOptionsWithOneId` (first and second, first and last, the
+  last two; one label twice is accepted); `needsALabelThePlayerCanRead`; `keepsItsOptionsWhenTheCallersListChanges`.
+- `SystemSettingIdTest` (1), `PartyMemberTest` (1).
+- `SystemDefinitionTest` (7, was 6): `twoSettingsCannotShareAnId` (the repeat first, between and last; one label
+  twice and no settings accepted); `keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange` (was
+  `keepsItsContentAndKindsWhenTheCallersCollectionsChange`) also holds the settings.
+
+Rows of `oracle-coin.out` not used by a test here, kept for slice 17: "resolve two" (each declared setting is
+resolved by itself and a choice for an undeclared one is dropped) and "resolve none declared".
+
+### Mutation pass
+
+One mutant at a time on a clone of the tree (`scratchpad/slice9/clone`), one build at a time, `gtimeout 10m` each.
+List and runner `mut9.py`, output `mut9.out`; `mut9-rerun.out` for the two run again after their tests were fixed.
+
+72 mutants. The first run killed 69; with the two tests fixed, 71 are killed and 1 is equivalent.
+
+- **Main code, 36**: `SystemSetting` (21: each rule dropped, loosened and pointed at another field; `resolve` as
+  the choice unchecked, the default always, the first option, any other option, the first or the last option for
+  the default; the list not copied; the id's rule and its `toString`; a message), `PartyMember` (2),
+  `SystemDefinition` (8: the copy, the rule dropped, loosened and inverted, grouped by label, the first or the last
+  setting left out, the message), `GameSystem.resolveCheck` (1), `D6System.createRun` (4: the party reversed, cut,
+  a constant for the roll, keyed by name).
+- **The kernel's fake, 36**: every handler of `CoinSystem` made to stop reading one thing it is handed (the state's
+  coin, the dice, a roll too many; the setting ignored, always on, read from any setting; a roll for every member,
+  for players, for all but the first, by id and not by role, a constant; the holder by position, by id, by a
+  constant name, everyone; each of the three plans dropped or swapped for another; the purse or the roll dropped
+  from the effect and from the policy). All killed by the test the exception table names for that parameter. These
+  are mutants of a test fake: they show the tests tell one handed value from another, not that main code is right.
+- **Two survivors were real gaps, closed**: `require(sameId.size != 2)` in `SystemDefinition` lived because no row
+  took a setting's id three times (`twoSettingsCannotShareAnId` has that row now); luck keyed by
+  `ActorId(it.name)` in `D6System.createRun` lived because the test named each member by its id
+  (`startsEachPartyMemberWithLuckFromTheDice` names them "You", "Ana", "Bo", "Cy" now, and so does `oracle-d6.ts`,
+  whose output did not change). Both are killed in `mut9-rerun.out`.
+- **Equivalent, 1**: `options.findLast { it.id == chosen }` for `find` in `SystemSetting.resolve`. No two options
+  share an id, so the first and the last match are the same one.
+
+Not mutated: `RunSetup` (three fields and no logic) and the signatures of `GameSystem`, where a dropped or swapped
+parameter does not compile. The lists carried from earlier slices were not run again: no line they mutate changed
+except `D6System`'s signatures.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 11 | `decidePolicy` keeps the dice when its decision becomes typed. |
+| 17 | The opening fills `RunSetup`: `definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` ("resolve two" and "resolve none declared" of `oracle-coin.out`), and the party as `startRun` builds it: the player's character first, `ActorId.PLAYER`, named "You", `Role.Player`; then each companion drawn, by its profile's name, `Role.Companion`. `createRun` is handed the world dice, after the companions are drawn and before the variants are rolled. |
+| 18 | `Rules` over a `GameSystem` closes over the state and the step's dice and hands both to `applyEffect`, `resolveCheck` and `startEncounter`, so a roll in any of them is logged with the step's (`handle` in `settle`). |
+| 20 | `decidePolicy` is handed the state and the step's dice; a roll it makes is logged (`handle(false, …)`), and an answer that is no option is refused ("Policy chose unknown option"). The loop's test system reads the state and the dice, so these parameters get an engine reader there. |
+| 22 | A blank choice for a setting from outside is no choice (null). |
+| Later (UI, session) | A setting option's `detail`, `undo` and `variant`; `SystemSetting.options` and `default` become readable when the setup screen reads them. |
+
+### For the D&D track, when it merges this
+
+- `plugins/dnd` names nothing of the seam yet (checked on `origin/claude/kotlin-dnd` at `9f51e14`), so the merge
+  changes nothing under it.
+- D13 implements the signatures above. S1 of `dnd-slices.md` is built as written except that `decidePolicy` is
+  `(decision, state, dice)`: the build policy rolls, so D20's "assert the dice state is unchanged" holds for the
+  tactical and gear policies only.
+- S2: `Encounter.Options` arrives as the second argument of `startEncounter`.
+- S9: `createRun(setup)` reads `setup.settings[SystemSetting.Id]` (an `Option.Id`, always one of that setting's
+  once slice 17 fills it), `setup.party` (`PartyMember.id`, `name`, `role`) and `setup.dice`. The system declares
+  its settings in `SystemDefinition(settings = …)`; an option is `Option(id, label)` with no detail text yet.
+- Still to come before D13: S5 (slice 10). Before D14 defines `DndResume`: S6 (slice 11).

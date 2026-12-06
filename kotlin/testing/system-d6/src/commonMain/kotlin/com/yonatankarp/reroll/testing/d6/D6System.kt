@@ -38,9 +38,9 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
         ),
     ),
 ) {
-    override fun createRun(setup: RunSetup) = D6State(setup.party.associateWith { setup.dice.below(3) })
+    override fun createRun(setup: RunSetup) = D6State(setup.party.associate { it.id to setup.dice.below(3) })
 
-    override fun decideCheck(asked: D6Check, dice: Dice): CheckResult {
+    override fun decideCheck(asked: D6Check, state: D6State, dice: Dice): CheckResult {
         val roll = dice.roll(6) - if (asked.risk == Risk.High) 1 else 0
         return when {
             roll >= 5 -> CheckResult(HIT)
@@ -49,12 +49,18 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
         }
     }
 
-    override fun startEncounter(encounter: D6Encounter) = SystemResult(
+    // Nothing here can be lost or fled, so what the adventure has planned for those ends is not read.
+    override fun startEncounter(
+        encounter: D6Encounter,
+        options: Encounter.Options,
+        state: D6State,
+        dice: Dice,
+    ) = SystemResult(
         events = listOf(NarrativeEvent.EncounterStarted(encounter.id)),
         frames = listOf(D6Frame.Round(encounter.id, encounter.foes)),
     )
 
-    override fun runFrame(frame: D6Frame, dice: Dice): SystemResult = when (frame) {
+    override fun runFrame(frame: D6Frame, state: D6State, dice: Dice): SystemResult = when (frame) {
         is D6Frame.Round -> round(frame, dice)
         is D6Frame.PayCost -> payCost(frame)
     }
@@ -104,7 +110,7 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
     // A foe has no state of its own here, so its content id doubles for its actor id.
     private fun defeated(foe: ContentId) = NarrativeEvent.ActorDefeated(ActorId(foe.toString()))
 
-    override fun applyEffect(effect: GainLuck) =
+    override fun applyEffect(effect: GainLuck, state: D6State, dice: Dice) =
         SystemResult(events = listOf(LuckChanged(ActorId.PLAYER, effect.amount)))
 
     override fun holds(predicate: HasLuck, state: D6State): Boolean =
@@ -115,7 +121,7 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
         return D6State(state.luck + (event.actor to (state.luck[event.actor] ?: 0) + event.by))
     }
 
-    override fun decidePolicy(decision: Decision): Option.Id = decision.options.first().id
+    override fun decidePolicy(decision: Decision, state: D6State, dice: Dice): Option.Id = decision.options.first().id
 }
 
 private val HIT = Outcomes.Key("hit")

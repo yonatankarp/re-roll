@@ -11,9 +11,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The run's rule system, as far as a story needs one: something to ask, something to hand an effect to, something
  * to resolve a check and something to start an encounter. Each type parameter is that system's own class, so a
- * story only ever hands it what it made. The kernel's GameSystem answers a predicate only when given its own
- * state, which a story must neither know nor carry, so whoever runs the story gives it the system and that state
- * behind this.
+ * story only ever hands it what it made. The kernel's GameSystem answers only when handed its own state, which a
+ * story must neither know nor carry, and the dice of the step, so whoever runs the story gives it the system, that
+ * state and those dice behind this.
  */
 interface Rules<in E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter> {
     fun holds(predicate: P): Boolean

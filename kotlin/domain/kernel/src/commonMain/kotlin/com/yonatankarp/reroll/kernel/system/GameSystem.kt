@@ -12,7 +12,8 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 /**
  * A rule system: the one seam between the engine and a game's rules. Each type parameter is the system's own class
  * for that part of the game, so a system is only ever handed what it made. A system with no frames, effects or
- * predicates passes `Nothing` there.
+ * predicates passes `Nothing` there. A handler changes nothing: it is handed the run's state and the dice to roll,
+ * and says what happened.
  */
 abstract class GameSystem<
     State : SystemState,
@@ -24,21 +25,27 @@ abstract class GameSystem<
     >(val definition: SystemDefinition) {
     abstract fun createRun(setup: RunSetup): State
 
-    fun resolveCheck(asked: AnyCheck, dice: Dice): CheckResult {
-        val result = decideCheck(asked, dice)
+    fun resolveCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult {
+        val result = decideCheck(asked, state, dice)
         check(result.outcome in definition.outcomes.keys) {
             "System ${definition.id}: \"${result.outcome}\" is not one of its outcomes"
         }
         return result
     }
 
-    protected abstract fun decideCheck(asked: AnyCheck, dice: Dice): CheckResult
+    protected abstract fun decideCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult
 
-    abstract fun startEncounter(encounter: AnyEncounter): SystemResult
+    /** [options] is what the adventure has planned for the ways [encounter] can end. */
+    abstract fun startEncounter(
+        encounter: AnyEncounter,
+        options: Encounter.Options,
+        state: State,
+        dice: Dice,
+    ): SystemResult
 
-    abstract fun runFrame(frame: OwnFrame, dice: Dice): SystemResult
+    abstract fun runFrame(frame: OwnFrame, state: State, dice: Dice): SystemResult
 
-    abstract fun applyEffect(effect: Effect): SystemResult
+    abstract fun applyEffect(effect: Effect, state: State, dice: Dice): SystemResult
 
     abstract fun holds(predicate: Predicate, state: State): Boolean
 
@@ -46,7 +53,7 @@ abstract class GameSystem<
     abstract fun applyEvent(state: State, event: SystemEvent): State
 
     /** The answer the system gives for an actor the player doesn't control. */
-    abstract fun decidePolicy(decision: Decision): Option.Id
+    abstract fun decidePolicy(decision: Decision, state: State, dice: Dice): Option.Id
 
     /** The decision the system is waiting on by its own rules, like whose turn it is. Null when it waits on none. */
     open fun nextDecision(state: State): Decision? = null

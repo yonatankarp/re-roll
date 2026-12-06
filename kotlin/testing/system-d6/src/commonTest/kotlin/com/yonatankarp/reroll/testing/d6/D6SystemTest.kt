@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.Frame
+import com.yonatankarp.reroll.kernel.system.PartyMember
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import kotlin.reflect.KClass
 import kotlin.test.Test
@@ -21,7 +22,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 
 // Every expected value here is what the TypeScript fixture (tests/fixtures/system-d6/index.ts) says or gives for the
-// same seed (scratchpad oracle-d6.ts). The Kotlin dice are the same generator, so the numbers must match.
+// same seed (scratchpad oracle-d6.ts). The Kotlin dice are the same generator, so the numbers must match. The
+// oracle hands every handler a player with one luck, as these tests do; the fixture reads the state only to answer
+// d6:hasLuck, and never what the adventure has planned for an encounter's end.
 
 private val X = requireNotNull(ContentId.parse("a:foe/x"))
 private val Y = requireNotNull(ContentId.parse("a:foe/y"))
@@ -30,7 +33,12 @@ private val PLAYER_WITH_ONE_LUCK = D6State(mapOf(ActorId("player") to 1))
 
 private fun dice(seed: String) = SeededDice(RngState.fromSeed(seed))
 
-private fun round(seed: String) = D6System.runFrame(D6Frame.Round(E, listOf(X, Y)), dice(seed))
+private val NO_WAY_OUT = Encounter.Options(canFlee = false, standOffWins = false, defeatContinues = false)
+
+private fun round(seed: String) = D6System.runFrame(D6Frame.Round(E, listOf(X, Y)), PLAYER_WITH_ONE_LUCK, dice(seed))
+
+private fun payCost(remaining: List<ContentId>, cost: Cost) =
+    D6System.runFrame(D6Frame.PayCost(E, remaining, cost), PLAYER_WITH_ONE_LUCK, dice("z"))
 
 private fun costDecision() = assertIs<AwaitDecision>(round("round-0").frames.single()).decision
 
@@ -88,15 +96,19 @@ class D6SystemTest {
         assertEquals(expected, actual)
     }
 
+    // The fixture keys luck by each actor's id and reads neither a name nor a role.
     @Test
     fun startsEachPartyMemberWithLuckFromTheDice() {
         // Given
-        val party = listOf("player", "companion-1", "companion-2", "companion-3").map(::ActorId)
+        val ids = listOf("player", "companion-1", "companion-2", "companion-3").map(::ActorId)
+        val party = ids.zip(listOf("You", "Ana", "Bo", "Cy")) { id, name ->
+            PartyMember(id, name, if (id == ActorId.PLAYER) PartyMember.Role.Player else PartyMember.Role.Companion)
+        }
         val rows = mapOf("oracle:world" to listOf(1, 1, 2, 0), "seed-2:world" to listOf(2, 1, 1, 1))
-        val expected = rows.mapValues { (_, luck) -> D6State(party.zip(luck).toMap()) }
+        val expected = rows.mapValues { (_, luck) -> D6State(ids.zip(luck).toMap()) }
 
         // When
-        val actual = rows.keys.associateWith { seed -> D6System.createRun(RunSetup(party, dice(seed))) }
+        val actual = rows.keys.associateWith { seed -> D6System.createRun(RunSetup(emptyMap(), party, dice(seed))) }
 
         // Then
         assertEquals(expected, actual)
@@ -121,7 +133,7 @@ class D6SystemTest {
 
         // When
         val actual = rows.associate { (risk, seed, _) ->
-            val result = D6System.resolveCheck(D6Check(risk), dice("check-$seed"))
+            val result = D6System.resolveCheck(D6Check(risk), PLAYER_WITH_ONE_LUCK, dice("check-$seed"))
             "$risk risk, seed check-$seed" to Triple(result.outcome.value, result.events, result.frames)
         }
 
@@ -137,7 +149,8 @@ class D6SystemTest {
         val expectedFrames: List<Frame> = listOf(D6Frame.Round(roadside, listOf(X, Y)))
 
         // When
-        val result = D6System.startEncounter(D6Encounter(roadside, listOf(X, Y)))
+        val result =
+            D6System.startEncounter(D6Encounter(roadside, listOf(X, Y)), NO_WAY_OUT, PLAYER_WITH_ONE_LUCK, dice("s"))
         val actualEvents = result.events
         val actualFrames = result.frames
 
@@ -215,7 +228,7 @@ class D6SystemTest {
         val expectedRolls = emptyList<Dice.Roll>()
 
         // When
-        val result = D6System.runFrame(D6Frame.Round(E, emptyList()), dice)
+        val result = D6System.runFrame(D6Frame.Round(E, emptyList()), PLAYER_WITH_ONE_LUCK, dice)
         val actualEvents = result.events
         val actualFrames = result.frames
         val actualRolls = dice.rolls
@@ -234,7 +247,7 @@ class D6SystemTest {
         val expectedFrames: List<Frame> = listOf(D6Frame.Round(E, listOf(Y)))
 
         // When
-        val result = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), dice("z"))
+        val result = payCost(listOf(X, Y), Cost.SpendLuck)
         val actualEvents = result.events
         val actualFrames = result.frames
 
@@ -251,10 +264,10 @@ class D6SystemTest {
         val expectedNobodyLeftFrames: List<Frame> = listOf(D6Frame.Round(E, emptyList()))
 
         // When
-        val waited = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), dice("z"))
+        val waited = payCost(listOf(X, Y), Cost.TakeTime)
         val actualWaitedEvents = waited.events
         val actualWaitedFrames = waited.frames
-        val nobodyLeft = D6System.runFrame(D6Frame.PayCost(E, emptyList(), Cost.SpendLuck), dice("z"))
+        val nobodyLeft = payCost(emptyList(), Cost.SpendLuck)
         val actualNobodyLeftEvents = nobodyLeft.events
         val actualNobodyLeftFrames = nobodyLeft.frames
 
@@ -327,7 +340,7 @@ class D6SystemTest {
         val expectedFrames = emptyList<Frame>()
 
         // When
-        val result = D6System.applyEffect(GainLuck(2))
+        val result = D6System.applyEffect(GainLuck(2), PLAYER_WITH_ONE_LUCK, dice("z"))
         val actualEvents = result.events
         val actualFrames = result.frames
 
@@ -366,7 +379,7 @@ class D6SystemTest {
         val expected = "spendLuck"
 
         // When
-        val actual = D6System.decidePolicy(costDecision()).value
+        val actual = D6System.decidePolicy(costDecision(), PLAYER_WITH_ONE_LUCK, dice("z")).value
 
         // Then
         assertEquals(expected, actual)
