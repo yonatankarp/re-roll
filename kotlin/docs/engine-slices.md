@@ -1634,8 +1634,10 @@ Test counts after slice 7b: kernel 42, system-d6 19, story 86.
   past the yard's end is now `yard "3"`. The reversing mutant fails `anAnswerNamesAChoiceByItsIdOrItsPlace`.
 - `Scene.textVariants` and `Choice.Direct.effects` are `internal`, as `resultNames` is: nothing outside the module
   reads them.
-- `StoryFrame.ResolveChoice` has an internal constructor (and so an internal `copy`): outside the module only a
-  decision's answer makes one, so no caller can resolve a choice that was closed.
+- `StoryFrame.ResolveChoice` has an internal constructor, and `@ConsistentCopyVisibility` makes its `copy` internal
+  with it: on Kotlin 2.5.0 a data class's `copy` stays public beside a non-public constructor (KT-11914, a warning
+  only) unless the class says so. Outside the module only a decision's answer makes one, so no caller can resolve a
+  choice that was closed. It is the only data class in `kotlin/` whose constructor is not public.
 - The d6 tests and `DecisionTest` bind `events`, `frames` and `message` under `// When` (rule 9).
 
 Owed to later slices:
@@ -1737,10 +1739,14 @@ story 86.
 - What test code declares depends one way: every test package reads `fixtures`, the `adventure` tests read the
   `frame` tests' `offered`, and `fixtures` reads no test package. `fixtures` reads main `scene`, `state`, `finding`
   and `adventure`, and no longer `frame`.
-- Two tests still read main code above their subject's package, as they did before: `FactionTest` (`scene`) pins a
-  faction's clocks by the findings of `Adventure.of`, and `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange`
-  reads the adventure's scenes through `frame.offer`. Each needs that reader to see what it pins. A later slice
-  that gives either a nearer reader should move it.
+- Three tests still read main code above their subject's package, as they did before: `FactionTest` (`scene`) pins
+  a faction's clocks by the findings of `Adventure.of`; `ConditionTest` (`scene`) reaches `state` through the
+  fixtures `opening()` and `busy()`, which build the `StoryState` a condition is asked of; and
+  `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange` reads the adventure's scenes through `frame.offer`
+  and what it reveals through `frame.run` of a `StoryFrame.ApplyEffects`. Each needs that reader to see what it
+  pins. A later slice that gives any of them a nearer reader should move it.
+- `Scene.text` (`scene`) is pinned only from `OfferTest` (`frame`), as it was before the pass: the pass did not
+  change that.
 
 ### Mutation pass
 
