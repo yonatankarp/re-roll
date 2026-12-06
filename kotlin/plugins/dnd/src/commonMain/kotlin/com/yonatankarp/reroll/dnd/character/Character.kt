@@ -8,7 +8,6 @@ import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.armorClass
 import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 
 /** A character as it plays: its build, its species, and what it has on and to hand, with the numbers they give. */
@@ -30,10 +29,8 @@ class Character(private val build: CharacterBuild, private val species: Species,
     /** What every class of the character trains it with, together. */
     private val training = build.classes.map { it.armorTraining }.reduce { all, next -> all + next }
 
-    private val level = Level.of(build.classLevels.values.sumOf { it.value })
-
     /** The proficiency bonus at the character's level, all its classes counted. */
-    val proficiency: Int = level.proficiencyBonus
+    val proficiency: Int = build.proficiency
 
     /**
      * The ability of the casting class with the most levels, the first taken of equals. A character with no casting
@@ -95,7 +92,7 @@ class Character(private val build: CharacterBuild, private val species: Species,
         }
         add(KnownAction(KnownAction.Id.UnarmedStrike, attackOf(Weapon.unarmedStrike(build.abilities))))
         if (!untrainedArmor) {
-            val tier = CantripTier.at(level)
+            val tier = CantripTier.at(build.level)
             for (spell in build.spells) {
                 add(KnownAction(KnownAction.Id.Cast(spell.id), Attack(spellAttackBonus, listOf(spell.damageAt(tier)))))
             }

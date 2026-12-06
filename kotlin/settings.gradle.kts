@@ -24,15 +24,18 @@
 //                     Depends on domain/kernel only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
-//   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
-//                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
-//                     equipment, spellcasting, feature, character, action, creature, monster, condition, treasure,
-//                     state. formula reads ability and dice; damage reads formula; equipment reads ability, dice,
-//                     damage and formula; spellcasting reads damage, dice, formula and progression; feature,
-//                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
-//                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
-//                     action and formula; monster reads ability, action and creature; state reads health, condition
-//                     and treasure. Depends on domain/kernel only.
+//   plugins/dnd       The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
+//                     run, offers the choice of a pregen, grants Heroic Inspiration and rolls the scenes' checks. One
+//                     package for each part of the rules: ability, progression, dice, damage, difficulty, health,
+//                     grid, formula, equipment, spellcasting, feature, character, action, creature, monster,
+//                     condition, treasure, check, state, system. formula reads ability and dice; damage reads formula;
+//                     equipment reads ability, dice, damage and formula; spellcasting reads damage, dice, formula and
+//                     progression; feature, condition and treasure read nothing; character reads ability, action,
+//                     dice, equipment, feature, progression and spellcasting; action reads damage and spellcasting;
+//                     creature reads ability, action and formula; monster reads ability, action and creature; check
+//                     reads ability; state reads character, check, condition, difficulty, health and treasure; system
+//                     reads ability, character, check, condition, dice, difficulty and state. Depends on
+//                     domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.

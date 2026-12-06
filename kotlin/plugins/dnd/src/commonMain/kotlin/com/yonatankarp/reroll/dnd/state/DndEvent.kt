@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -132,4 +134,43 @@ sealed interface DndEvent : SystemEvent {
 
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
+
+    /**
+     * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
+     * carried. What it had stowed stays stowed.
+     */
+    class CharacterChosen(
+        override val actor: ActorId,
+        val build: CharacterBuild,
+        inventory: List<ContentId>,
+        val hp: Int,
+    ) : ToActor {
+        val inventory: List<ContentId> = inventory.toList()
+
+        init {
+            require(hp >= 1) { "A character starts with 1 or more Hit Points, not $hp" }
+        }
+
+        override fun equals(other: Any?): Boolean = other is CharacterChosen && other.actor == actor &&
+            other.build == build && other.inventory == inventory && other.hp == hp
+
+        override fun hashCode(): Int = listOf(actor, build, inventory, hp).hashCode()
+
+        override fun toString(): String = "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp)"
+    }
+
+    /** The [actor] has Heroic Inspiration, whether or not it had it already. */
+    data class InspirationGranted(override val actor: ActorId) : ToActor
+
+    /**
+     * The [actor] rolled a check for the log: [natural] is the d20 that counted, [total] that with its bonus, and [dc]
+     * what it had to reach. It changes nothing.
+     */
+    data class RollReported(val actor: ActorId, val natural: Int, val total: Int, val dc: Dc) : DndEvent {
+        init {
+            require(natural in 1..Die.D20.sides) { "A d20 shows 1 to ${Die.D20.sides}, not $natural" }
+        }
+
+        val success: Boolean get() = total >= dc.value
+    }
 }

@@ -1,0 +1,118 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.RunSetup
+import com.yonatankarp.reroll.kernel.system.SystemSetting
+
+// A run of the D&D rules driven as the engine will drive it: the run made, the choice of character answered, its frame
+// run and every event the rules gave folded in, in order. Nothing here rolls unless a test hands it dice.
+
+fun rulebookOf(vararg pregens: Pregen): Rulebook = when (val result = Rulebook.of(pregens.toList())) {
+    is Rulebook.Result.Built -> result.rulebook
+    is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+}
+
+/** The SRD's pregens in the order its content lists them. */
+val SRD_RULEBOOK = rulebookOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD)
+
+val THE_RULES = DndSystem(SRD_RULEBOOK)
+
+val THE_PLAYER = RunSetup.Member(ActorId.PLAYER, "Pat", RunSetup.Member.Role.Player)
+
+val SUCCESS = Outcomes.Key("success")
+val FAILURE = Outcomes.Key("failure")
+
+val DIFFICULTY = SystemSetting.Id("difficulty")
+
+/** Dice that fail the test if anything rolls them. */
+fun noDice(): Dice = ScriptedDice(emptyList())
+
+fun seeded(seed: String) = SeededDice(RngState.fromSeed(seed))
+
+/** What starting a run is given: the player alone, and no settings chosen, unless the test says otherwise. */
+fun setup(settings: Map<SystemSetting.Id, Option.Id> = emptyMap(), party: List<RunSetup.Member> = listOf(THE_PLAYER)) =
+    RunSetup(settings, party, noDice())
+
+/** A run just made: the player with no character yet. */
+fun aNewRun(rules: DndSystem = THE_RULES): DndState = rules.createRun(setup())
+
+/** How the choice of character names [pregen]. */
+fun optionFor(pregen: Pregen) = Option.Id(pregen.id.toString())
+
+/** A new run once the player has chosen [pregen], as the engine plays it: the choice answered and its frame run. */
+fun aRunAs(pregen: Pregen, rules: DndSystem = THE_RULES): DndState {
+    val start = aNewRun(rules)
+    val frame = requireNotNull(rules.nextDecision(start)) { "No choice of character" }.answered(optionFor(pregen))
+    return start.after(rules.runFrame(frame, start, noDice()).events)
+}
+
+/** The state after folding the rules' own events among [events], in order. */
+fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->
+    when (occurrence) {
+        is Occurrence.Own -> state.apply(occurrence.event)
+        is Occurrence.Told -> state
+    }
+}
+
+val DndState.player: Actor get() = actors.getValue(ActorId.PLAYER)
+
+/** The same run with the player changed as [change] says. */
+fun DndState.withPlayer(change: (Actor) -> Actor): DndState =
+    DndState(actors.values.map { if (it.id == ActorId.PLAYER) change(it) else it }, gold, difficulty)
+
+val PERCEPTION_TO_SPOT_THE_AMBUSH = DndCheck.OfSkill(Skill.Perception, Dc.of(12))
+val ATHLETICS_TO_FORCE_THE_DOOR = DndCheck.OfSkill(Skill.Athletics, Dc.of(13))
+val PERSUASION_TO_CHARM_THE_PEDDLER = DndCheck.OfSkill(Skill.Persuasion, Dc.of(10))
+
+/** What a check came to, as a test compares it: its outcome, what happened, and every die rolled for it. */
+data class Checked(val outcome: Outcomes.Key, val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Roll>)
+
+/** The player's [check] in [state] on the seed named. */
+fun checked(state: DndState, check: DndCheck, seed: String): Checked {
+    val dice = seeded(seed)
+    val result = THE_RULES.resolveCheck(check, state, dice)
+    return Checked(result.outcome, result.events, dice.rolls)
+}
+
+/** The player's [check] in [state] on d20s showing [faces] in turn; the rolls are the faces it took. */
+fun checkedOn(state: DndState, check: DndCheck, vararg faces: Int): Checked {
+    val dice = ScriptedDice(faces.toList())
+    val result = THE_RULES.resolveCheck(check, state, dice)
+    return Checked(result.outcome, result.events, faces.take(faces.size - dice.left.size).map(::d20))
+}
+
+/** The player's roll as the log keeps it. */
+fun rolled(natural: Int, total: Int, dc: Int): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.RollReported(ActorId.PLAYER, natural, total, Dc.of(dc)))
+
+/** A d20 drawn from seeded dice, by the face it showed. */
+fun d20(face: Int) = Dice.Roll(20, face - 1)
+
+/** The player as a run starts: in the party with no character, 1 Hit Point, a whole turn and nothing else. */
+fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER) = Actor(
+    id = id,
+    side = Actor.Side.Party,
+    hp = 1,
+    tempHp = 0,
+    deathSaves = Actor.DeathSaves.None,
+    effects = emptyList(),
+    exhaustion = Actor.Exhaustion.of(0),
+    budget = Actor.Budget(action = true, bonusAction = true, reaction = true),
+    usedThisTurn = emptyList(),
+    spent = Actor.Spent.Nothing,
+    inventory = Actor.Inventory(emptyList(), emptyList()),
+)

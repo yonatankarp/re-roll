@@ -94,6 +94,12 @@ class CharacterBuild private constructor(
     /** The levels taken in each class. */
     val classLevels: Map<CharacterClass.Id, Level>
 
+    /** The character's level: every class's levels counted. */
+    val level: Level = Level.of(levels.size)
+
+    /** The proficiency bonus at the character's level. */
+    val proficiency: Int get() = level.proficiencyBonus
+
     /** The first class's saving throws: a class taken later gives none. */
     val savingThrows: Set<Ability> = levels.first().characterClass.savingThrows
 

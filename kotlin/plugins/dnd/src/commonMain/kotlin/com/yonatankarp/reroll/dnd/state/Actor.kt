@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -9,8 +10,8 @@ import kotlin.jvm.JvmInline
 /**
  * A creature in the run: its side, its Hit Points (never below 0; the maximum is its statistics', so every event that
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
- * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, and
- * what it carries.
+ * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
+ * it carries, the [build] of the character it plays, and whether it has Heroic Inspiration.
  */
 class Actor(
     val id: ActorId,
@@ -24,6 +25,10 @@ class Actor(
     usedThisTurn: List<TurnMark>,
     val spent: Spent,
     val inventory: Inventory,
+    // The two defaults keep the actors built before characters were chosen as they were.
+    /** The character it plays: null for the player before one is chosen, and for a creature with no build. */
+    val build: CharacterBuild? = null,
+    val heroicInspiration: Boolean = false,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -45,7 +50,12 @@ class Actor(
         usedThisTurn: List<TurnMark> = this.usedThisTurn,
         spent: Spent = this.spent,
         inventory: Inventory = this.inventory,
-    ) = Actor(id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory)
+        build: CharacterBuild? = this.build,
+        heroicInspiration: Boolean = this.heroicInspiration,
+    ) = Actor(
+        id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
+        heroicInspiration,
+    )
 
     enum class Side { Party, Enemy }
 
@@ -208,15 +218,18 @@ class Actor(
     override fun equals(other: Any?): Boolean = other is Actor && other.id == id && other.side == side &&
         other.hp == hp && other.tempHp == tempHp && other.deathSaves == deathSaves && other.effects == effects &&
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
-        other.spent == spent && other.inventory == inventory
+        other.spent == spent && other.inventory == inventory && other.build == build &&
+        other.heroicInspiration == heroicInspiration
 
-    override fun hashCode(): Int =
-        listOf(id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory).hashCode()
+    override fun hashCode(): Int = listOf(
+        id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
+        heroicInspiration,
+    ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
-            "inventory=$inventory)"
+            "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

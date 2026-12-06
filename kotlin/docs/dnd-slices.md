@@ -1391,6 +1391,98 @@ Deliberate difference: companions are NOT built here (TS `createRun` builds them
 arrive in D26 with creation. Until then a run with companions is refused by `createRun` with a typed finding, not
 silently changed. (If the engine's first D&D run needs companions earlier, pull the `autoPlay` half of D26 forward.)
 
+Deviations (D13 as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d13.ts`/`.out` run from the
+worktree, mutants `mutate-dnd-d13.py`, outputs `mutate-dnd-d13-*.out`):
+- Step 0: every seam D13 needs is in the kernel as it is. S1 (handlers get state and dice), S4 (`DndSystem(rulebook)`,
+  no kernel change), S5 (`OwnEvent`, `Occurrence.Told`/`Own`), S6 (`Decision<F, R>`, `OwnResume`) and S9
+  (`RunSetup.Member.Role`, settings by `SystemSetting.Id`). No kernel or testing file changed. Encounters are D14's,
+  so `AnyEncounter` is `Nothing` and `startEncounter` can't be called.
+- Packages: new `check` (`Dc`, `DndCheck`; reads `ability`) and `system` (`DndSystem`, `DndFrame`, `DndEffect`,
+  `DndPredicate`, `ChooseCharacter`, `Rulebook`, the ability check; reads `ability`, `character`, `check`,
+  `condition`, `dice`, `difficulty`, `state`). `character` gains `Pregen`; `state` now reads `character` (the build an
+  actor plays), `check` (`Dc` in `RollReported`) and `difficulty`. No cycle.
+- What the oracle shows (TS `createRun`, `nextDecision`, the `characterChosen` frame, `grantInspiration`,
+  `hasInspiration`, `resolveCheck` on seeds `check-0` to `check-19` for each pregen on perception DC 12, athletics DC 13
+  and persuasion DC 10, the same for the fighter and rogue Poisoned, Frightened, both, Prone, Blinded and at 1, 2 and 5
+  levels of Exhaustion, scripted faces, plain ability checks, and the test hero of `tests/ability-checks.test.ts`):
+  a pregen's check is one d20 plus the ability's modifier, the proficiency bonus with a skill it has (twice that with
+  expertise) and 2 less for each level of Exhaustion; Disadvantage from Poisoned or Frightened (out of a fight
+  `frightenedInSight` is true for any Frightened effect); none of the pregens' features, items or background tools
+  touches a check (no aid, tool, edge, floor or reroll applies to the three shipped checks). A failure adds
+  `gmOpportunity` after the roll, a success nothing. No natural 1 or 20 rule. A total can be below 0.
+- `DndSystem(rulebook)`: definition `dnd5.5e` 1.0.0, SDK `^1`, outcomes `success`/`failure`, one setting
+  (`difficulty`: story, normal, hard; normal by default). `createRun` gives each party member a fresh actor (party, 1
+  Hit Point, no build) and the difficulty chosen; an unknown or missing choice plays as normal, which is what TS's
+  absent difficulty reads as (`state.difficulty ?? "normal"`). `nextDecision` asks the player to choose a character
+  while it has no build, and nothing otherwise (no player, or a chosen character). The `CharacterChosen` frame gives
+  `CharacterChosen(player, build, equipment, the build's maximum Hit Points)`; the fold sets the build and Hit Points,
+  replaces what is carried and keeps what was stowed and Heroic Inspiration (as TS). `GrantInspiration` gives
+  `InspirationGranted(player)` even when it is already held; `HasInspiration` is false with no player.
+- `Rulebook` is only the pregens, in the content's order, which is the choice's order (TS lists them in `contentIds`
+  order). `Rulebook.of` refuses content with no pregen (no character could ever be had until creation, D26) and each id
+  given twice (the choice's options would clash). A pregen holds its build already resolved, so "a pregen's class
+  replaced by the same-named class of a higher-precedence plugin" (TS `pregenBuild`'s "fullest class") is the YAML
+  adapter's and the registry's (S12), not D&D's: the adapter hands over the build with the class that plays.
+- `Pregen(id, name, build, equipment)`: no `hero` (the character's own name), since `Actor` has no name and nothing
+  reads one; no species, since nothing here reads speed or traits. `DndCheck` is `OfSkill(skill, dc)` and
+  `OfAbility(ability, dc)` (the plan's `Skill`/`Ability` names would shadow the enums). The skill's optional paired
+  `ability` is not here: it means something only with the Skills with Different Abilities variant rule (without it,
+  TS makes a paired check that ability's plain check), and variant rules are D45's. `Tool` and `Feature` checks come
+  with D22 and the dungeon-features slice.
+- `Actor` gains `build` (null for the player before choosing) and `heroicInspiration`, and `DndState` gains
+  `difficulty`, all as last parameters with defaults so that D10 to D12's fixtures, being unified on the engine track,
+  need no change; the defaults go when those fixtures next change. `CharacterBuild` has no value equality, so actors
+  compare builds by identity. `CharacterBuild` now gives the character's `level` and `proficiency`, which `Character`
+  and the check both read.
+- Events: `CharacterChosen(actor, build, inventory, hp >= 1)`, `InspirationGranted(actor)`, and `RollReported(actor,
+  natural 1 to 20, total, dc)` with `success` as `total >= dc`. `RollReported` is the log's: it folds to the same
+  state and is not an event about an actor, so one for a creature not in the state changes nothing (TS has no reducer
+  case for it). Its `against` (always "check" here) and `label` (UI text) are left out; D16 brings `against` with the
+  attack roll.
+- Deliberate differences from TS:
+  - `Dc` is 1 or more; TS's schema takes any integer, and 0 or below would succeed on any roll a character without
+    Exhaustion makes. No shipped check has one.
+  - A party with a companion is refused by `createRun` with an `IllegalArgumentException`, never started without the
+    companion. The kernel's `createRun` returns a plain state, so there is no seam for a typed refusal; a factory the
+    engine never calls would have no reader. Owed: a typed result from `createRun` (E10) or companions built (D26),
+    whichever comes first.
+  - `decidePolicy` fails on the choice of character: only the player answers it (TS's policy throws on it too, as
+    the player has no build to read).
+  - The choice offers only the pregens: TS also offers "Create a new character" (hidden), a "Ready hero" per class and
+    "Build a hero yourself", which are creation's (D26). It is not `revisable` (the session layer's, with creation).
+  - Untrained armour's Disadvantage on Strength and Dexterity checks is not here: it needs the character's equipment
+    resolved by id (owed `Item.Id`, D22) and no pregen wears armour it isn't trained in. It comes with the slice that
+    first resolves the inventory into what is worn (D14 or D16, which need `Character` for actions and Armor Class).
+- `DndState.difficulty` has no reader in main code yet: the run takes the setting as it starts, as TS's `createRun`
+  does, a D13 test fails if it is lost, and D17 (the party's share of damage) is its first reader.
+- The one case of `tests/ability-checks.test.ts` that runs on shipped data (its test hero without traits, athletics DC
+  15 on a 5) is the same sum as the fighter pregen's athletics check (Strength 17, trained through its background), so
+  it has no test of its own; the others need made-up features this slice does not model.
+- Tests: 91 in fourteen classes, scenarios from named fixtures (`SRD_FIGHTER` and the other pregens, `aNewRun`,
+  `aRunAs`, `theFighter(conditions, exhaustion)`), each seeded case on the seed the oracle names with the dice drawn.
+- Mutation: 71 mutants against D13's own test classes only (`system.*`, `DcTest`, `PregenTest`,
+  `CharacterChosenTest`, `RollReportedTest`, `CharacterOnActorTest`); the control (D4's Story share) survives as it
+  should, and all 70 others are killed. One survived the first run (a roll reported dropping the difficulty) and the
+  roll-reported test now starts from a state with gold and Hard difficulty. The script records which tests fail for
+  each mutant: every one of the 91 kills at least one.
+
+Owed by later slices (from D13):
+- A typed refusal of a party with companions: E10 (`createRun` returning a result) or D26 (companions built).
+- Untrained armour's Disadvantage on Strength and Dexterity checks, with the inventory resolved into what is worn:
+  D14 or D16. Frightened's "source in sight" in a fight: D16, with sight.
+- The rest of TS's check pipeline, each with the content that needs it: Advantage and Disadvantage modifiers on checks
+  (`hasFlag`, zones), tool checks and tool proficiency (D22), scene aids and chance items, `with` (whom a check is made
+  with), Halfling Luck's rerolled ones, Lucky, Reliable Talent and score floors, Jack of All Trades, check bonuses and
+  dice from effects (Guidance, Bless), rescues, Help, once-only bonuses, natural-one passives, and a skill paired with
+  another ability (D45).
+- Passed on, not done here (each was assigned to D13 before the plan was cut this way): D8's action cost and D9a's
+  targeting and range on known actions, the `ArmorClass` type decision, and the Champion's Improved Critical: D16,
+  with the attack roll. `concentrationDc` and spell save DCs as a `Dc`: D17 and D21, their first readers. D12's
+  fractional gold rounding for a scene's fare: the slice that ports scene effects. `Background.Id` and the
+  Rulebook's other lookups by id: the YAML adapter, which resolves ids; `Monster.Id`: D14.
+- The player's name (`RunSetup.Member.name`, the pregen's `hero`), the choice's creation options and `revisable`,
+  `contentKinds` (empty until the content adapter reads them), and variant rule settings: the UI, D26, E14 and D45.
+
 **D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
 Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two
 rows, the three encounter options), the turn decision with only Pass, ending a turn, advancing to the next

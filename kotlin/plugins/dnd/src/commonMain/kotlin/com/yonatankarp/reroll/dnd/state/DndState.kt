@@ -1,13 +1,19 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.health.DeathSave
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.system.SystemState
 
-/** What the D&D rules keep about a run: its actors, each under its own id, and the party's [gold]. */
-class DndState(actors: List<Actor>, val gold: Coins = Coins.None) : SystemState {
+/**
+ * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], and the [difficulty] the
+ * player chose.
+ */
+// The default difficulty keeps the states built before it was chosen as they were.
+class DndState(actors: List<Actor>, val gold: Coins = Coins.None, val difficulty: Difficulty = Difficulty.Normal) :
+    SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
     init {
@@ -16,7 +22,8 @@ class DndState(actors: List<Actor>, val gold: Coins = Coins.None) : SystemState 
 
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
-        is DndEvent.GoldSpent -> DndState(actors.values.toList(), gold lessUpTo event.gold)
+        is DndEvent.GoldSpent -> DndState(actors.values.toList(), gold lessUpTo event.gold, difficulty)
+        is DndEvent.RollReported -> this
         is DndEvent.ToActor -> applyToActor(event)
     }
 
@@ -50,16 +57,23 @@ class DndState(actors: List<Actor>, val gold: Coins = Coins.None) : SystemState 
                 inventory = Actor.Inventory(actor.inventory.items + event.items, actor.inventory.stowed + event.stowed),
             )
             is DndEvent.GearChanged -> actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed))
+            is DndEvent.CharacterChosen -> actor.copy(
+                build = event.build,
+                hp = event.hp,
+                inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
+            )
+            is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
         }
         val found = if (event is DndEvent.TreasureFound) event.gold else Coins.None
-        return DndState(actors.values.map { if (it.id == actor.id) changed else it }, gold + found)
+        return DndState(actors.values.map { if (it.id == actor.id) changed else it }, gold + found, difficulty)
     }
 
-    override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold
+    override fun equals(other: Any?): Boolean =
+        other is DndState && other.actors == actors && other.gold == gold && other.difficulty == difficulty
 
-    override fun hashCode(): Int = listOf(actors, gold).hashCode()
+    override fun hashCode(): Int = listOf(actors, gold, difficulty).hashCode()
 
-    override fun toString(): String = "DndState(${actors.values}, gold=${gold.copper})"
+    override fun toString(): String = "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty)"
 }
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
