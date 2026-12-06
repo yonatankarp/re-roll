@@ -23,6 +23,9 @@ classDiagram
     class `DndFrame.CharacterChosen` {
         +pregen: Pregen
     }
+    class `DndFrame.CheckCombatEnd` {
+        <<data object>>
+    }
     class `DndFrame.EndTurn` {
         <<data object>>
     }
@@ -53,8 +56,9 @@ classDiagram
     }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
+        +isGear(item: ContentId) Boolean
         +monster(monster: ContentId) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, monsters: Map#lt;ContentId, Monster#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, held: Set#lt;ContentId#gt;, monsters: Map#lt;ContentId, Monster#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
     }
     class `Rulebook.Finding` {
@@ -89,6 +93,7 @@ classDiagram
     }
     `DndEffect` <|.. `DndEffect.GrantInspiration`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
+    `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.EndTurn`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`

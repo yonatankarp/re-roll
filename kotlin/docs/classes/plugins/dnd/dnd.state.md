@@ -90,9 +90,13 @@ classDiagram
     }
     class `Combat` {
         ~at(index: Int, round: Int) Combat
+        +calmRounds: Int
         +current: ActorId
         +encounter: Encounter.Id
+        ~hurt() Combat
         +index: Int
+        +loot: DndEncounter.Loot?
+        +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +placement: Placement
         +round: Int
@@ -115,9 +119,14 @@ classDiagram
         +hp: Int
         +inventory: List#lt;ContentId#gt;
     }
+    class `DndEvent.CombatEnded` {
+        <<data object>>
+    }
     class `DndEvent.CombatStarted` {
         +encounter: Encounter.Id
+        +loot: DndEncounter.Loot?
         +monsters: List#lt;Actor#gt;
+        +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +placement: Placement
     }
@@ -274,6 +283,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.RollReported`

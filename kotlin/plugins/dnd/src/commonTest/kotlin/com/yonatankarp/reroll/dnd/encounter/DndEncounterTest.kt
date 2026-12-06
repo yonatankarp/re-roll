@@ -5,9 +5,11 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemapOf
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 private val GOBLIN = requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))
 private val CHIEF = requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))
@@ -17,7 +19,7 @@ private val ROADSIDE = Encounter.Id("roadside")
 private val ROAD_MAP = battlemapOf(ROAD, listOf(Square(2, 4)), listOf(Square(9, 4), Square(9, 6), Square(10, 5)))
 
 private fun findingsOf(fielded: List<DndEncounter.Fielded>, withMap: Boolean = true) =
-    when (val result = DndEncounter.of(ROADSIDE, fielded, ROAD_MAP.takeIf { withMap })) {
+    when (val result = DndEncounter.of(ROADSIDE, fielded, ROAD_MAP.takeIf { withMap }, null)) {
         is DndEncounter.Result.Built -> emptyList()
         is DndEncounter.Result.Refused -> result.findings
     }
@@ -90,12 +92,58 @@ class DndEncounterTest {
         val expected = listOf(CHIEF, GOBLIN)
 
         // When
-        val actual = when (val result = DndEncounter.of(ROADSIDE, fielded, null)) {
+        val actual = when (val result = DndEncounter.of(ROADSIDE, fielded, null, null)) {
             is DndEncounter.Result.Built -> result.encounter.references
             is DndEncounter.Result.Refused -> result.findings
         }
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter names its loot's items after its monsters`() {
+        // Given
+        val potion = requireNotNull(ContentId.parse("srd52:item/potion-of-healing"))
+        val loot = DndEncounter.Loot(Coins.of(3000), listOf(potion))
+        val expected = listOf(GOBLIN, potion)
+
+        // When
+        val fielded = listOf(DndEncounter.Fielded(GOBLIN, 1))
+        val actual = when (val result = DndEncounter.of(ROADSIDE, fielded, null, loot)) {
+            is DndEncounter.Result.Built -> result.encounter.references
+            is DndEncounter.Result.Refused -> result.findings
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `loot keeps its own copy of its items`() {
+        // Given
+        val items = mutableListOf(requireNotNull(ContentId.parse("srd52:item/potion-of-healing")))
+        val loot = DndEncounter.Loot(Coins.of(3000), items)
+        val expected = items.toList()
+
+        // When
+        items.clear()
+        val actual = loot.items
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `loot apart only in its items is not the same`() {
+        // Given
+        val potion = requireNotNull(ContentId.parse("srd52:item/potion-of-healing"))
+        val expected = DndEncounter.Loot(Coins.of(3000), listOf(potion))
+
+        // When
+        val actual = DndEncounter.Loot(Coins.of(3000), emptyList())
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }

@@ -30,10 +30,16 @@ class DndState(
         is DndEvent.RollReported -> this
         is DndEvent.CombatStarted -> copy(
             actors = actors.values.toList() + event.monsters,
-            combat = Combat(event.encounter, event.order, 0, 1, event.placement),
+            combat = Combat(event.encounter, event.order, 0, 1, event.placement, event.options, event.loot, 0),
         )
+        is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
         is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = gold + event.gold)
+        // Damage beyond what Temporary Hit Points take breaks a fight's calm.
+        is DndEvent.Damaged -> copy(
+            actors = actorsAfter(event),
+            combat = combat?.takeIf { event.amount <= actors.getValue(event.actor).tempHp } ?: combat?.hurt(),
+        )
         is DndEvent.ToActor -> copy(actors = actorsAfter(event))
     }
 
@@ -66,6 +72,20 @@ class DndState(
             combat = turn,
         )
     }
+
+    // Only the party stays once a fight is over: the downed get up, the dead stay dead, and nothing lasts past it.
+    private fun ended(): DndState = copy(
+        actors = actors.values.filter { it.side == Actor.Side.Party }.map {
+            it.copy(
+                hp = if (it.isDown && !it.isDead) 1 else it.hp,
+                deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
+                effects = emptyList(),
+                budget = Actor.Budget.Whole,
+                usedThisTurn = emptyList(),
+            )
+        },
+        combat = null,
+    )
 
     // Every event about an actor is about one in the state: the rules made it for one.
     private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {

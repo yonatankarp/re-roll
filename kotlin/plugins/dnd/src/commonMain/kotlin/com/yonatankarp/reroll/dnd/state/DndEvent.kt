@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -166,13 +167,16 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
-     * and [placement] is where each stood.
+     * [placement] is where each stood, [options] what the adventure planned for how it may end, and [loot] what the
+     * party finds if it wins.
      */
     class CombatStarted(
         val encounter: Encounter.Id,
         monsters: List<Actor>,
         order: List<ActorId>,
         val placement: Placement,
+        val options: Encounter.Options,
+        val loot: DndEncounter.Loot?,
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
@@ -183,14 +187,20 @@ sealed interface DndEvent : SystemEvent {
 
         override fun equals(other: Any?): Boolean = other is CombatStarted && other.encounter == encounter &&
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
-            other.placement.positions == placement.positions
+            other.placement.positions == placement.positions && other.options == options && other.loot == loot
 
         override fun hashCode(): Int =
-            listOf(encounter, monsters, order, placement.grid, placement.positions).hashCode()
+            listOf(encounter, monsters, order, placement.grid, placement.positions, options, loot).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
-            "grid=${placement.grid}, positions=${placement.positions})"
+            "grid=${placement.grid}, positions=${placement.positions}, options=$options, loot=$loot)"
     }
+
+    /**
+     * The fight ended: the monsters leave, and the party gets back its whole turn, up from 0 Hit Points at 1 unless
+     * dead, with no Death Saving Throws counted unless dead, and with no effect left on it.
+     */
+    data object CombatEnded : DndEvent
 
     /** The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round. */
     data object TurnAdvanced : DndEvent

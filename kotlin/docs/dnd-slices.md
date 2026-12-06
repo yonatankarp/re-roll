@@ -1729,6 +1729,45 @@ Owed by later slices (from D14a):
 - D21: effects ending as a turn starts (`ends`). D26: Alert's Initiative Swap and companions' Initiative.
 - The policy beyond the first choice (tactics, D20); surprise and the rest of the start's riders with their slices.
 
+Deviations (D14b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mutate-dnd-d14b-*.out`):
+- Merged `origin/claude/kotlin-dnd` first (engine slices 16 and 17, and the kernel's `NarrativeEvent.PartyDefeated`,
+  which the engine track added itself); D14b reads that event as it is and changes no kernel file.
+- What the oracle shows (TS `startEncounter` with each set of options on the rearguard, a fight of passes to its
+  stand-off under each set, `damaged` against a fight's calm, `checkCombatEnd` in eleven fights set up by hand and
+  one more for the round 1 survivor, `combatEnded` folded, and a Death Saving Throw followed by the frames it gives):
+  - The fight keeps `canFlee`, `standOffWins` and `defeatContinues` and the loot. Each round begun counts a calm
+    round; damage past what Temporary Hit Points take breaks the calm. When the turn passes into a fight's tenth calm
+    round in a row (from round 10 into 11, with no one hurt), the events are `turnAdvanced`, the encounter ended
+    (fled with a way out that is not only the story's retreat, else won) and `combatEnded`, with no loot.
+  - `checkCombatEnd`: the player dead (whatever else stands) or the whole party down with a foe standing gives
+    `partyDefeated` alone, the fight left as it is; but the party down with the player alive and a defeat to carry
+    on from ends it as lost. No foe standing (the party down too) is a win, and the loot is found after it:
+    `treasureFound` for the player, its weapons, armour and shields stowed.
+  - `combatEnded` leaves only the party: each with its whole turn, no once-a-turn marks and no effect, up at 1 Hit
+    Point from 0 unless dead, with its Death Saving Throws cleared unless dead. Purse and difficulty stay.
+  - A Death Saving Throw is followed by `checkCombatEnd`, then the end of the turn.
+- Built: `DndEncounter.Loot(gold, items)` (references after the monsters); `Combat` gains `options`, `loot` and
+  `calmRounds`, as does `CombatStarted` (options and loot); event `CombatEnded`; frame `CheckCombatEnd`; the stand-off
+  in the end of a turn (looking at the state after the turn passes, as TS does); `Rulebook.isGear` over the armour
+  and the weapons and shields it is given (TS `WORN_TYPES`, by the item's type).
+- Not built, each with its reader: the gear step after the loot (TS `gearStep`, choosing what to wear, D22);
+  `gainRolls` (an item's pools rolled as it is found, D36); `breathAgainEvents` (water, its slice); effects that
+  outlast a fight (`lingers`, D23 with rests, and effects a foe left, its slices): with none modelled every effect
+  ends with the fight, as TS's own path for an effect with no `lingers`; thrown weapons gathered (D16 or the
+  throwing slice); familiars', companions' and retinues' Hit Points kept (their slices); a sealed creature counting as
+  beaten, a controlled one's side, and a familiar that can't fight on alone (their slices).
+- Tests: 39 new (`FightEndTest` 12, `StandOffTest` 4, `FightEndFoldTest` 6, `CalmRoundsTest` 7, and in
+  `FightStartTest`, `DndEncounterTest`, `RulebookTest` and `CombatTest` the options, loot, gear and sameness), and
+  `DeathSavingTest` now expects the check after each throw and the party defeated when the player dies.
+- Mutation: 52 mutants against D14b's test classes (those nine), the control surviving and all 51 others killed; two
+  survived the first run (the whole party down with every foe down, and loot apart only in its items) and the tests
+  named above were added for them. Every new test kills at least one.
+
+Owed by later slices (from D14b):
+- D22: the gear step after loot is found. D36: an item's pools rolled as it is found. D23: effects that linger past
+  a fight. The checks of whether a fight is over after attacks (D16, D17), where TS asks it after every action.
+
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
 terrain from the map, and other creatures' squares.

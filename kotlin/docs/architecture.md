@@ -170,7 +170,7 @@ in `domain/story`'s and `domain/run`'s build files, not edges of main code, and 
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D14a; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
+| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D14b; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
 | `domain/run` | built in part at `d04d708`: `run.state` (slice 16) and `run.start` (slice 17); the turn and the log, slices 18 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17]; [18][p18] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
@@ -296,6 +296,7 @@ flowchart BT
             package_dnd_creature --> package_dnd_formula
             package_dnd_damage --> package_dnd_formula
             package_dnd_encounter --> package_dnd_grid
+            package_dnd_encounter --> package_dnd_treasure
             package_dnd_equipment --> package_dnd_ability
             package_dnd_equipment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_dice
@@ -314,6 +315,7 @@ flowchart BT
             package_dnd_state --> package_dnd_condition
             package_dnd_state --> package_dnd_dice
             package_dnd_state --> package_dnd_difficulty
+            package_dnd_state --> package_dnd_encounter
             package_dnd_state --> package_dnd_grid
             package_dnd_state --> package_dnd_health
             package_dnd_state --> package_dnd_treasure
@@ -441,7 +443,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D14a)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D14b)
 
 ```mermaid
 flowchart BT
@@ -463,7 +465,7 @@ flowchart BT
     dnd_treasure["dnd.treasure<br/>package · built<br/>coins"]
     dnd_difficulty["dnd.difficulty<br/>package · built<br/>the difficulty setting"]
     dnd_check["dnd.check<br/>package · built<br/>a scene's check and its DC"]
-    dnd_encounter["dnd.encounter<br/>package · built<br/>an adventure's fight: its monsters and map"]
+    dnd_encounter["dnd.encounter<br/>package · built<br/>an adventure's fight: its monsters, map and loot"]
     dnd_state["dnd.state<br/>package · built<br/>DndState, actors, DndEvent, active effects"]
     dnd_system["dnd.system<br/>package · built<br/>DndSystem, its Rulebook, frames, effects, predicates"]
 
@@ -478,6 +480,7 @@ flowchart BT
     dnd_character --> dnd_spellcasting
     dnd_check --> dnd_ability
     dnd_encounter --> dnd_grid
+    dnd_encounter --> dnd_treasure
     dnd_creature --> dnd_ability
     dnd_creature --> dnd_action
     dnd_creature --> dnd_formula
@@ -500,6 +503,7 @@ flowchart BT
     dnd_state --> dnd_condition
     dnd_state --> dnd_dice
     dnd_state --> dnd_difficulty
+    dnd_state --> dnd_encounter
     dnd_state --> dnd_grid
     dnd_state --> dnd_health
     dnd_state --> dnd_treasure
@@ -517,7 +521,7 @@ flowchart BT
     dnd_system --> dnd_state
 ```
 
-What each D&D package imports from the kernel (built, D14a); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built, D14b); packages not listed import nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|
@@ -588,15 +592,15 @@ dnd.check -> dnd.ability, kernel.check
 dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
 dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
-dnd.encounter -> dnd.grid, kernel.content, kernel.encounter
+dnd.encounter -> dnd.grid, dnd.treasure, kernel.content, kernel.encounter
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
 dnd.feature -> kernel.content
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid -> kernel.actor
 dnd.monster -> dnd.ability, dnd.action, dnd.creature
 dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
-dnd.state -> dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.grid, dnd.health, dnd.treasure,
-             kernel.actor, kernel.content, kernel.encounter, kernel.event, kernel.system
+dnd.state -> dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter, dnd.grid, dnd.health,
+             dnd.treasure, kernel.actor, kernel.content, kernel.encounter, kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter,
               dnd.equipment, dnd.grid, dnd.health, dnd.monster, dnd.state, kernel.actor, kernel.check, kernel.content,
               kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,

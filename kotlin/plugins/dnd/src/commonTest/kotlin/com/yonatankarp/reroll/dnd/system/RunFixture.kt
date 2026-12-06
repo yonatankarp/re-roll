@@ -31,6 +31,9 @@ val SRD_MONSTERS = mapOf(
     requireNotNull(ContentId.parse("goblin-ambush:monster/chief")) to SrdMonsters.goblinChief,
 )
 
+/** The weapons and shields the pregens start with, under their SRD item ids. */
+val SRD_HELD = setOf("longsword", "shortbow", "shortsword", "mace", "dagger", "shield").map(::srdItem).toSet()
+
 /** The armour the pregens start in, under its SRD item ids, as the rulebook knows it. */
 val SRD_ARMOUR = mapOf(
     srdItem("chain-mail") to SrdEquipment.chainMail,
@@ -39,7 +42,7 @@ val SRD_ARMOUR = mapOf(
 )
 
 fun rulebookOf(vararg pregens: Pregen): Rulebook =
-    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_MONSTERS)) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_HELD, SRD_MONSTERS)) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
     }

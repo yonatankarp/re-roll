@@ -2,12 +2,14 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
 import com.yonatankarp.reroll.dnd.system.aFight
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.goblin
 import com.yonatankarp.reroll.dnd.system.placed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.dnd.system.REARGUARD_LOOT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -21,17 +23,19 @@ private val ROADSIDE = Encounter.Id("roadside")
 private val ON_THE_ROAD = placed(16, 11, PLAYER to Square(2, 4), GOBLIN to Square(9, 4))
 
 private fun aCombat(index: Int = 0, round: Int = 1, placement: Placement = ON_THE_ROAD) =
-    Combat(ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement)
+    Combat(ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement, NO_WAY_OUT, null, 0)
 
 class CombatTest {
     @Test
     fun `a fight begun brings its monsters in after everyone already there, at the top of round 1`() {
         // Given
         val run = DndState(listOf(fighter(PLAYER)))
-        val begun = DndEvent.CombatStarted(ROADSIDE, listOf(goblin(GOBLIN)), listOf(GOBLIN, PLAYER), ON_THE_ROAD)
+        val begun = DndEvent.CombatStarted(
+            ROADSIDE, listOf(goblin(GOBLIN)), listOf(GOBLIN, PLAYER), ON_THE_ROAD, NO_WAY_OUT, null,
+        )
         val expected = DndState(
             listOf(fighter(PLAYER), goblin(GOBLIN)),
-            combat = Combat(ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD),
+            combat = Combat(ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD, NO_WAY_OUT, null, 0),
         )
 
         // When
@@ -156,7 +160,7 @@ class CombatTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            DndEvent.CombatStarted(ROADSIDE, emptyList(), emptyList(), ON_THE_ROAD)
+            DndEvent.CombatStarted(ROADSIDE, emptyList(), emptyList(), ON_THE_ROAD, NO_WAY_OUT, null)
         }.message
 
         // Then
@@ -167,7 +171,7 @@ class CombatTest {
     fun `a fight's start keeps its own copy of the order`() {
         // Given
         val order = mutableListOf(PLAYER, GOBLIN)
-        val begun = DndEvent.CombatStarted(ROADSIDE, emptyList(), order, ON_THE_ROAD)
+        val begun = DndEvent.CombatStarted(ROADSIDE, emptyList(), order, ON_THE_ROAD, NO_WAY_OUT, null)
         val expected = listOf(PLAYER, GOBLIN)
 
         // When
@@ -181,10 +185,10 @@ class CombatTest {
     @Test
     fun `fight starts apart only in where someone stood are not the same`() {
         // Given
-        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD)
+        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, null)
 
         // When
-        val actual = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), placed(16, 11))
+        val actual = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), placed(16, 11), NO_WAY_OUT, null)
 
         // Then
         assertNotEquals(expected, actual)
@@ -201,5 +205,70 @@ class CombatTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in how they may end are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = Combat(
+            ROADSIDE, listOf(PLAYER, GOBLIN), 0, 1, ON_THE_ROAD, Encounter.Options(true, false, false), null, 0,
+        )
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in their loot are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = Combat(ROADSIDE, listOf(PLAYER, GOBLIN), 0, 1, ON_THE_ROAD, NO_WAY_OUT, REARGUARD_LOOT, 0)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in their calm rounds are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = Combat(ROADSIDE, listOf(PLAYER, GOBLIN), 0, 1, ON_THE_ROAD, NO_WAY_OUT, null, 1)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fight starts apart only in their loot are not the same`() {
+        // Given
+        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, null)
+
+        // When
+        val actual =
+            DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, REARGUARD_LOOT)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fight starts apart only in how they may end are not the same`() {
+        // Given
+        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, null)
+
+        // When
+        val actual = DndEvent.CombatStarted(
+            ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, Encounter.Options(true, true, false), null,
+        )
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }

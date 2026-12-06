@@ -7,18 +7,24 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * The run's content as the D&D rules read it: the [pregens] the player may choose from, in the order the content lists
- * them, the armour among its items, and its monsters. Built only by [Rulebook.of].
+ * them, the armour among its items, the weapons and shields among them, and its monsters. Built only by [Rulebook.of].
  */
 class Rulebook private constructor(
     pregens: List<Pregen>,
     armour: Map<ContentId, Armor>,
+    held: Set<ContentId>,
     monsters: Map<ContentId, Monster>,
 ) {
     val pregens: List<Pregen> = pregens.toList()
 
     private val armour: Map<ContentId, Armor> = armour.toMap()
 
+    private val held: Set<ContentId> = held.toSet()
+
     private val monsters: Map<ContentId, Monster> = monsters.toMap()
+
+    /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
+    fun isGear(item: ContentId): Boolean = item in armour || item in held
 
     /** The armour [item] is, or null when it is no armour. */
     fun armor(item: ContentId): Armor? = armour[item]
@@ -44,13 +50,18 @@ class Rulebook private constructor(
 
     companion object {
         /** The rulebook, or everything wrong with the content: no pregen, then each pregen id given again, once. */
-        fun of(pregens: List<Pregen>, armour: Map<ContentId, Armor>, monsters: Map<ContentId, Monster>): Result {
+        fun of(
+            pregens: List<Pregen>,
+            armour: Map<ContentId, Armor>,
+            held: Set<ContentId>,
+            monsters: Map<ContentId, Monster>,
+        ): Result {
             val findings = buildList {
                 if (pregens.isEmpty()) add(Finding.NoPregen)
                 pregens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add(Finding.PregenTwice(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(Rulebook(pregens, armour, monsters))
+            return Result.Built(Rulebook(pregens, armour, held, monsters))
         }
     }
 }

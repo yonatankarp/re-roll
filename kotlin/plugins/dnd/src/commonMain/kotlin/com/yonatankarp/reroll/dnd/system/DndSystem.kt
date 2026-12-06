@@ -62,13 +62,12 @@ class DndSystem(private val rulebook: Rulebook) :
         return CheckResult(FAILURE, listOf(Occurrence.Own(rolled), Occurrence.Told(NarrativeEvent.GmOpportunity)))
     }
 
-    /** How a fight may end is not read yet: nothing ends a fight so far. */
     override fun startEncounter(
         encounter: DndEncounter,
         options: Encounter.Options,
         state: DndState,
         dice: Dice,
-    ): Result = SystemResult(events = startFight(encounter, state, rulebook, dice))
+    ): Result = SystemResult(events = startFight(encounter, options, state, rulebook, dice))
 
     override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> {
@@ -80,11 +79,11 @@ class DndSystem(private val rulebook: Rulebook) :
             TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
             TurnChoice.DeathSave -> SystemResult(
                 events = state.actors.getValue(frame.actor).deathSaving(dice),
-                next = listOf(Next.Run(DndFrame.EndTurn)),
+                next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
             )
         }
-        DndFrame.EndTurn ->
-            if (state.combat == null) SystemResult() else SystemResult(listOf(Occurrence.Own(DndEvent.TurnAdvanced)))
+        DndFrame.EndTurn -> endTurn(state)
+        DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -138,6 +137,15 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     private fun options(turn: TurnOf) = turn.choices.map { it.option }
+
+    /** The turn passes on; a fight whose tenth round in a row with no one hurt has just begun ends as a stand-off. */
+    private fun endTurn(state: DndState): Result {
+        val combat = state.combat ?: return SystemResult()
+        val passed = Occurrence.Own(DndEvent.TurnAdvanced)
+        val calm = state.apply(DndEvent.TurnAdvanced).combat?.calmRounds ?: 0
+        if (calm < STAND_OFF_ROUNDS) return SystemResult(listOf(passed))
+        return SystemResult(listOf(passed) + standOff(combat))
+    }
 
     private companion object {
         val SUCCESS = Outcomes.Key("success")

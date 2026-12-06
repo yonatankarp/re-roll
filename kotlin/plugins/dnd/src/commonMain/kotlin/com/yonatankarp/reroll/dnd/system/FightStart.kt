@@ -11,16 +11,19 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative, the party that still lives first and then the monsters as
- * listed, and each side takes its place on the map, or in rows without one.
+ * listed, and each side takes its place on the map, or in rows without one. The fight keeps the adventure's [options]
+ * for how it may end, and the encounter's loot.
  */
 internal fun startFight(
     encounter: DndEncounter,
+    options: Encounter.Options,
     state: DndState,
     rulebook: Rulebook,
     dice: Dice,
@@ -43,7 +46,9 @@ internal fun startFight(
     val placement = encounter.battlemap?.place(partyIds, monsterIds) ?: Placement.sides(partyIds, monsterIds)
     return listOf(
         Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
-        Occurrence.Own(DndEvent.CombatStarted(encounter.id, monsters.map { it.first }, order, placement)),
+        Occurrence.Own(
+            DndEvent.CombatStarted(encounter.id, monsters.map { it.first }, order, placement, options, encounter.loot),
+        ),
     )
 }
 

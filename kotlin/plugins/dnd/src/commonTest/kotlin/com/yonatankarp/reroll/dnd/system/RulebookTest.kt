@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 private fun findingsOf(vararg pregens: Pregen): List<Rulebook.Finding> =
-    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_MONSTERS)) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_HELD, SRD_MONSTERS)) {
         is Rulebook.Result.Built -> emptyList()
         is Rulebook.Result.Refused -> result.findings
     }
@@ -33,7 +33,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the pregens`() {
         // Given
         val given = mutableListOf(SRD_FIGHTER)
-        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR, SRD_MONSTERS)) {
+        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR, SRD_HELD, SRD_MONSTERS)) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }
@@ -125,7 +125,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the armour`() {
         // Given
         val given = mutableMapOf(srdItem("leather-armor") to SrdEquipment.leatherArmor)
-        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given, SRD_MONSTERS)) {
+        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given, SRD_HELD, SRD_MONSTERS)) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }
@@ -134,6 +134,19 @@ class RulebookTest {
         // When
         given.clear()
         val actual = rulebook.armor(srdItem("leather-armor"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `armour, weapons and shields are gear, anything else is not`() {
+        // Given
+        val items = listOf("scale-mail", "longsword", "shield", "potion-of-healing").map(::srdItem)
+        val expected = listOf(true, true, true, false)
+
+        // When
+        val actual = items.map(SRD_RULEBOOK::isGear)
 
         // Then
         assertEquals(expected, actual)

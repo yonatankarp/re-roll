@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -167,6 +168,22 @@ class FightStartTest {
         // When
         val fighting = fighter.fighting(REARGUARD_FIGHT, "start-1")
         val actual = fighting.actors.keys.toList() to (fighting.combat?.current to fighting.combat?.round)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight keeps what the adventure planned for how it may end, and the loot`() {
+        // Given
+        val plan = Encounter.Options(canFlee = true, standOffWins = false, defeatContinues = true)
+        val expected = plan to REARGUARD_LOOT
+
+        // When
+        val combat = aRunAs(SRD_FIGHTER).let {
+            it.after(THE_RULES.startEncounter(REARGUARD_FIGHT, plan, it, seeded("start-3")).events).combat
+        }
+        val actual = combat?.options to combat?.loot
 
         // Then
         assertEquals(expected, actual)

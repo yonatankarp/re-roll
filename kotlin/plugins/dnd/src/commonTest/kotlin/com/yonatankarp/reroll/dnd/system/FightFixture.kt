@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -14,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -30,8 +32,13 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 val GOBLIN_WARRIOR = requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))
 val GOBLIN_CHIEF = requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))
 
-fun encounterOf(id: String, battlemap: Battlemap?, vararg fielded: DndEncounter.Fielded): DndEncounter =
-    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap)) {
+fun encounterOf(
+    id: String,
+    battlemap: Battlemap?,
+    vararg fielded: DndEncounter.Fielded,
+    loot: DndEncounter.Loot? = null,
+): DndEncounter =
+    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap, loot)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> error("Refused: ${result.findings}")
     }
@@ -45,12 +52,19 @@ val ROADSIDE_FIGHT = encounterOf(
     DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
 )
 
-/** A goblin warrior and the goblin chief further down the road. */
+/** The rearguard's loot: 30 gold pieces, a Potion of Healing, a Ring of Protection and scale mail. */
+val REARGUARD_LOOT = DndEncounter.Loot(
+    Coins.of(3000),
+    listOf("potion-of-healing", "ring-of-protection", "scale-mail").map(::srdItem),
+)
+
+/** A goblin warrior and the goblin chief further down the road, guarding [REARGUARD_LOOT]. */
 val REARGUARD_FIGHT = encounterOf(
     "rearguard",
     battlemapOf(ROAD, squares(5 to 4, 5 to 5, 5 to 6, 4 to 5), squares(10 to 2, 10 to 7, 11 to 4)),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 1),
     DndEncounter.Fielded(GOBLIN_CHIEF, 1),
+    loot = REARGUARD_LOOT,
 )
 
 /** The roadside fight with no map: the sides face each other in rows. */
@@ -90,10 +104,22 @@ fun aFreshGoblin(id: ActorId, hp: Int = 10) = fighter(id, Actor.Side.Enemy, hp =
 fun conditioned(condition: Condition) =
     ActiveEffect(ActiveEffect.Source.of("test:effect"), ActorId.PLAYER, ActiveEffect.What.Has(condition))
 
-/** A fight between [actors] already going on: their turns in the order listed, [index]'s turn of [round]. */
-fun aFight(vararg actors: Actor, index: Int = 0, round: Int = 1) = DndState(
+val A_FIGHT = Encounter.Id("test")
+
+/**
+ * A fight between [actors] already going on: their turns in the order listed, [index]'s turn of [round], [calmRounds]
+ * since anyone was hurt, with no way out and no loot unless the test says otherwise.
+ */
+fun aFight(
+    vararg actors: Actor,
+    index: Int = 0,
+    round: Int = 1,
+    options: Encounter.Options = NO_WAY_OUT,
+    loot: DndEncounter.Loot? = null,
+    calmRounds: Int = 0,
+) = DndState(
     actors.toList(),
-    combat = Combat(Encounter.Id("test"), actors.map { it.id }, index, round, placed(10, 10)),
+    combat = Combat(A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), options, loot, calmRounds),
 )
 
 /** What a fight's start came to, as a test compares it: what happened, and every die rolled for it. */
@@ -102,7 +128,7 @@ data class Begun(val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Ro
 /** What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement]. */
 fun aStart(encounter: DndEncounter, monsters: List<Actor>, order: List<ActorId>, placement: Placement) = listOf(
     Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
-    Occurrence.Own(DndEvent.CombatStarted(encounter.id, monsters, order, placement)),
+    Occurrence.Own(DndEvent.CombatStarted(encounter.id, monsters, order, placement, NO_WAY_OUT, encounter.loot)),
 )
 
 /** Where everyone stands on a grid of [width] by [height]. */

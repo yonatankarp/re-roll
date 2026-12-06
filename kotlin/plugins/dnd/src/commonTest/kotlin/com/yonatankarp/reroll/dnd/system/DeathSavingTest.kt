@@ -27,6 +27,8 @@ private fun rolled(counts: Int, total: Int = counts): Occurrence<DndEvent> =
 
 private val DEFEATED = Occurrence.Told(NarrativeEvent.ActorDefeated(PLAYER))
 
+private val PARTY_DEFEATED = Occurrence.Told(NarrativeEvent.PartyDefeated)
+
 /** A turn of the player's: its Death Saving Throw as [saved] says, then the turn passed on. */
 private fun aTurnSaving(vararg saved: Occurrence<DndEvent>) = saved.toList() + Occurrence.Own(DndEvent.TurnAdvanced)
 
@@ -35,7 +37,7 @@ private fun savingOn(fight: DndState, face: Int) =
     THE_RULES.runFrame(DndFrame.TakeAction(PLAYER, TurnChoice.DeathSave), fight, ScriptedDice(listOf(face)))
         .let { it.events to it.next }
 
-private val THEN_THE_TURN_ENDS = listOf(Next.Run(DndFrame.EndTurn))
+private val THEN_THE_TURN_ENDS = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn))
 
 /** The player's Death Saving Throws as the fight is played from [fight] for [turns] decisions on the seed named. */
 private fun deathSavesOn(fight: DndState, seed: String, turns: Int): Pair<List<List<Occurrence<DndEvent>>>, Actor> {
@@ -45,7 +47,7 @@ private fun deathSavesOn(fight: DndState, seed: String, turns: Int): Pair<List<L
 
 class DeathSavingTest {
     @Test
-    fun `a natural 20 is rolled and the turn ends`() {
+    fun `a natural 20 is rolled, then whether the fight is over, then the turn ends`() {
         // Given
         val expected = listOf(rolled(20)) to THEN_THE_TURN_ENDS
 
@@ -129,10 +131,11 @@ class DeathSavingTest {
     }
 
     @Test
-    fun `a dying player fails three times over four rounds and dies`() {
+    fun `a dying player fails three times over four rounds and dies, which defeats the party`() {
         // Given
         val expected = listOf(
-            aTurnSaving(rolled(2)), aTurnSaving(rolled(9)), aTurnSaving(rolled(15)), aTurnSaving(rolled(9), DEFEATED),
+            aTurnSaving(rolled(2)), aTurnSaving(rolled(9)), aTurnSaving(rolled(15)),
+            aTurnSaving(rolled(9), DEFEATED, PARTY_DEFEATED),
         ) to fighter(PLAYER, hp = 0, successes = 1, failures = 3)
 
         // When

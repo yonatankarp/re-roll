@@ -1,21 +1,36 @@
 package com.yonatankarp.reroll.dnd.encounter
 
 import com.yonatankarp.reroll.dnd.grid.Battlemap
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 
 /**
- * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, and the [battlemap] it is
- * fought on, if it has one; without one the two sides face each other in rows. Built only by [DndEncounter.of].
+ * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, the [battlemap] it is
+ * fought on, if it has one (without one the two sides face each other in rows), and the [loot] the party finds if it
+ * wins. Built only by [DndEncounter.of].
  */
 class DndEncounter private constructor(
     override val id: Encounter.Id,
     fielded: List<Fielded>,
     val battlemap: Battlemap?,
+    val loot: Loot?,
 ) : Encounter {
     val fielded: List<Fielded> = fielded.toList()
 
-    override val references: List<ContentId> get() = fielded.map { it.monster }
+    /** The monsters it fields, then the items of its loot. */
+    override val references: List<ContentId> get() = fielded.map { it.monster } + loot?.items.orEmpty()
+
+    /** What the party finds when it wins: [gold], and [items] in the order listed. */
+    class Loot(val gold: Coins, items: List<ContentId>) {
+        val items: List<ContentId> = items.toList()
+
+        override fun equals(other: Any?): Boolean = other is Loot && other.gold == gold && other.items == items
+
+        override fun hashCode(): Int = listOf(gold, items).hashCode()
+
+        override fun toString(): String = "Loot(gold=$gold, items=$items)"
+    }
 
     /** So many of one [monster]: 1 or more. */
     data class Fielded(val monster: ContentId, val count: Int) {
@@ -42,7 +57,7 @@ class DndEncounter private constructor(
 
     companion object {
         /** The encounter, or what is wrong with it: no monster, then a map with fewer monster starts than monsters. */
-        fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?): Result {
+        fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?, loot: Loot?): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
             val findings = buildList {
@@ -50,7 +65,7 @@ class DndEncounter private constructor(
                 if (starts != null && starts < count) add(Finding.TooFewStarts(starts, count))
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(DndEncounter(id, fielded, battlemap))
+            return Result.Built(DndEncounter(id, fielded, battlemap, loot))
         }
     }
 }

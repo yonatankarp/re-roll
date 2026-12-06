@@ -14,4 +14,7 @@ sealed interface DndFrame : SystemFrame {
 
     /** The turn of whoever's turn it is ends, and the next one's begins. */
     data object EndTurn : DndFrame
+
+    /** Whether the fight is over: one side beaten, or the player's character dead. */
+    data object CheckCombatEnd : DndFrame
 }

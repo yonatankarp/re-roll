@@ -10,7 +10,8 @@ classDiagram
         +battlemap: Battlemap?
         +fielded: List#lt;DndEncounter.Fielded#gt;
         +id: Encounter.Id
-        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?)$ DndEncounter.Result
+        +loot: DndEncounter.Loot?
+        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?)$ DndEncounter.Result
         +references: List#lt;ContentId#gt;
     }
     class `DndEncounter.Fielded` {
@@ -29,6 +30,10 @@ classDiagram
         +monsters: Long
         +starts: Int
     }
+    class `DndEncounter.Loot` {
+        +gold: Coins
+        +items: List#lt;ContentId#gt;
+    }
     class `DndEncounter.Result` {
         <<sealed interface>>
     }
@@ -46,4 +51,5 @@ classDiagram
     `DndEncounter.Result.Built` --> `DndEncounter` : encounter
     `DndEncounter.Result.Refused` --> `DndEncounter.Finding` : findings
     `DndEncounter` *-- `DndEncounter.Fielded` : fielded
+    `DndEncounter` *-- `DndEncounter.Loot` : loot
 ```
