@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.content.ContentKind
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.version.CaretRange
+import com.yonatankarp.reroll.kernel.version.Version
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -20,7 +21,7 @@ private fun refusal(
     settings: List<SystemSetting> = emptyList(),
 ): String? = try {
     SystemDefinition(
-        PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, settings,
+        PluginId.of(id), Version(1, 0, 0), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, settings,
     )
     null
 } catch (refused: IllegalArgumentException) {
@@ -123,6 +124,7 @@ class SystemDefinitionTest {
         val settings = mutableListOf(setting("difficulty"), setting("flanking"))
         val definition = SystemDefinition(
             PluginId.of("rules"),
+            Version(1, 0, 0),
             CaretRange.of("^1"),
             Outcomes(listOf(Outcomes.Key("hit"))),
             contentKinds,

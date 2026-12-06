@@ -88,4 +88,30 @@ class VersionTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A range is equal to another written the same way, which is what lets a finding that holds one be compared.
+    // In TypeScript a range is its text: "^1.2" is not "^1.2.0" nor "^1", though all three accept 1.2.0. Zeros
+    // before a number are not kept (slice 1), so "^01" is "^1" here and another text there.
+    @Test
+    fun rangesAreEqualWhenWrittenWithTheSameNumbers() {
+        // Given
+        val expected = mapOf(
+            ("^1.2" to "^1.2") to true,
+            ("^1.2" to "^1.2.0") to false,
+            ("^1.2" to "^1") to false,
+            ("^1" to "^1.0") to false,
+            ("^1.2.3" to "^1.2.3") to true,
+            ("^1.2.3" to "^1.2.4") to false,
+            ("^1.2.3" to "^1.3.3") to false,
+            ("^1.2.3" to "^2.2.3") to false,
+            ("^0" to "^0") to true,
+            ("^01" to "^1") to true,
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (one, other) -> CaretRange.of(one) == CaretRange.of(other) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

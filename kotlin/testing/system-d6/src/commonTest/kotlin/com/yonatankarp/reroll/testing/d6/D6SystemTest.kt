@@ -75,19 +75,22 @@ private data class Asked(
 /** What a system says it is, as a test can compare it. */
 private data class Defined(
     val id: String,
+    val version: String,
     val outcomes: List<String>,
     val notMiss: List<String>?,
     val contentKinds: Map<String, String>,
 )
 
 class D6SystemTest {
-    // d6System's id, outcomes and contentKinds (oracle-d6-definition.ts). Its frames, events, effects and predicates
+    // d6System's id, version, outcomes and contentKinds (oracle-d6-definition.ts; the version is slice12's
+    // oracle-d6-version.ts). Its frames, events, effects and predicates
     // are classes here and need no names: the adapter that saves them names them (slice 29).
     @Test
     fun saysWhatTheTypeScriptFixtureSaysItIs() {
         // Given
         val expected = Defined(
             id = "d6",
+            version = "1.0.0",
             outcomes = listOf("hit", "mixed", "miss"),
             notMiss = listOf("hit", "mixed"),
             contentKinds = mapOf("tricks" to "trick", "foes" to "foe"),
@@ -97,6 +100,7 @@ class D6SystemTest {
         val definition = D6System.definition
         val actual = Defined(
             id = definition.id.value,
+            version = definition.version.toString(),
             outcomes = definition.outcomes.keys.map { it.value },
             notMiss = definition.outcomes.named(Outcomes.Name("notMiss"))?.map { it.value },
             contentKinds = definition.contentKinds.mapValues { it.value.idPrefix },

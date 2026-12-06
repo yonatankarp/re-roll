@@ -461,3 +461,44 @@ The kernel's `CoinSystem` has a resume of its own, `Again`, and its check asks w
 `next` where it took `frames`; `TollRules` has a resume, `Winch`, and asks with it between raising and lowering the
 gate; `Playing.kt` gains `Waiting`, `ROUND_ASK_ROUND` and `ROUND_ASK_ROUND_CAME`, and `Came.systemFrames` is a
 `List<Any>` of frames and `Waiting`s. `D6SystemTest`'s `costDecision()` opens a `Next` with `stoppedOn`, without a cast.
+
+## Slice 12
+
+What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `SystemDefinition(id, sdk, outcomes, contentKinds, settings)` | `SystemDefinition(id, version: Version, sdk, outcomes, contentKinds, settings)`: the version is second |
+| `class CaretRange` (identity equality) | `data class CaretRange`: two ranges written with the same numbers are equal; `copy` is private |
+| `story.frame` `resolve`: a choice found by its id or by its place | by its id, or by its place when it has no id (slice 11's validator round) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `PluginManifest` (`engine/kernel/manifest.ts`): `id`, `version`, `sdk`, `system`, `requires` | `kernel.plugin.PluginManifest(id: PluginId, version: Version, sdk: CaretRange, system: SystemRequirement, requires: List<PluginManifest.Requirement>)` |
+| an element of `requires`: `{ plugin, version }` | `PluginManifest.Requirement(plugin: PluginId, range: CaretRange)` |
+| `kind`, `distribution`, `edition`, `attribution`, `precedence` of a manifest | not in the model: `kind` arrives in slice 24, the rest are Later |
+| `GameSystem.version` (`engine/kernel/system.ts`) | `SystemDefinition.version` |
+| `resolveOrder` and `resolveSystem` (`engine/run/loader.ts`), as `loadRun` calls them | `kernel.selection.Selection.of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection` |
+| `Registry.plugins` (in load order), `Registry.system` | `Selection.Selected.order`, `Selection.Selected.system` |
+| `{ ok: false, issues }` | `Selection.Refused.findings: List<Selection.Finding>` |
+| `[from] missing plugin "<id>"` | `Selection.Finding.Missing(plugin = from, missing = id)` |
+| `[id] dependency cycle through "<from>"` | `Selection.Finding.Cycle(plugin = id, through = from)` |
+| `[id] needs "<plugin>" <range>, found <version>` | `Selection.Finding.RequirementNotMet(plugin, required, range, found)` |
+| `[id] needs SDK <range>, found <SDK_VERSION>` | `Selection.Finding.SdkNotMet(plugin, range)` |
+| `[first loaded] a run uses one system, found: <ids, sorted>` | `Selection.Finding.SeveralSystems.of(plugin, systems)` |
+| `[id] unknown system "<system>"` | `Selection.Finding.UnknownSystem(plugin, system)` |
+| `[id] needs system <system> <range>, found <version>` | `Selection.Finding.SystemNotMet(plugin, system, range, found)` |
+| `Catalog.plugins`, a map by id | `installed: List<PluginManifest>`, no two with one id |
+| `requested: readonly string[]` | `requested: PluginId`, one |
+
+### Test sources
+
+New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
+`Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.rangesAreEqualWhenWrittenWithTheSameNumbers`. Every
+`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.saysWhatTheTypeScriptFixtureSaysItIs` also
+compares the version. The story's `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` is
+`anAnswerNamesAChoiceByItsIdOrElseByItsPlace`, and `TollRules` names its decision `toll:winch`.

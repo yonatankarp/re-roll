@@ -1,0 +1,135 @@
+package com.yonatankarp.reroll.kernel.selection
+
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.plugin.PluginManifest
+import com.yonatankarp.reroll.kernel.system.SDK_VERSION
+import com.yonatankarp.reroll.kernel.system.SystemDefinition
+import com.yonatankarp.reroll.kernel.version.CaretRange
+import com.yonatankarp.reroll.kernel.version.Version
+
+/** What comes of choosing the plugins of a run: the plugins and their rule system, or everything in the way. */
+sealed interface Selection {
+    /** [order] is the order the plugins load in: each one after every plugin it requires. */
+    class Selected internal constructor(val order: List<PluginManifest>, val system: SystemDefinition) : Selection
+
+    /** [findings] is never empty. */
+    class Refused internal constructor(val findings: List<Finding>) : Selection
+
+    /** One thing that keeps a run from being played with the plugins asked for. [plugin] is whose problem it is. */
+    sealed interface Finding {
+        /** [plugin] needs [missing], which is not installed. A plugin asked for by the player needs itself. */
+        data class Missing(val plugin: PluginId, val missing: PluginId) : Finding
+
+        /** [plugin] is needed, through [through], by a plugin it needs itself. */
+        data class Cycle(val plugin: PluginId, val through: PluginId) : Finding
+
+        /** [plugin] needs [required] in a version of [range], and the one installed is [found]. */
+        data class RequirementNotMet(
+            val plugin: PluginId,
+            val required: PluginId,
+            val range: CaretRange,
+            val found: Version,
+        ) : Finding
+
+        /** [plugin] was written for an SDK of [range], which this one is not. */
+        data class SdkNotMet(val plugin: PluginId, val range: CaretRange) : Finding
+
+        /** The run's plugins name more than one rule system. [plugin] loads first, and [systems] are in order of id. */
+        @ConsistentCopyVisibility
+        data class SeveralSystems private constructor(val plugin: PluginId, val systems: List<PluginId>) : Finding {
+            companion object {
+                fun of(plugin: PluginId, systems: List<PluginId>) = SeveralSystems(plugin, systems.toList())
+            }
+        }
+
+        /** [plugin] was written for [system], which is not installed. */
+        data class UnknownSystem(val plugin: PluginId, val system: PluginId) : Finding
+
+        /** [plugin] needs [system] in a version of [range], and the one installed is [found]. */
+        data class SystemNotMet(
+            val plugin: PluginId,
+            val system: PluginId,
+            val range: CaretRange,
+            val found: Version,
+        ) : Finding
+    }
+
+    companion object {
+        /**
+         * The plugins a run of [requested] loads, out of those [installed], and the one of [systems] they all name.
+         * No two of [installed] share an id: whoever reads them from disk keeps one for each.
+         */
+        fun of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection {
+            val byId = installed.groupBy { it.id }.mapValues { (id, same) ->
+                requireNotNull(same.singleOrNull()) { "Plugin $id is installed ${same.size} times" }
+            }
+            val findings = mutableListOf<Finding>()
+            val order = loadOrder(byId, requested, findings)
+            for (plugin in order) {
+                if (!plugin.sdk.accepts(SDK_VERSION)) findings += Finding.SdkNotMet(plugin.id, plugin.sdk)
+            }
+            val system = systemOf(order, systems, findings) ?: return Refused(findings)
+            return if (findings.isEmpty()) Selected(order, system) else Refused(findings)
+        }
+    }
+}
+
+/** [requested] and all it requires, each after what it requires, a plugin's requirements in order of their ids. */
+private fun loadOrder(
+    installed: Map<PluginId, PluginManifest>,
+    requested: PluginId,
+    findings: MutableList<Selection.Finding>,
+): List<PluginManifest> {
+    val order = mutableListOf<PluginManifest>()
+    val entered = mutableSetOf<PluginId>()
+
+    fun visit(id: PluginId, from: PluginId) {
+        if (order.any { it.id == id }) return
+        if (id in entered) {
+            findings += Selection.Finding.Cycle(id, from)
+            return
+        }
+        val plugin = installed[id]
+        if (plugin == null) {
+            findings += Selection.Finding.Missing(from, id)
+            return
+        }
+        entered += id
+        // A stable sort, so a plugin required twice keeps the order its ranges were written in.
+        for (requirement in plugin.requires.sortedBy { it.plugin.value }) {
+            val found = installed[requirement.plugin]?.version
+            if (found != null && !requirement.range.accepts(found)) {
+                findings += Selection.Finding.RequirementNotMet(id, requirement.plugin, requirement.range, found)
+            }
+            visit(requirement.plugin, id)
+        }
+        order += plugin
+    }
+
+    visit(requested, requested)
+    return order
+}
+
+/** The one of [systems] every plugin of [order] names, or null with the reason among [findings]. */
+private fun systemOf(
+    order: List<PluginManifest>,
+    systems: List<SystemDefinition>,
+    findings: MutableList<Selection.Finding>,
+): SystemDefinition? {
+    val first = order.firstOrNull() ?: return null
+    val named = order.map { it.system.system }.distinct()
+    if (named.size > 1) {
+        findings += Selection.Finding.SeveralSystems.of(first.id, named.sortedBy { it.value })
+        return null
+    }
+    val system = systems.find { it.id == first.system.system }
+    for (plugin in order) {
+        if (system == null) {
+            findings += Selection.Finding.UnknownSystem(plugin.id, plugin.system.system)
+        } else if (!plugin.system.range.accepts(system.version)) {
+            findings +=
+                Selection.Finding.SystemNotMet(plugin.id, system.id, plugin.system.range, system.version)
+        }
+    }
+    return system
+}

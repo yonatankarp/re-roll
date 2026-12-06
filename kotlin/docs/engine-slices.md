@@ -2011,7 +2011,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
-(section 15), slice 10 (section 16) and slice 11 (section 17).
+(section 15), slice 10 (section 16), slice 11 (section 17) and slice 12 (section 18).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2195,6 +2195,11 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
   cannot be put on the stack); the 7a validator's "`systemFrames: List<Frame>`" (kernel half).
 
 #### 12. kernel.plugin: manifests and choosing a run's plugins
+
+**Built: section 18, which says where it differs from the lines below** (`Selection` is in a package of its own,
+`selection`, since `system` reads `plugin`; a manifest holds its `system` and no `kind`, which arrives with its
+first reader in slice 24; `PluginRequirement` is nested as `PluginManifest.Requirement(plugin, range)`; the findings
+are nested in `Selection`; two installed plugins with one id are refused as a mistake of the caller's).
 
 - Module `domain/kernel`, package `plugin`.
 - `PluginManifest(id, version, sdk, kind, requires)`, `PluginRequirement(plugin, version)`, sealed `PluginKind`:
@@ -2401,6 +2406,10 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
   words. Safety: the extension allowlist, symlinks, stray files, a missing `plugin.yaml`.
 - Keys the model does not hold yet (`distribution`, `precedence`, `edition`, `attribution`) are read against the TS
   schema and dropped.
+- Owed by slice 12 (section 18): the manifest's `kind` arrives here with its first reader, "kind … does not belong
+  in …/" (a closed set of `Rules` and `Adventure`; `World` is Later); the scan keeps the first plugin of an id and
+  reports the other ("duplicate plugin id, also at …"), so `Selection.of` is never handed two; and the scan's
+  issues stay with the catalog, for slice 26 to put in a refused selection where the TS puts them.
 - Implements `ContentSource.adventures()`.
 - TS: `scanPlugins` (`loader.ts` 122-203), `PluginManifestSchema`.
 - Oracle: section 5's manifest table; `tests/loader.test.ts` "data plugin safety" and the file cases of "plugin
@@ -2435,6 +2444,11 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
   read against the TS schema and dropped.
 - Implements `ContentSource.open`: scan, select, load the library with the adventure's references, build the
   adventure, hand the `Game` to the binder the composition root gave for that system (14.1), return the `Table`.
+- Owed by slice 12 (section 18): each `Selection.Finding` rendered as the TS issue (the table in section 18 has the
+  words, the plugin each is reported under, `file` null, and `SdkNotMet`'s "found" as `SDK_VERSION`); a
+  `Finding.Missing` for a plugin whose manifest the scan refused is replaced by the scan's issues for that plugin
+  (`resolveOrder`, `loader.ts` 222-231); and the scan's issues for each selected plugin follow the load order's
+  findings and come before the SDK's (`loadRun`, `loader.ts` 477).
 - TS: `validateAdventure` (`adventure.ts` 299-381) and the adventure half of `loadRun`.
 - Oracle: `tests/loader.test.ts` "adventures" by message, case by case.
 - Settles: every "slice 14" note of sections 6, 7 and 8: defaults, failed constructions as issues, `Int`, "file is
@@ -2514,9 +2528,9 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
 | `Decision.text`, `TextAnswer` (2) | Later (S8) |
 | `Option.hidden` (2) | Later (UI) |
 | `SystemSetting`, `RunSetup.settings`, `RunSetup.Member` (was `PartyMember`) (2) | 9, 17 |
-| a system's `version` (2) | 12 |
+| a system's `version` (2) | 12 (built: `SystemDefinition.version`, read by `Selection.of`) |
 | `ActorId.toString` (2) | with the first message that prints an actor; none planned |
-| the manifest model and its notes (2) | 12, 24 |
+| the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (`kind`, the YAML and its defaults) |
 | "only an adventure can set precedence" (2) | Later, with precedence |
 | `Issue` a data class (2) | 24 |
 | manifest oracle rows (5) | 24 |
@@ -2587,6 +2601,14 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
+| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24: the scan's "kind … does not belong in …/" is its first reader; 26 reads which plugin is the adventure |
+| two installed plugins with one id are a mistake of whoever calls `Selection.of` (18) | 24: the scan keeps the first and reports the other, as `scanPlugins` does |
+| the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26 |
+| each `Selection.Finding` as an `Issue` with the TS words (18) | 26 |
+| `Selection.Selected.order` is the order `Library.of` reads plugins in (18) | 13 |
+| `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
+| a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24: checks no manifest it reads is printed differently from the TS, or keeps the text |
+| the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -2600,7 +2622,12 @@ Could not place, because each waits on something no slice here brings:
 - **Precedence**: an adventure's `precedence`, the default order, the S12 hook, "only an adventure can set
   precedence" (`precedenceOrder`, `tests/precedence.test.ts`). Needed by D29.
 - **The system factory (S4)**: `SystemFiles.system(entries)`, with the first system that reads content (D29).
-- **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins".
+- **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins", a
+  system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
+  loads with no system.
+- **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution`, `precedence`.
+- **A run of several requested plugins**: TS `loadRun` takes a list and every caller passes one
+  (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `Selection.of` takes one.
 - **Content hash**: a plugin's hash, the save header's plugin list, "this save needs the plugin", "the plugin has
   changed since this save".
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
@@ -3579,3 +3606,207 @@ The validator passed slice 11 with nothing that had to be fixed. What it found, 
    story's `Playing.kt` stays a `List<Any>`: it lists a system's frame as itself and a wait as the test's own
    `Waiting`, which share no supertype, so a precise type would be a sealed wrapper repeating `Next` in every
    expected table; the field it spells, `StoryResult.systemFrames`, goes in slice 14.
+
+## 18. Slice 12 in detail
+
+Plugin manifests and choosing a run's plugins. `domain/kernel` only (open question 1 of 14.7 is decided: the plugin
+rules live in the kernel), with `testing/system-d6` and the kernel's tests edited for a system's version. No I/O and
+no file format: a manifest and a selection are built from values, and reading `plugin.yaml` is slice 24's. Oracles,
+in `/private/tmp/claude-501/s/881077021664/scratchpad/slice12/`:
+
+- `oracle-selection.ts` (output `oracle-selection.out`, 1249 lines: 93 cases in 7 groups, each a line of what TS
+  gave, and under each group the same cases as the Kotlin table holds them, which `gen-tests12.py` puts into
+  `SelectionTest.kt`). Each case is `scanPlugins` and `loadRun` (`engine/run/loader.ts`) over the in-memory
+  `Storage` of `tests/memory-storage.ts` holding only manifests, with rule systems that are the d6 fixture under
+  another id and version. The script stops if the scan refuses a manifest, if an issue has a file, or if TS gives an
+  issue it has no finding for, so no row is a guess. The two "an adventure over…" rows are manifests of kind
+  `adventure` with the two files TS asks of one, in the shape of `tests/fixtures` (an adventure over an override of
+  a base); every other plugin is of kind `rules`.
+- `oracle-d6-version.ts` (`oracle-d6-version.out`, 1 line): the d6 fixture's version, `1.0.0`.
+
+### What was built
+
+```kotlin
+// kernel.plugin
+class PluginManifest(val id: PluginId, val version: Version, val sdk: CaretRange, val system: SystemRequirement, requires: List<Requirement>) {
+    val requires: List<Requirement>                      // a copy, as written: order and repeats kept
+    class Requirement(val plugin: PluginId, val range: CaretRange)
+}
+
+// kernel.selection (new package)
+sealed interface Selection {
+    class Selected internal constructor(val order: List<PluginManifest>, val system: SystemDefinition) : Selection
+    class Refused internal constructor(val findings: List<Finding>) : Selection      // never empty
+    sealed interface Finding {
+        data class Missing(val plugin: PluginId, val missing: PluginId)
+        data class Cycle(val plugin: PluginId, val through: PluginId)
+        data class RequirementNotMet(val plugin: PluginId, val required: PluginId, val range: CaretRange, val found: Version)
+        data class SdkNotMet(val plugin: PluginId, val range: CaretRange)
+        data class SeveralSystems private constructor(val plugin: PluginId, val systems: List<PluginId>) { companion { fun of(plugin, systems) } }   // a copy
+        data class UnknownSystem(val plugin: PluginId, val system: PluginId)
+        data class SystemNotMet(val plugin: PluginId, val system: PluginId, val range: CaretRange, val found: Version)
+    }
+    companion object { fun of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection }
+}
+
+// kernel.system
+class SystemDefinition(val id: PluginId, val version: Version, sdk: CaretRange, outcomes, contentKinds, settings = emptyList())
+
+// kernel.version
+@ConsistentCopyVisibility data class CaretRange private constructor(private val parts: List<Int>)     // was a plain class
+```
+
+`Selection.of` is `resolveOrder` and `resolveSystem` as `loadRun` calls them, finding by finding and in the TS
+order:
+
+| TS issue (`file` null), reported under | Finding |
+|---|---|
+| `[from] missing plugin "<id>"`: `from` is the plugin that requires it, or itself when it is the one asked for | `Missing(plugin = from, missing = id)` |
+| `[id] dependency cycle through "<from>"` | `Cycle(plugin = id, through = from)` |
+| `[id] needs "<plugin>" <range>, found <version>` | `RequirementNotMet(plugin = id, required, range, found)` |
+| `[id] needs SDK <range>, found 1.0.0` | `SdkNotMet(plugin = id, range)`; "found" is `SDK_VERSION` |
+| `[first loaded] a run uses one system, found: <ids in order>` | `SeveralSystems.of(plugin, systems)` |
+| `[id] unknown system "<system>"` | `UnknownSystem(plugin = id, system)` |
+| `[id] needs system <system> <range>, found <version>` | `SystemNotMet(plugin = id, system, range, found)` |
+
+1. The load order: the plugin asked for and what it requires, depth first, a plugin's requirements in order of
+   their ids by code unit (a stable sort, so one required twice keeps the order written), each plugin after what it
+   requires and once. Met on the way: a required plugin whose installed version its range refuses (before that
+   plugin is followed, once for each time it is required), a plugin not installed, and a plugin met again while its
+   own requirements are being followed. A plugin in a cycle still loads.
+2. Each plugin of the order against `SDK_VERSION`, in the order they load.
+3. The system: more than one id named is one finding under the first plugin loaded and ends it; otherwise the first
+   installed system with that id, and for each plugin in the order, the system unknown or its version refused.
+4. `Selected` when nothing was found, else `Refused`. No system is looked for when no plugin loaded.
+
+The kernel's packages, derived from the imports after the change. `selection` is new and nothing reads it:
+
+```
+actor, encounter, frame, dice, version -> (nothing)
+event     -> actor, encounter
+decision  -> actor, frame
+check     -> decision, event, frame
+plugin    -> version
+content   -> plugin
+system    -> actor, check, content, decision, dice, encounter, event, frame, plugin, version
+selection -> plugin, system, version
+```
+
+### Where the plan and the TS disagreed or the plan was open, and what was decided
+
+1. **`Selection` is in `kernel.selection`, not `plugin`.** It takes `SystemDefinition`s and reads `SDK_VERSION`,
+   both of `system`, and `system` reads `plugin` for `PluginId`: `Selection` in `plugin` would close a cycle (rule
+   11). The manifest stays in `plugin`.
+2. **A manifest has no `kind`.** The plan has a sealed `PluginKind` of `Rules(system)` and `Adventure(system)`.
+   Choosing a run's plugins treats the two alike (`resolveSystem` asks only whether a plugin is a world plugin), so
+   nothing in this slice could read the difference and no test could break on it (rule 5; the 2b validator refused
+   the manifest for the same reason). The manifest holds its `system` directly. `kind` arrives in slice 24 with its
+   first reader, the scan's "kind … does not belong in …/", and the sealed shape that holds the system arrives
+   with world plugins (Later), the one kind that names none.
+3. **`PluginRequirement` is `PluginManifest.Requirement(plugin, range)`**: it belongs to the manifest alone (rule
+   10), and its second part is a range, called what `SystemRequirement` calls its own.
+4. **The findings are nested in `Selection`** (`Selection.Finding.Missing`, …): they belong to it alone. The
+   story's findings are top-level in a package of their own because several checks share them.
+5. **`requested` is one plugin**, as the plan has it. TS takes a list and sorts it; every caller in `engine/` and
+   `app/` passes one. Later, if a run of several is ever asked for.
+6. **Two installed plugins with one id are refused by `require`**, not by a finding. TS cannot be handed two: its
+   catalog is a map, and `scanPlugins` keeps the first and reports the other with the folder it is in. That folder
+   is the scan's to know, so the finding is slice 24's, and here it is the caller's mistake
+   (`SelectionTest.noTwoInstalledPluginsShareAnId`, the one test whose expected values are not the oracle's).
+7. **The scan's issues are not in a selection.** TS reports a plugin whose manifest did not load by its own scan
+   issues instead of "missing plugin", and adds the scan's issues for each selected plugin after the load order's.
+   The domain knows only manifests that loaded; slice 26, which has both, puts them together (14.4).
+8. **`Selected.order` and `Refused.findings` are not copied.** Their constructors are internal and `Selection.of`
+   hands each a list nobody else holds, as `AdventureResult.Refused` does. `PluginManifest.requires` and
+   `SeveralSystems.systems` are built from a caller's list and are copies, each with a test and a mutant.
+9. **`CaretRange` is a data class.** A finding holds a range and is compared, and section 2 already asked for it.
+   Two ranges are equal when written with the same numbers: `^1.2` is not `^1.2.0`, as in TS where a range is its
+   text.
+10. **`SystemRequirement.toString` is not added** (the plan: not needed), and `SystemRequirement` has no equality:
+    a finding holds the system's id and the range apart.
+
+### Deliberate differences from the TS
+
+- **A selection is typed.** TS returns issues as text; here each is a finding with its parts, rendered by slice 26.
+- **A world plugin, and a run with no system, cannot be written**: Later, with world plugins. So
+  `resolveSystem`'s "a world plugin can require only world plugins" and "belongs to a world kind" are not here, and
+  every manifest names a system.
+- **Two installed plugins with one id stop `Selection.of`** (point 6).
+- **A range written with zeros before a number is the range without them**, since slice 1: `^01` equals `^1` and
+  prints as `^1`, where TS prints the text. No manifest under `plugins/` or `tests/fixtures` has one
+  (`VersionTest.rangesAreEqualWhenWrittenWithTheSameNumbers` pins it; slice 24 is owed the check, 14.4).
+- Nothing else: the manifests under `plugins/` (`goblin-ambush`, `haunted-house`, `srd52`) and under
+  `tests/fixtures` (`goblin-ambush`, `haunted-house`, `d6-base`, `d6-override`) were read, and every one is a
+  `PluginManifest` as built: an id, `x.y.z`, a caret range, `system@^n`, and `requires` of ids and caret ranges.
+  Their `kind`, `distribution` and `attribution` are the fields left out.
+
+### Left for Later (14.5)
+
+`distribution`, `edition`, `attribution`, `precedence`; world plugins with their checks and the run with no system;
+a run of several requested plugins. `kind` is not Later: slice 24.
+
+### Tests
+
+Kernel 66 (was 55), story 111, d6 19.
+
+- `SelectionTest` (9), seven of them tables printed by the oracle, one per group:
+  `aPluginLoadsAfterAllItRequiresWhichLoadInOrderOfTheirIds` (14 rows),
+  `aPluginThatIsNotInstalledIsFoundForWhoeverNeedsIt` (13: the first, middle and last of three requirements, two
+  and three at once, required twice, missed by two plugins, nothing installed),
+  `pluginsThatNeedEachOtherAreFoundWhereTheCycleCloses` (9),
+  `aRequiredPluginMustBeOfAVersionItsRangeAccepts` (18: first, middle, last, all three, twice with one range met
+  and with neither, before what the requirement lacks),
+  `everyPluginOfTheRunMustBeWrittenForThisSdk` (11),
+  `thePluginsOfARunNameOneInstalledSystemOfAVersionEachAccepts` (22) and
+  `everythingInTheWayIsFoundInTheOrderTypeScriptFindsIt` (6: every kind of finding at once, three ways).
+  `noTwoInstalledPluginsShareAnId` (point 6) and `aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges`.
+  A selection is compared as `Seen`: the ids in load order and the system's id and version, or the findings.
+- `PluginManifestTest.keepsItsRequirementsAsWrittenWhenTheCallersListChanges` (1).
+- `VersionTest.rangesAreEqualWhenWrittenWithTheSameNumbers` (1).
+- `D6SystemTest.saysWhatTheTypeScriptFixtureSaysItIs` also compares the version.
+- The kernel's tests name no rule system: the systems of `SelectionTest` are `coins`, `tiles`, `cards`, `runes` and
+  `zones`.
+
+### Mutation pass
+
+One mutant at a time in the worktree, the file restored after its build, one build at a time, `gtimeout 10m` each.
+List and runner `slice12/mut12.py`; verdicts `mut12.out` and `mut12-rerun.out`, each build's output under
+`slice12/mut/`.
+
+**61 mutants, all killed** (60 as first spelt, of which one did not compile, `false && …` breaking a smart cast,
+and is killed respelt as a condition that never holds).
+
+- **`Selection.of`, 13**: the first of two plugins with one id kept, the refusal's count and id; the SDK check
+  dropped, inverted, reported under the plugin asked for, in reverse, over every installed plugin, and after the
+  system's; selected despite findings and only with them; the order reversed; the first installed system given.
+- **The load order, 23**: a plugin visited twice; a cycle not reported, its parts swapped, through the plugin asked
+  for; a missing plugin not reported, its parts swapped, under the plugin asked for; requirements as written,
+  descending, by length, once each, reversed before the sort, by range too; the version check inverted, dropped
+  (twice), under the plugin asked for, with the requirer's own version (twice), after the requirement is followed;
+  a requirement followed from the plugin asked for, not followed; a plugin loaded before its requirements.
+- **The system, 20**: the systems named not made distinct; several needing three, never found, as loaded,
+  descending, under the last plugin, carrying on to the system's checks, not copied; the last system with the id,
+  the first installed; an unknown system under the first plugin and once only; the system's version check
+  inverted, dropped, under the first plugin, with the first plugin's range, with the plugin's own version; the
+  checks in reverse and for the first plugin only; the system of the last plugin loaded.
+- **`PluginManifest`, 3**: `requires` not copied, once each, sorted. **`CaretRange`, 1**: a plain class. **d6, 1**:
+  another version.
+
+No survivor. Not mutated: the fields of the findings and of `Selected` and `Refused`, and `SystemDefinition.version`,
+which are plain values a row of the tables compares; `UnknownSystem`'s system and `SystemNotMet`'s id read from the
+first plugin, which are the same value by then (every plugin names one system).
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 13 | `Library.of` reads plugins in `Selection.Selected.order`. |
+| 24 | The manifest's `kind` with the scan's check of it; the scan keeps the first plugin of an id and reports the other; a range written with zeros before a number. |
+| 26 | Each finding as the TS issue (the table above); the scan's issues in place of `Missing` for a plugin whose manifest did not load, and for each selected plugin after the load order's findings and before the SDK's. |
+| Later | `distribution`, `edition`, `attribution`, `precedence`; world plugins; several requested plugins. |
+
+### For the D&D track, when it merges this
+
+- `SystemDefinition` takes the system's version second: `SystemDefinition(id, version, sdk, outcomes, contentKinds,
+  settings)`. The TS D&D system's is `1.0.0` (`plugins/systems/dnd5.5e`); D13 reads it from the oracle.
+- Nothing else of the seam changed.
