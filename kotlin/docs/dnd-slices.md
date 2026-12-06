@@ -954,6 +954,10 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     the first feature or effect granting one (D21 for Mage Armor).
   - Armour and weapon training from feats (Lightly/Moderately/Heavily Armored, Martial Weapon Training): the slice
     that models those feats.
+  - Armour training from a class feature: Divine Order's Protector, which trains a cleric with heavy armour, is not
+    modelled. The old engine's cleric with no answer to Divine Order is trained in chain mail and casts in it; the
+    cleric pregen answers Thaumaturge, so the pregens match. Owed to D24's cleric slice, which plays the cleric's
+    level 1 features, with the variant answer that picks Protector.
   - D7's list: `scoreIncrease` passives (scores past 20), `skillProficiency` and `allSkills`, `saveProficiency` and
     Resilient, the `tools` answer naming a skill, deriving `pactMagic` from the class's grants, and `casterLevel`'s
     third rounded down for subclass slots: each with the first content that needs it (an Epic Boon, a Skilled feat,
@@ -1240,6 +1244,29 @@ against D10's test classes only and D9's against the module: `4e741b0` killed 73
 76, the union of both. Left: two equivalent (massive damage adding three failures to a count capped at three; a
 success on a Stable creature, whose successes are capped at three already) and two that only D11's
 `ActorSamenessTest` kills (sameness ignoring the Temporary Hit Points or the death saves).
+
+D9a, D9b, D10 validator round (on `claude/kotlin-dnd` after the reconciliation above; the validator's oracle
+`oracle-d9.ts`, `oracle-d10.ts` and its mutants re-run in a clone, against the module's tests):
+- D10: the reconciliation kept only `Damaged` and `Stabilized` of the five-event "another creature left alone" test,
+  so an event resetting another creature's death saves on healing (c38), or zeroing its Temporary Hit Points on
+  gaining them or on a death save (c39), survived. `DndStateTest` now has one test per event (`Healed`,
+  `TempHpGained`, `DeathSaveRolled`) against a foe with Temporary Hit Points 2, death saves 1 and 2, Prone and
+  Exhaustion 1 (`aFoeWithEverythingToLose`, in `StateFixture`), and `StabilizedTest`'s scenario uses that foe too;
+  the old engine leaves the other creature as it was in every row. c38 and c39 are killed. Equality and hash of
+  states in either order are two tests again, as the fix round after `9070256` had them.
+- D9b: armour the character is not trained with stops only its spells. The rogue in chain mail keeps its shortsword
+  and Unarmed Strike and walks 20 feet (Strength 8 against chain mail's 13; oracle row A6), and the cleric in chain
+  mail keeps only its Unarmed Strike (B11). The mutants moving the Unarmed Strike under the armour check (b22),
+  dropping the weapons in untrained armour (b23) and setting speed to 0 in it (a26) are killed. The four tests that
+  asserted a bonus and dice together are nine, one behaviour each (the level 5 one as the bonus, a cantrip's next
+  tier and a levelled spell's own dice). The spell actions are picked as those after the Unarmed Strike, not by
+  type. `SpellTest`'s `Int.MIN_VALUE` and `Int.MAX_VALUE` rows stay: each is the only row that catches a defect,
+  reading the level as a byte (`Int.MIN_VALUE` becomes 0) and adding 1 before the upper bound (`Int.MAX_VALUE`
+  overflows); without them both survive.
+- D12 (rule 3): the gold a `TreasureFound` adds is a branch of `DndState.apply`'s `when`, not a type test with an
+  `else`; no behaviour changed. Mutants adding nothing for found treasure, or dropping or doubling the purse on any
+  other event about a creature, are killed by `PartyGoldTest`.
+- `DownDeadAndStableTest`'s stable party member is named for its two failures.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with

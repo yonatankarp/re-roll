@@ -396,7 +396,7 @@ everything above.
 | TypeScript | Kotlin |
 |---|---|
 | `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
-| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated`: not in the kernel yet. Built in slice 10 and removed in its fix round; it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first |
+| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated` (`data object`). Built in slice 10, removed in its fix round, and back in the kernel for D14 to emit; the run's fold changes nothing on it, and slice 20's loop follows it with `AdventureEnded(Defeat)` |
 | `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
 
 ### Test sources
@@ -639,3 +639,75 @@ New: `fixtures/Caravan.kt` (`caravan`, `theWeather`, `theGuard`, `theCargo`, the
 `party`, `faction(…)` is generic in the effect. `Playing.kt`: `Came.frames` is a `List<StoryFrame<*>>`, with
 `frameOf(effects)` to spell a frame of effects; `Turn.then` and `offered(StoryDecision)` are a `Put` (`Offered`,
 `TheEnd`, `NoWayOn`) where they were `Any`. `Toll` names nothing.
+
+## Slice 16
+
+What slice 16 (the run's state, its events and the fold; a new module) reshaped or added. Apply it after
+everything above.
+
+### Gradle modules
+
+| Was | Is |
+|---|---|
+| nothing | `:domain:run` (`kotlin/domain/run`), `api(project(":domain:story"))`; its tests also use `:testing:system-d6` |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `kernel.decision.Decision`, a class with a public constructor that copied its options | a data class with a private constructor; `Decision(id, actor, prompt, options, resume)` is the companion's `invoke`, which copies, so no call site changes. Two decisions with equal parts are equal |
+| `kernel.decision.Next.Ask`, a class | a data class |
+| `story.state.StoryState`, a class with a hand-written private `copy` | a data class with a private constructor; the generated `copy` is as private. Two stories with equal parts are equal |
+| the scene's resume, a lambda in `story.frame.offer` | `story.frame.StoryDecision.Asked.OnOffer(scene, options)`, an internal data class; its refusal reads as before |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `RunContext` (`engine/run/turn.ts`, `engine/story/runtime.ts`) | `run.state.Game<S, C, N, F, E, P, V, R>(system)`; the adventure joins in slice 17 |
+| `GameState` (`engine/kernel/events.ts`): `rng.play`, `stack`, `story`, `system` | `run.state.GameState<S, F, R, E>(dice: RngState, stack: List<Stacked<F, R, E>>, story: StoryState, system: S)`, a data class that copies its stack. `rng.world`, `partyIds` and `companions` are not ported |
+| a frame on the stack: a story frame, a system frame, or `kernel:await` with its decision | `run.state.Stacked<F, R, E>` (sealed): `Story(frame: StoryFrame<E>)`, `System(frame: F)`, `Waiting(decision: Decision<F, R>)` |
+| `runStarted`, `diceRolled`, `framePushed`, `framePopped` | `run.state.RunEvent<S, F, R, E>` (sealed): `RunStarted(state)`, `DiceRolled(dice: RngState)` (no `rolls` until slice 18), `FramePushed(frame: Stacked)`, `FramePopped` |
+| `GameEvent`: an engine event, a narrative one or a namespaced one | `run.state.Happened<S, F, R, E, V>` (sealed): `OfRun(event: RunEvent)`, `OfStory(event: StoryEvent)`, `OfSystem(occurrence: Occurrence<V>)` |
+| `applyEvent(run, state, event)` | `Game.apply(state, happened): GameState` |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Crossing.kt` (the crossing, `aRunOnTheFerry`, `theRatsCost`, `D6Run`),
+`fixtures/WatchedSystem.kt`, `fixtures/Narrator.kt` (`Narrator`, `Tale`), `state/GameRunEventsTest.kt`,
+`state/GameStoryEventsTest.kt`, `state/GameSystemEventsTest.kt`, `state/GameStateTest.kt`. Kernel:
+`decision/DecisionEqualityTest.kt`, `decision/Turn.kt`. Story: `frame/OfferAgainTest.kt`,
+`state/StoryStateEqualityTest.kt`.
+
+## Slice 17
+
+What slice 17 (the opening of a run) reshaped or added. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `run.state.Game<S, C, N, F, E, P, V, R>(system)`, the system private | `run.state.Game(system, adventure: Adventure<E, P, C, N>)`, both `internal`, for the opening |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the `seed: string` a run is started from | `run.start.Seed(text)`, a value class; not empty; `toString` is the text |
+| `startRun(run, seed, settings)` (`engine/run/turn.ts`) without its last line, the settle | `fun Game<…>.opening(seed: Seed, chosen: Map<SystemSetting.Id, Option.Id>): RunEvent.RunStarted<S, F, R, E>` (`run.start`, an extension) |
+| `resolveSettings(run, chosen)` | inside `opening`: `system.definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` |
+| the `actors` of `RunSetup`: `{ id: PLAYER_ACTOR, name: "You", role: "player" }` and each companion profile | `RunSetup.Member(ActorId.PLAYER, "You", Role.Player)`, then `RunSetup.Member(id, companion.name, Role.Companion)` for each of `Party.companions(world)` |
+| `stack: [enterSceneFrame(startScene), ...variantFrames]` | `adventure.opening(world).reversed().map { Stacked.Story(it) }`: the frames listed in the order they run, pushed last first |
+| `rng: { play: rngFromSeed(`${seed}:play`) }` | `GameState.dice = RngState.fromSeed("$seed:play")` |
+| `story: { ...initialStory(run.adventure), variants }` | `adventure.begin()`; `variants` not ported (slice 15) |
+| `partyIds`, `companions` in the state | not ported (Later, the party view) |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Caravan.kt` (the caravan, its variants and their options by name, `MIRA_NELL_AND_PIM`,
+`COME_TO_THE_GATE`, `toDo`, `YOU`, `companion`), `fixtures/HouseRules.kt` (`HouseRules`, `Agreed`, the pace and the
+omens), `fixtures/WatchedDice.kt`, `start/SeedTest.kt`, `start/OpeningTest.kt`, `start/OpeningStackTest.kt`,
+`start/OpeningWorldTest.kt`, `start/OpeningPartyTest.kt`, `start/OpeningSettingsTest.kt`. Changed:
+`fixtures/Crossing.kt` (the crossing is an `Adventure<Nothing, Nothing, Nothing, Nothing>`; `slug` and `sceneId`
+internal), `fixtures/WatchedSystem.kt` (remembers the rolls of each setup), and every `Game(system)` in the fold's
+tests is `Game(system, crossing)`.

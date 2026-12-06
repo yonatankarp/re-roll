@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 val HERO = ActorId("hero")
@@ -72,6 +73,12 @@ fun aHeroDeadOfFailures(successes: Int = 0) = hero(hp = 0, successes = successes
 
 /** A party member at 0 Hit Points made Stable: three successes and no failure unless the test says otherwise. */
 fun aStableHero(failures: Int = 0, tempHp: Int = 0) = hero(hp = 0, tempHp = tempHp, successes = 3, failures = failures)
+
+/** A foe with temporary Hit Points, Death Saving Throws, an effect and Exhaustion that an event could wrongly take. */
+fun aFoeWithEverythingToLose() = foe(
+    tempHp = 2, successes = 1, failures = 2, effects = listOf(conditionFrom(Condition.Prone, caster = HERO)),
+    exhaustion = 1,
+)
 
 /** The creature after each of [events] in turn. */
 fun Actor.after(vararg events: DndEvent): Actor = DndState(listOf(this)).after(*events).actors.getValue(id)

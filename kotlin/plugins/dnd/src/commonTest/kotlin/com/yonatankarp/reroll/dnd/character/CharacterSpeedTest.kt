@@ -54,4 +54,17 @@ class CharacterSpeedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the rogue in chain mail it is not trained with and too weak for walks twenty feet`() {
+        // Given: Strength 8, and chain mail asks 13
+        val rogue = theRogue(gear = listOf(chainMail, shortsword))
+        val expected = 20
+
+        // When
+        val actual = rogue.speed
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

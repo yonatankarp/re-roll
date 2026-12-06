@@ -13,7 +13,9 @@ import kotlin.test.assertEquals
 class CharacterSpellActionsTest {
     private fun cast(spell: Spell) = KnownAction.Id.Cast(spell.id)
 
-    private fun castsOf(character: Character) = character.actions.filter { it.id is KnownAction.Id.Cast }
+    // Spells are cast after the unarmed strike, the last of the other actions.
+    private fun castsOf(character: Character) =
+        character.actions.takeLastWhile { it.id != KnownAction.Id.UnarmedStrike }
 
     @Test
     fun `the wizard casts its attack cantrips right after its unarmed strike`() {
@@ -28,14 +30,25 @@ class CharacterSpellActionsTest {
     }
 
     @Test
-    fun `a spell attack is made at the spell attack bonus with the spells dice`() {
-        // Given: Fire Bolt, plus 5 with Intelligence 17, its damage rolled once on the seed roll-0
-        val scores = wizardPregen(1).built().abilities
-        val expected = 5 to listOf("Fire 1:d10")
+    fun `a spell attack is made at the spell attack bonus`() {
+        // Given: Fire Bolt, plus 5 with Intelligence 17
+        val expected = 5
 
         // When
-        val fireBolt = actionOf(theWizard(), cast(FIRE_BOLT))
-        val actual = fireBolt.attack.bonus to rolled(fireBolt, scores)
+        val actual = actionOf(theWizard(), cast(FIRE_BOLT)).attack.bonus
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell attack deals the spells dice`() {
+        // Given: Fire Bolt's damage rolled once on the seed roll-0
+        val scores = wizardPregen(1).built().abilities
+        val expected = listOf("Fire 1:d10")
+
+        // When
+        val actual = rolled(actionOf(theWizard(), cast(FIRE_BOLT)), scores)
 
         // Then
         assertEquals(expected, actual)
@@ -44,12 +57,23 @@ class CharacterSpellActionsTest {
     @Test
     fun `the cleric casts guiding bolt at plus five`() {
         // Given
-        val scores = clericPregen(1).built().abilities
-        val expected = 5 to listOf("Radiant 12:d6,d6,d6,d6")
+        val expected = 5
 
         // When
-        val guidingBolt = actionOf(theCleric(), cast(GUIDING_BOLT))
-        val actual = guidingBolt.attack.bonus to rolled(guidingBolt, scores)
+        val actual = actionOf(theCleric(), cast(GUIDING_BOLT)).attack.bonus
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the clerics guiding bolt deals four d6 of radiant damage`() {
+        // Given
+        val scores = clericPregen(1).built().abilities
+        val expected = listOf("Radiant 12:d6,d6,d6,d6")
+
+        // When
+        val actual = rolled(actionOf(theCleric(), cast(GUIDING_BOLT)), scores)
 
         // Then
         assertEquals(expected, actual)
@@ -70,29 +94,62 @@ class CharacterSpellActionsTest {
     @Test
     fun `at level three the wizard casts acid arrow at plus five`() {
         // Given
-        val scores = wizardPregen(3).built().abilities
-        val expected = 5 to listOf("Acid 8:d4,d4,d4,d4")
+        val expected = 5
 
         // When
-        val acidArrow = actionOf(theWizard(level = 3), cast(ACID_ARROW))
-        val actual = acidArrow.attack.bonus to rolled(acidArrow, scores)
+        val actual = actionOf(theWizard(level = 3), cast(ACID_ARROW)).attack.bonus
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `at level five a cantrip deals the damage of its next tier and a levelled spell its own`() {
-        // Given: the wizard at level 5, plus 6 to hit
-        val scores = wizardPregen(5).built().abilities
-        val expected = listOf(
-            6 to listOf("Fire 3:d10,d10"),
-            6 to listOf("Cold 13:d8,d8"),
-            6 to listOf("Acid 8:d4,d4,d4,d4"),
-        )
+    fun `the wizards acid arrow deals four d4 of acid damage`() {
+        // Given
+        val scores = wizardPregen(3).built().abilities
+        val expected = listOf("Acid 8:d4,d4,d4,d4")
 
         // When
-        val actual = castsOf(theWizard(level = 5)).map { it.attack.bonus to rolled(it, scores) }
+        val actual = rolled(actionOf(theWizard(level = 3), cast(ACID_ARROW)), scores)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at level five the proficiency bonus raises every spell attack to plus six`() {
+        // Given
+        val expected = listOf(6, 6, 6)
+
+        // When
+        val actual = castsOf(theWizard(level = 5)).map { it.attack.bonus }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at level five a cantrip deals the damage of its next tier`() {
+        // Given: Fire Bolt and Ray of Frost, each rolled once on the seed roll-0
+        val scores = wizardPregen(5).built().abilities
+        val wizard = theWizard(level = 5)
+        val expected = listOf(listOf("Fire 3:d10,d10"), listOf("Cold 13:d8,d8"))
+
+        // When
+        val actual = listOf(FIRE_BOLT, RAY_OF_FROST).map { rolled(actionOf(wizard, cast(it)), scores) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at level five a levelled spell still deals its own damage`() {
+        // Given
+        val scores = wizardPregen(5).built().abilities
+        val expected = listOf("Acid 8:d4,d4,d4,d4")
+
+        // When
+        val actual = rolled(actionOf(theWizard(level = 5), cast(ACID_ARROW)), scores)
 
         // Then
         assertEquals(expected, actual)

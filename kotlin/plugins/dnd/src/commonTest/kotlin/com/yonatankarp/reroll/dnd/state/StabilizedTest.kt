@@ -59,8 +59,8 @@ class StabilizedTest {
     @Test
     fun `stabilising a creature leaves another as it was`() {
         // Given
-        val state = DndState(listOf(aDyingHero(), foe()))
-        val expected = foe()
+        val state = DndState(listOf(aDyingHero(), aFoeWithEverythingToLose()))
+        val expected = aFoeWithEverythingToLose()
 
         // When
         val actual = state.after(DndEvent.Stabilized(HERO)).actors.getValue(FOE)

@@ -7,10 +7,12 @@ The classes of `com.yonatankarp.reroll.kernel.decision`, in `domain/kernel`. Gen
 ```mermaid
 classDiagram
     class `Decision`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        <<data>>
         +accepts(answer: Option.Id) Boolean
         +actor: ActorId
         +answered(answer: Option.Id) F
         +id: String
+        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R)$ Decision#lt;F, R#gt;
         +options: List#lt;Option#gt;
         +prompt: String
         +resume: R
@@ -19,6 +21,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Next.Ask`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        <<data>>
         +decision: Decision#lt;F, R#gt;
     }
     class `Next.Run`~out F : Frame~ {

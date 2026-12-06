@@ -33,7 +33,8 @@ class DndState(
             combat = Combat(event.encounter, event.order, 0, 1, event.placement),
         )
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
-        is DndEvent.ToActor -> applyToActor(event)
+        is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = gold + event.gold)
+        is DndEvent.ToActor -> copy(actors = actorsAfter(event))
     }
 
     private fun copy(
@@ -67,7 +68,7 @@ class DndState(
     }
 
     // Every event about an actor is about one in the state: the rules made it for one.
-    private fun applyToActor(event: DndEvent.ToActor): DndState {
+    private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {
         val actor = checkNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
         val changed = when (event) {
             is DndEvent.Damaged -> actor.damaged(event)
@@ -103,8 +104,7 @@ class DndState(
             )
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
         }
-        val found = if (event is DndEvent.TreasureFound) event.gold else Coins.None
-        return copy(actors = actors.values.map { if (it.id == actor.id) changed else it }, gold = gold + found)
+        return actors.values.map { if (it.id == actor.id) changed else it }
     }
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&

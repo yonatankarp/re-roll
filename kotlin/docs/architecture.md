@@ -66,7 +66,7 @@ flowchart TB
 
 | Element | Status | From |
 |---|---|---|
-| The game | partly built: the kernel, the story and a test rule system; nothing a player can run | [section 14][s14] |
+| The game | partly built: the kernel, the story, a run's state and its opening, and a test rule system; nothing a player can run | [section 14][s14] |
 | Reading content packs | planned, slices 24 to 27 | [24][p24], [25][p25], [26][p26], [27][p27] |
 | Save files | planned, slices 23 and 28 | [23][p23], [28][p28]; what a save holds: [#242](https://github.com/yonatankarp/re-roll/issues/242) |
 | The player's way in | planned: the desktop app | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
@@ -98,7 +98,7 @@ flowchart TB
 |---|---|---|
 | Desktop app | planned, not yet sliced | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
-| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; the rest planned | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; `domain/run` built in part (a run's state, the fold and the opening); `plugins/dnd` built on `claude/kotlin-dnd` (D1 to D12), not on `main`; the rest planned | section 3 |
 | Content folders | the folders exist; reading them is planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
@@ -113,7 +113,7 @@ flowchart BT
     subgraph layer_domain["Domain"]
         kernel["domain/kernel<br/>module · built<br/>the rule-system seam and the shared vocabulary: ids, versions, dice, plugins, content"]
         story["domain/story<br/>module · built<br/>adventures and scenes: the adventure, story state and events, story frames"]
-        run["domain/run<br/>module · planned<br/>a run of the game: its state, its opening, the turn, the log"]
+        run["domain/run<br/>module · built in part<br/>a run of the game: its state and its opening built; the turn and the log planned"]
     end
     subgraph layer_application["Application"]
         app["application<br/>module · planned<br/>use cases and the ports they need"]
@@ -126,7 +126,7 @@ flowchart BT
         dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
-        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd-rules<br/>the D&D 5.5e rule system"]
+        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd<br/>the D&D 5.5e rule system"]
     end
     subgraph layer_testing["Testing"]
         d6["testing/system-d6<br/>module · built<br/>a small rule system for tests"]
@@ -140,8 +140,10 @@ flowchart BT
     story --> kernel
     d6 --> kernel
     dnd --> kernel
+    run --> story
+    run --> kernel
     story -.->|"tests only"| d6
-    run -.-> story
+    run -.->|"tests only"| d6
     app -.-> run
     yaml -.-> app
     json -.-> app
@@ -159,17 +161,17 @@ flowchart BT
     desktop -.->|"wires"| ui
 
     classDef planned stroke-dasharray: 5 5
-    class run,app,yaml,json,bot,ui,dndyaml,d6files,headless,desktop planned
+    class app,yaml,json,bot,ui,dndyaml,d6files,headless,desktop planned
 ```
 
-The three solid arrows are the built module edges (section 3.7). The dashed `tests only` arrow is a test dependency
-in `domain/story`'s build file, not an edge of main code, and is outside the derived graph.
+The five solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test dependencies
+in `domain/story`'s and `domain/run`'s build files, not edges of main code, and are outside the derived graph.
 
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
 | `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D14a; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
-| `domain/run` | planned, slices 16 to 21; `api` on `domain/story` | [16][p16] to [21][p21] |
+| `domain/run` | built in part at `d04d708`: `run.state` (slice 16) and `run.start` (slice 17); the turn and the log, slices 18 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17]; [18][p18] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
 | `adapters/save-json` | planned, slice 28; depends on `application` | [28][p28] |
@@ -232,6 +234,11 @@ flowchart BT
             package_kernel_system --> package_kernel_frame
             package_kernel_system --> package_kernel_plugin
             package_kernel_system --> package_kernel_version
+        end
+        subgraph module_domain_run["A run of the game — domain/run"]
+            package_run_start["start"]
+            package_run_state["state"]
+            package_run_start --> package_run_state
         end
         subgraph module_domain_story["Adventures and scenes — domain/story"]
             package_story_adventure["adventure"]
@@ -329,6 +336,8 @@ flowchart BT
             package_testing_d6["d6"]
         end
     end
+    module_domain_run --> module_domain_kernel
+    module_domain_run --> module_domain_story
     module_domain_story --> module_domain_kernel
     module_plugins_dnd --> module_domain_kernel
     module_testing_system_d6 --> module_domain_kernel
@@ -345,7 +354,7 @@ module. Same-package references need no import and give no edge. Test source set
 packages or between modules fails the generator and `./gradlew check`. The result is the baseline in section 3.7,
 which `check` compares with the code.
 
-The package diagrams of sections 3.2 to 3.5 are drawn by hand from that baseline, at the sha in their headings.
+The package diagrams of sections 3.2 to 3.6 are drawn by hand from that baseline, at the sha in their headings.
 
 ### 3.2 `domain/kernel`: packages (built, `e226e90`)
 
@@ -528,15 +537,28 @@ run's `Rulebook` (the S4 shape of the [D&D plan][dslices]). The plan's package l
 exist yet (a fight in progress is `Combat` in `dnd.state`, part of the state aggregate), and thirteen packages that
 it does not list do.
 
-### 3.6 Planned packages
+### 3.6 `domain/run`: packages (built, `d04d708`), and the planned packages
 
-The plan names these packages. It does not say how they depend on each other, so no edge is drawn: the slice that
-builds a package records its edges here.
+```mermaid
+flowchart BT
+    run_state["run.state<br/>package · built<br/>the game, its state, its events, the fold: Game, GameState, Stacked, RunEvent, Happened"]
+    run_start["run.start<br/>package · built<br/>the opening of a run: Seed, Game.opening"]
+
+    run_start --> run_state
+```
+
+What each run package imports from the story and the kernel (built, `d04d708`):
+
+| Package | Story packages | Kernel packages |
+|---|---|---|
+| `run.start` | `story.frame` | `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
+| `run.state` | `story.adventure`, `story.frame`, `story.state` | `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
+
+The plan names the packages below. It does not say how they depend on each other, so no edge is drawn: the slice
+that builds a package records its edges here.
 
 | Module | Package | Holds | Plan |
 |---|---|---|---|
-| `domain/run` | `run.state` | `Game`, `GameState`, `Stacked`, `RunEvent`, `Happened`, the fold | [16][p16] |
-| `domain/run` | `run.start` | `Seed`, the opening of a run | [17][p17] |
 | `domain/run` | `run.turn` | settling, `SystemRules`, `Input`, `step`, `pending`, the system's own turns | [18][p18], [19][p19], [20][p20] |
 | `domain/run` | `run.log` | `LogEntry`, fold and replay, `Save`, resume | [21][p21] |
 | `application` | `play` | `Table`, `Session`, `BoundTable`, `BoundSession`, `SeedSource`, the play use cases | [22][p22] |
@@ -553,7 +575,9 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: domain/kernel, domain/story, plugins/dnd, testing/system-d6
+modules: domain/kernel, domain/run, domain/story, plugins/dnd, testing/system-d6
+module: domain/run -> domain/kernel
+module: domain/run -> domain/story
 module: domain/story -> domain/kernel
 module: plugins/dnd -> domain/kernel
 module: testing/system-d6 -> domain/kernel
@@ -587,6 +611,10 @@ kernel.plugin -> kernel.version
 kernel.selection -> kernel.plugin, kernel.system, kernel.version
 kernel.system -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter,
                  kernel.event, kernel.frame, kernel.plugin, kernel.version
+run.start -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
+             kernel.system, run.state, story.frame
+run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
+             story.adventure, story.frame, story.state
 story.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.system, story.finding, story.party,
                    story.scene, story.state
 story.finding -> kernel.check, kernel.encounter, story.scene
@@ -624,7 +652,7 @@ flowchart LR
         st["SaveStore<br/>driven port · planned"]
     end
     subgraph dom["domain"]
-        game["Game<br/>domain/run · planned<br/>one system with one adventure: start, step, settle, fold"]
+        game["Game<br/>domain/run · built in part<br/>one system with one adventure: the fold and the opening built; step and settle planned"]
         rules["Rules<br/>story port · built<br/>what the story asks of the rule system"]
         sysrules["SystemRules<br/>domain/run · planned<br/>Rules over a GameSystem, a state and the dice"]
         seam["GameSystem<br/>kernel seam · built<br/>the plugin port a rule system implements"]
@@ -651,7 +679,7 @@ flowchart LR
     bound -.->|"implements"| tbl
     bound -.-> game
     bound -.-> sf
-    game -.-> seam
+    game --> seam
     sysrules -.->|"implements"| rules
     sysrules -.-> seam
     d6 -->|"implements"| seam
@@ -667,7 +695,7 @@ flowchart LR
     root -.->|"binds"| bound
 
     classDef planned stroke-dasharray: 5 5
-    class botd,uid,uc,tbl,bound,cs,ss,sf,st,game,sysrules,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
+    class botd,uid,uc,tbl,bound,cs,ss,sf,st,sysrules,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
 ```
 
 | Port or seam | Kind | Implemented by | Status | Plan |
@@ -698,7 +726,7 @@ them:
 | `GameSystem` (kernel) | the seam, generic in all eight | built |
 | `DndSystem` (`plugins/dnd`) | the D&D rules bind all eight of their own | built (D13, the encounter D14a) |
 | `Adventure` (story) | generic in effect, predicate, check and encounter | built |
-| `Game` (`domain/run`) | one system with one adventure; every pure function of a run is a member or takes one | planned, [16][p16] |
+| `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start` | built, [16][p16], [17][p17] |
 | `BoundTable`, `BoundSession` (`application`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter | planned, [22][p22] |
 | `SystemFiles`, `SystemJson` (adapters) | one typed seam in each file adapter, implemented once per system | planned, [25][p25], [28][p28] |
 | the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight | planned, [31][p31] |
@@ -713,7 +741,7 @@ event log at all is [#242](https://github.com/yonatankarp/re-roll/issues/242).
 ## 5. Level 4: classes
 
 The class diagrams are generated from the compiled classes by `kotlin/tools/architecture`, not drawn by hand: one page
-per main package of every module, and the three views below. `./gradlew check` fails when a page or a region of this
+per main package of every module, and the four views below. `./gradlew check` fails when a page or a region of this
 file marked `generated` differs from what the code gives, so they are always of the commit they are in; regenerate
 with `./gradlew :tools:architecture:generate` and commit. What they leave out or fold (the members the compiler
 writes, private members, a nested value class folded into its owner's box) and which types each view names are set in
@@ -731,6 +759,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | Module | Packages |
 |---|---|
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
+| `domain/run` | [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.check`](classes/plugins/dnd/dnd.check.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.system`](classes/plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `testing/system-d6` | [`testing.d6`](classes/testing/system-d6/testing.d6.md) |
@@ -752,10 +781,12 @@ classDiagram
         +outcome: Outcomes.Key
     }
     class `Decision`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        <<data>>
         +accepts(answer: Option.Id) Boolean
         +actor: ActorId
         +answered(answer: Option.Id) F
         +id: String
+        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R)$ Decision#lt;F, R#gt;
         +options: List#lt;Option#gt;
         +prompt: String
         +resume: R
@@ -811,10 +842,14 @@ classDiagram
     class `NarrativeEvent.GmOpportunity` {
         <<data object>>
     }
+    class `NarrativeEvent.PartyDefeated` {
+        <<data object>>
+    }
     class `Next`~out F : Frame, out R : Resume#lt;F#gt;~ {
         <<sealed interface>>
     }
     class `Next.Ask`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        <<data>>
         +decision: Decision#lt;F, R#gt;
     }
     class `Next.Run`~out F : Frame~ {
@@ -884,6 +919,7 @@ classDiagram
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `NarrativeEvent` <|.. `NarrativeEvent.PartyDefeated`
     `Next` <|.. `Next.Ask` : Next#lt;F, R#gt;
     `Next` <|.. `Next.Run` : Next#lt;F, Nothing#gt;
     `Occurrence` <|.. `Occurrence.Own` : Occurrence#lt;V#gt;
@@ -927,6 +963,12 @@ classDiagram
     class `StoryDecision.Asked` {
         +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
     }
+    class `StoryDecision.Asked.OnOffer` {
+        <<data>>
+        +answered(answer: Option.Id) StoryFrame.ResolveChoice
+        +options: List#lt;Option.Id#gt;
+        +scene: Scene.Id
+    }
     class `StoryDecision.DeadEnd` {
         <<data object>>
     }
@@ -965,6 +1007,7 @@ classDiagram
         +made: X?
     }
     `Frame` <|.. `StoryFrame`
+    `Resume` <|.. `StoryDecision.Asked.OnOffer` : Resume#lt;StoryFrame.ResolveChoice#gt;
     `StoryDecision` <|.. `StoryDecision.Asked`
     `StoryDecision` <|.. `StoryDecision.DeadEnd`
     `StoryDecision` <|.. `StoryDecision.Ending`
@@ -1110,14 +1153,94 @@ classDiagram
 
 ### 5.4 A run's game state
 
-`domain/run`'s game state, once it is on `main` (planned, [16][p16]).
+`domain/run`'s game state, built: `Game`, which holds the system and the adventure and folds what happens; `GameState`;
+what waits on its stack (`Stacked`); the run's own events (`RunEvent`); the three families the fold takes
+(`Happened`); and the `Seed` a run is opened from (slices [16][p16] and [17][p17]). The opening itself,
+`Game.opening(seed, chosen)`, is an extension function in `run.start`, not a class, so it has no box.
 
-*Placeholder: generated diagram to come.*
+<!-- generated: game state -->
+```mermaid
+classDiagram
+    class `Game`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        ~adventure: Adventure#lt;E, P, C, N#gt;
+        +apply(state: GameState#lt;S, F, R, E#gt;, happened: Happened#lt;S, F, R, E, V#gt;) GameState#lt;S, F, R, E#gt;
+        ~system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
+    }
+    class `GameState`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
+        +dice: RngState
+        +invoke(dice: RngState, stack: List#lt;Stacked#lt;F, R, E#gt;#gt;, story: StoryState, system: S)$ GameState#lt;S, F, R, E#gt;
+        +stack: List#lt;Stacked#lt;F, R, E#gt;#gt;
+        +story: StoryState
+        +system: S
+    }
+    class `Happened`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `Happened.OfRun`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        +event: RunEvent#lt;S, F, R, E#gt;
+    }
+    class `Happened.OfStory` {
+        +event: StoryEvent
+    }
+    class `Happened.OfSystem`~out V : SystemEvent~ {
+        +occurrence: Occurrence#lt;V#gt;
+    }
+    class `RunEvent`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<sealed interface>>
+    }
+    class `RunEvent.DiceRolled` {
+        +dice: RngState
+    }
+    class `RunEvent.FramePopped` {
+        <<data object>>
+    }
+    class `RunEvent.FramePushed`~out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        +frame: Stacked#lt;F, R, E#gt;
+    }
+    class `RunEvent.RunStarted`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        +state: GameState#lt;S, F, R, E#gt;
+    }
+    class `Seed` {
+        <<value>>
+    }
+    class `Stacked`~out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<sealed interface>>
+    }
+    class `Stacked.Story`~out E : SystemEffect~ {
+        <<data>>
+        +frame: StoryFrame#lt;E#gt;
+    }
+    class `Stacked.System`~out F : SystemFrame~ {
+        <<data>>
+        +frame: F
+    }
+    class `Stacked.Waiting`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
+        <<data>>
+        +decision: Decision#lt;F, R#gt;
+    }
+    `Happened` <|.. `Happened.OfRun` : Happened#lt;S, F, R, E, Nothing#gt;
+    `Happened` <|.. `Happened.OfStory` : Happened#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `Happened` <|.. `Happened.OfSystem` : Happened#lt;Nothing, Nothing, Nothing, Nothing, V#gt;
+    `RunEvent` <|.. `RunEvent.DiceRolled` : RunEvent#lt;Nothing, Nothing, Nothing, Nothing#gt;
+    `RunEvent` <|.. `RunEvent.FramePopped` : RunEvent#lt;Nothing, Nothing, Nothing, Nothing#gt;
+    `RunEvent` <|.. `RunEvent.FramePushed` : RunEvent#lt;Nothing, F, R, E#gt;
+    `RunEvent` <|.. `RunEvent.RunStarted` : RunEvent#lt;S, F, R, E#gt;
+    `Stacked` <|.. `Stacked.Story` : Stacked#lt;Nothing, Nothing, E#gt;
+    `Stacked` <|.. `Stacked.System` : Stacked#lt;F, Nothing, Nothing#gt;
+    `Stacked` <|.. `Stacked.Waiting` : Stacked#lt;F, R, Nothing#gt;
+    `GameState` --> `Stacked` : stack
+    `Happened.OfRun` --> `RunEvent` : event
+    `RunEvent.FramePushed` --> `Stacked` : frame
+    `RunEvent.RunStarted` --> `GameState` : state
+```
+<!-- end generated: game state -->
 
 ## 6. One turn
 
 From the player's answer to the next decision, as the plan's slices 16 to 23 describe it and as far as the built
-story and seam fix it. Everything in `domain/run` and `application` is planned. Notes marked **open** are where the
+story, seam and run fix it. In `domain/run` the fold (16) and the opening (17) are built; the rest of it and all of
+`application` are planned. Notes marked **open** are where the
 plan does not say; they are left for the slice named, not decided here.
 
 ```mermaid
@@ -1130,8 +1253,9 @@ sequenceDiagram
     participant Settle as Game.settle (planned, 18 and 20)
     participant Sys as GameSystem seam (built)
     participant Story as Adventure.run and offer (built)
-    participant Fold as Game.apply, the fold (planned, 16)
+    participant Fold as Game.apply, the fold (built, 16)
 
+    Note over Game,Fold: before the first turn (built, 17): Game.opening(seed, chosen) gives RunStarted, whose state has the play dice untouched, the start scene's entry at the bottom of the stack and each variant's frame above it. It settles nothing: start, the opening settled, is 19 (planned)
     Player->>Driver: picks an option
     Driver->>UC: answer with the option
     UC->>Sess: answer(option)
@@ -1192,12 +1316,15 @@ What the steps rest on:
   list of `Occurrence` (`Told` or `Own`) and a list of `Next` (`Run` or `Ask`); `Rules`; `Adventure.run`, which gives
   a `StoryResult(made, events, frames)` whose `made` comes first by contract; `Adventure.offer`, which gives
   `StoryDecision.Asked`, `Ending` or `DeadEnd`; `StoryState.apply`; `NarrativeEvent.GmOpportunity`;
-  `StoryFrame.Director`.
-- **Planned:** `Game`, `GameState`, `Stacked` (`Story`, `System`, `Waiting`), `RunEvent`, `Happened` and the fold
-  ([16][p16]); the opening, which puts the start scene's entry on the stack ([17][p17]); `settle`, `SystemRules`, the
+  `NarrativeEvent.PartyDefeated`, which the fold keeps as nothing changed; `StoryFrame.Director`; `Game`, holding
+  the system and the adventure, `GameState`, `Stacked` (`Story`, `System`, `Waiting`), `RunEvent`, `Happened` and
+  the fold, `Game.apply` ([16][p16]); `Seed` and the opening,
+  `Game.opening`, which gives `RunStarted` with the start scene's entry at the bottom of the stack and each variant's
+  frame above it, and settles nothing ([17][p17]).
+- **Planned:** `settle`, `SystemRules`, the
   order of what a piece of work records, the work limit ([18][p18]); `Input`, `pending`, `step`, `start`
-  ([19][p19]); `nextDecision`, the policy and `PartyDefeated` ([20][p20]); `LogEntry`, replay and `Save`
-  ([21][p21]); `Session` and `AnswerDecision` ([22][p22]); `SaveRun` ([23][p23]).
+  ([19][p19]); `nextDecision`, the policy and the loop's reaction to `PartyDefeated` ([20][p20]); `LogEntry`, replay
+  and `Save` ([21][p21]); `Session` and `AnswerDecision` ([22][p22]); `SaveRun` ([23][p23]).
 - **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
   whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
   [Later][s145]).
