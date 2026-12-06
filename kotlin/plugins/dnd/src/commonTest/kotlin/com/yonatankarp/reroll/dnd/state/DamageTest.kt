@@ -47,7 +47,7 @@ class DamageTest {
     fun `a critical hit on a dying party member fails two death saves and can kill it`() {
         // Given
         val creature = aDyingHero(failures = 1)
-        val expected = aDyingHero(failures = 3)
+        val expected = aHeroDeadOfFailures()
 
         // When
         val actual = creature.after(damaged(HERO, 1, critical = true))
@@ -99,7 +99,7 @@ class DamageTest {
     fun `failures from hits stop at three`() {
         // Given
         val creature = aDyingHero(failures = 2)
-        val expected = aDyingHero(failures = 3)
+        val expected = aHeroDeadOfFailures()
 
         // When
         val actual = creature.after(damaged(HERO, 5, critical = true))
@@ -125,7 +125,7 @@ class DamageTest {
     fun `massive damage on a party member is three failures`() {
         // Given
         val creature = hero(hp = 5)
-        val expected = aDyingHero(failures = 3)
+        val expected = aHeroDeadOfFailures()
 
         // When
         val actual = creature.after(damaged(HERO, 30, massive = true))
@@ -164,7 +164,7 @@ class DamageTest {
     fun `massive damage on a dying creature keeps its successes`() {
         // Given
         val creature = aDyingHero(successes = 2, failures = 1)
-        val expected = aDyingHero(successes = 2, failures = 3)
+        val expected = aHeroDeadOfFailures(successes = 2)
 
         // When
         val actual = creature.after(damaged(HERO, 2, critical = true, massive = true))
@@ -229,7 +229,7 @@ class DamageTest {
     fun `massive damage on a stable creature takes its successes too`() {
         // Given
         val creature = aStableHero()
-        val expected = aDyingHero(failures = 3)
+        val expected = aHeroDeadOfFailures()
 
         // When
         val actual = creature.after(damaged(HERO, 1, massive = true))
@@ -267,8 +267,8 @@ class DamageTest {
     @Test
     fun `a hit on a creature dead of three failures keeps its successes`() {
         // Given
-        val creature = aDyingHero(successes = 3, failures = 3)
-        val expected = aDyingHero(successes = 3, failures = 3)
+        val creature = aHeroDeadOfFailures(successes = 3)
+        val expected = aHeroDeadOfFailures(successes = 3)
 
         // When
         val actual = creature.after(damaged(HERO, 1))

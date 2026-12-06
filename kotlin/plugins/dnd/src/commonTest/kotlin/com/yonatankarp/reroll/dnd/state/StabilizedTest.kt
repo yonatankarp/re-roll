@@ -20,7 +20,7 @@ class StabilizedTest {
     @Test
     fun `stabilising a creature dead of three failures makes it stable`() {
         // Given
-        val creature = aDyingHero(failures = 3)
+        val creature = aHeroDeadOfFailures()
         val expected = aStableHero()
 
         // When

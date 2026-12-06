@@ -43,6 +43,9 @@ fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boo
 fun aDyingHero(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
     hero(hp = 0, tempHp = tempHp, successes = successes, failures = failures)
 
+/** A party member at 0 Hit Points dead of three failed Death Saving Throws, with no success unless the test says so. */
+fun aHeroDeadOfFailures(successes: Int = 0) = hero(hp = 0, successes = successes, failures = 3)
+
 /** A party member at 0 Hit Points made Stable: three successes and no failure unless the test says otherwise. */
 fun aStableHero(failures: Int = 0, tempHp: Int = 0) = hero(hp = 0, tempHp = tempHp, successes = 3, failures = failures)
 

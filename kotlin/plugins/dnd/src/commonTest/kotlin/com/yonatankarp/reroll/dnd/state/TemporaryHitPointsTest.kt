@@ -29,4 +29,30 @@ class TemporaryHitPointsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a creature with none gains temporary hit points`() {
+        // Given
+        val creature = hero()
+        val expected = hero(tempHp = 5)
+
+        // When
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dying creature gains temporary hit points and stays dying`() {
+        // Given
+        val creature = aDyingHero(failures = 1)
+        val expected = aDyingHero(failures = 1, tempHp = 5)
+
+        // When
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

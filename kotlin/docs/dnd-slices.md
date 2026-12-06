@@ -941,11 +941,21 @@ structural `ActorTest`, `DndEventTest` and `DndStateTest`, built from named fixt
 names the TypeScript. Rows were kept by what they catch: `mutate-dnd-d10-c.py` runs the 68 D10 mutants (the first
 two passes' and 22 more that tell rows apart) and records which tests kill each. Every kept test kills at least one;
 28 are the only test that kills some mutant, and the other 32 each pin a starting state (side, above or at 0, stable
-or not, with temporary Hit Points) that the oracle and the round 1 review asked for. Fifteen rows that killed nothing
-any other row did not were dropped (exactly absorbed damage, no damage while up, damage below 0, a plain hit while
-dying, healing while up without death saves, healing to the maximum, gaining Temporary Hit Points from none or while
-dying or the same or none, death saves of exactly 10 and 9, the valid death-save bounds, one creature leaving another
-alone, and a state left as it was). The one survivor is the equivalent one recorded above.
+or not, with temporary Hit Points) that the oracle and the round 1 review asked for. Fifteen rows were dropped (exactly
+absorbed damage, no damage while up, damage below 0, a plain hit while dying, healing while up without death saves,
+healing to the maximum, gaining Temporary Hit Points from none or while dying or the same or none, death saves of
+exactly 10 and 9, the valid death-save bounds, one creature leaving another alone, and a state left as it was). The
+one survivor is the equivalent one recorded above.
+
+After review (D10, round 3): the drop went too far. The kill matrix above was taken against the whole module's tests,
+so some mutants it showed as caught were caught only by D11's tests; run against D10's nine test classes alone
+(`mutate-dnd-d10-r3.py`, the validator's 60 mutants), five dropped behaviours had no test. They are back, each a
+row of `oracle-dnd-d10.ts` ("round 3"): a stable creature's failed death save still counts and leaves it stable;
+events on one creature leave another as it was (a state of two); Temporary Hit Points from none, and while dying;
+healing keeps Temporary Hit Points. A creature dead of three failures has its own fixture (`aHeroDeadOfFailures`).
+Against D10's classes only, 59 of the 60 mutants are killed. The survivor zeroes Temporary Hit Points when damage
+gets past them or uses them up exactly; that is what subtracting what they absorbed already gives (equivalent).
+A slice's mutants are now counted against that slice's own tests only.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with

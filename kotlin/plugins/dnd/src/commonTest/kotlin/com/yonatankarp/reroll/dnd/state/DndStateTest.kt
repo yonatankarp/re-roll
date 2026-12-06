@@ -51,4 +51,23 @@ class DndStateTest {
         assertEquals(expectedHash, actualHash)
         assertNotEquals(expectedOther, actual)
     }
+
+    @Test
+    fun `events on one creature leave another as it was`() {
+        // Given
+        val state = DndState(listOf(hero(), foe(tempHp = 2)))
+        val expected = foe(tempHp = 2)
+
+        // When
+        val actual = state.after(
+            damaged(HERO, 4),
+            DndEvent.Healed(HERO, 1),
+            DndEvent.TempHpGained(HERO, 3),
+            DndEvent.DeathSaveRolled(HERO, 15, 15),
+            DndEvent.Stabilized(HERO),
+        ).actors.getValue(FOE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -60,7 +60,7 @@ class DeathSaveTest {
     fun `failures from death saves stop at three`() {
         // Given
         val creature = aDyingHero(failures = 2)
-        val expected = aDyingHero(failures = 3)
+        val expected = aHeroDeadOfFailures()
 
         // When
         val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 1, 1))
@@ -111,7 +111,7 @@ class DeathSaveTest {
     @Test
     fun `a roll of 20 brings back a creature dead of three failures`() {
         // Given
-        val creature = aDyingHero(successes = 1, failures = 3)
+        val creature = aHeroDeadOfFailures(successes = 1)
         val expected = hero(hp = 1)
 
         // When
@@ -142,6 +142,19 @@ class DeathSaveTest {
 
         // When
         val actual = creature.after(DndEvent.DeathSaveRolled(FOE, 20, 20))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stable creature's failed death save still counts and leaves it stable`() {
+        // Given
+        val creature = aStableHero()
+        val expected = aStableHero(failures = 1)
+
+        // When
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 12, 9))
 
         // Then
         assertEquals(expected, actual)

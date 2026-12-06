@@ -81,7 +81,7 @@ class HealingTest {
 
         // Then
         assertEquals(expected, actual)
-    
+
     }
 
     @Test
@@ -92,6 +92,19 @@ class HealingTest {
 
         // When
         val actual = assertFailsWith<IllegalStateException> { creature.after(DndEvent.Healed(HERO, 6)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `healing keeps the temporary hit points`() {
+        // Given
+        val creature = hero(hp = 4, tempHp = 3)
+        val expected = hero(hp = 6, tempHp = 3)
+
+        // When
+        val actual = creature.after(DndEvent.Healed(HERO, 2))
 
         // Then
         assertEquals(expected, actual)

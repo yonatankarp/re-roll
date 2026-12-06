@@ -20,7 +20,7 @@ class DownDeadAndStableTest {
     @Test
     fun `a party member with three failures is dead`() {
         // Given
-        val creature = aDyingHero(failures = 3)
+        val creature = aHeroDeadOfFailures()
         val expected = listOf(true, true, false)
 
         // When
@@ -46,7 +46,7 @@ class DownDeadAndStableTest {
     @Test
     fun `a party member with three of each is dead and not stable`() {
         // Given
-        val creature = aDyingHero(successes = 3, failures = 3)
+        val creature = aHeroDeadOfFailures(successes = 3)
         val expected = listOf(true, true, false)
 
         // When
