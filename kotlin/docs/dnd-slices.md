@@ -298,6 +298,20 @@ Closed die sizes (owner's decision; oracle `oracle-dnd-d2-die.ts`/`.out`, mutant
   `12d12`, `2147483647d4`, plus one row for each of the seven) and `1d2147483647` (now in the refused table); the
   seeded `1d1` rows, times 1 to 3 (now `1d8` and `2d12`, times 1 to 3). "A die with no sides cannot be built" is
   gone with the `Int` it guarded.
+- Not every size TS rolls is an `NdM` die, and `Die` is only for those that are. What later slices must do:
+  - `core/combat/effects/rolled-actions.ts:30,82` rolls `of.length` (one more with `twiceOnTop`) and writes it to
+    the `dieRolled` event's `die`. The schema allows a list of 2 or more, so a d2, d3, d5 or d7 is legal there
+    (shipped data reaches 8). That is picking one of N options, not a die from the set: its slice rolls through the
+    kernel's `Dice.roll(Int)` and must not use `Die`.
+  - `core/stats/dice.ts:57-63` (`scaledDice`) takes the larger of two scaling values (`dieSize`, `dieAtLeast`);
+    shipped values are 6, 8, 10 and 12. It needs a `Die` looked up from an `Int`: a `Die.parse(sides)`-style factory
+    giving null, added by the slice that first reads it (there is none today, since nothing would read it).
+  - Sizes read as plain numbers (`scaling[...] ?? 6`, `superiorityDie`, the ward's `die`, `table.die`,
+    `passive.die`, `everyDie`, `hurtDie`) and `hitDie: d8` (no count, so `DiceExpression.parse` refuses it) need the
+    same lookup.
+  - Pick-rolls such as `roll(species.length)` stay on `Dice.roll(Int)`.
+- `DieTest` pins the set itself (4, 6, 8, 10, 12, 20, 100 in order): before it, an added `D30(30)` or `D16(16)`
+  survived every test.
 - Mutation: 31 mutants, 30 killed. The survivor is equivalent: `findLast` for `find` over the entries (no two dice
   share a size).
 

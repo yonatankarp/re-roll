@@ -11,7 +11,7 @@ class DiceExpressionTest {
     private class Rolled(val text: String, val times: Int, val expected: List<String>)
 
     @Test
-    fun readsACountOfDiceAndTheirSides() {
+    fun readsACountOfDiceAndWhichDieTheyAre() {
         // Given
         val table = listOf(
             "1d4" to DiceExpression(1, Die.D4),
@@ -324,7 +324,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun everyDieIsDrawnWithItsOwnSidesOneAfterAnother() {
+    fun rollingDrawsOneDieAfterAnotherAndAddsThemUp() {
         // Given: 3d6 twice over on the seed "draws", each draw as sides to face
         val dice = SeededDice(RngState.fromSeed("draws"))
         val expectedTotal = 22
@@ -340,7 +340,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun eachDieHasItsOwnSides() {
+    fun eachOfTheSevenDiceIsDrawnWithItsOwnNumberOfSides() {
         // Given: two of each die on the seed "draws", as the total then each draw as sides to face
         val table = listOf(
             Die.D4 to (4 to listOf(4 to 3, 4 to 1)),
