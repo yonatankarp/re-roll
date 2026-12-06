@@ -10,7 +10,7 @@ class Armor(
     val type: Type,
     private val base: Int,
     private val dexterity: Dexterity,
-    private val strength: Int? = null,
+    private val strength: Ability.Score? = null,
 ) {
     init {
         require(base >= 1) { "Armour gives an Armor Class of at least 1, not $base" }
@@ -20,7 +20,7 @@ class Armor(
     fun armorClass(dexterityModifier: Int): Int = base + dexterity.allowed(dexterityModifier)
 
     /** Whether a wearer with this Strength score is too weak for it and loses 10 feet of speed. */
-    fun slows(strength: Ability.Score): Boolean = strength.value < (this.strength ?: 0)
+    fun slows(strength: Ability.Score): Boolean = this.strength != null && strength.value < this.strength.value
 
     enum class Type { Light, Medium, Heavy }
 

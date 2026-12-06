@@ -13,16 +13,14 @@ import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 
 /** A character as it plays: its build, its species, and what it has on and to hand, with the numbers they give. */
 class Character(private val build: CharacterBuild, private val species: Species, equipped: List<Equipped>) {
-    private val equipped: List<Equipped> = equipped.toList()
-
-    private val armour: List<Armor> = this.equipped.mapNotNull { item ->
+    private val armour: List<Armor> = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Worn -> item.armor
             is Equipped.Wielded, is Equipped.Held -> null
         }
     }
 
-    private val shield: Shield? = this.equipped.mapNotNull { item ->
+    private val shield: Shield? = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Held -> item.shield
             is Equipped.Wielded, is Equipped.Worn -> null

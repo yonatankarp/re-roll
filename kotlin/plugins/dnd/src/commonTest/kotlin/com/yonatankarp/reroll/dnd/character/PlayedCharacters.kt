@@ -101,6 +101,33 @@ fun theRogueWithAFighterLevel(gear: List<Equipped>) = Character(
     gear,
 )
 
+/** The fighter pregen with one Rogue level after its Fighter level. */
+fun theFighterThenRogue(gear: List<Equipped>) = theFighterWithRogueLevels(1, gear)
+
+val padded = worn(SrdEquipment.paddedArmor)
+val leather = worn(SrdEquipment.leatherArmor)
+val chainMail = worn(SrdEquipment.chainMail)
+val shield = held(SrdEquipment.shield)
+
+/** A made-up shield of +1. */
+val buckler = held(Shield(1))
+
+/** The action of [character] named [id]. */
+fun actionOf(character: Character, id: KnownAction.Id): KnownAction = character.actions.single { it.id == id }
+
+/** A weapon's attack, named by the weapon. */
+fun swing(name: String) = KnownAction.Id.Wielded(srdItem(name))
+
+/** A weapon's throw, named by the weapon. */
+fun throwOf(name: String) = KnownAction.Id.Thrown(srdItem(name))
+
+/** Each damage of [action], rolled once on the seed roll-0 with [abilities], as type total:dice drawn. */
+fun rolled(action: KnownAction, abilities: AbilityScores): List<String> = action.attack.damage.map { damage ->
+    val dice = SeededDice(RngState.fromSeed("roll-0"))
+    val total = damage.amount.roll(FakeNumbers(abilities = abilities), dice, times = 1)
+    "${damage.type} $total:" + dice.rolls.joinToString(",") { "d${it.below}" }
+}
+
 /** An action as its id, its bonus to hit, and each damage rolled once on the seed roll-0 as type total:dice drawn. */
 fun described(action: KnownAction, abilities: AbilityScores): String {
     val rolls = action.attack.damage.joinToString(" ; ") { damage ->

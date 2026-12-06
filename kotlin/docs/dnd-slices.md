@@ -927,6 +927,44 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   and the build's expertise, feats and classes. Each test kills at least one planted defect; four that killed none
   went (a shield without training, which D6 pins; the rogue's leather; trained armour not untrained; the species'
   speed). Mutation: 29 mutants, all killed, none equivalent.
+- After review (D9a, round 1; the validator's 41 mutants in `mutate-dnd-d9a-val.py`, pointed at this worktree, and
+  its oracle rows `val-dnd-d9a-oracle2.out`/`oracle3.out`, checked against `oracle-dnd-d9a.ts`, rows `R1`):
+  - A feature counts once however often it is granted (TS gathers features as a set): Defense answered at levels 1
+    and 2 gives 17 in chain mail, not 18. So `Feature` gains its `Id` (the kernel's `ContentId`), which the build's
+    `passives` dedupe by. `Feat(grant)` holds at most one feature: every srd52 feat grants none or one (18 one, 2
+    none), so the list shape went (rule 5).
+  - Every best-of, any and first question is tested with the deciding element first, in the middle and last: the
+    best armour, the best shield, untrained armour and armour too heavy (`CharacterBestOfTest`), and the classes'
+    training whichever class comes first (fighter then rogue, rogue then fighter).
+  - New scenarios: a fighter 1 and rogue 3 still at proficiency +2; the rogue's spear beside a shield it isn't
+    trained with (both d6, a shield held keeps the weapon in one hand whatever the training); a trident thrown
+    without training (-1, d8); Defense answered at level 2 only, and after Alert in the same answer; expertise
+    answered on a later class's level; two weapons alike but of different content listed apart; the fighter and the
+    rogue at level 3.
+  - `Armor.strength` is an `Ability.Score?` (rule 12). The answers' and the feature's lists are pinned as copies.
+    `Character` no longer keeps what it is handed: every number is worked out as it is built, so a stored copy had
+    no reader (the validator's last mutant, aliasing it, is gone with it).
+  - Tests name actions by their typed ids, not by printed strings, and each asserts one behaviour.
+  - Mutation: the validator's 41 mutants all killed by D9a's own test classes but the one whose line is gone; my own
+    29 all killed.
+- Owed by later slices (from D9a: what D5 to D8 handed it and it did not deliver):
+  - `Item` and `Item.Id`, the Rulebook's lookups by id with `Background.Id` and `Monster.Id`: the YAML adapter slice
+    or D14, whichever first resolves an id.
+  - `armorDexMax` passives, `acFormula`s (Mage Armor, Unarmored Defense) and other flat AC bonuses: the slice that plays
+    the first feature or effect granting one (D21 for Mage Armor).
+  - Armour and weapon training from feats (Lightly/Moderately/Heavily Armored, Martial Weapon Training): the slice
+    that models those feats.
+  - D7's list: `scoreIncrease` passives (scores past 20), `skillProficiency` and `allSkills`, `saveProficiency` and
+    Resilient, the `tools` answer naming a skill, deriving `pactMagic` from the class's grants, and `casterLevel`'s
+    third rounded down for subclass slots: each with the first content that needs it (an Epic Boon, a Skilled feat,
+    Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
+  - D5: `Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers` (class scaling tables,
+    `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
+    reader: the slice that plays extra damage on a hit.
+  - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
+    and proficiency): D13.
+  - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
+    when those tests next change.
 
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip

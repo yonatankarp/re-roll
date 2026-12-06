@@ -21,6 +21,25 @@ class CharacterBuildFeaturesTest {
     }
 
     @Test
+    fun `expertise answered at a later level counts`() {
+        // Given: the fighter pregen, then a Rogue level answering expertise in Stealth
+        val build = buildOf(
+            abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Ability.Strength to 2, Ability.Constitution to 1),
+            listOf(
+                level(FIGHTER, skills(Skill.Perception, Skill.Survival), skills(Skill.Insight)),
+                level(ROGUE, expertise(Skill.Stealth)),
+            ),
+        ).built()
+        val expected = setOf(Skill.Stealth)
+
+        // When
+        val actual = build.expertise
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a skill answered with expertise is a proficient skill too`() {
         // Given: the rogue with its expertise in History and Athletics, which nothing else gives it
         val build = buildOf(

@@ -16,4 +16,17 @@ class CharacterProficiencyTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `at level four the proficiency bonus is still two`() {
+        // Given: one Fighter level and three Rogue levels
+        val character = theFighterWithRogueLevels(3, listOf(longsword))
+        val expected = 2
+
+        // When
+        val actual = character.proficiency
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
