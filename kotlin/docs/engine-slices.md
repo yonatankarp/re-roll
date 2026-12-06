@@ -2574,6 +2574,9 @@ policy reads the decision, the state and the dice).
 - Tests: the bot plays d6 `goblin-ambush` and `haunted-house` from the fixture packs to an ending, N seeds each;
   every `DiceRolled` equals the TS `diceRolled` for the same seed and inputs; a run saved in the middle, loaded and
   played on ends in the same session as the run that never stopped.
+- **Acceptance test: the d6 black-box corpus** (`kotlin/docs/blackbox.md`): every case under
+  `kotlin/testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
+  core screens and refusals. Needs the adapter and the runner (14.4), so slices 22 to 27 first.
 - The fixture packs are read from the repository's `tests/fixtures` (open question 4).
 - `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
 
@@ -2729,6 +2732,8 @@ policy reads the decision, the state and the dice).
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | 22, or the UI: no slice to milestone A owns it otherwise. The smart bot's use stays milestone B (D30) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21, 28: loads as a damaged save, not a crash |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 22 to 27 (it needs `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun` and content read from the packs); by 31 |
+| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 
 Could not place, because each waits on something no slice here brings:
 

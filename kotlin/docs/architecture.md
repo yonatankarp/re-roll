@@ -38,6 +38,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [p29]: engine-slices.md#29-testingsystem-d6-files-d6-written-to-json
 [p30]: engine-slices.md#30-adaptersbot-the-random-bot
 [p31]: engine-slices.md#31-appheadless-wiring-milestone-a
+[bb]: blackbox.md
 [dseam]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#2-seam-fit
 [dseam2]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#22-proposed-seam-changes-for-the-engine-track
 [dslices]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#3-slices
@@ -80,6 +81,8 @@ flowchart TB
     player["Player<br/>person"]
     desktop["Desktop app<br/>Compose Multiplatform · planned<br/>shows the scene and the decision, takes the answer"]
     headless["Headless runner and bot<br/>JVM program · planned<br/>plays adventures with no screen, to test them"]
+    blackbox["Black-box runner<br/>JVM test · planned<br/>replays the recorded cases, compares each screen"]
+    cases["Black-box cases<br/>JSON in testing/blackbox · recorded<br/>commands and the screens the old game showed"]
     core["Game core<br/>Kotlin library in each app · partly built<br/>rules, story, the turn and the use cases"]
     content["Content folders<br/>rules/ and adventures/ under each root · read planned<br/>manifests, entries, adventures as YAML"]
     store["Save store<br/>one file a save · planned<br/>keeps saved runs, replaced atomically"]
@@ -87,17 +90,21 @@ flowchart TB
     player -.->|"plays"| desktop
     desktop -.->|"calls use cases"| core
     headless -.->|"calls use cases"| core
+    blackbox -.->|"commands, through the black-box adapter's use cases"| core
+    blackbox -.->|"reads"| cases
     core -.->|"ContentSource"| content
     core -.->|"SaveStore"| store
 
     classDef planned stroke-dasharray: 5 5
-    class desktop,headless,content,store planned
+    class desktop,headless,blackbox,content,store planned
 ```
 
 | Container | Status | From |
 |---|---|---|
 | Desktop app | planned, not yet sliced | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
+| Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
+| Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
 | Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; `domain/run` built in part (a run's state, the fold, the opening and settling); the rest planned | section 3 |
 | Content folders | the folders exist; reading them is planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
@@ -551,6 +558,8 @@ flowchart LR
     subgraph drivers["Driving adapters"]
         botd["adapters/bot<br/>driver · planned<br/>plays runs at random"]
         uid["adapters/ui-compose<br/>driver · planned<br/>the player's screens"]
+        bbd["black-box adapter<br/>driver · planned<br/>speaks the black-box contract: commands in, observable screens out"]
+        bbr["black-box runner<br/>test · planned<br/>replays each recorded case through the adapter"]
     end
     subgraph appl["application · planned"]
         uc["Use cases · planned<br/>ListAdventures, StartRun, AnswerDecision, ReplayRun, SaveRun, LoadRun"]
@@ -582,6 +591,8 @@ flowchart LR
 
     botd -.-> uc
     uid -.-> uc
+    bbd -.-> uc
+    bbr -.-> bbd
     uc -.-> tbl
     uc -.-> cs
     uc -.-> ss
@@ -605,7 +616,7 @@ flowchart LR
     root -.->|"binds"| bound
 
     classDef planned stroke-dasharray: 5 5
-    class botd,uid,uc,tbl,bound,cs,ss,sf,st,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
+    class botd,uid,bbd,bbr,uc,tbl,bound,cs,ss,sf,st,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
 ```
 
 | Port or seam | Kind | Implemented by | Status | Plan |
@@ -616,6 +627,7 @@ flowchart LR
 | `SeedSource` | driven port | `NumberedSeeds` in `adapters/bot`; a random one is Later | planned | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, held by the `BoundTable` | `JsonSaveFormat` with a system's `SystemJson` | planned | [23][p23], [28][p28] |
 | `SaveStore` | driven port | `FileSaveStore` | planned | [23][p23], [28][p28] |
+| black-box contract (`blackbox/1`) | driving adapter beside the bot, calling only the use cases above | the black-box adapter; its runner replays `kotlin/testing/blackbox/cases` | planned, after slices 22 to 27 | [blackbox.md][bb], [31][p31] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
 | `SystemFiles` | typed seam of the YAML adapter | `D6Files`; D&D's file adapter | planned | [25][p25], [27][p27], [D&D 5.2][dyaml] |
@@ -1233,7 +1245,7 @@ sequenceDiagram
     participant UC as AnswerDecision use case (planned, 22)
     participant Sess as Session, BoundSession (planned, 22)
     participant Game as Game.step (built, 19)
-    participant Settle as Game.settle (built, 18; the policy, 20)
+    participant Settle as Game.settle (built, 18#59; the policy, 20)
     participant Sys as GameSystem seam (built)
     participant Story as Adventure.run and offer (built)
     participant Fold as Game.apply, the fold (built, 16)
@@ -1244,9 +1256,9 @@ sequenceDiagram
     UC->>Sess: answer(option)
     Note over UC,Sess: open (22): how the option becomes Input.Answer(decision id, option), and whether BoundSession keeps the state, the log or both
     Sess->>Game: step(state, Input.Answer(decision id, option))
-    Game->>Game: pending(state), read off the state alone: none once ended; a decision waiting on top; none under the system's own frame; else nextDecision(state); else, with nothing on top, what the scene offers (each asks the system as settling does)
+    Game->>Game: pending(state), read off the state alone: none once ended#59; a decision waiting on top#59; none under the system's own frame#59; else nextDecision(state)#59; else, with nothing on top, what the scene offers (each asks the system as settling does)
     alt no decision waits, another one waits, or the option is not offered, checked in that order
-        Game-->>Sess: Step.Refused: NothingWaiting, AnotherWaiting(waiting, answered) or NotOffered(option); nothing happens
+        Game-->>Sess: Step.Refused: NothingWaiting, AnotherWaiting(waiting, answered) or NotOffered(option)#59; nothing happens
         Sess-->>UC: Refused(reason)
     else the answer fits the pending decision
         Game->>Game: the decision's answered(option) gives the frame its resume names
@@ -1261,7 +1273,7 @@ sequenceDiagram
                     Note over Settle: the run stops on it: Pending.OfSystem (18)
                 else another actor's (built, 20)
                     Settle->>Sys: decidePolicy(decision, state, dice)
-                    Sys-->>Settle: an option; one the decision does not offer stops the run ("Policy chose unknown option")
+                    Sys-->>Settle: an option#59; one the decision does not offer stops the run ("Policy chose unknown option")
                     Note over Settle: the piece records DiceRolled(rolls, dice) if the policy rolled, FramePopped when the decision waited on top, then FramePushed of the decision's frame for the answer
                 end
             else no decision, a story frame on top
