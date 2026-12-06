@@ -130,6 +130,21 @@ class CharacterArmorClassTest {
     }
 
     @Test
+    fun `defense counts before another feat in the same answer`() {
+        // Given: chain mail 16, Defense then Alert answered together
+        val fighter = theFighterWith(
+            level(FIGHTER, skills(Perception, Survival), feats(DEFENSE, ALERT), skills(Insight)),
+        )
+        val expected = 17
+
+        // When
+        val actual = fighter.armorClass
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fighter level trains the rogue with shields`() {
         // Given: chain mail 16 and a shield 2, the rogue's Dexterity left out
         val rogue = theRogueWithAFighterLevel(listOf(longsword, chainMail, shield))

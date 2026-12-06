@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.character
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
-import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.featureId
@@ -50,7 +49,7 @@ class CharacterCopiesTest {
         val expected = listOf<Passive>(Passive.ArmorClassInArmor(1))
 
         // When
-        val actual = Feat(feature).grant?.passives
+        val actual = feature.passives
 
         // Then
         assertEquals(expected, actual)

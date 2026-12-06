@@ -965,6 +965,12 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     and proficiency): D13.
   - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
     when those tests next change.
+  - The `Subclass` answer: the slice that plays the first subclass feature changing a number (a subclass's spells or
+    features in D21, or the Champion's Improved Critical with the attack roll, D13). The background's feat (Savage
+    Attacker for the Soldier, Alert for the Criminal's Versatile pick aside): the slice that models feats a build
+    takes without answering them, with the Rulebook's lookup of a background by id.
+- Tidy after round 2: Defense before Alert in one answer counts too (the validator's survivor, the last feat of an
+  answer read alone); the two tests asserting a pair are split; `Feature.Id` prints nothing (no reader).
 
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip

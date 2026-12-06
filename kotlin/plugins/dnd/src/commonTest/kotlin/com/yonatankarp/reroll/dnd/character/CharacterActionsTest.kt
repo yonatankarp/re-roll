@@ -19,14 +19,25 @@ class CharacterActionsTest {
     }
 
     @Test
-    fun `the fighter swings its longsword in one hand at plus five with a shield held`() {
+    fun `the fighter swings its longsword at plus five`() {
         // Given: proficient, with Strength 17
-        val scores = fighterPregen(1).built().abilities
-        val expected = 5 to listOf("Slashing 8:d8")
+        val expected = 5
 
         // When
-        val longsword = actionOf(theFighter(), swing("longsword"))
-        val actual = longsword.attack.bonus to rolled(longsword, scores)
+        val actual = actionOf(theFighter(), swing("longsword")).attack.bonus
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with a shield held the fighter swings its longsword in one hand`() {
+        // Given
+        val scores = fighterPregen(1).built().abilities
+        val expected = listOf("Slashing 8:d8")
+
+        // When
+        val actual = rolled(actionOf(theFighter(), swing("longsword")), scores)
 
         // Then
         assertEquals(expected, actual)
@@ -73,16 +84,26 @@ class CharacterActionsTest {
 
     @Test
     fun `a weapon thrown without training adds no proficiency bonus either`() {
-        // Given: the rogue's trident, swung in both hands and thrown in one, with Strength 8
-        val scores = roguePregen(1).built().abilities
+        // Given: the rogue's trident thrown with Strength 8
         val rogue = theRogue(gear = listOf(wielded("trident", SrdEquipment.trident)))
-        val expected = listOf(-1 to listOf("Piercing 0:d10"), -1 to listOf("Piercing 4:d8"))
+        val expected = -1
 
         // When
-        val actual = listOf(swing("trident"), throwOf("trident")).map { id ->
-            val action = actionOf(rogue, id)
-            action.attack.bonus to rolled(action, scores)
-        }
+        val actual = actionOf(rogue, throwOf("trident")).attack.bonus
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a versatile weapon swung in both hands is thrown with its one handed die`() {
+        // Given: the rogue's trident, a d10 in both hands and a d8 thrown
+        val scores = roguePregen(1).built().abilities
+        val rogue = theRogue(gear = listOf(wielded("trident", SrdEquipment.trident)))
+        val expected = listOf("Piercing 0:d10", "Piercing 4:d8")
+
+        // When
+        val actual = listOf(swing("trident"), throwOf("trident")).flatMap { rolled(actionOf(rogue, it), scores) }
 
         // Then
         assertEquals(expected, actual)
