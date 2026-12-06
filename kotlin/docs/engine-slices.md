@@ -2012,7 +2012,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
-slice 14 (section 20) and slice 15 (section 21).
+slice 14 (section 20), slice 15 (section 21) and slice 16 (section 23).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2293,6 +2293,11 @@ in the order the encounters are listed, also where TS does not).
   "`Npc.statsId`: 6"; sections 7 and 9 "the copy of the variants: 10"; section 9's "value equality: 8 or 12".
 
 #### 16. run.state: the game, its state, its events, the fold
+
+**Built: section 23, which says where it differs from the lines below** (`Game` holds the system only, the
+adventure joins with its reader in slice 17; `DiceRolled` holds where the dice stopped and no `rolls` until slice
+18; `Happened` is `OfRun`, `OfStory` and `OfSystem(occurrence)`; `RunEvent` and `Happened` compare by identity
+until slice 18 compares a trace; `StoryState` and `Decision` became data classes, and the scene's resume one too).
 
 - Module `domain/run` (new; `api(project(":domain:story"))`), package `run.state`.
 - `Game<S, C, N, F, E, P, V, R>(system, adventure)`: the TS `RunContext`.
@@ -2593,7 +2598,7 @@ in the order the encounters are listed, also where TS does not).
 | first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | 20: the loop's test system reads them, and the test compares the rolls |
 | the adventure's `setting` handed to the system (15) | D&D plan: joins `RunSetup` in the slice that first plays a feat with a `campaign` prerequisite (`meetsPrerequisite`, D44 today) |
 | D&D reading a variant setting's "on" option (15) | D13: by its own option ids, not by position |
-| two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14 (built: `StoryResult.events` holds only the story's and the system's whole answer is `made: X?`), 16 |
+| two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14 (built: `StoryResult.events` holds only the story's and the system's whole answer is `made: X?`), 16 (built, 23: the run holds each in a `Happened` of its own family, as it came) |
 | `tests/scene.test.ts` (9) | D&D plan |
 | `Secret.truth`, `spoilerTerms`; `Npc.name`, `pronouns`, `motive` (9, 13) | Later (UI) |
 | un-nest the ids or cut `state` (10, fix round) | settled by the package pass (12) |
@@ -2601,9 +2606,9 @@ in the order the encounters are listed, also where TS does not).
 | the story's frame typed through a decision (11) | 11 (built: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>` and the test driver's type test is gone) |
 | enter the start scene before asking (11, validator) | 17, 18 |
 | `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field went in 14 (20) |
-| a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (the stack holds only that) |
+| a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (built, 23: `Stacked.Waiting(decision: Decision<F, R>)`, the system's own) |
 | `Adventure.of` takes the `Party` (13) | 15 (built, 21) |
-| the loop folds `EncounterEnded` into the story (13) | 16 |
+| the loop folds `EncounterEnded` into the story (13) | 16 (built, 23: `Game.apply` hands `Told(EncounterEnded)` to `StoryState.apply`) |
 | `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 |
 | `direct` on a dice answer at or above the total weight (13, fix round) | 18: the step's real dice cannot give one; stays a deliberate difference |
 | a new `StoryState` field joins the `StoryStateTest` snapshot (13, fix round) | standing: every slice that adds one; none to milestone A is planned to |
@@ -2612,22 +2617,22 @@ in the order the encounters are listed, also where TS does not).
 | `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
 | `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test |
 | D&D's settle passes (`settleForms`, `settleSummons`, `settleSides`) run on every event in TS, narrative included, and `settleSides` is not idempotent (16, fix round) | D13: decides and records, as a deliberate difference, whether each own event settles to a fixed point or settles once and lags until the next own event |
-| the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 |
+| the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 (built, 23: `GameSystemEventsTest`; a fold of one event at a time cannot put one out of its place, so what the test pins is said there), 18 (the order of a result's events, once `settle` folds them) |
 | the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 (built: `stoppedOn` opens a `Next` by an exhaustive `when`) |
-| first behaviour pin of what `applyEvent` is handed (16) | 16: the fold hands `Own` to `system.applyEvent` and keeps `Told` from it |
+| first behaviour pin of what `applyEvent` is handed (16) | 16 (built, 23: `WatchedSystem` records each state and event the fold hands it; no `Told` reaches it) |
 | `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14 (built, 20): the system's answer left `StoryResult.events`, `GameEvent` went and the supertype with it |
-| the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (built, test half: the driver folds `made.events` and `events` apart, and the tests' one stream is the sealed `Logged`), 16 |
-| `Happened.Told`, `Happened.Own` of slice 16 repeat `Occurrence.Told`, `Occurrence.Own` (16) | 16: `Happened` holds an `Occurrence<V>` |
+| the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (built, test half: the driver folds `made.events` and `events` apart, and the tests' one stream is the sealed `Logged`), 16 (built, 23: the run's fold opens a `Happened` by an exhaustive `when`) |
+| `Happened.Told`, `Happened.Own` of slice 16 repeat `Occurrence.Told`, `Occurrence.Own` (16) | 16 (built, 23: `Happened.OfSystem(occurrence: Occurrence<V>)`) |
 | a saved occurrence says which family it is of (16) | 28, 29 |
-| `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16: `Stacked.Waiting` must compare by value; `Decision` gets its equality there and `Next.Ask` with it |
-| answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 16, 19 |
+| `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16 (built, 23: both data classes; `Decision`'s constructor is private and its `invoke` copies the options) |
+| answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 19: nothing answers in 16 (23) |
 | first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20: the loop's test system asks through both and its policy reads `decision.resume` |
 | a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 |
 | a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28, 29 |
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 | the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
 | "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
-| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16: make the scene's resume a data class, or state that scene decisions are never compared |
+| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slices 19 and 22 compare the pending decision, most often the scene's) |
 | a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 |
 | TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18, 20 |
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
@@ -2665,7 +2670,7 @@ in the order the encounters are listed, also where TS does not).
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
 | `Adventure.party` and `opening` have no reader in main code (21) | 17: `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16: `Stacked.Story(frame)` compares by value. Until then every story test that compares a `Came` reads it |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); in main code, 21 and 22 (below) |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
@@ -2674,6 +2679,11 @@ in the order the encounters are listed, also where TS does not).
 | A part that throws at construction stops `Adventure.of` from reporting the other findings in the same go, which the old engine does; a default `Party()` would let it carry on (21, validator round) | 26 |
 | Frame equality is only as good as each `SystemEffect`'s own `equals`: implementers need value equality (21, validator round) | D&D track |
 | "Resources that start at 0 left out" is equivalent only until something lists a story's resources; `hashCode` of `Effects` and of the frames is untested because nothing hashes them yet (21, validator round) | whichever slice first lists a story's resources, or hashes a frame |
+| `Game.adventure` (14.3, slice 16) (23) | 17: `Game.opening` reads it. Slice 16's fold reads only the system |
+| `DiceRolled.rolls` (14.3, slice 16) (23) | 18: `settle` records the rolls of each piece of work, and its trace test compares every `DiceRolled` |
+| equality of `RunEvent` and `Happened` (23) | 18: the first test that compares a trace of what happened makes them data classes |
+| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (`fold(log)` rebuilds the exact state), 22 (`Session` compares by value, the bot's replay check) |
+| every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -5074,3 +5084,179 @@ and no scenario had to be added after a run. The second run was made once, on th
 own.
 
 Not done: `PartyTest`'s seed table is not trimmed and `D6SystemTest` is not split.
+
+## 23. Slice 16 in detail
+
+The game, its state, its events and the fold: a new module, `domain/run`, package `run.state`, with value equality
+for `Decision`, `Next.Ask`, `StoryState` and the scene's resume, so a run's state compares by value (14.1). One
+oracle, `slice16/oracle-fold.ts` (output `oracle-fold.out`, 22 cases), which runs the old engine's `applyEvent` with
+the d6 fixture system, one event or a sequence at a time, from a run on the ferry, and prints the state after and
+every state and event the fold hands the system's `applyEvent`. Scratchpad:
+`/private/tmp/claude-501/s/054136619899/scratchpad/slice16/`.
+
+### What was built
+
+```kotlin
+// run.state
+class Game<S, C, N, F, E, P, V, R>(private val system: GameSystem<S, C, N, F, E, P, V, R>) {
+    fun apply(state: GameState<S, F, R, E>, happened: Happened<S, F, R, E, V>): GameState<S, F, R, E>
+}
+@ConsistentCopyVisibility data class GameState<out S, out F, out R, out E> private constructor(
+    val dice: RngState, val stack: List<Stacked<F, R, E>>, val story: StoryState, val system: S)
+                             // GameState(dice, stack, story, system) is the companion's invoke, which copies the stack
+sealed interface Stacked<out F, out R, out E> { Story(frame: StoryFrame<E>); System(frame: F); Waiting(decision: Decision<F, R>) }
+sealed interface RunEvent<out S, out F, out R, out E> { RunStarted(state); DiceRolled(dice: RngState); FramePushed(frame: Stacked<F, R, E>); FramePopped }
+sealed interface Happened<out S, out F, out R, out E, out V> { OfRun(event: RunEvent); OfStory(event: StoryEvent); OfSystem(occurrence: Occurrence<V>) }
+
+// kernel.decision
+@ConsistentCopyVisibility data class Decision<out F, out R> private constructor(id, actor, prompt, options, resume)
+                             // Decision(…) is the companion's invoke, which copies the options
+data class Next.Ask<out F, out R>(val decision: Decision<F, R>)
+
+// story
+@ConsistentCopyVisibility data class StoryState private constructor(…)   // the hand-written private copy is gone
+internal data class StoryDecision.Asked.OnOffer(scene: Scene.Id, options: List<Option.Id>) : Resume<StoryFrame.ResolveChoice>
+```
+
+- **The fold.** `Game.apply` is one exhaustive `when` over the three families, with no `else`:
+  - the run's own: `RunStarted` gives the state it holds, whatever stood before; `DiceRolled` moves the play dice to
+    where they stopped; `FramePushed` puts the frame on top (the stack's last); `FramePopped` takes the top one off,
+    and leaves an empty stack empty, as the old engine does;
+  - the story's: `StoryState.apply`;
+  - the system's: `Own` goes to `system.applyEvent` with the system's state; `Told(EncounterEnded)` goes to the
+    story's `apply(EncounterEnded)`; `Told(ActorDefeated)`, `Told(EncounterStarted)` and `Told(GmOpportunity)`
+    change nothing.
+- **Equality.** `GameState` and `Stacked` are data classes. What they hold compares by value too: `StoryState` (now
+  a data class; its private constructor makes the generated `copy` private, which replaces the hand-written one),
+  `Decision` (a data class whose constructor is private and whose companion's `invoke` copies the options, so no
+  call site changed and `copy` cannot skip the checks), the story's frames (slice 15), and d6's state, frames and
+  resume (already data classes).
+- **The scene's resume** is `StoryDecision.Asked.OnOffer(scene, options)`, an internal data class, where it was a
+  lambda: the story is asked again from where it stands, and slices 19 and 22 compare the decision pending, which is
+  most often the scene's. Its refusal is the lambda's, word for word.
+
+Packages: `run.state` reads the kernel's `check`, `decision`, `dice`, `encounter`, `event`, `frame` and `system`, and
+the story's `frame` and `state`. It is the module's only package.
+
+### Where the plan and the TS disagreed or the plan was open, and what was decided
+
+1. **`Game` holds the system only.** The plan writes `Game(system, adventure)`; nothing in this slice reads the
+   adventure (rule 5). It joins in slice 17, whose opening reads it (14.4).
+2. **`DiceRolled(dice)` has no `rolls`.** The fold reads only where the dice stopped; the rolls are read first by
+   slice 18's trace (14.4).
+3. **`Happened` is `OfRun`, `OfStory` and `OfSystem(occurrence)`**, three families where the plan listed four: the
+   system's `Told` and `Own` are the kernel's `Occurrence`, held as it came (slice 10's note).
+4. **`RunEvent` and `Happened` compare by identity.** Nothing compares an event in this slice. Slice 18's trace test
+   is the first, and makes them data classes (14.4). `FramePopped` is a `data object`, as the kernel's
+   `GmOpportunity` is.
+5. **`StoryState` gets value equality here.** The plan has `GameState` compare by value (14.1) and does not say where
+   the story's equality comes from; without it two runs that stand in the same place would differ by the identity
+   of their stories.
+6. **The scene's resume becomes a data class** (17's validator note), not "scene decisions are never compared":
+   slices 19 and 22 do compare them.
+7. **A fold of one event cannot fold one out of its place.** The plan's first test of the fold folds a result
+   interleaving `Own` and `Told` (own, told, own, told and told, own, told). With `apply` taking one event, the order
+   is the caller's; what the test pins is that each `Own` reaches the system with the state the one before it left
+   (the fake records `{player: 1}`, `{player: 3}`, `{player: 3, ash: -1}`), that `Told(EncounterEnded)` reaches the
+   story (the flight told last is kept, not the victory told first), and that the other tellings change nothing.
+   Luck adds, so the system's state alone could not show an order. The order of a result's events is pinned by
+   slice 18, whose `settle` folds them (14.4).
+8. **The package is `run.state` and holds `Game` too**, as the plan says; `Game` will gain the opening (17) and the
+   turn (18 to 20), each in a package of its own that reads this one.
+
+### Deliberate differences from the TS
+
+- **A narrative event is not handed to the system's `applyEvent`** (slice 10, section 16). The old engine hands
+  every narrative event to the system too (`oracle-fold.out`: `encounterEnded`, `gmOpportunity`, `actorDefeated`
+  each reach d6's `applyEvent`, which gives back the state it was handed).
+- **An encounter's end always says how it ended.** The old engine reads an end with no outcome as a victory; the
+  kernel's `EncounterEnded` has no such end (slice 8).
+- Not ported: `rng.world` (only in saves from before the old engine's #220), `partyIds` and `companions` (no reader
+  before the UI's party view; Later), `restTaken` (S10).
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test now |
+|---|---|---|
+| `Game.apply`, `GameState`, `Stacked`, `RunEvent`, `Happened` | 17 (the opening's `RunStarted`), 18 (`settle`), 21 (`fold`) | `GameRunEventsTest`, `GameStoryEventsTest`, `GameSystemEventsTest`, `GameStateTest` |
+| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 21, 22 (14.4) | every test of the fold compares whole states; `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
+| equality of `Next.Ask` | 18 (`settle` reads `next`) | `asking for the same decision twice is the same ask` |
+| `StoryDecision.Asked.OnOffer` | `offer` | `OfferTest` (its refusal), `OfferAgainTest` (its equality) |
+
+### Oracle
+
+`oracle-fold.ts` builds a run on the ferry the way the old engine holds one (the play dice at `crossing:play`, the
+ferry's entry under a round against two rats, the story at the ferry with the ferryman at 1 and two coins, the
+player's luck 1) and folds into it: a start, a roll, two pushes, a pop of three and of none, a scene entered, a flag
+set, the player's luck and a companion's, each end of an encounter (and one after another), each other telling, the
+interleaved result, and the tellings of a system with no events of its own. Each expected value of the run's tests is
+a row of it, in the Kotlin crossing's words.
+
+### Tests
+
+Kernel 217 (was 214), story 201 (was 198), run 14 (new), d6 21.
+
+| File (lines) | Tests |
+|---|---|
+| run `state/GameRunEventsTest.kt` (115) | `a run that starts stands where it started`; `rolled dice leave the play dice where the roll stopped and nothing else changed`; `frames pushed wait on top of what was waiting in the order they were pushed`; `a frame popped takes off only what was waiting on top`; `a frame popped when nothing waits leaves nothing waiting`; `a run waiting on a decision is the same as one waiting on the same question` |
+| run `state/GameStoryEventsTest.kt` (40) | `what happens to the story moves the story on and nothing else`; `what happens to the story is not handed to the rule system` |
+| run `state/GameSystemEventsTest.kt` (143) | `the rule systems own event is folded by the rule system into its own state`; `the story keeps how an encounter ended` (each of the three ends); `nothing else the rule system tells of changes the run`; `what the rule system tells of and its own events are each folded where they come`; `a rule system with no events of its own is never handed one to fold` |
+| run `state/GameStateTest.kt` (26) | `a run keeps what it waits on when the callers list changes` |
+| kernel `decision/DecisionEqualityTest.kt` (65) | `two decisions that ask the same of the same actor are the same decision`; `a decision differs from one that asks anything else or of anyone else` (id, actor, prompt, options reversed, one fewer, resume); `asking for the same decision twice is the same ask` |
+| story `state/StoryStateEqualityTest.kt` (50) | `two stories the same things happened to are the same story`; `a story differs from one where anything else happened` |
+| story `frame/OfferAgainTest.kt` (28) | `a story asked twice from where it stands offers the same decision` |
+
+Fixtures: `run/fixtures/Crossing.kt` (the crossing, a ferry to the shore; `aRunOnTheFerry` with each part
+overridable; `theRatsCost`, d6's cost decision built anew each call), `WatchedSystem.kt` (the d6 system recording
+each state and event handed to `applyEvent`), `Narrator.kt` (a system whose every class but its state is `Nothing`,
+counting the folds it is asked for); kernel `decision/Turn.kt` (a resume with value equality). Every stack in a test
+holds at least two frames of two kinds, so a stack reversed, cut short or deduplicated is seen.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice16/clone`), never in the worktree, one build
+at a time, `nice -n 15 gtimeout 10m` each, the tests of the mutated module and of every module above it. Runner
+`slice16/mut.py`, list `muts.py` (`muts.json`), verdicts with the tests that kill each as the JUnit XML names them in
+`mut.out` and `mut-rerun.out`.
+
+**41 mutants, 41 killed, none equivalent, none that do not compile.**
+
+- `Game.apply`, 22: a start that keeps the old state; a roll ignored, or one that also pops; a push at the bottom,
+  twice, or not at all; a pop of the first, of all, of none, of two, and one that throws on an empty stack; the
+  story's event dropped, folded twice, or clearing the stack; the system's own event dropped, folded twice, or
+  clearing the stack; an encounter's end ignored, always a victory, or clearing the stack; another telling that
+  clears the stack or moves the story. Each is killed by the test of its family (`GameRunEventsTest`,
+  `GameStoryEventsTest`, `GameSystemEventsTest`).
+- `GameState`, 4: the stack not copied, reversed, each once; not a data class. `Stacked`, 3: each case not a data
+  class (`Waiting` only by `a run waiting on a decision is the same as one waiting on the same question`).
+- `Decision`, 5 and `Next`, 1: not a data class; the options not copied, reversed; the duplicate check gone; any
+  answer accepted; `Ask` not a data class.
+- `StoryState`, 2: equal only to itself; equal to any story.
+- The scene's resume, 4: not a data class (killed only by `OfferAgainTest`); refusing nothing; holding one choice
+  fewer; holding every choice of the scene.
+
+**One gap, found by the first run and closed:** "the stack kept each once" lived, since no stack in a test held a
+frame twice. `GameStateTest` now hands over two rounds against a rat between the ferry's entry and the shore's;
+the three mutants of the copy were run again and are killed (`mut-rerun.out`).
+
+Not mutated: the declarations of `RunEvent` and `Happened` (classes with no behaviour, compared by nobody yet, 14.4);
+`FramePopped` as a `data object` (an object is equal only to itself either way).
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 17 | `Game` takes the adventure; `Game.opening` gives `RunStarted(GameState(play dice, the opening's frames pushed last first, adventure.begin(), system.createRun(setup)))`. |
+| 18 | `DiceRolled.rolls`; `RunEvent` and `Happened` data classes with the first trace test; `settle` folds a result's events in order through `Game.apply`, with a test that sees two swapped. |
+| 19 | Answering goes through `Decision.answered`, never `decision.resume.answered`. |
+| 21, 22 | The first readers in main code of `GameState`'s equality: `fold(log)` rebuilding the exact state; `Session` compared by value. |
+
+### For the D&D track, when it merges this
+
+- `Decision` is a data class with a private constructor. `Decision(id, actor, prompt, options, resume)` still
+  compiles, named arguments included; `copy` is private. A D&D test may now compare a decision whole.
+- `Next.Ask` is a data class.
+- A run's state compares by value, so `DndState`, every `DndFrame` and every `DndResume` must be data classes or
+  objects (or hold their own value equality), as `ChooseCost`, `D6Frame` and `D6State` are. Frame effects were noted
+  in section 21.
+- `GameSystem` did not change.

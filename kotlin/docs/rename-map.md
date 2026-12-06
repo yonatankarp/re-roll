@@ -639,3 +639,42 @@ New: `fixtures/Caravan.kt` (`caravan`, `theWeather`, `theGuard`, `theCargo`, the
 `party`, `faction(…)` is generic in the effect. `Playing.kt`: `Came.frames` is a `List<StoryFrame<*>>`, with
 `frameOf(effects)` to spell a frame of effects; `Turn.then` and `offered(StoryDecision)` are a `Put` (`Offered`,
 `TheEnd`, `NoWayOn`) where they were `Any`. `Toll` names nothing.
+
+## Slice 16
+
+What slice 16 (the run's state, its events and the fold; a new module) reshaped or added. Apply it after
+everything above.
+
+### Gradle modules
+
+| Was | Is |
+|---|---|
+| nothing | `:domain:run` (`kotlin/domain/run`), `api(project(":domain:story"))`; its tests also use `:testing:system-d6` |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `kernel.decision.Decision`, a class with a public constructor that copied its options | a data class with a private constructor; `Decision(id, actor, prompt, options, resume)` is the companion's `invoke`, which copies, so no call site changes. Two decisions with equal parts are equal |
+| `kernel.decision.Next.Ask`, a class | a data class |
+| `story.state.StoryState`, a class with a hand-written private `copy` | a data class with a private constructor; the generated `copy` is as private. Two stories with equal parts are equal |
+| the scene's resume, a lambda in `story.frame.offer` | `story.frame.StoryDecision.Asked.OnOffer(scene, options)`, an internal data class; its refusal reads as before |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `RunContext` (`engine/run/turn.ts`, `engine/story/runtime.ts`) | `run.state.Game<S, C, N, F, E, P, V, R>(system)`; the adventure joins in slice 17 |
+| `GameState` (`engine/kernel/events.ts`): `rng.play`, `stack`, `story`, `system` | `run.state.GameState<S, F, R, E>(dice: RngState, stack: List<Stacked<F, R, E>>, story: StoryState, system: S)`, a data class that copies its stack. `rng.world`, `partyIds` and `companions` are not ported |
+| a frame on the stack: a story frame, a system frame, or `kernel:await` with its decision | `run.state.Stacked<F, R, E>` (sealed): `Story(frame: StoryFrame<E>)`, `System(frame: F)`, `Waiting(decision: Decision<F, R>)` |
+| `runStarted`, `diceRolled`, `framePushed`, `framePopped` | `run.state.RunEvent<S, F, R, E>` (sealed): `RunStarted(state)`, `DiceRolled(dice: RngState)` (no `rolls` until slice 18), `FramePushed(frame: Stacked)`, `FramePopped` |
+| `GameEvent`: an engine event, a narrative one or a namespaced one | `run.state.Happened<S, F, R, E, V>` (sealed): `OfRun(event: RunEvent)`, `OfStory(event: StoryEvent)`, `OfSystem(occurrence: Occurrence<V>)` |
+| `applyEvent(run, state, event)` | `Game.apply(state, happened): GameState` |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Crossing.kt` (the crossing, `aRunOnTheFerry`, `theRatsCost`, `D6Run`),
+`fixtures/WatchedSystem.kt`, `fixtures/Narrator.kt` (`Narrator`, `Tale`), `state/GameRunEventsTest.kt`,
+`state/GameStoryEventsTest.kt`, `state/GameSystemEventsTest.kt`, `state/GameStateTest.kt`. Kernel:
+`decision/DecisionEqualityTest.kt`, `decision/Turn.kt`. Story: `frame/OfferAgainTest.kt`,
+`state/StoryStateEqualityTest.kt`.

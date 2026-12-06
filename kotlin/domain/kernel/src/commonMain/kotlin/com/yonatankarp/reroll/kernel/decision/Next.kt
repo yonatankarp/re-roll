@@ -6,5 +6,5 @@ import com.yonatankarp.reroll.kernel.frame.Frame
 sealed interface Next<out F : Frame, out R : Resume<F>> {
     data class Run<out F : Frame>(val frame: F) : Next<F, Nothing>
 
-    class Ask<out F : Frame, out R : Resume<F>>(val decision: Decision<F, R>) : Next<F, R>
+    data class Ask<out F : Frame, out R : Resume<F>>(val decision: Decision<F, R>) : Next<F, R>
 }
