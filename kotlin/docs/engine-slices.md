@@ -6111,7 +6111,10 @@ on one test gap. Fixed after slice 20 (section 27), in a commit of its own; expe
   (`wouldEnd(…, true)`) is owed to 22 or the UI; a typed text answer is refused as no option until S8 (D26); a saved
   log holding a blank answer loads as a damaged save in 21 and 28.
 
-Tests: run 159 (156 after slice 20).
+Slice 19's mutants of `Step.kt`, run again since `AnotherWaiting` changed (`step19.json`): 2, both killed
+(`slice20/step19.out`).
+
+Tests: run 160 (157 after slice 20).
 
 ## 27. Slice 20 in detail
 
@@ -6225,11 +6228,12 @@ with, and the two words thrown.
 
 ### Tests
 
-Kernel 217, story 201, run 156 (was 131), d6 21, tools/architecture 29.
+Kernel 217, story 201, run 157 (was 131; 156 at the slice's commit, with `each turn of a fight the player attacks
+through stops on the decision that comes next` added after), d6 21, tools/architecture 29.
 
 | File | Tests |
 |---|---|
-| `turn/PolicyTest.kt` | `a decision for an actor the player does not control is answered by the rule systems policy`; `the rule systems policy is handed each decision with the fight as the work before left it`; `the rule systems policy answers nothing for the player`; `a fight run through to its last round goes on with the rest of the choice`; `a player who waits lets the monster take its turn by its policy`; `each turn of a fight the player waits through stops on the decision that comes next` |
+| `turn/PolicyTest.kt` | `a decision for an actor the player does not control is answered by the rule systems policy`; `the rule systems policy is handed each decision with the fight as the work before left it`; `the rule systems policy answers nothing for the player`; `a fight run through to its last round goes on with the rest of the choice`; `a player who waits lets the monster take its turn by its policy`; `each turn of a fight the player attacks through stops on the decision that comes next`; `each turn of a fight the player waits through stops on the decision that comes next` |
 | `turn/PolicyNothingStackedTest.kt` | `a decision the rule system asks for with nothing stacked is answered by its policy with nothing taken off`; `the rule systems policy is handed the fight as it stands with nothing stacked`; `the monster takes a blow when its roll comes no higher than the blows that have hit` |
 | `turn/PolicyRefusedTest.kt` | `an answer the policy gives to the monsters reaction that is none of its options stops the run`; `an answer the policy gives on the monsters turn that is none of its options stops the run` |
 | `turn/PartyDefeatedTest.kt` | `a party defeated as the fight starts ends the adventure in defeat once what comes next is put off`; `a party defeated stops the run with the rest of the choice still stacked`; `a party defeated leaves the run waiting on nothing`; `a party defeated leaves the story in the scene the fight began in`; `a defeat the adventure planned for carries on into what it planned` |

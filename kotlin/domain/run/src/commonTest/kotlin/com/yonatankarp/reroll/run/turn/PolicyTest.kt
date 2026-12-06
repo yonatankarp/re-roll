@@ -159,6 +159,26 @@ class PolicyTest {
     }
 
     @Test
+    fun `each turn of a fight the player attacks through stops on the decision that comes next`() {
+        // Given
+        val game = anArenaFight()
+        val start = game.started("t")
+        val expected = listOf(
+            "scene scene:start options 0",
+            "system turns:turn:player:2 options act,wait",
+            "system turns:reaction:player options block,take",
+            "system turns:turn:player:1 options act,wait",
+            "none",
+        )
+
+        // When
+        val actual = (listOf(start) + game.answering(start, "0", "act", "block", "act")).map { it.pending.shown() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each turn of a fight the player waits through stops on the decision that comes next`() {
         // Given
         val game = anArenaFight()
