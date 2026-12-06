@@ -3,7 +3,8 @@ package com.yonatankarp.reroll.yaml.plugin
 import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.yaml.plugin.Catalog.Finding
 import java.io.IOException
-import java.nio.file.Files
+import java.nio.file.FileSystemException
+import java.nio.file.NoSuchFileException
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import kotlin.io.path.exists
@@ -129,13 +130,18 @@ private sealed interface FileText {
     class Read(val text: String) : FileText
 }
 
-// A file is read through a symlink only when what it leads to is inside the storage.
+// A file is read through a symlink only when what it leads to is inside the storage. A symlink that leads nowhere
+// is no file; one that leads back to itself cannot be read.
 private fun fileText(storage: Path, path: String): FileText {
     val file = storage.resolve(path)
-    if (!Files.exists(file)) return FileText.Missing
     return try {
         if (!file.toRealPath().startsWith(storage.toRealPath())) FileText.Failed("path escapes storage root: $path")
         else FileText.Read(String(file.readBytes(), Charsets.UTF_8))
+    } catch (_: NoSuchFileException) {
+        FileText.Missing
+    } catch (problem: FileSystemException) {
+        // The library's message names the file by its whole path on this machine; the storage's path is enough.
+        FileText.Failed("${problem.reason ?: "cannot be opened"}: $path")
     } catch (problem: IOException) {
         FileText.Failed(problem.message.orEmpty())
     }

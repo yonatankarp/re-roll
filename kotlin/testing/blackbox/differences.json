@@ -87,6 +87,13 @@
       "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine)"
     },
     {
+      "id": "manifest-yaml-edges",
+      "what": "Where the YAML reader's edges differ, a plugin manifest is taken in one game and refused in the other: a %YAML 1.1 directive (the old game reads YAML 1.1 under it; here YAML 1.2 always, and %YAML 2.0 cannot be read), !!binary, !!timestamp, !!set and !!omap (the old game's own types; here text, a map or a list), a raw control character or NUL in a scalar (refused here), lone carriage returns as line ends (refused there), nesting past 500 (refused here; the old game reads some 900), aliases (at most 10,000 values repeated here; the old game weighs each alias by what it holds), and a worlds/ copy of an adventure's id (the old game scans worlds/).",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no manifest under plugins/ or tests/fixtures has any of them (ShippedPluginsTest).",
+      "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine; Slice 24, validator round)"
+    },
+    {
       "id": "another-adventures-save-refused",
       "what": "A save kept under one adventure's name whose header names another adventure is refused as another adventure's; the old game opens the adventure the save's own header names and plays it.",
       "visible": "no",

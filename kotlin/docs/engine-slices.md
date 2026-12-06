@@ -7310,18 +7310,37 @@ part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle
   Both since slice 12 (section 18); no manifest under `plugins/` or `tests/fixtures` has either, and
   `ShippedPluginsTest` sees each print as written.
 - **A key is kept as written.** The old engine reads a manifest into a JavaScript object, so a key `1.0` is `1`, `0x10`
-  is `16`, `~` is the empty text, and keys that read as whole numbers are listed first, smallest first: only the
-  words of an "Unrecognized key" differ (`YamlDocumentTest`).
-- **A key that is not a scalar** (`? [a]`) cannot be read; the old engine makes text of it and reports it as an
-  unknown key.
-- **Explicit tags**: `!!binary` and `!!set` give the old engine its own types ("received Buffer", "received Set");
-  here a tagged scalar is text and a tagged map a map. An unknown tag is text in both.
+  is `16`, `~` and `null` are the empty text, `true` and `True` are `true`, and keys that read as whole numbers are
+  listed first, smallest first. That changes the words of an "Unrecognized key" (`YamlDocumentTest`), and where two
+  keys become one it changes the finding: `1:` beside `1.0:`, `null:` beside `~:`, `true:` beside `True:`, `0x10:`
+  beside `16:` are a key written twice there ("cannot read") and two unknown keys here; `1:` beside `"1":` is the
+  reverse, one unknown key there and a key written twice here. Either way the manifest is refused.
+- **A key that is not a scalar** (`? [a]`, `? {a: 1}`, an alias of a map) cannot be read; the old engine makes text
+  of it and reports it as an unknown key.
+- **Explicit tags**: a core tag (`!!null`, `!!bool`, `!!int`, `!!float`) gives its value only where the core schema
+  reads the text as that tag, and leaves the text as written otherwise (`!!int abc` is the text abc, `!!float 1` the
+  text 1, `!!int "12"` the number 12), as the old engine does (validator round). The others differ: `!!binary`,
+  `!!timestamp`, `!!set` and `!!omap` give the old engine its own types ("received Buffer", "Date", "Set", "Map");
+  here such a scalar is its text and such a collection a map or a list. An unknown tag is text in both.
 - **A number in hex or octal** is a finite number however long (`shortcut` in `YamlDocument`); the old engine reads
   one of hundreds of digits as `Infinity`. Only the word "received" could differ.
-- **`worlds/` is not scanned**: world plugins are Later (14.5). A root's `worlds/` is neither read nor checked.
-- Registered in `differences.json` as `manifest-version-numbers` (`notWithShippedContent`): the numbers past `Int`
-  and the zeros, the one difference that changes which manifests are taken. The others change only words, or are
-  Later, which `blackbox.md` section 7 does not list.
+- **A `%YAML` directive is not followed.** The old reader reads a document under `%YAML 1.1` with YAML 1.1's schema
+  (`yes` and `on` are booleans, `1:20` a number, `2001-12-14` a date, `<<` merges) and one under `%YAML 2.0` with a
+  warning; here every document is read with YAML 1.2's core schema, and `%YAML 2.0` cannot be read.
+- **What the reader accepts at its edges**: a raw control character or NUL in a scalar cannot be read here and is
+  read there; a file whose lines end in a lone carriage return is read here and cannot be read there; a document
+  nested more than 500 deep cannot be read here, where the old reader reads one some 900 deep and gives up near 1000,
+  as its call stack allows; aliases are bounded differently, the library's 50 aliases of a list or map and at most
+  10,000 values read again through aliases here, against the old reader's count of aliases weighed by what each
+  holds (200 aliases of one scalar cannot be read there and are read here).
+- **`worlds/` is not scanned**: world plugins are Later (14.5). A root's `worlds/` is neither read nor checked, so a
+  `worlds/` copy of an id met before an adventure of that id makes the adventure a later copy there and the first
+  copy here.
+- Registered in `differences.json`: `manifest-version-numbers` (`notWithShippedContent`), the numbers past `Int` and
+  the zeros; and `manifest-yaml-edges` (`notWithShippedContent`), the directive, the tags the old engine makes its own
+  types, the edges of what the reader accepts and the `worlds/` copy, each of which changes which manifests are taken.
+  The key collisions change the finding of a manifest refused either way; the rest change only words, or are Later,
+  which `blackbox.md` section 7 does not list.
 - **"only an adventure can set precedence"** is not reported: `precedence` is read and dropped (Later, with
   precedence), as the old scan accepts it and only its loader reports it.
 
@@ -7414,9 +7433,57 @@ any test system's fold refuses one; a D&D fold may.
 | Slice | What |
 |---|---|
 | 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files, which the old catalog keeps beside the manifest, arrives with its reader. |
-| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). |
+| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan, where the old storage throws "path escapes storage root"; a kind folder that is a regular file throws in both. `open` decides both (validator round). |
+| Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). |
 | Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence"; a key's text read as the old engine's object would print it, if a message ever matters. |
 
 ### For the D&D track, when it merges this
 
 - Nothing of the seam changed. `Issue` is a data class.
+
+### Slice 24, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator24/`: `cases.ts`, `old-scan.ts`, the old
+and new outputs and their `diff.txt`, `probe-stack.txt`, `probe-bomb.txt`) found three manifests that stopped the whole
+scan, and records that were not true. Fixed, each with a test that reads a real file, the oracle rerun over the new
+cases (`slice24fix/oracle-scan.ts` over `slice24fix/cases.json` and `depth*.json`):
+
+1. **A core tag on text it does not fit threw** (`id: !!float abc`, `!!float 0x10`, `!!float ""`, `!!float 1_0`:
+   `NumberFormatException`). A scalar with a core tag is that tag's value only where the core schema reads its text as
+   that tag; otherwise it is the text as written, as the old engine reads it (`ManifestTagTest`, both ways, 18 rows).
+   This also aligns `!!int abc`, `!!bool yes`, `!!null x`, `!!float 1` and `!!int 1.5`, which were values.
+2. **Aliases that repeat a list millions of times ran out of memory** (3 aliases a level over 16 levels, 2 over 25,
+   inside the library's cap of 50). Reading a document counts the values met again through aliases and refuses one
+   past 10,000 ("cannot read: its aliases repeat more than 10000 values").
+3. **A document nested 5,000 deep overflowed the stack** in the library's composer. The document's events are read
+   first, one after another, and one nested more than 500 deep is refused ("cannot read: it is nested more than 500
+   deep") before it is composed.
+   The three are in `ScanReadTest.a manifest too large or too deep to read is told it cannot be read and the others
+   are read`: the scan gives its catalog, with each finding in the old engine's place and the other plugins read; with
+   them, a manifest of 600 lists side by side, one list aliased 50 times and 10,001 values are read, as there, and the
+   two depths either side of the limit.
+4. **A symlink loop as a manifest** was "missing plugin.yaml"; it cannot be read, as there, and one that leads nowhere
+   is still no manifest (`a manifest symlink that leads nowhere is no manifest and one that leads to itself cannot be
+   read`). **A file that cannot be opened** was told by its whole path on the machine; its reason is now the
+   library's, or "cannot be opened", and the storage's path (`a manifest that cannot be opened is told so by its path
+   in the storage`).
+5. **Dead and loose code**: `keyOf`'s branch for a key that is not a scalar fails loudly (the library refuses such a
+   key first); `Problem.UnknownKeys` is a data class (`the same keys no manifest has are the same flaw`);
+   `InstalledTwice` cannot name its own folder as the first copy's (`FindingTest`); the byte order mark test writes
+   out what it expects. **Gaps**: a manifest read from disk as UTF-8 after a byte order mark, with a key not in ASCII
+   (`a manifest is read as UTF-8 after a byte order mark`), and names that differ in case, listed capitals first
+   (`names are listed by their code units`).
+6. **Records corrected** above: the key collisions, the explicit tags, the `%YAML` directive, the reader's edges and
+   the `worlds/` copy, and `differences.json`'s new `manifest-yaml-edges`; owed to 26: roots outside the storage and a
+   kind folder that is a file; owed before the app ships: the third-party notices. `settings.gradle.kts`'s header
+   names no engine.
+
+Mutation pass (`slice24fix/muts.json`, `muts2.json`, `muts3.json`, run in the slice-25 clone): **15 mutants, all
+killed**, after one that lived and gave the rows at the limit: the limit at 1000 lived while the test's depths were 200
+and 1000 (1000 is past it either way); with rows at 499 and 500 deep, the limit at 499 and at 501 die. The others: the
+depth check dropped, made at the end only, counting collections and not nesting, at 100; the repeats unbounded (the
+test runs out of memory) and at 50, every node counted; a tag always kept, never kept; a symlink that leads
+nowhere unreadable; the reason with the machine's path; a copy in its own folder allowed; `UnknownKeys` compared by
+identity.
+
+adapters/content-yaml 53 tests (was 45).
