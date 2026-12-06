@@ -565,8 +565,8 @@ Deviations (D5 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d5
   (TS: `diceCount` without `dice` is read and ignored). Only `dice`, `diceCount` and `bonus` are used. Not here and
   on the burn-down: `dieSize`, `dieAtLeast`, `reroll`, `rerollOnes`, `halfDice`, `highest`, `explode` and `times`, with
   `rerollingOnes`, `rollRerolling` and `rollExploding`, and `atSlotLevel`, which only serves the `slotLevel` term. So
-  the plan's edge case "half dice rounds up" is not played either. `scaledDice` lives inside `Amount.Rolled`; D9a's
-  Sneak Attack passive is its next reader.
+  the plan's edge case "half dice rounds up" is not played either. `scaledDice` lives inside `Amount.Rolled`; D24b's
+  Sneak Attack (the rogue's class features) is its next reader.
 - A scaled count below 1 rolls no dice and the bonus stands alone, as TS (`0d8`); `DiceExpression` cannot hold 0
   dice, so this path draws nothing. Pinned on seeded rows with the count at 0 and -1.
 - Deliberate differences from TS: an amount with neither dice nor a bonus cannot be built (TS reads `{}` as 0), and
@@ -964,7 +964,7 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
   - D5: `Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers` (class scaling tables,
     `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
-    reader: the slice that plays extra damage on a hit.
+    reader: D24b, the rogue's class features (it was once owed to the slice that plays extra damage on a hit).
   - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
     and proficiency): D13.
   - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
@@ -2004,7 +2004,8 @@ After D17 the two shipped encounters can be fought by plain attackers. That is t
 Deviations (D17a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17a.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mutate-dnd-d17a-*.out`):
 - Split: D17a is a hit dealt (`ApplyHit`); D17b is what follows the action (`afterAction`, ending a turn with nothing
-  left, multiattack's further attacks, Sneak Attack, and the shipped encounters played to their end).
+  left, multiattack's further attacks, and the shipped encounters played to their end); Sneak Attack is D24b's, the
+  rogue's class features.
 - What the oracle shows (TS `applyHit` run on fights set up by hand with scripted and seeded dice, made-up stat
   blocks for defences and parts through the content, the attack roll's hit payload, and the shipped fights' start):
   - A hit rolls each part's dice, all of them twice over on a Critical Hit. A stat block's `extraDamage` "when
@@ -2040,7 +2041,7 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
     threat model) and lowers it in every shipped fight for every pregen and difficulty (roadside: fighter
     0.15/0.6/0.75 on Story/Normal/Hard, rogue 0.059/0.236/0.295); Kotlin's fight start leaves it null, the
     difficulty's base, until D20 ports the judge. D17b's replay of the shipped encounters injects TS's starting share.
-  - Not played on a hit, each with its slice: Sneak Attack and the rogue's other extra dice (D17b), weapon mastery
+  - Not played on a hit, each with its slice: Sneak Attack and the rogue's other extra dice (D24b), weapon mastery
     (`masteryHit`, D19), riders such as Ray of Frost's speed and Guiding Bolt's Advantage (D21), Concentration saves
     (no effect needs Concentration yet; D21, with `concentrationDc` as a `Dc`), and everything TS's `landHit` and
     `dealEvents` check that no modelled creature has (Undead Fortitude, Relentless Endurance, Warding Bond, reactions
@@ -2059,15 +2060,15 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
 
 Owed by later slices (from D17a):
 - D20: the fight's own damage share weighed as it starts (`worth.ts` `damageToPartyFor`, from
-  `makeJudge(...).pressure`), written into `CombatStarted.partyShare` where Kotlin's fight start now writes null. D17b: Sneak Attack, `afterAction`, multiattack. D19: mastery. D21: riders,
+  `makeJudge(...).pressure`), written into `CombatStarted.partyShare` where Kotlin's fight start now writes null. D17b: `afterAction`, multiattack. D24b: Sneak Attack. D19: mastery. D21: riders,
   Concentration.
 
-Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17b.ts`/`.out` (and
-`oracle-dnd-d17a.ts` "R2" for the share) run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants
-`mutate-dnd-d17b.py`, outputs `mutate-dnd-d17b-*.out`):
+Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17b.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants
+`mutate-dnd-d17b.py`, outputs `mutate-dnd-d17b-*.out`). The fight's own share of the party's damage, first placed
+here, landed with D17a's follow-up, so D17b reads it as it is:
 - What the oracle shows (TS `takeAction` with one attack chosen for the Xorn, the Guard Captain, the Apparatus of the
-  Crab, a goblin and the fighter; `afterAction` on fights set up by hand; `applyHit` in fights carrying their own
-  share; and both shipped encounters played to their end by a fixed script):
+  Crab, a goblin and the fighter; `afterAction` on fights set up by hand; and both shipped encounters played to their
+  end by a fixed script):
   - One attack chosen spends the action and queues every attack its stat block's Multiattack makes, all at the
     creature chosen (the routine its sentence prints for that attack, else its count of it; a character's one), then
     `checkCombatEnd`, then `afterAction`.
@@ -2075,22 +2076,15 @@ Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-
     action left and something costing one) or move; otherwise the turn of whoever's turn it is ends (once the fight is
     over, ending a turn does nothing).
 - Built:
-  - The fight's own share of the party's damage, as an outcome agreed with the coordinator: `CombatStarted` and
-    `Combat` hold a `PartyShare?` (`difficulty.PartyShare`, a fraction above 0; null for the difficulty's), kept as
-    turns pass, creatures move and take damage. A party member's damage is `max(1, round(x * share))` with
-    JavaScript's rounding (a half goes up: `floor(x * share + 0.5)`), the party only; `Difficulty` holds its own share
-    (1/3, 1, 3/2) and `partyShare` reads it, so D3's whole-number forms give way to the same rounding (every D3 row
-    still holds). Known divergence of fight start: TS weighs the share as a fight starts (`worth.ts`
-    `damageToPartyFor`, from `makeJudge(...).pressure`, the tactics' threat model) and lowers it in every shipped fight
-    for every pregen and difficulty (roadside: fighter 0.15/0.6/0.75 on Story/Normal/Hard, rogue 0.059/0.236/0.295,
-    cleric 0.156/0.622/0.778); Kotlin's fight start writes null, the difficulty's base, until D20 ports the judge.
   - `DndFrame.AfterAction(actor)`; `Actor.routineOf` (D8's `Stats.routines` and `multiattack` get their reader).
   - `ShippedFightReplayTest`: the roadside fight on Normal and Story and the rearguard on Normal and Hard, played by a
     fixed script with the cleric pregen (the first attack at a foe on offer, else a Death Saving Throw, else the end of
     the turn), each starting on seed start-0 with TS's weighed share injected into the fight and playing on its own
     seed; every roll, damage, defeat, turn and the end of the fight equal TS's, line for line (`ShippedFightReplays.kt`,
     the oracle's logs). The cleric is the pregen whose turns no unported rule touches: the fighter's and the rogue's
-    hits set off weapon mastery (D19), the rogue's Sneak Attack, and the wizard's Shield is a reaction.
+    hits set off weapon mastery (TS `masteryHit`: the longsword's Sap gives the goblin Disadvantage on its next attack,
+    the shortbow's Vex the fighter Advantage on its next, so their dice part from TS's at the first hit; D19), the
+    rogue's Sneak Attack is D24b's, and the wizard's Shield is a reaction. The fighter replays with D19.
 - Deliberate differences and choices:
   - A turn TS keeps open by what Kotlin does not model yet ends in Kotlin: the fighter's Second Wind and the cleric's
     Healing Word (Bonus Action features and spells), the goblins' Nimble Escape (`bonusTactics`, D18), and Bonus
@@ -2099,23 +2093,26 @@ Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-
   - A levelled spell costing a slot counts as nothing to afford (slots are D21a's); every creature that knows one
     knows something costing only an action too.
   - Extra Attack (a character's several attacks from level 5) is not played: a character makes one.
+  - A Multiattack's other actions (TS `multiattackUses`, queued as `useAction` after the attacks) wait for the first
+    stat block whose actions are not all attacks: every one modelled is.
   - The Concentration save stays owed to D21: no effect needs Concentration yet.
 - The stopgap character `Numbers` of D17a reads the build's abilities and proficiency and the class levels, and gives
-  no class scaling (`scaling` is always null). Its readers still to come: Sneak Attack's `sneakAttackD6` (D17c), Second
+  no class scaling (`scaling` is always null). Its readers still to come: Sneak Attack's `sneakAttackD6` (D24b), Second
   Wind's `secondWind` uses and its fighter level, Action Surge's and Channel Divinity's uses (the slice that plays
   feature actions), Divine Spark's `divineSpark` dice (D24, the cleric), Arcane Recovery's wizard level (D23 with
   rests), the `mod:<ability>` keys (Sear Undead), and companions' `spellDc` and `spellLevel` (D26). Each needs the
-  class's scaling table, which `CharacterClass` does not hold yet; D17c brings it with Sneak Attack.
-- Tests: 38 new in `AfterActionTest` (11), `MultiattackTurnTest` (8), `ShippedFightReplayTest` (4), `PartyShareTest`
-  (6), `HitShareTest` (4 on a fight's share) and `CombatTest` (3 on the share); D16b's `AttackTurnTest` now expects
-  the after-action queued.
-- Mutation: 28 mutants against D17b's own test classes, the control (D15's run-up) surviving; all 27 others killed,
-  one after a new test (a giant fly, with no action to take, ends its turn with its action left). A guard for an
-  after-action outside a fight went: the end of a turn already does nothing then, so it was equivalent.
+  class's scaling table, which `CharacterClass` does not hold yet; D24 brings class grants and scaling with the
+  classes' own features.
+- Tests: 23 new in `AfterActionTest` (11), `MultiattackTurnTest` (8) and `ShippedFightReplayTest` (4); D16b's
+  `AttackTurnTest` now expects the after-action queued.
+- Mutation: 13 mutants against D17b's own test classes (`AfterActionTest`, `MultiattackTurnTest`,
+  `ShippedFightReplayTest`, `AttackTurnTest`), the control (D15's run-up) surviving; all 12 others killed, one after a
+  new test (a giant fly, with no action to take, ends its turn with its action left). A guard for an after-action
+  outside a fight went: the end of a turn already does nothing then, so it was equivalent.
 
 Owed by later slices (from D17b):
-- D17c: class grants and scaling, Sneak Attack, and the rogue through a shipped encounter. D18: Nimble Escape and the
-  other bonus tactics keeping a turn open; Bonus Action attacks. D20: the fight's share weighed as it starts (above).
+- D24b: Sneak Attack, with class grants and scaling (D24). D19: the fighter's replays, once mastery is played. D18:
+  Nimble Escape and the other bonus tactics keeping a turn open; Bonus Action attacks.
   D21: Concentration saves. The feature-actions slice: Second Wind and Healing Word keeping a turn open. Extra Attack:
   the level-up slice (D25).
 
@@ -2232,6 +2229,10 @@ TS: `class-rules.ts`, `combat/strikes.ts` (`sneakDice`), `trait-rules.ts`, the m
 Depends: D19 (fighter, rogue), D21 (cleric, wizard), D23 (recharges).
 Oracle: `tests/class-features.test.ts` (its non-book half), `tests/srd-classes.test.ts`, per-feature `settle` runs.
 Edge cases: per feature; always "once per turn", "recharges on", and "can't be used while" rules.
+Owed from D17 to D24b: Sneak Attack's dice on a hit (TS `extraFits` `advantageOrAlly`: Advantage, or an ally standing
+and not Incapacitated within 5 feet of the target and no Disadvantage; a Finesse or ranged weapon; once a turn), with
+class grants and the class scaling `sneakAttackD6` that the stopgap character `Numbers` of D17a lacks, and the rogue
+through a shipped fight replayed as D17b replays the cleric.
 
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
