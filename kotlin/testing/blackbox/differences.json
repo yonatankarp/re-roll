@@ -64,6 +64,20 @@
       "visible": "no",
       "tolerate": "Nothing: only a runaway adventure reaches it, and no case does.",
       "plan": "engine-slices.md#25-slice-18-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "every-save-finding-reported",
+      "what": "A save that cannot be taken up is refused for every finding at once (another rule system, no run start, started twice); the old game names only the first.",
+      "visible": "no",
+      "tolerate": "Nothing: the contract compares only the refusal code of a load, never its words, and the corpus loads no save that is wrong in two ways.",
+      "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "unsettled-save-refused",
+      "what": "A save whose log leaves the run unsettled (the rule system's work still to do, a decision for another actor waiting, or nothing stacked before the first scene) is refused as Unsettled; the old game loads most of them and hands the player the rules' work or another actor's decision.",
+      "visible": "no",
+      "tolerate": "Nothing: a session saves only where its run settled, so no save the game writes is unsettled, and the corpus loads only saves it wrote.",
+      "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences; Slice 21, validator round)"
     }
   ]
 }

@@ -547,8 +547,8 @@ kernel.plugin -> kernel.version
 kernel.selection -> kernel.plugin, kernel.system, kernel.version
 kernel.system -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter,
                  kernel.event, kernel.frame, kernel.plugin, kernel.version
-run.log -> kernel.check, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
-           run.start, run.state, run.turn, story.state
+run.log -> kernel.actor, kernel.check, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.plugin,
+           kernel.system, run.start, run.state, run.turn, story.state
 run.start -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
              kernel.system, run.state, story.frame
 run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
@@ -1260,8 +1260,6 @@ classDiagram
     }
     class `Save.Header` {
         <<data>>
-        +adventure: PluginId
-        +seed: Seed
         +system: PluginId
     }
     class `Seed` {
@@ -1347,7 +1345,6 @@ classDiagram
     `Resumption.Resumed` --> `GameState` : state
     `RunEvent.FramePushed` --> `Stacked` : frame
     `RunEvent.RunStarted` --> `GameState` : state
-    `Save.Header` --> `Seed` : seed
     `Save` *-- `Save.Header` : header
     `Save` --> `LogEntry` : log
     `Step.Taken` --> `Turn` : turn
@@ -1527,14 +1524,14 @@ sequenceDiagram
     end
     opt the player saves: a use case of its own, SaveRun (23)
         Driver->>UC: SaveRun
-        Note over UC: Save(Save.Header(system, adventure, seed), log) (built, 21), written through the BoundTable's SaveFormat, then SaveStore.write(name, text). Autosave is Later.
+        Note over UC: Save(Save.Header(system), log) (built, 21#59; 23 adds the adventure and the seed), written through the BoundTable's SaveFormat, then SaveStore.write(name, text). Autosave is Later.
     end
     opt the player loads: LoadRun (23), which opens the adventure the save names
         Driver->>UC: LoadRun
         UC->>Game: resume(save) (built, 21)
         Note over Game: findings, every one: AnotherSystem(saved, playing), NoRunStart (the log does not begin with a start whose first event is RunStarted), StartedTwice (a second RunStarted, or a later start)
         Game->>Fold: fold(log): every event of every entry folded in order from RunStarted, so nothing rolls again and the rules are asked only to fold their own events
-        Game->>Settle: the log being sound, settle(state, []) must record nothing, or the save is refused as Unsettled: work still to do, or another actor's decision waiting
+        Game->>Game: the log being sound, the run must be settled, read as pending reads it with nothing run: ended, or a decision for the player waiting#59; otherwise, or with nothing stacked and no scene, the save is refused as Unsettled
         Game-->>UC: Resumption.Resumed(state) or Refused(findings)
     end
     opt the bot checks that a run replays: ReplayRun (built, 22), session.replayed()

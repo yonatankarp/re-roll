@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemState
-import com.yonatankarp.reroll.run.start.Seed
 
 /**
  * A run kept to be taken up again: whose run it is, and its [log]. The log holds what happened, not only what the
@@ -19,8 +18,8 @@ private constructor(
     val header: Header,
     val log: List<LogEntry<S, F, R, E, V>>,
 ) {
-    /** The rule [system] the run was played under, the [adventure] it is a run of, and the [seed] it was started from. */
-    data class Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
+    /** The rule [system] the run was played under. */
+    data class Header(val system: PluginId)
 
     companion object {
         /** The save, with [log] kept as it is now whatever becomes of the list given. */

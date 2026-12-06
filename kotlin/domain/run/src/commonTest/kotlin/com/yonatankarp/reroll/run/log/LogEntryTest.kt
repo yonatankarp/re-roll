@@ -42,7 +42,12 @@ class LogEntryTest {
             "the events in another order" to LogEntry(TO_THE_CELLAR, downToTheCellar().reversed()),
             "one event fewer" to LogEntry(TO_THE_CELLAR, downToTheCellar().drop(1)),
         )
-        val expected = others.mapValues { false }
+        val expected = mapOf(
+            "the start" to false,
+            "another event" to false,
+            "the events in another order" to false,
+            "one event fewer" to false,
+        )
 
         // When
         val actual = others.mapValues { (_, other) -> entry == other }

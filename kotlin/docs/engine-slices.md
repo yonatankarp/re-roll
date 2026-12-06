@@ -2747,7 +2747,8 @@ said in the words a player is told).
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
 | the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 23 to 27 (it needs `SaveRun`, `LoadRun` and content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; what the adapter itself owes is listed in section 29 |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
-| another adventure's save refused (14.3, slice 21) | 23 (section 28): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another; the domain's `Game` knows no adventure id, and the old engine's `loadSave` checks only the system |
+| another adventure's save refused (14.3, slice 21) | 23 (section 28): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another; the domain's `Game` knows no adventure id, and the old engine's `loadSave` checks only the system. `Save.Header` holds only the system since 21's validator round: 23 adds `adventure` with that check |
+| `Save.Header.seed` (14.3, slice 21) | 23 or 30, with its first reader (a loaded session plays on from it, the bot's report); removed in 21's validator round (section 28) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | not ported (14.3); 28 when a save read across a change of rules must not crash |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
@@ -5518,7 +5519,7 @@ checked them against the baseline:
 
 | Member | Reader in main code | Behaviour test |
 |---|---|---|
-| `Seed`, its `toString` | the opening; `Save.Header.seed` (21, built) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
+| `Seed`, its `toString` | the opening; `Session.seed` (22, built) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
 | `opening` | 19 (`start`) | `OpeningTest`, `OpeningStackTest`, `OpeningWorldTest`, `OpeningPartyTest`, `OpeningSettingsTest` |
 | `Game.adventure` | the opening | every opening test |
 | `Adventure.party`, the story's `opening`, `SystemSetting.resolve`, `SystemDefinition.settings`, `RunSetup` | the opening (their first reader in main code) | as above |
@@ -5615,7 +5616,7 @@ killed (`v16.out`).
 |---|---|
 | 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
 | 19 | `start(seed, settings)` is the opening settled. |
-| 21 | Built (section 28): `Save.Header.seed` is a `Seed`. |
+| 21 | Built (section 28): `Save.Header.seed` was a `Seed`; removed in 21's validator round, owed to 23 or 30. |
 | 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). |
 
 ### For the D&D track, when it merges this
@@ -6382,7 +6383,7 @@ pending.
 // run.log
 data class LogEntry<S, F, R, E, V> private constructor(val input: Input, val events: List<Happened<S, F, R, E, V>>)
 data class Save<S, F, R, E, V> private constructor(val header: Header, val log: List<LogEntry<S, F, R, E, V>>) {
-    data class Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
+    data class Header(val system: PluginId)        // validator round: adventure and seed owed to 23 and 30
 }
 data class Replayed<S, F, R, E, V> private constructor(val state: GameState<S, F, R, E>, val log: List<LogEntry<…>>)
 sealed interface Resumption<S, F, R, E> {
@@ -6410,10 +6411,12 @@ fun Game<…>.resume(save: Save<S, F, R, E, V>): Resumption<S, F, R, E>
 - **`resume(save)`**: refused for every finding: `AnotherSystem(saved, playing)` when the header's system is not the
   game's; `NoRunStart` when the log is empty, its first input is not the start, or its first entry does not begin with
   the run's start; `StartedTwice` when the log holds two run starts or a start after its first entry. The log being
-  sound, the folded state is settled once more: if that would record anything, the save is refused as `Unsettled`;
-  otherwise `Resumed(state)`. Nothing rolls: settling a settled run only asks what it waits on.
-- **`Save`** is a domain value: built by whoever keeps a run (23's `Session.saved()`), read by `resume`. Its header's
-  `adventure` and `seed` are for whoever opens the adventure and plays on (23, 30).
+  sound, the folded state must be settled, or the save is refused as `Unsettled`; otherwise `Resumed(state)`. As
+  first built, settled meant that settling it once more would record nothing; since the validator round (below) it is
+  read without settling: the story has ended, or a decision for the player waits, and nothing stacked with no scene
+  is not settled. Nothing rolls.
+- **`Save`** is a domain value: built by whoever keeps a run (23's `Session.saved()`), read by `resume`. Its header was
+  first built with the `adventure` and the `seed` beside the system; the validator round removed them (below).
 
 ### Architecture changes
 
@@ -6441,8 +6444,9 @@ rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE
    both combined cases and their order: the system first, then the log's, as the old engine checks them.
 4. **`Unsettled`** (validator note on slice 20): `pending` reads no actor, so it is right only on a settled run; a log
    cut short in the middle of an answer's work would hand the player the rule system's work, or a decision for the
-   monster or a companion. The old engine loads such a log and does exactly that (oracle). `resume` settles the folded
-   state once and refuses the save when that would record anything. A run saved by playing always stands where it
+   monster or a companion. The old engine loads such a log and does exactly that (oracle). `resume` refuses the save
+   when the folded state is not settled (as first built, when settling it once more would record anything; since the
+   validator round, read without settling). A run saved by playing always stands where it
    settled, so every save a session makes passes; checking asks the rules what the run waits on, as the old engine's
    `checkResumable` asks `pendingDecision`, and rolls nothing (`nextDecision` once for the house saved mid-run, the
    old engine's count).
@@ -6470,7 +6474,7 @@ rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE
 |---|---|---|
 | `LogEntry`, `input`, `events` | `fold`, `resume`, `replay`; 22 (`Session`'s log) | `FoldTest`, `ReplayTest`, `LogEntryTest` |
 | `Save`, `header`, `log`, `Header.system` | `resume` | `ResumeTest`, `ResumeRefusedTest`, `SaveTest` |
-| `Header.adventure`, `Header.seed` | none in 21: a recorded exception to rule 5, since the plan fixes the header's shape here and its readers are 23 (`LoadRun` opens the adventure and refuses another's save; the session plays on from the seed) and 30 | `SaveTest` (equality only) |
+| `Header.adventure`, `Header.seed` | removed in the validator round (below), owed to 23 and 30; first written as none in 21: a recorded exception to rule 5, since the plan fixes the header's shape here and its readers are 23 (`LoadRun` opens the adventure and refuses another's save; the session plays on from the seed) and 30 | `SaveTest` (equality only) |
 | `fold` | `resume` | `FoldTest` |
 | `replay`, `Replayed` | 22 (`ReplayRun`), 30 (the bot's check) | `ReplayTest`, `ReplayRefusedTest`, `ReplayedTest` |
 | `resume`, `Resumption`, its findings | 23 (`Table.load`) | `ResumeTest`, `ResumeRefusedTest`, `ResumeUnsettledTest`, `ResumePlayOnTest`, `ResumeDefeatTest`, `ResumptionTest` |
@@ -6536,9 +6540,62 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 
 - A save holds every event a D&D run records, so each D&D event, frame, resume and its state need value equality and,
   in 28's adapter, a JSON form (`SystemJson`).
-- Taking a run up again asks `nextDecision` (and `holds`, for the scene's choices) once, as settling does: a D&D
-  system must answer them from the state alone, and rolls nothing there.
+- Taking a run up again asks `nextDecision` (and `holds`, for the scene's choices) once, as `pending` does, whether
+  the save is settled or not (since the validator round; the first build ran `settle` to completion on throwaway dice
+  for an unsettled save, so a stateful system saw its frames run and its policy asked at load): a D&D system must
+  answer them from the state alone, and rolls nothing there.
 - Nothing of the seam changed.
+
+### Slice 21, validator round
+
+The validator ran its own oracle over 619 save points and 10,062 cuts of its own adventure (`validator21/`) and
+reported FAIL on two cheap fixes; this round makes them, with what it asked recorded. Built after slice 22, on top of
+its commit, since slice 22 was in the tree when the report came.
+
+1. **`resume` is total.** Two paths threw where they should refuse:
+   - A start cut once the opening's frame is taken off and before the start scene is entered (nothing stacked, no
+     scene, no ending) threw "The run has no current scene" from the story's `offer`; the old engine refuses it ("The
+     save can't find what it was waiting on: The run has no current scene"; `slice21v/oracle-cut.ts` over the goblins
+     from road, cut after `runStarted, framePopped`). Kotlin refuses it as `Unsettled`
+     (`ResumeUnsettledTest`, `a save cut before its first scene is entered is refused as unsettled`). The validator's
+     120 such cuts now all refuse, and its other 9,942 cuts give what they gave (`slice21v/out/kt-cuts.out` against
+     `validator21/out-final/kt-cuts.out`: 120 lines changed, each from "threw" to "refused unsettled").
+   - A log cut with the monster's reaction waiting on top, taken up under a monster whose policy answers with no
+     option of its own, threw "Policy chose unknown option" while the settled check ran the policy; the old engine
+     loads it and hands the monster's decision to the player. Kotlin refuses it as `Unsettled` (the deliberate
+     difference already recorded), now without asking the policy (`a save waiting on a decision for a monster that
+     would cheat is refused as unsettled without asking it`).
+   The settled check no longer settles: a run is settled when its story has ended, or a decision for the player waits,
+   read as `pending` reads it (a story's decision is always the player's), and a run with nothing stacked and no
+   scene is not. That is the old check's meaning (settling records nothing exactly then), with no work run, no policy
+   asked and nothing rolled. A run the rule system stops before its first scene, waiting on the player, is settled:
+   the croupier asking to cash in at the start is taken up where it stood, as the old engine loads it
+   (`slice21v/oracle-asked.ts`; `ResumeTest`, `a save of a run the rule system stopped before its first scene is taken
+   up where it stood`). `nextDecision` is still asked once for a save waiting on the player.
+2. **`Save.Header` is `Header(system)`** (rule 5): `adventure` and `seed` had no reader. 23 adds `adventure` with
+   `LoadRun`'s check of another adventure's save, and 23 or 30 the seed with its reader (14.4). `ResumeTest`'s `a save
+   is taken up whatever adventure and seed it names` went with them; `SaveTest` lost its two rows.
+3. **Rule 9.** `LogEntryTest`, `SaveTest`, `ReplayedTest` and `ResumptionTest` write each table's expected column out
+   row by row. `ResumeDefeatTest` takes the run up in each test's `// When`.
+4. **Rule 6.** Beside each test whose expected value is the engine's own play, one pinned to the old engine's values
+   (`slice21/oracle-log.out`): `ReplayTest`, `a replay of the goblins ends with the dice and the scene the old game
+   ended with`; `ResumeTest`, `a save taken up again waits on the decision the old game waited on there`;
+   `ResumePlayOnTest`, the fight and the goblins saved after any entry and played on end with the old game's dice and
+   scene. `FoldTest`'s first already has its pinned twin, `a log folded up to each entry leaves the play dice and the
+   scene where the run left them`.
+5. **Recorded for later.**
+   - (28) A log cut in the middle of a piece of work that lands on a state that looks settled resumes in both engines
+     and loses the rest of the piece. A cheap check that rolls nothing, for 23 or 28: each answer's decision id equals
+     the id `pending` gives on the fold before it.
+   - (23) A public `Resumed` is no proof that a save was checked: `Table.load` must make sessions only from `resume`.
+   - `kotlin/testing/blackbox/differences.json` lists "every finding reported" and `Unsettled`, each `visible: no`.
+
+Tests: run 231 (was 225): two cuts and the croupier's start in, the adventure-and-seed test out, four pinned twins
+in (the goblins' replay, the house's pending, the fight's end and the goblins' end). Mutation pass over the
+changed main code (`slice22/muts21v.json`, `muts21v.out`, `rerun21v.out`): 15 mutants of the settled check and the
+header; 13 killed at once; a guard that read the scene alone survived and died to the croupier's start; and the
+story's decision read by its actor was equivalent, since the story asks only the player, so the code now says so and
+its two mutants die.
 
 ## 29. Slice 22 in detail
 
@@ -6712,7 +6769,8 @@ of `shown`.
 
 ### Tests
 
-Kernel 217, story 201, run 225, application 56 (new), d6 21, tools/architecture 29.
+Kernel 217, story 201, run 225, application 56 (new), d6 21, tools/architecture 29. (Run 231 after slice 21's validator
+round, section 28, built after this slice.)
 
 | File | Tests |
 |---|---|

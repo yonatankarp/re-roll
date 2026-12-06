@@ -858,6 +858,14 @@ tests `log/FoldTest.kt`, `log/ResumeTest.kt`, `log/ResumeRefusedTest.kt`, `log/R
 `log/ResumePlayOnTest.kt`, `log/ResumeDefeatTest.kt`, `log/ReplayTest.kt`, `log/ReplayRefusedTest.kt`,
 `log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt`.
 
+## Slice 21, validator round
+
+| Before | After |
+|---|---|
+| `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)` | `Save.Header(system: PluginId)`: the adventure and the seed come back with their readers (23, 30) |
+| `resume`'s settled check, `settle(state, emptyList())` recording nothing | a private `settled(state)`: ended, or a decision for the player waiting as `pending` reads it; nothing stacked and no scene is not settled |
+| `aSaveOf(log, system, adventure, seed)` (test fixture) | `aSaveOf(log, system)` |
+
 ## Slice 22
 
 What slice 22 (the application's playing) added. Apply it after everything above.

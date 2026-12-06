@@ -5,13 +5,10 @@ import com.yonatankarp.reroll.run.fixtures.D6
 import com.yonatankarp.reroll.run.fixtures.aSaveOf
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
-import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
-
-private val HAUNTED_HOUSE = PluginId.of("haunted-house")
 
 // Saves of the house from hallway: after its start, and after its first two answers.
 class SaveTest {
@@ -22,10 +19,10 @@ class SaveTest {
     @Test
     fun `two saves of the same run with the same log are equal`() {
         // Given
-        val expected = Save(Save.Header(D6, HAUNTED_HOUSE, Seed("hallway")), theLog())
+        val expected = Save(Save.Header(D6), theLog())
 
         // When
-        val actual = Save(Save.Header(PluginId.of("d6"), PluginId.of("haunted-house"), Seed("hallway")), theLog())
+        val actual = Save(Save.Header(PluginId.of("d6")), theLog())
 
         // Then
         assertEquals(expected, actual)
@@ -38,13 +35,16 @@ class SaveTest {
         val save = aSaveOf(theLog())
         val others = mapOf(
             "another rule system" to aSaveOf(theLog(), system = PluginId.of("other")),
-            "another adventure" to aSaveOf(theLog(), adventure = "goblin-ambush"),
-            "another seed" to aSaveOf(theLog(), seed = "letter"),
             "one entry fewer" to aSaveOf(theLog().dropLast(1)),
             "its entries in another order" to aSaveOf(theLog().reversed()),
             "another entry" to aSaveOf(theLog().dropLast(1) + house.logOf("hallway", "1").last()),
         )
-        val expected = others.mapValues { false }
+        val expected = mapOf(
+            "another rule system" to false,
+            "one entry fewer" to false,
+            "its entries in another order" to false,
+            "another entry" to false,
+        )
 
         // When
         val actual = others.mapValues { (_, other) -> save == other }

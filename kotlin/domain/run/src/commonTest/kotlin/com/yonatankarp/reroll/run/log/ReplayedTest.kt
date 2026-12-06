@@ -37,7 +37,11 @@ class ReplayedTest {
             "one entry fewer" to Replayed(theEnd(), theLog().dropLast(1)),
             "its entries in another order" to Replayed(theEnd(), theLog().reversed()),
         )
-        val expected = others.mapValues { false }
+        val expected = mapOf(
+            "ended a turn earlier" to false,
+            "one entry fewer" to false,
+            "its entries in another order" to false,
+        )
 
         // When
         val actual = others.mapValues { (_, other) -> replayed == other }

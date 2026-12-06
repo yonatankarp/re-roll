@@ -29,7 +29,7 @@ class ResumptionTest {
                     Resumption.Refused(listOf(Resumption.Finding.AnotherSystem(PluginId.of("other"), PluginId.of("d6"))))
                 ),
         )
-        val expected = pairs.mapValues { true }
+        val expected = mapOf("resumed at the same place" to true, "refused for the same findings" to true)
 
         // When
         val actual = pairs.mapValues { (_, pair) -> pair.first == pair.second }
@@ -61,7 +61,13 @@ class ResumptionTest {
                     Resumption.Finding.AnotherSystem(ANOTHER_SYSTEM, PluginId.of("croupier"))
                 ),
         )
-        val expected = pairs.mapValues { false }
+        val expected = mapOf(
+            "resumed elsewhere" to false,
+            "refused for one finding fewer" to false,
+            "refused for the findings in another order" to false,
+            "made under another system" to false,
+            "played under another system" to false,
+        )
 
         // When
         val actual = pairs.mapValues { (_, pair) -> pair.first == pair.second }

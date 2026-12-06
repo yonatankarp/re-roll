@@ -1,10 +1,12 @@
 package com.yonatankarp.reroll.run.log
 
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.run.fixtures.Skirmish
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aSaveOf
 import com.yonatankarp.reroll.run.fixtures.anArenaFight
 import com.yonatankarp.reroll.run.fixtures.anArenaFightWithACompanion
+import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.state.Game
@@ -79,6 +81,38 @@ class ResumeUnsettledTest {
         // When
         Game(system, hauntedHouse).resume(save)
         val actual = system.decisionsAsked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The goblins from road, the start cut once the opening's frame is taken off and before the road is entered.
+    @Test
+    fun `a save cut before its first scene is entered is refused as unsettled`() {
+        // Given
+        val goblins = Game(D6System, goblinAmbush)
+        val start = goblins.logOf("road").single()
+        val cut = listOf(LogEntry(start.input, start.events.take(2)))
+        val expected = UNSETTLED
+
+        // When
+        val actual = goblins.resume(aSaveOf(cut))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // From mid under a monster that answers with no option of its own: the log stops once its reaction waits on top.
+    @Test
+    fun `a save waiting on a decision for a monster that would cheat is refused as unsettled without asking it`() {
+        // Given
+        val cheat = anArenaFight(Skirmish(cheats = true))
+        val log = arena.logOf("mid", "0", "act")
+        val cut = log.dropLast(1) + LogEntry(log.last().input, log.last().events.take(3))
+        val expected = UNSETTLED
+
+        // When
+        val actual = cheat.resume(aSaveOf(cut, system = THE_SKIRMISH))
 
         // Then
         assertEquals(expected, actual)
