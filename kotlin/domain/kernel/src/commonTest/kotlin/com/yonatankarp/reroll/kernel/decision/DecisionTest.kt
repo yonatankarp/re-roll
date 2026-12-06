@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.kernel.decision
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.kernel.frame.Frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -11,10 +10,10 @@ private fun option(id: String, label: String = id.uppercase()) = Option(Option.I
 private fun decision(
     id: String = "d",
     options: List<Option> = listOf(option("a")),
-    resume: Resume = Resume(::Picked),
+    resume: Resume<Picked> = Resume(::Picked),
 ) = Decision(id, ActorId.PLAYER, "Who goes first?", options, resume)
 
-private fun Decision.acceptsEach(vararg answers: String) = answers.associateWith { accepts(Option.Id(it)) }
+private fun Decision<*, *>.acceptsEach(vararg answers: String) = answers.associateWith { accepts(Option.Id(it)) }
 
 class DecisionTest {
     // No options and an empty id are refused by the TypeScript DecisionSchema (oracle.ts "decision" rows). Duplicate
@@ -23,7 +22,7 @@ class DecisionTest {
     fun refusesADecisionNobodyCouldAnswer() {
         // Given
         val shared = "Decision d has two options with one id"
-        val broken = mapOf<String, () -> Decision>(
+        val broken = mapOf<String, () -> Decision<Picked, Resume<Picked>>>(
             "no options" to { decision(options = emptyList()) },
             "empty id" to { decision(id = "") },
             "blank id" to { decision(id = " ") },
@@ -78,12 +77,13 @@ class DecisionTest {
         assertEquals(expected, actual)
     }
 
-    // TypeScript adds the answer to the resume frame; here the resume is handed the answer and makes the frame.
+    // TypeScript adds the answer to the resume frame; here the resume is handed the answer and makes the frame,
+    // which comes back as the resume's own class of frame and not as any frame.
     @Test
     fun anAcceptedAnswerBecomesTheResumesFrame() {
         // Given
         val asked = decision(options = listOf(option("a"), option("b"), option("c")))
-        val expected: List<Frame> = listOf(Picked(Option.Id("a")), Picked(Option.Id("b")), Picked(Option.Id("c")))
+        val expected: List<Picked> = listOf(Picked(Option.Id("a")), Picked(Option.Id("b")), Picked(Option.Id("c")))
 
         // When
         val actual = listOf("a", "b", "c").map { asked.answered(Option.Id(it)) }

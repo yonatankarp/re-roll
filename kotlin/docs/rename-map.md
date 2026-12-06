@@ -396,7 +396,7 @@ everything above.
 | TypeScript | Kotlin |
 |---|---|
 | `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
-| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated` |
+| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated`: not in the kernel yet. Built in slice 10 and removed in its fix round; it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first |
 | `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
 
 ### Test sources
@@ -406,3 +406,58 @@ everything above.
 `aCheckHandsOnWhatHappenedInTheOrderItHappened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
 occurrences, `toldEnded(…)` is new beside `encounterEnded(…)` (still the bare narrative event), and `TollRules` lists a
 GM opportunity after `TollPaid`.
+
+## Slice 11
+
+What slice 11 (typed decisions and typed next steps: seam change S6) reshaped, added or deleted. Apply it after
+everything above.
+
+### Deleted from main code
+
+| Was | Now |
+|---|---|
+| `com.yonatankarp.reroll.kernel.decision.AwaitDecision(decision)` in a result's `frames` | `Next.Ask(decision)` in a result's `next`; the run keeps the wait on its own stack (slice 16) |
+| `com.yonatankarp.reroll.kernel.system.Kind(name, type)` | nothing: a system's classes have no names in the kernel. Each file adapter names them in its own typed seam (slices 25 to 29) |
+| `SystemDefinition.kinds`, and its constructor's `kinds` parameter | nothing; `SystemDefinition(id, sdk, outcomes, contentKinds, settings)` |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `fun interface Resume { fun answered(answer): Frame }` | `fun interface Resume<out F : Frame> { fun answered(answer): F }` |
+| `Decision(id, actor, prompt, options, private val resume: Resume)` | `Decision<out F : Frame, out R : Resume<F>>(id, actor, prompt, options, val resume: R)` |
+| `Decision.answered(answer): Frame` | `Decision.answered(answer): F` |
+| `GameSystem<State, AnyCheck, AnyEncounter, OwnFrame, Effect, Predicate, OwnEvent>` | gains an eighth parameter, last: `OwnResume : Resume<OwnFrame>` (`Nothing` for a system that asks nothing) |
+| `GameSystem.decidePolicy(decision: Decision, state, dice)` | `decidePolicy(decision: Decision<OwnFrame, OwnResume>, state, dice)` |
+| `GameSystem.nextDecision(state): Decision?` | `nextDecision(state): Decision<OwnFrame, OwnResume>?` |
+| `SystemResult<out V : SystemEvent>(events, frames: List<Frame>)` | `SystemResult<out V : SystemEvent, out F : SystemFrame, out R : Resume<F>>(events, next: List<Next<F, R>>)` |
+| `CheckResult<out V : SystemEvent>(outcome, events, frames: List<Frame>)` | `CheckResult<out V : SystemEvent, out F : SystemFrame, out R : Resume<F>>(outcome, events, next: List<Next<F, R>>)` |
+| `SystemResult.frames`, `CheckResult.frames` | `next` |
+| every handler of `GameSystem` returning `SystemResult<OwnEvent>` or `CheckResult<OwnEvent>` | returns `SystemResult<OwnEvent, OwnFrame, OwnResume>` or `CheckResult<OwnEvent, OwnFrame, OwnResume>` |
+| a frame in a result's `frames` | `Next.Run(frame)` |
+| `story.scene.Rules.apply`/`start`: `SystemResult<SystemEvent>`; `resolve`: `CheckResult<SystemEvent>` | `SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>`, `CheckResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` |
+| `story.frame.StoryResult.systemFrames: List<Frame>` | `List<Next<SystemFrame, Resume<SystemFrame>>>` |
+| `story.frame.StoryDecision.Asked(decision: Decision)` | `Asked(decision: Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>)` |
+| `testing.d6.ChooseCost : Resume`, `answered(answer): Frame` | `ChooseCost : Resume<D6Frame>`, `answered(answer): D6Frame` |
+| `testing.d6.D6System : GameSystem<…, LuckChanged>` | `GameSystem<…, LuckChanged, ChooseCost>` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| an element of a result's `frames`: a frame, or `awaitDecision(decision)` (`engine/kernel/system.ts`) | `kernel.decision.Next<out F : Frame, out R : Resume<F>>` (sealed): `Next.Run(frame: F)`, `Next.Ask(decision: Decision<F, R>)` |
+| `AWAIT_FRAME`, `"kernel:await"` | no frame: `Next.Ask` where a handler asks; the run's own wait is slice 16's |
+| `decision.resume` read by a policy (`decision.resume.payload`, the id's prefix, option ids split on a bar) | `decision.resume`, the system's own sealed class, opened by an exhaustive `when` |
+| `step()` refusing an answer that is no option, for the scene's decision | also the scene's resume itself: `Scene <id> does not offer "<answer>"` |
+
+### Test sources
+
+Deleted with `Kind`: `SystemDefinitionTest.aKindIsNamedSystemColonName`, `everyKindIsCheckedWhereverItIsListed`,
+`twoClassesCannotShareAName`. `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` is
+`aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt`; `SystemResultTest` and `CheckResultTest`'s
+`keepsItsEventsAndFramesWhenTheCallersCollectionsChange` is `keepsItsEventsAndWhatComesNextWhenTheCallersCollectionsChange`.
+The kernel's `CoinSystem` has a resume of its own, `Again`, and its check asks with it between its two spins. New:
+`OfferTest.theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer`. The story's fixtures: `ScriptedRules` takes
+`next` where it took `frames`; `TollRules` has a resume, `Winch`, and asks with it between raising and lowering the
+gate; `Playing.kt` gains `Waiting`, `ROUND_ASK_ROUND` and `ROUND_ASK_ROUND_CAME`, and `Came.systemFrames` is a
+`List<Any>` of frames and `Waiting`s. `D6SystemTest`'s `costDecision()` opens a `Next` with `stoppedOn`, without a cast.

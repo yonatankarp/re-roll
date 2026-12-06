@@ -32,5 +32,5 @@ internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter> Adventure<E,
     )
     val result = rules.start(planned.encounter, options)
     val after = if (plansAnEnd || canFlee) listOf(StoryFrame.AfterEncounter(id, rest)) else following(rest)
-    return StoryResult(result.events, result.frames, after)
+    return StoryResult(result.events, result.next, after)
 }

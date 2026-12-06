@@ -31,7 +31,7 @@ internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter> Adventure<E,
         is StoryEffect.AdjustResource -> happened(rest, adjusted(effect, story))
         is StoryEffect.StartEncounter -> start(effect.encounter, story, rules, rest)
         is StoryEffect.Reveal -> reveal(secret(effect.secret), story, rest)
-        is StoryEffect.System -> rules.apply(effect.effect).let { StoryResult(it.events, it.frames, following(rest)) }
+        is StoryEffect.System -> rules.apply(effect.effect).let { StoryResult(it.events, it.next, following(rest)) }
     }
 }
 

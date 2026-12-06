@@ -177,17 +177,16 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // "starting an encounter as scripted" rows, and the same with a blow (scratchpad slice10/oracle-start-own.ts):
+    // "starting an encounter as scripted, with a blow" rows of scratchpad slice11/oracle-ford-next.ts:
     // `frames: [...(result.frames ?? []), afterEncounter]`. The rats and the mob, each won and fled, on the far bank,
     // with no blow and with the player's luck changed between the start and the end: the system's events, its own
-    // among those every system shares, and its frames as it gave them, then the story's wait.
+    // among those every system shares, and what it asked for as it gave it (a round, a wait on its cost decision,
+    // another round), then the story's wait.
     @Test
     fun whatTheRuleSystemAsksForComesBeforeTheStorysWait() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the far bank")
-        val frames: List<Frame> =
-            listOf(D6Frame.Round(Encounter.Id("x"), emptyList()), D6Frame.Round(Encounter.Id("y"), emptyList()))
         val fights = listOf("rats", "mob").flatMap { encounter ->
             listOf(Encounter.Outcome.Victory, Encounter.Outcome.Flee).flatMap { outcome ->
                 listOf(null, -1, 2).map { Triple(encounter, outcome, it) }
@@ -201,14 +200,14 @@ class StartEncounterTest {
         val expected = fights.map { (encounter, outcome, blow) ->
             val events = listOf(encounterStarted(encounter)) + between.getValue(blow) + toldEnded(encounter, outcome)
             val wait = listOf(Encounter.Id(encounter) to AFTER)
-            listOf(Came(events, emptyList(), wait), Came(events, frames, wait))
+            listOf(Came(events, emptyList(), wait), Came(events, ROUND_ASK_ROUND_CAME, wait))
         }
 
         // When
         val actual = fights.map { (encounter, outcome, blow) ->
             val frame = StoryFrame.ApplyEffects(Effects(listOf(start(encounter)) + AFTER))
-            listOf(emptyList(), frames).map {
-                came(ford.run(frame, story, ScriptedRules("hit", outcome, frames = it, blow = blow), LoadedDice()))
+            listOf(emptyList(), ROUND_ASK_ROUND).map {
+                came(ford.run(frame, story, ScriptedRules("hit", outcome, next = it, blow = blow), LoadedDice()))
             }
         }
 

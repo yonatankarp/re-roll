@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
-import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
 import com.yonatankarp.reroll.story.fixtures.d6Rules
@@ -170,7 +169,8 @@ class OfferTest {
     }
 
     // The `resolve(gate)` and `resolve(yard)` every decision row ends in: storyDecision's resume is a
-    // story:resolveChoice frame holding the scene, and the answer is written into it (engine/run/turn.ts).
+    // story:resolveChoice frame holding the scene, and the answer is written into it (engine/run/turn.ts). It comes
+    // back as the story's own frame, with no type test.
     @Test
     fun anAnswerComesBackAsTheSceneAndTheOptionChosen() {
         // Given
@@ -180,7 +180,7 @@ class OfferTest {
             "everything open" to listOf("0", "pry", "2", "pray", "4", "leave"),
             "in the yard, lit, gold" to listOf("0", "dig"),
         )
-        val expected: List<List<Frame>> = listOf(
+        val expected: List<List<StoryFrame.ResolveChoice>> = listOf(
             listOf("0", "pry", "2", "pray", "4", "leave")
                 .map { StoryFrame.ResolveChoice(sceneId("gate"), Option.Id(it)) },
             listOf("0", "dig").map { StoryFrame.ResolveChoice(sceneId("yard"), Option.Id(it)) },
@@ -197,6 +197,54 @@ class OfferTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // A rule the Kotlin design adds. A decision's resume can be read by whoever holds the decision, so the scene's
+    // resume makes a frame only for a choice that was on offer: a closed choice by its id or by its place, first,
+    // between and last among the scene's choices, and an answer that names no choice at all, are refused. In
+    // TypeScript the resume is a frame anyone may push, and step() is what refuses an answer (engine/run/turn.ts).
+    // The open choices are the "the decision a scene offers" rows.
+    @Test
+    fun theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer() {
+        // Given
+        val gatehouse = gatehouse()
+        val stories = gatehouseStories()
+        val open = listOf(
+            Triple("at the gate", "gate", listOf("0", "pry", "leave")),
+            Triple("oil 1", "gate", listOf("0", "leave")),
+            Triple("in the yard, gold", "yard", listOf("dig")),
+            Triple("in the yard, lit", "yard", listOf("0")),
+        )
+        val shut = listOf(
+            Triple("at the gate", "gate", listOf("2", "pray", "4", "5", "zzz", "Pry")),
+            Triple("oil 1", "gate", listOf("pry", "1")),
+            Triple("in the yard, gold", "yard", listOf("0", "2")),
+            Triple("in the yard, lit", "yard", listOf("dig", "1", "2")),
+        )
+        val expected = open.map { (_, scene, answers) ->
+            answers.map { StoryFrame.ResolveChoice(sceneId(scene), Option.Id(it)) }
+        }
+        val expectedRefusals = shut.map { (_, scene, answers) ->
+            answers.map { "Scene $scene does not offer \"$it\"" }
+        }
+        val resumeAt = { story: String ->
+            when (val offer = gatehouse.offer(stories.getValue(story), d6Rules())) {
+                is StoryDecision.Asked -> offer.decision.resume
+                StoryDecision.Ending, StoryDecision.DeadEnd -> error("Nothing is asked at $story")
+            }
+        }
+
+        // When
+        val actual = open.map { (story, _, answers) -> answers.map { resumeAt(story).answered(Option.Id(it)) } }
+        val actualRefusals = shut.map { (story, _, answers) ->
+            answers.map { answer ->
+                assertFailsWith<IllegalArgumentException> { resumeAt(story).answered(Option.Id(answer)) }.message
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedRefusals, actualRefusals)
     }
 
     // "asked, answered, asked again" rows: what the run's loop does with the story, from the decision through the

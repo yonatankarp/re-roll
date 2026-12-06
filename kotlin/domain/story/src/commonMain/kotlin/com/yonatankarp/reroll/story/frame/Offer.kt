@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.scene.Rules
@@ -20,9 +21,10 @@ fun <P : SystemPredicate> Adventure<*, P, *, *>.offer(story: StoryState, rules: 
         // Its place is among all the scene's choices, so it names the same choice whichever others are open.
         .map { (place, choice) -> Option(Option.Id(choice.id?.toString() ?: place.toString()), choice.label) }
     if (options.isEmpty()) return StoryDecision.DeadEnd
-    return StoryDecision.Asked(
-        Decision("scene:${scene.id}", ActorId.PLAYER, scene.text(story, rules), options) { answer ->
-            StoryFrame.ResolveChoice(scene.id, answer)
-        },
-    )
+    // Whoever holds the decision can reach its resume, so the resume itself keeps to what was on offer.
+    val resume = Resume { answer ->
+        require(options.any { it.id == answer }) { "Scene ${scene.id} does not offer \"$answer\"" }
+        StoryFrame.ResolveChoice(scene.id, answer)
+    }
+    return StoryDecision.Asked(Decision("scene:${scene.id}", ActorId.PLAYER, scene.text(story, rules), options, resume))
 }

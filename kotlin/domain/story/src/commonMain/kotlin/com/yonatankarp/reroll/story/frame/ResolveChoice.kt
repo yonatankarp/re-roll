@@ -28,7 +28,7 @@ internal fun <E : SystemEffect, C : Check> Adventure<E, *, C, *>.resolve(
             val result = rules.resolve(made.check, dice)
             StoryResult(
                 result.events + StoryEvent.CheckResolved(result.outcome),
-                result.frames,
+                result.next,
                 listOf(StoryFrame.ApplyEffects(made.result(result.outcome, outcomes))),
             )
         }

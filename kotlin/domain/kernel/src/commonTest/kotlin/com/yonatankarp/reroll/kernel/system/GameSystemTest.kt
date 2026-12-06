@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.kernel.system
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -40,6 +41,28 @@ private fun <T> rolled(seed: String, handler: (Dice) -> T): Rolled<T> {
 }
 
 private fun below(count: Int, vararg values: Int) = values.map { Dice.Roll(count, it) }
+
+/**
+ * A decision a check stops on, as a test can compare it: what it holds, and the frame each of its options answers
+ * into, which is the system's own frame as it comes.
+ */
+private data class Asked(
+    val id: String,
+    val actor: ActorId,
+    val prompt: String,
+    val options: List<Pair<String, String>>,
+    val resume: Again,
+    val answered: List<Spin>,
+)
+
+private fun askedAgain(face: String) = Asked(
+    "coin:again:$face",
+    ActorId.PLAYER,
+    "Spin it again?",
+    listOf("1" to "Once", "2" to "Twice"),
+    Again,
+    listOf(Spin(1), Spin(2)),
+)
 
 class GameSystemTest {
     // Rule: a story maps each outcome key to what happens next, so a check must come out as one of the system's
@@ -136,27 +159,42 @@ class GameSystemTest {
         assertEquals(expected, actual)
     }
 
-    // The rows of scratchpad slice10/oracle-coin-frames.ts: a check lists the frames it asks for, the first to run
-    // first, and the kernel hands the list on as it came.
+    // The rows of scratchpad slice11/oracle-coin-next.ts: a check lists what it wants next, the first to happen
+    // first: a frame to run, a decision to wait on, another frame. The kernel hands the list on as it came, and the
+    // decision still knows its resume as the system's own class, so each answer gives the system's own frame.
     @Test
-    fun aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem() {
+    fun aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt() {
         // Given
         val coins = mapOf("fair" to FAIR, "flipped" to FLIPPED, "three-faced" to THREE_FACED, "edge" to listOf("edge"))
-        val spins = listOf(Spin(1), Spin(2))
-        val expected = mapOf(
-            ("fair" to "coin-0") to spins,
-            ("fair" to "coin-6") to spins,
-            ("flipped" to "coin-0") to spins,
-            ("flipped" to "coin-6") to spins,
-            ("three-faced" to "coin-0") to spins,
-            ("three-faced" to "coin-6") to spins,
-            ("edge" to "coin-0") to spins,
-            ("edge" to "coin-6") to spins,
+        val landed = mapOf(
+            ("fair" to "coin-0") to "tails",
+            ("fair" to "coin-6") to "heads",
+            ("flipped" to "coin-0") to "heads",
+            ("flipped" to "coin-6") to "tails",
+            ("three-faced" to "coin-0") to "tails",
+            ("three-faced" to "coin-6") to "edge",
+            ("edge" to "coin-0") to "edge",
+            ("edge" to "coin-6") to "edge",
         )
+        val expected = landed.mapValues { (_, face) -> listOf(Spin(1), askedAgain(face), Spin(2)) }
 
         // When
-        val actual = expected.keys.associateWith { (coin, seed) ->
-            CoinSystem.resolveCheck(Toss, Coin(coins.getValue(coin)), dice(seed)).frames
+        val actual = landed.keys.associateWith { (coin, seed) ->
+            CoinSystem.resolveCheck(Toss, Coin(coins.getValue(coin)), dice(seed)).next.map { next ->
+                when (next) {
+                    is Next.Run -> next.frame
+                    is Next.Ask -> next.decision.let { asked ->
+                        Asked(
+                            asked.id,
+                            asked.actor,
+                            asked.prompt,
+                            asked.options.map { it.id.value to it.label },
+                            asked.resume,
+                            asked.options.map { asked.answered(it.id) },
+                        )
+                    }
+                }
+            }
         }
 
         // Then
@@ -213,7 +251,7 @@ class GameSystemTest {
     @Test
     fun aSystemWaitsOnNoDecisionUnlessItSaysSo() {
         // Given
-        val expected: Decision? = null
+        val expected: Decision<Spin, Again>? = null
 
         // When
         val actual = CoinSystem.nextDecision(Coin(FAIR))
