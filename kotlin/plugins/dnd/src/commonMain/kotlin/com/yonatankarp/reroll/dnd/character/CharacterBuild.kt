@@ -1,0 +1,183 @@
+package com.yonatankarp.reroll.dnd.character
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
+
+/**
+ * What a player made of a character: base scores, a background and its increase, and each level taken with the
+ * answers given there. Holds what follows from those without any feature. Built only by [CharacterBuild.of].
+ */
+class CharacterBuild private constructor(
+    base: AbilityScores,
+    background: Background,
+    backgroundIncrease: Map<Ability, Int>,
+    levels: List<LevelEntry>,
+) {
+    /** One level taken, in a class, with the answers given at it. */
+    class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>) {
+        val answers: List<Answer> = answers.toList()
+    }
+
+    /** What a player picked at a level. The build checks the numbers in them. */
+    sealed interface Answer {
+        /** Skills to be proficient in. */
+        class Skills(values: Set<Skill>) : Answer {
+            val values: Set<Skill> = values.toSet()
+        }
+
+        /** +1 or +2 to some abilities, never past [cap]. */
+        class Abilities(increases: Map<Ability, Int>, val cap: Cap) : Answer {
+            val increases: Map<Ability, Int> = increases.toMap()
+
+            /** The highest score an increase may reach: 20, or 30 for an Epic Boon's. */
+            enum class Cap(val score: Int) {
+                Twenty(20),
+                Thirty(30),
+            }
+        }
+    }
+
+    /** Something wrong with a build as it was given. */
+    sealed interface Finding {
+        data object NoLevels : Finding
+
+        /** A character has at most 20 levels. */
+        data class TooManyLevels(val count: Int) : Finding
+
+        /** A level taken in a class that has no data for it. */
+        data class NoLevelData(val characterClass: CharacterClass.Id, val level: Level) : Finding
+
+        /** The background's increase raises an ability the background doesn't list. */
+        data class IncreaseOutsideBackground(val ability: Ability) : Finding
+
+        /** An increase is +1 or +2 to one ability. */
+        data class IncreaseOutOfRange(val ability: Ability, val amount: Int) : Finding
+    }
+
+    sealed interface Result {
+        class Built internal constructor(val build: CharacterBuild) : Result
+
+        /** Never without a finding. */
+        class Refused internal constructor(val findings: List<Finding>) : Result
+    }
+
+    /** The scores after every increase, each never above its cap and never lowered by one. */
+    val abilities: AbilityScores = raised(base, backgroundIncrease, levels)
+
+    /** The class's die maximum at character level 1, its fixed value after, and the Constitution modifier at each. */
+    val maxHp: Int = levels.withIndex().sumOf { (index, entry) ->
+        val hitDie = entry.characterClass.hitDie
+        (if (index == 0) hitDie.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
+    }
+
+    /** The levels taken in each class. */
+    val classLevels: Map<CharacterClass.Id, Level>
+
+    /** The first class's saving throws: a class taken later gives none. */
+    val savingThrows: Set<Ability> = levels.first().characterClass.savingThrows
+
+    /** The background's skills and every skill answered. */
+    val skills: Set<Skill> = background.skills + levels.flatMap { entry ->
+        entry.answers.flatMap { answer ->
+            when (answer) {
+                is Answer.Skills -> answer.values
+                is Answer.Abilities -> emptySet()
+            }
+        }
+    }
+
+    /**
+     * One casting class's slots at its level; two or more with Spellcasting add their caster levels on the multiclass
+     * table. When that table can't be used, the slots of the last level that gave any, Pact Magic's too.
+     */
+    val spellSlots: SpellSlots
+
+    init {
+        val reached = mutableMapOf<CharacterClass.Id, Level>()
+        val casters = mutableMapOf<CharacterClass.Id, SpellSlots.Caster>()
+        var last = SpellSlots.None
+        for (entry in levels) {
+            val characterClass = entry.characterClass
+            val level = Level.of((reached[characterClass.id]?.value ?: 0) + 1)
+            reached[characterClass.id] = level
+            val own = characterClass.levels.getValue(level)
+            if (!own.isEmpty) last = own
+            if (!own.isEmpty && !characterClass.pactMagic) casters[characterClass.id] = SpellSlots.Caster(own, level)
+        }
+        classLevels = reached.toMap()
+        spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
+    }
+
+    companion object {
+        /** The build, or everything wrong with it: the level count, then the background's increase, then each level. */
+        fun of(
+            baseAbilities: AbilityScores,
+            background: Background,
+            backgroundIncrease: Map<Ability, Int>,
+            levels: List<LevelEntry>,
+        ): Result {
+            val findings = buildList {
+                if (levels.isEmpty()) add(Finding.NoLevels)
+                if (levels.size > MAX_LEVELS) add(Finding.TooManyLevels(levels.size))
+                addAll(outOfRange(backgroundIncrease))
+                Ability.entries.filter { it in backgroundIncrease && it !in background.abilities }
+                    .forEach { add(Finding.IncreaseOutsideBackground(it)) }
+                val reached = mutableMapOf<CharacterClass.Id, Int>()
+                for (entry in levels.take(MAX_LEVELS)) {
+                    val characterClass = entry.characterClass
+                    val level = Level.of((reached[characterClass.id] ?: 0) + 1)
+                    reached[characterClass.id] = level.value
+                    if (level !in characterClass.levels) add(Finding.NoLevelData(characterClass.id, level))
+                    addAll(increases(entry).flatMap { (increase, _) -> outOfRange(increase) })
+                }
+            }
+            if (findings.isNotEmpty()) return Result.Refused(findings)
+            return Result.Built(CharacterBuild(baseAbilities, background, backgroundIncrease, levels))
+        }
+    }
+}
+
+private const val MAX_LEVELS = 20
+
+private const val BACKGROUND_CAP = 20
+
+private fun outOfRange(increase: Map<Ability, Int>): List<CharacterBuild.Finding> =
+    Ability.entries.mapNotNull { ability ->
+        increase[ability]?.takeIf { it !in 1..2 }?.let { CharacterBuild.Finding.IncreaseOutOfRange(ability, it) }
+    }
+
+/** A level's ability increases, each with its cap. */
+private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, Int>, Int>> =
+    entry.answers.mapNotNull { answer ->
+        when (answer) {
+            is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
+            is CharacterBuild.Answer.Skills -> null
+        }
+    }
+
+// The background's increase first, capped at 20, then each level's in order. A score already past a cap stays.
+private fun raised(
+    base: AbilityScores,
+    backgroundIncrease: Map<Ability, Int>,
+    levels: List<CharacterBuild.LevelEntry>,
+): AbilityScores {
+    val scores = Ability.entries.associateWith { base[it].value }.toMutableMap()
+    for ((increase, cap) in listOf(backgroundIncrease to BACKGROUND_CAP) + levels.flatMap(::increases)) {
+        for (ability in Ability.entries) {
+            val score = scores.getValue(ability)
+            scores[ability] = maxOf(score, minOf(cap, score + (increase[ability] ?: 0)))
+        }
+    }
+    fun score(ability: Ability) = Ability.Score.of(scores.getValue(ability))
+    return AbilityScores(
+        strength = score(Ability.Strength),
+        dexterity = score(Ability.Dexterity),
+        constitution = score(Ability.Constitution),
+        intelligence = score(Ability.Intelligence),
+        wisdom = score(Ability.Wisdom),
+        charisma = score(Ability.Charisma),
+    )
+}
