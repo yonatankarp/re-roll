@@ -67,4 +67,20 @@ class ManifestKeysTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the same keys no manifest has are the same flaw`() {
+        // Given
+        val manifest = TOME + "extra: 1\nmore: 2\n"
+        val expected = listOf(Flaw("", Problem.UnknownKeys(listOf("extra", "more"))))
+
+        // When
+        val actual = when (val read = manifestOf(manifest)) {
+            is ManifestRead.Refused -> read.flaws
+            is ManifestRead.Written, is ManifestRead.World -> emptyList()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
