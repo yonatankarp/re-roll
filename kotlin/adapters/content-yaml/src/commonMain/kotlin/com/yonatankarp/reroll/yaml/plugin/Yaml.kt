@@ -2,9 +2,9 @@ package com.yonatankarp.reroll.yaml.plugin
 
 /**
  * A YAML document as a plugin's files are read: maps keep their keys in the order written, and of a scalar only its
- * text, if it is text, and its [shape] are kept. Nothing here names the YAML library, so a rule system reads its
- * entries from it without knowing that library. Only the YAML reader makes a map or a list, each list for it alone,
- * so none is copied.
+ * value, if it is text, a number, or true or false, and its [shape] are kept. Nothing here names the YAML library, so
+ * a rule system reads its entries from it without knowing that library. Only the YAML reader makes a map or a list,
+ * each list for it alone, so none is copied.
  */
 sealed interface Yaml {
     val shape: Shape
@@ -34,7 +34,7 @@ sealed interface Yaml {
             }
     }
 
-    data object TrueOrFalse : Yaml {
+    data class TrueOrFalse(val value: Boolean) : Yaml {
         override val shape: Shape get() = Shape.TrueOrFalse
     }
 

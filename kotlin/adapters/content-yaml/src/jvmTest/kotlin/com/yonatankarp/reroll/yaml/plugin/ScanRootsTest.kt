@@ -1,0 +1,83 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+import com.yonatankarp.reroll.kernel.content.Issue
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A root is the folder its path leads to, however it is written, and every root given is scanned.
+class ScanRootsTest {
+    private fun aRootWithOnePlugin() = aStorage {
+        plugin("y/rules/a")
+        emptyFolder("z")
+    }
+
+    @Test
+    fun `a root given twice holds each of its plugins twice`() {
+        // Given
+        val storage = aRootWithOnePlugin()
+        val expected = listOf(issue("a", "y/rules/a/plugin.yaml", "duplicate plugin id, also at y/rules/a")) to
+            listOf("a 1.0.0", "a 1.0.0")
+
+        // When
+        val catalog = storage.scan("y", "y")
+        val actual = catalog.issues() to catalog.installedSeen()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Each is a difference: the old engine cuts each path it lists by the length of the root as written, and so
+    // finds no plugin in any of these, and tells of a file under a name cut from the middle of its path.
+    @Test
+    fun `a root is the folder its path leads to however it is written`() {
+        // Given
+        val storage = aRootWithOnePlugin()
+        val roots = listOf("y/", "y//", "./y", "z/../y")
+        val expected = roots.map { emptyList<Issue>() to listOf("y/rules/a") }
+
+        // When
+        val actual = roots.map { root ->
+            val catalog = storage.scan(root)
+            catalog.issues() to catalog.installed.map { requireNotNull(catalog.plugin(it.id)).root }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the same root written two ways holds each of its plugins twice`() {
+        // Given
+        val storage = aRootWithOnePlugin()
+        val expected = listOf(issue("a", "y/rules/a/plugin.yaml", "duplicate plugin id, also at y/rules/a"))
+
+        // When
+        val actual = storage.scan("y", "./y").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A difference: the old engine stops the scan where a root, or a kind folder, is a file.
+    @Test
+    fun `a root or a kind folder that is no folder holds no plugin`() {
+        // Given
+        val storage = aStorage {
+            plugin("y/rules/a")
+            file("file")
+            file("x/rules")
+            file("x/adventures")
+        }
+        val roots = listOf("file", "x", "missing")
+        val expected = roots.map { emptyList<Issue>() to emptyList<String>() }
+
+        // When
+        val actual = roots.map { root ->
+            val catalog = storage.scan(root)
+            catalog.issues() to catalog.installedSeen()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

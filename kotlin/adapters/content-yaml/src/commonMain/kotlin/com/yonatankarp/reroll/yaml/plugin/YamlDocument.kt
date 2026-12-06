@@ -113,7 +113,7 @@ private fun scalarOf(node: ScalarNode): Yaml = when (node.tag) {
 
 private fun valueOf(node: ScalarNode): Yaml = when (node.tag) {
     Tag.NULL -> Yaml.Nothing
-    Tag.BOOL -> Yaml.TrueOrFalse
+    Tag.BOOL -> Yaml.TrueOrFalse(node.value.lowercase() == "true")
     Tag.INT -> Yaml.Number(wholeNumber(node.value))
     Tag.FLOAT -> Yaml.Number(decimal(node.value))
     else -> Yaml.Text(node.value)

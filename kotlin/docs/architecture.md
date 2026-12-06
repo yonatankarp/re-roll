@@ -737,7 +737,7 @@ them:
 | `Adventure` (story) | generic in effect, predicate, check and encounter | built |
 | `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start`, settling (with the policy's answers), `pending`, `step` and `start` extensions in `run.turn`, and a log's `fold`, `replay` and `resume` extensions in `run.log` | built, [16][p16] to [21][p21] |
 | `BoundTable`, `BoundSession` (`application.play`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter. `BoundSession` is internal: only its table and itself make one. The table holds its saves' format, a `SaveFormat` in the system's state, frame, resume, effect and event | built, [22][p22], [23][p23] |
-| `SystemFiles`, `SystemJson` (adapters) | one typed seam in each file adapter, implemented once per system | planned, [25][p25], [28][p28] |
+| `SystemFiles` (`adapters/content-yaml`), `SystemJson` (adapters) | one typed seam in each file adapter, implemented once per system: `SystemFiles<T>` is generic in the system's content entry, and gains what an adventure's parts need in 26 | `SystemFiles` built, [25][p25]; `SystemJson` planned, [28][p28] |
 | the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight | planned, [31][p31] |
 
 No cast anywhere: a `Table` is made by generic code that still knows the types. **The UI sees only `Session`.** What

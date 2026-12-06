@@ -91,7 +91,7 @@ private fun <T : ContentEntry> items(
     }
     val items = when (yaml) {
         is Yaml.Sequence -> yaml.items
-        is Yaml.Mapping, is Yaml.Text, is Yaml.Number, Yaml.TrueOrFalse, Yaml.Nothing ->
+        is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
             return listOf(Told.NotAList(id, path))
     }
     return items.flatMapIndexed { place, item ->

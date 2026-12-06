@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.yaml.plugin
 
 import com.yonatankarp.reroll.kernel.content.Issue
 import java.nio.file.Path
+import kotlin.io.path.name
+import kotlin.io.path.readText
+import kotlin.io.path.walk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -80,5 +83,28 @@ class ShippedPluginsTest {
         assertEquals(expectedManifests, actual.manifests)
         assertEquals(expectedAdventures, actual.adventures)
         assertEquals(expectedIssues, actual.issues)
+    }
+
+    // Every file of content and story, not only the manifests, reads within the reader's bounds.
+    @Test
+    fun `every YAML file of the shipped plugins and the test packs can be read`() {
+        // Given
+        val folders = listOf("plugins/rules", "plugins/adventures", "tests/fixtures/rules", "tests/fixtures/adventures")
+        val expected = 93 to emptyList<String>()
+
+        // When
+        val files = folders.flatMap { folder ->
+            repository.resolve(folder).walk().filter { it.name.endsWith(".yaml") }.toList()
+        }
+        val unreadable = files.filter { file ->
+            when (YamlDocument.of(file.readText())) {
+                is YamlDocument.Read -> false
+                is YamlDocument.Unreadable -> true
+            }
+        }
+        val actual = files.size to unreadable.map { repository.relativize(it).toString() }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

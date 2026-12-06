@@ -121,4 +121,20 @@ class ContentFilesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a folder is of a content kind only by its name as written`() {
+        // Given
+        val storage = aStorage {
+            coinsPlugin("plugins/rules/p")
+            file("plugins/rules/p/Cards/a.yaml", "- { id: p:card/a, name: a }\n")
+        }
+        val expected = listOf(issue("p", "plugins/rules/p/Cards/a.yaml", "unknown content folder \"Cards\" for system coins"))
+
+        // When
+        val actual = storage.content("p").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

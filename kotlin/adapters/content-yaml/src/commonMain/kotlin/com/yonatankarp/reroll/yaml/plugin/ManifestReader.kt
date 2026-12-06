@@ -91,15 +91,15 @@ internal class ManifestReader {
 
 private fun Yaml.mapping(): Yaml.Mapping? = when (this) {
     is Yaml.Mapping -> this
-    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, Yaml.TrueOrFalse, Yaml.Nothing -> null
+    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
 }
 
 private fun Yaml.sequence(): List<Yaml>? = when (this) {
     is Yaml.Sequence -> items
-    is Yaml.Mapping, is Yaml.Text, is Yaml.Number, Yaml.TrueOrFalse, Yaml.Nothing -> null
+    is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
 }
 
 private fun Yaml.text(): String? = when (this) {
     is Yaml.Text -> text
-    is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, Yaml.TrueOrFalse, Yaml.Nothing -> null
+    is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
 }

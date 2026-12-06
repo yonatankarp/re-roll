@@ -2725,7 +2725,7 @@ gives `Issue`s, since `Opened.Refused` takes them; files in a plugin's own folde
 | a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25 (built, 32): the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration handed over in that plugin, the k-th `NotOwn` its k-th; an item refused for its shape or its kind is no declaration (`ContentDeclaringTest`). Entries are handed over in listing order, never sorted (`ContentOrderTest`) |
 | a file in a plugin's own folder: "unknown file" for one that is not its manifest, or, in an adventure, not one of its story files (25) | 26, which reads the story files; until then `readContent` reads folders only |
 | a `Library.Finding` of what an adventure names (`from` null) told with no file: no caller of 25 hands `named` (25) | 26 |
-| what every system's decoder needs of the adapter: zod's words for a number out of range, one not whole, a value not one of a list (`Problem` is sealed in the adapter), and a public way to make `Problem.UnknownKeys` (25) | 27 (d6's `menace`), D29 (D&D's kinds) |
+| what every system's decoder needs of the adapter: zod's words for a number out of range, one not whole, a value not one of a list (`Problem` is sealed in the adapter), and a public way to make `Problem.UnknownKeys` (25) | 27 (d6's `menace`; `D6Files` is the first decoder outside the module, so 27 makes `UnknownKeys`' constructor public), D29 (D&D's kinds). True and false: built in slice 25's validator round, `Yaml.TrueOrFalse(value)` (`ContentValuesTest`) |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
 | what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18 (built, 25: `worked` in `Settle.kt`; `SettleOrderTest`'s three paths) |
@@ -7218,7 +7218,8 @@ tag or style, so a number cannot be told from text; it also brings kotlinx.seria
 Three things the library does differently are undone in the adapter (`YamlDocument`): it merges `<<` keys, which YAML
 1.2's core schema has not, so `<<` resolves as text; composing does not refuse a key written twice in one map, which
 the old reader refuses, so the adapter does ("the key "…" is written twice in one map"); and a byte order mark before
-the text is dropped, as the old reader drops it. A list or map met again inside itself through an alias is read there
+the text is dropped, as the old reader drops it before a map, or a list written in brackets (before a list written
+in block style, `- …`, the old reader cannot read the file: a difference, slice 25's validator round). A list or map met again inside itself through an alias is read there
 as an empty one of its kind, which is all a manifest's check looks at (its shape).
 
 ### What was built
@@ -7443,7 +7444,7 @@ any test system's fold refuses one; a D&D fold may.
 | Slice | What |
 |---|---|
 | 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files, which the old catalog keeps beside the manifest, arrives with its reader. |
-| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan, where the old storage throws "path escapes storage root"; a kind folder that is a regular file throws in both. `open` decides both (validator round). |
+| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan, where the old storage throws "path escapes storage root"; `open` decides it (validator round). A kind folder that is a regular file, and the other odd forms of a root, are settled in slice 25's validator round (section 32). |
 | Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). |
 | Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence"; a key's text read as the old engine's object would print it, if a message ever matters. |
 
@@ -7479,7 +7480,8 @@ cases (`slice24fix/oracle-scan.ts` over `slice24fix/cases.json` and `depth*.json
    in the storage`).
 5. **Dead and loose code**: `keyOf`'s branch for a key that is not a scalar fails loudly (the library refuses such a
    key first); `Problem.UnknownKeys` is a data class (`the same keys no manifest has are the same flaw`);
-   `InstalledTwice` cannot name its own folder as the first copy's (`FindingTest`); the byte order mark test writes
+   `InstalledTwice` cannot name its own folder as the first copy's (`FindingTest`; undone in slice 25's validator
+   round, since a root given twice holds its own copies); the byte order mark test writes
    out what it expects. **Gaps**: a manifest read from disk as UTF-8 after a byte order mark, with a key not in ASCII
    (`a manifest is read as UTF-8 after a byte order mark`), and names that differ in case, listed capitals first
    (`names are listed by their code units`).
@@ -7742,4 +7744,54 @@ Not mutated: `Content`'s two classes and `Told.Handed`, plain holders a test com
   (`playsAs`, read after every plugin, with their three issues), `reprint`, `library`, `derive`, precedence. Each
   is a new `Problem` member or a new step of `readContent`, additive.
 - The decoder reads `Yaml` (`yaml.plugin`): `Mapping.entries` in the order written and `get(key)`, `Sequence.items`,
-  `Text.text`, `Number.value`, `TrueOrFalse`, `Nothing`, and each one's `shape` for "received …".
+  `Text.text`, `Number.value`, `TrueOrFalse.value` (since the validator round: `ritual: false` and `addDex: false`
+  are read apart from `true`), `Nothing`, and each one's `shape` for "received …".
+- `Yaml.Mapping` and `Yaml.Sequence` have internal constructors, so a decoder in another module cannot build a
+  `Yaml` by hand: its tests read real files through the adapter, as `CardFiles`' tests do here. `UnknownKeys` gets a
+  public constructor in 27, the first decoder outside the module.
+
+### Slice 25, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator25/`: `cases.ts`, `oracle.ts`,
+`content-diff.txt`, `root-twice.ts`, `probe-bom.ts`, `muts.py`) matched the old engine on some 166 issues and 439 calls
+of a decoder of its own, and found two defects and eight smaller things. Fixed, each with a test; the oracle for the new
+rows is `slice25fix/oracle-roots.ts` (`oracle-roots` printed to the console) and `slice25fix/oracle-shiny.ts`
+(`oracle-shiny.out`), the slice-25 oracle with a card's `shiny`:
+
+1. **A root given twice stopped the scan.** `InstalledTwice` refused to name its own folder as the first copy's (slice
+   24's validator round), which a root given twice does: `scanPlugins(storage, ["y", "y"])` threw. The `require` and
+   its `FindingTest` row are gone; the old engine's `duplicate plugin id, also at y/rules/a` is
+   `a root given twice holds each of its plugins twice` (`ScanRootsTest`). **The odd forms of a root are decided**: a
+   root is the folder its path leads to (`y/`, `y//`, `./y`, `z/../y` are `y`), and the same root written two ways
+   holds its plugins twice; a root, or a `rules/` or `adventures/` folder, that is a file holds no plugin, and so does
+   a root that is not there. The old engine cuts each listed path by the length of the root as written, so under
+   `y/`, `./y` or `z/../y` it finds no plugin and tells of a stray file under a garbled name (`gin.yaml`,
+   `plugin.yaml`), and it throws `ENOTDIR` for a root or a kind folder that is a file: each a recorded difference,
+   `odd-plugin-roots` in `differences.json`. A root outside the storage stays 26's.
+2. **True and false could not be told apart**: `Yaml.TrueOrFalse` is a data class with its `value`, and every `when`
+   names it with `is`. `ContentValuesTest`: the coins decoder reads a card's `shiny` (`false`, `true`, absent,
+   `FALSE`, `True`), and `yes`, `1` and `'true'` are refused as not a boolean, each as the old engine gives it.
+3. **The alias limit is pinned**: `aliases may repeat ten thousand values and no more` (`ScanReadTest`): 10,000 values
+   met again through aliases are read, 10,001 are not. The limit is this reader's own (a difference since slice 24),
+   so the rows pin the decision.
+4. **A byte order mark before a list in block style**: the old reader cannot read such a file, this one drops the
+   mark and reads it. Recorded in section 31 and in `manifest-yaml-edges`.
+5. **`manifest-yaml-edges` covers content and story files** too, and `ShippedPluginsTest` reads every `.yaml` file
+   under `plugins/` and `tests/fixtures` (93) through `YamlDocument.of`.
+6. **A folder is of a content kind by its name as written**: `Cards/` is an unknown content folder
+   (`a folder is of a content kind only by its name as written`).
+7. `architecture.md` 4.1 shows `SystemFiles` built.
+8. `Content.Refused` cannot be empty and keeps a copy of its issues (`ContentTest`).
+9. The test of a manifest that cannot be opened runs only where a file can be locked: POSIX permissions, and not as
+   the superuser (a JUnit assumption, the module's tests being JVM tests).
+10. **The depth check reads a document twice**: the events are parsed once to find how deep it nests and then again
+    to compose it, so a 4 MB manifest takes twice as long (3.1 s to 6.2 s). Not cheap to undo: the library composes
+    only from text it parses itself. Recorded; the largest shipped file, the SRD's monsters, is about 1 MB.
+
+Mutation (`slice25fix/muts.json`, `muts.out`, in `slice25fix/mutclone`): **12 mutants, 12 killed** after one more
+row. The limit at 9,999 and 10,001, and `>=`, die by the alias test; a root read as written, roots made distinct, a
+kind folder that need only exist, every boolean true, the content refused for nothing and not copied, folders
+matched ignoring case: each dies. A boolean read only as written in small letters lived while the test's capital
+case was `FALSE`; `True` is a row now, and it dies.
+
+adapters/content-yaml 81 tests (was 70).

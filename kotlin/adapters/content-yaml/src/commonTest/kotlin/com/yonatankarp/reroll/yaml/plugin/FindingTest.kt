@@ -16,7 +16,6 @@ class FindingTest {
             "A manifest whose id is its folder's name is of its folder",
             "A manifest of its folder's kind belongs there",
             "A value of the shape expected is of the right shape",
-            "A copy is in a folder of its own",
         )
 
         // When
@@ -24,7 +23,6 @@ class FindingTest {
             { Catalog.Finding.IdNotFolder("tome", file, PluginId.of("tome")) },
             { Catalog.Finding.KindNotFolder("tome", file, Kind.Rules, KindFolder.Rules) },
             { Problem.WrongShape(Shape.Text, Shape.Text) },
-            { Catalog.Finding.InstalledTwice("tome", file, "plugins/rules/tome") },
         ).map { assertFailsWith<IllegalArgumentException> { it() }.message }
 
         // Then

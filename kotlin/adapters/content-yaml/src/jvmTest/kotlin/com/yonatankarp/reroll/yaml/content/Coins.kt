@@ -53,8 +53,11 @@ internal fun Content<Card>.issues(): List<Issue> = when (this) {
 }
 
 /** The name of the card that plays for each of [ids], or null for an id no card plays for. */
-internal fun Content<Card>.plays(ids: List<String>): Map<String, String?> = when (this) {
-    is Content.Read -> ids.associateWith { library.entry(requireNotNull(ContentId.parse(it)))?.name }
+internal fun Content<Card>.plays(ids: List<String>): Map<String, String?> = cards(ids).mapValues { it.value?.name }
+
+/** The card that plays for each of [ids], or null for an id no card plays for. */
+internal fun Content<Card>.cards(ids: List<String>): Map<String, Card?> = when (this) {
+    is Content.Read -> ids.associateWith { library.entry(requireNotNull(ContentId.parse(it))) }
     is Content.Refused -> error("Refused: $issues")
 }
 

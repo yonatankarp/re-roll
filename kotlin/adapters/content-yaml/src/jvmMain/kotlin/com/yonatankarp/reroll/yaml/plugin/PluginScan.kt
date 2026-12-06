@@ -7,7 +7,7 @@ import java.nio.file.FileSystemException
 import java.nio.file.NoSuchFileException
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import kotlin.io.path.exists
+import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.isSymbolicLink
@@ -22,15 +22,17 @@ private val ALLOWED_EXTENSIONS =
 
 /**
  * Scans the [roots], folders of [storage] named relative to it, for plugins. Every file a finding names is written
- * relative to [storage], with `/` between folders, whatever the platform.
+ * relative to [storage], with `/` between folders, whatever the platform. A root is the folder its path leads to, so
+ * `y/`, `./y` and `z/../y` are the root `y`; a root given twice is scanned twice, and a root that is no folder holds
+ * no plugin.
  */
 fun scanPlugins(storage: Path, roots: List<String>): Catalog {
     val met = mutableListOf<Catalog.Plugin>()
     val firstAt = mutableMapOf<String, String>()
     val findings = mutableListOf<Finding>()
-    for (root in roots) {
+    for (root in roots.map { Path.of(it).normalize().invariantSeparatorsPathString }) {
         for (folder in KindFolder.entries) {
-            val prefix = "$root/${folder.word}"
+            val prefix = listOf(root, folder.word).filter { it.isNotEmpty() }.joinToString("/")
             val plugins = linkedMapOf<String, MutableList<String>>()
             for (entry in listed(storage, prefix)) {
                 val relative = entry.path.drop(prefix.length + 1)
@@ -107,7 +109,7 @@ private class Listed(val path: String, val symlink: Boolean)
 private fun listed(storage: Path, prefix: String): List<Listed> {
     val start = storage.resolve(prefix)
     if (start.isSymbolicLink()) return listOf(Listed(prefix, symlink = true))
-    if (!start.exists(NOFOLLOW_LINKS)) return emptyList()
+    if (!start.isDirectory(NOFOLLOW_LINKS)) return emptyList()
     val found = mutableListOf<Listed>()
     fun walk(folder: Path, path: String) {
         for (item in folder.listDirectoryEntries()) {

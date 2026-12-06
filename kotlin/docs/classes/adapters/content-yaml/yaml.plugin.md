@@ -218,8 +218,9 @@ classDiagram
         +text: String
     }
     class `Yaml.TrueOrFalse` {
-        <<data object>>
+        <<data>>
         +shape: Shape
+        +value: Boolean
     }
     class `YamlDocument` {
         <<sealed interface>>

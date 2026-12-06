@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.yaml.plugin
 
 import kotlin.io.path.setPosixFilePermissions
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,6 +65,28 @@ class ScanReadTest {
         assertEquals(expected, actual)
     }
 
+    // Each alias of a value is that value met again. The old reader bounds aliases otherwise (a difference), so the
+    // limit is this reader's own: ten thousand values met again are read, one more is not.
+    @Test
+    fun `aliases may repeat ten thousand values and no more`() {
+        // Given
+        val storage = aStorage {
+            file("y/rules/most/plugin.yaml", "id: most\n${manifest}edition: [&x x, ${repeated("*x", 10_000)}]\n")
+            file("y/rules/past/plugin.yaml", "id: past\n${manifest}edition: [&x x, ${repeated("*x", 10_001)}]\n")
+        }
+        val expected = listOf(
+            issue("most", "y/rules/most/plugin.yaml", "edition: Invalid input: expected string, received array"),
+            issue("past", "y/rules/past/plugin.yaml", "cannot read"),
+            issue("past", "y/rules/past/plugin.yaml", NOTHING_READ),
+        )
+
+        // When
+        val actual = storage.scan("y").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a manifest symlink that leads nowhere is no manifest and one that leads to itself cannot be read`() {
         // Given
@@ -94,7 +117,11 @@ class ScanReadTest {
     fun `a manifest that cannot be opened is told so by its path in the storage`() {
         // Given
         val storage = aStorage { plugin("y/rules/locked") }
-        storage.folder.resolve("y/rules/locked/plugin.yaml").setPosixFilePermissions(emptySet())
+        val locked = storage.folder.resolve("y/rules/locked/plugin.yaml")
+        // Only a file system with POSIX permissions can lock a file, and none is locked to the superuser.
+        val posix = "posix" in locked.fileSystem.supportedFileAttributeViews()
+        assumeTrue(posix && System.getProperty("user.name") != "root")
+        locked.setPosixFilePermissions(emptySet())
         val expected = listOf(
             "cannot read: cannot be opened: y/rules/locked/plugin.yaml",
             NOTHING_READ,

@@ -94,10 +94,6 @@ class Catalog internal constructor(
             override val file: String,
             val alsoAt: String,
         ) : Finding {
-            init {
-                require(alsoAt != file.substringBeforeLast('/')) { "A copy is in a folder of its own" }
-            }
-
             override val issue: Issue get() = Issue(plugin, file, "duplicate plugin id, also at $alsoAt")
         }
     }
