@@ -90,8 +90,8 @@ class CharacterBuild private constructor(
     }
 
     /**
-     * One casting class's slots at its level; two or more add their caster levels on the multiclass table. When
-     * that table can't be used, the slots of the last level that gave any.
+     * One casting class's slots at its level; two or more with Spellcasting add their caster levels on the multiclass
+     * table. When that table can't be used, the slots of the last level that gave any, Pact Magic's too.
      */
     val spellSlots: SpellSlots
 
@@ -103,11 +103,9 @@ class CharacterBuild private constructor(
             val characterClass = entry.characterClass
             val level = Level.of((reached[characterClass.id]?.value ?: 0) + 1)
             reached[characterClass.id] = level
-            val own = characterClass.slots.getValue(level)
-            if (!own.isEmpty) {
-                last = own
-                casters[characterClass.id] = SpellSlots.Caster(own, level)
-            }
+            val own = characterClass.levels.getValue(level)
+            if (!own.isEmpty) last = own
+            if (!own.isEmpty && !characterClass.pactMagic) casters[characterClass.id] = SpellSlots.Caster(own, level)
         }
         classLevels = reached.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
@@ -132,7 +130,7 @@ class CharacterBuild private constructor(
                     val characterClass = entry.characterClass
                     val level = Level.of((reached[characterClass.id] ?: 0) + 1)
                     reached[characterClass.id] = level.value
-                    if (level !in characterClass.slots) add(Finding.NoLevelData(characterClass.id, level))
+                    if (level !in characterClass.levels) add(Finding.NoLevelData(characterClass.id, level))
                     addAll(increases(entry).flatMap { (increase, _) -> outOfRange(increase) })
                 }
             }

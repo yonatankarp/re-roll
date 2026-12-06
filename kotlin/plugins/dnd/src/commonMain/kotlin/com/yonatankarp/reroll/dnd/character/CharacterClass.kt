@@ -8,19 +8,23 @@ import kotlin.jvm.JvmInline
 
 /**
  * A class as a build reads it: its hit die, the saving throws it makes a character proficient in when taken first,
- * and the levels it has data for, each with the spell slots the class gives at that level (none for most).
+ * the [levels] it has data for, and whether its slots are Pact Magic's.
  */
 class CharacterClass(
     val id: Id,
     val hitDie: HitDie,
     savingThrows: Set<Ability>,
-    slots: Map<Level, SpellSlots>,
+    levels: Map<Level, SpellSlots>,
+    /** Its slots are Pact Magic's, which isn't Spellcasting: they stay out of the multiclass table. */
+    val pactMagic: Boolean,
 ) {
     val savingThrows: Set<Ability> = savingThrows.toSet()
-    val slots: Map<Level, SpellSlots> = slots.toMap()
+
+    /** Each level the class has data for, with the spell slots it gives at that level (none for most classes). */
+    val levels: Map<Level, SpellSlots> = levels.toMap()
 
     init {
-        require(slots.isNotEmpty()) { "Class $id has no levels" }
+        require(levels.isNotEmpty()) { "Class $id has no levels" }
     }
 
     @JvmInline

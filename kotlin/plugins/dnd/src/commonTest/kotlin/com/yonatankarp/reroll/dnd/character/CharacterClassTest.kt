@@ -35,7 +35,7 @@ class CharacterClassTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            characterClass("test:class/empty", slots = emptyMap())
+            characterClass("test:class/empty", levels = emptyMap())
         }.message
 
         // Then
@@ -46,14 +46,14 @@ class CharacterClassTest {
     fun aClassKeepsItsSavesAndLevelsAsTheyWereGiven() {
         // Given
         val saves = mutableSetOf(Ability.Strength)
-        val slots = mutableMapOf(Level.of(1) to SpellSlots.None)
+        val levels = mutableMapOf(Level.of(1) to SpellSlots.None)
         val expected = Pair(setOf(Ability.Strength), mapOf(Level.of(1) to SpellSlots.None))
 
         // When
-        val characterClass = characterClass(savingThrows = saves, slots = slots)
+        val characterClass = characterClass(savingThrows = saves, levels = levels)
         saves += Ability.Wisdom
-        slots[Level.of(2)] = SpellSlots.None
-        val actual = Pair(characterClass.savingThrows, characterClass.slots)
+        levels[Level.of(2)] = SpellSlots.None
+        val actual = Pair(characterClass.savingThrows, characterClass.levels)
 
         // Then
         assertEquals(expected, actual)

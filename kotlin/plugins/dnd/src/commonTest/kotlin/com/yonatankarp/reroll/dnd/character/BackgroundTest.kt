@@ -45,6 +45,20 @@ class BackgroundTest {
     }
 
     @Test
+    fun aBackgroundMayGiveNoSkillOrTwo() {
+        // Given
+        val abilities = setOf(Strength, Dexterity, Constitution)
+        val table = listOf(emptySet(), setOf(Athletics), setOf(Athletics, Arcana))
+        val expected = table
+
+        // When
+        val actual = table.map { Background(abilities, it).skills }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun aBackgroundKeepsItsAbilitiesAndSkillsAsTheyWereGiven() {
         // Given
         val abilities = mutableSetOf(Strength, Dexterity, Constitution)

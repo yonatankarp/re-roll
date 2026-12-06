@@ -654,7 +654,7 @@ Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd
 - Packages: `character` (`CharacterClass`, `Background`, `CharacterBuild`) reads `ability`, `progression` and
   `spellcasting`; `spellcasting` (`SpellSlots`) reads `progression` only.
 - Only what a build reads is modelled. `CharacterClass` is `Id` (over the kernel's `ContentId`), `HitDie`, saving
-  throws and its slots by level (the levels it has data for). Not here: primary abilities (no reader), weapon and
+  throws, its `levels` (each level it has data for, with the slots it gives there) and `pactMagic`. Not here: primary abilities (no reader), weapon and
   armour training (owed to D9a, which feeds D6's `WeaponTraining`/`ArmorTraining` from the classes), spellcasting
   ability (D9b), grants and choices (D9a), scaling (D9a, through D5's `Numbers`), swaps, tools, spell list.
   `Background` is its three abilities and up to two skills: no `Id` (nothing looks one up before D9a's `Rulebook`),
@@ -685,14 +685,28 @@ Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd
   when its slots are the table's row at that level, else half rounded up when they are any row of the table (so a
   Paladin 1 counts as full, as TS), else nothing, which leaves the table unused.
 - `Level.value` is public now (D1 kept it private): the slot table needs the number.
+- `SpellSlots` holds at most nine spell levels (TS: any length; no class has more). `Background` takes exactly three
+  abilities (TS: three or six; the six are 2014 backgrounds, which the no-2014 rule leaves out) and zero to two
+  skills, as TS.
 - D5's `Term.ClassLevel` and `Numbers.classLevel` still take a `ContentId`; retyping them to `CharacterClass.Id`
   would make `formula` read `character` with no reader here, so it is left to D9a, where `Stats` implements
   `Numbers`.
 - Mutation: 41 mutants, all killed, none equivalent.
 
+After review (D7, round 1):
+- Pact Magic is a class's `pactMagic` flag. TS decides it from the class's grants (any level granting a feature whose
+  id ends in `pact-magic`); grants are D9a's, so the adapter sets the flag until then, and D9a may derive it. Such a
+  class is no caster for the multiclass table but its slots still count as the last level's that gave any, as TS:
+  cleric 1 and warlock 2 have `[2]`, cleric 1, wizard 1 and warlock 2 have `[3]` (oracle rows).
+- `CharacterClass.slots` is now `levels`. Slot tables shared by tests live in the spellcasting test fixtures.
+- Mutation on the changes (`mutate-dnd-d7-b.py`): 10 mutants, the validator's two survivors among them; 9 killed at
+  first, the tenth (a class without slots counted as a caster) after a new oracle row (cleric 1, fighter 1,
+  wizard 1). None survives.
+
 Owed by later slices (from D7):
-- Pact Magic: TS leaves a class whose levels grant Pact Magic out of the multiclass table. Grants are D9a's; until
-  then a Warlock must not be built with slots (its level 2 row, `[2]`, is on the table and would be counted).
+- The `Subclass` answer and TS `casterLevel`'s third rounded down for slots from a subclass (Eldritch Knight, Arcane
+  Trickster): no srd52 subclass has slots, so nothing here reads either. D9a brings the answer with subclass grants,
+  and the third with the first subclass that has slots, with oracle rows.
 - What features change in these numbers (D9a): `scoreIncrease` passives (scores past 20), `skillProficiency` and
   `allSkills`, `saveProficiency` and feats that add saves (Resilient), and a `tools` answer naming a skill.
 

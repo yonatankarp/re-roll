@@ -35,7 +35,9 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding.NoLevels
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding.TooManyLevels
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.FULL_CASTER
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
+import com.yonatankarp.reroll.dnd.spellcasting.slots
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -141,6 +143,11 @@ class CharacterBuildTest {
                 Derived(scores, 25, slots(3), classLevels(CLERIC to 2, FIGHTER to 1), wis, clericSkills),
             ),
             Row(
+                "cleric 1, fighter 1, wizard 1: a class without slots is no caster",
+                cleric(level(FIGHTER), level(WIZARD)),
+                Derived(scores, 24, slots(3), classLevels(CLERIC to 1, FIGHTER to 1, WIZARD to 1), wis, clericSkills),
+            ),
+            Row(
                 "cleric 2, fighter 1: the slots outlast a level without", cleric(level(CLERIC), level(FIGHTER)),
                 Derived(scores, 25, slots(3), classLevels(CLERIC to 2, FIGHTER to 1), wis, clericSkills),
             ),
@@ -159,6 +166,28 @@ class CharacterBuildTest {
                     scores, 16, slots(2), classLevels(ROGUE to 1, WIZARD to 1),
                     setOf(Dexterity, Intelligence), origin + setOf(Stealth, Arcana),
                 ),
+            ),
+            Row(
+                "cleric 1, warlock 2: Pact Magic is no caster for the table, so the last slots",
+                cleric(*levels(WARLOCK, 2).toTypedArray()),
+                Derived(scores, 24, slots(2), classLevels(CLERIC to 1, WARLOCK to 2), wis, clericSkills),
+            ),
+            Row(
+                "warlock 2, cleric 1", clericOrigin(levels(WARLOCK, 2) + level(CLERIC)),
+                Derived(scores, 24, slots(2), classLevels(WARLOCK to 2, CLERIC to 1), wis, origin),
+            ),
+            Row(
+                "warlock 1", clericOrigin(levels(WARLOCK, 1)),
+                Derived(scores, 10, slots(1), classLevels(WARLOCK to 1), wis, origin),
+            ),
+            Row(
+                "warlock 3", clericOrigin(levels(WARLOCK, 3)),
+                Derived(scores, 24, slots(0, 2), classLevels(WARLOCK to 3), wis, origin),
+            ),
+            Row(
+                "cleric 1, wizard 1, warlock 2: the table without the warlock",
+                cleric(level(WIZARD), *levels(WARLOCK, 2).toTypedArray()),
+                Derived(scores, 30, slots(3), classLevels(CLERIC to 1, WIZARD to 1, WARLOCK to 2), wis, clericSkills),
             ),
             Row(
                 "cleric 20", cleric(*levels(CLERIC, 19).toTypedArray()),
@@ -305,7 +334,7 @@ class CharacterBuildTest {
     @Test
     fun aBuildThatCannotBeIsRefusedWithEverythingWrongInOrder() {
         // Given
-        val oneLevel = characterClass("test:class/one-level", slots = mapOf(Level.of(1) to SpellSlots.None))
+        val oneLevel = characterClass("test:class/one-level", levels = mapOf(Level.of(1) to SpellSlots.None))
         val table = listOf(
             Refused("no levels", buildOf(levels = emptyList()), listOf(NoLevels)),
             Refused("21 levels", buildOf(levels = levels(FIGHTER, 21)), listOf(TooManyLevels(21))),
@@ -346,6 +375,13 @@ class CharacterBuildTest {
                     ),
                 ),
                 listOf(IncreaseOutOfRange(Dexterity, 3), IncreaseOutOfRange(Wisdom, 0)),
+            ),
+            Refused(
+                "the second and last answered increase of one level out of range",
+                buildOf(
+                    levels = listOf(level(FIGHTER, increase(Dexterity to 1), skills(Arcana), increase(Wisdom to 3))),
+                ),
+                listOf(IncreaseOutOfRange(Wisdom, 3)),
             ),
             Refused(
                 "a second level in a class with only a first, after another class",

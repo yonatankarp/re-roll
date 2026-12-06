@@ -25,8 +25,8 @@ class SpellSlots private constructor(private val counts: List<Int>) {
 
         /**
          * The Multiclass Spellcaster table's row for two or more [casters], their caster levels added and the sum
-         * kept to 20. Null for fewer than two, or when one's slots are no row of the table, as Pact Magic's are not:
-         * then there is no multiclass table to use.
+         * kept to 20. Null for fewer than two, or when one's slots are no row of the table: then there is no
+         * multiclass table to use. Pact Magic isn't Spellcasting, so the caller leaves a class with it out.
          */
         fun multiclass(casters: List<Caster>): SpellSlots? {
             val levels = casters.map(::casterLevel)
