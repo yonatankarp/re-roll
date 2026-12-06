@@ -966,6 +966,9 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
     when those tests next change.
 
+Review findings open, owned by `claude/kotlin-dnd-rules`: `Species(speed)` accepts a negative speed; `Equipped`, read
+only by `Character`, could nest as `Character.Equipped` (rule 10, judgement).
+
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip
 scaling tier, and spell actions for the SRD cleric and wizard pregens through level 3.
@@ -1018,6 +1021,11 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
   mutants, every one killed by these four classes alone; one survived the first run (an upgrade's count read as 1)
   and the made-up 2d6 upgrade killed it. Each test kills at least one mutant; none killed nothing.
 
+Review findings open, owned by `claude/kotlin-dnd-rules`: a character with no casting class but spells answered gets
+spellcasting ability null, save DC 10 and spell attack +2, where the old engine gives the best of Intelligence, Wisdom
+and Charisma, DC 11 and +3 (blocking); `CharacterSpellActionsTest` asserts encoded `described()` strings and finds
+casts by `toString`; `CantripTierTest` `each tier adds one more upgrade than the last` repeats the boundary test.
+
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 
 **D10. Actors, hit points and dying.** Size M.
@@ -1058,7 +1066,8 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     `combat/actions.ts` adds a roll's failures and compares with three, and `actions/policy.ts` sorts by failures only
     among the dying (`dyingNow`, under three). The sheets differ: `ui/print-sheet.ts` `ticks` draws one dot per
     count, so TS can print four to six, and `ui/official-sheet.ts` ticks boxes while the index is under the count
-    (the same at three or more). Pinned by the marked rows. The slice that brings `fightingOn` with `delayDeath`
+    (the same at three or more). Pinned by the tests where failures or successes stop at three (`DamageWhileDownTest`,
+    `DeathSavingThrowTest`). The slice that brings `fightingOn` with `delayDeath`
     (Rage beyond Death) must revisit the 0 to 3 bounds: TS keeps counting failures past three while the creature
     fights on.
   - `Healed` carries the amount already kept under the maximum (TS carries `amount` and `max` and caps in the
@@ -1066,6 +1075,10 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     `maxHpReduced`, which is not here.
   - Hit Points and Temporary Hit Points are never below 0, and an event's amount never below 0 (TS: any integer).
   - `Damaged` has no damage type: nothing folded reads it.
+  - `DeathSaveRolled.counts` is a face of the d20, 1 to 20, and the event refuses any other (TS: any integer).
+    Nothing rolls a d20 off its faces, and a feature that turns a roll into another (Survivor's 18 counting as a 20)
+    still names a face. It stays an `Int` with a `require`, not a type of its own: `D20Roll.natural` (D2) and
+    `DeathSave.of` (D3) read the same face as an `Int`, so a face type is one change across D2, D3 and D10 together.
 - Kept as TS: an event for an actor not in the state fails (`checkNotNull`, TS throws "Unknown actor"): the rules
   only make events for their own actors, so it is a fault, not an outcome. Massive damage sets three failures even
   above 0 Hit Points or on an enemy; healing by 0 clears death saves; `Stabilized` sets three successes even above 0.
@@ -1083,6 +1096,23 @@ failures taking damage restarts at the hit's failures; healing while up clears d
 party member makes it stable; a natural 20 above 0 Hit Points sets 1; an enemy at 0 and a dead party member revive
 on a natural 20). Damage asks whether the actor was at 0 Hit Points (TS `wasDown`), not `isDown`, which will grow.
 `mutate-dnd-d10-b.py`: the validator's six survivors and fresh mutants on the changed code, every one killed.
+
+Test rework (rule 9, after merging `claude/kotlin-dnd-rules` at `b821bc3`): `DndStateTest`'s one test over 36 scenarios
+(422 lines) is one test per step, each an actor before, one event and the actor after, from fixtures named in the domain
+(`aFighterAt`, `aDyingFighter`, `aStableFighter`, `aDeadFighter`, `aGoblinAt`, `damage`, `aCriticalHit`,
+`massiveDamage`, `healing`, `aDeathSave`, `stabilising`), in files by subject: `DamageTest` 188 lines/14 tests,
+`DamageWhileDownTest` 227/17, `DeathSavingThrowTest` 188/14, `HealingTest` 111/8, `TemporaryHitPointsTest` 71/5,
+`StabilisingTest` 58/4, and `DndStateTest` 91/6 for the state itself. Every expected actor is the old row's, compared
+whole (the printed `Seen` is gone; down, dead and stable are `ActorTest`'s). Eight of the 70 steps repeated another's
+start and event and were dropped: 4 damage on 4 Hit Points (as 8 on 8), a second 1-point hit on a stable fighter and on
+a dying one, a dead fighter's second critical, healing 9 by 1 and 8 by 2 (as 4 by 5), a natural 20 at two failures (as
+at two and two), and a hit from 1 to 0 (as 8 to 0). `ActorTest`'s 36-row cross product is 14 rows, one test or small
+table per question (down; dead for a dying fighter, a fighter that is up, a goblin; stable likewise), each row needed by
+a mutant (184 lines/11 tests). Names are sentences, and no source names the old engine. `DeathSaveRolled` now refuses a
+`counts` off the d20 (above), tested in `DndEventTest` (74/4). Mutation, in a clone, `state` tests only: the reviewer's
+11 mutants and 26 of our own on `Actor.kt`, `DndState.kt` and `DndEvent.kt`; before, 36 of 37 killed; after, the same
+36, and 2 more of our own on the new `counts` check, both killed. The one alive in both is the reviewer's `wasDown`
+asking the side too: equivalent, as `wasDown` is read only where the side is asked already.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with

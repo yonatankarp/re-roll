@@ -2,41 +2,44 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
-val HERO = ActorId("hero")
-val FOE = ActorId("foe")
+val FIGHTER = ActorId("fighter")
+val GOBLIN = ActorId("goblin")
 
-/** An actor for a test: a party member at 10 Hit Points, with nothing else, unless the test says otherwise. */
-fun actor(
-    id: ActorId = HERO,
-    side: Actor.Side = Actor.Side.Party,
-    hp: Int = 10,
-    tempHp: Int = 0,
-    successes: Int = 0,
-    failures: Int = 0,
-) = Actor(id, side, hp, tempHp, Actor.DeathSaves(successes, failures))
+/** A fighter of the party at [hp] Hit Points, with no Temporary Hit Points or Death Saving Throws unless given. */
+fun aFighterAt(hp: Int, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
+    Actor(FIGHTER, Actor.Side.Party, hp, tempHp, Actor.DeathSaves(successes, failures))
 
-fun hero(hp: Int = 10, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    actor(HERO, Actor.Side.Party, hp, tempHp, successes, failures)
+/** The fighter at 0 Hit Points, making Death Saving Throws. */
+fun aDyingFighter(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
+    aFighterAt(hp = 0, tempHp = tempHp, successes = successes, failures = failures)
 
-/** An enemy at 7 Hit Points, as a goblin, unless the test says otherwise. */
-fun foe(hp: Int = 7, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    actor(FOE, Actor.Side.Enemy, hp, tempHp, successes, failures)
+/** The fighter at 0 Hit Points with three successes: no more Death Saving Throws. */
+fun aStableFighter(failures: Int = 0, tempHp: Int = 0) =
+    aDyingFighter(successes = Actor.DeathSaves.MOST, failures = failures, tempHp = tempHp)
 
-fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
-    DndEvent.Damaged(actor, amount, critical, massive)
+/** The fighter at 0 Hit Points with three failures. */
+fun aDeadFighter(successes: Int = 0) = aDyingFighter(successes = successes, failures = Actor.DeathSaves.MOST)
 
-/** What the TypeScript oracle prints of an actor after each event. */
-data class Seen(
-    val hp: Int,
-    val tempHp: Int,
-    val successes: Int,
-    val failures: Int,
-    val down: Boolean,
-    val dead: Boolean,
-    val stable: Boolean,
-)
+/** A goblin, an enemy, at [hp] Hit Points. */
+fun aGoblinAt(hp: Int, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
+    Actor(GOBLIN, Actor.Side.Enemy, hp, tempHp, Actor.DeathSaves(successes, failures))
 
-fun seen(hp: Int, tempHp: Int, successes: Int, failures: Int, down: Boolean, dead: Boolean, stable: Boolean) =
-    Seen(hp, tempHp, successes, failures, down, dead, stable)
+fun damage(amount: Int, to: ActorId = FIGHTER) = DndEvent.Damaged(to, amount, critical = false, massive = false)
 
-fun Actor.seen() = Seen(hp, tempHp, deathSaves.successes, deathSaves.failures, isDown, isDead, isStable)
+fun aCriticalHit(amount: Int, to: ActorId = FIGHTER) = DndEvent.Damaged(to, amount, critical = true, massive = false)
+
+/** Damage enough to kill outright, as three failed Death Saving Throws. */
+fun massiveDamage(amount: Int, critical: Boolean = false, to: ActorId = FIGHTER) =
+    DndEvent.Damaged(to, amount, critical, massive = true)
+
+fun healing(amount: Int, to: ActorId = FIGHTER) = DndEvent.Healed(to, amount)
+
+fun temporaryHitPoints(amount: Int, to: ActorId = FIGHTER) = DndEvent.TempHpGained(to, amount)
+
+/** A Death Saving Throw whose d20 [counts] as that face, [total] with what is added. */
+fun aDeathSave(counts: Int, total: Int = counts, by: ActorId = FIGHTER) = DndEvent.DeathSaveRolled(by, counts, total)
+
+fun stabilising(who: ActorId = FIGHTER) = DndEvent.Stabilized(who)
+
+/** The actor as it is after [event], in a state that holds it alone. */
+fun Actor.after(event: DndEvent): Actor = DndState(listOf(this)).apply(event).actors.getValue(id)
