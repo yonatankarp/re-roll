@@ -17,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private fun D6Run.after(vararg events: RunEvent<D6State, D6Frame, ChooseCost, GainLuck>): D6Run =
-    events.fold(this) { run, event -> Game(WatchedSystem()).apply(run, Happened.OfRun(event)) }
+    events.fold(this) { run, event -> Game(WatchedSystem(), crossing).apply(run, Happened.OfRun(event)) }
 
 class GameRunEventsTest {
     // Whatever stood before, a run that starts stands where it started: on its own dice, with only the ferry's entry

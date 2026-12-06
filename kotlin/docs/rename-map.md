@@ -678,3 +678,36 @@ New in `domain/run`: `fixtures/Crossing.kt` (the crossing, `aRunOnTheFerry`, `th
 `state/GameStoryEventsTest.kt`, `state/GameSystemEventsTest.kt`, `state/GameStateTest.kt`. Kernel:
 `decision/DecisionEqualityTest.kt`, `decision/Turn.kt`. Story: `frame/OfferAgainTest.kt`,
 `state/StoryStateEqualityTest.kt`.
+
+## Slice 17
+
+What slice 17 (the opening of a run) reshaped or added. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `run.state.Game<S, C, N, F, E, P, V, R>(system)`, the system private | `run.state.Game(system, adventure: Adventure<E, P, C, N>)`, both `internal`, for the opening |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the `seed: string` a run is started from | `run.start.Seed(text)`, a value class; not empty; `toString` is the text |
+| `startRun(run, seed, settings)` (`engine/run/turn.ts`) without its last line, the settle | `fun Game<…>.opening(seed: Seed, chosen: Map<SystemSetting.Id, Option.Id>): RunEvent.RunStarted<S, F, R, E>` (`run.start`, an extension) |
+| `resolveSettings(run, chosen)` | inside `opening`: `system.definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` |
+| the `actors` of `RunSetup`: `{ id: PLAYER_ACTOR, name: "You", role: "player" }` and each companion profile | `RunSetup.Member(ActorId.PLAYER, "You", Role.Player)`, then `RunSetup.Member(id, companion.name, Role.Companion)` for each of `Party.companions(world)` |
+| `stack: [enterSceneFrame(startScene), ...variantFrames]` | `adventure.opening(world).reversed().map { Stacked.Story(it) }`: the frames listed in the order they run, pushed last first |
+| `rng: { play: rngFromSeed(`${seed}:play`) }` | `GameState.dice = RngState.fromSeed("$seed:play")` |
+| `story: { ...initialStory(run.adventure), variants }` | `adventure.begin()`; `variants` not ported (slice 15) |
+| `partyIds`, `companions` in the state | not ported (Later, the party view) |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Caravan.kt` (the caravan, its variants and their options by name, `MIRA_NELL_AND_PIM`,
+`COME_TO_THE_GATE`, `toDo`, `YOU`, `companion`), `fixtures/HouseRules.kt` (`HouseRules`, `Agreed`, the pace and the
+omens), `fixtures/WatchedDice.kt`, `start/SeedTest.kt`, `start/OpeningTest.kt`, `start/OpeningStackTest.kt`,
+`start/OpeningWorldTest.kt`, `start/OpeningPartyTest.kt`, `start/OpeningSettingsTest.kt`. Changed:
+`fixtures/Crossing.kt` (the crossing is an `Adventure<Nothing, Nothing, Nothing, Nothing>`; `slug` and `sceneId`
+internal), `fixtures/WatchedSystem.kt` (remembers the rolls of each setup), and every `Game(system)` in the fold's
+tests is `Game(system, crossing)`.

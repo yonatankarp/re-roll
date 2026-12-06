@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.run.state
 
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aRunOnTheFerry
+import com.yonatankarp.reroll.run.fixtures.crossing
 import com.yonatankarp.reroll.run.fixtures.entered
 import com.yonatankarp.reroll.run.fixtures.onTheFerry
 import kotlin.test.Test
@@ -13,7 +14,7 @@ class GameStoryEventsTest {
     @Test
     fun `what happens to the story moves the story on and nothing else`() {
         // Given
-        val game = Game(WatchedSystem())
+        val game = Game(WatchedSystem(), crossing)
         val onTheFerry = aRunOnTheFerry()
         val expected = aRunOnTheFerry(story = onTheFerry().apply(entered("ferry")))
 

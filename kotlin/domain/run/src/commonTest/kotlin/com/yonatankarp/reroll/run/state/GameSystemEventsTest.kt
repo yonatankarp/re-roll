@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.run.fixtures.Narrator
 import com.yonatankarp.reroll.run.fixtures.Tale
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aRunOnTheFerry
+import com.yonatankarp.reroll.run.fixtures.crossing
 import com.yonatankarp.reroll.run.fixtures.ended
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.luckChanged
@@ -26,7 +27,7 @@ class GameSystemEventsTest {
         val expectedFolded = listOf(luck("player" to 1) to luckChanged("player", 2))
 
         // When
-        val actual = Game(system).apply(aRunOnTheFerry(), own("player", 2))
+        val actual = Game(system, crossing).apply(aRunOnTheFerry(), own("player", 2))
         val actualFolded = system.folded
 
         // Then
@@ -43,7 +44,7 @@ class GameSystemEventsTest {
         val expected = outcomes.associateWith { aRunOnTheFerry(story = onTheFerry().apply(ended("rats", it))) }
 
         // When
-        val actual = outcomes.associateWith { Game(system).apply(aRunOnTheFerry(), told(ended("rats", it))) }
+        val actual = outcomes.associateWith { Game(system, crossing).apply(aRunOnTheFerry(), told(ended("rats", it))) }
 
         // Then
         assertEquals(expected, actual)
@@ -61,7 +62,7 @@ class GameSystemEventsTest {
         val expected = tellings.associateWith { aRunOnTheFerry() }
 
         // When
-        val actual = tellings.associateWith { Game(system).apply(aRunOnTheFerry(), told(it)) }
+        val actual = tellings.associateWith { Game(system, crossing).apply(aRunOnTheFerry(), told(it)) }
 
         // Then
         assertEquals(expected, actual)
@@ -75,7 +76,7 @@ class GameSystemEventsTest {
     fun `what the rule system tells of and its own events are each folded where they come`() {
         // Given
         val system = WatchedSystem()
-        val game = Game(system)
+        val game = Game(system, crossing)
         val result = listOf(
             own("player", 2),
             told(ended("rats", Encounter.Outcome.Victory)),
@@ -125,7 +126,7 @@ class GameSystemEventsTest {
         )
 
         // When
-        val actual = tellings.fold(atTheFerry) { run, event -> Game(narrator).apply(run, told(event)) }
+        val actual = tellings.fold(atTheFerry) { run, event -> Game(narrator, crossing).apply(run, told(event)) }
 
         // Then
         assertEquals(expected, actual)

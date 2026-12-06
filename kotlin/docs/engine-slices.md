@@ -2012,7 +2012,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
-slice 14 (section 20), slice 15 (section 21) and slice 16 (section 23).
+slice 14 (section 20), slice 15 (section 21), slice 16 (section 23) and slice 17 (section 24).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2075,7 +2075,7 @@ methods touch typed values. What it costs:
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
 | S7 | `Decision.policy` | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
-| S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them) | yes (D13) |
+| S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
 | S11 | asking in the middle of a step | later (D31) | no |
 | S12 | precedence hook | later, with precedence (D29) | no |
@@ -2318,6 +2318,11 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
   slice 8's "the loop folds every `EncounterEnded` into the story".
 
 #### 17. run.start: the opening of a run
+
+**Built: section 24, which says where it differs from the lines below** (`opening` is an extension in `run.start`
+over a `Game` that now holds the adventure; it gives the `RunStarted` event and does not settle; the chosen settings
+are a `Map<SystemSetting.Id, Option.Id>`; the test-only system is `HouseRules`, and d6 is watched for the rolls of
+its setup).
 
 - Module `domain/run`, package `run.start`.
 - `Seed` (not empty). `Game.opening(seed, chosen settings): RunStarted`.
@@ -2565,7 +2570,7 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
 | `ItemGained`, `ItemLost` (2) | never (S3) |
 | `Decision.text`, `TextAnswer` (2) | Later (S8) |
 | `Option.hidden` (2) | Later (UI) |
-| `SystemSetting`, `RunSetup.settings`, `RunSetup.Member` (was `PartyMember`) (2) | 9, 17 |
+| `SystemSetting`, `RunSetup.settings`, `RunSetup.Member` (was `PartyMember`) (2) | 9, 17 (built, 24: the opening resolves the settings and fills the party) |
 | a system's `version` (2) | 12 (built: `SystemDefinition.version`, read by `Selection.of`) |
 | `ActorId.toString` (2) | with the first message that prints an actor; none planned |
 | the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (`kind`, the YAML and its defaults) |
@@ -2588,7 +2593,7 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
 | `Npc.statsId` (6, 8) | 15 (built, 21) |
 | `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
 | variant option ids, `story.variants` (6, 7) | not ported (15, 21) |
-| the party (6, 13) | 15 (built, 21: `Adventure.party`), 17 (its first reader in main code) |
+| the party (6, 13) | 15 (built, 21: `Adventure.party`), 17 (built, 24: its first reader in main code) |
 | "must be a list", "file is required", findings rendered (8) | 26 |
 | the check against the system's schema (8) | 26, 27 |
 | blank result name (8, validator) | 26 |
@@ -2605,7 +2610,7 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
 | un-nest the ids or cut `state` (10, fix round) | settled by the package pass (12) |
 | `Ending`/`DeadEnd` to `AdventureEnded`; not asking once ended (11) | 18 |
 | the story's frame typed through a decision (11) | 11 (built: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>` and the test driver's type test is gone) |
-| enter the start scene before asking (11, validator) | 17, 18 |
+| enter the start scene before asking (11, validator) | 17 (built, 24: entering the start scene waits at the bottom of the opening's stack), 18 (settling runs it before the story is asked) |
 | `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field went in 14 (20) |
 | a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (built, 23: `Stacked.Waiting(decision: Decision<F, R>)`, the system's own) |
 | `Adventure.of` takes the `Party` (13) | 15 (built, 21) |
@@ -2669,22 +2674,24 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
 | the director's frame after a GM opportunity (20, validator round) | 18: read off `made.events` and pushed under the result's frames, with a test that sees it above them |
 | the `Rules` adapter hands the step's dice (20, validator round) | 18: a test where a system effect rolls and exactly one roll is logged |
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
-| `Adventure.party` and `opening` have no reader in main code (21) | 17: `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
+| `Adventure.party` and `opening` have no reader in main code (21) | 17 (built, 24): `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it, but no test of slice 16 puts either frame on a stack; slice 16's validator round): the first run test to compare a stack holding an `ApplyEffects` is 17's (the variants' frames), one holding an `AfterEncounter` 18's (an encounter started by a story effect); in main code, 21 and 22 (below) |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it, but no test of slice 16 puts either frame on a stack; slice 16's validator round): the first run test to compare a stack holding an `ApplyEffects` is 17's (built, 24: `OpeningStackTest`, the variants' frames), one holding an `AfterEncounter` 18's (an encounter started by a story effect); in main code, 21 and 22 (below) |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
 | `filterIsInstance<StoryEffect.Goto>` and `it is StoryEffect.Goto` in `StoryFrame.kt` and `Reachability.kt`: a type test over a sealed type (20, validator round) | built in the validator round of 14: `StoryEffect.destination`, one exhaustive `when` |
-| The world dice are drawn for the companions, then by the system's setup, then by the variants; and after a variant's goto enters a scene the director can fire a beat before the next variant's frame runs (21, validator round) | 17 |
+| The world dice are drawn for the companions, then by the system's setup, then by the variants; and after a variant's goto enters a scene the director can fire a beat before the next variant's frame runs (21, validator round) | the dice: 17 (built, 24). The beat: 17 keeps each variant's frame a frame of its own on the stack (built, 24); that the director fires between them is settling, 18, with the row "cargo first, a beat when the storm has come" of `slice17/oracle-opening.out` (section 24) |
 | A part that throws at construction stops `Adventure.of` from reporting the other findings in the same go, which the old engine does; a default `Party()` would let it carry on (21, validator round) | 26 |
 | Frame equality is only as good as each `SystemEffect`'s own `equals`: implementers need value equality (21, validator round) | D&D track |
 | "Resources that start at 0 left out" is equivalent only until something lists a story's resources; `hashCode` of `Effects` and of the frames is untested because nothing hashes them yet (21, validator round) | whichever slice first lists a story's resources, or hashes a frame |
-| `Game.adventure` (14.3, slice 16) (23) | 17: `Game.opening` reads it. Slice 16's fold reads only the system |
+| `Game.adventure` (14.3, slice 16) (23) | 17 (built, 24): `Game.opening` reads it. Slice 16's fold reads only the system |
 | `DiceRolled.rolls` (14.3, slice 16) (23) | 18: `settle` records the rolls of each piece of work, and its trace test compares every `DiceRolled` |
 | equality of `RunEvent` and `Happened` (23) | 18: the first test that compares a trace of what happened makes them data classes |
 | `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (`fold(log)` rebuilds the exact state), 22 (`Session` compares by value, the bot's replay check) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
+| a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18: the trace test that makes `RunEvent` a data class compares the opening's `RunStarted` whole |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference. 22: `SeedSource` never gives one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -2877,7 +2884,7 @@ deleted, and `CoinSystem` is cut to a check and a run's start. What is true now:
 | Parameter | Reader to come | Pinned in slice 9 by | First behaviour pin |
 |---|---|---|---|
 | `decideCheck`/`resolveCheck` `state`, `dice` | D13 | `a check is decided from the state and the dice it is handed` (four coins by four seeds, with the rolls) and `a check comes out as one of the systems outcomes`: `resolveCheck` is kernel code that hands both on to `decideCheck` | slice 9 |
-| `RunSetup.settings`, `RunSetup.Member.name`, `RunSetup.Member.role` | D13 | `a run starts from the settings the party and the dice it is handed` (no setting, the default, the other option, that option chosen for another setting; a renamed player, a companion first, two players, no player) shows a system can read them; `RunSetupTest` shows the setup keeps what it was given | slice 17, which fills the setup |
+| `RunSetup.settings`, `RunSetup.Member.name`, `RunSetup.Member.role` | D13 | `a run starts from the settings the party and the dice it is handed` (no setting, the default, the other option, that option chosen for another setting; a renamed player, a companion first, two players, no player) shows a system can read them; `RunSetupTest` shows the setup keeps what it was given | slice 17, which fills the setup (built, section 24: `OpeningPartyTest`, `OpeningSettingsTest`) |
 | `startEncounter` `options`, `state`, `dice` | D14 | the compiler only | slice 18 |
 | `applyEffect` `state`, `dice` | D13 (treasure, scene damage) | the compiler only | slice 18 |
 | `runFrame` `state` | D14 | the compiler only | slice 20 |
@@ -3029,7 +3036,7 @@ The 36 mutants of the kernel's fake in the pass above went with the code they mu
 | Slice | What |
 |---|---|
 | 11 | `decidePolicy` keeps the dice when its decision becomes typed. |
-| 17 | The opening fills `RunSetup`: `definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` ("resolve two" and "resolve none declared" of `oracle-coin.out`), and the party as `startRun` builds it: the player's character first, `ActorId.PLAYER`, named "You", `Role.Player`; then each companion drawn, by its profile's name, `Role.Companion`. `createRun` is handed the world dice, after the companions are drawn and before the variants are rolled. |
+| 17 (built, 24) | The opening fills `RunSetup`: `definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` ("resolve two" and "resolve none declared" of `oracle-coin.out`), and the party as `startRun` builds it: the player's character first, `ActorId.PLAYER`, named "You", `Role.Player`; then each companion drawn, by its profile's name, `Role.Companion`. `createRun` is handed the world dice, after the companions are drawn and before the variants are rolled. |
 | 18 | `Rules` over a `GameSystem` closes over the state and the step's dice and hands both to `applyEffect`, `resolveCheck` and `startEncounter`, so a roll in any of them is logged with the step's (`handle` in `settle`). Its test is the first behaviour pin of `startEncounter`'s `options`, `state` and `dice` and of `applyEffect`'s `state` and `dice`: it uses a system that reads its state and the options, so the adapter handing over a wrong state or wrong options fails it. d6 cannot show either. |
 | 20 | `decidePolicy` is handed the state and the step's dice; a roll it makes is logged (`handle(false, …)`), and an answer that is no option is refused ("Policy chose unknown option"). The loop's test system reads the state and the dice in a frame and in its policy, and the test compares the rolls: the first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice`. |
 | D13 | D&D's variant settings are read by D&D's own option ids. TS `chosenVariants` (`core/variant-rules.ts`) takes a setting's second option by position (`setting.options[1]?.id`); `SystemSetting.options` is private, so the Kotlin system names the "on" option id itself. |
@@ -4766,7 +4773,7 @@ the generated `equals` beyond removing `data`; the lists carried for files this 
 | Slice | What |
 |---|---|
 | 16 | `Stacked.Story(frame)` compares by the frames' equality built here. |
-| 17 | `Game.opening`: the companions from `Adventure.party`, then the system's setup, then `Adventure.opening(world dice)`, pushed last first. |
+| 17 (built, 24) | `Game.opening`: the companions from `Adventure.party`, then the system's setup, then `Adventure.opening(world dice)`, pushed last first. |
 | 26 | `Adventure.references` to `Library.of` as `named`; whether a refused adventure's references are still checked; `Party`'s refusals as issues. |
 
 ### For the D&D track, when it merges this
@@ -5262,7 +5269,7 @@ Not mutated: the declarations of `RunEvent` and `Happened` (classes with no beha
 
 | Slice | What |
 |---|---|
-| 17 | `Game` takes the adventure; `Game.opening` gives `RunStarted(GameState(play dice, the opening's frames pushed last first, adventure.begin(), system.createRun(setup)))`. |
+| 17 (built, 24) | `Game` takes the adventure; `Game.opening` gives `RunStarted(GameState(play dice, the opening's frames pushed last first, adventure.begin(), system.createRun(setup)))`. |
 | 18 | `DiceRolled.rolls`; `RunEvent` and `Happened` data classes with the first trace test; `settle` folds a result's events in order through `Game.apply`, with a test that sees two swapped. |
 | 19 | Answering goes through `Decision.answered`, never `decision.resume.answered`. |
 | 21, 22 | The first readers in main code of `GameState`'s equality: `fold(log)` rebuilding the exact state; `Session` compared by value. |
@@ -5316,3 +5323,225 @@ each: `slice17/v16.json`, verdicts with the killing test in `slice17/v16.out` (s
    of a `GameState`, by `GameStateTest.a run differs from one that stands anywhere else`.
 
 Tests: story 201 (one table grew), run 14 (one deleted, one added).
+
+## 24. Slice 17 in detail
+
+The opening of a run: `domain/run`, a new package `run.start`, and `Game` holding the adventure. One oracle,
+`slice17/oracle-opening.ts` (output `oracle-opening.out`, 37 openings), which runs the old engine's `startRun` over
+a caravan of the run's own with two systems: the d6 fixture, whose setup rolls below 3 for each of the party, and
+"house rules", a system with two settings whose setup keeps what it is handed and rolls nothing. It prints, for each
+opening, the world dice's rolls split into the companions', the setup's and the variants', how many times the system
+was set up, the party and settings it was handed, its state, the play dice, the story and the stack of `runStarted`.
+Scratchpad: `/private/tmp/claude-501/s/881077021664/scratchpad/slice17/`.
+
+### What was built
+
+```kotlin
+// run.state
+class Game<S, C, N, F, E, P, V, R>(
+    internal val system: GameSystem<S, C, N, F, E, P, V, R>,
+    internal val adventure: Adventure<E, P, C, N>,
+) { fun apply(state, happened): GameState<S, F, R, E> }          // unchanged
+
+// run.start
+@JvmInline value class Seed(private val text: String)              // not empty; toString is the text
+fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.opening(
+    seed: Seed,
+    chosen: Map<SystemSetting.Id, Option.Id>,
+): RunEvent.RunStarted<S, F, R, E>
+```
+
+- **The world dice** are `SeededDice(RngState.fromSeed("$seed:world"))`, one set for the whole opening, drawn in the
+  old engine's order: the companions (`Party.companions`), then the rule system's setup (`createRun`, handed the same
+  dice), then the variants (`Adventure.opening`).
+- **The party** handed to the setup is the player's character first, `RunSetup.Member(ActorId.PLAYER, "You",
+  Player)`, then each companion drawn, in the order of their places, under the id they were drawn for and by their
+  name, as a `Companion`.
+- **The settings**: each setting the system declares, with the option chosen for it when that is one of its own and
+  its default otherwise (`SystemSetting.resolve`); a choice for a setting the system does not have is dropped.
+- **The state** of `RunStarted`: the play dice at `RngState.fromSeed("$seed:play")`, untouched; the opening's frames
+  pushed last first, so the stack reads, from the bottom, the start scene's entry, then the first variant's frame up
+  to the last's, which runs first; the story at `adventure.begin()`; the system's state as `createRun` gave it.
+- **`Game` holds the adventure**, an `Adventure<E, P, C, N>`: the adventure's classes are tied to the system's, which
+  gives `Game`'s `C`, `N` and `P` their first reader (slice 16's validator round). `system` and `adventure` are
+  `internal`, read by the opening in `run.start`.
+
+Packages, derived from the imports after the change (every main `.kt` of the five modules, an import mapped to the
+longest package declared): no cycle. `domain/run`:
+
+```
+run.state -> story.adventure, story.frame, story.state,
+             kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system
+run.start -> run.state, story.frame,
+             kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
+             kernel.system
+```
+
+The story's graph did not change (no story main file changed):
+
+```
+scene, party -> (story: nothing)
+state     -> scene
+finding   -> scene
+adventure -> finding, party, scene, state
+frame     -> adventure, scene, state
+```
+
+### Architecture changes
+
+For the architecture document when its branch merges (not edited here):
+
+- Section 3.6: `run.start` is built and holds `Seed` and the opening, an extension over `Game`. Its edges:
+  `run.start -> run.state, story.frame` and the kernel packages above.
+- `run.state` gains an edge, `run.state -> story.adventure`, since `Game` holds the adventure.
+- Section 4.1 and 14.1: `Game(system, adventure)` binds the adventure's four classes to the system's, as planned.
+- Section 6: the opening puts the start scene's entry at the bottom of the stack and each variant's frame above it;
+  it gives `RunStarted` and settles nothing (settling is slice 18; `start`, the opening settled, slice 19).
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **`opening` is an extension in `run.start`, not a member of `Game`.** Slice 16 put `Game` in `run.state` and meant
+   each later step to live in a package of its own that reads it (section 23, point 8). As a member, `Game` would
+   take a `Seed` and `run.state` would read `run.start`; as an extension, only `run.start` reads `run.state`. `Game`'s `system` and `adventure` are `internal` for it,
+   as slice 15 made `startScene` and `variants` internal for the story's `opening`.
+2. **It gives the `RunStarted` event and settles nothing.** The old engine's `startRun` ends by settling; that last
+   line is slice 18's, and `start` (slice 19) is the opening settled, as the plan has it.
+3. **The chosen settings are a `Map<SystemSetting.Id, Option.Id>`**, typed, where the old engine takes a record of
+   strings; no default argument, since every caller says what was chosen.
+4. **`Seed` is built by its constructor**, which refuses the empty text, as `ActorId` and `SystemSetting.Id` are.
+   Nothing reads a seed from outside yet, so there is no `parse`: slice 22 (`SeedSource`) or 28 (a save) adds it with
+   its first reader. Its `toString` is its text, which the opening reads: a value class's own `toString` would print
+   `Seed(text=…)`.
+5. **The test-only system with two settings is `HouseRules`** (the pace: slow, steady or swift, steady by default;
+   the omens: none or some, none by default). Its state, `Agreed`, is the settings and party it was handed; it counts
+   its setups and rolls nothing. Like the narrator, every other class of it is `Nothing`.
+6. **What the world dice roll is pinned through what comes of it**, not by a log of the world's rolls: the setup's
+   rolls are recorded by the system's own dice (`WatchedSystem` wraps them in `WatchedDice`), the companions' by who
+   is drawn, the variants' by which frame each gives. Nothing in main code reads the world's rolls (the old engine
+   does not log them either: `diceRolled` is the play dice's), so a member to expose them would be rule 5's. The
+   order of the three draws is seen by contrast: from one seed, the d6 setup's four rolls give the variants other
+   options than the house rules' none, and a party of one gives other options than a party of four.
+7. **The crossing names nothing of a rule system's own**, so it is an `Adventure<Nothing, Nothing, Nothing, Nothing>`
+   and every fold test hands it to `Game` beside its system, the narrator's included.
+8. **The director's beat between two variants' frames is settling's.** The opening's part of it is that each variant
+   has a frame of its own, so a goto in one is followed before the next runs; `OpeningStackTest` compares the frames
+   one by one. Running them is slice 18's, and the oracle has the row for it: the caravan with its cargo first and a
+   beat when the storm has come (seed `oasis`: alert, then storm, its goto to the inn, the director firing the riders'
+   beat at the ambush, and only then the salt and coming to the gate).
+9. **The order of the settings map is read by nobody.** `RunSetup.settings` is a map and compares as one; the
+   setting list reversed before it is made into one is equivalent (below).
+
+### Deliberate differences from the old engine
+
+- **An empty seed is refused.** The old engine opens a run from `""` (oracle row "an empty seed"). Its seeds come
+  from the shell's random eight characters or a save's `z.string()`; a run's seed is what replays it, and an empty one
+  is no seed. A seed of spaces, a tab or one letter opens as in the old engine (oracle rows).
+- **What the old engine's "Not enough companions to fill the party" guards cannot happen**: `Party` cannot be built with too few
+  (slice 8), so there is no such error.
+- Not ported, as planned: `partyIds` and `companions` in the state (the party view, Later), `story.variants` (slice
+  15), the setup's `content`, `contentIds` and `setting` (slice 9).
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `Seed`, its `toString` | the opening; 21 (`Save.Header.seed`) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
+| `opening` | 19 (`start`) | `OpeningTest`, `OpeningStackTest`, `OpeningWorldTest`, `OpeningPartyTest`, `OpeningSettingsTest` |
+| `Game.adventure` | the opening | every opening test |
+| `Adventure.party`, the story's `opening`, `SystemSetting.resolve`, `SystemDefinition.settings`, `RunSetup` | the opening (their first reader in main code) | as above |
+
+### Oracle
+
+`oracle-opening.ts`, 37 openings:
+
+| Openings | What |
+|---|---|
+| 6 | the caravan, the game's own party, d6, seeds `gate`, `oasis`, `mirage`, `well`, `wind`, `dune` |
+| 2 | the variants listed cargo, weather, guard |
+| 2, 2 | the weather alone; no variant |
+| 2, 3, 2 | a party of one; of two drawn from Mira, Nell and Pim; of three from them |
+| 4 | seeds of a space, a tab, one letter and `Oasis` |
+| 8, 1 | house rules, by eight choices (none, each setting, both, an unknown option, another setting's option, an undeclared setting alone and beside both); house rules with a party of two |
+| 1 | a system with no settings, a choice made |
+| 2 | the guard and a night watch with the same options, so two variants can roll the same |
+| 1 | an empty seed |
+| 1 | for slice 18: cargo first with a beat at an ambush when the storm has come, and the events of settling it |
+
+Every expected value of the opening tests is a row of it: play dice as four signed words, stacks, parties, settings,
+d6's luck and its setup's rolls. The expected story is `caravan.begin()`: a story can be built no other way, its
+`begin` is held to the old engine by the story's tests, and the oracle prints the same (no scene, two water, the
+guide at 1, the cook at 0, the rival at -1).
+
+### Tests
+
+Kernel 217, story 201, run 37 (was 14), d6 21.
+
+| File (lines) | Tests |
+|---|---|
+| `start/SeedTest.kt` (26) | `a seed needs at least one character` (the empty seed refused; a space, a tab and one letter accepted) |
+| `start/OpeningTest.kt` (60) | `a run plays the dice of its own seed untouched by its opening` (`oasis`, `Oasis`, `wind`, a space, a tab); `a runs story starts where the adventure begins`; `a run opened twice from one seed stands in the same place` |
+| `start/OpeningStackTest.kt` (100) | `a run waits on what each variant rolled with the last listed on top and coming to the start scene below` (`gate`, `oasis`, `dune`); `variants listed in another order are rolled for and waited on in that order`; `two variants that roll the same both wait on what they rolled`; `an adventure with one variant waits on what it rolled and then on coming to the start scene`; `an adventure whose world never differs only waits to come to the start scene` |
+| `start/OpeningWorldTest.kt` (101) | `the rule system sets the run up once with the world dice after the companions are drawn` (d6's rolls by three seeds); `a run stands in the rule systems state as it set the run up`; `the variants are rolled for after the rule system has set the run up` (d6 against the house rules from one seed); `a party of one draws no companion before the rule system sets the run up` |
+| `start/OpeningPartyTest.kt` (88) | `the rule system is told of the player first and then each companion in the order they were drawn`; `a party of one is the player alone`; `a party of two draws its one companion from those the adventure names`; `a party of three draws two of the three the adventure names`; `the rule system is set up once a run` |
+| `start/OpeningSettingsTest.kt` (92) | `each setting is played at its default when nothing is chosen`; `a setting is played with the option chosen for it`; `an option that is not the settings own is played as its default`; `a choice for a setting the rule system does not have is dropped`; `a rule system with no settings is set up with none whatever is chosen` |
+
+Fixtures: `Caravan.kt` (the caravan and its variants, the night watch, Mira, Nell and Pim, the stack's frames and the
+party's members by name), `HouseRules.kt`, `WatchedDice.kt`; `WatchedSystem` remembers the rolls of each setup. Each
+party list compared holds the player and three companions or the player alone; each stack compared holds the entry
+and up to three frames, so a list reversed, cut short, rotated or deduplicated is seen.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` (`slice17/clone`), never in the worktree, one build at a time,
+`nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest` and the modules below as each entry says. Runner `slice17/mut.py`;
+lists `muts17.json` (own), `carried16.json` (slice 16's two lists); verdicts with every killing test as the JUnit XML
+names it in `muts17.out`, `rerun17.out` and `carried16.out`.
+
+**Own: 44 mutants, 43 killed, 1 equivalent.**
+
+- The dice, 5: the world dice from the play seed or the bare seed; the play dice from the world seed, the bare seed,
+  or where the world dice stopped.
+- The party, 12: the companions before the player; no player; the companions drawn but none told; reversed; without
+  the first; rotated; named by their pronouns; under their name as id; as players; the player as a companion, under
+  another id, named otherwise.
+- The order of the draws, 7: the companions, the setup and the variants each on dice of their own; the variants
+  rolled before the setup, before the companions; the setup before the companions are drawn; the setup made twice.
+- The settings, 8: the choices handed on as they are; every setting at its default; only the settings chosen; choices
+  for other settings kept; every setting with the first choice; none; the first only; the declared list reversed.
+- The stack, 6: in the order the frames run; without the entry; without the first variant; the entry on top; the
+  variants in the order rolled; each frame once. The story, 1: already over.
+- The seed, 5: spaces refused; the empty seed accepted; read without its spaces; read in lower case; another message.
+
+Each is killed by the test of its part (`muts17.out`). Two did not die on the first run and one did not compile:
+
+- **A gap, closed: "the stack each frame once"** lived, since no two variants of a test rolled options that do the
+  same. The caravan may now have a night watch beside its guard, with the guard's options; from `wind` both sleep, and
+  the old engine has both frames on the stack (oracle rows "the guard and the night watch").
+  `two variants that roll the same both wait on what they rolled` kills it (`rerun17.out`).
+- "The story already at its start" named a scene through a constructor the run cannot reach and did not compile; it
+  is respelt "the story already over" and dies (`rerun17.out`).
+- **Equivalent: the settings in the other order.** The settings handed to the setup are a map keyed by setting, and a
+  map compares by its pairs, whatever order they were put in; nothing reads their order.
+
+**Carried: slice 16's 46 mutants (`muts.json`, `muts2.json` of `slice16/`), 46 killed** on this tree, after its
+tests were edited here and in slice 16's validator round (`carried16.out`): the edits weakened no test of the fold.
+`Game`'s change is its constructor's, a declaration; not mutated beyond that.
+
+Slice 16's validator round's ten (section 23) were run on this tree before slice 17's main code joined it: ten
+killed (`v16.out`).
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
+| 19 | `start(seed, settings)` is the opening settled. |
+| 21 | `Save.Header.seed` is a `Seed`. |
+| 22, 28 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read). |
+
+### For the D&D track, when it merges this
+
+- `createRun(setup)` is now called: the player first (`ActorId.PLAYER`, "You", `Player`), then each companion drawn
+  (`companion-1`, … by name, `Companion`), the settings resolved against the system's own, and the world dice after
+  the companions' draws and before the variants'. A D&D setup that rolls changes which variant options come out.
+- Nothing of the seam changed.

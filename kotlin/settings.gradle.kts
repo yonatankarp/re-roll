@@ -22,16 +22,19 @@
 //                     story waits for, and after every scene entered the director may cut to a beat, each once.
 //                     Party draws the companions who set out with the player's character.
 //                     Depends on domain/kernel only; its tests also use testing/system-d6.
-//   domain/run        Domain: a run under one rule system, its Game. GameState is where a
+//   domain/run        Domain: a run of one adventure under one rule system, its Game. GameState is where a
 //                     run stands (the play dice, the stack of what it waits on, the story's state, the system's), and
 //                     it changes only by applying what Happened: an event of the run's own (started, dice rolled, a
 //                     frame pushed or popped), of the story's, or a system's occurrence. A system's own event is
 //                     folded by the system; of what it tells, the story keeps how an encounter ended.
+//                     The opening starts a run from a Seed: the world dice draw the companions, the system sets the
+//                     run up with them and the chosen settings, and the adventure's variants are rolled for, each
+//                     rolled option waiting on the stack above the start scene's entry.
 //                     Depends on domain/story (and so domain/kernel) only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 // To come, in this order, each with the tests that prove it:
-//   domain/run        The rest of a run: its opening, the turn loop over the story's and the system's frames, the log.
+//   domain/run        The rest of a run: the turn loop over the story's and the system's frames, the log.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.

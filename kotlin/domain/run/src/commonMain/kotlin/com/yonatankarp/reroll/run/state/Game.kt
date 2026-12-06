@@ -11,8 +11,12 @@ import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.story.adventure.Adventure
 
-/** A run played under one rule [system], whose own classes every part of the run is typed by. */
+/**
+ * A run of one [adventure] played under one rule [system], whose own classes every part of the run is typed by: the
+ * adventure is written in the system's effects, predicates, checks and encounters.
+ */
 class Game<
     S : SystemState,
     C : Check,
@@ -22,7 +26,10 @@ class Game<
     P : SystemPredicate,
     V : SystemEvent,
     R : Resume<F>,
-    >(private val system: GameSystem<S, C, N, F, E, P, V, R>) {
+    >(
+    internal val system: GameSystem<S, C, N, F, E, P, V, R>,
+    internal val adventure: Adventure<E, P, C, N>,
+) {
     /**
      * Where the run stands once [happened] has. The only way a run changes. The system folds its own events; of
      * what it tells, the story keeps how an encounter ended, and the rest changes nothing.

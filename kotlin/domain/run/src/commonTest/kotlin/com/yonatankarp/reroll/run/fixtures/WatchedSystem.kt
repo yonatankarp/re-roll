@@ -16,7 +16,10 @@ import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 
-/** The d6 system, remembering each event of its own it was handed to fold, and the state it was handed with it. */
+/**
+ * The d6 system, remembering each event of its own it was handed to fold and the state it was handed with it, and
+ * each time it set a run up, the rolls it made to do so.
+ */
 internal class WatchedSystem :
     GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost>(
         D6System.definition,
@@ -29,7 +32,13 @@ internal class WatchedSystem :
         return D6System.applyEvent(state, event)
     }
 
-    override fun createRun(setup: RunSetup) = D6System.createRun(setup)
+    private val setUp = mutableListOf<List<Dice.Roll>>()
+    val setups: List<List<Dice.Roll>> get() = setUp.toList()
+
+    override fun createRun(setup: RunSetup): D6State {
+        val dice = WatchedDice(setup.dice)
+        return D6System.createRun(RunSetup(setup.settings, setup.party, dice)).also { setUp += dice.rolls }
+    }
 
     override fun decideCheck(
         asked: D6Check,

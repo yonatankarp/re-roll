@@ -38,14 +38,14 @@ import com.yonatankarp.reroll.testing.d6.LuckChanged
 /** A run of the crossing under the d6 system, as the tests hold it. */
 internal typealias D6Run = GameState<D6State, D6Frame, ChooseCost, GainLuck>
 
-private fun slug(text: String) = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
+internal fun slug(text: String) = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
 
-private fun sceneId(text: String) = Scene.Id(slug(text))
+internal fun sceneId(text: String) = Scene.Id(slug(text))
 
 // The crossing: a ferry over to the shore, where the story ends. The ferryman starts well disposed and the party
-// carries two coins.
-internal val crossing: Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = when (
-    val result = Adventure.of<GainLuck, HasLuck, D6Check, D6Encounter>(
+// carries two coins. It names nothing of a rule system's own, so it can be played under any.
+internal val crossing: Adventure<Nothing, Nothing, Nothing, Nothing> = when (
+    val result = Adventure.of<Nothing, Nothing, Nothing, Nothing>(
         D6System.definition.outcomes, sceneId("ferry"), mapOf(ResourceId(slug("coin")) to 2),
         listOf(
             Scene(
