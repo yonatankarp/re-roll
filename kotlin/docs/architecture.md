@@ -1223,6 +1223,9 @@ classDiagram
         +playing: PluginId
         +saved: PluginId
     }
+    class `Resumption.Finding.Damaged` {
+        <<data object>>
+    }
     class `Resumption.Finding.NoRunStart` {
         <<data object>>
     }
@@ -1329,6 +1332,7 @@ classDiagram
     `Pending` <|.. `Pending.OfStory` : Pending#lt;Nothing, Nothing#gt;
     `Pending` <|.. `Pending.OfSystem` : Pending#lt;F, R#gt;
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`
+    `Resumption.Finding` <|.. `Resumption.Finding.Damaged`
     `Resumption.Finding` <|.. `Resumption.Finding.NoRunStart`
     `Resumption.Finding` <|.. `Resumption.Finding.StartedTwice`
     `Resumption.Finding` <|.. `Resumption.Finding.Unsettled`

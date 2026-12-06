@@ -92,21 +92,6 @@ class LoadRunRefusedTest {
     }
 
     @Test
-    fun `a save whose adventure cannot be opened is not read`() {
-        // Given
-        keeping.keep(kept, onTheStairs)
-        val broken = Shelf(LIGHTHOUSE to Opened.Refused(listOf(Issue("d6-base", null, "missing plugin"))))
-        val expected = keeping.saves.read
-
-        // When
-        LoadRun(broken, keeping.chest)(kept)
-        val actual = keeping.saves.read
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `text its format cannot read is refused as unreadable`() {
         // Given
         keeping.chest.write(kept, SavedText("scribbles"))

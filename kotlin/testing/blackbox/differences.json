@@ -67,7 +67,7 @@
     },
     {
       "id": "every-save-finding-reported",
-      "what": "A save that cannot be taken up is refused for every finding at once (another rule system, no run start, started twice); the old game names only the first.",
+      "what": "A save of the adventure being played that cannot be taken up is refused for every finding at once (another rule system, no run start, started twice, damaged); the old game names only the first. A save naming another adventure is refused as that alone, whatever else is wrong with it (engine-slices.md section 30, decision 8).",
       "visible": "no",
       "tolerate": "Nothing: the contract compares only the refusal code of a load, never its words, and the corpus loads no save that is wrong in two ways.",
       "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences from the old engine)"

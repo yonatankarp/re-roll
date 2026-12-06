@@ -20,7 +20,8 @@ import com.yonatankarp.reroll.run.turn.pending
  * everything found wrong, when the save was made under another rule system, when its log does not begin with the
  * run's start, and when it starts the run more than once; and, the log being sound, when it leaves the run where it
  * had not settled, with work still to do or a decision for an actor the player does not control, which the player
- * must never be handed. Seeing that the run has settled asks the rule system only what it waits on.
+ * must never be handed. Seeing that the run has settled asks the rule system only what it waits on. Refused as
+ * damaged, beside another rule system, when the rules or the adventure as they are now cannot take up its log.
  */
 fun <
     S : SystemState,
@@ -33,10 +34,34 @@ fun <
     R : Resume<F>,
     > Game<S, C, N, F, E, P, V, R>.resume(save: Save<S, F, R, E, V>): Resumption<S, F, R, E> {
     val playing = system.definition.id
+    val anotherSystem =
+        if (save.header.system != playing) Resumption.Finding.AnotherSystem(save.header.system, playing) else null
+    // An argument the rules or the adventure refuse while the log is taken up, such as a scene they do not have,
+    // says the log holds what, as they are now, cannot have happened.
+    return try {
+        resume(save, anotherSystem)
+    } catch (_: IllegalArgumentException) {
+        Resumption.Refused(listOfNotNull(anotherSystem, Resumption.Finding.Damaged))
+    }
+}
+
+private fun <
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > Game<S, C, N, F, E, P, V, R>.resume(
+    save: Save<S, F, R, E, V>,
+    anotherSystem: Resumption.Finding.AnotherSystem?,
+): Resumption<S, F, R, E> {
     val state = fold(save.log)
     val first = save.log.firstOrNull()
     val findings = listOfNotNull(
-        if (save.header.system != playing) Resumption.Finding.AnotherSystem(save.header.system, playing) else null,
+        anotherSystem,
         Resumption.Finding.NoRunStart
             .takeIf { state == null || first == null || !first.input.starts() || first.events.isEmpty() },
         Resumption.Finding.StartedTwice.takeIf {

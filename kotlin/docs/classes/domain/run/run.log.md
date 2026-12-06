@@ -29,6 +29,9 @@ classDiagram
         +playing: PluginId
         +saved: PluginId
     }
+    class `Resumption.Finding.Damaged` {
+        <<data object>>
+    }
     class `Resumption.Finding.NoRunStart` {
         <<data object>>
     }
@@ -60,6 +63,7 @@ classDiagram
         +system: PluginId
     }
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`
+    `Resumption.Finding` <|.. `Resumption.Finding.Damaged`
     `Resumption.Finding` <|.. `Resumption.Finding.NoRunStart`
     `Resumption.Finding` <|.. `Resumption.Finding.StartedTwice`
     `Resumption.Finding` <|.. `Resumption.Finding.Unsettled`

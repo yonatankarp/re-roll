@@ -2559,6 +2559,8 @@ said in the words a player is told).
   fired and how the last encounter ended, all under Kotlin's own names. Text that is not JSON, an unknown version
   and an unknown kind are findings.
 - `FileSaveStore : SaveStore`: one file a save, replaced atomically.
+- `SavedText` gains a text that can be read and a way to build one from text: its text is private since slice 23, so
+  a format or a store in this module can neither read nor make one (slice 23's validator round, section 30).
 - TS: `SaveFileSchema`, `migrate`, the JSON half of `loadSave`; `platform/node/storage.ts`.
 - Tests: a hand-written `SystemJson` fake; round trips of logs that hold every kind; `tests/engine.test.ts` "rejects
   text that isn't a save", "rejects an unknown format version", "rejects an event from outside the known list",
@@ -2755,7 +2757,7 @@ said in the words a player is told).
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
-| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | not ported (14.3); 28 when a save read across a change of rules must not crash |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
 | `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
@@ -7002,8 +7004,13 @@ and the steps' lists, and section 8's gap narrowed to the adapters.
    the loaded session, whose `replayed` plays again from it.
 8. **Another adventure's save is refused alone**: it is not taken up, so `resume`'s findings are not added to it.
    That narrows section 28's "every finding" to the save's own adventure.
-9. **`LoadRun` reads before it opens**, as the old session reads the file before it opens the adventure its header
-   names; nothing saved opens nothing.
+9. **`LoadRun` reads the store before it opens**, as the old session reads the file before it opens the adventure
+   its header names; nothing saved opens nothing. That holds for the store read only (validator round): the old
+   session also parses the text before it opens anything, where here the text is read by the table's format, after
+   the adventure is opened. So two refusals come in another order, neither seen on a black-box screen: text that is
+   no save, kept under an adventure that cannot be opened, is `Unplayable` (old: "The save file isn't valid JSON");
+   and a sound save kept under an adventure that cannot be opened is `Unplayable` (old: it opens the adventure the
+   save's header names and plays it).
 10. **A name is any text** (the old session makes a path of any); what a file's name may hold is 28's.
 11. **`SaveRun` gives nothing back**: the old session's path is the file store's (28).
 12. **The decision-id check** (section 28, validator round, offered for 23 or 28): left to 28. In 23 a save is only
@@ -7060,7 +7067,7 @@ Kernel 217, story 201, run 232 (was 231), application 110 (was 56), d6 21, tools
 | `save/SaveRunTest.kt` | `a run is saved among its adventures saves under the name given`; `saving a run keeps it once`; `saving a run writes it in its format once` |
 | `save/LoadRunTest.kt` | the screen after loading a run saved as it starts, on the stairs, as the first goblin's cost is asked, once the lamp is lit, at the locked door, once the fight is won, and in the parlour at a swift pace, each telling nothing; `loading reads the store once`; `loading opens the adventure the save is of and only it once`; `loading reads the save in its format once` |
 | `save/LoadRunPlayOnTest.kt` | loaded on the stairs, as the first goblin's cost is asked, after taking time over it, and past the cellar door, each played on as the run that never stopped (whole sessions); the chief's cost and the fight on screen after a load (the oracle's); `a fight loaded is played again from the seed it was started from`; `a run loaded keeps the seed it was started from`; `a run loaded keeps all the player put in in order`; `a run loaded is of the adventure it was saved among` |
-| `save/LoadRunRefusedTest.kt` | `nothing saved under a name is no such save`; `nothing saved under a name opens no adventure`; `a save of the lighthouse kept among the ambushs saves is refused as the lighthouses`; `a save whose adventure cannot be opened is refused for each of its issues in order`; `a save whose adventure cannot be opened is not read`; `text its format cannot read is refused as unreadable`; another system; another system that lost its start (both, in order); the log's start lost, run backwards (no run start, and a start after an answer), emptied, started twice, cut before its start settled; `a save whose log lost its last answer is loaded where the run stood before it` |
+| `save/LoadRunRefusedTest.kt` | `nothing saved under a name is no such save`; `nothing saved under a name opens no adventure`; `a save of the lighthouse kept among the ambushs saves is refused as the lighthouses`; `a save whose adventure cannot be opened is refused for each of its issues in order`; `text its format cannot read is refused as unreadable`; another system; another system that lost its start (both, in order); the log's start lost, run backwards (no run start, and a start after an answer), emptied, started twice, cut before its start settled; `a save whose log lost its last answer is loaded where the run stood before it` |
 | `save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt` | lists kept when the caller's change, refused or unplayable for nothing cannot be made, another adventure that is the same cannot be made; equal, and differs on each part |
 
 Fixtures: the fakes `KeptSaves.kt` (a `SaveFormat` that keeps each save as handed over under a text of its own,
@@ -7108,10 +7115,46 @@ changed but `Save.kt`, whose header mutant is above.
 
 | Slice | What |
 |---|---|
-| 28 | `JsonSaveFormat` (a `SaveFormat` over a system's `SystemJson`) and `FileSaveStore`; why a text is unreadable, as findings of `Unreadable`, with `SaveFormat.read`'s result; what a `SaveName`'s name may hold as a file's name; the decision-id check (decision 12). |
+| 28 | `JsonSaveFormat` (a `SaveFormat` over a system's `SystemJson`) and `FileSaveStore`; why a text is unreadable, as findings of `Unreadable`, with `SaveFormat.read`'s result; what a `SaveName`'s name may hold as a file's name; the decision-id check (decision 12). `SavedText` gains a text that can be read and a way to build one from text (validator round): its `text` is private today, so a format or a store in another module can neither read nor make one. Beside the decision-id check, a save whose header names another seed than the one its log was played from: it loads, as in the old engine, and `ReplayRun` then diverges (validator round). |
+| 26 | One table for each adventure, handed out each time it is opened: sessions compare their table by identity (validator round). |
+| the UI | After a load the old game tells the scene the run stands in again; the contract's `told` is empty, so the UI shows the scene itself (validator round). |
 | 30 | The bot saves and loads only through `SaveRun` and `LoadRun`, if at all. |
 | black-box adapter (by 31) | `save` and `load` as above; `noSuchSave` from `Restored.NoSuchSave`; a fresh `SaveStore` for each case. |
 | Later (session layer) | `saves`, `delete`, `restart`, autosave, a save's card. |
+
+### Slice 23, validator round
+
+The validator reported FAIL on four points and a throw; save and load matched the old engine on 486 save points and
+2,312 screens of its own and on the three d6 black-box save and load goldens. Its probes and mutants are in
+`/private/tmp/claude-501/s/881077021664/scratchpad/validator23/`.
+
+1. **A loaded run never rolls again, pinned where the application uses it** (#242). Two mutants survived all 110
+   application tests: the loaded state taken from `game.replay(save.header.seed, inputs)` in place of the
+   resumption's, and `saved()` writing the log replayed from the seed in place of the session's own. New,
+   `save/LoadRunSeedTest.kt`: the goblins saved as the first goblin's cost is asked, from bot-4, kept under a header
+   that names the seed `other`. `a run kept under another seed plays on with the dice it stood at` (the log after
+   three more answers equals the run that never stopped) and `a run kept under another seed is saved again with the
+   log it was loaded with`. Both mutants die (`slice24/muts23.json`, `muts23.out`): the first by the first test
+   alone, the second by both.
+2. **`a save whose adventure cannot be opened is not read` is gone**: it could not fail. `LoadRun` holds no format,
+   so it has no way to read the text before or without the table it opens; the property holds by construction.
+3. **`SavedText` owed to 28** (the table above, and 14.3's slice 28 entry).
+4. **The order of checks** (decision 9, corrected), and `differences.json`'s `every-save-finding-reported` narrowed to
+   decision 8: a save naming another adventure, and another system, is refused as `AnotherAdventure` alone.
+5. **A save the rules cannot take up is refused, not thrown.** A save standing in a scene the adventure no longer has
+   threw `IllegalArgumentException: Unknown scene` out of `Game.resume` through `BoundTable.load`. `resume` now
+   refuses as `Resumption.Finding.Damaged`, after `AnotherSystem` when there is one, a log whose taking up the rules
+   or the adventure refuse with an `IllegalArgumentException` (every `require` of the domain, and the adventure's
+   unknown scene), while folding it or seeing whether it settled; `BoundTable.load` hands it on as
+   `Unresumable(Damaged)`. The old engine's "The save is damaged" catches whatever the rules throw; here an
+   `IllegalStateException` or any other still escapes, as a bug, not a save (14.4's row). Test:
+   `run/log/ResumeDamagedTest.kt`, `a save that enters a scene the adventure does not have is refused as damaged`
+   (the house's log taken up at the goblins' table). Where a save also names another system, its log is not seen
+   settled, so only `AnotherSystem` is given unless the fold itself refuses.
+6. **Notes** (the table above): 26 hands out one table per adventure; a header seed that differs from the log is 28's;
+   the UI shows the scene after a load; loading asks `nextDecision` twice (below, for D&D).
+
+Run 243 (was 242: one added), application 111 (was 110: two added, one removed).
 
 ### For the D&D track, when it merges this
 
