@@ -12,6 +12,12 @@ classDiagram
     class `StoryDecision.Asked` {
         +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
     }
+    class `StoryDecision.Asked.OnOffer` {
+        <<data>>
+        +answered(answer: Option.Id) StoryFrame.ResolveChoice
+        +options: List#lt;Option.Id#gt;
+        +scene: Scene.Id
+    }
     class `StoryDecision.DeadEnd` {
         <<data object>>
     }
@@ -50,6 +56,7 @@ classDiagram
         +made: X?
     }
     `Frame` <|.. `StoryFrame`
+    `Resume` <|.. `StoryDecision.Asked.OnOffer` : Resume#lt;StoryFrame.ResolveChoice#gt;
     `StoryDecision` <|.. `StoryDecision.Asked`
     `StoryDecision` <|.. `StoryDecision.DeadEnd`
     `StoryDecision` <|.. `StoryDecision.Ending`

@@ -17,6 +17,12 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.run.state.GameState
+import com.yonatankarp.reroll.run.state.Happened
+import com.yonatankarp.reroll.run.state.RunEvent
+import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryDecision
 import com.yonatankarp.reroll.story.frame.StoryFrame
@@ -46,6 +52,7 @@ val architectureSettings = Settings(
     domains = mapOf(
         "domain/kernel" to "Rule-system seam and shared vocabulary",
         "domain/story" to "Adventures and scenes",
+        "domain/run" to "A run of the game",
         "testing/system-d6" to "The d6 rule system for tests",
     ),
     hiddenMembers = listOf(
@@ -78,6 +85,10 @@ val architectureSettings = Settings(
                 Adventure::class, Scene::class, Choice::class, Clock::class, Npc::class, Secret::class, Faction::class,
                 Variant::class, Beat::class, Party::class,
             ),
+        ),
+        View(
+            "game state",
+            listOf(Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class),
         ),
     ),
 )
