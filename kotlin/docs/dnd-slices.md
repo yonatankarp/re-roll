@@ -703,6 +703,11 @@ After review (D7, round 1):
   first, the tenth (a class without slots counted as a caster) after a new oracle row (cleric 1, fighter 1,
   wizard 1). None survives.
 
+After review (D7, round 2): new oracle rows where the last slots any level gave differ from the last caster's
+(cleric 1 and warlock 3 `[0,2]`, paladin 2 and warlock 1 `[1]`, sorcerer 1 and warlock 5 `[0,0,2]`), one answer out
+of range on two abilities, and a class with data for levels 1 and 3 only taken twice (TS `levels.find`).
+`mutate-dnd-d7-d.py`: the validator's three survivors and two more, all killed.
+
 Owed by later slices (from D7):
 - The `Subclass` answer and TS `casterLevel`'s third rounded down for slots from a subclass (Eldritch Knight, Arcane
   Trickster): no srd52 subclass has slots, so nothing here reads either. D9a brings the answer with subclass grants,

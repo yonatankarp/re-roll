@@ -190,6 +190,22 @@ class CharacterBuildTest {
                 Derived(scores, 30, slots(3), classLevels(CLERIC to 1, WIZARD to 1, WARLOCK to 2), wis, clericSkills),
             ),
             Row(
+                "cleric 1, warlock 3: the warlock's slots, the last any level gave",
+                cleric(*levels(WARLOCK, 3).toTypedArray()),
+                Derived(scores, 31, slots(0, 2), classLevels(CLERIC to 1, WARLOCK to 3), wis, clericSkills),
+            ),
+            Row(
+                "paladin 2, warlock 1", clericOrigin(levels(PALADIN, 2) + levels(WARLOCK, 1)),
+                Derived(scores, 27, slots(1), classLevels(PALADIN to 2, WARLOCK to 1), wis, origin),
+            ),
+            Row(
+                "sorcerer 1, warlock 5", clericOrigin(levels(SORCERER, 1) + levels(WARLOCK, 5)),
+                Derived(
+                    scores, 43, slots(0, 0, 2), classLevels(SORCERER to 1, WARLOCK to 5), setOf(Constitution, Charisma),
+                    origin,
+                ),
+            ),
+            Row(
                 "cleric 20", cleric(*levels(CLERIC, 19).toTypedArray()),
                 Derived(scores, 143, FULL_CASTER.last(), classLevels(CLERIC to 20), wis, clericSkills),
             ),
@@ -335,6 +351,10 @@ class CharacterBuildTest {
     fun aBuildThatCannotBeIsRefusedWithEverythingWrongInOrder() {
         // Given
         val oneLevel = characterClass("test:class/one-level", levels = mapOf(Level.of(1) to SpellSlots.None))
+        val firstAndThird = characterClass(
+            "test:class/first-and-third",
+            levels = mapOf(Level.of(1) to SpellSlots.None, Level.of(3) to SpellSlots.None),
+        )
         val table = listOf(
             Refused("no levels", buildOf(levels = emptyList()), listOf(NoLevels)),
             Refused("21 levels", buildOf(levels = levels(FIGHTER, 21)), listOf(TooManyLevels(21))),
@@ -382,6 +402,16 @@ class CharacterBuildTest {
                     levels = listOf(level(FIGHTER, increase(Dexterity to 1), skills(Arcana), increase(Wisdom to 3))),
                 ),
                 listOf(IncreaseOutOfRange(Wisdom, 3)),
+            ),
+            Refused(
+                "one answered increase out of range on its first and last abilities",
+                buildOf(levels = listOf(level(FIGHTER, increase(Charisma to 0, Wisdom to 1, Strength to 3)))),
+                listOf(IncreaseOutOfRange(Strength, 3), IncreaseOutOfRange(Charisma, 0)),
+            ),
+            Refused(
+                "a second level in a class with data for its first and third only",
+                buildOf(levels = listOf(level(firstAndThird), level(firstAndThird))),
+                listOf(NoLevelData(firstAndThird.id, Level.of(2))),
             ),
             Refused(
                 "a second level in a class with only a first, after another class",

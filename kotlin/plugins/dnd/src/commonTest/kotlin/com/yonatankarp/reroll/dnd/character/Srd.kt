@@ -42,6 +42,7 @@ val CLERIC = characterClass("srd52:class/cleric", D8, setOf(Wisdom, Charisma), b
 val WIZARD = characterClass("srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER))
 val PALADIN = characterClass("srd52:class/paladin", D10, setOf(Wisdom, Charisma), byLevel(HALF_CASTER))
 val RANGER = characterClass("srd52:class/ranger", D10, setOf(Strength, Dexterity), byLevel(HALF_CASTER))
+val SORCERER = characterClass("srd52:class/sorcerer", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER))
 val WARLOCK = characterClass("srd52:class/warlock", D8, setOf(Wisdom, Charisma), byLevel(PACT_MAGIC), pactMagic = true)
 
 val SOLDIER = Background(setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation))
