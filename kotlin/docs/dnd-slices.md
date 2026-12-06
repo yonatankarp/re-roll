@@ -493,6 +493,47 @@ Oracle: `evaluateFormula`/`rollAmount` with a hand-built `Stats` literal.
 Edge cases: `min` applied after the sum; `classLevel` half rounded down vs `roundUp`; half dice rounds up; a
 critical doubles dice but not the bonus; an amount with no dice.
 
+Deviations (D5 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d5.mjs`/`.out`, oracle
+`oracle-dnd-d5.ts`/`.out`, mutants `mutate-dnd-d5.py`/`.out`):
+- Package `formula` (`Formula`, `Formula.Term`, `Numbers`, `Amount`, `ScalingKey`). It reads `ability`
+  (`AbilityScores` for a modifier) and `dice` (`DiceExpression`), and the kernel's `ContentId` and `Dice`; nothing
+  reads it back.
+- The term kinds come from the survey, which walks every formula in what the fighter, rogue, cleric and wizard gain at
+  levels 1 to 3 (their SRD subclasses' level 3 too), the pregens' feats (Alert, Defense, Savage Attacker), the human
+  traits, the 38 SRD weapons and the goblin-ambush monsters. Five kinds are used, and only these are modelled:
+  `Scaling` (Second Wind, Action Surge, Channel Divinity uses), `ClassLevel` (Second Wind; Preserve Life five times
+  over; Arcane Recovery half rounded up), `AbilityMod` (Divine Order, Divine Spark), `SpellSaveDc` without its own
+  ability (Channel Divinity's saves) and `Proficiency` (Alert). Weapons hold plain dice and no formula; the goblins'
+  bonuses are a bare base. The plan's `Level` and `SpellMod` have no such use and are not here; `SpellSaveDc` is.
+- `ClassLevel(characterClass, portion, times)`: `Portion` is `Whole` or `HalfRoundedUp`, the two that are used. Half
+  rounded down (TS `half` without `roundUp`, Rally) has no use, so the plan's edge case "half rounded down" is not
+  played. `times` is always given and at least 1 (TS: optional, 2 or more when written).
+- The class is the kernel's `ContentId`, since no `CharacterClass.Id` exists yet. D7 may retype it.
+- `Numbers` holds only what the five terms and an amount read: `abilities`, `proficiency` (an `Int`, since a
+  monster's comes from its stat block), `spellSaveDc` (the number itself: TS `spellSaveDc`, with its item bonus and
+  spellcasting ability, is D9b's to port), `classLevel(id)` (0 for none) and `scaling(key)` (null for none). The
+  term reads a missing key as 0, while an amount's dice count reads it as the printed count, as TS does: Divine Spark
+  with no `divineSpark` rolls 1d8.
+- `ScalingKey` is a value class shared by `Term.Scaling` and `Amount.Rolled`, `[a-z][A-Za-z0-9]*`, which every key
+  shipped in srd52 matches. Deliberate difference: TS takes any text.
+- `Amount(rolled, bonus)` with `Amount.Rolled(expression, countFrom)`, so a scaled count cannot exist without dice
+  (TS: `diceCount` without `dice` is read and ignored). Only `dice`, `diceCount` and `bonus` are used. Not here and
+  on the burn-down: `dieSize`, `dieAtLeast`, `reroll`, `rerollOnes`, `halfDice`, `highest`, `explode` and `times`, with
+  `rerollingOnes`, `rollRerolling` and `rollExploding`, and `atSlotLevel`, which only serves the `slotLevel` term. So
+  the plan's edge case "half dice rounds up" is not played either. `scaledDice` lives inside `Amount.Rolled`; D9a's
+  Sneak Attack passive is its next reader.
+- A scaled count below 1 rolls no dice and the bonus stands alone, as TS (`0d8`); `DiceExpression` cannot hold 0
+  dice, so this path draws nothing. Pinned on seeded rows with the count at 0 and -1.
+- Deliberate differences from TS: an amount with neither dice nor a bonus cannot be built (TS reads `{}` as 0), and
+  `Amount.roll` refuses `times` below 1 even for a bonus alone, as D2's `roll` does.
+- `Formula` has no default arguments and keeps its parts private: only `evaluate` reads them. Its terms are stored as
+  a copy.
+- Mutation: 29 mutants, all killed. None equivalent.
+- Burn-down (formula terms): `level`, `bestAbilityMod` (D1's `bestMental` stays narrow until it has a reader),
+  `spellMod` (Cure Wounds and Healing Word, D9b), `spellSaveDc` with an ability (a feat's spells), `abilityScore`,
+  `maxHp`, `dealt`, `slotLevel`, and `classLevel` halved and rounded down. Sacred Flame and Sleep use `spellSaveDc` and
+  Mage Armor `abilityMod`, both already here.
+
 **D6. Equipment: weapons, armour, shields, and Armor Class.** Size M.
 Scope: the three item types a level-1 character wears or wields, weapon proficiency, the attack a weapon gives,
 and AC from armour, shield and Dexterity.
