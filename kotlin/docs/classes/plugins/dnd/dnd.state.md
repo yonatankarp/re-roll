@@ -52,6 +52,7 @@ classDiagram
     }
     class `Actor.Budget` {
         <<data>>
+        +Whole: Actor.Budget$
         +action: Boolean
         +bonusAction: Boolean
         +reaction: Boolean
@@ -87,6 +88,15 @@ classDiagram
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
     }
+    class `Combat` {
+        ~at(index: Int, round: Int) Combat
+        +current: ActorId
+        +encounter: Encounter.Id
+        +index: Int
+        +order: List#lt;ActorId#gt;
+        +placement: Placement
+        +round: Int
+    }
     class `DndEvent` {
         <<sealed interface>>
     }
@@ -104,6 +114,12 @@ classDiagram
         +build: CharacterBuild
         +hp: Int
         +inventory: List#lt;ContentId#gt;
+    }
+    class `DndEvent.CombatStarted` {
+        +encounter: Encounter.Id
+        +monsters: List#lt;Actor#gt;
+        +order: List#lt;ActorId#gt;
+        +placement: Placement
     }
     class `DndEvent.ConditionRemoved` {
         <<data>>
@@ -218,9 +234,13 @@ classDiagram
         +items: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
+    class `DndEvent.TurnAdvanced` {
+        <<data object>>
+    }
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +apply(event: DndEvent) DndState
+        +combat: Combat?
         +difficulty: Difficulty
         +gold: Coins
     }
@@ -254,9 +274,11 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.ToActor`
+    `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `Modifier` <|.. `Modifier.NoHealing`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
@@ -270,6 +292,7 @@ classDiagram
     `Actor` *-- `Actor.Spent` : spent
     `Actor` --> `ActiveEffect` : effects
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
+    `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.OncePerTurnUsed` ..> `Actor` : mark
@@ -277,4 +300,5 @@ classDiagram
     `DndEvent.ResourceRestored` ..> `Actor` : resource
     `DndEvent.ResourceSpent` ..> `Actor` : resource
     `DndState` --> `Actor` : actors
+    `DndState` --> `Combat` : combat
 ```

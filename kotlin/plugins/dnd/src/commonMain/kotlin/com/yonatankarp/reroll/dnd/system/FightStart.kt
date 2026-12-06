@@ -1,0 +1,78 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.dice.d20
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.Placement
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+
+/**
+ * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
+ * `<encounter>:<monster>-<n>`, everyone rolls Initiative, the party that still lives first and then the monsters as
+ * listed, and each side takes its place on the map, or in rows without one.
+ */
+internal fun startFight(
+    encounter: DndEncounter,
+    state: DndState,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val party = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+    val monsters = encounter.fielded.flatMap { fielded ->
+        val monster = checkNotNull(rulebook.monster(fielded.monster)) { "No stat block for ${fielded.monster}" }
+        (1..fielded.count).map { number ->
+            freshMonster(ActorId("${encounter.id}:${fielded.monster.name}-$number"), monster) to monster
+        }
+    }
+    val fighters =
+        party.map { it to partyInitiative(it) } + monsters.map { (actor, monster) -> actor to monster.initiative }
+    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere.
+    val order = fighters.mapIndexed { place, (actor, initiative) ->
+        Triple(actor.id, place, rolledInitiative(actor, dice) + initiative)
+    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
+    val partyIds = party.map { it.id }
+    val monsterIds = monsters.map { it.first.id }
+    val placement = encounter.battlemap?.place(partyIds, monsterIds) ?: Placement.sides(partyIds, monsterIds)
+    return listOf(
+        Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
+        Occurrence.Own(DndEvent.CombatStarted(encounter.id, monsters.map { it.first }, order, placement)),
+    )
+}
+
+/** A d20, with Advantage while Invisible and Disadvantage while Incapacitated. */
+private fun rolledInitiative(actor: Actor, dice: Dice): Int =
+    dice.d20(Edge.of(actor.has(Condition.Invisible), actor.isIncapacitated), rerollOnes = false, thirdDie = false)
+        .natural
+
+/** A party member's Initiative: its character's, 2 less for each level of Exhaustion. */
+private fun partyInitiative(actor: Actor): Int {
+    val build = checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" }
+    return build.initiative - EXHAUSTION_PENALTY * actor.exhaustion.levels
+}
+
+/** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
+private fun freshMonster(id: ActorId, monster: Monster) = Actor(
+    id = id,
+    side = Actor.Side.Enemy,
+    hp = monster.stats().maxHp,
+    tempHp = 0,
+    deathSaves = Actor.DeathSaves.None,
+    effects = emptyList(),
+    exhaustion = Actor.Exhaustion.of(0),
+    budget = Actor.Budget.Whole,
+    usedThisTurn = emptyList(),
+    spent = Actor.Spent.Nothing,
+    inventory = Actor.Inventory(emptyList(), emptyList()),
+    build = null,
+    heroicInspiration = false,
+)
+
+private const val EXHAUSTION_PENALTY = 2

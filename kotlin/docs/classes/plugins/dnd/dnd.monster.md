@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `plugins/dnd`. Generated
 ```mermaid
 classDiagram
     class `Monster` {
+        +initiative: Int
         +stats() Stats
     }
     class `Monster.Action` {

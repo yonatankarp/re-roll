@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.dnd.creature.Stats
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its
- * Multiattack makes, its actions in the order printed, each an attack, and its [text] as printed, which its
- * Multiattack sentence is read from.
+ * Multiattack makes, its actions in the order printed, each an attack, its [text] as printed, which its
+ * Multiattack sentence is read from, and its printed [initiative], which need not be its Dexterity modifier.
  */
 class Monster(
     private val armorClass: Int,
@@ -19,6 +19,7 @@ class Monster(
     private val multiattack: Int,
     actions: List<Action>,
     private val text: String?,
+    val initiative: Int,
 ) {
     private val actions: List<Action> = actions.toList()
 

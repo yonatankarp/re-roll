@@ -4,9 +4,11 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 
 /** What happened to the D&D state. Each carries the outcome, never what the rules would work it out from. */
@@ -161,6 +163,37 @@ sealed interface DndEvent : SystemEvent {
 
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
+
+    /**
+     * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
+     * and [placement] is where each stood.
+     */
+    class CombatStarted(
+        val encounter: Encounter.Id,
+        monsters: List<Actor>,
+        order: List<ActorId>,
+        val placement: Placement,
+    ) : DndEvent {
+        val monsters: List<Actor> = monsters.toList()
+        val order: List<ActorId> = order.toList()
+
+        init {
+            require(this.order.isNotEmpty()) { "A fight has someone in it" }
+        }
+
+        override fun equals(other: Any?): Boolean = other is CombatStarted && other.encounter == encounter &&
+            other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
+            other.placement.positions == placement.positions
+
+        override fun hashCode(): Int =
+            listOf(encounter, monsters, order, placement.grid, placement.positions).hashCode()
+
+        override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
+            "grid=${placement.grid}, positions=${placement.positions})"
+    }
+
+    /** The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round. */
+    data object TurnAdvanced : DndEvent
 
     /**
      * The [actor] rolled a check for the log: [natural] is the d20 that counted, [total] that with its bonus, and [dc]

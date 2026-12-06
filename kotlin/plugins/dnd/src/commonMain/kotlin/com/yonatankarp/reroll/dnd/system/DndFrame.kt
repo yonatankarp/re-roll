@@ -1,10 +1,17 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
 /** A step the D&D rules run themselves. */
 sealed interface DndFrame : SystemFrame {
     /** The player chose to play [pregen]. */
     class CharacterChosen(val pregen: Pregen) : DndFrame
+
+    /** [actor] does what it chose with its turn. */
+    data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame
+
+    /** The turn of whoever's turn it is ends, and the next one's begins. */
+    data object EndTurn : DndFrame
 }

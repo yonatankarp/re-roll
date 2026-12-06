@@ -7,11 +7,13 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
+import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -23,6 +25,12 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 // A run of the D&D rules driven as the engine will drive it: the run made, the choice of character answered, its frame
 // run and every event the rules gave folded in, in order. Nothing here rolls unless a test hands it dice.
 
+/** The monsters the shipped encounters field, under their content ids, as the rulebook knows them. */
+val SRD_MONSTERS = mapOf(
+    requireNotNull(ContentId.parse("srd52:monster/goblin-warrior")) to SrdMonsters.goblinWarrior,
+    requireNotNull(ContentId.parse("goblin-ambush:monster/chief")) to SrdMonsters.goblinChief,
+)
+
 /** The armour the pregens start in, under its SRD item ids, as the rulebook knows it. */
 val SRD_ARMOUR = mapOf(
     srdItem("chain-mail") to SrdEquipment.chainMail,
@@ -30,10 +38,11 @@ val SRD_ARMOUR = mapOf(
     srdItem("scale-mail") to SrdEquipment.scaleMail,
 )
 
-fun rulebookOf(vararg pregens: Pregen): Rulebook = when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR)) {
-    is Rulebook.Result.Built -> result.rulebook
-    is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
-}
+fun rulebookOf(vararg pregens: Pregen): Rulebook =
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_MONSTERS)) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
 
 /** The SRD's pregens in the order its content lists them. */
 val SRD_RULEBOOK = rulebookOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD)

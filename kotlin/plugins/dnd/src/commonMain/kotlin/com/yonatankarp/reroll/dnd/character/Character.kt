@@ -57,6 +57,7 @@ class Character(private val build: CharacterBuild, private val species: Species,
         val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
             when (passive) {
                 is Passive.ArmorClassInArmor -> passive.bonus
+                Passive.ProficiencyToInitiative -> 0
             }
         }
         worn + inArmor

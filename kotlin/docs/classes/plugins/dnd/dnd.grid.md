@@ -45,6 +45,7 @@ classDiagram
         +width: Int
     }
     class `Battlemap` {
+        ~monsterStarts: List#lt;Square#gt;
         +of(columns: Int, rows: Int, codes: List#lt;String#gt;, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;)$ Battlemap.Result
         +place(party: List#lt;ActorId#gt;, monsters: List#lt;ActorId#gt;) Placement
         +terrain: Terrain

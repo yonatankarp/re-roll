@@ -12,6 +12,9 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D10
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D6
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.feature.ALERT
+import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE
+import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
@@ -23,7 +26,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Classes and backgrounds as a build reads them, transcribed from plugins/rules/srd52 (classes/*.yaml,
-// backgrounds/core.yaml); the slot tables are the spellcasting fixtures'.
+// backgrounds/core.yaml, with the feat each gives); the slot tables are the spellcasting fixtures'.
 
 fun classId(text: String) = CharacterClass.Id(requireNotNull(ContentId.parse(text)))
 
@@ -88,7 +91,9 @@ val WARLOCK = characterClass(
     armor = ArmorTraining(setOf(LIGHT), shields = false), spellcasting = Charisma,
 )
 
-val SOLDIER = Background(setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation))
-val CRIMINAL = Background(setOf(Dexterity, Constitution, Intelligence), setOf(Skill.SleightOfHand, Skill.Stealth))
-val ACOLYTE = Background(setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion))
-val SAGE = Background(setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History))
+val SOLDIER =
+    Background(setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation), SAVAGE_ATTACKER)
+val CRIMINAL =
+    Background(setOf(Dexterity, Constitution, Intelligence), setOf(Skill.SleightOfHand, Skill.Stealth), ALERT)
+val ACOLYTE = Background(setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion), MAGIC_INITIATE)
+val SAGE = Background(setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History), MAGIC_INITIATE)

@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 class Battlemap private constructor(
     val terrain: Terrain,
     private val partyStarts: List<Square>,
-    private val monsterStarts: List<Square>,
+    internal val monsterStarts: List<Square>,
 ) {
     enum class Side { Party, Monsters }
 

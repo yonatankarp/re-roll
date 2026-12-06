@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** What a frame gave, as a test compares it. */
-private data class Ran(val events: List<Occurrence<DndEvent>>, val next: List<Next<DndFrame, ChooseCharacter>>)
+private data class Ran(val events: List<Occurrence<DndEvent>>, val next: List<Next<DndFrame, DndResume>>)
 
 private fun choosing(pregen: Pregen): Ran {
     val result = THE_RULES.runFrame(DndFrame.CharacterChosen(pregen), aNewRun(), noDice())

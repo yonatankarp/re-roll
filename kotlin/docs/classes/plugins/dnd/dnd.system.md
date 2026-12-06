@@ -23,26 +23,38 @@ classDiagram
     class `DndFrame.CharacterChosen` {
         +pregen: Pregen
     }
+    class `DndFrame.EndTurn` {
+        <<data object>>
+    }
+    class `DndFrame.TakeAction` {
+        <<data>>
+        +actor: ActorId
+        +choice: TurnChoice
+    }
     class `DndPredicate` {
         <<sealed interface>>
     }
     class `DndPredicate.HasInspiration` {
         <<data object>>
     }
+    class `DndResume` {
+        <<sealed interface>>
+    }
     class `DndSystem` {
-        +applyEffect(effect: DndEffect, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, ChooseCharacter#gt;
+        +applyEffect(effect: DndEffect, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +applyEvent(state: DndState, event: DndEvent) DndState
         +createRun(setup: RunSetup) DndState
-        #decideCheck(asked: DndCheck, state: DndState, dice: Dice) CheckResult#lt;DndEvent, DndFrame, ChooseCharacter#gt;
-        +decidePolicy(decision: Decision#lt;DndFrame, ChooseCharacter#gt;, state: DndState, dice: Dice) Option.Id
+        #decideCheck(asked: DndCheck, state: DndState, dice: Dice) CheckResult#lt;DndEvent, DndFrame, DndResume#gt;
+        +decidePolicy(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id
         +holds(predicate: DndPredicate, state: DndState) Boolean
-        +nextDecision(state: DndState) Decision#lt;DndFrame, ChooseCharacter#gt;?
-        +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, ChooseCharacter#gt;
-        +startEncounter(encounter: Nothing, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, ChooseCharacter#gt;
+        +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
+        +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+        +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
     }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;)$ Rulebook.Result
+        +monster(monster: ContentId) Monster?
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, monsters: Map#lt;ContentId, Monster#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
     }
     class `Rulebook.Finding` {
@@ -64,11 +76,26 @@ classDiagram
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
     }
+    class `TurnChoice` {
+        <<enum>>
+        Pass
+        DeathSave
+        +option: Option
+    }
+    class `TurnOf` {
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +choices: List#lt;TurnChoice#gt;
+    }
     `DndEffect` <|.. `DndEffect.GrantInspiration`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
+    `DndFrame` <|.. `DndFrame.EndTurn`
+    `DndFrame` <|.. `DndFrame.TakeAction`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
-    `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, Nothing, DndFrame, DndEffect, DndPredicate, DndEvent, ChooseCharacter#gt;
-    `Resume` <|.. `ChooseCharacter` : Resume#lt;DndFrame#gt;
+    `DndResume` <|.. `ChooseCharacter`
+    `DndResume` <|.. `TurnOf`
+    `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
+    `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
     `Rulebook.Result` <|.. `Rulebook.Result.Built`
@@ -76,7 +103,9 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `TurnOf` --> `TurnChoice` : choices
 ```

@@ -21,7 +21,11 @@ classDiagram
         <<data>>
         +bonus: Int
     }
+    class `Passive.ProficiencyToInitiative` {
+        <<data object>>
+    }
     `Passive` <|.. `Passive.ArmorClassInArmor`
+    `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Feat` --> `Feature` : grant
     `Feature` --> `Passive` : passives
 ```

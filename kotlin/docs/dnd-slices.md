@@ -1631,6 +1631,77 @@ rounds ends as flee when `canFlee && !standOffWins`, else as a win with no loot;
 party members get up at 1 hp after a won fight; the dead and the stable are skipped; round increments at wrap.
 Owed from D10: `Damaged` clears the fight's calm count (`calmRounds`) unless only Temporary Hit Points took it.
 
+Deviations (D14a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14.ts`/`.out` and
+`d14-probe.ts` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14.py`, outputs
+`mutate-dnd-d14-*.out`):
+- Split: the slice ran long, so as the plan allows "ending" is D14b: `CheckCombatEnd` and how a fight ends (victory,
+  defeat, `defeatContinues`, `PartyDefeated`, the stand-off with its calm rounds and D10's owed `Damaged` rule), the
+  fold as a fight ends (the downed get up at 1 Hit Point, monsters go), loot, and the encounter options in
+  `CombatStarted`, which only the ending reads. D14a is the start, the turns and Death Saving Throws. No kernel file
+  changed (the engine track has since added `NarrativeEvent.PartyDefeated` itself; D14b reads it).
+- What the oracle shows (TS `startEncounter` for both shipped encounters with each pregen on seeds `start-0` to
+  `start-9`, both without their map, initiative on scripted faces with conditions, Exhaustion, ties and a made-up
+  stat block whose printed Initiative is not its Dexterity, turns of passes through rounds, `turnAdvanced` over the
+  dead and the stable, the decisions of a fight, and Death Saving Throws scripted and seeded with an ally standing):
+  - The events are `encounterStarted` then `combatStarted` (TS also gives `squaresSeen`, the fog of war, below), and
+    one d20 is rolled for each fighter, two with an edge, the party first in state order, then the monsters as
+    listed. Advantage while Invisible, Disadvantage while Incapacitated (TS `hasCondition`, so 0 Hit Points alone
+    gives none); poisoned, prone or dying change nothing. Ties keep the listing order.
+  - A character's Initiative is its Dexterity modifier plus its proficiency bonus with Alert, less 2 for each level
+    of Exhaustion. Alert comes from the Versatile answer (fighter, cleric, wizard) or the Criminal background (the
+    rogue: +5). A monster's is its printed Initiative.
+  - Monster ids are `<encounter>:<monster's name>-<n>`, counted within each line of the encounter
+    (`rearguard:goblin-warrior-1`, `rearguard:chief-1`), each at its stat block's Hit Points.
+  - The turn decision is `dnd5.5e:turn:<id>:<round>:<a><b><feet moved>`, the dying's `dnd5.5e:deathSave:<id>:<round>`
+    (a Stable creature whose turn it is still gets it). Ending a turn gives `turnAdvanced` and nothing else on the
+    plain path; the next one in the order who is neither dead (an enemy at 0, three failures, six levels of
+    Exhaustion) nor Stable gets the turn, at most once round (with everyone dead it comes back where it was, a round
+    on), and gets its whole budget and no once-a-turn marks.
+- Built: `encounter` package with `DndEncounter(id, fielded, battlemap?)`, built by `of` with typed findings (no
+  monster; fewer monster starts than monsters, the check D4b left to the encounter); `Combat` in `state` (part of the
+  aggregate: encounter, order, index, round, where everyone stood); events `CombatStarted(encounter, monsters,
+  order, placement)` and `TurnAdvanced`; `DndResume` (sealed, `ChooseCharacter` and `TurnOf(actor, choices)`), the enum
+  `TurnChoice` (`Pass`, `DeathSave`), frames `TakeAction(actor, choice)` and `EndTurn`; the Death Saving Throw
+  (`DeathSaveRolled`, and `ActorDefeated` on a third failure that does not revive); the policy takes a turn's first
+  choice. `Monster` gains its printed `initiative` (owed since D8), `Rulebook` its monsters by content id,
+  `Background` its feat (owed since D9a: "the background's feat, with the slice that models feats a build takes
+  without answering them"), `Passive.ProficiencyToInitiative` (Alert) and `CharacterBuild.initiative`.
+- Deliberate differences and choices:
+  - No names: a creature is named by its id in prompts ("Round 1: player's turn (12 HP).", "player is dying."). TS
+    uses the actor's name ("Goblin Warrior 2", the pregen's hero); `Actor` has no name (D13), and names are the UI's.
+  - A turn offers only Pass (and a dying creature only its Death Saving Throw): the turn's other options arrive with
+    their slices (Move D15, attacks D16, tactics and features later). The feet moved in the id is always 0 until D15.
+  - Not built, each with its reader: `damageToParty` (the fight's share of damage weighed as it starts, D17, with
+    `worth.ts`); the fog of war (`squaresSeen`, the UI's and the sight slice's); the terrain, walls and opened corners
+    in the fight (D15, which first reads them; D4a's "`Walls` gets `equals` in the slice that first puts walls in
+    state" moves with them); `Monster.Id` on a monster actor (D16, the attack reading its stat block); an effect's
+    `ends` as a turn starts (no producer before D21); the `AdvanceTurn` frame (nothing reaches it on the plain path);
+    surprise, familiars, companions, lair actions, wards, initiative dice and rerolls, Alert's Initiative Swap (it
+    needs a willing ally, so a companion, D26), innate conditions, and the turn-start rules (`turnStartEvents` and
+    the rest of `runAdvanceTurn`'s list), each with its slice.
+  - A creature the map has no room for gets no square, as TS (D4a's open question): it is in the fight without one.
+  - A monster id already in the run is a fault (the state refuses two actors under one id) where TS overwrites; a
+    fight's monsters are new and D14b's ending takes them out.
+  - `DndState.combat` is a last parameter with a default, as `difficulty`, so the states built before a fight began
+    stay as they were.
+- Tests: 83 in nine classes (`FightStartTest`, `InitiativeTest`, `TurnDecisionTest`, `TakingTurnsTest`,
+  `DeathSavingTest`, `DndEncounterTest`, `TurnAdvancedTest`, `CombatTest`, `CharacterInitiativeTest`), scenarios from
+  named fixtures (`ROADSIDE_FIGHT`, `REARGUARD_FIGHT` on D4a's road map, `aFight`, `fighter`, `goblin`, and `played`,
+  which plays a fight as the engine will: the player's first option, the policy for everyone else, frames run in
+  order). D9a's feature test now expects Alert after Defense in the fighter's passives, and the pregen fixtures take
+  Alert where they answer it.
+- Mutation: 66 mutants against D14's own test classes only, the control (D4's Story share) surviving and all 65
+  others killed. The script lists the tests each mutant fails: every one of the 83 kills at least one (eleven
+  mutants were added to make sure of that; one test, the cleric's Initiative, killed nothing and went).
+
+Owed by later slices (from D14a):
+- D14b: everything listed under "Split" above, with the encounter options in `CombatStarted` and `Combat`.
+- D15: the fight's terrain, walls and opened corners (`Battlemap.terrain`, `Terrain.opening` with the positions), and
+  `Walls` equality; feet moved in the turn's id and a creature's `moved`.
+- D16: `Monster.Id` on a monster actor; the turn's attack options. D17: the fight's damage share at its start.
+- D21: effects ending as a turn starts (`ends`). D26: Alert's Initiative Swap and companions' Initiative.
+- The policy beyond the first choice (tactics, D20); surprise and the rest of the start's riders with their slices.
+
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
 terrain from the map, and other creatures' squares.

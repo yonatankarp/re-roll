@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.character`, in `plugins/dnd`. Generat
 classDiagram
     class `Background` {
         +abilities: Set#lt;Ability#gt;
+        +feat: Feat?
         +skills: Set#lt;Skill#gt;
     }
     class `Character` {
@@ -39,6 +40,7 @@ classDiagram
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         +expertise: Set#lt;Skill#gt;
+        +initiative: Int
         +level: Level
         +maxHp: Int
         +of(baseAbilities: AbilityScores, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result

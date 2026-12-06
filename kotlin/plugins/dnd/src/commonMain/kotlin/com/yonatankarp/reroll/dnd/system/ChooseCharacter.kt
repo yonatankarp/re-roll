@@ -2,10 +2,9 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.kernel.decision.Option
-import com.yonatankarp.reroll.kernel.decision.Resume
 
 /** The choice of the player's character among [pregens], each offered under its own id. */
-class ChooseCharacter(pregens: List<Pregen>) : Resume<DndFrame> {
+class ChooseCharacter(pregens: List<Pregen>) : DndResume {
     private val pregens: List<Pregen> = pregens.toList()
 
     /** The options, one for each pregen, in the order given. */

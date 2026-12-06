@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 private fun findingsOf(vararg pregens: Pregen): List<Rulebook.Finding> =
-    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR)) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_MONSTERS)) {
         is Rulebook.Result.Built -> emptyList()
         is Rulebook.Result.Refused -> result.findings
     }
@@ -33,7 +33,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the pregens`() {
         // Given
         val given = mutableListOf(SRD_FIGHTER)
-        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR)) {
+        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR, SRD_MONSTERS)) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }
@@ -125,7 +125,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the armour`() {
         // Given
         val given = mutableMapOf(srdItem("leather-armor") to SrdEquipment.leatherArmor)
-        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given)) {
+        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given, SRD_MONSTERS)) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }

@@ -9,5 +9,11 @@ fun featureId(name: String) = Feature.Id(requireNotNull(ContentId.parse("srd52:f
 /** The Defense fighting style: +1 to Armor Class while wearing armour. */
 val DEFENSE = Feat(Feature(featureId("defense"), listOf(Passive.ArmorClassInArmor(1))))
 
-/** Alert, whose bonus to Initiative is nothing the rules read yet. */
-val ALERT = Feat(Feature(featureId("alert"), emptyList()))
+/** Savage Attacker, the Soldier's feat, which changes nothing the rules read yet. */
+val SAVAGE_ATTACKER = Feat(Feature(featureId("savage-attacker"), emptyList()))
+
+/** Magic Initiate, the Acolyte's and the Sage's feat, which changes nothing the rules read yet. */
+val MAGIC_INITIATE = Feat(Feature(featureId("magic-initiate"), emptyList()))
+
+/** Alert: the proficiency bonus added to Initiative. */
+val ALERT = Feat(Feature(featureId("alert"), listOf(Passive.ProficiencyToInitiative)))

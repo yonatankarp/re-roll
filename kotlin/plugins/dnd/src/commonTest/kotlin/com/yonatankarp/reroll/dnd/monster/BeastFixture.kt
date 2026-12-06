@@ -12,6 +12,7 @@ fun aBeast(multiattack: Int, vararg attacks: String, text: String?) = Monster(
     12, 10, abilityScores(), 2, multiattack,
     attacks.map { action(it, 3, printed("1d6", null, DamageType.Slashing)) },
     text,
+    initiative = 0,
 )
 
 /** The printed action at [place], the first being 0. */

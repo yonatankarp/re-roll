@@ -126,15 +126,26 @@ class CharacterBuild private constructor(
         }
     }.toSet()
 
-    /** What the features of every feat answered do all the time, each feature once however often it is granted. */
-    val passives: List<Passive> = levels.flatMap { entry ->
+    /**
+     * What the features of the background's feat and of every feat answered do all the time, each feature once however
+     * often it is granted.
+     */
+    val passives: List<Passive> = (listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Feats -> answer.feats.mapNotNull { it.grant }
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells -> emptyList()
             }
         }
-    }.distinctBy { it.id }.flatMap { it.passives }
+    }).distinctBy { it.id }.flatMap { it.passives }
+
+    /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
+    val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
+        when (passive) {
+            is Passive.ArmorClassInArmor -> 0
+            Passive.ProficiencyToInitiative -> proficiency
+        }
+    }
 
     /** Every spell answered, once each, in the order answered. */
     val spells: List<Spell> = levels.flatMap { entry ->

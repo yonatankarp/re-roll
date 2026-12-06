@@ -29,22 +29,26 @@ object SrdMonsters {
             action("Shortbow", 4, printed("1d6", 2, DamageType.Piercing)),
         ),
         null,
+        initiative = 2,
     )
     val goblinChief = Monster(
         15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,
         listOf(action("Scimitar", 4, printed("1d6", 2, DamageType.Slashing))),
         null,
+        initiative = 2,
     )
     val commoner = Monster(
         10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2, 1,
         listOf(action("Club", 2, printed("1d4", null, DamageType.Bludgeoning))),
         null,
+        initiative = 0,
     )
-    val giantFly = Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null)
+    val giantFly = Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1)
     val apparatusOfTheCrab = Monster(
         20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
         listOf(action("Claw", 8, printed("2d6", null, DamageType.Bludgeoning))),
         null,
+        initiative = 0,
     )
     val avatarOfDeath = Monster(
         20, 50, abilityScores(16, 16, 16, 16, 16, 16), 3, 2,
@@ -54,6 +58,7 @@ object SrdMonsters {
             ),
         ),
         null,
+        initiative = 3,
     )
     val xorn = Monster(
         19, 84, abilityScores(17, 10, 22, 11, 10, 11), 3, 4,
@@ -65,6 +70,7 @@ object SrdMonsters {
             "reach 5 ft. Hit: 17 (4d6 + 3) Piercing damage. Claw. Melee Attack Roll: +6, reach 5 ft. Hit: 8 " +
             "(1d10 + 3) Slashing damage.\nBonus Actions Charge. The xorn moves up to its Speed or Burrow Speed " +
             "straight toward an enemy it can sense.",
+        initiative = 0,
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
@@ -76,5 +82,6 @@ object SrdMonsters {
         "Actions Multiattack. The guard makes two attacks, using Javelin or Longsword in any combination. " +
             "Javelin. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing " +
             "damage. Longsword. Melee Attack Roll: +6, reach 5 ft. Hit: 15 (2d10 + 4) Slashing damage.",
+        initiative = 4,
     )
 }

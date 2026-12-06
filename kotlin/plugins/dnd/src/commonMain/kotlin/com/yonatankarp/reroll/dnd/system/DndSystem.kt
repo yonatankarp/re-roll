@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -23,14 +25,14 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.kernel.version.CaretRange
 import com.yonatankarp.reroll.kernel.version.Version
 
-private typealias Result = SystemResult<DndEvent, DndFrame, ChooseCharacter>
+private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 
 /**
- * The D&D 5.5e rules, built for one run from that run's [rulebook]. So far a run is the player choosing a character and
- * that character making the scenes' checks; there are no encounters yet.
+ * The D&D 5.5e rules, built for one run from that run's [rulebook]. So far a run is the player choosing a character,
+ * that character making the scenes' checks, and fights whose turns pass until something ends them.
  */
 class DndSystem(private val rulebook: Rulebook) :
-    GameSystem<DndState, DndCheck, Nothing, DndFrame, DndEffect, DndPredicate, DndEvent, ChooseCharacter>(DEFINITION) {
+    GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
     /**
      * The party as it sets out: the player with no character yet, at 1 Hit Point, at the difficulty chosen.
      *
@@ -52,7 +54,7 @@ class DndSystem(private val rulebook: Rulebook) :
         asked: DndCheck,
         state: DndState,
         dice: Dice,
-    ): CheckResult<DndEvent, DndFrame, ChooseCharacter> {
+    ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         val build = checkNotNull(player.build) { "The player has no character yet" }
         val rolled = player.rollCheck(build, player.armourWorn(rulebook), asked, dice)
@@ -60,8 +62,13 @@ class DndSystem(private val rulebook: Rulebook) :
         return CheckResult(FAILURE, listOf(Occurrence.Own(rolled), Occurrence.Told(NarrativeEvent.GmOpportunity)))
     }
 
-    override fun startEncounter(encounter: Nothing, options: Encounter.Options, state: DndState, dice: Dice): Result =
-        encounter
+    /** How a fight may end is not read yet: nothing ends a fight so far. */
+    override fun startEncounter(
+        encounter: DndEncounter,
+        options: Encounter.Options,
+        state: DndState,
+        dice: Dice,
+    ): Result = SystemResult(events = startFight(encounter, state, rulebook, dice))
 
     override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> {
@@ -69,6 +76,15 @@ class DndSystem(private val rulebook: Rulebook) :
             val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, pregen.build, pregen.equipment, pregen.build.maxHp)
             SystemResult(events = listOf(Occurrence.Own(chosen)))
         }
+        is DndFrame.TakeAction -> when (frame.choice) {
+            TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
+            TurnChoice.DeathSave -> SystemResult(
+                events = state.actors.getValue(frame.actor).deathSaving(dice),
+                next = listOf(Next.Run(DndFrame.EndTurn)),
+            )
+        }
+        DndFrame.EndTurn ->
+            if (state.combat == null) SystemResult() else SystemResult(listOf(Occurrence.Own(DndEvent.TurnAdvanced)))
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -82,17 +98,46 @@ class DndSystem(private val rulebook: Rulebook) :
 
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
 
-    /** Only the player chooses a character, so no choice here is ever the policy's to answer. */
-    override fun decidePolicy(decision: Decision<DndFrame, ChooseCharacter>, state: DndState, dice: Dice): Option.Id =
-        error("The player chooses their own character")
+    /**
+     * The choice of character is never the policy's: only the player chooses one. A creature the player doesn't control
+     * takes the first thing it can do with its turn.
+     */
+    override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id =
+        when (val asked = decision.resume) {
+            is ChooseCharacter -> error("The player chooses their own character")
+            is TurnOf -> asked.choices.first().option.id
+        }
 
-    /** Until the player has a character, choosing one is all there is to do. */
-    override fun nextDecision(state: DndState): Decision<DndFrame, ChooseCharacter>? {
+    /**
+     * Until the player has a character, choosing one is all there is to do. In a fight, whoever's turn it is acts: a
+     * dying creature rolls its Death Saving Throw, and any other may only end its turn.
+     */
+    override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
         val player = state.actors[ActorId.PLAYER] ?: return null
-        if (player.build != null) return null
-        val choice = ChooseCharacter(rulebook.pregens)
-        return Decision(CHOOSE_CHARACTER, ActorId.PLAYER, "Choose your character.", choice.options, choice)
+        if (player.build == null) {
+            val choice = ChooseCharacter(rulebook.pregens)
+            return Decision(CHOOSE_CHARACTER, ActorId.PLAYER, "Choose your character.", choice.options, choice)
+        }
+        val combat = state.combat ?: return null
+        val actor = state.actors.getValue(combat.current)
+        val id = actor.id.value
+        if (actor.isDown) {
+            val turn = TurnOf(actor.id, listOf(TurnChoice.DeathSave))
+            return Decision("dnd5.5e:deathSave:$id:${combat.round}", actor.id, "$id is dying.", options(turn), turn)
+        }
+        val turn = TurnOf(actor.id, listOf(TurnChoice.Pass))
+        // What is left of the turn tells one decision from the next; no creature moves yet, so it has moved 0 feet.
+        val left = (if (actor.budget.action) "a" else "") + (if (actor.budget.bonusAction) "b" else "") + "0"
+        return Decision(
+            "dnd5.5e:turn:$id:${combat.round}:$left",
+            actor.id,
+            "Round ${combat.round}: $id's turn (${actor.hp} HP).",
+            options(turn),
+            turn,
+        )
     }
+
+    private fun options(turn: TurnOf) = turn.choices.map { it.option }
 
     private companion object {
         val SUCCESS = Outcomes.Key("success")
@@ -134,7 +179,7 @@ private fun freshPlayer(id: ActorId) = Actor(
     deathSaves = Actor.DeathSaves.None,
     effects = emptyList(),
     exhaustion = Actor.Exhaustion.of(0),
-    budget = Actor.Budget(action = true, bonusAction = true, reaction = true),
+    budget = Actor.Budget.Whole,
     usedThisTurn = emptyList(),
     spent = Actor.Spent.Nothing,
     inventory = Actor.Inventory(emptyList(), emptyList()),

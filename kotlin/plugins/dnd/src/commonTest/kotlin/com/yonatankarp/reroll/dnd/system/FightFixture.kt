@@ -1,0 +1,170 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.Battlemap
+import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.Placement
+import com.yonatankarp.reroll.dnd.grid.ROAD
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemapOf
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+
+// The two fights of the shipped goblin-ambush adventure (plugins/adventures/goblin-ambush/encounters.yaml), on its
+// road map, and fights set up by hand, played as the engine plays them.
+
+val GOBLIN_WARRIOR = requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))
+val GOBLIN_CHIEF = requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))
+
+fun encounterOf(id: String, battlemap: Battlemap?, vararg fielded: DndEncounter.Fielded): DndEncounter =
+    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap)) {
+        is DndEncounter.Result.Built -> result.encounter
+        is DndEncounter.Result.Refused -> error("Refused: ${result.findings}")
+    }
+
+private fun squares(vararg xy: Pair<Int, Int>) = xy.map { (x, y) -> Square(x, y) }
+
+/** Two goblin warriors on the road, the party starting on its west side. */
+val ROADSIDE_FIGHT = encounterOf(
+    "roadside",
+    battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5)),
+    DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
+)
+
+/** A goblin warrior and the goblin chief further down the road. */
+val REARGUARD_FIGHT = encounterOf(
+    "rearguard",
+    battlemapOf(ROAD, squares(5 to 4, 5 to 5, 5 to 6, 4 to 5), squares(10 to 2, 10 to 7, 11 to 4)),
+    DndEncounter.Fielded(GOBLIN_WARRIOR, 1),
+    DndEncounter.Fielded(GOBLIN_CHIEF, 1),
+)
+
+/** The roadside fight with no map: the sides face each other in rows. */
+val ROADSIDE_IN_ROWS = encounterOf("roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2))
+
+val ROADSIDE_GOBLIN_1 = ActorId("roadside:goblin-warrior-1")
+val ROADSIDE_GOBLIN_2 = ActorId("roadside:goblin-warrior-2")
+val REARGUARD_GOBLIN = ActorId("rearguard:goblin-warrior-1")
+val REARGUARD_CHIEF = ActorId("rearguard:chief-1")
+val ALLY = ActorId("ally")
+val GOBLIN = ActorId("goblin")
+
+/** A creature for a fight set up by hand: on [side] at [hp], playing the fighter's build when in the party. */
+fun fighter(
+    id: ActorId,
+    side: Actor.Side = Actor.Side.Party,
+    hp: Int = 12,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = Actor.Budget.Whole,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+) = Actor(
+    id, side, hp, 0, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion), budget,
+    usedThisTurn, Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
+    build = if (side == Actor.Side.Party) SRD_FIGHTER.build else null, heroicInspiration = false,
+)
+
+/** A goblin warrior for a fight set up by hand, at its 10 Hit Points unless the test says otherwise. */
+fun goblin(id: ActorId = GOBLIN, hp: Int = 10, exhaustion: Int = 0, budget: Actor.Budget = Actor.Budget.Whole) =
+    fighter(id, Actor.Side.Enemy, hp = hp, exhaustion = exhaustion, budget = budget)
+
+/** A goblin warrior as a fight brings it in: at its full Hit Points and with nothing else. */
+fun aFreshGoblin(id: ActorId, hp: Int = 10) = fighter(id, Actor.Side.Enemy, hp = hp)
+
+fun conditioned(condition: Condition) =
+    ActiveEffect(ActiveEffect.Source.of("test:effect"), ActorId.PLAYER, ActiveEffect.What.Has(condition))
+
+/** A fight between [actors] already going on: their turns in the order listed, [index]'s turn of [round]. */
+fun aFight(vararg actors: Actor, index: Int = 0, round: Int = 1) = DndState(
+    actors.toList(),
+    combat = Combat(Encounter.Id("test"), actors.map { it.id }, index, round, placed(10, 10)),
+)
+
+/** What a fight's start came to, as a test compares it: what happened, and every die rolled for it. */
+data class Begun(val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Roll>)
+
+/** What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement]. */
+fun aStart(encounter: DndEncounter, monsters: List<Actor>, order: List<ActorId>, placement: Placement) = listOf(
+    Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
+    Occurrence.Own(DndEvent.CombatStarted(encounter.id, monsters, order, placement)),
+)
+
+/** Where everyone stands on a grid of [width] by [height]. */
+fun placed(width: Int, height: Int, vararg positions: Pair<ActorId, Square>) =
+    Placement(GridSize(width, height), positions.toMap())
+
+/** [encounter] starting in [state] on the seed named. */
+fun begunOn(state: DndState, encounter: DndEncounter, seed: String): Begun {
+    val dice = seeded(seed)
+    return Begun(THE_RULES.startEncounter(encounter, NO_WAY_OUT, state, dice).events, dice.rolls)
+}
+
+/** [encounter] starting in [state] on d20s showing [faces] in turn; the rolls are the faces it took. */
+fun begunOnFaces(state: DndState, encounter: DndEncounter, vararg faces: Int): Begun {
+    val dice = ScriptedDice(faces.toList())
+    val events = THE_RULES.startEncounter(encounter, NO_WAY_OUT, state, dice).events
+    return Begun(events, faces.take(faces.size - dice.left.size).map(::d20))
+}
+
+/** [state] once [encounter] has begun on the seed named. */
+fun DndState.fighting(encounter: DndEncounter, seed: String): DndState =
+    after(THE_RULES.startEncounter(encounter, NO_WAY_OUT, this, seeded(seed)).events)
+
+val NO_WAY_OUT = Encounter.Options(canFlee = false, standOffWins = false, defeatContinues = false)
+
+/** What a decision asks, as a test compares it. */
+data class Question(val id: String, val actor: ActorId, val prompt: String, val options: List<Option>)
+
+fun Decision<DndFrame, DndResume>.question() = Question(id, actor, prompt, options)
+
+/** One turn taken in a fight: who decided, what they answered, and what came of it, in order. */
+data class Taken(val actor: ActorId, val answer: Option.Id, val events: List<Occurrence<DndEvent>>)
+
+/**
+ * The fight played from [state] as the engine plays it for [turns] decisions: the player answers with the first
+ * option, as a dying player rolls its Death Saving Throw, and everyone else as the rules' policy says. Each answer's
+ * frames run in order and their events fold in. Stops early when nothing is asked.
+ */
+fun played(state: DndState, turns: Int, dice: Dice): Pair<List<Taken>, DndState> {
+    var now = state
+    val taken = mutableListOf<Taken>()
+    repeat(turns) {
+        val decision = THE_RULES.nextDecision(now) ?: return taken to now
+        val answer = if (decision.actor == ActorId.PLAYER) {
+            decision.options.first().id
+        } else {
+            THE_RULES.decidePolicy(decision, now, dice)
+        }
+        val events = mutableListOf<Occurrence<DndEvent>>()
+        val frames = ArrayDeque(listOf(decision.answered(answer)))
+        while (frames.isNotEmpty()) {
+            val result = THE_RULES.runFrame(frames.removeFirst(), now, dice)
+            events += result.events
+            now = now.after(result.events)
+            result.next.reversed().forEach { next ->
+                when (next) {
+                    is Next.Run -> frames.addFirst(next.frame)
+                    is Next.Ask -> error("A frame asked a decision of its own: ${next.decision.id}")
+                }
+            }
+        }
+        taken += Taken(decision.actor, answer, events)
+    }
+    return taken to now
+}

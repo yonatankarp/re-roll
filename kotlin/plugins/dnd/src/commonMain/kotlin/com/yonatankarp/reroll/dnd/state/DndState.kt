@@ -8,12 +8,16 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
- * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], and the [difficulty] the
- * player chose.
+ * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
+ * player chose, and the [combat] going on, if any.
  */
-// The default difficulty keeps the states built before it was chosen as they were.
-class DndState(actors: List<Actor>, val gold: Coins = Coins.None, val difficulty: Difficulty = Difficulty.Normal) :
-    SystemState {
+// The defaults keep the states built before a difficulty was chosen or a fight began as they were.
+class DndState(
+    actors: List<Actor>,
+    val gold: Coins = Coins.None,
+    val difficulty: Difficulty = Difficulty.Normal,
+    val combat: Combat? = null,
+) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
     init {
@@ -22,9 +26,44 @@ class DndState(actors: List<Actor>, val gold: Coins = Coins.None, val difficulty
 
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
-        is DndEvent.GoldSpent -> DndState(actors.values.toList(), gold lessUpTo event.gold, difficulty)
+        is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
         is DndEvent.RollReported -> this
+        is DndEvent.CombatStarted -> copy(
+            actors = actors.values.toList() + event.monsters,
+            combat = Combat(event.encounter, event.order, 0, 1, event.placement),
+        )
+        is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
         is DndEvent.ToActor -> applyToActor(event)
+    }
+
+    private fun copy(
+        actors: List<Actor> = this.actors.values.toList(),
+        gold: Coins = this.gold,
+        combat: Combat? = this.combat,
+    ) = DndState(actors, gold, difficulty, combat)
+
+    // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
+    // has its whole turn to spend.
+    private fun advanced(combat: Combat): DndState {
+        val count = combat.order.size
+        var index = combat.index
+        var round = combat.round
+        for (step in 0 until count) {
+            index += 1
+            if (index >= count) {
+                index = 0
+                round += 1
+            }
+            val next = actors[combat.order[index]]
+            if (next != null && !next.isDead && !next.isStable) break
+        }
+        val turn = combat.at(index, round)
+        return copy(
+            actors = actors.values.map {
+                if (it.id == turn.current) it.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else it
+            },
+            combat = turn,
+        )
     }
 
     // Every event about an actor is about one in the state: the rules made it for one.
@@ -65,15 +104,16 @@ class DndState(actors: List<Actor>, val gold: Coins = Coins.None, val difficulty
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
         }
         val found = if (event is DndEvent.TreasureFound) event.gold else Coins.None
-        return DndState(actors.values.map { if (it.id == actor.id) changed else it }, gold + found, difficulty)
+        return copy(actors = actors.values.map { if (it.id == actor.id) changed else it }, gold = gold + found)
     }
 
-    override fun equals(other: Any?): Boolean =
-        other is DndState && other.actors == actors && other.gold == gold && other.difficulty == difficulty
+    override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
+        other.difficulty == difficulty && other.combat == combat
 
-    override fun hashCode(): Int = listOf(actors, gold, difficulty).hashCode()
+    override fun hashCode(): Int = listOf(actors, gold, difficulty, combat).hashCode()
 
-    override fun toString(): String = "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty)"
+    override fun toString(): String =
+        "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat)"
 }
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,

@@ -101,6 +101,11 @@ class Actor(
     data class Budget(val action: Boolean, val bonusAction: Boolean, val reaction: Boolean) {
         enum class Part { Action, BonusAction, Reaction }
 
+        companion object {
+            /** A turn with its action, Bonus Action and Reaction all still to use. */
+            val Whole = Budget(action = true, bonusAction = true, reaction = true)
+        }
+
         internal fun without(part: Part) = when (part) {
             Part.Action -> copy(action = false)
             Part.BonusAction -> copy(bonusAction = false)

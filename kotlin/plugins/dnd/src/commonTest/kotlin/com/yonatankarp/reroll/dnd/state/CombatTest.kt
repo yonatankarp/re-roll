@@ -1,0 +1,205 @@
+package com.yonatankarp.reroll.dnd.state
+
+import com.yonatankarp.reroll.dnd.grid.Placement
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.system.aFight
+import com.yonatankarp.reroll.dnd.system.fighter
+import com.yonatankarp.reroll.dnd.system.goblin
+import com.yonatankarp.reroll.dnd.system.placed
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+
+// A fight as the state keeps it, and the event that begins one.
+
+private val PLAYER = ActorId.PLAYER
+private val GOBLIN = ActorId("goblin")
+private val ROADSIDE = Encounter.Id("roadside")
+private val ON_THE_ROAD = placed(16, 11, PLAYER to Square(2, 4), GOBLIN to Square(9, 4))
+
+private fun aCombat(index: Int = 0, round: Int = 1, placement: Placement = ON_THE_ROAD) =
+    Combat(ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement)
+
+class CombatTest {
+    @Test
+    fun `a fight begun brings its monsters in after everyone already there, at the top of round 1`() {
+        // Given
+        val run = DndState(listOf(fighter(PLAYER)))
+        val begun = DndEvent.CombatStarted(ROADSIDE, listOf(goblin(GOBLIN)), listOf(GOBLIN, PLAYER), ON_THE_ROAD)
+        val expected = DndState(
+            listOf(fighter(PLAYER), goblin(GOBLIN)),
+            combat = Combat(ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD),
+        )
+
+        // When
+        val actual = run.after(begun)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's turn is one of those in its order`() {
+        // Given
+        val expected = "Turn 2 is not one of the 2 in the order"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aCombat(index = 2) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's turn is never before the first`() {
+        // Given
+        val expected = "Turn -1 is not one of the 2 in the order"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aCombat(index = -1) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's rounds count from 1`() {
+        // Given
+        val expected = "A fight's rounds count from 1, not 0"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aCombat(round = 0) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in where someone stood are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = aCombat(placement = placed(16, 11, PLAYER to Square(2, 5), GOBLIN to Square(9, 4)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in the size of their grid are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = aCombat(placement = placed(17, 11, PLAYER to Square(2, 4), GOBLIN to Square(9, 4)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in whose turn it is are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = aCombat(index = 1)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights apart only in their round are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = aCombat(round = 2)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `the same fight twice is the same and hashes alike`() {
+        // Given
+        val expected = aCombat().let { it to it.hashCode() }
+
+        // When
+        val actual = aCombat().let { it to it.hashCode() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `states apart only in a fight going on are not the same`() {
+        // Given
+        val expected = DndState(listOf(fighter(PLAYER), goblin(GOBLIN)))
+
+        // When
+        val actual = aFight(fighter(PLAYER), goblin(GOBLIN))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight has someone in it`() {
+        // Given
+        val expected = "A fight has someone in it"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            DndEvent.CombatStarted(ROADSIDE, emptyList(), emptyList(), ON_THE_ROAD)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's start keeps its own copy of the order`() {
+        // Given
+        val order = mutableListOf(PLAYER, GOBLIN)
+        val begun = DndEvent.CombatStarted(ROADSIDE, emptyList(), order, ON_THE_ROAD)
+        val expected = listOf(PLAYER, GOBLIN)
+
+        // When
+        order.clear()
+        val actual = begun.order
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `fight starts apart only in where someone stood are not the same`() {
+        // Given
+        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD)
+
+        // When
+        val actual = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), placed(16, 11))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `an event about a creature keeps the fight going on`() {
+        // Given
+        val fight = aFight(fighter(PLAYER), goblin(GOBLIN))
+        val expected = fight.combat
+
+        // When
+        val actual = fight.after(damaged(GOBLIN, 3)).combat
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
