@@ -345,7 +345,7 @@ everything above. All of it is in `com.yonatankarp.reroll.kernel.system`.
 | `GameSystem.runFrame(frame, dice)` | `runFrame(frame, state, dice)` |
 | `GameSystem.applyEffect(effect)` | `applyEffect(effect, state, dice)` |
 | `GameSystem.decidePolicy(decision)` | `decidePolicy(decision, state, dice)` |
-| `RunSetup(party: List<ActorId>, dice)` | `RunSetup(settings: Map<SystemSetting.Id, Option.Id>, party: List<PartyMember>, dice)` |
+| `RunSetup(party: List<ActorId>, dice)` | `RunSetup(settings: Map<SystemSetting.Id, Option.Id>, party: List<RunSetup.Member>, dice)` |
 | `SystemDefinition(id, sdk, outcomes, contentKinds, kinds)` | gains `settings: List<SystemSetting> = emptyList()`, last |
 
 ### New in main code
@@ -353,8 +353,8 @@ everything above. All of it is in `com.yonatankarp.reroll.kernel.system`.
 | TypeScript | Kotlin |
 |---|---|
 | `SystemContext<S>` (`state`, `dice`) | no type: `state` and `dice` are parameters of each handler |
-| an element of `RunSetup.actors` (`id`, `name`, `role`) | `PartyMember(id: ActorId, name, role)` |
-| `"player" \| "companion"` | `PartyMember.Role` (`Player`, `Companion`) |
+| an element of `RunSetup.actors` (`id`, `name`, `role`) | `RunSetup.Member(id: ActorId, name, role)` (first built as a top-level `PartyMember`) |
+| `"player" \| "companion"` | `RunSetup.Member.Role` (`Player`, `Companion`) |
 | `SystemSetting` (`id`, `label`, `options`, `default`) | `SystemSetting(id: SystemSetting.Id, label, options: List<Option>, default: Option.Id)` |
 | a setting's `id` | `SystemSetting.Id` |
 | one setting's step of `resolveSettings` (`engine/run/turn.ts`) | `SystemSetting.resolve(chosen: Option.Id?): Option.Id` |
@@ -362,9 +362,10 @@ everything above. All of it is in `com.yonatankarp.reroll.kernel.system`.
 
 ### Test sources
 
-New: `kernel.system.SystemSettingTest`, `SystemSettingIdTest`, `PartyMemberTest`. `CoinSystem` is an object with a
-state (`Coin`), an encounter (`Duel`), a frame (`Flip`), an effect (`Windfall`) and two events (`Landed`, `Won`); its
-state was `Tossed` and its constructor took the outcome, which is now the face of the coin handed in.
+New: `kernel.system.SystemSettingTest`, `SystemSettingIdTest`, `RunSetupTest` (first `PartyMemberTest`). `CoinSystem`
+is an object with a state (`Coin`) and a check (`Toss`); its state was `Tossed` and its constructor took the outcome,
+which is now the face of the coin handed in. (`Duel`, `Flip`, `Windfall`, `Landed` and `Won` were built with the slice
+and deleted in its fix round.)
 `SystemDefinitionTest.keepsItsContentAndKindsWhenTheCallersCollectionsChange` is
 `keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange`. The story's `D6Rules` hands the d6 system its state, the
 adventure's plans and, outside a check, dice that refuse a roll.
