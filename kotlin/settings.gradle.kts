@@ -44,6 +44,9 @@
 //                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
+// Outside the hexagon:
+//   tools/architecture Generates docs/classes and the generated parts of docs/architecture.md from every other module,
+//                     and its tests fail when they are out of date. Depends on every module; nothing depends on it.
 pluginManagement {
     repositories {
         gradlePluginPortal()
@@ -58,3 +61,4 @@ include(":domain:kernel")
 include(":domain:story")
 include(":domain:run")
 include(":testing:system-d6")
+include(":tools:architecture")

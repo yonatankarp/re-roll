@@ -2,7 +2,7 @@
 
 A Kotlin Multiplatform rewrite of the game, self-contained in this folder so it can replace the TypeScript engine, plugins and Tauri app and let them be deleted. Compose Multiplatform is the UI. Saves are a clean break: nothing here loads TypeScript saves or keeps their event names.
 
-The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`.
+The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, and `architecture.md`, which draws the modules, packages, ports and their edges, built and planned.
 
 ## Layout
 
@@ -13,6 +13,7 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`.
 - `adapters/*` (to come): YAML content, JSON saves, the Compose UI.
 - `plugins/dnd`: the D&D 5.5e rule system. It depends on `domain/kernel` only.
 - `testing/system-d6`: a small rule system for tests.
+- `tools/architecture`: generates the class diagrams and the package graph in `docs/` from every other module. Outside the hexagon; nothing depends on it.
 - `domain/` is a folder, not a module. Each layer is its own Gradle module so the compiler enforces which way dependencies point.
 - Packages live under `com.yonatankarp.reroll`.
 - Dependencies and versions come from `gradle/libs.versions.toml`. No version literals in build files.
@@ -54,6 +55,7 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`.
 
 - One agent implements the slice from its section in the plan, runs its own mutation pass, commits and pushes.
 - A separate validator agent gets the code and these rules, not the implementer's conclusions. It judges every test by name, plants its own defects, runs its own oracle against the TypeScript, and reports PASS or FAIL. It changes nothing.
+- A slice runs `./gradlew :tools:architecture:generate` and commits what it writes: the class diagrams in `docs/classes`, and the package graph, the component view and the class views in `docs/architecture.md`. `./gradlew check` fails when they differ from the code, and when packages or modules form a cycle. A slice that adds or changes a module, package, port or edge also updates the hand-drawn parts of `docs/architecture.md` in the same commit; a planned box it built moves to built. What the diagrams hide or fold, and which types each class view names, is set in the tool's `ArchitectureSettings.kt`, never in the output.
 - Findings are fixed in a follow-up commit, and the slice is done when the validator passes and a fresh `./gradlew check --rerun-tasks` is green.
 - A UI slice also sends screenshots of each screen it builds or changes.
 
