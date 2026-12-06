@@ -9,6 +9,13 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
+/** The id of a spell made up for a test. */
+fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
+
+/** A made-up cantrip of [dice] Fire that adds [upgrade] at each tier. */
+fun aMadeUpCantrip(name: String, dice: String, upgrade: String) =
+    Spell(testSpellId(name), Spell.Level.of(0), DiceExpression.of(dice), DamageType.Fire, DiceExpression.of(upgrade))
+
 val FIRE_BOLT = Spell(
     spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, DiceExpression.of("1d10"),
 )

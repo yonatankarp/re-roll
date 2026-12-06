@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -46,11 +48,7 @@ class CharacterSpellcastingTest {
     @Test
     fun `of two casting classes the one with more levels gives the ability`() {
         // Given: one Wizard level, then two Cleric levels; Wisdom 12
-        val character = Character(
-            buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevel, level(CLERIC), level(CLERIC))).built(),
-            HUMAN,
-            WIZARD_GEAR,
-        )
+        val character = aWizardWith(listOf(wizardFirstLevel, level(CLERIC), level(CLERIC)))
         val expected = Triple(Ability.Wisdom, 11, 3)
 
         // When
@@ -63,11 +61,7 @@ class CharacterSpellcastingTest {
     @Test
     fun `of casting classes with as many levels the first taken gives the ability`() {
         // Given: one Wizard level, then one Cleric level
-        val character = Character(
-            buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevel, level(CLERIC))).built(),
-            HUMAN,
-            WIZARD_GEAR,
-        )
+        val character = aWizardWith(listOf(wizardFirstLevel, level(CLERIC)))
         val expected = Ability.Intelligence
 
         // When
@@ -78,7 +72,7 @@ class CharacterSpellcastingTest {
     }
 
     @Test
-    fun `a class that casts nothing gives no ability and leaves only the proficiency bonus`() {
+    fun `a character who casts nothing and knows no spell has no ability`() {
         // Given
         val expected = Triple(null, 10, 2)
 
@@ -91,14 +85,39 @@ class CharacterSpellcastingTest {
     }
 
     @Test
+    fun `a character with no casting class casts what it knows with its best mental ability`() {
+        // Given: the fighter answering Fire Bolt, Wisdom 12 its best of Intelligence 8, Wisdom 12 and Charisma 10
+        val fighter = theFighterKnowing(FIRE_BOLT)
+        val expected = listOf(Ability.Wisdom, 11, 3, 3)
+
+        // When
+        val actual = listOf(
+            fighter.spellAbility, fighter.spellSaveDc, fighter.spellAttackBonus,
+            actionOf(fighter, KnownAction.Id.Cast(FIRE_BOLT.id)).attack.bonus,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a class that casts nothing taken first leaves the ability to the one that does`() {
         // Given: one Fighter level, then the wizard pregen's level
-        val character = Character(
-            buildOf(wizardScores, SAGE, wizardIncrease, listOf(level(FIGHTER), wizardFirstLevel)).built(),
-            HUMAN,
-            WIZARD_GEAR,
-        )
+        val character = aWizardWith(listOf(level(FIGHTER), wizardFirstLevel))
         val expected = Ability.Intelligence
+
+        // When
+        val actual = character.spellAbility
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a casting class gives the ability even behind a class with more levels that casts nothing`() {
+        // Given: two Fighter levels, then one Cleric level, with the wizard's scores (Intelligence 17, Wisdom 12)
+        val character = aWizardWith(listOf(level(FIGHTER), level(FIGHTER), level(CLERIC)))
+        val expected = Ability.Wisdom
 
         // When
         val actual = character.spellAbility

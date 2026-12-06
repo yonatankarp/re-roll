@@ -1002,8 +1002,10 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
 - `CharacterClass` gains `spellcastingAbility` (TS `spellcasting.ability`; no srd52 subclass casts). The character's
   `spellAbility` is that of the casting class with the most levels, the first taken of equals (TS sorts its classes
   by level, a stable sort); `spellSaveDc` is 8 plus the proficiency bonus and that modifier, `spellAttackBonus` the
-  proficiency bonus and that modifier (no item bonuses yet). A character with no casting class has none and keeps the
-  bare 8 plus proficiency, as TS.
+  proficiency bonus and that modifier (no item bonuses yet). A character with no casting class who knows a spell
+  casts it with the best of Intelligence, Wisdom and Charisma (TS `bestMentalAbility`, D1's `bestMental`); one who
+  knows none has no ability and keeps the bare 8 plus proficiency. "Knows" means here the attack spells answered:
+  a character whose only spells are not played yet has none until D21 brings them.
 - `CharacterBuild.Answer.Spells(spells)`; the build gives `spells`, once each in the order answered. The character
   casts each after the Unarmed Strike (TS lists spells after its other actions; feature actions, between, are still
   not here), at plus its spell attack bonus, and casts none while wearing armour it isn't trained with (TS skips the
@@ -1017,6 +1019,23 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
 - Tests: `CantripTierTest`, `SpellTest`, `CharacterSpellcastingTest`, `CharacterSpellActionsTest`. Mutation: 27
   mutants, every one killed by these four classes alone; one survived the first run (an upgrade's count read as 1)
   and the made-up 2d6 upgrade killed it. Each test kills at least one mutant; none killed nothing.
+- After review (D9b, round 1; the validator's mutants `mutate-dnd-d9b-val.py`, pointed at this worktree, with its
+  oracle `val-dnd-d9b-oracle.out`, and my rows `R1` in `oracle-dnd-d9b.out`):
+  - The best-mental fallback above is ported (the first build claimed a character with no casting class has none).
+  - New scenarios: a cantrip's tier counts every class's levels (one Fighter then four Wizard levels cast Fire Bolt
+    at 2d10); a cantrip's damage at all four tiers (Fire Bolt 1d10 to 4d10, made-up 2d8 adding 1d8 to 5d8 and 1d6
+    adding 2d6 to 7d6); a casting class behind a non-casting class with more levels still gives the ability; the
+    cleric at level 3 and the wizard's Acid Arrow at level 3. The test restating `CantripTier`'s numbers went.
+  - Made-up spells take `test:` ids; spell actions are picked by type, not by printed name; the wizard fixture's level
+    4 takes its Ability Score Improvement (+2 Strength), as the run does.
+  - A spell action is only its attack and the damage of a hit until later slices bring the rest. Dropped for now:
+    Ray of Frost's -10 feet of speed on a hit and Guiding Bolt's Advantage on the next attack (modifier effects,
+    D21); Acid Arrow's 2d4 at the end of the target's next turn and half damage on a miss (miss and later riders,
+    D35); the slot Guiding Bolt and Acid Arrow spend and a higher slot's dice (casting from slots and upcast, D21a).
+  - The plan's `sealed interface ScaleStep` (`AddDice`) is a nullable `upgrade: DiceExpression` on `Spell`: a cantrip's
+    tier adds dice and nothing else does yet; a sealed type arrives with the second kind of step.
+  - Mutation: the validator's 33 mutants all killed by D9b's own test classes but its control (a D9a constant, which
+    only D9a's tests may kill); my own 27 all killed.
 
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 

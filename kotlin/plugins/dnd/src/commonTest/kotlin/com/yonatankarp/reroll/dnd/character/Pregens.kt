@@ -83,7 +83,10 @@ val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
 val wizardFirstLevel =
     level(WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), skills(Perception))
 
-/** The wizard pregen up to level 5: levels 4 and 5 answer nothing a build reads. */
+/**
+ * The wizard pregen up to level 5. Level 4 takes the Ability Score Improvement's +2 Strength; its cantrip (Acid Splash,
+ * a save) and the spells of levels 4 and 5, none of which makes an attack, are left out.
+ */
 fun wizardPregen(count: Int) = buildOf(
     wizardScores, SAGE, wizardIncrease,
     upTo(
@@ -92,7 +95,7 @@ fun wizardPregen(count: Int) = buildOf(
             wizardFirstLevel,
             level(WIZARD, expertise(Arcana)),
             level(WIZARD, spells(ACID_ARROW)),
-            level(WIZARD),
+            level(WIZARD, increase(Strength to 2)),
             level(WIZARD),
         ),
     ),

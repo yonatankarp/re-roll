@@ -8,6 +8,5 @@ class ArmorTraining(types: Set<Armor.Type>, val shields: Boolean) {
     fun covers(armor: Armor): Boolean = armor.type in types
 
     /** The training of a creature trained as both: every type either covers, and shields if either has them. */
-    operator fun plus(other: ArmorTraining): ArmorTraining =
-        ArmorTraining(types + other.types, shields || other.shields)
+    operator fun plus(other: ArmorTraining): ArmorTraining = ArmorTraining(types + other.types, shields || other.shields)
 }
