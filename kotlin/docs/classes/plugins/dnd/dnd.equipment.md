@@ -38,6 +38,12 @@ classDiagram
         +plus(other: ArmorTraining) ArmorTraining
         +shields: Boolean
     }
+    class `Item` {
+        +cost: Coins?
+        +healing: Amount?
+        +name: String
+        +resale: Coins?
+    }
     class `Shield` {
         +bonus: Int
     }

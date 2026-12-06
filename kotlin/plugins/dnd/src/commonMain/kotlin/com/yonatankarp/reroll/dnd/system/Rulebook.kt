@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -9,7 +10,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * The run's content as the D&D rules read it: the [pregens] the player may choose from, in the order the content lists
- * them, the armour among its items, the weapons and shields among them, and its monsters. Built only by [Rulebook.of].
+ * them, the armour among its items, the weapons and shields among them, its monsters, and every item as a merchant and
+ * a pack see it. Built only by [Rulebook.of].
  */
 class Rulebook private constructor(
     pregens: List<Pregen>,
@@ -17,6 +19,7 @@ class Rulebook private constructor(
     weapons: Map<ContentId, Weapon>,
     shields: Map<ContentId, Shield>,
     monsters: Map<Monster.Id, Monster>,
+    items: Map<ContentId, Item>,
 ) {
     val pregens: List<Pregen> = pregens.toList()
 
@@ -27,6 +30,8 @@ class Rulebook private constructor(
     private val shields: Map<ContentId, Shield> = shields.toMap()
 
     private val monsters: Map<Monster.Id, Monster> = monsters.toMap()
+
+    private val items: Map<ContentId, Item> = items.toMap()
 
     /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
     fun isGear(item: ContentId): Boolean = item in armour || item in weapons || item in shields
@@ -42,6 +47,9 @@ class Rulebook private constructor(
 
     /** The stat block of [monster], or null when the content has none under that id. */
     fun monster(monster: Monster.Id): Monster? = monsters[monster]
+
+    /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
+    fun item(item: ContentId): Item? = items[item]
 
     /** Something in the run's content that keeps the rules from playing it. */
     sealed interface Finding {
@@ -67,13 +75,17 @@ class Rulebook private constructor(
             weapons: Map<ContentId, Weapon>,
             shields: Map<ContentId, Shield>,
             monsters: Map<Monster.Id, Monster>,
+            items: Map<ContentId, Item> = emptyMap(),
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty()) add(Finding.NoPregen)
                 pregens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add(Finding.PregenTwice(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(Rulebook(pregens, armour, weapons, shields, monsters))
+            return Result.Built(Rulebook(pregens, armour, weapons, shields, monsters, items))
         }
     }
 }
+
+/** What [item] is: the content names every item a run's rules read. */
+internal fun Rulebook.itemNamed(item: ContentId): Item = checkNotNull(item(item)) { "No item $item in the content" }

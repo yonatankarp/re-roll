@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -17,7 +18,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 
 /** What happened to the D&D state. Each carries the outcome, never what the rules would work it out from. */
 sealed interface DndEvent : SystemEvent {
-    /** Something that happened to one actor: found treasure also adds to the party's gold. */
+    /** Something that happened to one actor: found treasure and trades also change the party's gold. */
     sealed interface ToActor : DndEvent {
         val actor: ActorId
     }
@@ -133,6 +134,27 @@ sealed interface DndEvent : SystemEvent {
 
         override fun toString(): String = "GearChanged(actor=$actor, stowed=$stowed)"
     }
+
+    /**
+     * The [actor] traded [item] with [merchant] for [price]: [bought] it, putting it in its pack when [stowed], as found
+     * gear goes, or sold it, a copy in the pack before one at hand. Buying spends the party's gold and counts against
+     * the merchant's stock; selling adds to the gold.
+     */
+    data class Traded(
+        override val actor: ActorId,
+        val merchant: Merchant,
+        val item: ContentId,
+        val price: Coins,
+        val bought: Boolean,
+        val stowed: Boolean,
+    ) : ToActor {
+        init {
+            require(bought || !stowed) { "Only what is bought goes in the pack" }
+        }
+    }
+
+    /** The [actor] used up one [item] it carried, as a potion drunk. */
+    data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
 
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent

@@ -217,6 +217,11 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.ItemUsed` {
+        <<data>>
+        +actor: ActorId
+        +item: ContentId
+    }
     class `DndEvent.Moved` {
         <<data>>
         +actor: ActorId
@@ -288,6 +293,15 @@ classDiagram
         <<sealed interface>>
         +actor: ActorId
     }
+    class `DndEvent.Traded` {
+        <<data>>
+        +actor: ActorId
+        +bought: Boolean
+        +item: ContentId
+        +merchant: Merchant
+        +price: Coins
+        +stowed: Boolean
+    }
     class `DndEvent.TreasureFound` {
         +actor: ActorId
         +gold: Coins
@@ -303,6 +317,7 @@ classDiagram
         +combat: Combat?
         +difficulty: Difficulty
         +gold: Coins
+        +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
     }
     class `Modifier` {
         <<sealed interface>>
@@ -333,12 +348,14 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
+    `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`

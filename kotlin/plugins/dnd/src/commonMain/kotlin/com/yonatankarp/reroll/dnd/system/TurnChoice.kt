@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /** What a creature can do when its turn comes, and the option that picks it. */
@@ -60,6 +61,11 @@ sealed interface TurnChoice {
                 }
                 return Option(Option.Id("flee"), label)
             }
+    }
+
+    /** [drinker] drinks the [potion] it has at hand, named [name], with its Bonus Action. */
+    data class Drink(val drinker: ActorId, val potion: ContentId, val name: String) : TurnChoice {
+        override val option get() = Option(Option.Id("item:$potion|${drinker.value}"), "Drink $name")
     }
 
     /** What taking a tactic spends: the turn's action, or its Bonus Action where a feature allows. */

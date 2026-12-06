@@ -2288,6 +2288,82 @@ Note: the Ring of Protection in the rearguard loot needs attunement to matter. A
 until then the ring is found and carried and does nothing — record as an owed item, and check with the oracle
 that TS also needs an attune step before it counts (it does: `canAttune`).
 
+Deviations (D22 as built, on lane 2; oracle `oracle-dnd-d22.ts`, its sections named below):
+- Built: `equipment.Item(name, cost?, healing?)` with `resale` (half the cost rounded down, null at nothing);
+  `Rulebook.of` takes every item (`items`, empty unless given) and answers `item(id)`; `treasure.Coins` gains `times`,
+  ordering and `toString` as TS's `coins` ("12 gp, 5 sp", "0 gp"); package `shop`: `Merchant` (a non-blank name, the
+  key what was sold is kept under) and `Shop(merchant, stock, discount 0..100)` with `Shop.Stock(item, price?,
+  quantity >= 1?)` and `priceOf` (stock price else the item's cost, less the discount, rounded half up, in `Long`);
+  effects `Treasure(gold, items, goldEach)`, `SpendGold`, `VisitShop` (the plan's `Shop`, renamed so it does not
+  shadow the class) and `Drink`; predicate `HasGold`; frames `GearStep(step, gold, items)`, `Equip`, `CarryOn`,
+  `ShopStep(step, shop)`, `Buy`, `Sell`, `LeaveShop`; resumes `GearChoice` and `ShopChoice`; events `Traded` and
+  `ItemUsed`; `DndState.shopBought`; `TurnChoice.Drink`; `Amount.doubledAverage`.
+- The fight's loot (D14b's owed gear step) is followed by the gear step: `fightOver` now returns the whole result,
+  the `TreasureFound` and next the `GearStep`, as TS's `checkCombatEnd` calls `treasure` ("a won fight's loot").
+- Deliberate differences from TS:
+  - One flat `Item`, not the plan's `Item.Gear` beside a magic item: the shipped Potion of Healing is a `magicItem`
+    with a cost and healing, and nothing this slice reads tells gear from a magic item. The plan's edge case "a
+    discount applies to non-magic items only" is not TS: the merchant's `discount` takes off every price, the potion's
+    too ("buy prices": 2.5 gp at 20% off is 2 gp); only the party's own discount (TS `partyDiscount`, `shopDiscount`
+    passives such as Crafter) spares magic items, and no shipped content has one, so it is not modelled. "A magic item
+    cannot be sold" is "an item with no cost fetches nothing" (`sellPriceCp`), which `resale` keeps.
+  - A stock price is `Coins`. TS takes gold pieces as a float and rounds `price * 100` (0.005 gp is 1 copper, 12.345
+    gp is 1235): that conversion is the content adapter's.
+  - The gear step after a find offers only `equip:`, as TS's `found` step does (it never offers `stow:` nor
+    attunement). Stowing and the gear step with nothing found are read only by the sheet (S10) and the short rest's
+    gear option: D23.
+  - Fractional gold: `spendGold` and `hasGold` take whole gold pieces from 1 (zod `int().min(1)`), and every purse
+    TS can reach sits on the copper grid, where its `round(x * 100) / 100` is exact ("gold folded": 9.99 gp sells for
+    1 copper to 10 gp and buys for 999 copper to 0.01 gp; 123456.78 gp less 100000 is 23456.78). So D12's and D13's
+    owed rounding for a scene's fare does not arise and is closed; `Coins` cannot hold an off-grid amount. D21's
+    costs (`combat/effects/costs.ts`) stay owed. `SpendGold` and `HasGold` take any amount above none, as `Coins`;
+    whole gold pieces are the adapter's to give.
+  - The policy leaves a shop. TS's bot never asks its policy at a shop: a shop decision is not among its `tactical`
+    ones, so the bot picks an option at random (`engine/tools/bot.ts`). Asked directly, TS's `decidePolicy` falls
+    through to its turn policy and takes the last option ("policy": it sells the shield the fighter wears).
+  - Drinking in a fight emits `ItemUsed` with the healing, not through a `UseItem` frame: TS's frame exists so darts
+    and rolls that look the action up again find the item; a potion's events come out in the same order either way.
+  - A potion at full health is not offered (TS offers it hidden, for older saves; saves are a clean break). The turn
+    still waits on it, as TS's `runAfterAction` counts any affordable action: a wizard at full health with its
+    action spent and a potion at hand is asked, with only the end of its turn to choose ("a wizard's turn").
+  - The answer to a gear step is checked against the options offered by the decision (the kernel's `Decision`);
+    TS's `gearAnswer` does not check it (an `equip:` of a ring not offered still stows). The shop re-checks a
+    purchase or sale against what is on offer when it runs, as TS's `shopAnswer` does.
+- Order the potion comes in a turn's options: where it was come by among the weapons at hand, before the Unarmed
+  Strike and spells (TS lists a character's actions by its distinct items at hand, potions and weapons alike).
+  TS's Second Wind sits between them, which comes with D24a.
+- Tests: 143 new (`TradedTest` 8, `ItemUsedTest` 3, `CoinsToldTest` 1, `CoinsTimesTest` 6, `ItemTest` 4,
+  `MerchantTest` 3, `ShopPriceTest` 7, `ShopTest` 5, `TreasureTest` 10, `FoundGearTest` 12, `EquipTest` 8,
+  `GearPolicyTest` 17, `DrinkTest` 9, `DrinkOfferedTest` 8, `DrinkInFightTest` 10, `ShopWaresTest` 11, `TradingTest`
+  11, `PurseTest` 6, `LootGearTest` 4), all values from the oracle. The shared rulebook of the tests now has every
+  item (`SrdItems.catalogue`), so the rearguard replay plays its gear step; its log is unchanged.
+- Mutation (`mutate-dnd-d22.py`, outputs `mutate-dnd-d22-*.out`, the final run `-f1` to `-f3`): 81 mutants against
+  D22's 19 test classes, the control (D14b's stand-off rounds) surviving as it should, 79 killed, one equivalent. The
+  first run of the first 78 killed 71: one did not compile and was replaced, and of the five survivors four were
+  killed by tests added for them (gold for each member and an enemy character; the gear step's gold after
+  `goldEach`; gear in the pack from an earlier find; two dice that average more than one larger die). The equivalent
+  one: "a better weapon at a worse Armor Class" can't arise from one item put on, since armour never changes a
+  weapon's hit and a weapon never changes the Armor Class. The best weapon at hand is tested with the deciding weapon first, last and
+  weakest (mutants 78 to 80). Putting on a shield stows the shield worn, which with the one SRD shield can't be told
+  from keeping it.
+
+Owed by later slices (from D22):
+- S10 (scene actions from the sheet): changing gear, drinking and the TS `changeGear` effect as sheet actions
+  (`sceneGearActions`); the `Drink` effect is built and is what the sheet will call.
+- D23: `stow:` and the gear step with nothing found (the short rest's gear option).
+- D36: attunement (the Ring of Protection is found and carried and does nothing; TS also needs the attune step
+  before its +1 counts, "the ring of protection": AC 19 carried, 20 attuned), curses that bind an item (`boundTo`,
+  which hides a sale and a stow), an item's pools rolled as it is found or bought (`gainRolls`).
+- `Item.Id` (owed by D12): still the kernel's `ContentId`. The rename touches `Actor.Inventory`, the events, the
+  encounter's loot and the pregens, files the combat lane edits at the same time: a decision for the coordinator,
+  once both lanes are integrated.
+- The party's own shop discount (`partyDiscount`, Crafter): with the slice that plays that feat's passive.
+- Tool checks and tool proficiency (passed on by D13): no shipped adventure has a tool check; D42 (tools).
+- Content checks of the items a treasure or a shop names (TS `checking loot`): the YAML adapter.
+- `Rulebook.of`'s `items` defaults to none so the rulebooks built before D22 stay as they were, but a rulebook with no
+  items fails the first gear step after a find or any shop (`itemNamed`): the YAML adapter, which gives every item,
+  or the integration drops the default.
+
 **D23. Rests.** Size M.
 Scope: which rests are on offer, a short rest (spending Hit Dice by decision, companions spending theirs), a long
 rest, what each gives back, and the hours that pass.

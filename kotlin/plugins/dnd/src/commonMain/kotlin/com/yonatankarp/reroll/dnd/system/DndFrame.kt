@@ -4,7 +4,10 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
 /** A step the D&D rules run themselves. */
@@ -62,4 +65,48 @@ sealed interface DndFrame : SystemFrame {
 
     /** Whether the fight is over: one side beaten, or the player's character dead. */
     data object CheckCombatEnd : DndFrame
+
+    /**
+     * The player's character chooses what to put on of what was just found, the [gold] and the [items], having chosen
+     * [step] times already.
+     */
+    class GearStep(val step: Int, val gold: Coins, items: List<ContentId>) : DndFrame {
+        val items: List<ContentId> = items.toList()
+
+        init {
+            require(step >= 0) { "A choice has been made no times or more, not $step" }
+        }
+
+        /** The same choice, once more. */
+        internal fun next(): GearStep = GearStep(step + 1, gold, items)
+
+        override fun equals(other: Any?): Boolean =
+            other is GearStep && other.step == step && other.gold == gold && other.items == items
+
+        override fun hashCode(): Int = listOf(step, gold, items).hashCode()
+
+        override fun toString(): String = "GearStep(step=$step, gold=$gold, items=$items)"
+    }
+
+    /** The player's character takes [item] from its pack and puts it on, then chooses again after [step]. */
+    data class Equip(val item: ContentId, val step: GearStep) : DndFrame
+
+    /** The player's character keeps its gear as it is. */
+    data object CarryOn : DndFrame
+
+    /** The player is shown the wares of [shop], having traded there [step] times already. */
+    data class ShopStep(val step: Int, val shop: Shop) : DndFrame {
+        init {
+            require(step >= 0) { "A trade has been made no times or more, not $step" }
+        }
+    }
+
+    /** The player buys [item] at the shop of [step], then is shown its wares again. */
+    data class Buy(val item: ContentId, val step: ShopStep) : DndFrame
+
+    /** The player sells [item] at the shop of [step], then is shown its wares again. */
+    data class Sell(val item: ContentId, val step: ShopStep) : DndFrame
+
+    /** The player leaves the shop. */
+    data object LeaveShop : DndFrame
 }

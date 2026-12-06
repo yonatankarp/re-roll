@@ -18,9 +18,30 @@ classDiagram
     class `DndEffect` {
         <<sealed interface>>
     }
+    class `DndEffect.Drink` {
+        <<data>>
+        +potion: ContentId
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.GrantInspiration` {
         <<data object>>
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.SpendGold` {
+        <<data>>
+        +gold: Coins
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.Treasure` {
+        +gold: Coins
+        +goldEach: Coins
+        +items: List#lt;ContentId#gt;
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.VisitShop` {
+        <<data>>
+        +references: List#lt;ContentId#gt;
+        +shop: Shop
     }
     class `DndFrame` {
         <<sealed interface>>
@@ -43,6 +64,14 @@ classDiagram
         +attacker: ActorId
         +target: ActorId
     }
+    class `DndFrame.Buy` {
+        <<data>>
+        +item: ContentId
+        +step: DndFrame.ShopStep
+    }
+    class `DndFrame.CarryOn` {
+        <<data object>>
+    }
     class `DndFrame.CharacterChosen` {
         +pregen: Pregen
     }
@@ -51,6 +80,11 @@ classDiagram
     }
     class `DndFrame.EndTurn` {
         <<data object>>
+    }
+    class `DndFrame.Equip` {
+        <<data>>
+        +item: ContentId
+        +step: DndFrame.GearStep
     }
     class `DndFrame.Escape` {
         <<data>>
@@ -62,9 +96,18 @@ classDiagram
         +feet: Int
         +to: Square
     }
+    class `DndFrame.GearStep` {
+        +gold: Coins
+        +items: List#lt;ContentId#gt;
+        ~next() DndFrame.GearStep
+        +step: Int
+    }
     class `DndFrame.KeepTheMiss` {
         <<data>>
         +attacker: ActorId
+    }
+    class `DndFrame.LeaveShop` {
+        <<data object>>
     }
     class `DndFrame.Move` {
         <<data>>
@@ -77,6 +120,16 @@ classDiagram
         +attacker: ActorId
         +target: ActorId
     }
+    class `DndFrame.Sell` {
+        <<data>>
+        +item: ContentId
+        +step: DndFrame.ShopStep
+    }
+    class `DndFrame.ShopStep` {
+        <<data>>
+        +shop: Shop
+        +step: Int
+    }
     class `DndFrame.Stay` {
         <<data>>
         +actor: ActorId
@@ -88,6 +141,10 @@ classDiagram
     }
     class `DndPredicate` {
         <<sealed interface>>
+    }
+    class `DndPredicate.HasGold` {
+        <<data>>
+        +atLeast: Coins
     }
     class `DndPredicate.HasInspiration` {
         <<data object>>
@@ -105,6 +162,19 @@ classDiagram
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+    }
+    class `GearChoice` {
+        +CARRY_ON: Option$
+        +answered(answer: Option.Id) DndFrame
+        +equippable: List#lt;GearChoice.Equippable#gt;
+        +options: List#lt;Option#gt;
+        +step: DndFrame.GearStep
+    }
+    class `GearChoice.Equippable` {
+        <<data>>
+        +item: ContentId
+        +name: String
+        +option: Option
     }
     class `MissedAttack` {
         +action: KnownAction.Id
@@ -126,8 +196,9 @@ classDiagram
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         +isGear(item: ContentId) Boolean
+        +item(item: ContentId) Item?
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         +shield(item: ContentId) Shield?
         +weapon(item: ContentId) Weapon?
@@ -150,6 +221,20 @@ classDiagram
     }
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
+    }
+    class `ShopChoice` {
+        +LEAVE: Option$
+        +answered(answer: Option.Id) DndFrame
+        +buys: List#lt;ShopChoice.Offer#gt;
+        +options: List#lt;Option#gt;
+        +sells: List#lt;ShopChoice.Offer#gt;
+        +step: DndFrame.ShopStep
+    }
+    class `ShopChoice.Offer` {
+        <<data>>
+        +item: ContentId
+        +name: String
+        +price: Coins
     }
     class `TurnChoice` {
         <<sealed interface>>
@@ -174,6 +259,13 @@ classDiagram
         <<data>>
         +option: Option
         +spending: TurnChoice.Spending
+    }
+    class `TurnChoice.Drink` {
+        <<data>>
+        +drinker: ActorId
+        +name: String
+        +option: Option
+        +potion: ContentId
     }
     class `TurnChoice.Flee` {
         <<data>>
@@ -228,24 +320,38 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +choices: List#lt;TurnChoice#gt;
     }
+    `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndEffect` <|.. `DndEffect.SpendGold`
+    `DndEffect` <|.. `DndEffect.Treasure`
+    `DndEffect` <|.. `DndEffect.VisitShop`
     `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.AttackRoll`
+    `DndFrame` <|.. `DndFrame.Buy`
+    `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.EndTurn`
+    `DndFrame` <|.. `DndFrame.Equip`
     `DndFrame` <|.. `DndFrame.Escape`
     `DndFrame` <|.. `DndFrame.FinishMove`
+    `DndFrame` <|.. `DndFrame.GearStep`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
+    `DndFrame` <|.. `DndFrame.LeaveShop`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.Reroll`
+    `DndFrame` <|.. `DndFrame.Sell`
+    `DndFrame` <|.. `DndFrame.ShopStep`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.TakeAction`
+    `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `ChooseCharacter`
+    `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
+    `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `TurnOf`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
@@ -262,15 +368,23 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Flee`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.Pass`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Use`
+    `DndFrame.Buy` --> `DndFrame.ShopStep` : step
+    `DndFrame.Equip` --> `DndFrame.GearStep` : step
+    `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
+    `GearChoice` *-- `GearChoice.Equippable` : equippable
+    `GearChoice` --> `DndFrame.GearStep` : step
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
+    `ShopChoice` --> `DndFrame.ShopStep` : step
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending
     `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
     `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending
