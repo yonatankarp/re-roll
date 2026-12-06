@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.formula.FakeNumbers
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -44,6 +47,31 @@ class SpellTest {
                 DiceExpression.of("1d6"),
             )
         }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cantrip adds its upgrade once for each time it has grown`() {
+        // Given: Fire Bolt's 1d10 adding 1d10, made-up cantrips of 2d8 adding 1d8 and of 1d6 adding 2d6, at each tier,
+        // as the dice a hit rolls
+        val table = listOf(
+            FIRE_BOLT to listOf("d10", "d10,d10", "d10,d10,d10", "d10,d10,d10,d10"),
+            aMadeUpCantrip("two-eights", "2d8", "1d8") to listOf("d8,d8", "d8,d8,d8", "d8,d8,d8,d8", "d8,d8,d8,d8,d8"),
+            aMadeUpCantrip("one-six", "1d6", "2d6") to
+                listOf("d6", "d6,d6,d6", "d6,d6,d6,d6,d6", "d6,d6,d6,d6,d6,d6,d6"),
+        )
+        val expected = table.map { (_, dice) -> dice }
+
+        // When
+        val actual = table.map { (spell, _) ->
+            CantripTier.entries.map { tier ->
+                val dice = SeededDice(RngState.fromSeed("roll-0"))
+                spell.damageAt(tier).amount.roll(FakeNumbers(), dice, times = 1)
+                dice.rolls.joinToString(",") { "d${it.below}" }
+            }
+        }
 
         // Then
         assertEquals(expected, actual)

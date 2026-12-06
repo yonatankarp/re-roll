@@ -5,26 +5,13 @@ import kotlin.test.assertEquals
 
 class DamageTest {
     @Test
-    fun `temporary hit points take the damage before hit points`() {
+    fun `temporary hit points take damage first`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 5)
-        val expected = aFighterAt(hp = 10, tempHp = 2)
+        val creature = hero(tempHp = 5)
+        val expected = hero(tempHp = 2)
 
         // When
-        val actual = fighter.after(damage(3))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `temporary hit points that exactly take the damage leave hit points untouched`() {
-        // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 4)
-        val expected = aFighterAt(hp = 10)
-
-        // When
-        val actual = fighter.after(damage(4))
+        val actual = creature.after(damaged(HERO, 3))
 
         // Then
         assertEquals(expected, actual)
@@ -33,167 +20,271 @@ class DamageTest {
     @Test
     fun `damage past the temporary hit points comes off the hit points`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 2)
-        val expected = aFighterAt(hp = 8)
+        val creature = hero(tempHp = 2)
+        val expected = hero(hp = 8)
 
         // When
-        val actual = fighter.after(damage(4))
+        val actual = creature.after(damaged(HERO, 4))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `no damage changes nothing`() {
+    fun `the largest damage takes every temporary hit point and every hit point`() {
         // Given
-        val fighter = aFighterAt(hp = 8)
-        val expected = aFighterAt(hp = 8)
+        val creature = hero(tempHp = 3)
+        val expected = aDyingHero()
 
         // When
-        val actual = fighter.after(damage(0))
+        val actual = creature.after(damaged(HERO, Int.MAX_VALUE))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `damage of exactly the hit points left drops a fighter to 0 with no failed death save`() {
+    fun `a critical hit on a dying party member fails two death saves and can kill it`() {
         // Given
-        val fighter = aFighterAt(hp = 8)
-        val expected = aDyingFighter()
+        val creature = aDyingHero(failures = 1)
+        val expected = aHeroDeadOfFailures()
 
         // When
-        val actual = fighter.after(damage(8))
+        val actual = creature.after(damaged(HERO, 1, critical = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `damage past the hit points left stops at 0`() {
+    fun `no damage on a dying party member fails nothing even on a critical hit`() {
         // Given
-        val fighter = aFighterAt(hp = 4)
-        val expected = aDyingFighter()
+        val creature = aDyingHero()
+        val expected = aDyingHero()
 
         // When
-        val actual = fighter.after(damage(10))
+        val actual = creature.after(damaged(HERO, 0, critical = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the largest damage there is takes all temporary hit points and hit points`() {
+    fun `damage its temporary hit points take fails no death save`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 3)
-        val expected = aDyingFighter()
+        val creature = aDyingHero(tempHp = 3)
+        val expected = aDyingHero(tempHp = 1)
 
         // When
-        val actual = fighter.after(damage(Int.MAX_VALUE))
+        val actual = creature.after(damaged(HERO, 2, critical = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a goblin dropped to 0 takes no failed death save`() {
+    fun `damage past a dying creature's temporary hit points fails a death save`() {
         // Given
-        val goblin = aGoblinAt(hp = 7)
-        val expected = aGoblinAt(hp = 0)
+        val creature = aDyingHero(tempHp = 1)
+        val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = goblin.after(damage(7, to = GOBLIN))
+        val actual = creature.after(damaged(HERO, 2))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `massive damage kills a fighter outright with three failed death saves`() {
+    fun `failures from hits stop at three`() {
         // Given
-        val fighter = aFighterAt(hp = 5)
-        val expected = aDeadFighter()
+        val creature = aDyingHero(failures = 2)
+        val expected = aHeroDeadOfFailures()
 
         // When
-        val actual = fighter.after(massiveDamage(30))
+        val actual = creature.after(damaged(HERO, 5, critical = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `massive damage gives a goblin three failed death saves too`() {
+    fun `a hit on a dying enemy fails no death save`() {
         // Given
-        val goblin = aGoblinAt(hp = 7)
-        val expected = aGoblinAt(hp = 0, failures = 3)
+        val creature = foe(hp = 0)
+        val expected = foe(hp = 0)
 
         // When
-        val actual = goblin.after(massiveDamage(30, to = GOBLIN))
+        val actual = creature.after(damaged(FOE, 3, critical = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `massive damage the temporary hit points take in full still fails three death saves`() {
+    fun `massive damage on a party member is three failures`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 5)
-        val expected = aFighterAt(hp = 10, tempHp = 2, failures = 3)
+        val creature = hero(hp = 5)
+        val expected = aHeroDeadOfFailures()
 
         // When
-        val actual = fighter.after(massiveDamage(3))
+        val actual = creature.after(damaged(HERO, 30, massive = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `massive damage fails three death saves even when hit points are left`() {
+    fun `massive damage on an enemy is three failures too`() {
         // Given
-        val fighter = aFighterAt(hp = 20)
-        val expected = aFighterAt(hp = 17, failures = 3)
+        val creature = foe()
+        val expected = foe(hp = 0, failures = 3)
 
         // When
-        val actual = fighter.after(massiveDamage(3))
+        val actual = creature.after(damaged(FOE, 30, massive = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a fighter with three failed death saves dies when damage drops it to 0`() {
+    fun `massive damage leaves three failures even above 0 hit points`() {
         // Given
-        val fighter = aFighterAt(hp = 17, failures = 3)
-        val expected = aDeadFighter()
+        val creature = hero(hp = 20)
+        val expected = hero(hp = 17, failures = 3)
 
         // When
-        val actual = fighter.after(damage(17))
+        val actual = creature.after(damaged(HERO, 3, massive = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `massive damage to a dying fighter keeps its successes and fails three`() {
+    fun `massive damage on a dying creature keeps its successes`() {
         // Given
-        val fighter = aDyingFighter(successes = 2, failures = 1)
-        val expected = aDeadFighter(successes = 2)
+        val creature = aDyingHero(successes = 2, failures = 1)
+        val expected = aHeroDeadOfFailures(successes = 2)
 
         // When
-        val actual = fighter.after(massiveDamage(2, critical = true))
+        val actual = creature.after(damaged(HERO, 2, critical = true, massive = true))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `massive damage to a stable fighter takes its successes too`() {
+    fun `a hit on a stable creature starts its death saves again from that hit`() {
         // Given
-        val fighter = aStableFighter()
-        val expected = aDeadFighter()
+        val creature = aStableHero()
+        val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = fighter.after(massiveDamage(1))
+        val actual = creature.after(damaged(HERO, 1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a critical hit on a stable creature starts again from two failures`() {
+        // Given
+        val creature = aStableHero()
+        val expected = aDyingHero(failures = 2)
+
+        // When
+        val actual = creature.after(damaged(HERO, 1, critical = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit on a stable creature with a failure starts again from the hit alone`() {
+        // Given
+        val creature = aStableHero(failures = 1)
+        val expected = aDyingHero(failures = 1)
+
+        // When
+        val actual = creature.after(damaged(HERO, 1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a critical hit on a stable creature with two failures starts again from two`() {
+        // Given
+        val creature = aStableHero(failures = 2)
+        val expected = aDyingHero(failures = 2)
+
+        // When
+        val actual = creature.after(damaged(HERO, 1, critical = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `massive damage on a stable creature takes its successes too`() {
+        // Given
+        val creature = aStableHero()
+        val expected = aHeroDeadOfFailures()
+
+        // When
+        val actual = creature.after(damaged(HERO, 1, massive = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage its temporary hit points take leaves a stable creature stable`() {
+        // Given
+        val creature = aStableHero(tempHp = 4)
+        val expected = aStableHero()
+
+        // When
+        val actual = creature.after(damaged(HERO, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no damage leaves a stable creature stable`() {
+        // Given
+        val creature = aStableHero()
+        val expected = aStableHero()
+
+        // When
+        val actual = creature.after(damaged(HERO, 0))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit on a creature dead of three failures keeps its successes`() {
+        // Given
+        val creature = aHeroDeadOfFailures(successes = 3)
+        val expected = aHeroDeadOfFailures(successes = 3)
+
+        // When
+        val actual = creature.after(damaged(HERO, 1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dropping to 0 fails no death save but the next hit does`() {
+        // Given
+        val creature = hero(hp = 1)
+        val expected = aDyingHero(failures = 1)
+
+        // When
+        val actual = creature.after(damaged(HERO, 1), damaged(HERO, 1))
 
         // Then
         assertEquals(expected, actual)

@@ -6,104 +6,104 @@ import kotlin.test.assertFailsWith
 
 class HealingTest {
     @Test
-    fun `healing a dying fighter brings it back and clears its death saves`() {
+    fun `healing a dying creature brings it back and clears its death saves`() {
         // Given
-        val fighter = aDyingFighter(successes = 2, failures = 2)
-        val expected = aFighterAt(hp = 3)
+        val creature = aDyingHero(successes = 2, failures = 2)
+        val expected = hero(hp = 3)
 
         // When
-        val actual = fighter.after(healing(3))
+        val actual = creature.after(DndEvent.Healed(HERO, 3))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `healing by 0 at 0 hit points clears the death saves`() {
+    fun `healing a dying creature by nothing still clears its death saves`() {
         // Given
-        val fighter = aDyingFighter(successes = 1, failures = 2)
-        val expected = aDyingFighter()
+        val creature = aDyingHero(successes = 1, failures = 2)
+        val expected = aDyingHero()
 
         // When
-        val actual = fighter.after(healing(0))
+        val actual = creature.after(DndEvent.Healed(HERO, 0))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `healing adds its amount to the hit points`() {
+    fun `healing a creature that is up clears its death saves`() {
         // Given
-        val fighter = aFighterAt(hp = 4)
-        val expected = aFighterAt(hp = 9)
+        val creature = hero(hp = 4, successes = 1, failures = 1)
+        val expected = hero(hp = 6)
 
         // When
-        val actual = fighter.after(healing(5))
+        val actual = creature.after(DndEvent.Healed(HERO, 2))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `healing a fighter that is up clears its death saves`() {
+    fun `healing a stable creature brings it back`() {
         // Given
-        val fighter = aFighterAt(hp = 4, successes = 1, failures = 1)
-        val expected = aFighterAt(hp = 6)
+        val creature = aStableHero()
+        val expected = hero(hp = 1)
 
         // When
-        val actual = fighter.after(healing(2))
+        val actual = creature.after(DndEvent.Healed(HERO, 1))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `healing a stable fighter brings it back with no death saves`() {
+    fun `healing an enemy at 0 brings it back`() {
         // Given
-        val fighter = aStableFighter()
-        val expected = aFighterAt(hp = 1)
+        val creature = foe(hp = 0, failures = 1)
+        val expected = foe(hp = 4)
 
         // When
-        val actual = fighter.after(healing(1))
+        val actual = creature.after(DndEvent.Healed(FOE, 4))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `healing a goblin at 0 hit points brings it back and clears its death saves`() {
+    fun `healing up to the largest hit points is kept`() {
         // Given
-        val goblin = aGoblinAt(hp = 0, failures = 1)
-        val expected = aGoblinAt(hp = 4)
+        val creature = hero(hp = Int.MAX_VALUE - 5)
+        val expected = hero(hp = Int.MAX_VALUE)
 
         // When
-        val actual = goblin.after(healing(4, to = GOBLIN))
+        val actual = creature.after(DndEvent.Healed(HERO, 5))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `healing up to the largest hit points there are is kept`() {
+    fun `healing past the largest hit points fails`() {
         // Given
-        val fighter = aFighterAt(hp = Int.MAX_VALUE - 5)
-        val expected = aFighterAt(hp = Int.MAX_VALUE)
-
-        // When
-        val actual = fighter.after(healing(5))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `healing past the largest hit points there are fails`() {
-        // Given
-        val fighter = aFighterAt(hp = Int.MAX_VALUE - 5)
+        val creature = hero(hp = Int.MAX_VALUE - 5)
         val expected = "Hit Points can't go past ${Int.MAX_VALUE}"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { fighter.after(healing(6)) }.message
+        val actual = assertFailsWith<IllegalStateException> { creature.after(DndEvent.Healed(HERO, 6)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `healing keeps the temporary hit points`() {
+        // Given
+        val creature = hero(hp = 4, tempHp = 3)
+        val expected = hero(hp = 6, tempHp = 3)
+
+        // When
+        val actual = creature.after(DndEvent.Healed(HERO, 2))
 
         // Then
         assertEquals(expected, actual)

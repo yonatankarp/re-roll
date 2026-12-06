@@ -8,35 +8,24 @@ import kotlin.test.assertNotEquals
 
 class DndStateTest {
     @Test
-    fun `an event changes only its own actor`() {
+    fun `an event for a creature not in the state fails`() {
         // Given
-        val state = DndState(listOf(aFighterAt(hp = 3), aGoblinAt(hp = 7, tempHp = 2)))
-        val expected = DndState(listOf(aDyingFighter(), aGoblinAt(hp = 7, tempHp = 2)))
-
-        // When
-        val actual = state.apply(damage(5))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an event for an actor not in the state fails`() {
-        // Given
-        val state = DndState(listOf(aFighterAt(hp = 10)))
+        val state = DndState(listOf(hero()))
         val expected = "Unknown actor nobody"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { state.apply(damage(1, to = ActorId("nobody"))) }.message
+        val actual = assertFailsWith<IllegalStateException> {
+            state.apply(damaged(ActorId("nobody"), 1))
+        }.message
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `two actors cannot share an id`() {
+    fun `two creatures cannot share an id`() {
         // Given
-        val actors = listOf(aFighterAt(hp = 10), aGoblinAt(hp = 7), aFighterAt(hp = 3))
+        val actors = listOf(hero(), foe(), hero(hp = 3))
         val expected = "Two actors share an id"
 
         // When
@@ -47,41 +36,48 @@ class DndStateTest {
     }
 
     @Test
-    fun `applying an event leaves the state it was applied to as it was`() {
+    fun `states with the same creatures are equal whatever their order`() {
         // Given
-        val state = DndState(listOf(aFighterAt(hp = 4), aGoblinAt(hp = 7)))
-        val expected = DndState(listOf(aFighterAt(hp = 4), aGoblinAt(hp = 7)))
-
-        // When
-        state.apply(damage(6))
-        val actual = state
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `states with the same actors are equal whatever their order`() {
-        // Given
-        val expected = DndState(listOf(aFighterAt(hp = 10), aGoblinAt(hp = 7)))
+        val expected = DndState(listOf(hero(), foe()))
         val expectedHash = expected.hashCode()
+        val expectedOther = DndState(listOf(hero(hp = 9), foe()))
 
         // When
-        val actual = DndState(listOf(aGoblinAt(hp = 7), aFighterAt(hp = 10)))
+        val actual = DndState(listOf(foe(), hero()))
         val actualHash = actual.hashCode()
 
         // Then
         assertEquals(expected, actual)
         assertEquals(expectedHash, actualHash)
+        assertNotEquals(expectedOther, actual)
     }
 
     @Test
-    fun `states whose actors differ are not equal`() {
+    fun `events on one creature leave another as it was`() {
         // Given
-        val expected = DndState(listOf(aFighterAt(hp = 9), aGoblinAt(hp = 7)))
+        val state = DndState(listOf(hero(), foe(tempHp = 2)))
+        val expected = foe(tempHp = 2)
 
         // When
-        val actual = DndState(listOf(aGoblinAt(hp = 7), aFighterAt(hp = 10)))
+        val actual = state.after(
+            damaged(HERO, 4),
+            DndEvent.Healed(HERO, 1),
+            DndEvent.TempHpGained(HERO, 3),
+            DndEvent.DeathSaveRolled(HERO, 15, 15),
+            DndEvent.Stabilized(HERO),
+        ).actors.getValue(FOE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `states with different gold are not the same`() {
+        // Given
+        val expected = DndState(listOf(hero()), gold(1))
+
+        // When
+        val actual = DndState(listOf(hero()), gold(2))
 
         // Then
         assertNotEquals(expected, actual)

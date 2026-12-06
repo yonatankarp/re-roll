@@ -6,75 +6,39 @@ import kotlin.test.assertFailsWith
 
 class DndEventTest {
     @Test
-    fun `damage is never below 0`() {
+    fun `an amount of damage healing or temporary hit points is never below zero`() {
         // Given
-        val expected = "Damage can't be -1"
+        val table = listOf<Pair<() -> DndEvent, String>>(
+            { damaged(HERO, -1) } to "Damage can't be -1",
+            { damaged(HERO, Int.MIN_VALUE, critical = true, massive = true) } to "Damage can't be ${Int.MIN_VALUE}",
+            { DndEvent.Healed(HERO, -1) } to "Healing can't be -1",
+            { DndEvent.Healed(HERO, Int.MIN_VALUE) } to "Healing can't be ${Int.MIN_VALUE}",
+            { DndEvent.TempHpGained(HERO, -1) } to "Temporary Hit Points can't be -1",
+            { DndEvent.TempHpGained(HERO, Int.MIN_VALUE) } to "Temporary Hit Points can't be ${Int.MIN_VALUE}",
+        )
+        val expected = table.map { it.second }
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { damage(-1) }.message
+        val actual = table.map { (event, _) -> assertFailsWith<IllegalArgumentException> { event() }.message }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `no damage and the largest there is are damage`() {
+    fun `no amount and the largest are amounts`() {
         // Given
         val table = listOf(0, Int.MAX_VALUE)
-        val expected = table
+        val expected = table.map { listOf(it, it, it) }
 
         // When
-        val actual = table.map { damage(it).amount }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `healing is never below 0`() {
-        // Given
-        val expected = "Healing can't be -1"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> { healing(-1) }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `no healing and the largest there is are healing`() {
-        // Given
-        val table = listOf(0, Int.MAX_VALUE)
-        val expected = table
-
-        // When
-        val actual = table.map { healing(it).amount }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `temporary hit points gained are never below 0`() {
-        // Given
-        val expected = "Temporary Hit Points can't be -1"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> { temporaryHitPoints(-1) }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `no temporary hit points and the largest there are are gained`() {
-        // Given
-        val table = listOf(0, Int.MAX_VALUE)
-        val expected = table
-
-        // When
-        val actual = table.map { temporaryHitPoints(it).amount }
+        val actual = table.map { amount ->
+            listOf(
+                damaged(HERO, amount).amount,
+                DndEvent.Healed(HERO, amount).amount,
+                DndEvent.TempHpGained(HERO, amount).amount,
+            )
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -87,7 +51,7 @@ class DndEventTest {
         val expected = table
 
         // When
-        val actual = table.map { aDeathSave(counts = it).counts }
+        val actual = table.map { DndEvent.DeathSaveRolled(HERO, counts = it, total = it).counts }
 
         // Then
         assertEquals(expected, actual)
@@ -99,12 +63,13 @@ class DndEventTest {
         val table = listOf(
             0 to "A d20 counts as 1 to 20, not 0",
             21 to "A d20 counts as 1 to 20, not 21",
+            Int.MIN_VALUE to "A d20 counts as 1 to 20, not ${Int.MIN_VALUE}",
         )
         val expected = table.map { it.second }
 
         // When
         val actual = table.map { (counts, _) ->
-            assertFailsWith<IllegalArgumentException> { aDeathSave(counts) }.message
+            assertFailsWith<IllegalArgumentException> { DndEvent.DeathSaveRolled(HERO, counts, total = 10) }.message
         }
 
         // Then

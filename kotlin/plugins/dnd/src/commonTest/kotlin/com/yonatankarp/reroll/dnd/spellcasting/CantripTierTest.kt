@@ -26,16 +26,4 @@ class CantripTierTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `each tier adds one more upgrade than the last`() {
-        // Given
-        val expected = listOf(0, 1, 2, 3)
-
-        // When
-        val actual = CantripTier.entries.map { it.upgrades }
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

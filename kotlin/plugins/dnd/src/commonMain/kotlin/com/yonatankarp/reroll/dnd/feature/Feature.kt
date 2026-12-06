@@ -11,7 +11,5 @@ class Feature(val id: Id, passives: List<Passive>) {
     val passives: List<Passive> = passives.toList()
 
     @JvmInline
-    value class Id(private val id: ContentId) {
-        override fun toString(): String = id.toString()
-    }
+    value class Id(private val id: ContentId)
 }

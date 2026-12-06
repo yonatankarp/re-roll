@@ -35,10 +35,14 @@ class Character(private val build: CharacterBuild, private val species: Species,
     /** The proficiency bonus at the character's level, all its classes counted. */
     val proficiency: Int = level.proficiencyBonus
 
-    /** The ability of the casting class with the most levels, the first taken of equals; null for no caster. */
+    /**
+     * The ability of the casting class with the most levels, the first taken of equals. A character with no casting
+     * class who knows spells casts them with the best of Intelligence, Wisdom and Charisma; one who knows none has none.
+     */
     val spellAbility: Ability? = build.classes.filter { it.spellcastingAbility != null }
         .sortedByDescending { build.classLevels.getValue(it.id).value }
         .firstOrNull()?.spellcastingAbility
+        ?: build.abilities.bestMental().takeIf { build.spells.isNotEmpty() }
 
     private val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
 

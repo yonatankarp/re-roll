@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.formula.FakeNumbers
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
@@ -61,6 +62,20 @@ fun theCleric(level: Int = 1, gear: List<Equipped> = CLERIC_GEAR) =
 
 fun theWizard(level: Int = 1, gear: List<Equipped> = WIZARD_GEAR) =
     Character(wizardPregen(level).built(), HUMAN, gear)
+
+/** The fighter pregen answering [spell] at its level, though no class of its casts. */
+fun theFighterKnowing(spell: Spell) = Character(
+    buildOf(
+        abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+        listOf(level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight), spells(spell))),
+    ).built(),
+    HUMAN,
+    FIGHTER_GEAR,
+)
+
+/** The wizard pregen's scores with the given levels. */
+fun aWizardWith(levels: List<CharacterBuild.LevelEntry>) =
+    Character(buildOf(wizardScores, SAGE, wizardIncrease, levels).built(), HUMAN, WIZARD_GEAR)
 
 /** The fighter pregen with another base Strength score, before the background's +2. */
 fun theFighterWithStrength(strength: Int, gear: List<Equipped>, species: Species = HUMAN) = Character(
@@ -126,14 +141,4 @@ fun rolled(action: KnownAction, abilities: AbilityScores): List<String> = action
     val dice = SeededDice(RngState.fromSeed("roll-0"))
     val total = damage.amount.roll(FakeNumbers(abilities = abilities), dice, times = 1)
     "${damage.type} $total:" + dice.rolls.joinToString(",") { "d${it.below}" }
-}
-
-/** An action as its id, its bonus to hit, and each damage rolled once on the seed roll-0 as type total:dice drawn. */
-fun described(action: KnownAction, abilities: AbilityScores): String {
-    val rolls = action.attack.damage.joinToString(" ; ") { damage ->
-        val dice = SeededDice(RngState.fromSeed("roll-0"))
-        val total = damage.amount.roll(FakeNumbers(abilities = abilities), dice, times = 1)
-        "${damage.type} $total:" + dice.rolls.joinToString(",") { "d${it.below}" }
-    }
-    return "${action.id} +${action.attack.bonus} $rolls"
 }

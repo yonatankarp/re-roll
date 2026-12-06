@@ -2,44 +2,79 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
-val FIGHTER = ActorId("fighter")
-val GOBLIN = ActorId("goblin")
+val HERO = ActorId("hero")
+val FOE = ActorId("foe")
 
-/** A fighter of the party at [hp] Hit Points, with no Temporary Hit Points or Death Saving Throws unless given. */
-fun aFighterAt(hp: Int, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    Actor(FIGHTER, Actor.Side.Party, hp, tempHp, Actor.DeathSaves(successes, failures))
+/** An actor for a test: a party member at 10 Hit Points, with nothing else, unless the test says otherwise. */
+fun actor(
+    id: ActorId = HERO,
+    side: Actor.Side = Actor.Side.Party,
+    hp: Int = 10,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = Actor(
+    id, side, hp, tempHp, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion),
+    budget, usedThisTurn, spent, inventory,
+)
 
-/** The fighter at 0 Hit Points, making Death Saving Throws. */
-fun aDyingFighter(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
-    aFighterAt(hp = 0, tempHp = tempHp, successes = successes, failures = failures)
+/** A turn with its action, Bonus Action and Reaction all still to use. */
+val FULL_TURN = Actor.Budget(action = true, bonusAction = true, reaction = true)
 
-/** The fighter at 0 Hit Points with three successes: no more Death Saving Throws. */
-fun aStableFighter(failures: Int = 0, tempHp: Int = 0) =
-    aDyingFighter(successes = 3, failures = failures, tempHp = tempHp)
+fun hero(
+    hp: Int = 10,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = actor(
+    HERO, Actor.Side.Party, hp, tempHp, successes, failures, effects, exhaustion,
+    budget, usedThisTurn, spent, inventory,
+)
 
-/** The fighter at 0 Hit Points with three failures. */
-fun aDeadFighter(successes: Int = 0) = aDyingFighter(successes = successes, failures = 3)
+/** An enemy at 7 Hit Points, as a goblin, unless the test says otherwise. */
+fun foe(
+    hp: Int = 7,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = actor(
+    FOE, Actor.Side.Enemy, hp, tempHp, successes, failures, effects, exhaustion,
+    budget, usedThisTurn, spent, inventory,
+)
 
-/** A goblin, an enemy, at [hp] Hit Points. */
-fun aGoblinAt(hp: Int, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    Actor(GOBLIN, Actor.Side.Enemy, hp, tempHp, Actor.DeathSaves(successes, failures))
+fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
+    DndEvent.Damaged(actor, amount, critical, massive)
 
-fun damage(amount: Int, to: ActorId = FIGHTER) = DndEvent.Damaged(to, amount, critical = false, massive = false)
+/** A party member at 0 Hit Points making Death Saving Throws, with no counts unless the test says otherwise. */
+fun aDyingHero(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
+    hero(hp = 0, tempHp = tempHp, successes = successes, failures = failures)
 
-fun aCriticalHit(amount: Int, to: ActorId = FIGHTER) = DndEvent.Damaged(to, amount, critical = true, massive = false)
+/** A party member at 0 Hit Points dead of three failed Death Saving Throws, with no success unless the test says so. */
+fun aHeroDeadOfFailures(successes: Int = 0) = hero(hp = 0, successes = successes, failures = 3)
 
-/** Damage enough to kill outright, as three failed Death Saving Throws. */
-fun massiveDamage(amount: Int, critical: Boolean = false, to: ActorId = FIGHTER) =
-    DndEvent.Damaged(to, amount, critical, massive = true)
+/** A party member at 0 Hit Points made Stable: three successes and no failure unless the test says otherwise. */
+fun aStableHero(failures: Int = 0, tempHp: Int = 0) = hero(hp = 0, tempHp = tempHp, successes = 3, failures = failures)
 
-fun healing(amount: Int, to: ActorId = FIGHTER) = DndEvent.Healed(to, amount)
+/** The creature after each of [events] in turn. */
+fun Actor.after(vararg events: DndEvent): Actor = DndState(listOf(this)).after(*events).actors.getValue(id)
 
-fun temporaryHitPoints(amount: Int, to: ActorId = FIGHTER) = DndEvent.TempHpGained(to, amount)
-
-/** A Death Saving Throw whose d20 [counts] as that face, [total] with what is added. */
-fun aDeathSave(counts: Int, total: Int = counts, by: ActorId = FIGHTER) = DndEvent.DeathSaveRolled(by, counts, total)
-
-fun stabilising(who: ActorId = FIGHTER) = DndEvent.Stabilized(who)
-
-/** The actor as it is after [event], in a state that holds it alone. */
-fun Actor.after(event: DndEvent): Actor = DndState(listOf(this)).apply(event).actors.getValue(id)
+/** The same creature with these effects on it instead. */
+fun Actor.withEffects(vararg effects: ActiveEffect): Actor = copy(effects = effects.toList())

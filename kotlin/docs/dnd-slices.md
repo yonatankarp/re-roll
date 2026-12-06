@@ -965,9 +965,16 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     and proficiency): D13.
   - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
     when those tests next change.
+  - The `Subclass` answer: the slice that plays the first subclass feature changing a number (a subclass's spells or
+    features in D21, or the Champion's Improved Critical with the attack roll, D13). The background's feat (Savage
+    Attacker for the Soldier, Alert for the Criminal's Versatile pick aside): the slice that models feats a build
+    takes without answering them, with the Rulebook's lookup of a background by id.
+- Tidy after round 2: Defense before Alert in one answer counts too (the validator's survivor, the last feat of an
+  answer read alone); the two tests asserting a pair are split; `Feature.Id` prints nothing (no reader).
 
-Review findings open, owned by `claude/kotlin-dnd-rules`: `Species(speed)` accepts a negative speed; `Equipped`, read
-only by `Character`, could nest as `Character.Equipped` (rule 10, judgement).
+Review findings from the engine track: `Species(speed)` accepts a negative speed, kept as TS (its schema takes any
+integer and no shipped species has one); `Equipped`, read only by `Character`, could nest as `Character.Equipped`
+(rule 10, judgement): still open, for the slice that next changes `Character`.
 
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip
@@ -1005,8 +1012,10 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
 - `CharacterClass` gains `spellcastingAbility` (TS `spellcasting.ability`; no srd52 subclass casts). The character's
   `spellAbility` is that of the casting class with the most levels, the first taken of equals (TS sorts its classes
   by level, a stable sort); `spellSaveDc` is 8 plus the proficiency bonus and that modifier, `spellAttackBonus` the
-  proficiency bonus and that modifier (no item bonuses yet). A character with no casting class has none and keeps the
-  bare 8 plus proficiency, as TS.
+  proficiency bonus and that modifier (no item bonuses yet). A character with no casting class who knows a spell
+  casts it with the best of Intelligence, Wisdom and Charisma (TS `bestMentalAbility`, D1's `bestMental`); one who
+  knows none has no ability and keeps the bare 8 plus proficiency. "Knows" means here the attack spells answered:
+  a character whose only spells are not played yet has none until D21 brings them.
 - `CharacterBuild.Answer.Spells(spells)`; the build gives `spells`, once each in the order answered. The character
   casts each after the Unarmed Strike (TS lists spells after its other actions; feature actions, between, are still
   not here), at plus its spell attack bonus, and casts none while wearing armour it isn't trained with (TS skips the
@@ -1020,11 +1029,29 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
 - Tests: `CantripTierTest`, `SpellTest`, `CharacterSpellcastingTest`, `CharacterSpellActionsTest`. Mutation: 27
   mutants, every one killed by these four classes alone; one survived the first run (an upgrade's count read as 1)
   and the made-up 2d6 upgrade killed it. Each test kills at least one mutant; none killed nothing.
+- After review (D9b, round 1; the validator's mutants `val-dnd-d9b-mutate.py`, copied as `mutate-dnd-d9b-val.py`
+  and pointed at this worktree, its oracle `val-dnd-d9b-oracle.out`, and my rows `R1` in `oracle-dnd-d9b.out`):
+  - The best-mental fallback above is ported (the first build claimed a character with no casting class has none).
+  - New scenarios: a cantrip's tier counts every class's levels (one Fighter then four Wizard levels cast Fire Bolt
+    at 2d10); a cantrip's damage at all four tiers (Fire Bolt 1d10 to 4d10, made-up 2d8 adding 1d8 to 5d8 and 1d6
+    adding 2d6 to 7d6); a casting class behind a non-casting class with more levels still gives the ability; the
+    cleric at level 3 and the wizard's Acid Arrow at level 3. The test restating `CantripTier`'s numbers went.
+  - Made-up spells take `test:` ids; spell actions are picked by type, not by printed name; the wizard fixture's level
+    4 takes its Ability Score Improvement (+2 Strength), as the run does.
+  - A spell action is only its attack and the damage of a hit until later slices bring the rest. Dropped for now:
+    Ray of Frost's -10 feet of speed on a hit and Guiding Bolt's Advantage on the next attack (modifier effects,
+    D21); Acid Arrow's 2d4 at the end of the target's next turn and half damage on a miss (miss and later riders,
+    D35); the slot Guiding Bolt and Acid Arrow spend and a higher slot's dice (casting from slots and upcast, D21a).
+  - The plan's `sealed interface ScaleStep` (`AddDice`) is a nullable `upgrade: DiceExpression` on `Spell`: a cantrip's
+    tier adds dice and nothing else does yet; a sealed type arrives with the second kind of step.
+  - Mutation: the validator's 30 mutants and its control (a D9a constant, which only D9a's tests may kill) in round 1,
+    40 and the control in round 2: every one but the control killed by D9b's own test classes; my own 27 all killed.
+- Tidy after round 2: the unused printed-action helper in the test fixtures went; the fallback test's expected
+  value is typed.
 
-Review findings open, owned by `claude/kotlin-dnd-rules`: a character with no casting class but spells answered gets
-spellcasting ability null, save DC 10 and spell attack +2, where the old engine gives the best of Intelligence, Wisdom
-and Charisma, DC 11 and +3 (blocking); `CharacterSpellActionsTest` asserts encoded `described()` strings and finds
-casts by `toString`; `CantripTierTest` `each tier adds one more upgrade than the last` repeats the boundary test.
+Review findings from the engine track, all resolved by D9b's validator round 1 and tidy: the best-mental fallback
+for a character with spells but no casting class is ported; spell actions are matched by type, not by printed text;
+the test that restated the tier enum is gone.
 
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 
@@ -1066,8 +1093,8 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     `combat/actions.ts` adds a roll's failures and compares with three, and `actions/policy.ts` sorts by failures only
     among the dying (`dyingNow`, under three). The sheets differ: `ui/print-sheet.ts` `ticks` draws one dot per
     count, so TS can print four to six, and `ui/official-sheet.ts` ticks boxes while the index is under the count
-    (the same at three or more). Pinned by the tests where failures or successes stop at three (`DamageWhileDownTest`,
-    `DeathSavingThrowTest`). The slice that brings `fightingOn` with `delayDeath`
+    (the same at three or more). Pinned by the tests where failures or successes stop at three (`DamageTest`,
+    `DeathSaveTest`). The slice that brings `fightingOn` with `delayDeath`
     (Rage beyond Death) must revisit the 0 to 3 bounds: TS keeps counting failures past three while the creature
     fights on.
   - `Healed` carries the amount already kept under the maximum (TS carries `amount` and `max` and caps in the
@@ -1081,7 +1108,7 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     `DeathSave.of` (D3) read the same face as an `Int`, so a face type is one change across D2, D3 and D10 together.
     It is owed by D16 (the attack roll), the next slice to read a d20 face.
 - Owed by later slices, folded by the old engine's reducer and not here: `damaged` also ends the effects that end on
-  damage (`endsOnDamage`) or with the Temporary Hit Points (`endsWithTempHp`), owed by D11, and clears the fight's
+  damage (`endsOnDamage`) or with the Temporary Hit Points (`endsWithTempHp`), owed by D11 and moved with `ends` to D14 and D21, and clears the fight's
   calm count (`combat.calmRounds`) unless only Temporary Hit Points took the damage, owed by D14; `healed` also drops
   the time a creature has lain dead (`deadHours`, `reposed`, `dust`, `deadRounds`), owed by D43 (time for the dead).
 - Kept as TS: an event for an actor not in the state fails (`checkNotNull`, TS throws "Unknown actor"): the rules
@@ -1102,29 +1129,48 @@ party member makes it stable; a natural 20 above 0 Hit Points sets 1; an enemy a
 on a natural 20). Damage asks whether the actor was at 0 Hit Points (TS `wasDown`), not `isDown`, which will grow.
 `mutate-dnd-d10-b.py`: the validator's six survivors and fresh mutants on the changed code, every one killed.
 
-Test rework (rule 9, after merging `claude/kotlin-dnd-rules` at `b821bc3`): `DndStateTest`'s one test over 36 scenarios
-(422 lines) is one test per step, each an actor before, one event and the actor after, from fixtures named in the domain
-(`aFighterAt`, `aDyingFighter`, `aStableFighter`, `aDeadFighter`, `aGoblinAt`, `damage`, `aCriticalHit`,
-`massiveDamage`, `healing`, `aDeathSave`, `stabilising`), in files by subject: `DamageTest` 201 lines/15 tests,
-`DamageWhileDownTest` 227/17, `DeathSavingThrowTest` 188/14, `HealingTest` 111/8, `TemporaryHitPointsTest` 71/5,
-`StabilisingTest` 71/5, and `DndStateTest` 89/6 for the state itself. Every expected actor is the old row's, compared
-whole (the printed `Seen` is gone; down, dead and stable are `ActorTest`'s). Eight of the 70 steps repeated another's
-start and event and were dropped: 4 damage on 4 Hit Points (as 8 on 8), a second 1-point hit on a stable fighter and on
-a dying one, a dead fighter's second critical, healing 9 by 1 and 8 by 2 (as 4 by 5), a natural 20 at two failures (as
-at two and two), and a hit from 1 to 0 (as 8 to 0). `ActorTest`'s 36-row cross product is 12 rows, one test or small
-table per question (down; dead for a dying fighter, a fighter that is up, a goblin; stable likewise), each row catching
-a distinct defect (225 lines/15 tests, each field's bounds a test of its own). Names are sentences, and no source names
-the old engine. `DeathSaveRolled` now refuses a `counts` off the d20 (above), tested in `DndEventTest` (113/8, one event
-per test). Mutation, in a clone, `state` tests only: the reviewer's 11 mutants and 26 of our own on `Actor.kt`,
-`DndState.kt` and `DndEvent.kt`; before, 36 of 37 killed; after, the same 36, and 2 more of our own on the new `counts`
-check, both killed. The one alive in both is the reviewer's `wasDown` asking the side too: equivalent, as `wasDown` is
-read only where the side is asked already. Validator round 1: the fixtures write three successes and three failures as
-3, not the main code's `MOST`, so the tests where counts stop at three would fail if `MOST` grew; two scenarios the old
-engine settles were missing, massive damage the Temporary Hit Points take in full (Hit Points 10 and 5 temporary, 3
-massive: 2 temporary and three failures) and stabilising a goblin at 0 (one failure: three successes and none), both
-from the old engine; the `Int.MIN_VALUE` rows, two 0-failure rows and a second event in the state tests caught nothing
-the others miss and are gone. The same mutants again: the same 38 killed, and the validator's three survivors (massive
-damage asking for damage past the Temporary Hit Points, `Stabilized` for the party only, `MOST` 4) killed.
+Engine-track rework (on `claude/kotlin-dnd` after merging `b821bc3`, then its validator round 1 and a round 2
+PASS): the same rows as one test per step in `DamageTest`, `DamageWhileDownTest`, `DeathSavingThrowTest`,
+`HealingTest`, `TemporaryHitPointsTest`, `StabilisingTest` and `DndStateTest`, with `ActorTest` cut to 14 rows. It gave
+way to the rules branch's rework when the two met (below). Its round 1 findings carry over to the merged tests and are
+fixed there (fix round after the meeting, below): the fixtures write three successes and failures as 3 rather than
+`MOST`; massive damage the Temporary Hit Points take in full (10 Hit Points and 5 temporary, 3 massive: 2 temporary
+and three failures) and stabilising a goblin at 0 with one failure (three successes, none) had no test.
+
+Rules update (D10, after the sharpened rules 7 and 9): the generated 38-scenario table (`gen-dnd-d10.py`) and the
+36-row status table are gone. Their rows are now 60 tests named by behaviour in files by event (`DamageTest`,
+`HealingTest`, `TemporaryHitPointsTest`, `DeathSaveTest`, `StabilizedTest`), `DownDeadAndStableTest` and the
+structural `ActorTest`, `DndEventTest` and `DndStateTest`, built from named fixtures (`hero`, `foe`, `aDyingHero`,
+`aStableHero`, `Actor.after`). Every expected value is still a row of `oracle-dnd-d10.ts`'s output; no `.kt` file
+names the TypeScript. Rows were kept by what they catch: `mutate-dnd-d10-c.py` runs the 68 D10 mutants (the first
+two passes' and 22 more that tell rows apart) and records which tests kill each. Every kept test kills at least one;
+28 are the only test that kills some mutant, and the other 32 each pin a starting state (side, above or at 0, stable
+or not, with temporary Hit Points) that the oracle and the round 1 review asked for. Fifteen rows were dropped (exactly
+absorbed damage, no damage while up, damage below 0, a plain hit while dying, healing while up without death saves,
+healing to the maximum, gaining Temporary Hit Points from none or while dying or the same or none, death saves of
+exactly 10 and 9, the valid death-save bounds, one creature leaving another alone, and a state left as it was). The
+one survivor is the equivalent one recorded above.
+
+After review (D10, round 3): the drop went too far. The kill matrix above was taken against the whole module's tests,
+so some mutants it showed as caught were caught only by D11's tests; run against D10's nine test classes alone
+(`mutate-dnd-d10-r3.py`, the validator's 60 mutants), five dropped behaviours had no test. They are back, each a
+row of `oracle-dnd-d10.ts` ("round 3"): a stable creature's failed death save still counts and leaves it stable;
+events on one creature leave another as it was (a state of two); Temporary Hit Points from none, and while dying;
+healing keeps Temporary Hit Points. A creature dead of three failures has its own fixture (`aHeroDeadOfFailures`).
+Against D10's classes only, 59 of the 60 mutants are killed. The survivor zeroes Temporary Hit Points when damage
+gets past them or uses them up exactly; that is what subtracting what they absorbed already gives (equivalent).
+A slice's mutants are now counted against that slice's own tests only.
+
+Two reworks met (merge of `claude/kotlin-dnd` into `claude/kotlin-dnd-rules`, after D12): the engine track reworked
+D10's tests for rule 9 from the version at `b821bc3` (`DamageWhileDownTest`, `DeathSavingThrowTest`,
+`StabilisingTest` and fixtures `aFighterAt`, `aDyingFighter`), while the rules branch had already reworked them from the
+same rows (above) and passed four validator rounds counted against D10's own test classes. The rules branch's rework is
+kept, because it is the later one, holds the five behaviours its round 3 restored, and D11's and D12's tests build on
+its fixtures (`hero`, `foe`, `aDyingHero`, `aStableHero`, `aHeroDeadOfFailures`); the engine track's three extra files
+are dropped, and its `DamageTest`, `HealingTest`, `TemporaryHitPointsTest`, `ActorTest`, `DndStateTest` and
+`StateFixture` give way to the rules branch's. Kept from the engine track: `DeathSaveRolled` refusing a `counts` off the
+d20 (the deviation above), with its two tests (every face accepted; 0, 21 and `Int.MIN_VALUE` refused) moved into
+the rules branch's `DndEventTest`.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
@@ -1143,7 +1189,107 @@ Edge cases: the same condition from two sources ends only when both end; exhaust
 immunity to a condition means the event is never produced (so the test is on the producer, D21); `ends` for each
 duration shape.
 Owed from D10: `Damaged` ends the effects that end on damage (`endsOnDamage`), and those that end with the Temporary
-Hit Points (`endsWithTempHp`) once damage leaves none.
+Hit Points (`endsWithTempHp`) once damage leaves none. D11 as built models no ending (below), so this moves with `ends`
+to D14 and D21.
+
+Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d11.ts`/`.out`, mutants
+`mutate-dnd-d11.py`):
+- Packages: `condition` (`Condition`, reading nothing) and `state` (`ActiveEffect`, `Modifier`, the new events, and
+  `Actor.Exhaustion`), which now reads `condition` too. Tests follow the sharpened rules 7 and 9: sentences in
+  backticks, scenarios from named fixtures (`conditionFrom`, `noHealingFrom`). Tables are kept only where the rows are
+  one behaviour over a range of values: the fourteen conditions (`ConditionTest`), exhaustion's bounds and a run of
+  changes (`ExhaustionTest`), and blank and non-blank source names (`ActiveEffectTest`). D10's state tests were
+  reworked to the same rules in D10's "Rules update".
+- `Condition` is the fourteen, with `incapacitates` (TS `INCAPACITATING`) and `holdsInPlace` (Grappled, Restrained or
+  incapacitating: the conditions TS `speedsLeft` stops movement for; its daze and no-square parts are the movement
+  slice's). `Actor` answers `has(condition)`, `isIncapacitated`, `isHeldInPlace`, `isUnconscious` (TS `unconscious`,
+  owed since D10: the condition or 0 Hit Points), `cannotHeal` (TS `cannotHeal`) and, in `isDead`, six levels of
+  Exhaustion whatever the Hit Points.
+- Only what this slice reads is modelled (rule 5 over the plan's "D13 to D21 readers"):
+  - `ActiveEffect(source, caster, what)` with `What.Has(condition)` and `What.Changes(modifier)`. `Source` is a
+    non-blank name (TS `sourceId`); no reader here needs it typed.
+  - `Modifier` has one variant, `NoHealing`, which `cannotHeal` reads and Chill Touch ships with
+    (`plugins/rules/srd52/spells/core.yaml`). `Bonus`, `Advantage`/`Disadvantage`, `Resistance` and the rest arrive
+    with the slices that read them (D13 to D21).
+  - No `ends`, `lasts`, `lingers`, `repeatSave` or any other ending field, and no `effectEnds` or `lingersFor`:
+    nothing here reads an effect's ending. `ends` is read as turns start (`state.ts` `turnStarts`), when
+    Concentration ends (`removeConcentration`) and by Dispel Magic (`combat/dispel.ts`); `lingers` as a fight ends
+    (`state.ts` `outlasting`, `combat/turn.ts`) and by rests (`lingerLess`). Both functions also need D9b's
+    `Duration`. `ends` and `effectEnds` come with D14 (turns start) and D21 (Concentration, the effects spells
+    leave), `lingers` and `lingersFor` with D14 (a fight's end) and D23 (rests).
+  - No `exhaustionOf`: its `exhausted` modifier (levels that last while an effect does) ships in no srd52 content,
+    and its readers are `stats/character.ts` and `stats/monsters.ts` (D9a, D8's follow-up). No
+    `immuneToCondition`: it reads a stat block's passives and its producers are D21's (as the plan says).
+  - No `suppressed` (an Antimagic Field's held-off effects): its slice brings it to `EffectEnded`.
+- Events: `EffectAdded` appends (the same effect twice is there twice), `EffectEnded(source, caster?)` ends every
+  effect of the source, only that caster's when one is named, `ConditionRemoved` ends the condition whatever gave it,
+  `ExhaustionChanged(levels)` keeps 0 to 6, and `ExhaustedToDeath` sets 0 Hit Points, no Temporary Hit Points, and
+  three failures with no success (an enemy too). `Actor.exhaustionEvents(levels)` is TS `exhaustionEvents` without
+  its `from` (the level already reached by earlier events of the same frame, which only the environment's repeated
+  saves pass, `environment.ts`; it comes with that slice): the change,
+  then death and the kernel's `NarrativeEvent.ActorDefeated` when it reaches the sixth level while alive. TS's "not
+  already at six" clause is left out: a creature at six is dead, so "alive" already says it.
+- Deliberate difference: `Actor.Exhaustion` is 0 to 6 by type, so a change by any `Int` is worked out in a `Long`
+  and kept within it (TS: a JavaScript number, the same clamp).
+- `Actor` is no longer a data class: its effects are stored as a copy, so it has its own `equals`, `hashCode`,
+  `toString` and an internal `copy`.
+- Mutation: 30 mutants (`mutate-dnd-d11.py`). 26 were killed at first; three more after new tests (an unconscious
+  creature has no other condition; two creatures differing only in effects, or only in exhaustion, are not the same).
+  The fourth was the redundant "not already at six" clause, now removed.
+
+After review (D11, round 1):
+- Merged onto the kernel's new packages: `Actor.exhaustionEvents` gives `Occurrence`s, the change and the death as
+  the system's own events and the defeat as `NarrativeEvent.ActorDefeated`.
+- `Exhaustion.None` is gone (no reader). `settings.gradle.kts` names `condition` and that `state` reads it.
+- New oracle rows (`oracle-dnd-d11.ts`, "round 1"): effects stay through damage (also to 0), healing, Temporary Hit
+  Points, a death save, stabilising, exhaustion and dying of it; a party member at six levels and 0 Hit Points with
+  one failure is dead; several conditions with the one asked about in the middle; an enemy above 0 at five levels
+  dies of one more (change, death, defeat).
+- Every field of `Actor`'s hand-written `equals` has a test where only it differs (effects in another order, and an
+  effect once against twice, are different creatures). Tests that asserted several questions at once are split, one
+  question each.
+- `mutate-dnd-d11-b.py` is the validator's 34 mutants on this code: 33 killed. The survivor leaves the effects out of
+  `hashCode`; equal creatures still hash alike, so the contract holds and no behaviour changes (equivalent).
+- Counted against D11's own eight test classes only (not D10's, which share the package): the validator's 34
+  (`mutate-dnd-d11-own.py`) give the same 33 killed and the same equivalent survivor, and this slice's own
+  (`mutate-dnd-d11-own-b.py`, the 27 whose code still exists) are all killed.
+
+After review (D11, round 2): four oracle rows ("round 2"): an enemy at 0 Hit Points and a stable creature at 0 are
+unconscious; a creature whose hold on healing came before another effect cannot heal; one stunned before it was
+frightened is incapacitated. `mutate-dnd-d11-r2.py`, the validator's 47 mutants against D11's own test classes: 43
+killed; two no longer match the code (their merged forms are among the rest); `hashCode` without the effects is the
+equivalent survivor above; and damage taking one Hit Point more survives D11's classes because damage is D10's
+behaviour, which D10's `DamageTest` catches.
+
+After review (D11, round 3): every question over a creature's effects (`has`, `isIncapacitated`, `isHeldInPlace`,
+`cannotHeal`, `isUnconscious`) has a test with the matching effect first, between two others, last, and given twice
+(`QuestionsOverEffectsTest`, values from `oracle-dnd-d11.ts` "round 3"), and a creature at 0 Hit Points with
+Temporary Hit Points is unconscious; the earlier one-off position tests are folded into it. `mutate-dnd-d11-r3.py`
+runs the validator's round 3 mutants and, for each question, a first-only, a last-only and a count-of-one mutant,
+against D11's own test classes: 62 killed. Three of the validator's no longer match the code (two use the text from
+before the merge, and `hashCode` now also lists D12's fields; it was the equivalent survivor), and damage taking one
+Hit Point more is D10's behaviour, caught by D10's `DamageTest`.
+
+After review (D11, rounds 4 and 5): the questions over effects are covered along two more axes, each with an oracle
+value (`oracle-dnd-d11.ts` "round 4"): the creature's state (at 0 Hit Points, stable, dead of its failures) and who
+gave the effect (the creature itself, another caster alone), with two different matching conditions for
+`isIncapacitated` (Stunned and Paralyzed) and `isHeldInPlace` (Grappled and Restrained); at 0 Hit Points without the
+condition, `has(Unconscious)` and `isHeldInPlace` are false and the creature can heal. New event tests: dying of
+exhaustion keeps the levels; a level of exhaustion leaves a dying creature's death saves; reaching six levels leaves
+the Hit Points; an enemy above 0 at six levels is dead; an effect added to a dead creature is on it; ending a source
+for another caster leaves the creature's own; a self-given Prone is removed; ending one source for a caster leaves
+its other sources; a caster's two effects from one source both end; ending a source keeps the rest in order; and at
+five levels the largest gain gives the change, the death and the defeat. Test names fixed ("an unconscious") and the
+test's private vals are camelCase. `mutate-dnd-d11-r4.py` runs the validator's round 5 list (which holds round 4's)
+and, for each question, `&& hp > 0`, `|| isDown`, caster-is-not-self and distinct-count-of-one mutants, against
+D11's own test classes: 89 killed. Survivors: three no longer match the code (as in round 3) and one did not compile
+(`Exhaustion.None`, gone); damage taking one Hit Point more is D10's; the validator's exhaustion change with the same
+branch twice is equivalent by construction; and `(has(Unconscious) && hp > 0) || isDown` is equivalent, since at 0 Hit
+Points `isDown` already answers.
+
+Tidy (D11): `QuestionsOverEffectsTest` (51 tests, 696 lines) is split by question into `HasConditionTest`,
+`IncapacitatedTest`, `HeldInPlaceTest`, `CannotHealTest` and `UnconsciousTest`, with no test changed; D11's classes
+run the same 146 tests.
 
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
@@ -1159,6 +1305,80 @@ Oracle: reducer cases; `canAfford`/`slotToSpend` with a hand `Stats`.
 Edge cases: spending more than is left is a producer bug — the reducer clamps or throws? (pin down what TS does);
 restoring "all"; gold in TS is gp floats rounded to 2 dp — Kotlin copper `Int` (deliberate difference; the test
 compares after converting the oracle's value).
+
+Deviations (D12 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d12.ts`/`.out`, mutants
+`mutate-dnd-d12.py`):
+- Packages: `treasure` (`Coins`, reading nothing) and `state`, which now reads it. `Actor` gains `budget`
+  (`Actor.Budget` with `Part`), `usedThisTurn` (`Actor.TurnMark`s), `spent` (`Actor.Spent` over `Actor.Resource`s)
+  and `inventory` (`Actor.Inventory`); `DndState` gains the party's `gold`.
+- Events: `BudgetSpent(part)`, `ActionRegained`, `ReactionRegained`, `OncePerTurnUsed(mark)`, `ResourceSpent(resource,
+  amount >= 1)`, `ResourceRestored(resource, All | Uses(count >= 1))`, `TreasureFound(gold, items, stowed)`,
+  `GearChanged(stowed)` and `GoldSpent(gold)`. `DndEvent` now has `DndEvent.ToActor` for the events about one actor
+  (all of them but `GoldSpent`, which is about the party), so `DndState.apply` asks for an actor only where there is
+  one. An event for an actor not in the state still fails, as TS's does.
+- What TS does, kept: the reducer never checks what is left. Spending adds without a maximum (the producer checks,
+  with `canAfford`); restoring takes off at most what was spent and a resource with nothing left spent is not
+  listed; restoring what was not spent changes nothing. Using a part of the turn already used, or regaining one not
+  used, changes nothing. Found items are added after what is carried, duplicates and all; `GearChanged` replaces the
+  stowed list and never checks it against what is carried. Once-a-turn marks are a list, duplicates and order kept:
+  TS readers count them (`combat/attack/hit-saves.ts`) and take the last of a kind (`combat/attack/smite.ts`).
+- Only what this slice reads is modelled:
+  - `Actor.Resource` and `Actor.TurnMark` are non-blank names, not the plan's sealed `Resource.Key { Slot; HitDice;
+    Pool }`: TS keys are an open set (`slot:N`, `hitDice`, every pool's own id, and keys such as `splits`), and
+    nothing here tells one kind from another. The slice that first reads a key's kind (spell slots in D21 through
+    `slotToSpend`, Hit Dice in D23) brings typed keys.
+  - No `canAfford` or `slotToSpend`: they need an activation's costs, a spell's level and `Stats`' slots and resource
+    maximums, none of which exist yet (D9b, D16, D21). They come with D16 (an attack's cost) and D21 (spells).
+  - Items are the kernel's `ContentId`s: there is no item type to nest an `Item.Id` in yet (D6 built `Weapon`,
+    `Armor` and `Shield` without ids). `Coins` is new here; D6 has none.
+  - No attunement: `GearChanged` carries only the stowed items. `attuned` is read by magic items (`gear.ts`,
+    `stats/character.ts`, `stats/abilities.ts`), which come with D36. No `traded` (the shop, D22) and no `equipped`
+    (what is carried and not stowed, read by D9a's statistics).
+  - The budget's `label` (a reaction taken on its own, shown in the log) is the UI's.
+- Deliberate differences from TS:
+  - Money is `Coins`, whole copper pieces in an `Int`, not gold pieces as a float rounded to hundredths. Found gold is
+    whole gold pieces in TS, so `gold(10)` is 1000 copper. A cost on the 0.01 gp grid converts exactly (2.5 gp is 250
+    copper, 0.01 gp 1 copper). A cost off that grid does not: TS subtracts the float and rounds what is left to the
+    hundredth, so from a purse of 10 gp a cost of 1/3 gp spends 33 copper, 2/3 spends 67, 0.005 spends 1 (9.995 is
+    just below the half as a float), 0.015 spends 1, 0.025 spends 2, and 1/3 three times leaves 9.01 gp
+    (`oracle-dnd-d12.ts` "round 1"). The producers that turn a gold cost into `Coins` (`combat/effects/costs.ts`,
+    D21, and a scene's fare in `scene.ts`, D13) owe this rule. Spending more than the purse holds empties it, as
+    TS's `max(0, ...)`.
+  - The party with no gold yet holds `Coins.None` (TS: no `gold` field until the first).
+  - A spent count, and coins, past `Int.MAX_VALUE` fail instead of losing precision.
+  - A resource or a turn mark with a blank name cannot be built (TS takes any string, `""` too), and found gold can't
+    be negative (`Coins`; TS's schema takes any integer).
+- Mutation: 36 mutants, counted by D12's own tests only (its six new test classes, and its six tests in
+  `ActorSamenessTest` and `DndStateTest` picked by name), all killed.
+
+After review (D12, round 1): new tests (values from `oracle-dnd-d12.ts` "round 1"): an event about a creature leaves
+the purse; the Bonus Action and the Reaction already used stay used; regaining an action not used changes nothing;
+stowing an item not carried stows it; `Restoring.Uses(0)` is refused; restoring a resource not spent is split into
+all and some; what was spent, a find's stowed items and the creatures' items and marks are kept as given and compared
+in order with duplicates; finds and gear changes that stow different items are not the same. `mutate-dnd-d12-r1.py`
+(the validator's 35 mutants, against D12's tests only): all killed, the control mutant surviving as it should.
+
+Owed by later slices (from D12):
+- `canAfford` and `slotToSpend`: D16 (an attack's cost) and D21 (spells and their slots), once activations have costs
+  and `Stats` has slots and resource maximums.
+- Typed resource keys (`Resource.Key { Slot; HitDice; Pool }`): the slice that first reads a key's kind (D21 for
+  spell slots, D23 for Hit Dice).
+- `Item.Id`: the slice that brings an item type (D22), replacing the kernel `ContentId`s in `Actor.Inventory` and
+  `TreasureFound`.
+- `traded` (buying and selling): D22. Attunement: D36.
+- Turning a fractional gold cost into `Coins` with TS's rounding (above): D21 and D13. There is no single copper rule
+  to port: the float artefacts depend on the purse, so a cost of 0.005 gp spends 1 copper from 10 gp but none from 1
+  gp or 100 gp (`oracle-dnd-d12.ts` "round 2"). Those slices either reproduce TS's float arithmetic or record the
+  difference.
+
+After review (D12, round 2): damage leaves what a creature has spent, carries, did once this turn and has used of its
+turn (`TurnAndGearThroughOtherEventsTest`, oracle "round 2"); creatures stowing the same items in another order, or
+an item once and twice, are not the same. `mutate-dnd-d12-r2.py` (the validator's 48 mutants with D12's new tests named,
+against D12's own tests): all killed, the control mutant surviving as it should.
+
+After review (D12, round 3): the two "damage leaves" tests for what is carried and what was done once this turn hold a
+stowed item and repeated, ordered marks (oracle "round 3"); the validator's #49 and #51 (`mutate-dnd-d12-r3.py`)
+are killed by D12's own tests.
 
 ### Phase 3: the system (needs seam changes S1 to S5; S6 before D20)
 

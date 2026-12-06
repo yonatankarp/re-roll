@@ -5,65 +5,52 @@ import kotlin.test.assertEquals
 
 class TemporaryHitPointsTest {
     @Test
-    fun `temporary hit points are gained`() {
+    fun `fewer temporary hit points than it has leave the larger`() {
         // Given
-        val fighter = aFighterAt(hp = 10)
-        val expected = aFighterAt(hp = 10, tempHp = 5)
+        val creature = hero(tempHp = 5)
+        val expected = hero(tempHp = 5)
 
         // When
-        val actual = fighter.after(temporaryHitPoints(5))
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 3))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `fewer temporary hit points than those held are not taken`() {
+    fun `more temporary hit points than it has replace them and do not add`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 5)
-        val expected = aFighterAt(hp = 10, tempHp = 5)
+        val creature = hero(tempHp = 5)
+        val expected = hero(tempHp = 8)
 
         // When
-        val actual = fighter.after(temporaryHitPoints(3))
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 8))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `more temporary hit points than those held replace them and are not added`() {
+    fun `a creature with none gains temporary hit points`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 5)
-        val expected = aFighterAt(hp = 10, tempHp = 8)
+        val creature = hero()
+        val expected = hero(tempHp = 5)
 
         // When
-        val actual = fighter.after(temporaryHitPoints(8))
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 5))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `no temporary hit points leave those held`() {
+    fun `a dying creature gains temporary hit points and stays dying`() {
         // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 8)
-        val expected = aFighterAt(hp = 10, tempHp = 8)
+        val creature = aDyingHero(failures = 1)
+        val expected = aDyingHero(failures = 1, tempHp = 5)
 
         // When
-        val actual = fighter.after(temporaryHitPoints(0))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `as many temporary hit points as those held are not added`() {
-        // Given
-        val fighter = aFighterAt(hp = 10, tempHp = 8)
-        val expected = aFighterAt(hp = 10, tempHp = 8)
-
-        // When
-        val actual = fighter.after(temporaryHitPoints(8))
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 5))
 
         // Then
         assertEquals(expected, actual)
