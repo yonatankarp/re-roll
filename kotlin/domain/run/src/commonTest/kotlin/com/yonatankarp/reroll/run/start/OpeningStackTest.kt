@@ -22,8 +22,8 @@ import kotlin.test.assertEquals
 class OpeningStackTest {
     // The caravan lists the weather, the guard and the cargo, and each is rolled for in that order. The stack is
     // listed from the bottom: coming to the gate waits under the weather's frame, which waits under the guard's,
-    // which waits under the cargo's, so the cargo's runs first and the gate is come to last. Each variant's frame is
-    // its own, so a storm's goto is followed before the guard's frame runs.
+    // which waits under the cargo's, so the cargo's runs first, then the guard's, then the weather's, and the gate is
+    // come to last. Each variant's frame is its own, so all one does is done before the next one's runs.
     @Test
     fun `a run waits on what each variant rolled with the last listed on top and coming to the start scene below`() {
         // Given

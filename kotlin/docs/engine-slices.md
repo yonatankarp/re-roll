@@ -2691,7 +2691,9 @@ its setup).
 | `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (`fold(log)` rebuilds the exact state), 22 (`Session` compares by value, the bot's replay check) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18: the trace test that makes `RunEvent` a data class compares the opening's `RunStarted` whole |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference. 22: `SeedSource` never gives one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22: `SeedSource` never gives one, and `Seed`'s `parse` refuses it at the driver's edge; 30: the bot never makes one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
+| a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26 refuses, as a finding, an adventure whose variant weights (or beat weights) sum past `Int.MAX_VALUE`. No shipped adventure comes near |
+| the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -5389,11 +5391,19 @@ frame     -> adventure, scene, state
 
 ### Architecture changes
 
-For the architecture document when its branch merges (not edited here):
+Made in `architecture.md` by the merge of the architecture branch (`69a7853`, `aff3b0c`); slice 17's validator round
+checked them against the baseline:
 
-- Section 3.6: `run.start` is built and holds `Seed` and the opening, an extension over `Game`. Its edges:
-  `run.start -> run.state, story.frame` and the kernel packages above.
-- `run.state` gains an edge, `run.state -> story.adventure`, since `Game` holds the adventure.
+- Section 3.6: `run.start` is built and holds `Seed` and the opening, an extension over `Game`. The two packages'
+  edges, as the generated baseline (section 3.7) gives them:
+
+  ```
+  run.start -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
+               kernel.system, run.state, story.frame
+  run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
+               story.adventure, story.frame, story.state
+  ```
+- `run.state` gained `run.state -> story.adventure`, since `Game` holds the adventure.
 - Section 4.1 and 14.1: `Game(system, adventure)` binds the adventure's four classes to the system's, as planned.
 - Section 6: the opening puts the start scene's entry at the bottom of the stack and each variant's frame above it;
   it gives `RunStarted` and settles nothing (settling is slice 18; `start`, the opening settled, slice 19).
@@ -5433,9 +5443,13 @@ For the architecture document when its branch merges (not edited here):
 
 ### Deliberate differences from the old engine
 
-- **An empty seed is refused.** The old engine opens a run from `""` (oracle row "an empty seed"). Its seeds come
-  from the shell's random eight characters or a save's `z.string()`; a run's seed is what replays it, and an empty one
-  is no seed. A seed of spaces, a tab or one letter opens as in the old engine (oracle rows).
+- **An empty seed is refused.** The old engine opens a run from `""` (oracle row "an empty seed"), and one of its
+  paths makes one: the text-play script takes `{"restart": ""}` and passes the empty seed on, since the headless driver
+  defaults only a missing seed. Kotlin refuses it because nothing old has to keep working: its saves are a clean break
+  and its drivers are new, and a run's seed is what replays it, which an empty one does poorly. The drivers owe the
+  refusal at their edge: slice 22 (`SeedSource`, and `Seed`'s `parse`) and slice 30 (the bot's seeds), beside the
+  `parse` owed to 22 and 28 (section 24, slice 17's validator round). A seed of spaces, a tab or one letter opens as in
+  the old engine (oracle rows).
 - **What the old engine's "Not enough companions to fill the party" guards cannot happen**: `Party` cannot be built with too few
   (slice 8), so there is no such error.
 - Not ported, as planned: `partyIds` and `companions` in the state (the party view, Later), `story.variants` (slice
@@ -5543,7 +5557,7 @@ killed (`v16.out`).
 | 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
 | 19 | `start(seed, settings)` is the opening settled. |
 | 21 | `Save.Header.seed` is a `Seed`. |
-| 22, 28 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read). |
+| 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). |
 
 ### For the D&D track, when it merges this
 
@@ -5551,3 +5565,32 @@ killed (`v16.out`).
   (`companion-1`, … by name, `Companion`), the settings resolved against the system's own, and the world dice after
   the companions' draws and before the variants'. A D&D setup that rolls changes which variant options come out.
 - Nothing of the seam changed.
+
+### Slice 17, validator round
+
+The opening matched the old engine on every one of the validator's 123 openings, roll by roll; what it failed were
+gaps in the tests. Tests, this plan and its oracle only (`slice17v/oracle-v.ts`, `oracle-v.out`, scratchpad
+`/private/tmp/claude-501/s/881077021664/scratchpad/`). Made before slice 18's work.
+
+1. **Two companions of one name were both kept by nothing a test saw**: the companions de-duplicated by name lived.
+   `OpeningPartyTest.two companions of one name both join the party` draws a party of five from Ann, Ann, Bo and Cy
+   (`ANN_ANN_BO_AND_CY`): from `oasis` Ann, Ann, Cy, Bo, and from `gate` Ann, Ann, Bo, Cy, as the old engine gives.
+   The mutant `.distinctBy { it.name }` on the companions dies by it (`slice17v/v17.out`).
+2. **`SeedTest` caught a refusal by hand and held two behaviours.** It is `an empty seed is refused`
+   (`assertFailsWith`) and `a seed of one character is accepted` (a space, a tab, one letter, each reading as itself).
+3. **The reason for refusing an empty seed was wrong**: the old engine's text-play script does make one. Corrected
+   under the deliberate differences above, with the refusal owed to the drivers, 22 and 30 (14.4).
+4. **`OpeningStackTest`'s comment had the running order backwards** (the cargo's frame runs first, then the guard's,
+   then the weather's) and named a storm no seed there rolls. Corrected.
+5. **Architecture**: `architecture.md` lists the opening as built everywhere (sections 3, 3.6, 4, 4.1, 5.4, 6); the
+   architecture changes above now give `run.state`'s and `run.start`'s edges in full, as the baseline has them.
+6. **The story's opening was pinned only as `caravan.begin()`.** `OpeningTest.a runs story opens at no scene with
+   what the party carries and how each npc is disposed` reads the story's own readers against the oracle: no scene,
+   two water, the guide at 1, the cook at 0, the rival at -1.
+7. **Tidied**: `OpeningPartyTest`'s `the rule system is set up once a run` repeated `OpeningWorldTest`'s first test and
+   is gone, and with it `HouseRules.setups`, which nothing else read; a stray blank line in `OpeningTest`.
+8. **Recorded in 14.4**: a variant's weights sum as an `Int` (26 refuses a sum past `Int.MAX_VALUE`, a deliberate
+   difference); the party view's field is optional in a saved payload when it comes.
+
+Tests: run 38 (was 36: the party of one name and the story's readers added, the seed's test split in two, the
+repeated setup test deleted).

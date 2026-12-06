@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.start
 
+import com.yonatankarp.reroll.run.fixtures.ANN_ANN_BO_AND_CY
 import com.yonatankarp.reroll.run.fixtures.HouseRules
 import com.yonatankarp.reroll.run.fixtures.MIRA_NELL_AND_PIM
 import com.yonatankarp.reroll.run.fixtures.YOU
@@ -72,15 +73,19 @@ class OpeningPartyTest {
         assertEquals(expected, actual)
     }
 
+    // Ann is named twice among the four the caravan may take, and a party of five takes all four: both Anns join,
+    // each under a place of their own.
     @Test
-    fun `the rule system is set up once a run`() {
+    fun `two companions of one name both join the party`() {
         // Given
-        val system = HouseRules()
-        val expected = 1
+        val game = Game(HouseRules(), caravan(party = Party(5, ANN_ANN_BO_AND_CY)))
+        val expected = mapOf(
+            "oasis" to listOf(YOU, companion(1, "Ann"), companion(2, "Ann"), companion(3, "Cy"), companion(4, "Bo")),
+            "gate" to listOf(YOU, companion(1, "Ann"), companion(2, "Ann"), companion(3, "Bo"), companion(4, "Cy")),
+        )
 
         // When
-        Game(system, caravan()).opening(Seed("oasis"), emptyMap())
-        val actual = system.setups
+        val actual = expected.keys.associateWith { game.opening(Seed(it), emptyMap()).state.system.party }
 
         // Then
         assertEquals(expected, actual)

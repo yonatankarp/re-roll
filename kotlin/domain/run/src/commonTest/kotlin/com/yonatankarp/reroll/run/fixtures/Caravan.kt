@@ -54,6 +54,10 @@ internal fun theCargo() = Variant(variantId("cargo"), listOf(option(2, SILK), op
 internal val MIRA_NELL_AND_PIM =
     listOf(Companion("Mira", "she/her"), Companion("Nell", "she/her"), Companion("Pim", "he/him"))
 
+/** Four who might travel with the caravan, two of them of one name. */
+internal val ANN_ANN_BO_AND_CY =
+    listOf("Ann", "Ann", "Bo", "Cy").map { Companion(it, "they/them") }
+
 private fun onTo(scene: String, label: String) =
     Choice.Direct<Nothing, Nothing>(null, label, null, Effects(listOf(goto(scene))))
 
