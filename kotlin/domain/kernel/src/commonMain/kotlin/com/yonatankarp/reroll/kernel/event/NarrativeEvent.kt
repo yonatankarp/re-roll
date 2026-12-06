@@ -12,4 +12,10 @@ sealed interface NarrativeEvent {
     data class EncounterEnded(val encounter: Encounter.Id, val outcome: Encounter.Outcome) : NarrativeEvent
 
     data object GmOpportunity : NarrativeEvent
+
+    /**
+     * The whole party is down: the run's defeat. Folding it changes nothing; the run ends the adventure in defeat
+     * once the piece of work that told it has recorded the rest of what it gave.
+     */
+    data object PartyDefeated : NarrativeEvent
 }

@@ -5,23 +5,21 @@ import com.yonatankarp.reroll.kernel.frame.Frame
 
 /**
  * A question the run stops on until [actor] answers it. [resume] is the asker's own class, so whoever asked can
- * read back what it asked about.
+ * read back what it asked about. Two decisions that ask the same of the same actor, with the same options in the
+ * same order and the same resume, are equal, so a run waiting on one compares by what it waits on.
  */
-class Decision<out F : Frame, out R : Resume<F>>(
+@ConsistentCopyVisibility
+data class Decision<out F : Frame, out R : Resume<F>> private constructor(
     val id: String,
     val actor: ActorId,
     val prompt: String,
-    options: List<Option>,
+    val options: List<Option>,
     val resume: R,
 ) {
-    val options: List<Option> = options.toList()
-
     init {
         require(id.isNotBlank()) { "A decision needs an id" }
-        require(this.options.isNotEmpty()) { "Decision $id needs at least one option" }
-        require(this.options.distinctBy { it.id }.size == this.options.size) {
-            "Decision $id has two options with one id"
-        }
+        require(options.isNotEmpty()) { "Decision $id needs at least one option" }
+        require(options.distinctBy { it.id }.size == options.size) { "Decision $id has two options with one id" }
     }
 
     fun accepts(answer: Option.Id): Boolean = options.any { it.id == answer }
@@ -30,5 +28,16 @@ class Decision<out F : Frame, out R : Resume<F>>(
     fun answered(answer: Option.Id): F {
         require(accepts(answer)) { "Decision $id has no option \"$answer\"" }
         return resume.answered(answer)
+    }
+
+    companion object {
+        /** The decision, with [options] kept as they are now whatever becomes of the list given. */
+        operator fun <F : Frame, R : Resume<F>> invoke(
+            id: String,
+            actor: ActorId,
+            prompt: String,
+            options: List<Option>,
+            resume: R,
+        ): Decision<F, R> = Decision(id, actor, prompt, options.toList(), resume)
     }
 }

@@ -1,0 +1,33 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+/** The manifest of a rules plugin, tome, as an author writes one: every key it must have and no other. */
+internal const val TOME = "id: tome\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: d6@^1\ndistribution: shipped\n"
+
+/** [TOME] with the line of [key] written as [line] in its place. */
+internal fun tomeWith(key: String, line: String) =
+    TOME.lines().joinToString("\n") { if (it.startsWith("$key:")) line else it }
+
+/** [TOME] without its line for [key]. */
+internal fun tomeWithout(key: String) = TOME.lines().filterNot { it.startsWith("$key:") }.joinToString("\n")
+
+/** What a manifest written as [text] reads as. */
+internal fun manifestOf(text: String): ManifestRead = when (val document = YamlDocument.of(text)) {
+    is YamlDocument.Read -> ManifestRead.of(document.yaml)
+    is YamlDocument.Unreadable -> error("Not one YAML document: ${document.reason}")
+}
+
+/** What its author is told is wrong with a manifest written as [text], in order: nothing when it reads. */
+internal fun flawsOf(text: String): List<String> = when (val read = manifestOf(text)) {
+    is ManifestRead.Refused -> read.flaws.map { it.message }
+    is ManifestRead.Written, is ManifestRead.World -> emptyList()
+}
+
+/** The manifest written as [text], as its parts print: id, kind, version, SDK, system and each requirement. */
+internal fun keptOf(text: String): List<String> = when (val read = manifestOf(text)) {
+    is ManifestRead.Written -> with(read.manifest) {
+        listOf(id.value, read.kind.word, version.toString(), sdk.toString(), "${system.system}@${system.range}") +
+            requires.map { "${it.plugin} ${it.range}" }
+    }
+    is ManifestRead.World -> listOf(read.id.value, Kind.World.word)
+    is ManifestRead.Refused -> error("Refused: ${read.flaws.map { it.message }}")
+}

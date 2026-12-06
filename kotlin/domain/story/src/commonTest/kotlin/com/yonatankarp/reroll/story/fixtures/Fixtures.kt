@@ -278,7 +278,7 @@ internal fun StoryState.afterAll(events: List<Logged>): StoryState = events.fold
             is Occurrence.Told -> when (val told = occurrence.event) {
                 is NarrativeEvent.EncounterEnded -> story.apply(told)
                 is NarrativeEvent.ActorDefeated, is NarrativeEvent.EncounterStarted,
-                NarrativeEvent.GmOpportunity,
+                NarrativeEvent.GmOpportunity, NarrativeEvent.PartyDefeated,
                 -> story
             }
         }

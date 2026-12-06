@@ -1,0 +1,90 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.plugin.PluginManifest
+
+/**
+ * The plugins found under the roots of a storage, and what was found wrong there, each in the order the scan met
+ * it: root by root as given, in each root `rules/` before `adventures/`, in each of those by path.
+ */
+class Catalog internal constructor(
+    private val met: List<Pair<KindFolder, PluginManifest>>,
+    val findings: List<Finding>,
+) {
+    /** Every manifest that was read, a later copy of an id too: what the choice of a run's plugins is handed. */
+    val installed: List<PluginManifest> get() = met.map { it.second }
+
+    /** The adventures there are to play: each id once, whose first copy is in an `adventures/` folder. */
+    val adventures: List<PluginId>
+        get() = met.distinctBy { it.second.id }.filter { it.first == KindFolder.Adventures }.map { it.second.id }
+
+    /** What is wrong with a [file] of a [plugin], named by its folder, which may be no valid id. */
+    sealed interface Finding {
+        val plugin: String
+        val file: String
+        val issue: Issue
+
+        data class Symlink(override val plugin: String, override val file: String) : Finding {
+            override val issue: Issue get() = Issue(plugin, file, "symlinks are not allowed")
+        }
+
+        /** A file in a kind folder itself, outside any plugin's folder. */
+        data class StrayFile(override val plugin: String, override val file: String) : Finding {
+            override val issue: Issue get() = Issue(plugin, file, "stray file outside a plugin")
+        }
+
+        /** A plugin holds only data, so a file of a type that could run, or of no type, is refused. */
+        data class FileTypeNotAllowed(override val plugin: String, override val file: String) : Finding {
+            override val issue: Issue get() = Issue(plugin, file, "file type is not allowed")
+        }
+
+        data class NoManifest(override val plugin: String, override val file: String) : Finding {
+            override val issue: Issue get() = Issue(plugin, file, "missing plugin.yaml")
+        }
+
+        /** The manifest is not one YAML document, or cannot be read at all. The [reason] is the reader's own. */
+        data class Unreadable(override val plugin: String, override val file: String, val reason: String) : Finding {
+            override val issue: Issue get() = Issue(plugin, file, "cannot read: $reason")
+        }
+
+        data class Malformed(override val plugin: String, override val file: String, val flaw: Flaw) : Finding {
+            override val issue: Issue get() = Issue(plugin, file, flaw.message)
+        }
+
+        data class IdNotFolder(override val plugin: String, override val file: String, val id: PluginId) : Finding {
+            init {
+                require(id.value != plugin) { "A manifest whose id is its folder's name is of its folder" }
+            }
+
+            override val issue: Issue get() = Issue(plugin, file, "manifest id \"$id\" must match its folder name")
+        }
+
+        data class KindNotFolder(
+            override val plugin: String,
+            override val file: String,
+            val kind: Kind,
+            val folder: KindFolder,
+        ) : Finding {
+            init {
+                require(kind != folder.kind) { "A manifest of its folder's kind belongs there" }
+            }
+
+            override val issue: Issue
+                get() = Issue(plugin, file, "kind \"${kind.word}\" does not belong in ${folder.word}/")
+        }
+
+        /** A later copy of a plugin, [alsoAt] the folder of the first. */
+        data class InstalledTwice(
+            override val plugin: String,
+            override val file: String,
+            val alsoAt: String,
+        ) : Finding {
+            init {
+                require(alsoAt != file.substringBeforeLast('/')) { "A copy is in a folder of its own" }
+            }
+
+            override val issue: Issue get() = Issue(plugin, file, "duplicate plugin id, also at $alsoAt")
+        }
+    }
+}

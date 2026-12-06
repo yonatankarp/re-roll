@@ -1,0 +1,84 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+import com.yonatankarp.reroll.kernel.content.Issue
+import java.nio.file.Path
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
+
+private val SRD = listOf("srd52", "1.0.0", "^1", "dnd5.5e@^1")
+private val SHIPPED_GOBLINS = listOf("goblin-ambush", "1.0.0", "^1", "dnd5.5e@^1", "srd52 ^1")
+private val SHIPPED_HOUSE = listOf("haunted-house", "1.0.0", "^1", "dnd5.5e@^1", "srd52 ^1")
+private val D6_BASE = listOf("d6-base", "1.0.0", "^1", "d6@^1")
+private val D6_OVERRIDE = listOf("d6-override", "1.0.0", "^1", "d6@^1", "d6-base ^1")
+private val D6_GOBLINS = listOf("goblin-ambush", "1.0.0", "^1", "d6@^1", "d6-override ^1")
+private val D6_HOUSE = listOf("haunted-house", "1.0.0", "^1", "d6@^1", "d6-base ^1")
+
+// The plugins the game ships with and the packs the tests play, read where they are. Each manifest prints as it is
+// written: no version or range of theirs has zeros before a number or a number past the largest whole number.
+class ShippedPluginsTest {
+    private class Scanned(val manifests: List<List<String>>, val adventures: List<String>, val issues: List<Issue>)
+
+    private fun scanned(vararg roots: String): Scanned {
+        val catalog = scanPlugins(repository, roots.toList())
+        val manifests = catalog.installed.map { manifest ->
+            val system = "${manifest.system.system}@${manifest.system.range}"
+            listOf(manifest.id.value, "${manifest.version}", "${manifest.sdk}", system) +
+                manifest.requires.map { "${it.plugin} ${it.range}" }
+        }
+        return Scanned(manifests, catalog.adventures.map { it.value }, catalog.issues())
+    }
+
+    @Test
+    fun `the shipped plugins scan clean`() {
+        // Given
+        val expectedManifests = listOf(SRD, SHIPPED_GOBLINS, SHIPPED_HOUSE)
+        val expectedAdventures = listOf("goblin-ambush", "haunted-house")
+        val expectedIssues = emptyList<Issue>()
+
+        // When
+        val actual = scanned("plugins")
+
+        // Then
+        assertEquals(expectedManifests, actual.manifests)
+        assertEquals(expectedAdventures, actual.adventures)
+        assertEquals(expectedIssues, actual.issues)
+    }
+
+    @Test
+    fun `the test packs scan clean`() {
+        // Given
+        val expectedManifests = listOf(D6_BASE, D6_OVERRIDE, D6_GOBLINS, D6_HOUSE)
+        val expectedAdventures = listOf("goblin-ambush", "haunted-house")
+        val expectedIssues = emptyList<Issue>()
+
+        // When
+        val actual = scanned("tests/fixtures")
+
+        // Then
+        assertEquals(expectedManifests, actual.manifests)
+        assertEquals(expectedAdventures, actual.adventures)
+        assertEquals(expectedIssues, actual.issues)
+    }
+
+    // Both hold adventures named goblin-ambush and haunted-house, so the second root's are copies.
+    @Test
+    fun `the shipped plugins and the test packs together hold two adventures twice`() {
+        // Given
+        val expectedManifests = listOf(SRD, SHIPPED_GOBLINS, SHIPPED_HOUSE, D6_BASE, D6_OVERRIDE, D6_GOBLINS, D6_HOUSE)
+        val expectedAdventures = listOf("goblin-ambush", "haunted-house")
+        val expectedIssues = listOf("goblin-ambush", "haunted-house").map {
+            val copy = "tests/fixtures/adventures/$it/plugin.yaml"
+            issue(it, copy, "duplicate plugin id, also at plugins/adventures/$it")
+        }
+
+        // When
+        val actual = scanned("plugins", "tests/fixtures")
+
+        // Then
+        assertEquals(expectedManifests, actual.manifests)
+        assertEquals(expectedAdventures, actual.adventures)
+        assertEquals(expectedIssues, actual.issues)
+    }
+}

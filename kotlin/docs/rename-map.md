@@ -396,7 +396,7 @@ everything above.
 | TypeScript | Kotlin |
 |---|---|
 | `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
-| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated`: not in the kernel yet. Built in slice 10 and removed in its fix round; it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first |
+| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated` (`data object`). Built in slice 10, removed in its fix round, and back in the kernel for D14 to emit; the run's fold changes nothing on it, and slice 20's loop follows it with `AdventureEnded(Defeat)` |
 | `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
 
 ### Test sources
@@ -639,3 +639,340 @@ New: `fixtures/Caravan.kt` (`caravan`, `theWeather`, `theGuard`, `theCargo`, the
 `party`, `faction(…)` is generic in the effect. `Playing.kt`: `Came.frames` is a `List<StoryFrame<*>>`, with
 `frameOf(effects)` to spell a frame of effects; `Turn.then` and `offered(StoryDecision)` are a `Put` (`Offered`,
 `TheEnd`, `NoWayOn`) where they were `Any`. `Toll` names nothing.
+
+## Slice 16
+
+What slice 16 (the run's state, its events and the fold; a new module) reshaped or added. Apply it after
+everything above.
+
+### Gradle modules
+
+| Was | Is |
+|---|---|
+| nothing | `:domain:run` (`kotlin/domain/run`), `api(project(":domain:story"))`; its tests also use `:testing:system-d6` |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `kernel.decision.Decision`, a class with a public constructor that copied its options | a data class with a private constructor; `Decision(id, actor, prompt, options, resume)` is the companion's `invoke`, which copies, so no call site changes. Two decisions with equal parts are equal |
+| `kernel.decision.Next.Ask`, a class | a data class |
+| `story.state.StoryState`, a class with a hand-written private `copy` | a data class with a private constructor; the generated `copy` is as private. Two stories with equal parts are equal |
+| the scene's resume, a lambda in `story.frame.offer` | `story.frame.StoryDecision.Asked.OnOffer(scene, options)`, an internal data class; its refusal reads as before |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `RunContext` (`engine/run/turn.ts`, `engine/story/runtime.ts`) | `run.state.Game<S, C, N, F, E, P, V, R>(system)`; the adventure joins in slice 17 |
+| `GameState` (`engine/kernel/events.ts`): `rng.play`, `stack`, `story`, `system` | `run.state.GameState<S, F, R, E>(dice: RngState, stack: List<Stacked<F, R, E>>, story: StoryState, system: S)`, a data class that copies its stack. `rng.world`, `partyIds` and `companions` are not ported |
+| a frame on the stack: a story frame, a system frame, or `kernel:await` with its decision | `run.state.Stacked<F, R, E>` (sealed): `Story(frame: StoryFrame<E>)`, `System(frame: F)`, `Waiting(decision: Decision<F, R>)` |
+| `runStarted`, `diceRolled`, `framePushed`, `framePopped` | `run.state.RunEvent<S, F, R, E>` (sealed): `RunStarted(state)`, `DiceRolled(dice: RngState)` (no `rolls` until slice 18), `FramePushed(frame: Stacked)`, `FramePopped` |
+| `GameEvent`: an engine event, a narrative one or a namespaced one | `run.state.Happened<S, F, R, E, V>` (sealed): `OfRun(event: RunEvent)`, `OfStory(event: StoryEvent)`, `OfSystem(occurrence: Occurrence<V>)` |
+| `applyEvent(run, state, event)` | `Game.apply(state, happened): GameState` |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Crossing.kt` (the crossing, `aRunOnTheFerry`, `theRatsCost`, `D6Run`),
+`fixtures/WatchedSystem.kt`, `fixtures/Narrator.kt` (`Narrator`, `Tale`), `state/GameRunEventsTest.kt`,
+`state/GameStoryEventsTest.kt`, `state/GameSystemEventsTest.kt`, `state/GameStateTest.kt`. Kernel:
+`decision/DecisionEqualityTest.kt`, `decision/Turn.kt`. Story: `frame/OfferAgainTest.kt`,
+`state/StoryStateEqualityTest.kt`.
+
+## Slice 17
+
+What slice 17 (the opening of a run) reshaped or added. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `run.state.Game<S, C, N, F, E, P, V, R>(system)`, the system private | `run.state.Game(system, adventure: Adventure<E, P, C, N>)`, both `internal`, for the opening |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the `seed: string` a run is started from | `run.start.Seed(text)`, a value class; not empty; `toString` is the text |
+| `startRun(run, seed, settings)` (`engine/run/turn.ts`) without its last line, the settle | `fun Game<…>.opening(seed: Seed, chosen: Map<SystemSetting.Id, Option.Id>): RunEvent.RunStarted<S, F, R, E>` (`run.start`, an extension) |
+| `resolveSettings(run, chosen)` | inside `opening`: `system.definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` |
+| the `actors` of `RunSetup`: `{ id: PLAYER_ACTOR, name: "You", role: "player" }` and each companion profile | `RunSetup.Member(ActorId.PLAYER, "You", Role.Player)`, then `RunSetup.Member(id, companion.name, Role.Companion)` for each of `Party.companions(world)` |
+| `stack: [enterSceneFrame(startScene), ...variantFrames]` | `adventure.opening(world).reversed().map { Stacked.Story(it) }`: the frames listed in the order they run, pushed last first |
+| `rng: { play: rngFromSeed(`${seed}:play`) }` | `GameState.dice = RngState.fromSeed("$seed:play")` |
+| `story: { ...initialStory(run.adventure), variants }` | `adventure.begin()`; `variants` not ported (slice 15) |
+| `partyIds`, `companions` in the state | not ported (Later, the party view) |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Caravan.kt` (the caravan, its variants and their options by name, `MIRA_NELL_AND_PIM`,
+`COME_TO_THE_GATE`, `toDo`, `YOU`, `companion`), `fixtures/HouseRules.kt` (`HouseRules`, `Agreed`, the pace and the
+omens), `fixtures/WatchedDice.kt`, `start/SeedTest.kt`, `start/OpeningTest.kt`, `start/OpeningStackTest.kt`,
+`start/OpeningWorldTest.kt`, `start/OpeningPartyTest.kt`, `start/OpeningSettingsTest.kt`. Changed:
+`fixtures/Crossing.kt` (the crossing is an `Adventure<Nothing, Nothing, Nothing, Nothing>`; `slug` and `sceneId`
+internal), `fixtures/WatchedSystem.kt` (remembers the rolls of each setup), and every `Game(system)` in the fold's
+tests is `Game(system, crossing)`.
+
+## Slice 18
+
+What slice 18 (settling) reshaped or added. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `run.state.RunEvent.DiceRolled(dice)`, a class | `DiceRolled(rolls: List<Dice.Roll>, dice: RngState)`, a data class with a private constructor; its companion's `invoke` copies the rolls; refuses no rolls |
+| `RunEvent.RunStarted`, `RunEvent.FramePushed`, `Happened.OfRun`, `Happened.OfStory`, `Happened.OfSystem`, classes compared by identity | data classes |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `settle(run, start, startEvents)` (`engine/run/turn.ts`) | `fun Game<…>.settle(state: GameState<S, F, R, E>, events: List<Happened<S, F, R, E, V>>): Turn<S, F, R, E, V>` (`run.turn`, an extension) |
+| `StepResult { state, events, pending }` | `run.turn.Turn<S, F, R, E, V>(state, events, pending: Pending<F, R>?)`, its constructor internal; copies its events |
+| `pending: Decision \| null`, any decision | `run.turn.Pending<F, R>` (sealed): `OfStory(decision: Decision<StoryFrame.ResolveChoice, Resume<…>>)`, `OfSystem(decision: Decision<F, R>)`, data classes |
+| `handle(popFrame, work)` | the private `worked(dice, result)`: popped, `DiceRolled` when it rolled, the system's occurrences, the story's events, the director when told of a `GmOpportunity`, then `made.next` and the story's frames pushed last first |
+| `systemContext(dice, current, ask)` handed to a story effect, `resolveCheck`, `startEncounter`, a predicate | `run.turn.SystemRules<S, C, N, F, E, P, V, R>(system, state, dice)`, internal, a `story.scene.Rules<E, P, C, N, SystemResult<V, F, R>>`; a check's `made` is `SystemResult(result.events, result.next)` |
+| `waitingDecision(run, state)` in the loop | inside `settle`: a `Stacked.Waiting` on top stops the run on its decision; with a story frame or nothing on top, `system.nextDecision(state)` is asked first and any decision it gives stops the run (the policy is slice 20) |
+| `storyDecision(run, state)` `{ kind: "ended", reason }` | `StoryDecision.Ending` or `DeadEnd` recorded as `StoryEvent.AdventureEnded(EndReason.Ending or DeadEnd)` |
+| `MAX_WORK_PER_STEP = 10_000` and its message | `WORK_LIMIT` (private), the same message, thrown as an `IllegalStateException` |
+| `opensDirector`: any produced event of kind `gmOpportunity` | `made.events` holding `Occurrence.Told(NarrativeEvent.GmOpportunity)`; the director is pushed under all that comes next |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Story.kt` (effects, frames and story events by slug: `setFlag`, `goto`, `adjust`,
+`advance`, `adjustAttitude`, `reveal`, `startEncounter`, `gainLuck`, `effects`, `toDo(vararg)`, `afterEncounter`,
+`DIRECTOR`, `flagSet` and the rest), `fixtures/Trace.kt` (`popped`, `rolled`, `pushed`, `story`, `system`),
+`fixtures/Fights.kt` (`foes`, `cost`), `fixtures/Croupier.kt` (the croupier, a scripted rule system: `Tally`, `Marked`,
+`Call`, `CroupierFrame`, `Raise`, `cashIn`, and the records `Applied`, `Resolved`, `Started`, `Asked`),
+`fixtures/Casino.kt` (the casino, `GOBLIN`), `fixtures/GoblinAmbush.kt` and `fixtures/HauntedHouse.kt` (the two d6
+fixture adventures, by hand), `fixtures/Answering.kt` (`started`, `answered`, `answering`: a test driver that pushes
+the answered decision's frame and settles), `fixtures/Shown.kt` (a pending decision as a line), and the tests
+`turn/SettleOpeningTest.kt`, `turn/SettleGoblinAmbushTest.kt`, `turn/SettleHauntedHouseTest.kt`,
+`turn/SystemRulesTest.kt`, `turn/SettleOrderTest.kt`, `turn/SettleSystemDecisionTest.kt`, `turn/SettleStopsTest.kt`,
+`turn/TurnTest.kt`, `turn/PendingTest.kt`, `state/RunEventEqualityTest.kt`, `state/HappenedEqualityTest.kt`. Changed:
+`fixtures/Caravan.kt` (the riders and their beat, behind `riders`; its effects from `Story.kt`),
+`fixtures/WatchedSystem.kt` (counts the decisions it is asked for), `state/GameRunEventsTest.kt` (`DiceRolled` with a
+roll).
+
+## Slice 19
+
+What slice 19 (answering; start) added. Apply it after everything above. No main code of slice 18 changed.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Input` (`engine/kernel/events.ts`): `{ kind: "start", settings? }`, `{ kind: "answer", decisionId, optionId }` | `run.turn.Input` (sealed): `Start(settings: Map<SystemSetting.Id, Option.Id>)`, a data class whose companion's `invoke` copies the map; `Answer(decision: String, option: Option.Id)`, a data class refusing a blank decision id |
+| `pendingDecision(run, state)` | `fun Game<…>.pending(state: GameState<S, F, R, E>): Pending<F, R>?` (`run.turn`, an extension) |
+| `waitingDecision(run, state)` in `pendingDecision` | inside `pending`: a `Stacked.Waiting` on top is the decision; a `Stacked.System` on top is none; a `Stacked.Story` or nothing on top asks `system.nextDecision(state)` |
+| `storyDecision(run, state)` in `pendingDecision` | `adventure.offer(state.story, SystemRules(system, state.system, SeededDice(state.dice)))`: `Asked` is `Pending.OfStory`, `Ending` and `DeadEnd` none |
+| `step(run, state, input)` | `fun Game<…>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V>` (`run.turn`, an extension) |
+| `StepOutcome`: `{ ok: true, …StepResult }`, `{ ok: false, error }` | `run.turn.Step<S, F, R, E, V>` (sealed): `Taken(turn: Turn<S, F, R, E, V>)`; `Refused` (sealed): `NothingWaiting`, a data object; `AnotherWaiting(waiting: String, answered: String)`, `NotOffered(option: Option.Id)`, data classes |
+| `"No decision is waiting"` | `Step.Refused.NothingWaiting` |
+| `` `Expected an answer to ${decision.id}, not ${input.decisionId}` `` | `Step.Refused.AnotherWaiting(waiting = decision.id, answered = input.decisionId)` |
+| `` `Unknown option "${input.optionId}"` `` | `Step.Refused.NotOffered(option)` |
+| `answerEvents(state, decision, optionId)` | inside `step`: `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of `Stacked.Story(decision.answered(option))` for the scene's decision or `Stacked.System(decision.answered(option))` for the system's |
+| `startRun(run, seed, settings)`, the opening and its settle | `fun Game<…>.start(seed: Seed, start: Input.Start): Turn<S, F, R, E, V>` (`run.turn`, an extension): `settle(opening.state, [RunStarted])` |
+| `typedAnswer` | not ported (S8) |
+| `wouldEnd` | not ported (milestone B, with the smart bot) |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Choices.kt` (`resolveChoice(scene, answer)`: the frame a one-scene adventure's own
+decision gives for the answer, since only a scene's decision makes a `ResolveChoice`), the tests `turn/WaitingTest.kt`,
+`turn/StepTest.kt`, `turn/StepRefusedTest.kt`, `turn/StepRefusedEqualityTest.kt`, `turn/StartTest.kt`,
+`turn/InputTest.kt`. Changed: `fixtures/Answering.kt` (`started` calls `start`, `answered` calls `step` and fails on
+a refusal; `answerTo`, `decisionId`), `fixtures/Croupier.kt` (`decided`: the marks it was asked for a decision of its
+own with), `fixtures/Casino.kt` (`aRunInTheCasino`, `inTheCasino`), and the answered traces of every settle test gain
+the answer's own events first.
+
+## Slice 20
+
+What slice 20 (the system's own turns: the policy, the party's defeat) added or changed. Apply it after everything
+above.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the policy branch of `settle`: `waiting.actor !== PLAYER_ACTOR`, then `handle(false, …)` over `decidePolicy` and `answerEvents` | the internal `fun Game<…>.byPolicy(decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?` (`run.turn`, `Policy.kt`): none for a decision whose actor is `ActorId.PLAYER`; otherwise `DiceRolled` when the policy rolled, `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed(Stacked.System(decision.answered(answer)))` |
+| `` `Policy chose unknown option "${answer}" for ${waiting.id}` `` | the same words, thrown as an `IllegalStateException` before the decision is answered |
+| `produced.some((item) => item.kind === "partyDefeated")` and its `{ kind: "adventureEnded", reason: "defeat" }` | in `worked`: `made.events` holding `Occurrence.Told(NarrativeEvent.PartyDefeated)`, then `StoryEvent.AdventureEnded(EndReason.Defeat)` last of the piece, after its pushes |
+| `waiting.policy` (a player's decision answered by the policy) | not ported (S7, Later) |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `settle`: any decision waiting on top or from `nextDecision` stops the run | only the player's; another actor's is answered by `byPolicy` in a piece of work of its own |
+| `settle`'s `worked` | also ends the adventure in defeat when the system told `PartyDefeated` |
+| `takenOff`, `pushed` (`Stepping.kt`), `rolled` (`Settle.kt`), private | internal, shared with `byPolicy` |
+
+### Changed in main code by slice 19's validator round
+
+| Was | Is |
+|---|---|
+| `Step.Refused.AnotherWaiting(waiting, answered)`, built from any two strings | refuses a blank `waiting`, a blank `answered`, and the two equal |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Skirmish.kt` (the skirmish, a turn-based rule system: `Bout`, `Fought`, `Move`, `Cue`,
+`turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`, `TAKE`, and `Policed`, what its policy was handed),
+`fixtures/Arena.kt` (`anArena`, `anArenaFight`, `aRunInTheArena`), and the tests `turn/PolicyTest.kt`,
+`turn/PolicyNothingStackedTest.kt`, `turn/PolicyRefusedTest.kt`, `turn/PartyDefeatedTest.kt`,
+`turn/PartyDefeatedCasinoTest.kt`; by slice 19's validator round, `turn/StepNearMissTest.kt` and
+`turn/AnotherWaitingTest.kt`, and `turn/InputTest.kt`'s `an answer naming no decision cannot be made` (renamed).
+
+### Test sources changed by slice 20's validator round
+
+`fixtures/Skirmish.kt`: `Bout.companions` (drawn from `RunSetup.party`), a companion's turn policy that rolls;
+`fixtures/Arena.kt`: `anArena(onDefeat, party)` with the player alone unless given, `anArenaFightWithACompanion`; new
+`turn/PolicyCompanionTest.kt`; `StepNearMissTest`'s tables gain an expected column; two tests renamed (section 27).
+
+## Slice 21
+
+What slice 21 (the log, its fold, replay, what a save holds, resume) added. Apply it after everything above. No main
+code of slices 16 to 20 changed.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `LogEntry` (`engine/run/save.ts`): `{ input, events }` | `run.log.LogEntry<S, F, R, E, V>(input: Input, events: List<Happened<S, F, R, E, V>>)`, a data class whose companion's `invoke` copies the events |
+| `SaveFile` (`formatVersion`, `system: { id, version }`, `plugins`, `adventure`, `seed`, `log`) and `createSave` | `run.log.Save<S, F, R, E, V>(header: Save.Header, log: List<LogEntry<…>>)`, a data class whose `invoke` copies the log; `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)`. The format version, the system's version and the plugins' hashes are not in the domain (28 or Later) |
+| `foldEvents(run, log)` | `fun Game<…>.fold(log: List<LogEntry<S, F, R, E, V>>): GameState<S, F, R, E>?` (`run.log`, an extension): none when the first event is not `RunStarted` |
+| `replayInputs(run, seed, inputs)`, `ReplayResult` | `fun Game<…>.replay(seed: Seed, inputs: List<Input>): Replayed<S, F, R, E, V>`; `run.log.Replayed(state, log)`, a data class whose `invoke` copies the log |
+| `"A replay must begin with start"`, `"A run can only start once"`, a refused step's `outcome.error` | the same words, thrown as `IllegalArgumentException`s; a `Step.Refused` is said as the old engine says it |
+| `loadSave(text, registry, run)`'s system check and `checkLog`, `LoadedSave` | `fun Game<…>.resume(save: Save<…>): Resumption<S, F, R, E>`; `run.log.Resumption` (sealed): `Resumed(state)`, `Refused(findings)`, a data class refusing no findings and copying them |
+| `` `This save uses the "${save.system.id}" system, not "${run.system.id}"` `` | `Resumption.Finding.AnotherSystem(saved: PluginId, playing: PluginId)`, refusing the two equal |
+| `"The save has no run start"` | `Resumption.Finding.NoRunStart` |
+| `"The save starts its run more than once"` | `Resumption.Finding.StartedTwice` |
+| (none) | `Resumption.Finding.Unsettled`: the log leaves the run where settling it would still do something |
+| `checkFrame`, `checkResume`, `checkResumable`, the schema checks, `"The save is damaged"`, plugin hashes and warnings, `migrate` | not ported: no JSON in the domain (0.1, 28), and a load never asks the rules to read a frame |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Logged.kt` (`NOTHING_CHOSEN`, `turnsOf`, `logOf`, `D6`, `aSaveOf`, `taken`,
+`playedOn`), `fixtures/Archivist.kt` (a d6 system that only folds, and fails a test asked anything else), and the
+tests `log/FoldTest.kt`, `log/ResumeTest.kt`, `log/ResumeRefusedTest.kt`, `log/ResumeUnsettledTest.kt`,
+`log/ResumePlayOnTest.kt`, `log/ResumeDefeatTest.kt`, `log/ReplayTest.kt`, `log/ReplayRefusedTest.kt`,
+`log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt`.
+
+## Slice 21, validator round
+
+| Before | After |
+|---|---|
+| `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)` | `Save.Header(system: PluginId)`: the adventure and the seed come back with their readers (23, 30) |
+| `resume`'s settled check, `settle(state, emptyList())` recording nothing | a private `settled(state)`: ended, or a decision for the player waiting as `pending` reads it; nothing stacked and no scene is not settled |
+| `aSaveOf(log, system, adventure, seed)` (test fixture) | `aSaveOf(log, system)` |
+
+## Slice 22
+
+What slice 22 (the application's playing) added. Apply it after everything above.
+
+### Gradle modules
+
+| Old | Kotlin |
+|---|---|
+| (none) | `:application` (`kotlin/application`), `api` on `:domain:run` |
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Adventure.scene(id)`, internal | public: `domain/run` reads a scene's text through it |
+| `replay`'s private `Step.Refused.said()` | `Step.Refused.said: String`, a member of each refusal (`run.turn`) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Game` (`engine/shell/session.ts`), the session a driver plays | `application.play.Table` (`start(seed, settings): Session`) and `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`); `BoundTable<S, C, N, F, E, P, V, R>(game)`, and its internal `BoundSession` |
+| `game.answer(optionId)` and its thrown errors | `Session.answer(option: Option.Id): Answered`, `Answered.Next(session)` or `Answered.Refused(reason: Step.Refused)`; the use case `AnswerDecision` |
+| `replayInputs` as the bot calls it | `Session.replayed()`; the use case `ReplayRun` |
+| `game.listAdventures()` (by title) | `application.content.ListAdventures(content)()` (by id) |
+| `game.start(adventure, seed, settings)` and `openFresh` | `application.content.StartRun(content, seeds)(adventure, settings): Started`, `Started.Playing(session)` or `Started.Refused(issues)` |
+| `scanPlugins`, `loadRun` behind the session | the port `application.content.ContentSource` (`adventures()`, `open(adventure): Opened`, `Opened.Ready(table)` or `Opened.Refused(issues)`) |
+| the driver's seed (`randomUUID().slice(0, 8)` or given) | the port `application.play.SeedSource` (`next(): Seed`) |
+| `sceneText(run, state, scene)` (`engine/story/runtime.ts`) for the scene the run is in | `fun Game<…>.sceneText(state): String?` (`run.turn`) |
+| `narrate`'s scene lines (`session.ts`) | `fun Game<…>.told(before: GameState?, events): List<String>` (`run.log`) |
+
+### Test sources
+
+New in `application`: `fixtures/Lighthouse.kt`, `fixtures/Parlour.kt`, `fixtures/HouseRules.kt`,
+`fixtures/GoblinAmbush.kt`, `fixtures/HauntedHouse.kt`, `fixtures/Story.kt`, `fixtures/Shown.kt`,
+`fixtures/Screen.kt`, `fixtures/Playing.kt`, the fakes `fixtures/Shelf.kt` and `fixtures/FixedSeeds.kt`, and the tests
+`content/ListAdventuresTest.kt`, `content/StartRunTest.kt`, `content/RefusedTest.kt`, `play/SessionStartTest.kt`,
+`play/SessionAnswerTest.kt`, `play/SessionToldTest.kt`, `play/SessionRefusedTest.kt`, `play/ReplayRunTest.kt`,
+`play/SessionEqualityTest.kt`.
+
+## Slice 23
+
+What slice 23 (the application's saves) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Save.Header(system)` | `Save.Header(system, adventure, seed)` (`run.log`) |
+| `BoundTable(game)` | `BoundTable(adventure: PluginId, game, saves: SaveFormat<S, F, R, E, V>)`, which also implements `Table.load` |
+| `BoundSession(game, seed, log, state, waiting, told)` | `BoundSession(table, seed, log, state, waiting, told)`: a session holds its table, which holds the game |
+| `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`) | gains `adventure: PluginId` and `saved(): SavedText` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `createSave(registry, adventure, seed, log)` (`engine/run/save.ts`) | `fun Game<…>.save(adventure, seed, log): Save` (`run.log`) |
+| `JSON.stringify(save)` and `loadSave`'s parsing, behind the session | the port `application.play.SaveFormat<S, F, R, E, V>` (`write(save): SavedText`, `read(text): Save?`), held by the `BoundTable`; the text is `application.play.SavedText` |
+| `loadSave(text, registry, run)` with the session's opening of the save's adventure | `Table.load(text): Loaded`, `Loaded.Playing(session)` or `Loaded.Refused(findings)`, each a `Loaded.Finding`: `Unreadable`, `AnotherAdventure(saved, playing)`, `Unresumable(Resumption.Finding)` |
+| the save's path, `saves/<adventure>-<name>.json` | `application.save.SaveName(adventure, name)` |
+| `Storage.read`, `replaceAtomically` (`engine/kernel/storage.ts`) for saves | the port `application.save.SaveStore` (`write(name, text)`, `read(name): SavedText?`) |
+| `game.save(name)` | `application.save.SaveRun(saves)(session, name)` |
+| `game.load(path)` and "There is no save …" | `application.save.LoadRun(content, saves)(name): Restored`: `Playing(session)`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)` |
+
+### Test sources
+
+New in `domain/run`: `log/SavingTest.kt`; `fixtures/Logged.kt` gains `THE_HOUSE`, and `aSaveOf` an adventure and a
+seed. New in `application`: the fakes `fixtures/KeptSaves.kt` (a `SaveFormat`) and `fixtures/SaveChest.kt` (a
+`SaveStore`), `fixtures/Saving.kt` (`Keeping`, `Restored.session`, `refusal`, `unplayable`), and the tests
+`save/SaveRunTest.kt`, `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`,
+`save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt`.
+
+Slice 23's validator round added `Resumption.Finding.Damaged` (`run.log`): the old engine's "The save is damaged",
+given by `Game.resume` for a log the rules or the adventure refuse to take up. New in `domain/run`'s tests:
+`log/ResumeDamagedTest.kt`; in `application`'s: `save/LoadRunSeedTest.kt`.
+
+## Slice 24
+
+What slice 24 (the first adapter: plugin manifests read from YAML, and the scan of plugin roots) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `class Issue(plugin, file, message)` (`kernel.content`) | `data class Issue(…)`: the scan's issues are compared as lists |
+
+### New in main code
+
+New module `adapters/content-yaml`, package `com.yonatankarp.reroll.yaml.plugin`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `scanPlugins(storage, roots)` (`engine/run/loader.ts`) over a `Storage` | `fun scanPlugins(storage: Path, roots: List<String>): Catalog` (JVM): files are named relative to `storage` |
+| `Catalog { plugins, issues }` | `Catalog`: `installed` (every manifest read, a later copy of an id too, in scan order: what `Selection.of` takes), `adventures` (the ids whose first copy is in `adventures/`), `findings` |
+| the scan's issues, each `{ plugin, file, message }` | `Catalog.Finding`, sealed, each with its `issue: Issue`: `Symlink`, `StrayFile`, `FileTypeNotAllowed`, `NoManifest`, `Unreadable(reason)`, `Malformed(flaw)`, `IdNotFolder(id)`, `KindNotFolder(kind, folder)`, `InstalledTwice(alsoAt)` |
+| `KIND_FOLDERS` | `enum KindFolder(word, kind)`: `Rules`, `Adventures`; `worlds/` is not scanned (Later) |
+| a manifest's `kind` | `enum Kind(word)`: `Rules`, `Adventure`, `World` (read only to be refused: no folder holds one) |
+| `PluginManifestSchema.safeParse` and `zodIssues` | internal `ManifestRead.of(yaml)`: `Written(kind, manifest)`, `World(id)` or `Refused(flaws)`, each a `Flaw(at, problem)` |
+| zod's issue messages for a manifest | `Problem`, sealed: `WrongShape(expected, received)` over `enum Shape`, `NotPluginId`, `NotVersion`, `NotCaretRange`, `NotSystemRequirement`, `NotDistribution`, `NoSuchKind`, `UnknownKeys(keys)` |
+| `parse` of the `yaml` package | internal `YamlDocument.of(text)`: `Read(yaml)` or `Unreadable(reason)`, over the internal tree `Yaml` (`Mapping`, `Sequence`, `Text`, `Number`, `TrueOrFalse`, `Nothing`) |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `Manifests.kt` (`TOME`, `tomeWith`, `tomeWithout`, `manifestOf`,
+`flawsOf`, `keptOf`), `ManifestShapeTest.kt`, `ManifestPatternTest.kt`, `ManifestKindTest.kt`, `ManifestKeysTest.kt`,
+`ManifestKeptTest.kt`, `ManifestVersionTest.kt`, `YamlDocumentTest.kt`; `jvmTest`: `Storage.kt` (`aStorage`, a folder
+of roots written for one test; `Catalog.issues()`, `installedSeen()`), `MainAndExtra.kt`, `ScanOrderTest.kt`,
+`ScanSelectionTest.kt`, `ScanFilesTest.kt`, `ScanManifestTest.kt`, `ScanCopiesTest.kt`, `ShippedPluginsTest.kt`.

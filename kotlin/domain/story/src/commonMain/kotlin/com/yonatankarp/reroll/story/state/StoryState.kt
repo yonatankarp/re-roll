@@ -11,8 +11,12 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.Story
 
-/** Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. */
-class StoryState private constructor(
+/**
+ * Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. Two
+ * stories that stand in the same place with the same things behind them are equal.
+ */
+@ConsistentCopyVisibility
+data class StoryState private constructor(
     val scene: Scene.Id?,
     private val visits: Map<Scene.Id, Int>,
     private val flags: Map<FlagId, Boolean>,
@@ -65,17 +69,4 @@ class StoryState private constructor(
 
     /** The story after an encounter ended. It is the one thing of the rule system's that the story keeps. */
     fun apply(event: NarrativeEvent.EncounterEnded): StoryState = copy(lastEncounter = event.outcome)
-
-    private fun copy(
-        scene: Scene.Id? = this.scene,
-        visits: Map<Scene.Id, Int> = this.visits,
-        flags: Map<FlagId, Boolean> = this.flags,
-        clocks: Map<Clock.Id, Int> = this.clocks,
-        attitudes: Map<Npc.Id, Int> = this.attitudes,
-        resources: Map<ResourceId, Int> = this.resources,
-        revealed: Set<Secret.Id> = this.revealed,
-        fired: Set<Beat.Id> = this.fired,
-        lastEncounter: Encounter.Outcome? = this.lastEncounter,
-        ended: EndReason? = this.ended,
-    ) = StoryState(scene, visits, flags, clocks, attitudes, resources, revealed, fired, lastEncounter, ended)
 }
