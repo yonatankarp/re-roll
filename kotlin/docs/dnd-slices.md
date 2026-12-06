@@ -1025,8 +1025,8 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
 - Tests: `CantripTierTest`, `SpellTest`, `CharacterSpellcastingTest`, `CharacterSpellActionsTest`. Mutation: 27
   mutants, every one killed by these four classes alone; one survived the first run (an upgrade's count read as 1)
   and the made-up 2d6 upgrade killed it. Each test kills at least one mutant; none killed nothing.
-- After review (D9b, round 1; the validator's mutants `mutate-dnd-d9b-val.py`, pointed at this worktree, with its
-  oracle `val-dnd-d9b-oracle.out`, and my rows `R1` in `oracle-dnd-d9b.out`):
+- After review (D9b, round 1; the validator's mutants `val-dnd-d9b-mutate.py`, copied as `mutate-dnd-d9b-val.py`
+  and pointed at this worktree, its oracle `val-dnd-d9b-oracle.out`, and my rows `R1` in `oracle-dnd-d9b.out`):
   - The best-mental fallback above is ported (the first build claimed a character with no casting class has none).
   - New scenarios: a cantrip's tier counts every class's levels (one Fighter then four Wizard levels cast Fire Bolt
     at 2d10); a cantrip's damage at all four tiers (Fire Bolt 1d10 to 4d10, made-up 2d8 adding 1d8 to 5d8 and 1d6
@@ -1040,8 +1040,10 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
     D35); the slot Guiding Bolt and Acid Arrow spend and a higher slot's dice (casting from slots and upcast, D21a).
   - The plan's `sealed interface ScaleStep` (`AddDice`) is a nullable `upgrade: DiceExpression` on `Spell`: a cantrip's
     tier adds dice and nothing else does yet; a sealed type arrives with the second kind of step.
-  - Mutation: the validator's 33 mutants all killed by D9b's own test classes but its control (a D9a constant, which
-    only D9a's tests may kill); my own 27 all killed.
+  - Mutation: the validator's 30 mutants and its control (a D9a constant, which only D9a's tests may kill) in round 1,
+    40 and the control in round 2: every one but the control killed by D9b's own test classes; my own 27 all killed.
+- Tidy after round 2: the unused printed-action helper in the test fixtures went; the fallback test's expected
+  value is typed.
 
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 

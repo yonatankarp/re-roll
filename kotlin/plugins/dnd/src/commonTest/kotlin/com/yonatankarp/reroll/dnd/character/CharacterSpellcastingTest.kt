@@ -7,6 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CharacterSpellcastingTest {
+    private data class Casting(val ability: Ability?, val saveDc: Int, val attackBonus: Int, val fireBoltBonus: Int)
+
     @Test
     fun `the cleric casts with wisdom, a save dc of thirteen and plus five to hit`() {
         // Given: Wisdom 17 and a proficiency bonus of 2
@@ -88,10 +90,10 @@ class CharacterSpellcastingTest {
     fun `a character with no casting class casts what it knows with its best mental ability`() {
         // Given: the fighter answering Fire Bolt, Wisdom 12 its best of Intelligence 8, Wisdom 12 and Charisma 10
         val fighter = theFighterKnowing(FIRE_BOLT)
-        val expected = listOf(Ability.Wisdom, 11, 3, 3)
+        val expected = Casting(Ability.Wisdom, saveDc = 11, attackBonus = 3, fireBoltBonus = 3)
 
         // When
-        val actual = listOf(
+        val actual = Casting(
             fighter.spellAbility, fighter.spellSaveDc, fighter.spellAttackBonus,
             actionOf(fighter, KnownAction.Id.Cast(FIRE_BOLT.id)).attack.bonus,
         )

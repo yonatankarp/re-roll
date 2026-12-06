@@ -142,13 +142,3 @@ fun rolled(action: KnownAction, abilities: AbilityScores): List<String> = action
     val total = damage.amount.roll(FakeNumbers(abilities = abilities), dice, times = 1)
     "${damage.type} $total:" + dice.rolls.joinToString(",") { "d${it.below}" }
 }
-
-/** An action as its id, its bonus to hit, and each damage rolled once on the seed roll-0 as type total:dice drawn. */
-fun described(action: KnownAction, abilities: AbilityScores): String {
-    val rolls = action.attack.damage.joinToString(" ; ") { damage ->
-        val dice = SeededDice(RngState.fromSeed("roll-0"))
-        val total = damage.amount.roll(FakeNumbers(abilities = abilities), dice, times = 1)
-        "${damage.type} $total:" + dice.rolls.joinToString(",") { "d${it.below}" }
-    }
-    return "${action.id} +${action.attack.bonus} $rolls"
-}
