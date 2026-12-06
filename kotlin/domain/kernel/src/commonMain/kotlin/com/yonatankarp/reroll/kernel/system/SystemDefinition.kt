@@ -12,8 +12,12 @@ class SystemDefinition(
     val outcomes: Outcomes,
     contentKinds: Map<String, ContentKind>,
     kinds: List<Kind> = emptyList(),
+    settings: List<SystemSetting> = emptyList(),
 ) {
     val kinds: List<Kind> = kinds.toList()
+
+    /** What the player chooses as a game starts, in the order the system asks. */
+    val settings: List<SystemSetting> = settings.toList()
 
     // shortcut: keyed by content folder, with "assets" reserved, moves out when the content adapter slice lands.
     val contentKinds: Map<String, ContentKind> = contentKinds.toMap()
@@ -32,6 +36,9 @@ class SystemDefinition(
         }
         for ((name, sameName) in this.kinds.groupBy { it.name }) {
             require(sameName.map { it.type }.toSet().size == 1) { "System $id: two classes are named \"$name\"" }
+        }
+        for ((setting, sameId) in this.settings.groupBy { it.id }) {
+            require(sameId.size == 1) { "System $id: two settings are called \"$setting\"" }
         }
     }
 

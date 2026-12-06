@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.kernel.system
 
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentKind
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.version.CaretRange
 import kotlin.test.Test
@@ -21,12 +22,18 @@ private fun refusal(
     sdk: String = "^1",
     contentKinds: Map<String, ContentKind> = mapOf(FOES),
     kinds: List<Kind> = emptyList(),
+    settings: List<SystemSetting> = emptyList(),
 ): String? = try {
-    SystemDefinition(PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, kinds)
+    SystemDefinition(
+        PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, kinds, settings,
+    )
     null
 } catch (refused: IllegalArgumentException) {
     refused.message
 }
+
+private fun setting(id: String, label: String = id.uppercase()) =
+    SystemSetting(SystemSetting.Id(id), label, listOf(Option(Option.Id("on"), "On")), Option.Id("on"))
 
 /** Every way to put [odd] among [others], keeping their order: first, between each pair, and last. */
 private fun <T> everyPosition(odd: T, others: List<T>) =
@@ -155,20 +162,57 @@ class SystemDefinitionTest {
         assertEquals(expected, actual)
     }
 
+    // A rule the Kotlin design adds: a run keeps one option for each setting, by the setting's id, so two settings
+    // with one id would leave one of them unanswered. TypeScript's resolveSettings lets the later one win. The id
+    // may be taken twice or three times; labels may repeat.
     @Test
-    fun keepsItsContentAndKindsWhenTheCallersCollectionsChange() {
+    fun twoSettingsCannotShareAnId() {
+        // Given
+        val difficulty = setting("difficulty")
+        val flanking = setting("flanking")
+        val shared = "System rules: two settings are called \"difficulty\""
+        val again = setting("difficulty", "Other")
+        val lists = everyPosition(again, listOf(difficulty, flanking)) + listOf(
+            listOf(difficulty, again, setting("difficulty", "Third")),
+            listOf(difficulty, flanking),
+            listOf(difficulty, setting("flanking", "DIFFICULTY")),
+            emptyList(),
+        )
+        val expected = listOf(shared, shared, shared, shared, null, null, null)
+
+        // When
+        val actual = lists.map { refusal(settings = it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange() {
         // Given
         val contentKinds = mutableMapOf(FOES)
         val kinds = mutableListOf(Kind("rules:round", Round::class))
+        val settings = mutableListOf(setting("difficulty"), setting("flanking"))
         val definition = SystemDefinition(
-            PluginId.of("rules"), CaretRange.of("^1"), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, kinds,
+            PluginId.of("rules"),
+            CaretRange.of("^1"),
+            Outcomes(listOf(Outcomes.Key("hit"))),
+            contentKinds,
+            kinds,
+            settings,
         )
-        val expected = setOf("foes") to listOf("rules:round")
+        val expected = Triple(setOf("foes"), listOf("rules:round"), listOf("difficulty", "flanking"))
 
         // When
         contentKinds += ASSETS
         kinds += Kind("bad", Luck::class)
-        val actual = definition.contentKinds.keys to definition.kinds.map { it.name }
+        settings += setting("difficulty")
+        settings.removeFirst()
+        val actual = Triple(
+            definition.contentKinds.keys,
+            definition.kinds.map { it.name },
+            definition.settings.map { it.id.value },
+        )
 
         // Then
         assertEquals(expected, actual)

@@ -330,3 +330,42 @@ the class `Playthrough` (`answer`, `turn`, `settle`), and `answering` and `play`
 `RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `enteringASceneSaysSoAndGivesTheDirectorItsTurn`.
 Deleted, as slices 7a and 7b said: `RunFrameTest.startingAnEncounterStopsTheRunRatherThanSkippingIt`,
 `ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt`.
+
+## Slice 9
+
+What slice 9 (what a handler is handed: seam changes S1, S2 and the kernel half of S9) reshaped or added. Apply it after
+everything above. All of it is in `com.yonatankarp.reroll.kernel.system`.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `GameSystem.resolveCheck(asked, dice)`, `decideCheck(asked, dice)` | `resolveCheck(asked, state, dice)`, `decideCheck(asked, state, dice)` |
+| `GameSystem.startEncounter(encounter)` | `startEncounter(encounter, options: Encounter.Options, state, dice)` |
+| `GameSystem.runFrame(frame, dice)` | `runFrame(frame, state, dice)` |
+| `GameSystem.applyEffect(effect)` | `applyEffect(effect, state, dice)` |
+| `GameSystem.decidePolicy(decision)` | `decidePolicy(decision, state, dice)` |
+| `RunSetup(party: List<ActorId>, dice)` | `RunSetup(settings: Map<SystemSetting.Id, Option.Id>, party: List<RunSetup.Member>, dice)` |
+| `SystemDefinition(id, sdk, outcomes, contentKinds, kinds)` | gains `settings: List<SystemSetting> = emptyList()`, last |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `SystemContext<S>` (`state`, `dice`) | no type: `state` and `dice` are parameters of each handler |
+| an element of `RunSetup.actors` (`id`, `name`, `role`) | `RunSetup.Member(id: ActorId, name, role)` (first built as a top-level `PartyMember`) |
+| `"player" \| "companion"` | `RunSetup.Member.Role` (`Player`, `Companion`) |
+| `SystemSetting` (`id`, `label`, `options`, `default`) | `SystemSetting(id: SystemSetting.Id, label, options: List<Option>, default: Option.Id)` |
+| a setting's `id` | `SystemSetting.Id` |
+| one setting's step of `resolveSettings` (`engine/run/turn.ts`) | `SystemSetting.resolve(chosen: Option.Id?): Option.Id` |
+| `SystemDefinition.settings` | `SystemDefinition.settings` |
+
+### Test sources
+
+New: `kernel.system.SystemSettingTest`, `SystemSettingIdTest`, `RunSetupTest` (first `PartyMemberTest`). `CoinSystem`
+is an object with a state (`Coin`) and a check (`Toss`); its state was `Tossed` and its constructor took the outcome,
+which is now the face of the coin handed in. (`Duel`, `Flip`, `Windfall`, `Landed` and `Won` were built with the slice
+and deleted in its fix round.)
+`SystemDefinitionTest.keepsItsContentAndKindsWhenTheCallersCollectionsChange` is
+`keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange`. The story's `D6Rules` hands the d6 system its state, the
+adventure's plans and, outside a check, dice that refuse a roll.
