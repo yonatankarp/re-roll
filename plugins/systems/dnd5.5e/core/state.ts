@@ -1,4 +1,9 @@
-import { ContentIdSchema, type Frame, type SystemEvent } from "#sdk";
+import {
+  ContentIdSchema,
+  type Frame,
+  PLAYER_ACTOR,
+  type SystemEvent,
+} from "#sdk";
 import { z } from "zod";
 import {
   AbilitySchema,
@@ -635,6 +640,9 @@ export const MAX_ATTUNED = 3;
 export const StateSchema = z.strictObject({
   // Chosen when the game starts. Missing in saves from before there was a choice, which played as normal.
   difficulty: z.enum(DIFFICULTIES).optional(),
+  // How far Normal and Hard have eased off a run going badly, as a factor on the damage the party takes (ease.ts).
+  // Missing at the start and in older saves, which played at 1.
+  ease: z.number().positive().max(1).optional(),
   // The variant rules the run plays (variant-rules.ts), chosen when it starts. Missing when it plays none.
   variantRules: z.array(ContentIdSchema).optional(),
   gold: z.number().min(0).optional(), // the party's coins, in gold pieces, with copper as hundredths
@@ -680,6 +688,8 @@ export const StateSchema = z.strictObject({
       // The share of damage the party takes this fight, set as it starts. Missing in older saves, which
       // played at the difficulty's own share.
       damageToParty: z.number().optional(),
+      // The player's fewest Hit Points so far this fight (ease.ts). Missing in older saves.
+      lowest: z.number().int().optional(),
       // The map is covered until the party sees it (fog.ts). Missing in older saves, whose fights show all of it.
       fog: z.literal(true).optional(),
       sunlight: z.literal(true).optional(), // fought under the sky in daylight (zones.ts)
@@ -845,6 +855,10 @@ const MovedSchema = z.strictObject({
 const ActorOnlySchema = z.strictObject({ actor: z.string() });
 // The share of damage the party takes, weighed again when it first sees more of the foes (fog.ts). Only lower.
 const DamageShareLoweredSchema = z.strictObject({ share: z.number() });
+// The run's ease after a fight, carried as worked out (ease.ts).
+const EaseChangedSchema = z.strictObject({
+  ease: z.number().positive().max(1),
+});
 // Cells of a battle map picture the party has just seen for the first time, keyed as fog.ts keys them.
 const SquaresSeenSchema = z.strictObject({
   map: z.string(),
@@ -1023,6 +1037,7 @@ export const EVENT_SCHEMAS = {
   [`${NS}:moved`]: MovedSchema,
   [`${NS}:squaresSeen`]: SquaresSeenSchema,
   [`${NS}:damageShareLowered`]: DamageShareLoweredSchema,
+  [`${NS}:easeChanged`]: EaseChangedSchema,
   [`${NS}:budgetSpent`]: BudgetSpentSchema,
   [`${NS}:actionRegained`]: ActorOnlySchema,
   [`${NS}:reactionRegained`]: ActorOnlySchema,
@@ -1958,7 +1973,19 @@ function payload<S extends z.ZodType>(
 }
 
 export function applyDndEvent(state: DndState, event: SystemEvent): DndState {
-  return settleSides(settleSummons(settleForms(state, applyOne(state, event))));
+  return lowWater(
+    settleSides(settleSummons(settleForms(state, applyOne(state, event)))),
+  );
+}
+
+// The player's fewest Hit Points this fight, for the run's ease (ease.ts).
+function lowWater(state: DndState): DndState {
+  const hp = state.actors[PLAYER_ACTOR]?.hp;
+  const combat = state.combat;
+  if (!combat || hp === undefined || (combat.lowest ?? Infinity) <= hp) {
+    return state;
+  }
+  return { ...state, combat: { ...combat, lowest: Math.max(0, hp) } };
 }
 
 function applyOne(state: DndState, event: SystemEvent): DndState {
@@ -2188,6 +2215,10 @@ function applyOne(state: DndState, event: SystemEvent): DndState {
     }
     case `${NS}:combatEnded`:
       return endCombat(state);
+    case `${NS}:easeChanged`: {
+      const { ease } = payload(EaseChangedSchema, event);
+      return { ...state, ease };
+    }
     case `${NS}:damageShareLowered`: {
       const { share } = payload(DamageShareLoweredSchema, event);
       return state.combat

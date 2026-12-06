@@ -345,7 +345,8 @@ export function startCombat(
     ...context,
     state: applyDndEvent(foundState, dndEvent(`${NS}:combatStarted`, started)),
   });
-  const lowered = share < DAMAGE_TO_PARTY[context.state.difficulty ?? "normal"];
+  const lowered =
+    share < DAMAGE_TO_PARTY[context.state.difficulty ?? "normal"] - 1e-9;
 
   return {
     events: [

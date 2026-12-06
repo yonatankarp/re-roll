@@ -565,6 +565,7 @@ describe("life and death in combat", () => {
       combat: { ...base.combat, defeatContinues: true },
     };
     expect(runCheckCombatEnd(makeContext(run, planned)).events).toEqual([
+      dndEvent(`${NS}:easeChanged`, { ease: 0.607 }), // a lost fight eases off the run (ease.ts)
       { kind: "encounterEnded", encounter: "fight", outcome: "defeat" },
       dndEvent(`${NS}:combatEnded`, {}),
     ]);
@@ -619,6 +620,7 @@ describe("life and death in combat", () => {
     expect(
       runEscape({ actor: PLAYER_ACTOR }, makeContext(run, allowed)).events,
     ).toEqual([
+      dndEvent(`${NS}:easeChanged`, { ease: 0.607 }), // so does a fled one
       { kind: "encounterEnded", encounter: "fight", outcome: "flee" },
       dndEvent(`${NS}:combatEnded`, {}),
     ]);
@@ -1077,7 +1079,7 @@ describe("playing a D&D adventure", () => {
   it("really fights: monsters take damage, and fights end in a win or a defeat", async () => {
     const run = await goblin();
     // One pinned seed per outcome (#209). The soak run plays all 120.
-    const pinned = { "fight-2": "win", "fight-38": "defeat" };
+    const pinned = { "fight-2": "win", "fight-55": "defeat" };
     const seeds = SOAK
       ? Array.from({ length: 120 }, (_, index) => `fight-${String(index)}`)
       : Object.keys(pinned);

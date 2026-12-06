@@ -237,14 +237,14 @@ function fightOver(context: Context): SystemResult {
   if (playerDead || (!partyStanding && enemyStanding)) {
     // shortcut: a party with nobody standing is defeated, even if someone could still recover.
     return !playerDead && state.combat.defeatContinues
-      ? { events: combatEnded(state, "defeat") }
+      ? { events: combatEnded(state, context, "defeat") }
       : { events: [{ kind: "partyDefeated" }] };
   }
   if (!enemyStanding) {
     const { loot } = state.combat;
     const found = loot ? treasure(loot, context) : {};
     return {
-      events: [...combatEnded(state), ...(found.events ?? [])],
+      events: [...combatEnded(state, context), ...(found.events ?? [])],
       ...(found.frames ? { frames: found.frames } : {}),
     };
   }
@@ -722,6 +722,7 @@ export function runAdvanceTurn(
         ...finished,
         ...combatEnded(
           state,
+          context,
           state.combat.canFlee && !state.combat.standOffWins
             ? "flee"
             : undefined,

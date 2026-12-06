@@ -73,6 +73,7 @@
     "dnd5.5e:diseaseChanged",
     "dnd5.5e:diseaseCured",
     "dnd5.5e:disintegrated",
+    "dnd5.5e:easeChanged",
     "dnd5.5e:effectAdded",
     "dnd5.5e:effectEnded",
     "dnd5.5e:effectsRestored",
@@ -266,6 +267,7 @@
     "dnd5.5e:diseaseChanged",
     "dnd5.5e:diseaseCured",
     "dnd5.5e:disintegrated",
+    "dnd5.5e:easeChanged",
     "dnd5.5e:effectsRestored",
     "dnd5.5e:effectsSuppressed",
     "dnd5.5e:environmentEntered",
@@ -537,6 +539,7 @@
     "runStarted": ["state"],
     "sceneEntered": ["scene"],
     "secretRevealed": ["secret"],
-    "dnd5.5e:exhaustedToDeath": ["actor"]
+    "dnd5.5e:exhaustedToDeath": ["actor"],
+    "dnd5.5e:easeChanged": ["ease"]
   }
 }

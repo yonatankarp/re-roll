@@ -58,6 +58,7 @@ import { crossesDifficult, speedsOf, tremorsenseOf } from "./movement-modes.ts";
 import { formOf, formsFor } from "./forms.ts";
 import { legendOf } from "./legendary.ts";
 import { summonedActors } from "./combat/summon.ts";
+import { easeOf } from "./ease.ts";
 import { nextHitDie, steadyShot, warded } from "./trait-rules.ts";
 import {
   aimsFor,
@@ -1617,10 +1618,11 @@ export function makeJudge(context: Context, side: Actor): Judge {
 // adventures whose fights get softened at 17-45% defeats. At 0.7 one fell to 13%, and at 1 it rose to 57%.
 export const MOST_PRESSURE = { story: 0.2, normal: 0.8, hard: 1 } as const;
 
-// The share of damage the party takes in the fight that's starting, with every combatant in `context.state`.
+// The share of damage the party takes in the fight that's starting, with every combatant in `context.state`, eased
+// as far as the run has been (ease.ts).
 export function damageToPartyFor(context: Context): number {
   const difficulty = context.state.difficulty ?? "normal";
-  const base = DAMAGE_TO_PARTY[difficulty];
+  const base = DAMAGE_TO_PARTY[difficulty] * easeOf(context.state);
   const side = Object.values(context.state.actors).find(
     (actor) => actor.side === "party" && !isDown(actor),
   );

@@ -1,4 +1,5 @@
 import { type ContentAccess, type SystemContext, type SystemEvent } from "#sdk";
+import { easeEvents } from "../ease.ts";
 import { leashed } from "./duel.ts";
 import { knownFoes, knows } from "../fog.ts";
 import {
@@ -1647,10 +1648,12 @@ export function isMelee(action: KnownAction): boolean {
 
 export function combatEnded(
   state: DndState,
+  access: ContentAccess,
   outcome?: "defeat" | "flee",
 ): SystemEvent[] {
   return [
     ...breathAgainEvents(state),
+    ...easeEvents(state, access, outcome),
     {
       kind: "encounterEnded",
       encounter: state.combat?.encounter ?? "",

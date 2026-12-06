@@ -613,7 +613,7 @@ export function runEscape(
   if (!state.combat || !actor) return {};
   return isDown(actor)
     ? { frames: [frame("endTurn", {})] }
-    : { events: combatEnded(state, "flee") };
+    : { events: combatEnded(state, context, "flee") };
 }
 
 const SurpriseArgs = z.strictObject({ side: z.enum(["party", "enemies"]) });

@@ -72,6 +72,7 @@ import {
   MOST_PRESSURE,
 } from "../plugins/systems/dnd5.5e/core/worth.ts";
 import { speedOf, walkSpeed } from "../plugins/systems/dnd5.5e/core/tactics.ts";
+import { EASE, easeEvents } from "../plugins/systems/dnd5.5e/core/ease.ts";
 import {
   BONUS_DASH,
   withTactics,
@@ -4218,6 +4219,61 @@ describe("the difficulty setting", () => {
       fight({ ...party, hp: 5 }, { ...ally, hp: 195 }, monster("a", brute, 60)),
     );
     expect(frail).toBeLessThan(healthy);
+  });
+
+  it("eases off a run going badly: a fight the player barely lived through lowers the next one's share, easy fights win it back, and Story stays put", async () => {
+    const run = arenaRun(await base(), {});
+    const party = hero(run);
+    const maxHp = deriveStats(party, contextOf(run, fight(party), HIGH)).maxHp;
+    const ended = (
+      state: DndState,
+      outcome?: "defeat" | "flee",
+    ): number | undefined => {
+      const [event] = easeEvents(state, contextOf(run, state, HIGH), outcome);
+      return event && "payload" in event
+        ? (event.payload as { ease: number }).ease
+        : undefined;
+    };
+    // The player fell to a tenth of their Hit Points, though healed back up since.
+    const close = fight(party, monster("a", undefined, 5));
+    const scraped = {
+      ...close,
+      combat: close.combat && {
+        ...close.combat,
+        lowest: Math.floor(maxHp / 10),
+      },
+    };
+    const eased = ended(scraped);
+    expect(eased).toBeLessThan(1);
+    expect(eased).toBeGreaterThanOrEqual(EASE.least);
+    expect(ended(close, "flee")).toBeCloseTo(Math.exp(-EASE.target), 3);
+    // An easy fight after it, ended unhurt, brings it back up, never past 1.
+    expect(ended({ ...close, ease: eased })).toBe(1);
+    expect(ended(close)).toBeUndefined();
+    expect(ended({ ...scraped, difficulty: "story" })).toBeUndefined();
+    // The next fight's share follows it, on Hard too; Story ignores it.
+    const share = (state: DndState): number =>
+      damageToPartyFor(contextOf(run, state, HIGH));
+    expect(share({ ...close, ease: 0.6 })).toBeCloseTo(0.6);
+    expect(share({ ...close, ease: 0.6, difficulty: "hard" })).toBeCloseTo(0.9);
+    expect(share({ ...close, ease: 0.6, difficulty: "story" })).toBeCloseTo(
+      1 / 3,
+    );
+    // Every event keeps the player's fewest Hit Points this fight.
+    const hurt = applyDndEvent(
+      fight({ ...party, hp: 7 }, monster("a", undefined, 5)),
+      dndEvent(`${NS}:easeChanged`, { ease: 1 }),
+    );
+    expect(hurt.combat?.lowest).toBe(7);
+    expect(
+      applyDndEvent(
+        {
+          ...hurt,
+          actors: { ...hurt.actors, [PLAYER_ACTOR]: { ...party, hp: 9 } },
+        },
+        dndEvent(`${NS}:easeChanged`, { ease: 1 }),
+      ).combat?.lowest,
+    ).toBe(7);
   });
 
   it("counts the turns Eye Rays take from the party, which their damage misses", async () => {
