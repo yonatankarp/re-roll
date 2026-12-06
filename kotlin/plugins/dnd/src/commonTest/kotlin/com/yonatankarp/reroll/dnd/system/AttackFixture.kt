@@ -1,0 +1,188 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.dice.face
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.SrdMonsters
+import com.yonatankarp.reroll.dnd.monster.action
+import com.yonatankarp.reroll.dnd.monster.printed
+import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
+import com.yonatankarp.reroll.dnd.state.Combat
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.event.Occurrence
+
+// Attack rolls made in a fight set up by hand on open ground of 30 by 30 squares (or the ground a test draws), each
+// creature on the square given, their turns in the order listed.
+
+val GOBLIN_2 = ActorId("goblin-2")
+val GOBLIN_3 = ActorId("goblin-3")
+val ALLY_2 = ActorId("ally-2")
+val ALLY_3 = ActorId("ally-3")
+
+/** The goblin warrior's first printed action, its Scimitar: +4, reach 5 feet. */
+val SCIMITAR = KnownAction.Id.Printed(0)
+
+/** The Avatar of Death's printed action, its Reaping Scythe: +30, reach 5 feet. */
+val REAPING_SCYTHE = KnownAction.Id.Printed(0)
+
+/** The goblin warrior's second printed action, its Shortbow: +4, range 80 feet with no long range. */
+val GOBLIN_SHORTBOW = KnownAction.Id.Printed(1)
+
+val LONGSWORD = KnownAction.Id.Wielded(srdItem("longsword"))
+val SHORTSWORD = KnownAction.Id.Wielded(srdItem("shortsword"))
+val MACE = KnownAction.Id.Wielded(srdItem("mace"))
+val DAGGER = KnownAction.Id.Wielded(srdItem("dagger"))
+val THROWN_DAGGER = KnownAction.Id.Thrown(srdItem("dagger"))
+val SHORTBOW = KnownAction.Id.Wielded(srdItem("shortbow"))
+val CAST_FIRE_BOLT = KnownAction.Id.Cast(FIRE_BOLT.id)
+val UNARMED_STRIKE = KnownAction.Id.UnarmedStrike
+
+val IRONCLAD_ID = requireNotNull(ContentId.parse("test:monster/ironclad"))
+
+val AVATAR_OF_DEATH = requireNotNull(ContentId.parse("srd52:monster/avatar-of-death"))
+
+/** The Avatar of Death, whose Reaping Scythe adds 30 to hit. */
+val AVATAR = ActorId("avatar")
+
+/** A goblin warrior made up with an Armor Class of 30, which only a natural 20 or a Critical Hit can hit. */
+val IRONCLAD = Monster(
+    30, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
+    listOf(action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing))),
+    null,
+    initiative = 2,
+    speed = 30,
+)
+
+/** The rules of a run with the SRD's pregens, monsters and gear, and the ironclad and the Avatar of Death besides. */
+val ARENA_RULES = DndSystem(
+    when (
+        val result = Rulebook.of(
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
+            SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    },
+)
+
+/** The player as [pregen], in its gear, with [effects] on it, at [hp] unless the test says otherwise. */
+fun thePlayer(
+    pregen: Pregen,
+    effects: List<ActiveEffect> = emptyList(),
+    hp: Int? = null,
+    exhaustion: Int = 0,
+    failures: Int = 0,
+): Actor {
+    val chosen = aRunAs(pregen, DndSystem(rulebookOf(pregen))).player
+    return chosen.copy(
+        hp = hp ?: chosen.hp,
+        effects = effects,
+        exhaustion = Actor.Exhaustion.of(exhaustion),
+        deathSaves = Actor.DeathSaves(0, failures),
+    )
+}
+
+/** A goblin warrior (or [statBlock]) with [effects] on it. */
+fun aGoblin(
+    id: ActorId = GOBLIN,
+    effects: List<ActiveEffect> = emptyList(),
+    hp: Int = 10,
+    exhaustion: Int = 0,
+    statBlock: ContentId = GOBLIN_WARRIOR,
+) = fighter(id, Actor.Side.Enemy, hp = hp, effects = effects, exhaustion = exhaustion, statBlock = statBlock)
+
+/** An ally in the party: the fighter's build with nothing to hand, so Armor Class 11 and only its Unarmed Strike. */
+fun anAlly(id: ActorId = ALLY, hp: Int = 12, failures: Int = 0) = fighter(id, hp = hp, failures = failures)
+
+/** [condition] on a creature, given [by] a creature. */
+fun given(condition: Condition, by: ActorId) =
+    ActiveEffect(ActiveEffect.Source.of("test:effect"), by, ActiveEffect.What.Has(condition))
+
+/**
+ * A fight between the creatures [standing], each on its square, the first one's turn, on [terrain] (open ground of 30
+ * by 30 unless the test draws some).
+ */
+fun anArena(vararg standing: Pair<Actor, Square>, terrain: Terrain = openGround(30, 30)): DndState {
+    val combat = Combat(
+        A_FIGHT, standing.map { it.first.id }, 0, 1,
+        placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
+        terrain, NO_WAY_OUT, null, 0, emptyMap(),
+    )
+    return DndState(standing.map { it.first }, combat = combat)
+}
+
+/** The same fight with [actor] in it but not in the Initiative order, on [square]. */
+fun DndState.withOutsider(actor: Actor, square: Square): DndState {
+    val combat = checkNotNull(combat)
+    val placement = placed(
+        combat.placement.grid.width, combat.placement.grid.height,
+        *(combat.placement.positions + (actor.id to square)).toList().toTypedArray(),
+    )
+    return DndState(
+        actors.values + actor, gold, difficulty,
+        Combat(
+            combat.encounter, combat.order, combat.index, combat.round, placement, combat.terrain, combat.options,
+            combat.loot, combat.calmRounds, emptyMap(),
+        ),
+    )
+}
+
+/** The same fight with [actor] still in it and in the order, but with no square (the map had no room for it). */
+fun DndState.withoutSquare(actor: ActorId): DndState {
+    val combat = checkNotNull(combat)
+    val placement = placed(
+        combat.placement.grid.width, combat.placement.grid.height,
+        *(combat.placement.positions - actor).toList().toTypedArray(),
+    )
+    return DndState(
+        actors.values.toList(), gold, difficulty,
+        Combat(
+            combat.encounter, combat.order, combat.index, combat.round, placement, combat.terrain, combat.options,
+            combat.loot, combat.calmRounds, emptyMap(),
+        ),
+    )
+}
+
+/** What an attack roll came to, as a test compares it: what happened, and the d20s it took. */
+data class Attacked(val events: List<Occurrence<DndEvent>>, val rolls: List<Int>)
+
+/** [attacker]'s attack roll with [action] at [target] in [state], on d20s showing [faces] in turn. */
+fun attacked(state: DndState, attacker: ActorId, action: KnownAction.Id, target: ActorId, vararg faces: Int): Attacked {
+    val dice = ScriptedDice(faces.toList())
+    val result = ARENA_RULES.runFrame(DndFrame.AttackRoll(attacker, action, target), state, dice)
+    return Attacked(result.events, faces.take(faces.size - dice.left.size))
+}
+
+/** [attacker]'s attack roll at [target] as the log keeps it: the d20, the total, the Armor Class, and what came of it. */
+fun reported(
+    attacker: ActorId,
+    natural: Int,
+    total: Int,
+    target: ActorId,
+    armorClass: Int,
+    outcome: AttackOutcome,
+): Occurrence<DndEvent> = Occurrence.Own(
+    DndEvent.RollReported(
+        attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome),
+    ),
+)
+
+val A_HIT = AttackOutcome.Hit(critical = false)
+val A_CRITICAL_HIT = AttackOutcome.Hit(critical = true)
+val A_MISS = AttackOutcome.Miss

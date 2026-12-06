@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
@@ -32,8 +33,17 @@ val SRD_MONSTERS = mapOf(
     Monster.Id(requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))) to SrdMonsters.goblinChief,
 )
 
-/** The weapons and shields the pregens start with, under their SRD item ids. */
-val SRD_HELD = setOf("longsword", "shortbow", "shortsword", "mace", "dagger", "shield").map(::srdItem).toSet()
+/** The weapons the pregens start with, under their SRD item ids, as the rulebook knows them. */
+val SRD_WEAPONS = mapOf(
+    srdItem("longsword") to SrdEquipment.longsword,
+    srdItem("shortbow") to SrdEquipment.shortbow,
+    srdItem("shortsword") to SrdEquipment.shortsword,
+    srdItem("mace") to SrdEquipment.mace,
+    srdItem("dagger") to SrdEquipment.dagger,
+)
+
+/** The shield the fighter and the cleric start with, under its SRD item id. */
+val SRD_SHIELDS = mapOf(srdItem("shield") to SrdEquipment.shield)
 
 /** The armour the pregens start in, under its SRD item ids, as the rulebook knows it. */
 val SRD_ARMOUR = mapOf(
@@ -43,7 +53,7 @@ val SRD_ARMOUR = mapOf(
 )
 
 fun rulebookOf(vararg pregens: Pregen): Rulebook =
-    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_HELD, SRD_MONSTERS)) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS)) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
     }
@@ -119,7 +129,9 @@ fun checkedOn(state: DndState, check: DndCheck, vararg faces: Int): Checked {
 
 /** The player's roll as the log keeps it. */
 fun rolled(natural: Int, total: Int, dc: Int): Occurrence<DndEvent> =
-    Occurrence.Own(DndEvent.RollReported(ActorId.PLAYER, natural, total, Dc.of(dc)))
+    Occurrence.Own(
+        DndEvent.RollReported(ActorId.PLAYER, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc))),
+    )
 
 /** A d20 drawn from seeded dice, by the face it showed. */
 fun d20(face: Int) = Dice.Roll(20, face - 1)

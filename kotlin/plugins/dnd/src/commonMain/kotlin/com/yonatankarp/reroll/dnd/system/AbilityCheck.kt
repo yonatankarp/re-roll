@@ -10,17 +10,20 @@ import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
  * The [check] made by this creature playing [build] and wearing [armour]: one d20, plus its bonus for the check. It
- * rolls two and keeps the lower when it is Poisoned or Frightened, when it makes a Strength or Dexterity check in
- * armour it isn't trained with, and when it makes a Stealth check in armour that hampers stealth.
+ * rolls two and keeps the lower when it is Poisoned or Frightened of something it can see in [state], when it makes a
+ * Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour that
+ * hampers stealth.
  */
 internal fun Actor.rollCheck(
     build: CharacterBuild,
     armour: List<Armor>,
     check: DndCheck,
+    state: DndState,
     dice: Dice,
 ): DndEvent.RollReported {
     val (ability, skill) = when (check) {
@@ -29,10 +32,11 @@ internal fun Actor.rollCheck(
     }
     val hampered = ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
     val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
-    // Out of a fight, whatever frightens the creature is taken to be in sight.
-    val disadvantage = has(Condition.Poisoned) || has(Condition.Frightened) || hampered || heard
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard
     val natural = dice.d20(Edge.of(advantage = false, disadvantage), rerollOnes = false, thirdDie = false).natural
-    return DndEvent.RollReported(id, natural, natural + checkBonus(build, ability, skill), check.dc)
+    return DndEvent.RollReported(
+        id, natural, natural.value + checkBonus(build, ability, skill), DndEvent.RollReported.Against.Check(check.dc),
+    )
 }
 
 /**

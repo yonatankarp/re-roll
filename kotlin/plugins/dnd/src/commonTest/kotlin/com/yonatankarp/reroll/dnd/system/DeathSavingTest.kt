@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -23,7 +24,7 @@ private fun aDyingPlayer(successes: Int = 0, failures: Int = 0, exhaustion: Int 
 )
 
 private fun rolled(counts: Int, total: Int = counts): Occurrence<DndEvent> =
-    Occurrence.Own(DndEvent.DeathSaveRolled(PLAYER, counts, total))
+    Occurrence.Own(DndEvent.DeathSaveRolled(PLAYER, face(counts), total))
 
 private val DEFEATED = Occurrence.Told(NarrativeEvent.ActorDefeated(PLAYER))
 

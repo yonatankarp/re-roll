@@ -9,6 +9,12 @@ classDiagram
     class `Attack` {
         +bonus: Int
         +damage: List#lt;Damage#gt;
+        +range: Attack.Range
+    }
+    class `Attack.Range` {
+        +feet: Int
+        +isMelee: Boolean
+        +normal: Int?
     }
     class `KnownAction` {
         +attack: Attack
@@ -41,6 +47,7 @@ classDiagram
     `KnownAction.Id` <|.. `KnownAction.Id.Thrown`
     `KnownAction.Id` <|.. `KnownAction.Id.UnarmedStrike`
     `KnownAction.Id` <|.. `KnownAction.Id.Wielded`
+    `Attack` *-- `Attack.Range` : range
     `KnownAction` *-- `KnownAction.Id` : id
     `KnownAction` --> `Attack` : attack
 ```

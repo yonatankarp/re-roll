@@ -44,6 +44,9 @@ class CharacterBuild private constructor(
             val spells: List<Spell> = spells.toList()
         }
 
+        /** The subclass chosen for the class of the level it is answered at, as the Fighter's Champion. */
+        class Subclass(val subclass: com.yonatankarp.reroll.dnd.character.Subclass) : Answer
+
         /** Feats taken, as a Fighting Style or the human's Versatile. */
         class Feats(feats: List<Feat>) : Answer {
             val feats: List<Feat> = feats.toList()
@@ -94,9 +97,6 @@ class CharacterBuild private constructor(
         (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
     }
 
-    /** The levels taken in each class. */
-    val classLevels: Map<CharacterClass.Id, Level>
-
     /** The character's level: every class's levels counted. */
     val level: Level = Level.of(levels.size)
 
@@ -112,7 +112,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Skills -> answer.values
                 is Answer.Expertise -> answer.values
-                is Answer.Abilities, is Answer.Feats, is Answer.Spells -> emptySet()
+                is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass -> emptySet()
             }
         }
     }
@@ -122,28 +122,25 @@ class CharacterBuild private constructor(
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Expertise -> answer.values
-                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells -> emptySet()
+                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass ->
+                    emptySet()
             }
         }
     }.toSet()
 
+    /** The levels taken in each class. */
+    val classLevels: Map<CharacterClass.Id, Level>
+
     /**
-     * What the features of the background's feat and of every feat answered do all the time, each feature once however
-     * often it is granted.
+     * What the features of the background's feat, of every feat answered and of each subclass up to its class's level
+     * do all the time, each feature once however often it is granted.
      */
-    val passives: List<Passive> = (listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.Feats -> answer.feats.mapNotNull { it.grant }
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells -> emptyList()
-            }
-        }
-    }).distinctBy { it.id }.flatMap { it.passives }
+    val passives: List<Passive>
 
     /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
     val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
         when (passive) {
-            is Passive.ArmorClassInArmor -> 0
+            is Passive.ArmorClassInArmor, is Passive.CriticalRange -> 0
             Passive.ProficiencyToInitiative -> proficiency
         }
     }
@@ -153,7 +150,8 @@ class CharacterBuild private constructor(
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Spells -> answer.spells
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats -> emptyList()
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass ->
+                    emptyList()
             }
         }
     }.distinctBy { it.id }
@@ -191,6 +189,15 @@ class CharacterBuild private constructor(
         }
         classLevels = reached.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
+        passives = (listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
+            entry.answers.flatMap { answer ->
+                when (answer) {
+                    is Answer.Feats -> answer.feats.mapNotNull { it.grant }
+                    is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(entry.characterClass.id))
+                    is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells -> emptyList()
+                }
+            }
+        }).distinctBy { it.id }.flatMap { it.passives }
     }
 
     companion object {
@@ -240,7 +247,7 @@ private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, 
         when (answer) {
             is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
             is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
-            is CharacterBuild.Answer.Spells,
+            is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass,
             -> null
         }
     }

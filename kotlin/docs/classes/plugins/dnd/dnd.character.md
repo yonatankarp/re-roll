@@ -79,6 +79,9 @@ classDiagram
     class `CharacterBuild.Answer.Spells` {
         +spells: List#lt;Spell#gt;
     }
+    class `CharacterBuild.Answer.Subclass` {
+        +subclass: Subclass
+    }
     class `CharacterBuild.Finding` {
         <<sealed interface>>
     }
@@ -146,6 +149,9 @@ classDiagram
     class `Species` {
         +speed: Int
     }
+    class `Subclass` {
+        +featuresTo(level: Level) List#lt;Feature#gt;
+    }
     `Character.Equipped` <|.. `Character.Equipped.Held`
     `Character.Equipped` <|.. `Character.Equipped.Wielded`
     `Character.Equipped` <|.. `Character.Equipped.Worn`
@@ -154,6 +160,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Feats`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Skills`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Spells`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Subclass`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`
@@ -162,6 +169,7 @@ classDiagram
     `CharacterBuild.Result` <|.. `CharacterBuild.Result.Built`
     `CharacterBuild.Result` <|.. `CharacterBuild.Result.Refused`
     `CharacterBuild.Answer.Abilities` *-- `CharacterBuild.Answer.Abilities.Cap` : cap
+    `CharacterBuild.Answer.Subclass` --> `Subclass` : subclass
     `CharacterBuild.Finding.NoLevelData` ..> `CharacterClass` : characterClass
     `CharacterBuild.LevelEntry` --> `CharacterBuild.Answer` : answers
     `CharacterBuild.LevelEntry` --> `CharacterClass` : characterClass

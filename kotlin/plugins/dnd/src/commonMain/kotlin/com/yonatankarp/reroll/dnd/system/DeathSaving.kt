@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  */
 internal fun Actor.deathSaving(dice: Dice): List<Occurrence<DndEvent>> {
     val natural = dice.d20(Edge.None, rerollOnes = false, thirdDie = false).natural
-    val total = natural - EXHAUSTION_PENALTY * exhaustion.levels
+    val total = natural.value - EXHAUSTION_PENALTY * exhaustion.levels
     val failures = when (val outcome = DeathSave.of(natural, total)) {
         DeathSave.Revived, DeathSave.Success -> 0
         is DeathSave.Failures -> outcome.count

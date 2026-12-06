@@ -3,8 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.LongJump
-import com.yonatankarp.reroll.dnd.monster.Monster
-import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -53,11 +51,6 @@ private fun Actor.speed(rulebook: Rulebook): Int = build?.speedIn(armourWorn(rul
 private fun Actor.longJump(rulebook: Rulebook): LongJump {
     val strength = (build?.abilities ?: statBlock(rulebook).stats().abilities)[Ability.Strength].value
     return LongJump(standing = strength / 2, running = strength, runUp = RUN_UP)
-}
-
-private fun Actor.statBlock(rulebook: Rulebook): Monster {
-    val statBlock = checkNotNull(monster) { "${id.value} is neither a character nor a monster" }
-    return checkNotNull(rulebook.monster(statBlock)) { "No stat block for $statBlock" }
 }
 
 /** Who frightens it in this fight: each living creature in the fight, other than itself, whose fear is on it. */

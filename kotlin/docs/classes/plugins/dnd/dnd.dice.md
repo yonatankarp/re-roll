@@ -6,9 +6,18 @@ The classes of `com.yonatankarp.reroll.dnd.dice`, in `plugins/dnd`. Generated fr
 
 ```mermaid
 classDiagram
+    class `D20Face` {
+        <<value>>
+        +ONE: D20Face$
+        +TWENTY: D20Face$
+        +compareTo(other: D20Face) Int
+        +of(value: Int)$ D20Face
+        +parse(value: Int)$ D20Face?
+        +value: Int
+    }
     class `D20Roll` {
-        +natural: Int
-        +rolls: List#lt;Int#gt;
+        +natural: D20Face
+        +rolls: List#lt;D20Face#gt;
     }
     class `DiceExpression` {
         <<data>>
@@ -36,5 +45,6 @@ classDiagram
         Disadvantage
         +of(advantage: Boolean, disadvantage: Boolean)$ Edge
     }
+    `D20Roll` --> `D20Face` : natural, rolls
     `DiceExpression` --> `Die` : die
 ```

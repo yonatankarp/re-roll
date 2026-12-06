@@ -20,6 +20,12 @@ classDiagram
     class `DndFrame` {
         <<sealed interface>>
     }
+    class `DndFrame.AttackRoll` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
+    }
     class `DndFrame.CharacterChosen` {
         +pregen: Pregen
     }
@@ -73,8 +79,10 @@ classDiagram
         +armor(item: ContentId) Armor?
         +isGear(item: ContentId) Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, held: Set#lt;ContentId#gt;, monsters: Map#lt;Monster.Id, Monster#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
+        +shield(item: ContentId) Shield?
+        +weapon(item: ContentId) Weapon?
     }
     class `Rulebook.Finding` {
         <<sealed interface>>
@@ -118,6 +126,7 @@ classDiagram
         +choices: List#lt;TurnChoice#gt;
     }
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.EndTurn`

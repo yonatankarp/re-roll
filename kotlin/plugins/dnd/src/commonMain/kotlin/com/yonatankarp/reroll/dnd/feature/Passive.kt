@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.dice.D20Face
+
 /** Something a feature does all the time, without being used. */
 sealed interface Passive {
     /** A bonus to Armor Class while wearing armour of any type, as the Defense fighting style's +1. */
@@ -7,4 +9,7 @@ sealed interface Passive {
 
     /** The proficiency bonus added to Initiative, as Alert's. */
     data object ProficiencyToInitiative : Passive
+
+    /** Attack rolls land as Critical Hits on a d20 of [from] or more, as Improved Critical's 19. */
+    data class CriticalRange(val from: D20Face) : Passive
 }

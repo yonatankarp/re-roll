@@ -30,25 +30,31 @@ import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the
-// level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here (skills, expertise, ability
+// level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here: skills, expertise, ability
 // increases, the fighter's Defense, the one feat whose features change a number, Alert for those who take it, which
-// adds to Initiative, and the spells that make a spell attack); the subclass answer at level 3 changes nothing a build
-// derives. The cleric's and the wizard's level 2 and 3 spells are Shield of Faith, then Aid, and Comprehend Languages,
-// then Acid Arrow; only Acid Arrow makes an attack.
+// adds to Initiative, the spells that make a spell attack, and the fighter's Champion at level 3, whose Improved
+// Critical lands Critical Hits on a 19 (the other subclasses change nothing a build derives). The cleric's and the
+// wizard's level 2 and 3 spells are Shield of Faith, then Aid, and Comprehend Languages, then Acid Arrow; only Acid
+// Arrow makes an attack.
 
 /** The first [count] levels of [all]. */
 private fun upTo(count: Int, all: List<LevelEntry>) = all.take(count)
 
+private val FIGHTER_LEVEL_1 = level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight), feats(ALERT))
+
 fun fighterPregen(count: Int) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
-    upTo(
-        count,
-        listOf(
-            level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight), feats(ALERT)),
-            level(FIGHTER),
-            level(FIGHTER),
-        ),
-    ),
+    upTo(count, listOf(FIGHTER_LEVEL_1, level(FIGHTER), level(FIGHTER, subclass(CHAMPION)))),
+)
+
+/**
+ * The fighter pregen's level 1, then [rogueLevels] Rogue levels, then Fighter levels up to [fighterLevels] in all,
+ * answering [subclass] at its third.
+ */
+fun fighterPregenWith(subclass: Subclass, fighterLevels: Int, rogueLevels: Int = 0) = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+    listOf(FIGHTER_LEVEL_1) + levels(ROGUE, rogueLevels) +
+        (2..fighterLevels).map { if (it == 3) level(FIGHTER, subclass(subclass)) else level(FIGHTER) },
 )
 
 fun roguePregen(count: Int) = buildOf(

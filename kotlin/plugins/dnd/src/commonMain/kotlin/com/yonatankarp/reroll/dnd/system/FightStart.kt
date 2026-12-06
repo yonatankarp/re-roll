@@ -65,7 +65,7 @@ internal fun startFight(
 /** A d20, with Advantage while Invisible and Disadvantage while Incapacitated. */
 private fun rolledInitiative(actor: Actor, dice: Dice): Int =
     dice.d20(Edge.of(actor.has(Condition.Invisible), actor.isIncapacitated), rerollOnes = false, thirdDie = false)
-        .natural
+        .natural.value
 
 /** A party member's Initiative: its character's, 2 less for each level of Exhaustion. */
 private fun partyInitiative(actor: Actor): Int {

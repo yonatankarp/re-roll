@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.monster.Monster
-import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -49,7 +48,7 @@ private val SLOW_FIGHT = encounterOf(
 private val WITH_SLOWPOKES = DndSystem(
     when (
         val result =
-            Rulebook.of(listOf(SRD_ROGUE), SRD_ARMOUR, SRD_HELD, SRD_MONSTERS + (Monster.Id(SLOWPOKE_ID) to SLOWPOKE))
+            Rulebook.of(listOf(SRD_ROGUE), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + (Monster.Id(SLOWPOKE_ID) to SLOWPOKE))
     ) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")

@@ -21,10 +21,15 @@ classDiagram
         <<data>>
         +bonus: Int
     }
+    class `Passive.CriticalRange` {
+        <<data>>
+        +from: D20Face
+    }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
     }
     `Passive` <|.. `Passive.ArmorClassInArmor`
+    `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Feat` --> `Feature` : grant
     `Feature` --> `Passive` : passives

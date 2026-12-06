@@ -89,6 +89,16 @@ classDiagram
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
     }
+    class `AttackOutcome` {
+        <<sealed interface>>
+    }
+    class `AttackOutcome.Hit` {
+        <<data>>
+        +critical: Boolean
+    }
+    class `AttackOutcome.Miss` {
+        <<data object>>
+    }
     class `Combat` {
         ~at(index: Int, round: Int) Combat
         +calmRounds: Int
@@ -150,7 +160,7 @@ classDiagram
     class `DndEvent.DeathSaveRolled` {
         <<data>>
         +actor: ActorId
-        +counts: Int
+        +counts: D20Face
         +total: Int
     }
     class `DndEvent.EffectAdded` {
@@ -230,10 +240,23 @@ classDiagram
     class `DndEvent.RollReported` {
         <<data>>
         +actor: ActorId
-        +dc: Dc
-        +natural: Int
+        +against: DndEvent.RollReported.Against
+        +natural: D20Face
         +success: Boolean
         +total: Int
+    }
+    class `DndEvent.RollReported.Against` {
+        <<sealed interface>>
+    }
+    class `DndEvent.RollReported.Against.Attack` {
+        <<data>>
+        +armorClass: Int
+        +outcome: AttackOutcome
+        +target: ActorId
+    }
+    class `DndEvent.RollReported.Against.Check` {
+        <<data>>
+        +dc: Dc
     }
     class `DndEvent.Stabilized` {
         <<data>>
@@ -272,8 +295,12 @@ classDiagram
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
+    `AttackOutcome` <|.. `AttackOutcome.Hit`
+    `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
@@ -321,6 +348,8 @@ classDiagram
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` ..> `Actor` : resource
     `DndEvent.ResourceSpent` ..> `Actor` : resource
+    `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
+    `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
 ```

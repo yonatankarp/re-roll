@@ -1862,6 +1862,80 @@ edges cancel however many of each.
 Owed from D10: a d20 face type, read by `RollReported.natural`, `D20Roll.natural` (D2), `DeathSave.of` (D3) and
 `DeathSaveRolled.counts` (D10), which take an `Int` checked to 1..20 until then.
 
+Deviations (D16a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d16a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d16a.py`, outputs `mutate-dnd-d16a-*.out`):
+- Split, as agreed with the coordinator: D16a is targeting on known actions, the `AttackRoll` frame and what it
+  reports; D16b is the turn's `Use(action, target)` choice, its cost and what follows a hit up to D17.
+- What the oracle shows (TS `attackRoll` run directly on fights set up by hand, scripted d20s with the count drawn,
+  and seeds `attack-0` to `attack-5`): the goblin at each pregen and each pregen's weapons and spells at the goblin;
+  natural 1 and 20 against a made-up Armor Class of 30 and the Avatar of Death's +30; Exhaustion; cover of each kind and
+  creatures between; a foe beside a ranged attacker (in or out of the order, down, Incapacitated, Prone, an ally); long
+  range; every condition on either side; Frightened sources in sight, dead, behind a wall or three-quarters cover,
+  without a square, itself, absent, for attacks and for checks in a fight; Grappled by the target among others; edges
+  cancelling; the re-aim at a downed target; creatures with no square; Improved Critical and made-up subclasses
+  widening it; gear stowed. The plain path's result is one `rollReported`, then `applyHit` on a hit and nothing on a
+  miss.
+- Built:
+  - `action.Attack` gains `range: Attack.Range(feet, normal?)`: 5 feet at least, a long range only past its normal
+    one, melee out to 10 feet (TS `meleeReach`; no shipped weapon needs the `reach` flag apart from that). A character's
+    comes from its weapon (`Weapon.Attack`'s range and normal range) or spell (`Spell.range`, new, 5 for a touch); a
+    stat block's from its printed range. No srd52 monster prints a `normalRange`, so a goblin's shortbow reaches 80 feet
+    with no long range. Targeting's `side` and `creatures` are not modelled: every attack modelled targets one enemy.
+  - `Rulebook.of(pregens, armour, weapons, shields, monsters)`: typed weapons and shields in place of the `held` ids,
+    so a character actor's `Character` is built in a fight from the gear at hand (`system/Statistics.kt`: what is
+    carried less one copy for each item stowed, written once, also for the armour worn); `knownActions`,
+    `armorClass` and `criticalFrom` read a character's or a stat block's.
+  - `DndFrame.AttackRoll(attacker, action, target)` and `attackRoll`: no fight, or a downed or dead attacker, does
+    nothing; a downed target is passed over for the attacker's first foe still standing in the Initiative order
+    (TS `aimAt`), and with none no attack is made. So Advantage and the automatic Critical Hit on an Unconscious target
+    reach only one with the condition above 0 Hit Points. Edges: Invisible attacker, Blinded, Paralyzed, Petrified,
+    Restrained, Stunned or Unconscious target, Prone target within 5 feet give Advantage; a ranged attack with a foe in
+    the order beside the attacker that is neither down nor Incapacitated, past the normal range, a Prone target beyond
+    5 feet, Grappled by anyone but the target, Poisoned, Prone or Restrained attacker, Frightened in sight, Blinded
+    attacker and Invisible target give Disadvantage. Total: d20, the attack's bonus, 2 less for each level of
+    Exhaustion (a stat block's flat bonus too). Armor Class plus cover (`coverAgainst`: the ground's, half from each
+    living creature between, the attacker and target left out; melee too). A natural 1 misses; a d20 at or above the
+    attacker's critical range hits as a Critical Hit; a hit from within 5 feet on a Paralyzed or Unconscious target is
+    one too, whatever the weapon.
+  - `frightenedInSight` (`system/Sight.kt`) replaces "any Frightened" in the ability check too (D13's owed "source in
+    sight in a fight"). TS's "a fear from the creature itself always counts" is not written: in Kotlin the creature's
+    own square never has Total Cover from itself, so the clause changes nothing (the mutant that drops it is
+    equivalent, and the clause went).
+  - `RollReported(actor, natural, total, against)`, `against` being `Check(dc)` or `Attack(target, armorClass,
+    outcome)`, with `AttackOutcome` (`Miss`, `Hit(critical)`) in `state`. Deliberate difference: TS's report carries
+    `success` and leaves `critical` to the hit's payload; here the outcome is on the report, so what follows (D16b)
+    reads it from the log. `label` is the UI's.
+  - D10's owed d20 face type: `dice.D20Face` (1 to 20, ordered, `ONE` and `TWENTY`), read by `D20Roll.natural` and
+    `rolls`, `DeathSave.of`, `DeathSaveRolled.counts` and `RollReported.natural`. `health` and `feature` now read
+    `dice`.
+  - Improved Critical (owed since D9a/D13): `Passive.CriticalRange(from)`, `Subclass(grants by level)` and
+    `CharacterBuild.Answer.Subclass`; a subclass grants its features up to its own class's level, in the order listed,
+    after the feats'. The fighter pregen fixture answers Champion at level 3. The critical range is the lowest of any
+    (TS applies it to every attack, not weapons alone, as here). Remarkable Athlete, granted beside it, is not modelled:
+    its Initiative Advantage and Athletics Advantage are owed (below).
+- Decided: Armor Class stays an `Int` (D6/D8 left it to here). It has no bound to guard (a made-up AC of any whole
+  number plays in TS), is only added to and compared, and `Dc` (1 or more) is the wrong type for it.
+- Kept as TS: a creature with no square stands 0 feet from everyone (TS `distanceFeet` of a missing square), so it is
+  beside every foe and every foe is beside it; cover with either end missing is none.
+- Deliberate differences: the wizard's Shield reaction to a hit (TS asks it) is not offered, Shield being D21's; the
+  fighter's and rogue's weapon mastery on a miss (`masteryMiss`) is D19's.
+- Tests: 152 new, 143 in fifteen new classes (`AttackRoll*Test` nine, `FrightenedInSightTest`, `CriticalRangeTest`,
+  `CharacterBuildSubclassTest`, `CharacterAttackRangeTest`, `AttackRangeTest`, `D20FaceTest`) and nine in
+  `RollReportedTest`, `RulebookTest` and `SpellTest`, on fixtures `anArena`, `thePlayer`, `aGoblin`, `anAlly`, `given`
+  and the ironclad. Earlier slices' files changed for the new types: the d20 face in D2/D3/D10/D13/D14 tests, `Attack`'s
+  range in D8's monster fixtures, the rulebook's gear in `RunFixture`, `RulebookTest` and `InitiativeTest`.
+- Mutation: 90 mutants against D16a's own test classes, the control (D4's Story share) surviving and all 89 others
+  killed; one more (the self-fear clause above) was equivalent and its code removed. Every new test kills at least one.
+
+Owed by later slices (from D16a):
+- D16b: the turn's attack choice over targets in reach or range (Total Cover gives none), the action cost from the
+  budget (`canAfford`, D8/D12), handing a hit on, the check of whether the fight is over after an attack (D14b), and
+  Heroic Inspiration's reroll of the player's missed attack (TS offers it as a decision after the report).
+- D19: weapon mastery on a hit or miss. D21: Shield and other reactions to a hit, attack modifiers from effects (Bless,
+  Guiding Bolt's Advantage), `meleeAc` bonuses. The sight slice: light, darkness, Darkvision, Blindsight and Truesight
+  (until then "unseen" is only Blinded and Invisible). Remarkable Athlete's Initiative and Athletics Advantage: the slice
+  that plays level 3 in a run (D25) or the check pipeline's Advantage modifiers, whichever comes first.
+
 **D17. Dealing damage, dropping to 0, and the after-action.** Size M.
 Scope: rolling a hit's damage (critical doubles dice), the order a creature's defences apply, the difficulty's
 share for the party, the damaged event, downed vs defeated, the Concentration save, multiattack follow-ups, and

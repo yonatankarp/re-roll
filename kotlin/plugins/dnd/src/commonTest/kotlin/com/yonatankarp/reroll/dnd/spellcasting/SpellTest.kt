@@ -44,7 +44,7 @@ class SpellTest {
         val actual = assertFailsWith<IllegalArgumentException> {
             Spell(
                 spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant,
-                DiceExpression.of("1d6"),
+                DiceExpression.of("1d6"), 120,
             )
         }.message
 
@@ -75,6 +75,34 @@ class SpellTest {
                 dice.rolls.joinToString(",") { "d${it.below}" }
             }
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell attack reaching under 5 feet cannot be built`() {
+        // Given
+        val expected = "A spell attack reaches at least 5 feet, not 4"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Spell(spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, null, 4)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell attack by touch reaches 5 feet`() {
+        // Given
+        val expected = 5
+
+        // When
+        val actual =
+            Spell(spellId("shocking-grasp"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Lightning, null, 5)
+                .range
 
         // Then
         assertEquals(expected, actual)

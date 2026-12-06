@@ -30,7 +30,8 @@ private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 
 /**
  * The D&D 5.5e rules, built for one run from that run's [rulebook]. So far a run is the player choosing a character,
- * that character making the scenes' checks, and fights whose turns pass until something ends them.
+ * that character making the scenes' checks, and fights whose turns pass until something ends them, with attack
+ * rolls between creatures.
  */
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
@@ -58,7 +59,7 @@ class DndSystem(private val rulebook: Rulebook) :
     ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         val build = checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(build, player.armourWorn(rulebook), asked, dice)
+        val rolled = player.rollCheck(build, player.armourWorn(rulebook), asked, state, dice)
         if (rolled.success) return CheckResult(SUCCESS, listOf(Occurrence.Own(rolled)))
         return CheckResult(FAILURE, listOf(Occurrence.Own(rolled), Occurrence.Told(NarrativeEvent.GmOpportunity)))
     }
@@ -95,6 +96,9 @@ class DndSystem(private val rulebook: Rulebook) :
             )
         }
         is DndFrame.Stay -> SystemResult()
+        is DndFrame.AttackRoll -> SystemResult(
+            events = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice),
+        )
         DndFrame.EndTurn -> endTurn(state)
         DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
     }

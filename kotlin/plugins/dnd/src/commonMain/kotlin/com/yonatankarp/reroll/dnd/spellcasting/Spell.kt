@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
- * A spell that makes a spell attack: its level, the dice of damage a hit deals and their type, and, for a cantrip,
- * the dice it adds each time it grows with its caster's level.
+ * A spell that makes a spell attack: its level, the dice of damage a hit deals and their type, for a cantrip the dice
+ * it adds each time it grows with its caster's level, and its [range] in feet (5 for a touch).
  */
 class Spell(
     val id: Id,
@@ -17,9 +17,11 @@ class Spell(
     private val dice: DiceExpression,
     private val type: DamageType,
     private val upgrade: DiceExpression?,
+    val range: Int,
 ) {
     init {
         require(upgrade == null || level.isCantrip) { "Only a cantrip grows with its caster's level" }
+        require(range >= TOUCH) { "A spell attack reaches at least $TOUCH feet, not $range" }
     }
 
     /** The damage a hit deals at [tier]: the upgrade's dice added once for each time grown, when they are alike. */
@@ -47,3 +49,5 @@ class Spell(
         }
     }
 }
+
+private const val TOUCH = 5

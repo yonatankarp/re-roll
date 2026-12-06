@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -18,6 +19,9 @@ sealed interface DndFrame : SystemFrame {
 
     /** [actor] chose not to move after all. */
     data class Stay(val actor: ActorId) : DndFrame
+
+    /** [attacker] makes an attack roll with its [action] at [target]. */
+    data class AttackRoll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
     /** The turn of whoever's turn it is ends, and the next one's begins. */
     data object EndTurn : DndFrame

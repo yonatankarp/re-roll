@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Answer
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.Feat
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 
 fun skills(vararg values: Skill) = Answer.Skills(values.toSet())
@@ -18,6 +18,8 @@ fun expertise(vararg values: Skill) = Answer.Expertise(values.toSet())
 fun feats(vararg values: Feat) = Answer.Feats(values.toList())
 
 fun spells(vararg values: Spell) = Answer.Spells(values.toList())
+
+fun subclass(value: Subclass) = Answer.Subclass(value)
 
 fun increase(vararg amounts: Pair<Ability, Int>, cap: Answer.Abilities.Cap = Answer.Abilities.Cap.Twenty) =
     Answer.Abilities(amounts.toMap(), cap)

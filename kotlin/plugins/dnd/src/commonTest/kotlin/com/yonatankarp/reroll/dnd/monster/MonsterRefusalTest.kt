@@ -65,7 +65,7 @@ class MonsterRefusalTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            action("", 2, printed("1d4", null, DamageType.Bludgeoning))
+            action("", 2, 5, printed("1d4", null, DamageType.Bludgeoning))
         }.message
 
         // Then
@@ -78,7 +78,7 @@ class MonsterRefusalTest {
         val expected = " "
 
         // When
-        val actual = action(" ", 2, printed("1d4", null, DamageType.Bludgeoning)).name
+        val actual = action(" ", 2, 5, printed("1d4", null, DamageType.Bludgeoning)).name
 
         // Then
         assertEquals(expected, actual)

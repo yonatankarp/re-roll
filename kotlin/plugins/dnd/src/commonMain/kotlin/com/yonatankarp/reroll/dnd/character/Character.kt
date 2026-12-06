@@ -57,7 +57,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
             when (passive) {
                 is Passive.ArmorClassInArmor -> passive.bonus
-                Passive.ProficiencyToInitiative -> 0
+                Passive.ProficiencyToInitiative, is Passive.CriticalRange -> 0
             }
         }
         worn + inArmor
@@ -93,15 +93,21 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         if (!untrainedArmor) {
             val tier = CantripTier.at(build.level)
             for (spell in build.spells) {
-                add(KnownAction(KnownAction.Id.Cast(spell.id), Attack(spellAttackBonus, listOf(spell.damageAt(tier)))))
+                val range = Attack.Range(spell.range, normal = null)
+                val cast = Attack(spellAttackBonus, listOf(spell.damageAt(tier)), range)
+                add(KnownAction(KnownAction.Id.Cast(spell.id), cast))
             }
         }
     }
 
-    /** A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit. */
+    /**
+     * A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit, out to
+     * the weapon's reach or range.
+     */
     private fun attackOf(attack: Weapon.Attack) = Attack(
         (if (attack.proficient) proficiency else 0) + build.abilities[attack.ability].modifier,
         listOf(attack.damage),
+        Attack.Range(attack.range, attack.normalRange),
     )
 
     /** Something a character has on and to hand, not stowed. */

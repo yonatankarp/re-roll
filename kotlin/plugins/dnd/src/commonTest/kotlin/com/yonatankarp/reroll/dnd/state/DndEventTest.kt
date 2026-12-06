@@ -79,35 +79,4 @@ class DndEventTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `a death save counts as a face of the d20`() {
-        // Given
-        val table = listOf(1, 20)
-        val expected = table
-
-        // When
-        val actual = table.map { DndEvent.DeathSaveRolled(HERO, counts = it, total = it).counts }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a death save cannot count as what no d20 shows`() {
-        // Given
-        val table = listOf(
-            0 to "A d20 counts as 1 to 20, not 0",
-            21 to "A d20 counts as 1 to 20, not 21",
-        )
-        val expected = table.map { it.second }
-
-        // When
-        val actual = table.map { (counts, _) ->
-            assertFailsWith<IllegalArgumentException> { DndEvent.DeathSaveRolled(HERO, counts, total = 10) }.message
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

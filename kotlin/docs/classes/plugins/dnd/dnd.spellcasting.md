@@ -20,6 +20,7 @@ classDiagram
         value Level(value: Int)
         +damageAt(tier: CantripTier) Damage
         +id: Spell.Id
+        +range: Int
     }
     class `SpellSlots` {
         +None: SpellSlots$

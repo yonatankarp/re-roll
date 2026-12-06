@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Shield
+import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -12,22 +14,31 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class Rulebook private constructor(
     pregens: List<Pregen>,
     armour: Map<ContentId, Armor>,
-    held: Set<ContentId>,
+    weapons: Map<ContentId, Weapon>,
+    shields: Map<ContentId, Shield>,
     monsters: Map<Monster.Id, Monster>,
 ) {
     val pregens: List<Pregen> = pregens.toList()
 
     private val armour: Map<ContentId, Armor> = armour.toMap()
 
-    private val held: Set<ContentId> = held.toSet()
+    private val weapons: Map<ContentId, Weapon> = weapons.toMap()
+
+    private val shields: Map<ContentId, Shield> = shields.toMap()
 
     private val monsters: Map<Monster.Id, Monster> = monsters.toMap()
 
     /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
-    fun isGear(item: ContentId): Boolean = item in armour || item in held
+    fun isGear(item: ContentId): Boolean = item in armour || item in weapons || item in shields
 
     /** The armour [item] is, or null when it is no armour. */
     fun armor(item: ContentId): Armor? = armour[item]
+
+    /** The weapon [item] is, or null when it is no weapon. */
+    fun weapon(item: ContentId): Weapon? = weapons[item]
+
+    /** The shield [item] is, or null when it is no shield. */
+    fun shield(item: ContentId): Shield? = shields[item]
 
     /** The stat block of [monster], or null when the content has none under that id. */
     fun monster(monster: Monster.Id): Monster? = monsters[monster]
@@ -53,7 +64,8 @@ class Rulebook private constructor(
         fun of(
             pregens: List<Pregen>,
             armour: Map<ContentId, Armor>,
-            held: Set<ContentId>,
+            weapons: Map<ContentId, Weapon>,
+            shields: Map<ContentId, Shield>,
             monsters: Map<Monster.Id, Monster>,
         ): Result {
             val findings = buildList {
@@ -61,7 +73,7 @@ class Rulebook private constructor(
                 pregens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add(Finding.PregenTwice(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(Rulebook(pregens, armour, held, monsters))
+            return Result.Built(Rulebook(pregens, armour, weapons, shields, monsters))
         }
     }
 }

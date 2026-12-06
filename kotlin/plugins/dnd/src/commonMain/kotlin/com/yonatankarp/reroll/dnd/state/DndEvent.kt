@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -47,13 +47,9 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] rolled a Death Saving Throw: [counts] is the roll the d20 counts as (the natural roll, or what a
-     * feature turns it into), a face of the d20, and [total] that with what is added.
+     * feature turns it into), and [total] that with what is added.
      */
-    data class DeathSaveRolled(override val actor: ActorId, val counts: Int, val total: Int) : ToActor {
-        init {
-            require(counts in 1..Die.D20.sides) { "A d20 counts as 1 to ${Die.D20.sides}, not $counts" }
-        }
-    }
+    data class DeathSaveRolled(override val actor: ActorId, val counts: D20Face, val total: Int) : ToActor
 
     /** Someone made the dying [actor] Stable. */
     data class Stabilized(override val actor: ActorId) : ToActor
@@ -217,14 +213,29 @@ sealed interface DndEvent : SystemEvent {
     data object TurnAdvanced : DndEvent
 
     /**
-     * The [actor] rolled a check for the log: [natural] is the d20 that counted, [total] that with its bonus, and [dc]
-     * what it had to reach. It changes nothing.
+     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
+     * [against] what it was rolled against. It changes nothing.
      */
-    data class RollReported(val actor: ActorId, val natural: Int, val total: Int, val dc: Dc) : DndEvent {
-        init {
-            require(natural in 1..Die.D20.sides) { "A d20 shows 1 to ${Die.D20.sides}, not $natural" }
+    data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
+        /** A check reaches its DC; an attack roll succeeds when it hits. */
+        val success: Boolean get() = when (against) {
+            is Against.Check -> total >= against.dc.value
+            is Against.Attack -> when (against.outcome) {
+                AttackOutcome.Miss -> false
+                is AttackOutcome.Hit -> true
+            }
         }
 
-        val success: Boolean get() = total >= dc.value
+        /** What a d20 was rolled against. */
+        sealed interface Against {
+            /** A check, and the DC it had to reach. */
+            data class Check(val dc: Dc) : Against
+
+            /**
+             * An attack roll at [target], whose Armor Class with its cover was [armorClass], and what came of it: a
+             * natural 1 misses and a natural 20 hits whatever the total, so the outcome is kept, not worked out again.
+             */
+            data class Attack(val target: ActorId, val armorClass: Int, val outcome: AttackOutcome) : Against
+        }
     }
 }
