@@ -20,8 +20,8 @@ import com.yonatankarp.reroll.story.plot.Npc
 import com.yonatankarp.reroll.story.plot.ResourceId
 import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.StoryState
 import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.state.StoryState
 
 /**
  * An adventure that holds together: each id is one thing's alone, every reference to its own things resolves, each

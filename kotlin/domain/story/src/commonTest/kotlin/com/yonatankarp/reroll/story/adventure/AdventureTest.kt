@@ -17,12 +17,11 @@ import com.yonatankarp.reroll.story.finding.ReferenceOrigin.KnownBy
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin.StartScene
 import com.yonatankarp.reroll.story.finding.UnknownReference
 import com.yonatankarp.reroll.story.fixtures.D6
-import com.yonatankarp.reroll.story.fixtures.Offered
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
-import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.adventure
+import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.attitude
 import com.yonatankarp.reroll.story.fixtures.beat
 import com.yonatankarp.reroll.story.fixtures.beatId
@@ -46,7 +45,6 @@ import com.yonatankarp.reroll.story.fixtures.hallWith
 import com.yonatankarp.reroll.story.fixtures.npc
 import com.yonatankarp.reroll.story.fixtures.npcAt
 import com.yonatankarp.reroll.story.fixtures.npcId
-import com.yonatankarp.reroll.story.fixtures.offered
 import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.resourceAt
 import com.yonatankarp.reroll.story.fixtures.resourceId
@@ -67,8 +65,10 @@ import com.yonatankarp.reroll.story.fixtures.unreachable
 import com.yonatankarp.reroll.story.fixtures.variant
 import com.yonatankarp.reroll.story.fixtures.variantId
 import com.yonatankarp.reroll.story.fixtures.visited
+import com.yonatankarp.reroll.story.frame.Offered
 import com.yonatankarp.reroll.story.frame.StoryFrame
 import com.yonatankarp.reroll.story.frame.offer
+import com.yonatankarp.reroll.story.frame.offered
 import com.yonatankarp.reroll.story.frame.run
 import com.yonatankarp.reroll.story.plot.Beat
 import com.yonatankarp.reroll.story.plot.Bounds

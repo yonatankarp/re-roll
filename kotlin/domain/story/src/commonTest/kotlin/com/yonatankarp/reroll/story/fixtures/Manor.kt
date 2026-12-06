@@ -2,11 +2,11 @@ package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.EndReason
 import com.yonatankarp.reroll.story.plot.Secret
 import com.yonatankarp.reroll.story.plot.StoryEffect
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.state.EndReason
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 
 private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = Clock.Threshold(value, effects(*effects))
 

@@ -3,8 +3,8 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.plot.Rules
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 
 /**
  * What comes of running [frame] in this adventure where [story] stands. The story itself changes only when the

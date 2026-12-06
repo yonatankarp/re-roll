@@ -6,11 +6,11 @@ import com.yonatankarp.reroll.story.plot.Bounds
 import com.yonatankarp.reroll.story.plot.Choice
 import com.yonatankarp.reroll.story.plot.Clock
 import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.EndReason
 import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.StoryEffect
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.state.EndReason
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 

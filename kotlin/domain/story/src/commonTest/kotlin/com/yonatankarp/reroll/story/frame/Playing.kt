@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.story.fixtures
+package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.Frame
@@ -7,14 +7,10 @@ import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
-import com.yonatankarp.reroll.story.frame.StoryDecision
-import com.yonatankarp.reroll.story.frame.StoryFrame
-import com.yonatankarp.reroll.story.frame.StoryResult
-import com.yonatankarp.reroll.story.frame.offer
-import com.yonatankarp.reroll.story.frame.run
+import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.plot.Rules
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 
 /** What running a frame came to, as a test can compare it: a frame of effects by its effects, an entry by its scene. */
 internal data class Came(val events: List<GameEvent>, val systemFrames: List<Frame>, val storyFrames: List<Any>)

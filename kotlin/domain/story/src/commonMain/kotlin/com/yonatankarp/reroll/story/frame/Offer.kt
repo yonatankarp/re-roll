@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.plot.Rules
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.state.StoryState
 
 /**
  * What the scene [story] stands in offers the player: each choice whose condition holds, in the order written. A

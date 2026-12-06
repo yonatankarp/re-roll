@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.story.plot
+package com.yonatankarp.reroll.story.state
 
 import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.attitudeAdjusted

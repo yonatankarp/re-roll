@@ -11,8 +11,6 @@ import com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice
 import com.yonatankarp.reroll.story.finding.UncoveredOutcome
 import com.yonatankarp.reroll.story.finding.UndeclaredOutcome
 import com.yonatankarp.reroll.story.finding.UnreachableScene
-import com.yonatankarp.reroll.story.fixtures.adventure
-import com.yonatankarp.reroll.story.fixtures.findings
 import com.yonatankarp.reroll.story.plot.Beat
 import com.yonatankarp.reroll.story.plot.Bounds
 import com.yonatankarp.reroll.story.plot.Choice
@@ -29,9 +27,9 @@ import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.Secret
 import com.yonatankarp.reroll.story.plot.Slug
 import com.yonatankarp.reroll.story.plot.StoryEffect
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
 import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 import com.yonatankarp.reroll.testing.d6.D6System
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }

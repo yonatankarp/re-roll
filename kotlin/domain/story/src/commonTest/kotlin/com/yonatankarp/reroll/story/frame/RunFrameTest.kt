@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.GameEvent
-import com.yonatankarp.reroll.story.fixtures.Came
 import com.yonatankarp.reroll.story.fixtures.Gate
 import com.yonatankarp.reroll.story.fixtures.Toll
 import com.yonatankarp.reroll.story.fixtures.TollPaid
@@ -11,7 +10,6 @@ import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
 import com.yonatankarp.reroll.story.fixtures.attitudeAdjusted
-import com.yonatankarp.reroll.story.fixtures.came
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
 import com.yonatankarp.reroll.story.fixtures.clueRevealed
 import com.yonatankarp.reroll.story.fixtures.d6Rules
@@ -21,7 +19,6 @@ import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.manor
 import com.yonatankarp.reroll.story.fixtures.manorStories
-import com.yonatankarp.reroll.story.fixtures.play
 import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.story.fixtures.reveal

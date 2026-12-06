@@ -1,6 +1,12 @@
-package com.yonatankarp.reroll.story.plot
+package com.yonatankarp.reroll.story.state
 
 import com.yonatankarp.reroll.kernel.system.GameEvent
+import com.yonatankarp.reroll.story.plot.Clock
+import com.yonatankarp.reroll.story.plot.FlagId
+import com.yonatankarp.reroll.story.plot.Npc
+import com.yonatankarp.reroll.story.plot.ResourceId
+import com.yonatankarp.reroll.story.plot.Scene
+import com.yonatankarp.reroll.story.plot.Secret
 
 /**
  * One thing that happened to the story. An event holds what came of it (the value a clock now has), never what

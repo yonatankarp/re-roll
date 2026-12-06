@@ -3,16 +3,12 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.Frame
 import com.yonatankarp.reroll.kernel.system.Option
-import com.yonatankarp.reroll.story.fixtures.Offered
-import com.yonatankarp.reroll.story.fixtures.Turn
-import com.yonatankarp.reroll.story.fixtures.answering
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.gatehouse
 import com.yonatankarp.reroll.story.fixtures.gatehouseStories
-import com.yonatankarp.reroll.story.fixtures.offered
 import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.story.fixtures.sceneId

@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.story.plot.Effects
 import com.yonatankarp.reroll.story.plot.Rules
 import com.yonatankarp.reroll.story.plot.Secret
 import com.yonatankarp.reroll.story.plot.StoryEffect
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 
 /**
  * The first effect of [frame] happens. The rest wait in a frame of their own, so each effect finds the story as

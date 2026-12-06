@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.story.plot
+package com.yonatankarp.reroll.story.state
 
 /** Why an adventure is over. */
 enum class EndReason {

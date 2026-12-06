@@ -1,4 +1,12 @@
-package com.yonatankarp.reroll.story.plot
+package com.yonatankarp.reroll.story.state
+
+import com.yonatankarp.reroll.story.plot.Clock
+import com.yonatankarp.reroll.story.plot.FlagId
+import com.yonatankarp.reroll.story.plot.Npc
+import com.yonatankarp.reroll.story.plot.ResourceId
+import com.yonatankarp.reroll.story.plot.Scene
+import com.yonatankarp.reroll.story.plot.Secret
+import com.yonatankarp.reroll.story.plot.Story
 
 /** Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. */
 class StoryState private constructor(
@@ -10,20 +18,20 @@ class StoryState private constructor(
     private val resources: Map<ResourceId, Int>,
     private val revealed: Set<Secret.Id>,
     val ended: EndReason?,
-) {
+) : Story {
     /** The story before anything has happened in it. */
     internal constructor(attitudes: Map<Npc.Id, Int>, resources: Map<ResourceId, Int>) :
         this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), null)
 
-    fun visits(scene: Scene.Id): Int = visits[scene] ?: 0
+    override fun visits(scene: Scene.Id): Int = visits[scene] ?: 0
 
-    fun flag(flag: FlagId): Boolean = flags[flag] ?: false
+    override fun flag(flag: FlagId): Boolean = flags[flag] ?: false
 
-    fun clock(clock: Clock.Id): Int = clocks[clock] ?: 0
+    override fun clock(clock: Clock.Id): Int = clocks[clock] ?: 0
 
-    fun attitude(npc: Npc.Id): Int = attitudes[npc] ?: 0
+    override fun attitude(npc: Npc.Id): Int = attitudes[npc] ?: 0
 
-    fun resource(resource: ResourceId): Int = resources[resource] ?: 0
+    override fun resource(resource: ResourceId): Int = resources[resource] ?: 0
 
     fun revealed(secret: Secret.Id): Boolean = secret in revealed
 
