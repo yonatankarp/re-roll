@@ -1107,12 +1107,12 @@ whole (the printed `Seen` is gone; down, dead and stable are `ActorTest`'s). Eig
 start and event and were dropped: 4 damage on 4 Hit Points (as 8 on 8), a second 1-point hit on a stable fighter and on
 a dying one, a dead fighter's second critical, healing 9 by 1 and 8 by 2 (as 4 by 5), a natural 20 at two failures (as
 at two and two), and a hit from 1 to 0 (as 8 to 0). `ActorTest`'s 36-row cross product is 14 rows, one test or small
-table per question (down; dead for a dying fighter, a fighter that is up, a goblin; stable likewise), each row needed by
-a mutant (184 lines/11 tests). Names are sentences, and no source names the old engine. `DeathSaveRolled` now refuses a
-`counts` off the d20 (above), tested in `DndEventTest` (74/4). Mutation, in a clone, `state` tests only: the reviewer's
-11 mutants and 26 of our own on `Actor.kt`, `DndState.kt` and `DndEvent.kt`; before, 36 of 37 killed; after, the same
-36, and 2 more of our own on the new `counts` check, both killed. The one alive in both is the reviewer's `wasDown`
-asking the side too: equivalent, as `wasDown` is read only where the side is asked already.
+table per question (down; dead for a dying fighter, a fighter that is up, a goblin; stable likewise), each row catching
+a distinct defect (184 lines/11 tests). Names are sentences, and no source names the old engine. `DeathSaveRolled` now
+refuses a `counts` off the d20 (above), tested in `DndEventTest` (74/4). Mutation, in a clone, `state` tests only: the
+reviewer's 11 mutants and 26 of our own on `Actor.kt`, `DndState.kt` and `DndEvent.kt`; before, 36 of 37 killed; after,
+the same 36, and 2 more of our own on the new `counts` check, both killed. The one alive in both is the reviewer's
+`wasDown` asking the side too: equivalent, as `wasDown` is read only where the side is asked already.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
