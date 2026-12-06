@@ -15,7 +15,17 @@ fun actor(
     failures: Int = 0,
     effects: List<ActiveEffect> = emptyList(),
     exhaustion: Int = 0,
-) = Actor(id, side, hp, tempHp, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion))
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = Actor(
+    id, side, hp, tempHp, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion),
+    budget, usedThisTurn, spent, inventory,
+)
+
+/** A turn with its action, Bonus Action and Reaction all still to use. */
+val FULL_TURN = Actor.Budget(action = true, bonusAction = true, reaction = true)
 
 fun hero(
     hp: Int = 10,
@@ -24,7 +34,14 @@ fun hero(
     failures: Int = 0,
     effects: List<ActiveEffect> = emptyList(),
     exhaustion: Int = 0,
-) = actor(HERO, Actor.Side.Party, hp, tempHp, successes, failures, effects, exhaustion)
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = actor(
+    HERO, Actor.Side.Party, hp, tempHp, successes, failures, effects, exhaustion,
+    budget, usedThisTurn, spent, inventory,
+)
 
 /** An enemy at 7 Hit Points, as a goblin, unless the test says otherwise. */
 fun foe(
@@ -34,7 +51,14 @@ fun foe(
     failures: Int = 0,
     effects: List<ActiveEffect> = emptyList(),
     exhaustion: Int = 0,
-) = actor(FOE, Actor.Side.Enemy, hp, tempHp, successes, failures, effects, exhaustion)
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = actor(
+    FOE, Actor.Side.Enemy, hp, tempHp, successes, failures, effects, exhaustion,
+    budget, usedThisTurn, spent, inventory,
+)
 
 fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
     DndEvent.Damaged(actor, amount, critical, massive)

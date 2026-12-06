@@ -70,4 +70,16 @@ class DndStateTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `states with different gold are not the same`() {
+        // Given
+        val expected = DndState(listOf(hero()), gold(1))
+
+        // When
+        val actual = DndState(listOf(hero()), gold(2))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
 }

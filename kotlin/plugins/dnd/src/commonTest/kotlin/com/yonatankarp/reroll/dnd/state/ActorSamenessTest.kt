@@ -129,4 +129,64 @@ class ActorSamenessTest {
         // Then
         assertNotEquals(expected, actual)
     }
+
+    @Test
+    fun `two creatures with different turns left are not the same`() {
+        // Given
+        val expected = hero()
+
+        // When
+        val actual = hero(budget = SPENT_TURN)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two creatures with different once-a-turn marks are not the same`() {
+        // Given
+        val expected = hero(usedThisTurn = listOf(mark("attack")))
+
+        // When
+        val actual = hero()
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two creatures that spent different resources are not the same`() {
+        // Given
+        val expected = hero(spent = spent(HIT_DICE to 1))
+
+        // When
+        val actual = hero(spent = spent(HIT_DICE to 2))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two creatures carrying different items are not the same`() {
+        // Given
+        val expected = hero(inventory = carrying(listOf(LONGSWORD)))
+
+        // When
+        val actual = hero(inventory = carrying(listOf(DAGGER)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two creatures stowing different items are not the same`() {
+        // Given
+        val expected = hero(inventory = carrying(listOf(LONGSWORD), stowed = listOf(LONGSWORD)))
+
+        // When
+        val actual = hero(inventory = carrying(listOf(LONGSWORD)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
 }

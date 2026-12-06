@@ -1058,6 +1058,44 @@ Edge cases: spending more than is left is a producer bug — the reducer clamps 
 restoring "all"; gold in TS is gp floats rounded to 2 dp — Kotlin copper `Int` (deliberate difference; the test
 compares after converting the oracle's value).
 
+Deviations (D12 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d12.ts`/`.out`, mutants
+`mutate-dnd-d12.py`):
+- Packages: `treasure` (`Coins`, reading nothing) and `state`, which now reads it. `Actor` gains `budget`
+  (`Actor.Budget` with `Part`), `usedThisTurn` (`Actor.TurnMark`s), `spent` (`Actor.Spent` over `Actor.Resource`s)
+  and `inventory` (`Actor.Inventory`); `DndState` gains the party's `gold`.
+- Events: `BudgetSpent(part)`, `ActionRegained`, `ReactionRegained`, `OncePerTurnUsed(mark)`, `ResourceSpent(resource,
+  amount >= 1)`, `ResourceRestored(resource, All | Uses(count >= 1))`, `TreasureFound(gold, items, stowed)`,
+  `GearChanged(stowed)` and `GoldSpent(gold)`. `DndEvent` now has `DndEvent.ToActor` for the events about one actor
+  (all of them but `GoldSpent`, which is about the party), so `DndState.apply` asks for an actor only where there is
+  one. An event for an actor not in the state still fails, as TS's does.
+- What TS does, kept: the reducer never checks what is left. Spending adds without a maximum (the producer checks,
+  with `canAfford`); restoring takes off at most what was spent and a resource with nothing left spent is not
+  listed; restoring what was not spent changes nothing. Using a part of the turn already used, or regaining one not
+  used, changes nothing. Found items are added after what is carried, duplicates and all; `GearChanged` replaces the
+  stowed list and never checks it against what is carried. Once-a-turn marks are a list, duplicates and order kept:
+  TS readers count them (`combat/attack/hit-saves.ts`) and take the last of a kind (`combat/attack/smite.ts`).
+- Only what this slice reads is modelled:
+  - `Actor.Resource` and `Actor.TurnMark` are non-blank names, not the plan's sealed `Resource.Key { Slot; HitDice;
+    Pool }`: TS keys are an open set (`slot:N`, `hitDice`, every pool's own id, and keys such as `splits`), and
+    nothing here tells one kind from another. The slice that first reads a key's kind (spell slots in D21 through
+    `slotToSpend`, Hit Dice in D23) brings typed keys.
+  - No `canAfford` or `slotToSpend`: they need an activation's costs, a spell's level and `Stats`' slots and resource
+    maximums, none of which exist yet (D9b, D16, D21). They come with D16 (an attack's cost) and D21 (spells).
+  - Items are the kernel's `ContentId`s: there is no item type to nest an `Item.Id` in yet (D6 built `Weapon`,
+    `Armor` and `Shield` without ids). `Coins` is new here; D6 has none.
+  - No attunement: `GearChanged` carries only the stowed items. `attuned` is read by magic items (`gear.ts`,
+    `stats/character.ts`, `stats/abilities.ts`), which come with D22. No `traded` (the shop, D22) and no `equipped`
+    (what is carried and not stowed, read by D9a's statistics).
+  - The budget's `label` (a reaction taken on its own, shown in the log) is the UI's.
+- Deliberate differences from TS:
+  - Money is `Coins`, whole copper pieces in an `Int`, not gold pieces as a float rounded to hundredths. Found gold is
+    whole gold pieces in TS, so `gold(10)` is 1000 copper; spent gold converts exactly (2.5 gp is 250 copper, 0.01 gp
+    1 copper). Spending more than the purse holds empties it, as TS's `max(0, ...)`.
+  - The party with no gold yet holds `Coins.None` (TS: no `gold` field until the first).
+  - A spent count, and coins, past `Int.MAX_VALUE` fail instead of losing precision.
+- Mutation: 36 mutants, counted by D12's own tests only (its six new test classes, and its six tests in
+  `ActorSamenessTest` and `DndStateTest` picked by name), all killed.
+
 ### Phase 3: the system (needs seam changes S1 to S5; S6 before D20)
 
 **D13. `DndSystem`: a run, choosing a pregen, inspiration, scene checks.** Size M.

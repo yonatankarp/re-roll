@@ -3,12 +3,14 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
  * A creature in the run: its side, its Hit Points (never below 0; the maximum is its statistics', so every event that
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
- * effects on it in the order they came, and its levels of Exhaustion.
+ * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, and
+ * what it carries.
  */
 class Actor(
     val id: ActorId,
@@ -18,8 +20,15 @@ class Actor(
     val deathSaves: DeathSaves,
     effects: List<ActiveEffect>,
     val exhaustion: Exhaustion,
+    val budget: Budget,
+    usedThisTurn: List<TurnMark>,
+    val spent: Spent,
+    val inventory: Inventory,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
+
+    /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
+    val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
 
     init {
         require(hp >= 0) { "Hit Points can't be $hp" }
@@ -32,7 +41,11 @@ class Actor(
         deathSaves: DeathSaves = this.deathSaves,
         effects: List<ActiveEffect> = this.effects,
         exhaustion: Exhaustion = this.exhaustion,
-    ) = Actor(id, side, hp, tempHp, deathSaves, effects, exhaustion)
+        budget: Budget = this.budget,
+        usedThisTurn: List<TurnMark> = this.usedThisTurn,
+        spent: Spent = this.spent,
+        inventory: Inventory = this.inventory,
+    ) = Actor(id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory)
 
     enum class Side { Party, Enemy }
 
@@ -75,6 +88,90 @@ class Actor(
         }
     }
 
+    /** Which of its turn's action, Bonus Action and Reaction it still has. */
+    data class Budget(val action: Boolean, val bonusAction: Boolean, val reaction: Boolean) {
+        enum class Part { Action, BonusAction, Reaction }
+
+        internal fun without(part: Part) = when (part) {
+            Part.Action -> copy(action = false)
+            Part.BonusAction -> copy(bonusAction = false)
+            Part.Reaction -> copy(reaction = false)
+        }
+    }
+
+    /** Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature. */
+    @JvmInline
+    value class TurnMark private constructor(private val name: String) {
+        override fun toString(): String = name
+
+        companion object {
+            fun parse(name: String): TurnMark? = if (name.isNotBlank()) TurnMark(name) else null
+
+            fun of(name: String): TurnMark = requireNotNull(parse(name)) { "A turn mark has a name" }
+        }
+    }
+
+    /** Something a creature spends and gets back, as a level of spell slot, its Hit Dice or a feature's uses. */
+    @JvmInline
+    value class Resource private constructor(private val name: String) {
+        override fun toString(): String = name
+
+        companion object {
+            fun parse(name: String): Resource? = if (name.isNotBlank()) Resource(name) else null
+
+            fun of(name: String): Resource = requireNotNull(parse(name)) { "A resource has a name" }
+        }
+    }
+
+    /** How much of each resource it has spent: more than none of each listed. */
+    class Spent(counts: Map<Resource, Int>) {
+        private val counts: Map<Resource, Int> = counts.toMap()
+
+        init {
+            require(this.counts.values.all { it > 0 }) { "A resource listed as spent is spent at least once" }
+        }
+
+        /** How much of [resource] it has spent: none when it is not listed. */
+        operator fun get(resource: Resource): Int = counts[resource] ?: 0
+
+        internal fun plus(resource: Resource, amount: Int): Spent {
+            check(amount <= Int.MAX_VALUE - this[resource]) { "Can't spend past ${Int.MAX_VALUE} of $resource" }
+            return Spent(counts + (resource to this[resource] + amount))
+        }
+
+        /** What [restoring] gives back of [resource]; a resource with nothing left spent is not listed. */
+        internal fun restored(resource: Resource, restoring: DndEvent.ResourceRestored.Restoring): Spent {
+            val back = when (restoring) {
+                DndEvent.ResourceRestored.Restoring.All -> this[resource]
+                is DndEvent.ResourceRestored.Restoring.Uses -> restoring.count
+            }
+            val left = this[resource] - back
+            return Spent(if (left > 0) counts + (resource to left) else counts - resource)
+        }
+
+        override fun equals(other: Any?): Boolean = other is Spent && other.counts == counts
+
+        override fun hashCode(): Int = counts.hashCode()
+
+        override fun toString(): String = "Spent($counts)"
+
+        companion object {
+            val Nothing: Spent = Spent(emptyMap())
+        }
+    }
+
+    /** What it carries, in the order it came by it, and which of those are stowed in its pack rather than at hand. */
+    class Inventory(items: List<ContentId>, stowed: List<ContentId>) {
+        val items: List<ContentId> = items.toList()
+        val stowed: List<ContentId> = stowed.toList()
+
+        override fun equals(other: Any?): Boolean = other is Inventory && other.items == items && other.stowed == stowed
+
+        override fun hashCode(): Int = listOf(items, stowed).hashCode()
+
+        override fun toString(): String = "Inventory(items=$items, stowed=$stowed)"
+    }
+
     /** At 0 Hit Points. */
     val isDown: Boolean get() = hp == 0
 
@@ -110,13 +207,16 @@ class Actor(
 
     override fun equals(other: Any?): Boolean = other is Actor && other.id == id && other.side == side &&
         other.hp == hp && other.tempHp == tempHp && other.deathSaves == deathSaves && other.effects == effects &&
-        other.exhaustion == exhaustion
+        other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
+        other.spent == spent && other.inventory == inventory
 
-    override fun hashCode(): Int = listOf(id, side, hp, tempHp, deathSaves, effects, exhaustion).hashCode()
+    override fun hashCode(): Int =
+        listOf(id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
-            "exhaustion=${exhaustion.levels})"
+            "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
+            "inventory=$inventory)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =
