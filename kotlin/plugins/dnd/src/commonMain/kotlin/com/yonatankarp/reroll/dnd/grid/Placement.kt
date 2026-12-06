@@ -10,7 +10,12 @@ class Placement internal constructor(val grid: GridSize, val positions: Map<Acto
          * listed on the open square nearest the last one listed. A creature the grid has no room left for gets no
          * square.
          */
-        fun onMap(grid: GridSize, ids: List<ActorId>, starts: List<Square>, taken: Set<Square>): Map<ActorId, Square> {
+        internal fun onMap(
+            grid: GridSize,
+            ids: List<ActorId>,
+            starts: List<Square>,
+            taken: Set<Square>,
+        ): Map<ActorId, Square> {
             val filled = taken.toMutableSet()
             val positions = mutableMapOf<ActorId, Square>()
             ids.forEachIndexed { index, id ->

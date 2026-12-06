@@ -15,6 +15,47 @@ class Terrain(
     private val half = half.toSet()
     private val threeQuarters = threeQuarters.toSet()
 
+    /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
+    class Reach internal constructor(val square: Square, val feet: Int, val path: List<Square>)
+
+    /**
+     * This ground with the wall corners opened that a fight needs so the [party] isn't boxed in on its start squares:
+     * each round opens every corner leading out of where the party can walk, until it can walk to one of the [foes].
+     * A party shut in by whole walls stays shut in.
+     */
+    fun opening(party: List<Square>, foes: List<Square>): Terrain {
+        val squares = walls.squares
+        var ground = with(Walls(squares, emptySet()))
+        while (true) {
+            val current = ground
+            val region = party.flatMap { start ->
+                val walked = current.reachable(
+                    start, Int.MAX_VALUE, blocked = squares, occupied = emptySet(), squeeze = false,
+                )
+                listOf(start) + walked.map { it.square }
+            }.toSet()
+            if (foes.isEmpty() || foes.any { it in region }) return ground
+            // A pinch has walls on one diagonal and open squares on the other, one of them where the party walks.
+            fun joins(p: Square, q: Square, w1: Square, w2: Square) =
+                w1 in squares && w2 in squares && p !in squares && q !in squares && (p in region) != (q in region)
+            val out = (1 until grid.height).flatMap { y ->
+                (1 until grid.width).mapNotNull { x ->
+                    val a = Square(x - 1, y - 1)
+                    val b = Square(x, y - 1)
+                    val c = Square(x - 1, y)
+                    val d = Square(x, y)
+                    if (joins(a, d, b, c) || joins(b, c, a, d)) Walls.Corner(x, y) else null
+                }
+            }
+            // No corner found, or (by a mistake here) none that is new: stop instead of going round for ever.
+            val opened = ground.walls.openCorners + out
+            if (opened == ground.walls.openCorners) return ground
+            ground = with(Walls(squares, opened))
+        }
+    }
+
+    private fun with(walls: Walls) = Terrain(grid, walls, difficult, half, threeQuarters)
+
     /**
      * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
      * It can't enter [blocked] squares nor stop on [occupied] ones, entering difficult terrain costs double, and it

@@ -62,44 +62,6 @@ class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
             Square(from.x, to.y) in squares &&
             Corner(maxOf(from.x, to.x), maxOf(from.y, to.y)) !in openCorners
     }
-
-    companion object {
-        /**
-         * A map's walls with the corners opened that a fight needs so the [party] isn't boxed in on its start
-         * squares: each round opens every corner leading out of where the party can walk, until it can walk to one
-         * of the [foes]. A party shut in by whole walls stays shut in.
-         */
-        fun opening(squares: Set<Square>, grid: GridSize, party: List<Square>, foes: List<Square>): Walls {
-            var walls = Walls(squares, emptySet())
-            while (true) {
-                val current = walls
-                val ground = Terrain(grid, current, emptySet(), emptySet(), emptySet())
-                val region = party.flatMap { start ->
-                    val walked = ground.reachable(
-                        start, Int.MAX_VALUE, blocked = squares, occupied = emptySet(), squeeze = false,
-                    )
-                    listOf(start) + walked.map { it.square }
-                }.toSet()
-                if (foes.isEmpty() || foes.any { it in region }) return walls
-                // A pinch has walls on one diagonal and open squares on the other, one of them where the party walks.
-                fun joins(p: Square, q: Square, w1: Square, w2: Square) =
-                    w1 in squares && w2 in squares && p !in squares && q !in squares && (p in region) != (q in region)
-                val out = (1 until grid.height).flatMap { y ->
-                    (1 until grid.width).mapNotNull { x ->
-                        val a = Square(x - 1, y - 1)
-                        val b = Square(x, y - 1)
-                        val c = Square(x - 1, y)
-                        val d = Square(x, y)
-                        if (joins(a, d, b, c) || joins(b, c, a, d)) Corner(x, y) else null
-                    }
-                }
-                // No corner found, or (by a mistake here) none that is new: stop instead of going round for ever.
-                val opened = walls.openCorners + out
-                if (opened == walls.openCorners) return walls
-                walls = Walls(squares, opened)
-            }
-        }
-    }
 }
 
 private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)

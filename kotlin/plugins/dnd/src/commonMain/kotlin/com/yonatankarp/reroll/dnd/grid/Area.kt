@@ -119,15 +119,15 @@ class Area private constructor(
         fun aimedAt(shape: Shape, origin: Square, aim: Square): Area = Area(shape, origin, aim.x, aim.y)
 
         /**
-         * An area that starts at its caster, aimed by the neighbouring square [toward]. A cube sits just past the
-         * caster along the aim: its middle is one square out for each 10 feet of its side.
+         * An area that starts at its caster, aimed [toward] one of its neighbours. A cube sits just past the caster
+         * that way: its middle is one square out for each 10 feet of its side.
          */
-        fun fromSelf(shape: Shape, origin: Square, toward: Square): Area {
+        fun fromSelf(shape: Shape, origin: Square, toward: Direction): Area {
             val out = when (shape) {
                 is Shape.Cube -> maxOf(1, (shape.side + 9) / 10)
                 is Shape.Sphere, is Shape.Emanation, is Shape.Ring, is Shape.Wall, is Shape.Cone, is Shape.Line -> 1
             }
-            return Area(shape, origin, origin.x + (toward.x - origin.x) * out, origin.y + (toward.y - origin.y) * out)
+            return Area(shape, origin, origin.x + toward.dx * out, origin.y + toward.dy * out)
         }
     }
 }

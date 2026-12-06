@@ -26,8 +26,8 @@ class AreaTest {
 
     @Test
     fun anAreaCoversTheSquaresTheTypeScriptGameSaysItDoes() {
-        // Given: `self` for an area that starts at its caster, on `origin`, and is aimed by a square. Expected is the
-        // grid with # on every square the area covers.
+        // Given: `self` for an area that starts at its caster, on `origin`, and is aimed by the neighbour `aim`.
+        // Expected is the grid with # on every square the area covers.
         val table = listOf(
             Row(
                 Sphere(5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 6),
@@ -550,7 +550,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Cone(5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...............", "........#......", "........#......", "...............",
@@ -558,7 +558,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Cone(5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", ".......##......", "...............", "...............", "...............",
@@ -566,7 +566,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Cone(5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", ".......##......", "........#......", "...............", "...............",
@@ -574,11 +574,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Cone(5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Cone(5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Cone(5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "......##.......", "......#........", "...............", "...............",
@@ -650,7 +650,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(15), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Cone(15), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...........#...", "........###....", "........###....", ".........##....",
@@ -658,7 +658,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(15), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Cone(15), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", ".......##......",
                     ".......####....", ".......###.....", "...............", "...............", "...............",
@@ -666,7 +666,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(15), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Cone(15), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "........#......",
                     ".......####....", ".......####....", "........#......", "...............", "...............",
@@ -674,11 +674,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(15), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Cone(15), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Cone(15), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Cone(15), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "......#........",
                     "....####.......", "....####.......", "......#........", "...............", "...............",
@@ -750,7 +750,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(30), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Cone(30), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...........####", "........######.", "........######.", ".........#####.",
@@ -758,7 +758,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(30), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Cone(30), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "........#......", "........##.....", "........####...", "........#####..", ".......#######.",
                     ".......#####...", ".......###.....", "...............", "...............", "...............",
@@ -766,7 +766,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(30), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Cone(30), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "........#......", "........##.....", "........####...", "........#####..", "........######.",
                     ".......######..", ".......####....", "........#......", "...............", "...............",
@@ -774,11 +774,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(30), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Cone(30), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Cone(30), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Cone(30), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "......#........", ".....##........", "...####........", "..#####........", ".######........",
                     "..######.......", "....####.......", "......#........", "...............", "...............",
@@ -850,7 +850,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(60), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Cone(60), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...........####", "........#######", "........#######", ".........######",
@@ -858,7 +858,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(60), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Cone(60), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "........#######", "........#######", "........#######", "........#######", ".......#######.",
                     ".......#####...", ".......###.....", "...............", "...............", "...............",
@@ -866,7 +866,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(60), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Cone(60), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "........#######", "........#######", "........#######", "........#######", "........#######",
                     ".......######..", ".......####....", "........#......", "...............", "...............",
@@ -874,11 +874,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Cone(60), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Cone(60), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Cone(60), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Cone(60), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "#######........", "#######........", "#######........", "#######........", "#######........",
                     "..######.......", "....####.......", "......#........", "...............", "...............",
@@ -950,7 +950,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(5, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Line(5, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...............", "........#......", "........#......", "...............",
@@ -958,7 +958,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(5, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(5, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", ".......##......", "...............", "...............", "...............",
@@ -966,7 +966,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(5, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Line(5, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", ".......##......", "...............", "...............", "...............",
@@ -974,11 +974,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(5, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Line(5, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Line(5, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Line(5, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "......##.......", "...............", "...............", "...............",
@@ -1050,7 +1050,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(15, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Line(15, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...............", "........##.....", "........###....", "...............",
@@ -1058,7 +1058,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(15, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(15, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "........##.....", ".......##......", "...............", "...............", "...............",
@@ -1066,7 +1066,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(15, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Line(15, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "........##.....", ".......##......", "...............", "...............", "...............",
@@ -1074,11 +1074,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(15, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Line(15, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Line(15, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Line(15, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     ".....##........", "......##.......", "...............", "...............", "...............",
@@ -1150,7 +1150,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Line(30, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...............", "........##.....", "........#####..", "...........###.",
@@ -1158,7 +1158,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(30, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", "...............", "..........##...", ".........##....", ".........#.....",
                     "........##.....", ".......##......", "...............", "...............", "...............",
@@ -1166,7 +1166,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Line(30, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "...............", "...............", "..........##...", "..........#....", ".........##....",
                     "........##.....", ".......##......", "...............", "...............", "...............",
@@ -1174,11 +1174,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Line(30, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Line(30, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Line(30, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     "...............", "...............", "...##..........", "....#..........", "....##.........",
                     ".....##........", "......##.......", "...............", "...............", "...............",
@@ -1250,7 +1250,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(60, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
+                Line(60, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 8),
                 expected = listOf(
                     "...............", "...............", "...............", "...............", "...............",
                     "...............", "...............", "........##.....", "........#####..", "...........####",
@@ -1258,7 +1258,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(60, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(60, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...........##..", "...........#...", "..........##...", ".........##....", ".........#.....",
                     "........##.....", ".......##......", "...............", "...............", "...............",
@@ -1266,7 +1266,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(60, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
+                Line(60, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(10, 3),
                 expected = listOf(
                     "............##.", "...........##..", "..........##...", "..........#....", ".........##....",
                     "........##.....", ".......##......", "...............", "...............", "...............",
@@ -1274,11 +1274,11 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(60, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
+                Line(60, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(7, 7),
                 expected = List(15) { "..............." },
             ),
             Row(
-                Line(60, 5), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
+                Line(60, 5), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(4, 3),
                 expected = listOf(
                     ".##............", "..##...........", "...##..........", "....#..........", "....##.........",
                     ".....##........", "......##.......", "...............", "...............", "...............",
@@ -1302,7 +1302,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 10), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(30, 10), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", "...............", ".........###...", ".........###...", "........###....",
                     ".......###.....", ".......###.....", "........#......", "...............", "...............",
@@ -1334,7 +1334,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 15), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(30, 15), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", ".........#.....", ".........###...", "........####...", ".......#####...",
                     ".......####....", "......####.....", "........##.....", "...............", "...............",
@@ -1366,7 +1366,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 20), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(30, 20), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "...............", ".........#.....", "........####...", ".......######..", ".......#####...",
                     "......######...", "......#####....", "........##.....", ".........#.....", "...............",
@@ -1398,7 +1398,7 @@ class AreaTest {
                 ),
             ),
             Row(
-                Line(30, 50), self = true, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
+                Line(30, 50), self = false, grid = GridSize(15, 15), origin = Square(7, 7), aim = Square(9, 4),
                 expected = listOf(
                     "......###......", ".....#####.....", ".....#######...", "....#########..", "...############",
                     ".....##########", "......########.", "........######.", ".........####..", "...........#...",
@@ -1942,7 +1942,7 @@ class AreaTest {
                 expected = listOf("####..", "####..", "####..", "####..", "......", "......"),
             ),
             Row(
-                Cube(30), self = true, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
+                Cube(30), self = false, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
                 expected = listOf("####..", "####..", "####..", "####..", "......", "......"),
             ),
             Row(
@@ -1974,7 +1974,7 @@ class AreaTest {
                 expected = List(6) { "......" },
             ),
             Row(
-                Cone(30), self = true, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
+                Cone(30), self = false, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
                 expected = List(6) { "......" },
             ),
             Row(
@@ -2006,7 +2006,7 @@ class AreaTest {
                 expected = List(6) { "......" },
             ),
             Row(
-                Line(30, 5), self = true, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
+                Line(30, 5), self = false, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
                 expected = List(6) { "......" },
             ),
             Row(
@@ -2038,7 +2038,7 @@ class AreaTest {
                 expected = List(6) { "######" },
             ),
             Row(
-                Sphere(30), self = true, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
+                Sphere(30), self = false, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
                 expected = List(6) { "######" },
             ),
             Row(
@@ -2070,7 +2070,7 @@ class AreaTest {
                 expected = listOf("......", "###...", "......", "......", "......", "......"),
             ),
             Row(
-                Wall(30, 5), self = true, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
+                Wall(30, 5), self = false, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
                 expected = listOf("###...", "......", "......", "......", "......", "......"),
             ),
             Row(
@@ -2102,7 +2102,7 @@ class AreaTest {
                 expected = listOf(".....#", ".....#", ".....#", ".....#", ".....#", "######"),
             ),
             Row(
-                Ring(30), self = true, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
+                Ring(30), self = false, grid = GridSize(6, 6), origin = Square(0, 0), aim = Square(0, 0),
                 expected = List(6) { "......" },
             ),
             Row(
@@ -2115,7 +2115,7 @@ class AreaTest {
         // When
         val actual = table.map { row ->
             val area = if (row.self) {
-                Area.fromSelf(row.shape, row.origin, row.aim)
+                Area.fromSelf(row.shape, row.origin, checkNotNull(Direction.between(row.origin, row.aim)))
             } else {
                 Area.aimedAt(row.shape, row.origin, row.aim)
             }

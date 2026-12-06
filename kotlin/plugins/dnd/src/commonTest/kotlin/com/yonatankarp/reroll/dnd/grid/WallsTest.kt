@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 // Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (openedCorners, cutsCorner), which printed
-// the table.
+// the table. The corners are opened by Terrain.opening, on walls: tested here with the walls they change.
 class WallsTest {
     private class Row(val rows: List<String>, val expected: Set<Corner>)
 
@@ -61,9 +61,24 @@ class WallsTest {
 
         // When
         val actual = table.map { row ->
-            val squares = squaresOf(row.rows, "#").toSet()
-            Walls.opening(squares, gridOf(row.rows), squaresOf(row.rows, "P"), squaresOf(row.rows, "F")).openCorners
+            terrainOf(row.rows).opening(squaresOf(row.rows, "P"), squaresOf(row.rows, "F")).walls.openCorners
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // "P#F/#.." opens the corner at 1,1 (the table above). A corner opened before, here one no wall is at, is not
+    // carried over: a fight opens corners on the map's walls as they were drawn.
+    @Test
+    fun cornersAreOpenedOnTheWallsAloneWhateverWasOpenedBefore() {
+        // Given
+        val rows = listOf("P#F", "#..")
+        val before = terrainOf(rows, openCorners = setOf(Corner(2, 1)))
+        val expected = setOf(Corner(1, 1))
+
+        // When
+        val actual = before.opening(squaresOf(rows, "P"), squaresOf(rows, "F")).walls.openCorners
 
         // Then
         assertEquals(expected, actual)

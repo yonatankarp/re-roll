@@ -441,6 +441,40 @@ Deviations (D4b as built; oracle `oracle-dnd-d4b.ts`/`.out`, generator `gen-dnd-
   at the far end (a point is never exactly half a square past the length: that needs a whole number to equal a
   half). The pinch test's `gcd` is pinned by a map found by search (`search-gcd.ts`).
 
+After review (D4b):
+- Deliberate difference: `Battlemap.of` asks whether the party can walk to the monsters only of a map 2 to 60
+  squares each way. TS walks a map of the wrong size too (and may add "can't walk" to its issues); here squares past
+  the written rows count as open, so a map declared far too big would be walked until memory ran out.
+- `Terrain.opening(party, foes)` is `openedCorners` (it was `Walls.opening`): it gives the ground with the corners
+  opened, so `Walls` no longer builds a `Terrain`. `Reach` is `Terrain.Reach`. `Placement.onMap` is internal: only
+  `Battlemap.place` calls it. `Battlemap.Result.Built` and `Refused` are built only by `of`.
+- `Area.fromSelf(shape, origin, toward: Direction)`: an area from its caster is aimed at a neighbour, which is all
+  TS `aimSquares` ever offers for range "self", so a far `toward` cannot be written. The oracle's rows that aimed
+  such an area at a far square are now rows aimed at range (the same answer for every shape but a cube).
+- Kept as TS: a `Terrain` holds whatever squares it is given, on the grid or not; those off it are never asked
+  about (pinned in `TerrainTest`).
+- Counts, corrected: the tables hold 288 area grids and 52 map verdicts.
+- `Terrain.opening` starts from the walls as drawn, whatever corners the ground it is asked of had opened (TS has
+  no such input); pinned.
+- Mutation on what the fixes touched (`mutate-dnd-d4b-c.py`, then `-d.py`): 29 mutants, 25 killed at first (one of
+  them never ended and was stopped), the other four after new tests; none survives. The fake `ScriptedDice` is
+  mutated too, since every scripted test trusts it.
+
+Owed by later slices (from the D4b review):
+- Zones ship `radius: 0` (five times in `plugins/rules/srd52/spells/core.yaml`) and `inZone` (`zones.ts`) is the
+  same sphere and ring geometry. The zone slice cannot reuse `Area.Shape.Sphere`/`Ring` while they refuse a size
+  under 5 feet: it either relaxes that to 0 for the shapes a zone uses, with oracle rows at 0, or gives zones their
+  own shape. It also needs `alongLine`, now private inside `Area`'s wall, and the "blast" half of `lineFrom`.
+- Decided: `Battlemap.of` stays in the domain for now, because it is the map's only constructor and five of its
+  eight findings are the domain's rules (the size, a side with no start, a start off the map or in a wall, monsters
+  out of reach). Reading the `#.~htdxw` alphabet is adapter-shaped, and its three findings (`UnknownCode`,
+  `WrongRowCount`, `WrongRowLength`) are about the written form. When the YAML adapter slice lands, the alphabet and
+  those three findings move there, and `Battlemap.of` takes the size and typed sets of squares (walls, difficult,
+  half, three-quarters) in place of rows of codes; the five domain findings and their order stay.
+- When sight, fog or zones land, split the package: `grid` (`Square`, `GridSize`, `Direction`), `grid.ground`
+  (`Walls`, `Terrain`, `Terrain.Reach`, `Cover`), `grid.area` (`Area`), `grid.battlemap` (`Battlemap`, `Placement`),
+  with battlemap reading ground, ground reading grid, and area reading grid, and nothing the other way.
+
 D1 to D4b are built on `claude/kotlin-dnd`. D5 onward is another session's, on a branch cut from it.
 
 **D5. Formulas and amounts.** Size M.

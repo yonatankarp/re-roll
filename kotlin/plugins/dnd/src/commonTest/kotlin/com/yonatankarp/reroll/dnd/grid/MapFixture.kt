@@ -44,7 +44,7 @@ fun Cover.code(): Char = when (this) {
 }
 
 /** A reach as "square/feet/path", the path's squares joined by >. */
-fun Reach.text(): String = "${square.x},${square.y}/$feet/" + path.joinToString(">") { "${it.x},${it.y}" }
+fun Terrain.Reach.text(): String = "${square.x},${square.y}/$feet/" + path.joinToString(">") { "${it.x},${it.y}" }
 
 /**
  * The map drawn by [rows], where 1 to 9 are the party's start squares in order and a to i the monsters'. A test of

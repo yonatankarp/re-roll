@@ -434,6 +434,69 @@ class BattlemapTest {
         assertEquals(expected, actual)
     }
 
+    // A deliberate difference: the TypeScript game walks a map of the wrong size too, and for the second and third
+    // maps here reports that the party can't walk to any monster's start as well.
+    @Test
+    fun aMapOfTheWrongSizeIsRefusedWithoutBeingWalked() {
+        // Given
+        val table = listOf(
+            Row(
+                columns = 30_000, rows = 30_000,
+                codes = emptyList(),
+                party = listOf(Square(0, 0)),
+                monsters = listOf(Square(1, 1)),
+                expected = listOf(
+                    ColumnsOutOfRange(30_000), RowsOutOfRange(30_000), WrongRowCount(written = 0, rows = 30_000),
+                ),
+            ),
+            Row(
+                columns = 61, rows = 2,
+                codes = List(2) { ".#" + ".".repeat(59) },
+                party = listOf(Square(0, 0)),
+                monsters = listOf(Square(60, 1)),
+                expected = listOf(ColumnsOutOfRange(61)),
+            ),
+            Row(
+                columns = 2, rows = 61,
+                codes = listOf("..", "##") + List(59) { ".." },
+                party = listOf(Square(0, 0)),
+                monsters = listOf(Square(1, 60)),
+                expected = listOf(RowsOutOfRange(61)),
+            ),
+        )
+        val expected = table.map { it.expected }
+
+        // When
+        val actual = table.map { row ->
+            when (val result = Battlemap.of(row.columns, row.rows, row.codes, row.party, row.monsters)) {
+                is Battlemap.Result.Built -> emptyList()
+                is Battlemap.Result.Refused -> result.findings
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Two party members and one monster on "2.1/.ab": the placing table's row for that map. With either list of
+    // starts emptied, its creatures would be put by the top left corner instead.
+    @Test
+    fun whatIsDoneToTheListsOfStartsItWasBuiltFromLaterChangesNothing() {
+        // Given
+        val party = mutableListOf(Square(2, 0), Square(0, 0))
+        val monsters = mutableListOf(Square(1, 1), Square(2, 1))
+        val battlemap = battlemapOf(listOf("...", "..."), party, monsters)
+        val expected = mapOf("p1" to Square(2, 0), "p2" to Square(0, 0), "e1" to Square(1, 1))
+
+        // When
+        party.clear()
+        monsters.clear()
+        val actual = battlemap.place(actors("p", 2), actors("e", 1)).positions.byName()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun thePartyThenTheMonstersArePlacedOnTheirStartSquares() {
         // Given: 1 to 9 are the party's start squares in order, a to i the monsters'; so many of each are placed
@@ -521,6 +584,11 @@ class BattlemapTest {
                     "p1" to Square(0, 0), "p2" to Square(0, 1), "p3" to Square(1, 0), "e1" to Square(2, 2),
                     "e2" to Square(1, 2), "e3" to Square(2, 1),
                 ),
+            ),
+            Placed(
+                listOf("2.1", ".ab"),
+                party = 2, monsters = 1,
+                expected = mapOf("p1" to Square(2, 0), "p2" to Square(0, 0), "e1" to Square(1, 1)),
             ),
         )
         val expected = table.map { gridOf(it.rows) to it.expected }

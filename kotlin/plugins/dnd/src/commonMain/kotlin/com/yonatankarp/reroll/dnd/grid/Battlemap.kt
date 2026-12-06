@@ -35,9 +35,10 @@ class Battlemap private constructor(
     }
 
     sealed interface Result {
-        class Built(val battlemap: Battlemap) : Result
+        class Built internal constructor(val battlemap: Battlemap) : Result
 
-        class Refused(val findings: List<Finding>) : Result
+        /** Never without a finding. */
+        class Refused internal constructor(val findings: List<Finding>) : Result
     }
 
     /** The party on its start squares, then the monsters on theirs, each on what the walls and the others leave. */
@@ -52,7 +53,8 @@ class Battlemap private constructor(
         /**
          * Reads a map from one string per row and one code per square: # a wall, ~ difficult terrain, h half cover,
          * t three-quarters cover, and . d x w ground that is open as far as walking and cover go. Gives the map, or
-         * everything wrong with it in the order the TypeScript game reports it.
+         * everything wrong with it in the order the TypeScript game reports it. Whether the party can walk to the
+         * monsters is asked only of a map 2 to 60 squares each way.
          */
         fun of(columns: Int, rows: Int, codes: List<String>, party: List<Square>, monsters: List<Square>): Result {
             fun open(square: Square) =
@@ -69,7 +71,9 @@ class Battlemap private constructor(
                 }
                 party.filterNot(::open).forEach { add(Finding.StartNotOpen(Side.Party, it)) }
                 monsters.filterNot(::open).forEach { add(Finding.StartNotOpen(Side.Monsters, it)) }
-                val first = party.firstOrNull()
+                // A map of the wrong size is not walked: squares past the written rows count as open, so one far
+                // too big would be walked for ever.
+                val first = party.firstOrNull().takeIf { columns in SIZES && rows in SIZES }
                 if (first != null && open(first) && !besideAny(walkable(first, ::open), monsters)) {
                     add(Finding.MonstersOutOfReach)
                 }
