@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.state
 
-import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,16 +9,52 @@ import kotlin.test.assertNotEquals
 class DndStateTest {
     @Test
     fun `an event changes only its own creature`() {
-        // Given: the other creature has temporary hit points, death saves, an effect and exhaustion to lose
-        val other = foe(
-            tempHp = 2, successes = 1, failures = 2, effects = listOf(conditionFrom(Condition.Prone, caster = HERO)),
-            exhaustion = 1,
-        )
+        // Given
+        val other = aFoeWithEverythingToLose()
         val state = DndState(listOf(hero(hp = 3), other))
         val expected = DndState(listOf(aDyingHero(), other))
 
         // When
         val actual = state.apply(damaged(HERO, 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `healing one creature leaves another as it was`() {
+        // Given
+        val state = DndState(listOf(aDyingHero(successes = 1, failures = 1), aFoeWithEverythingToLose()))
+        val expected = aFoeWithEverythingToLose()
+
+        // When
+        val actual = state.apply(DndEvent.Healed(HERO, 1)).actors.getValue(FOE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `temporary hit points for one creature leave another as it was`() {
+        // Given
+        val state = DndState(listOf(hero(), aFoeWithEverythingToLose()))
+        val expected = aFoeWithEverythingToLose()
+
+        // When
+        val actual = state.apply(DndEvent.TempHpGained(HERO, 3)).actors.getValue(FOE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a death saving throw by one creature leaves another as it was`() {
+        // Given
+        val state = DndState(listOf(aDyingHero(), aFoeWithEverythingToLose()))
+        val expected = aFoeWithEverythingToLose()
+
+        // When
+        val actual = state.apply(DndEvent.DeathSaveRolled(HERO, 15, 15)).actors.getValue(FOE)
 
         // Then
         assertEquals(expected, actual)
@@ -71,15 +106,24 @@ class DndStateTest {
     fun `states with the same creatures are equal whatever their order`() {
         // Given
         val expected = DndState(listOf(hero(), foe()))
-        val expectedHash = expected.hashCode()
 
         // When
         val actual = DndState(listOf(foe(), hero()))
-        val actualHash = actual.hashCode()
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedHash, actualHash)
+    }
+
+    @Test
+    fun `states with the same creatures hash alike whatever their order`() {
+        // Given
+        val expected = DndState(listOf(hero(), foe())).hashCode()
+
+        // When
+        val actual = DndState(listOf(foe(), hero())).hashCode()
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

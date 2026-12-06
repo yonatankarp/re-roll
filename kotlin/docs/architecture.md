@@ -98,7 +98,7 @@ flowchart TB
 |---|---|---|
 | Desktop app | planned, not yet sliced | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
-| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; the rest planned | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; `plugins/dnd` built on `claude/kotlin-dnd` (D1 to D12), not on `main`; the rest planned | section 3 |
 | Content folders | the folders exist; reading them is planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
@@ -126,7 +126,7 @@ flowchart BT
         dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
-        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd-rules<br/>the D&D 5.5e rule system"]
+        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd<br/>the D&D 5.5e rule system"]
     end
     subgraph layer_testing["Testing"]
         d6["testing/system-d6<br/>module · built<br/>a small rule system for tests"]
@@ -168,7 +168,7 @@ in `domain/story`'s build file, not an edge of main code, and is outside the der
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
+| `plugins/dnd` | built on `claude/kotlin-dnd`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
 | `domain/run` | planned, slices 16 to 21; `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
@@ -411,7 +411,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, `9070256`)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd`, `e83597d`)
 
 ```mermaid
 flowchart BT
@@ -466,7 +466,8 @@ flowchart BT
     dnd_state --> dnd_treasure
 ```
 
-What each D&D package imports from the kernel (built, `9070256`); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built on `claude/kotlin-dnd`, `e83597d`); packages not listed import
+nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|

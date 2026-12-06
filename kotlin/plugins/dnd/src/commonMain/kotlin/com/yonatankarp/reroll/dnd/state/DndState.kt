@@ -17,11 +17,12 @@ class DndState(actors: List<Actor>, val gold: Coins = Coins.None) : SystemState 
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> DndState(actors.values.toList(), gold lessUpTo event.gold)
-        is DndEvent.ToActor -> applyToActor(event)
+        is DndEvent.TreasureFound -> DndState(actorsAfter(event), gold + event.gold)
+        is DndEvent.ToActor -> DndState(actorsAfter(event), gold)
     }
 
     // Every event about an actor is about one in the state: the rules made it for one.
-    private fun applyToActor(event: DndEvent.ToActor): DndState {
+    private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {
         val actor = checkNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
         val changed = when (event) {
             is DndEvent.Damaged -> actor.damaged(event)
@@ -51,8 +52,7 @@ class DndState(actors: List<Actor>, val gold: Coins = Coins.None) : SystemState 
             )
             is DndEvent.GearChanged -> actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed))
         }
-        val found = if (event is DndEvent.TreasureFound) event.gold else Coins.None
-        return DndState(actors.values.map { if (it.id == actor.id) changed else it }, gold + found)
+        return actors.values.map { if (it.id == actor.id) changed else it }
     }
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold

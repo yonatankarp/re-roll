@@ -135,7 +135,7 @@ class DownDeadAndStableTest {
     }
 
     @Test
-    fun `a party member with three successes is stable`() {
+    fun `a party member with three successes and two failures is stable`() {
         // Given
         val creature = aStableHero(failures = 2)
         val expected = true
