@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.play
 
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.story.state.EndReason
@@ -12,6 +13,9 @@ import com.yonatankarp.reroll.story.state.EndReason
  * table that stand in the same place, got there the same way, are equal.
  */
 interface Session {
+    /** The adventure the run is of. */
+    val adventure: PluginId
+
     /** What the run was started from. */
     val seed: Seed
 
@@ -35,4 +39,7 @@ interface Session {
 
     /** The session its seed and inputs play to when played again from the start. */
     fun replayed(): Session
+
+    /** The run as it stands, written to be taken up again: what happened in it, so it is never rolled again. */
+    fun saved(): SavedText
 }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.play
 
 import com.yonatankarp.reroll.application.fixtures.lighthouse
+import com.yonatankarp.reroll.application.fixtures.theLighthouse
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
@@ -13,16 +14,16 @@ import kotlin.test.assertNotEquals
 
 class SessionEqualityTest {
     private val game = Game(D6System, lighthouse)
+    private val table = theLighthouse()
     private val start = Input.Start(emptyMap())
     private val opened = game.start(Seed("bot-0"), start)
     private val session = BoundSession(
-        game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, listOf("told"),
+        table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, listOf("told"),
     )
 
     @Test
     fun `two runs of one table from one seed are the same session`() {
         // Given
-        val table = BoundTable(game)
         val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
@@ -38,7 +39,7 @@ class SessionEqualityTest {
         val expected = session
 
         // When
-        val actual = session.copy(game = Game(D6System, lighthouse))
+        val actual = session.copy(table = theLighthouse())
 
         // Then
         assertNotEquals(expected, actual)

@@ -905,3 +905,36 @@ New in `application`: `fixtures/Lighthouse.kt`, `fixtures/Parlour.kt`, `fixtures
 `content/ListAdventuresTest.kt`, `content/StartRunTest.kt`, `content/RefusedTest.kt`, `play/SessionStartTest.kt`,
 `play/SessionAnswerTest.kt`, `play/SessionToldTest.kt`, `play/SessionRefusedTest.kt`, `play/ReplayRunTest.kt`,
 `play/SessionEqualityTest.kt`.
+
+## Slice 23
+
+What slice 23 (the application's saves) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Save.Header(system)` | `Save.Header(system, adventure, seed)` (`run.log`) |
+| `BoundTable(game)` | `BoundTable(adventure: PluginId, game, saves: SaveFormat<S, F, R, E, V>)`, which also implements `Table.load` |
+| `BoundSession(game, seed, log, state, waiting, told)` | `BoundSession(table, seed, log, state, waiting, told)`: a session holds its table, which holds the game |
+| `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`) | gains `adventure: PluginId` and `saved(): SavedText` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `createSave(registry, adventure, seed, log)` (`engine/run/save.ts`) | `fun Game<…>.save(adventure, seed, log): Save` (`run.log`) |
+| `JSON.stringify(save)` and `loadSave`'s parsing, behind the session | the port `application.play.SaveFormat<S, F, R, E, V>` (`write(save): SavedText`, `read(text): Save?`), held by the `BoundTable`; the text is `application.play.SavedText` |
+| `loadSave(text, registry, run)` with the session's opening of the save's adventure | `Table.load(text): Loaded`, `Loaded.Playing(session)` or `Loaded.Refused(findings)`, each a `Loaded.Finding`: `Unreadable`, `AnotherAdventure(saved, playing)`, `Unresumable(Resumption.Finding)` |
+| the save's path, `saves/<adventure>-<name>.json` | `application.save.SaveName(adventure, name)` |
+| `Storage.read`, `replaceAtomically` (`engine/kernel/storage.ts`) for saves | the port `application.save.SaveStore` (`write(name, text)`, `read(name): SavedText?`) |
+| `game.save(name)` | `application.save.SaveRun(saves)(session, name)` |
+| `game.load(path)` and "There is no save …" | `application.save.LoadRun(content, saves)(name): Restored`: `Playing(session)`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)` |
+
+### Test sources
+
+New in `domain/run`: `log/SavingTest.kt`; `fixtures/Logged.kt` gains `THE_HOUSE`, and `aSaveOf` an adventure and a
+seed. New in `application`: the fakes `fixtures/KeptSaves.kt` (a `SaveFormat`) and `fixtures/SaveChest.kt` (a
+`SaveStore`), `fixtures/Saving.kt` (`Keeping`, `Restored.session`, `refusal`, `unplayable`), and the tests
+`save/SaveRunTest.kt`, `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`,
+`save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt`.

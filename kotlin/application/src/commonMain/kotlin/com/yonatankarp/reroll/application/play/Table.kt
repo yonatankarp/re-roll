@@ -8,4 +8,7 @@ import com.yonatankarp.reroll.run.start.Seed
 interface Table {
     /** A run started from [seed] with the options [settings] chose for the rule system's settings. */
     fun start(seed: Seed, settings: Map<SystemSetting.Id, Option.Id>): Session
+
+    /** The run [text] saved, taken up again where it stood, or why it cannot be. */
+    fun load(text: SavedText): Loaded
 }

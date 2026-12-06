@@ -2013,7 +2013,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
-slice 19 (section 26), slice 20 (section 27), slice 21 (section 28) and slice 22 (section 29).
+slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29) and slice 23 (section 30).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2456,6 +2456,11 @@ said in the words a player is told).
 
 #### 23. application: saves
 
+**Built: section 30, which says where it differs from the lines below** (`SavedText`, `SaveFormat` and the table's
+`Loaded` are in `play`, since `play` names them and `save` reads `play`; `SaveFormat.read` gives a save or none;
+`LoadRun` gives `Restored`: `Playing`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)`; `Session` gains
+`adventure`, which `SaveRun` names the save by; the domain builds the `Save`, `Game.save`).
+
 - Module `application`, package `save`.
 - `SavedText` (value class), `SaveName(adventure: PluginId, name)`.
 - Port `save.SaveFormat<S, F, R, E, V>`: `write(save): SavedText`, `read(text)`: sealed `Read(save)` or
@@ -2745,10 +2750,10 @@ said in the words a player is told).
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
-| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 23 to 27 (it needs `SaveRun`, `LoadRun` and content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; what the adapter itself owes is listed in section 29 |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 24 to 27 (it needs content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; what the adapter itself owes is listed in sections 29 and 30 |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
-| another adventure's save refused (14.3, slice 21) | 23 (section 28): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another; the domain's `Game` knows no adventure id, and the old engine's `loadSave` checks only the system. `Save.Header` holds only the system since 21's validator round: 23 adds `adventure` with that check |
-| `Save.Header.seed` (14.3, slice 21) | 23 or 30, with its first reader (a loaded session plays on from it, the bot's report); removed in 21's validator round (section 28) |
+| another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
+| `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | not ported (14.3); 28 when a save read across a change of rules must not crash |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
@@ -6532,7 +6537,7 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 | Slice | What |
 |---|---|
 | 22 | `Session` keeps the log (`LogEntry` per input) and compares by value; `ReplayRun` is `replay`; the session renders a refusal (`replay`'s words are the old engine's). |
-| 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. |
+| 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. Built (section 30). |
 | 28 | The JSON of `Save`: what the old format held beyond the domain's header (versions, plugins and hashes) is 28's to decide; a blank answer or option read from a file is a finding of an unreadable save. |
 | 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. |
 
@@ -6828,7 +6833,7 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the re
 
 | Slice | What |
 |---|---|
-| 23 | `Session.saved()` from the log and the header; `LoadRun`; `told` empty after a load. |
+| 23 | `Session.saved()` from the log and the header; `LoadRun`; `told` empty after a load. Built (section 30). |
 | 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. |
 | black-box adapter (by 31) | Reads a case's seed and settings as text: `Seed.parse` (an empty seed refused) and a blank setting choice as none; finds a choice by number, id or label; `told` empty after a command that plays nothing. |
 | 28 | A save's seed read as text: `Seed.parse`. |
@@ -6841,3 +6846,226 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the re
   roll nothing, so `holds` must not roll.
 - What a session shows of D&D's state (sheets, the board) is #245's: members of `Session` the system fills, added
   with their reader.
+
+## 30. Slice 23 in detail
+
+The application's saves: a session written as text and a table taking it up again, through two ports, and the two
+use cases a driver calls, `SaveRun` and `LoadRun`. No JSON and no files (28): the tests keep each save as it was
+handed over, under a text that names it. Decision [#242](https://github.com/yonatankarp/re-roll/issues/242)'s
+recommendation is built on, as in slice 21: a save holds the log, so a run loaded never rolls again.
+
+One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice23/`: `oracle-saves.ts` (output
+`oracle-saves.out`), over slice 22's content root (`slice22/packs`: the d6 fixture packs, `lighthouse` under d6 and
+`parlour` under the oracle's `house` system). It runs the old game's session (`createGame`) and headless driver as the
+black-box recorder does: start, answer, `save`, play on, `load` the save and play on the same way again. Eleven plays:
+the lighthouse saved after none, one, three and all four of its answers, and at its dead end; the goblins saved as
+the first goblin's cost is asked, after taking time over it, and once won; the house saved at the hallway and past
+the cellar door; the parlour saved at a swift pace. For each it prints the screen after the load and each screen
+played on after it, and checks that the screen after the load is the saved one but for `told` (11 of 11 yes) and
+that playing on gives the screens playing straight on gave (11 of 11 yes). Then what a save's header holds (the
+system with its version, the plugins with their hashes, the adventure, the seed), and nine loads: a name nothing is
+saved under ("There is no save …"), the lighthouse's save filed under the goblin ambush's name (loaded, as the
+lighthouse), another system's, text that is no JSON, the log's first entry dropped, the log reversed, its last entry
+dropped (loaded, on the shore), its log emptied, and its start twice. `told` after a load is the contract's, not the
+oracle's: the old session tells the last scene again, and the recorder records nothing told (`blackbox.md` 1.3, the
+`save-load` goldens' load steps); the oracle prints the contract's.
+
+### What was built
+
+```kotlin
+// application.play
+@JvmInline value class SavedText(private val text: String)
+interface SaveFormat<S, F, R, E, V> {                  // held by the BoundTable
+    fun write(save: Save<S, F, R, E, V>): SavedText
+    fun read(text: SavedText): Save<S, F, R, E, V>?    // none: the text cannot be read as a save
+}
+interface Table { fun start(seed, settings): Session; fun load(text: SavedText): Loaded }
+interface Session { val adventure: PluginId; …; fun saved(): SavedText }
+sealed interface Loaded {
+    class Playing(val session: Session)
+    class Refused(findings: List<Finding>)             // never none, copied
+    sealed interface Finding {
+        data object Unreadable
+        data class AnotherAdventure(val saved: PluginId, val playing: PluginId)   // never the same
+        data class Unresumable(val finding: Resumption.Finding)
+    }
+}
+class BoundTable<S, C, N, F, E, P, V, R>(adventure: PluginId, game: Game<…>, saves: SaveFormat<S, F, R, E, V>) : Table
+internal data class BoundSession<…>(table: BoundTable<…>, seed, log, state, waiting, told) : Session
+
+// application.save
+data class SaveName(val adventure: PluginId, val name: String)
+interface SaveStore { fun write(name: SaveName, text: SavedText); fun read(name: SaveName): SavedText? }
+class SaveRun(saves: SaveStore) { operator fun invoke(session: Session, name: String) }
+class LoadRun(content: ContentSource, saves: SaveStore) { operator fun invoke(name: SaveName): Restored }
+sealed interface Restored {
+    class Playing(val session: Session)
+    data object NoSuchSave
+    class Unplayable(issues: List<Issue>)              // the save's adventure cannot be opened; never none, copied
+    class Refused(findings: List<Loaded.Finding>)      // never none, copied
+}
+
+// run.log
+data class Save.Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
+fun Game<…>.save(adventure: PluginId, seed: Seed, log: List<LogEntry<…>>): Save<S, F, R, E, V>
+```
+
+- **`SaveRun(session, name)`** keeps `session.saved()` in the store under `SaveName(session.adventure, name)`, once.
+- **`Session.saved()`** is `Game.save(adventure, seed, log)` written by the table's `SaveFormat`, once.
+  **`Game.save`** names the game's own rule system in the header, beside the adventure and seed it is given.
+- **`LoadRun(name)`** reads the store once. Nothing under the name is `NoSuchSave`, and no adventure is opened. Then
+  it opens the name's adventure, once: refused, `Unplayable(issues)` in order, and the text is not read; ready, the
+  table loads the text, and its `Loaded` is given as `Playing(session)` or `Refused(findings)` in order.
+- **`BoundTable.load(text)`**: the format reads the text, once; none is `Refused(Unreadable)`. A save whose header
+  names another adventure than the table's is `Refused(AnotherAdventure(saved, playing))` and is not taken up: its
+  log is of scenes this adventure need not have, and seeing whether it settled would ask this adventure for them.
+  Otherwise `Game.resume(save)`: refused, each finding in order as `Unresumable`; resumed, a session of this table,
+  the header's seed and the save's log, at the resumed state, waiting on `Game.pending` of it, having told nothing.
+  Sessions are made only from `resume`, so a loaded run was always checked (section 28's validator note).
+
+### Architecture changes
+
+`application.save` is a new package of `application`, reading `application.content` (`ContentSource`, `Opened`) and
+`application.play` (`Session`, `Table`, `SavedText`, `Loaded`); nothing reads it. `application.play` now imports
+`kernel.plugin` (the table's adventure). Generated: `save`'s class page, its box and two edges in the component view,
+the baseline's lines, `run.log`'s and `play`'s pages; the "playing" view (`ArchitectureSettings.kt`) gains
+`SavedText`, `SaveFormat`, `Loaded`, `SaveName`, `SaveStore`, `SaveRun`, `LoadRun` and `Restored`. In
+`architecture.md`: sections 1 and 2's statuses, section 3's module box and row, 3.6 drawing `save` with its edges and
+an application column in the import table and taking `save` off the planned table, section 4's use cases, ports and
+`BoundTable` built (edges solid), its table's rows, 4.1's row, 5.5's prose, section 6's save and load drawn as built
+and the steps' lists, and section 8's gap narrowed to the adapters.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **Packages.** The plan puts `SavedText`, `SaveFormat` and the table's result in `save`. `Table.load` and
+   `Session.saved` name them, and `SaveRun` and `LoadRun` read `Session` and `Table`, so `play` and `save` would
+   read each other, and a cycle fails `check`. What `play` names is in `play`; `save` holds the name, the store, the
+   two use cases and what loading gives, and reads `play` and `content`.
+2. **`SaveFormat.read` gives a save or none** (rule 5), where the plan has `Read(save)` or `Unreadable(findings)`:
+   nothing in 23 can say why a text is unreadable, so `Loaded.Finding.Unreadable` carries nothing. 28, whose JSON can
+   say why, gives the read its findings and `Unreadable` with them.
+3. **Two results.** `Table.load` gives `Loaded`, `Playing` or `Refused`, as `Started` is named; `LoadRun` gives
+   `Restored`, which adds `NoSuchSave` (the contract's `noSuchSave`) and `Unplayable` (the save's adventure cannot be
+   opened, as `Started.Refused`), so each result holds only what its maker can give.
+4. **The table knows its adventure.** `Game` knows no adventure id (section 28, decision 1), so `BoundTable` is
+   built with it: `BoundTable(adventure, game, saves)`, whoever opens the adventure by its id (the content adapter)
+   building it. `Session.adventure` is read by `SaveRun`, which saves a run only among its own adventure's saves.
+5. **A session holds its table** in place of its game, so it reaches the game, the adventure and the format through
+   one part, and sessions of two tables still differ (slice 22's equality, `SessionEqualityTest`, unchanged but for
+   the part's name).
+6. **The domain builds the save**, `Game.save` in `run.log`: the header names the game's rule system, which only
+   `domain/run` can read (`Game.system` is internal). The plan has `Session.saved()` build it.
+7. **`Save.Header` gains `adventure` and `seed`** (14.4): the adventure is read by `Table.load`'s check, the seed by
+   the loaded session, whose `replayed` plays again from it.
+8. **Another adventure's save is refused alone**: it is not taken up, so `resume`'s findings are not added to it.
+   That narrows section 28's "every finding" to the save's own adventure.
+9. **`LoadRun` reads before it opens**, as the old session reads the file before it opens the adventure its header
+   names; nothing saved opens nothing.
+10. **A name is any text** (the old session makes a path of any); what a file's name may hold is 28's.
+11. **`SaveRun` gives nothing back**: the old session's path is the file store's (28).
+12. **The decision-id check** (section 28, validator round, offered for 23 or 28): left to 28. In 23 a save is only
+    what a session wrote, through a faithful format; only a file can be damaged in the middle. It would also ask the
+    rules what each entry waited on, where loading asks once today (`ResumeUnsettledTest`, the D&D note in 28).
+13. **`told` after a load is empty**, the contract's (above).
+
+### Deliberate differences from the old engine
+
+- **Another adventure's save is refused**: the old session opens the adventure the save's own header names and plays
+  it (oracle). Recorded in `differences.json` as `another-adventures-save-refused`, `visible: no`: a run is saved
+  only among its own adventure's saves.
+- **Not ported** (28 decides): the format version, the system's version, the plugins and their hashes, and the words
+  of a refusal; the save details record and its card (Later, the session layer); autosave (Later).
+- **Loading asks `nextDecision` once more**: `resume`'s settled check asks, then the session reads `pending` of the
+  resumed state. Nothing a player sees changes.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `SavedText` and its equality | `SaveFormat`, `SaveStore`; the fakes key on it | `SavedTextTest`, every save test |
+| `SaveFormat.write`, `read` | `BoundSession.saved`, `BoundTable.load` | `SaveRunTest`, `LoadRunTest`, `LoadRunRefusedTest` |
+| `Table.load`, `Loaded` and its findings | `LoadRun` | `LoadRunTest`, `LoadRunRefusedTest`, `LoadedTest` |
+| `Session.adventure` | `SaveRun` | `SaveRunTest`, `LoadRunPlayOnTest` |
+| `Session.saved` | `SaveRun` | `SaveRunTest`, every load test |
+| `SaveName` and its equality | `SaveRun`, `LoadRun`; the store keys on it | `SaveRunTest`, `SaveNameTest`, `LoadRunRefusedTest` |
+| `SaveStore.write`, `read` | `SaveRun`, `LoadRun` | `SaveRunTest`, `LoadRunTest`, `LoadRunRefusedTest` |
+| `Restored` and its cases | the drivers (30, the black-box adapter) | `LoadRunTest`, `LoadRunRefusedTest`, `RestoredTest` |
+| `Save.Header.adventure`, `seed` | `BoundTable.load` | `LoadRunRefusedTest`, `LoadRunPlayOnTest`, `SaveTest` |
+| `Game.save` | `BoundSession.saved` | `SavingTest`, every load test |
+
+### The black-box contract: what is given, and what is still owed
+
+`save` is `SaveRun(session, name)`; the adapter keeps the session it had, so `told` is empty after it (the adapter's,
+section 29). `load` is `LoadRun(SaveName(the case's adventure, name))`: `Playing` gives the session, whose `told` is
+empty; `NoSuchSave` is `noSuchSave`, and the adapter keeps the session it had. `Unplayable` and `Refused` have no
+code in the contract, and no case reaches them: the adapter fails the case. Owed by the adapter: an empty save store
+for each case, and the session it keeps across a refusal. Later: `saves`, `delete`, `restart`.
+
+### Tests
+
+Kernel 217, story 201, run 232 (was 231), application 110 (was 56), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `run/log/SavingTest.kt` | `a run is saved under the rule system it is played under with its adventure seed and log` |
+| `run/log/SaveTest.kt` | its table gains another adventure and another seed |
+| `save/SaveRunTest.kt` | `a run is saved among its adventures saves under the name given`; `saving a run keeps it once`; `saving a run writes it in its format once` |
+| `save/LoadRunTest.kt` | the screen after loading a run saved as it starts, on the stairs, as the first goblin's cost is asked, once the lamp is lit, at the locked door, once the fight is won, and in the parlour at a swift pace, each telling nothing; `loading reads the store once`; `loading opens the adventure the save is of and only it once`; `loading reads the save in its format once` |
+| `save/LoadRunPlayOnTest.kt` | loaded on the stairs, as the first goblin's cost is asked, after taking time over it, and past the cellar door, each played on as the run that never stopped (whole sessions); the chief's cost and the fight on screen after a load (the oracle's); `a fight loaded is played again from the seed it was started from`; `a run loaded keeps the seed it was started from`; `a run loaded keeps all the player put in in order`; `a run loaded is of the adventure it was saved among` |
+| `save/LoadRunRefusedTest.kt` | `nothing saved under a name is no such save`; `nothing saved under a name opens no adventure`; `a save of the lighthouse kept among the ambushs saves is refused as the lighthouses`; `a save whose adventure cannot be opened is refused for each of its issues in order`; `a save whose adventure cannot be opened is not read`; `text its format cannot read is refused as unreadable`; another system; another system that lost its start (both, in order); the log's start lost, run backwards (no run start, and a start after an answer), emptied, started twice, cut before its start settled; `a save whose log lost its last answer is loaded where the run stood before it` |
+| `save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt` | lists kept when the caller's change, refused or unplayable for nothing cannot be made, another adventure that is the same cannot be made; equal, and differs on each part |
+
+Fixtures: the fakes `KeptSaves.kt` (a `SaveFormat` that keeps each save as handed over under a text of its own,
+reads only what it wrote, and counts its writes and reads) and `SaveChest.kt` (a `SaveStore` in memory that counts
+its writes and reads and lists its names); `Saving.kt` (`Keeping`: a shelf whose d6 tables share one format, and a
+chest; `Restored.session`, `refusal`, `unplayable`). `Playing.kt`'s tables take their adventure's id and a format,
+and `theShelf(saves)` shares one among its d6 tables, so a save of one adventure can be read at another's table and
+be refused for what it is, not as unreadable. `SessionEqualityTest` and `ReplayRunTest` build a session on a table.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice23/clone`), never in the worktree, `nice -n 15
+gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the domain's). Runner `mut.py` (slice
+22's); list `muts23.json`; verdicts with every killing test in `muts23.out`, the rerun in `rerun23.out`.
+
+**64 mutants (60 of main code, 4 of the format fake), 64 killed.**
+
+- `Save.Header` and `Game.save`, 7: the header not a data class; another system named; the log without its first or
+  last entry, reversed, its answers reordered; another seed.
+- `SavedText`, `Loaded`, `Restored`, `SaveName`, 11: not a value class; each list not copied, each refused or
+  unplayable for nothing allowed; another adventure that is the same allowed; `AnotherAdventure`, `Unresumable` and
+  `SaveName` not data classes.
+- `SaveRun`, 5: the name ignored; another adventure's saves; kept twice; written twice; nothing kept.
+- `LoadRun`, 11: the store read twice; the adventure opened before the store is read, opened twice; the issues
+  reversed, without their first or last, reordered; the findings reversed, without their first or last; an adventure
+  that cannot be opened given as no such save.
+- `BoundTable.load`, 19: the format read twice; the adventure check dropped (killed by the lighthouse's save at the
+  ambush's table), inverted, its two ids swapped; `resume`'s findings reversed, without their first or last; text
+  that cannot be read given as no run start; another seed; the log reversed, without its first or last entry,
+  reordered; waiting on nothing; telling of the start, or of the scene it stands in; a session of another table;
+  folded without `resume`; always refused. The last was first written so that it could not change anything
+  (`takeIf { false }`), and dies as rewritten (`rerun23.out`).
+- `BoundSession.saved`, 7: written twice; the log without its first or last entry, reversed, reordered; another seed;
+  another adventure.
+- The format fake, 4: it drops the last entry, reverses the log, reorders the answers, or forgets the seed. Each is
+  seen by the play-on tests, so a format that does not hand back what it was given cannot pass.
+
+Slices 21 and 22's lists were not run again: of the main code they mutate, only `BoundSession`'s first part (now its
+table) and `BoundTable`'s constructor changed, and every slice-22 test still compares sessions whole.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 28 | `JsonSaveFormat` (a `SaveFormat` over a system's `SystemJson`) and `FileSaveStore`; why a text is unreadable, as findings of `Unreadable`, with `SaveFormat.read`'s result; what a `SaveName`'s name may hold as a file's name; the decision-id check (decision 12). |
+| 30 | The bot saves and loads only through `SaveRun` and `LoadRun`, if at all. |
+| black-box adapter (by 31) | `save` and `load` as above; `noSuchSave` from `Restored.NoSuchSave`; a fresh `SaveStore` for each case. |
+| Later (session layer) | `saves`, `delete`, `restart`, autosave, a save's card. |
+
+### For the D&D track, when it merges this
+
+- A D&D table is `BoundTable(adventure, Game(DndSystem, adventure), its SaveFormat)`; the format is 28's
+  `JsonSaveFormat` with a D&D `SystemJson`, which no slice plans yet.
+- Loading asks `nextDecision` (and `holds`) twice, once to see the run settled and once for the decision the session
+  waits on: a D&D system must answer both from the state alone.
+- Nothing of the seam changed.

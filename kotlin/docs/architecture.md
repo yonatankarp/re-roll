@@ -69,7 +69,7 @@ flowchart TB
 |---|---|---|
 | The game | partly built: the kernel, the story, a run of the game with its log, a test rule system, and the application's playing (starting, answering and replaying a run through use cases); nothing a player can run yet, since no driver or content reader is built | [section 14][s14] |
 | Reading content packs | planned, slices 24 to 27 | [24][p24], [25][p25], [26][p26], [27][p27] |
-| Save files | planned, slices 23 and 28 | [23][p23], [28][p28]; what a save holds: [#242](https://github.com/yonatankarp/re-roll/issues/242) |
+| Save files | planned, slice 28; the application's saving and loading, through two ports, built (slice 23) | [23][p23], [28][p28]; what a save holds: [#242](https://github.com/yonatankarp/re-roll/issues/242) |
 | The player's way in | planned: the desktop app | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
 Private content packs are read the same way as shipped ones and are never named in this repository.
@@ -83,7 +83,7 @@ flowchart TB
     headless["Headless runner and bot<br/>JVM program · planned<br/>plays adventures with no screen, to test them"]
     blackbox["Black-box runner<br/>JVM test · planned<br/>replays the recorded cases, compares each screen"]
     cases["Black-box cases<br/>JSON in testing/blackbox · recorded<br/>commands and the screens the old game showed"]
-    core["Game core<br/>Kotlin library in each app · partly built<br/>rules, story, the turn and the use cases (playing built, saves planned)"]
+    core["Game core<br/>Kotlin library in each app · partly built<br/>rules, story, the turn and the use cases (playing and saves built)"]
     content["Content folders<br/>rules/ and adventures/ under each root · read planned<br/>manifests, entries, adventures as YAML"]
     store["Save store<br/>one file a save · planned<br/>keeps saved runs, replaced atomically"]
 
@@ -105,7 +105,7 @@ flowchart TB
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
 | Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
-| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`); saves planned | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`) | section 3 |
 | Content folders | the folders exist; reading them is planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
@@ -123,7 +123,7 @@ flowchart BT
         run["domain/run<br/>module · built<br/>a run of the game: its state, its opening, settling, answering, the system's own turns, and its log: fold, replay, what a save holds, resume"]
     end
     subgraph layer_application["Application"]
-        app["application<br/>module · built in part<br/>use cases and the ports they need: playing built, saves planned"]
+        app["application<br/>module · built in part<br/>use cases and the ports they need: playing and saves built"]
     end
     subgraph layer_adapters["Adapters"]
         yaml["adapters/content-yaml<br/>module · planned<br/>reads manifests, entries and adventures"]
@@ -183,7 +183,7 @@ derived graph.
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
 | `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
-| `application` | built in part: `application.play` and `application.content` (slice 22); `api` on `domain/run`. Saves (`application.save`) planned | [22][p22], [23][p23] |
+| `application` | built in part: `application.play` and `application.content` (slice 22), `application.save` (slice 23); `api` on `domain/run`. What later slices add to `Session` (30) and the session layer (Later) are not | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
 | `adapters/save-json` | planned, slice 28; depends on `application` | [28][p28] |
 | `adapters/bot` | planned, slice 30; depends on `application` | [30][p30] |
@@ -208,7 +208,10 @@ flowchart BT
         subgraph module_application["Use cases and their ports — application"]
             package_application_content["content"]
             package_application_play["play"]
+            package_application_save["save"]
             package_application_content --> package_application_play
+            package_application_save --> package_application_content
+            package_application_save --> package_application_play
         end
     end
     subgraph layer_domain["Domain"]
@@ -465,14 +468,14 @@ What each D&D package imports from the kernel (built, `9070256`); packages not l
 `character`, `creature`, `state`, `combat`, `system`) is a target: `content`, `combat` and `system` do not exist yet,
 and eleven packages that it does not list do.
 
-### 3.6 `domain/run` and `application`: packages (built, slice 22), and the planned packages
+### 3.6 `domain/run` and `application`: packages (built, slices 22 and 23), and the planned packages
 
 ```mermaid
 flowchart BT
     run_state["run.state<br/>package · built<br/>the game, its state, its events, the fold: Game, GameState, Stacked, RunEvent, Happened"]
     run_start["run.start<br/>package · built<br/>the opening of a run: Seed, Game.opening"]
     run_turn["run.turn<br/>package · built<br/>a turn: Game.settle, Turn, Pending, SystemRules; Input, Game.pending, Game.step, Step, Game.start; the policy's answers for the system's own turns"]
-    run_log["run.log<br/>package · built<br/>the log: LogEntry, Game.fold, Game.replay, Replayed, Save, Game.resume, Resumption"]
+    run_log["run.log<br/>package · built<br/>the log: LogEntry, Game.fold, Game.replay, Replayed, Save, Game.save, Game.resume, Resumption"]
 
     run_start --> run_state
     run_turn --> run_start
@@ -491,30 +494,35 @@ What each run package imports from the story and the kernel (built, slice 22); `
 | `run.turn` | `story.frame`, `story.scene`, `story.state` | `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
 | `run.log` | `story.state` | `kernel.check`, `kernel.decision`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
 
-`application`'s packages (built, slice 22). `content` reads `play`, for the `Table` an adventure opens onto, the
-`Session` a run starts at and the `SeedSource` it takes a seed from; `play` reads nothing of `content`. The plan put
-`StartRun` in `play` and `ContentSource` in `content`, which would make the two read each other (engine-slices.md,
-section 29).
+`application`'s packages (built, slices 22 and 23). `content` reads `play`, for the `Table` an adventure opens onto,
+the `Session` a run starts at and the `SeedSource` it takes a seed from; `play` reads nothing of `content`. The plan
+put `StartRun` in `play` and `ContentSource` in `content`, which would make the two read each other (engine-slices.md,
+section 29). `save` reads both, for the `Session` it saves, the `ContentSource` that opens the adventure a save is of
+and the `Table` that loads it; neither reads `save`. So what `Table.load` and `Session.saved` name, `SavedText`,
+`SaveFormat` and `Loaded`, is in `play`, where the plan had it in `save` (section 30).
 
 ```mermaid
 flowchart BT
-    app_play["application.play<br/>package · built<br/>playing a run: Table, Session, Answered, BoundTable, BoundSession, SeedSource, AnswerDecision, ReplayRun"]
+    app_play["application.play<br/>package · built<br/>playing a run: Table, Session, Answered, BoundTable, BoundSession, SeedSource, AnswerDecision, ReplayRun; what a table loads and a session saves: SavedText, SaveFormat, Loaded"]
     app_content["application.content<br/>package · built<br/>what there is to play: ContentSource, Opened, ListAdventures, StartRun, Started"]
+    app_save["application.save<br/>package · built<br/>keeping runs: SaveName, SaveStore, SaveRun, LoadRun, Restored"]
 
     app_content --> app_play
+    app_save --> app_content
+    app_save --> app_play
 ```
 
-| Package | Run packages | Story packages | Kernel packages |
-|---|---|---|---|
-| `application.play` | `run.log`, `run.start`, `run.state`, `run.turn` | `story.state` | `kernel.check`, `kernel.decision`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
-| `application.content` | none | none | `kernel.content`, `kernel.decision`, `kernel.plugin`, `kernel.system` |
+| Package | Application packages | Run packages | Story packages | Kernel packages |
+|---|---|---|---|---|
+| `application.play` | none | `run.log`, `run.start`, `run.state`, `run.turn` | `story.state` | `kernel.check`, `kernel.decision`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
+| `application.content` | `play` | none | none | `kernel.content`, `kernel.decision`, `kernel.plugin`, `kernel.system` |
+| `application.save` | `content`, `play` | none | none | `kernel.content`, `kernel.plugin` |
 
 The plan names the packages below. It does not say how they depend on each other, so no edge is drawn: the slice
 that builds a package records its edges here.
 
 | Module | Package | Holds | Plan |
 |---|---|---|---|
-| `application` | `save` | `SavedText`, `SaveName`, `SaveFormat`, `SaveStore`, the save use cases | [23][p23] |
 | `adapters/content-yaml` | `yaml.plugin`, `yaml.content`, `yaml.adventure` | scanning and manifests; entries and `SystemFiles`; adventures and `ContentSource.open` | [24][p24], [25][p25], [26][p26] |
 | `adapters/save-json` | `json.save` | `SystemJson`, `JsonSaveFormat`, `FileSaveStore` | [28][p28] |
 | `adapters/bot` | `bot` | the random bot, `NumberedSeeds` | [30][p30] |
@@ -535,8 +543,9 @@ module: domain/run -> domain/story
 module: domain/story -> domain/kernel
 module: testing/system-d6 -> domain/kernel
 application.content -> application.play, kernel.content, kernel.decision, kernel.plugin, kernel.system
-application.play -> kernel.check, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.system, run.log,
-                    run.start, run.state, run.turn, story.state
+application.play -> kernel.check, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.plugin,
+                    kernel.system, run.log, run.start, run.state, run.turn, story.state
+application.save -> application.content, application.play, kernel.content, kernel.plugin
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -609,13 +618,13 @@ flowchart LR
     end
     subgraph appl["application · built in part"]
         uc["Use cases · built<br/>ListAdventures, StartRun, AnswerDecision, ReplayRun"]
-        ucs["Use cases · planned<br/>SaveRun, LoadRun"]
+        ucs["Use cases · built<br/>SaveRun, LoadRun"]
         tbl["Table and Session<br/>interfaces, no type parameters · built<br/>all a driver sees of a run"]
-        bound["BoundTable and BoundSession<br/>generic classes · built<br/>hold the Game; the SaveFormat planned"]
+        bound["BoundTable and BoundSession<br/>generic classes · built<br/>hold the adventure's id, the Game and the SaveFormat"]
         cs["ContentSource<br/>driven port · built"]
         ss["SeedSource<br/>driven port · built"]
-        sf["SaveFormat<br/>driven port, typed · planned"]
-        st["SaveStore<br/>driven port · planned"]
+        sf["SaveFormat<br/>driven port, typed · built"]
+        st["SaveStore<br/>driven port · built"]
     end
     subgraph dom["domain"]
         game["Game<br/>domain/run · built<br/>one system with one adventure: the fold, the opening, settle with the policy, pending, step, start, and the log's fold, replay and resume"]
@@ -643,12 +652,12 @@ flowchart LR
     uc --> tbl
     uc --> cs
     uc --> ss
-    ucs -.-> tbl
-    ucs -.-> cs
-    ucs -.-> st
+    ucs --> tbl
+    ucs --> cs
+    ucs --> st
     bound -->|"implements"| tbl
     bound --> game
-    bound -.-> sf
+    bound --> sf
     game --> seam
     sysrules -->|"implements"| rules
     sysrules --> seam
@@ -665,18 +674,18 @@ flowchart LR
     root -.->|"binds"| bound
 
     classDef planned stroke-dasharray: 5 5
-    class botd,uid,bbd,bbr,ucs,sf,st,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
+    class botd,uid,bbd,bbr,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
 ```
 
 | Port or seam | Kind | Implemented by | Status | Plan |
 |---|---|---|---|---|
 | `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun` | driving ports (use cases) | `application.content` (the first two), `application.play` (the others) | built | [22][p22] |
-| `SaveRun`, `LoadRun` | driving ports (use cases) | `application.save` | planned | [23][p23] |
+| `SaveRun`, `LoadRun` | driving ports (use cases) | `application.save` | built | [23][p23] |
 | `ContentSource` (`adventures`, `open`) | driven port, `application.content` | `adapters/content-yaml` (planned) | built | [22][p22], [24][p24], [26][p26] |
 | `SeedSource` | driven port, `application.play` | `NumberedSeeds` in `adapters/bot` (planned); a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
-| `SaveFormat` (typed) | driven port, held by the `BoundTable` | `JsonSaveFormat` with a system's `SystemJson` | planned | [23][p23], [28][p28] |
-| `SaveStore` | driven port | `FileSaveStore` | planned | [23][p23], [28][p28] |
-| black-box contract (`blackbox/1`) | driving adapter beside the bot, calling only the use cases above | the black-box adapter; its runner replays `kotlin/testing/blackbox/cases`. `Session` gives every field of the core screen (engine-slices.md, section 29) | planned, after slices 23 to 27 | [blackbox.md][bb], [31][p31] |
+| `SaveFormat` (typed) | driven port, `application.play`, held by the `BoundTable` | `JsonSaveFormat` with a system's `SystemJson` (planned) | built | [23][p23], [28][p28] |
+| `SaveStore` | driven port, `application.save` | `FileSaveStore` (planned) | built | [23][p23], [28][p28] |
+| black-box contract (`blackbox/1`) | driving adapter beside the bot, calling only the use cases above | the black-box adapter; its runner replays `kotlin/testing/blackbox/cases`. `Session` gives every field of the core screen (engine-slices.md, section 29), `SaveRun` and `LoadRun` its `save`, `load` and `noSuchSave` (section 30) | planned, after slices 24 to 27 | [blackbox.md][bb], [31][p31] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
 | `SystemFiles` | typed seam of the YAML adapter | `D6Files`; D&D's file adapter | planned | [25][p25], [27][p27], [D&D 5.2][dyaml] |
@@ -697,7 +706,7 @@ them:
 | `GameSystem` (kernel) | the seam, generic in all eight | built |
 | `Adventure` (story) | generic in effect, predicate, check and encounter | built |
 | `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start`, settling (with the policy's answers), `pending`, `step` and `start` extensions in `run.turn`, and a log's `fold`, `replay` and `resume` extensions in `run.log` | built, [16][p16] to [21][p21] |
-| `BoundTable`, `BoundSession` (`application.play`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter. `BoundSession` is internal: only its table and itself make one | built, [22][p22] |
+| `BoundTable`, `BoundSession` (`application.play`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter. `BoundSession` is internal: only its table and itself make one. The table holds its saves' format, a `SaveFormat` in the system's state, frame, resume, effect and event | built, [22][p22], [23][p23] |
 | `SystemFiles`, `SystemJson` (adapters) | one typed seam in each file adapter, implemented once per system | planned, [25][p25], [28][p28] |
 | the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight | planned, [31][p31] |
 
@@ -728,7 +737,7 @@ included, so a box can hold more than its members show: what a class holds is it
 <!-- generated: index -->
 | Module | Packages |
 |---|---|
-| `application` | [`application.content`](classes/application/application.content.md), [`application.play`](classes/application/application.play.md) |
+| `application` | [`application.content`](classes/application/application.content.md), [`application.play`](classes/application/application.play.md), [`application.save`](classes/application/application.save.md) |
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
@@ -1260,6 +1269,8 @@ classDiagram
     }
     class `Save.Header` {
         <<data>>
+        +adventure: PluginId
+        +seed: Seed
         +system: PluginId
     }
     class `Seed` {
@@ -1345,6 +1356,7 @@ classDiagram
     `Resumption.Resumed` --> `GameState` : state
     `RunEvent.FramePushed` --> `Stacked` : frame
     `RunEvent.RunStarted` --> `GameState` : state
+    `Save.Header` --> `Seed` : seed
     `Save` *-- `Save.Header` : header
     `Save` --> `LogEntry` : log
     `Step.Taken` --> `Turn` : turn
@@ -1361,7 +1373,10 @@ played through, neither with a type parameter, and what answering one gives (`An
 generic class, typed by a rule system's eight classes, which makes each session from its `Game` (its session,
 `BoundSession`, is internal to `application.play` and drawn on that package's page); the two driven ports,
 `ContentSource` with what opening an adventure gives (`Opened`) and `SeedSource`; and the four use cases,
-`ListAdventures`, `StartRun` with what starting gives (`Started`), `AnswerDecision` and `ReplayRun`.
+`ListAdventures`, `StartRun` with what starting gives (`Started`), `AnswerDecision` and `ReplayRun`. Its saves, built
+(slice [23][p23]): a session written as `SavedText` through the table's typed `SaveFormat`, and a table loading one
+(`Loaded`, with its findings); the `SaveStore` of texts under a `SaveName`; and the two use cases, `SaveRun` and
+`LoadRun` with what loading gives (`Restored`).
 
 <!-- generated: playing -->
 ```mermaid
@@ -1380,6 +1395,10 @@ classDiagram
         +reason: Step.Refused
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        ~adventure: PluginId
+        ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
+        +load(text: SavedText) Loaded
+        ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
     }
     class `ContentSource` {
@@ -1389,6 +1408,33 @@ classDiagram
     }
     class `ListAdventures` {
         +invoke() List#lt;PluginId#gt;
+    }
+    class `LoadRun` {
+        +invoke(name: SaveName) Restored
+    }
+    class `Loaded` {
+        <<sealed interface>>
+    }
+    class `Loaded.Finding` {
+        <<sealed interface>>
+    }
+    class `Loaded.Finding.AnotherAdventure` {
+        <<data>>
+        +playing: PluginId
+        +saved: PluginId
+    }
+    class `Loaded.Finding.Unreadable` {
+        <<data object>>
+    }
+    class `Loaded.Finding.Unresumable` {
+        <<data>>
+        +finding: Resumption.Finding
+    }
+    class `Loaded.Playing` {
+        +session: Session
+    }
+    class `Loaded.Refused` {
+        +findings: List#lt;Loaded.Finding#gt;
     }
     class `Opened` {
         <<sealed interface>>
@@ -1403,17 +1449,55 @@ classDiagram
         <<object>>
         +invoke(session: Session) Session
     }
+    class `Restored` {
+        <<sealed interface>>
+    }
+    class `Restored.NoSuchSave` {
+        <<data object>>
+    }
+    class `Restored.Playing` {
+        +session: Session
+    }
+    class `Restored.Refused` {
+        +findings: List#lt;Loaded.Finding#gt;
+    }
+    class `Restored.Unplayable` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
+        <<interface>>
+        +read(text: SavedText)* Save#lt;S, F, R, E, V#gt;?
+        +write(save: Save#lt;S, F, R, E, V#gt;)* SavedText
+    }
+    class `SaveName` {
+        <<data>>
+        +adventure: PluginId
+        +name: String
+    }
+    class `SaveRun` {
+        +invoke(session: Session, name: String) Unit
+    }
+    class `SaveStore` {
+        <<interface>>
+        +read(name: SaveName)* SavedText?
+        +write(name: SaveName, text: SavedText)* Unit
+    }
+    class `SavedText` {
+        <<value>>
+    }
     class `SeedSource` {
         <<interface>>
         +next()* Seed
     }
     class `Session` {
         <<interface>>
+        +adventure: PluginId
         +answer(option: Option.Id)* Answered
         +ended: EndReason?
         +inputs: List#lt;Input#gt;
         +pending: Decision#lt;*, *#gt;?
         +replayed()* Session
+        +saved()* SavedText
         +scene: String?
         +seed: Seed
         +told: List#lt;String#gt;
@@ -1432,18 +1516,36 @@ classDiagram
     }
     class `Table` {
         <<interface>>
+        +load(text: SavedText)* Loaded
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
     }
     `Answered` <|.. `Answered.Next`
     `Answered` <|.. `Answered.Refused`
+    `Loaded.Finding` <|.. `Loaded.Finding.AnotherAdventure`
+    `Loaded.Finding` <|.. `Loaded.Finding.Unreadable`
+    `Loaded.Finding` <|.. `Loaded.Finding.Unresumable`
+    `Loaded` <|.. `Loaded.Playing`
+    `Loaded` <|.. `Loaded.Refused`
     `Opened` <|.. `Opened.Ready`
     `Opened` <|.. `Opened.Refused`
+    `Restored` <|.. `Restored.NoSuchSave`
+    `Restored` <|.. `Restored.Playing`
+    `Restored` <|.. `Restored.Refused`
+    `Restored` <|.. `Restored.Unplayable`
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
     `Table` <|.. `BoundTable`
     `Answered.Next` --> `Session` : session
+    `BoundTable` --> `SaveFormat` : saves
     `ListAdventures` --> `ContentSource` : content
+    `LoadRun` --> `ContentSource` : content
+    `LoadRun` --> `SaveStore` : saves
+    `Loaded.Playing` --> `Session` : session
+    `Loaded.Refused` --> `Loaded.Finding` : findings
     `Opened.Ready` --> `Table` : table
+    `Restored.Playing` --> `Session` : session
+    `Restored.Refused` --> `Loaded.Finding` : findings
+    `SaveRun` --> `SaveStore` : saves
     `StartRun` --> `ContentSource` : content
     `StartRun` --> `SeedSource` : seeds
     `Started.Playing` --> `Session` : session
@@ -1455,7 +1557,7 @@ classDiagram
 From the player's answer to the next decision, as the plan's slices 16 to 23 describe it and as far as the built
 story, seam and run fix it. In `domain/run` the fold (16), the opening (17), settling (18), answering and the start
 (19), the policy's answers and the party's defeat (20), and the log, replay and resume (21) are built; in
-`application` the session, answering and replaying are built (22), and saving and loading are planned (23). Notes
+`application` the session, answering and replaying (22), and saving and loading (23) are built. Notes
 marked **open**
 are where the plan does not say; they are left for the slice named, not decided here.
 
@@ -1463,8 +1565,8 @@ are where the plan does not say; they are left for the slice named, not decided 
 sequenceDiagram
     actor Player
     participant Driver as Driver: UI or bot (planned)
-    participant UC as AnswerDecision use case (built, 22)
-    participant Sess as Session, BoundSession (built, 22)
+    participant UC as Use cases: AnswerDecision (built, 22), SaveRun and LoadRun (built, 23)
+    participant Sess as Session, BoundSession, BoundTable (built, 22 and 23)
     participant Game as Game.step (built, 19)
     participant Settle as Game.settle (built, 18#59; the policy, 20)
     participant Sys as GameSystem seam (built)
@@ -1522,17 +1624,27 @@ sequenceDiagram
         UC-->>Driver: the session: the scene as it reads, what was told, the pending decision, how it ended
         Driver-->>Player: the next decision
     end
-    opt the player saves: a use case of its own, SaveRun (23)
-        Driver->>UC: SaveRun
-        Note over UC: Save(Save.Header(system), log) (built, 21#59; 23 adds the adventure and the seed), written through the BoundTable's SaveFormat, then SaveStore.write(name, text). Autosave is Later.
+    opt the player saves: a use case of its own, SaveRun (built, 23)
+        Driver->>UC: SaveRun(session, name)
+        UC->>Sess: saved()
+        Note over Sess: Game.save(adventure, seed, log) is Save(Save.Header(system, adventure, seed), log) (21, 23), written as SavedText by the BoundTable's SaveFormat
+        Sess-->>UC: the text, which UC keeps with SaveStore.write(SaveName(the session's adventure, name), text). Autosave is Later
     end
-    opt the player loads: LoadRun (23), which opens the adventure the save names
+    opt the player loads: LoadRun(SaveName(adventure, name)) (built, 23)
         Driver->>UC: LoadRun
-        UC->>Game: resume(save) (built, 21)
+        alt SaveStore.read(name) holds nothing
+            UC-->>Driver: NoSuchSave, and no adventure is opened
+        end
+        Note over UC: ContentSource.open(the name's adventure): refused, Unplayable(issues)#59; ready, its Table.load(text)
+        UC->>Sess: Table.load(text), at the BoundTable
+        Note over Sess: the SaveFormat reads the text: none, Refused(Unreadable)#59; a save of another adventure is refused as AnotherAdventure(saved, playing) and never folded
+        Sess->>Game: resume(save) (built, 21)
         Note over Game: findings, every one: AnotherSystem(saved, playing), NoRunStart (the log does not begin with a start whose first event is RunStarted), StartedTwice (a second RunStarted, or a later start)
         Game->>Fold: fold(log): every event of every entry folded in order from RunStarted, so nothing rolls again and the rules are asked only to fold their own events
         Game->>Game: the log being sound, the run must be settled, read as pending reads it with nothing run: ended, or a decision for the player waiting#59; otherwise, or with nothing stacked and no scene, the save is refused as Unsettled
-        Game-->>UC: Resumption.Resumed(state) or Refused(findings)
+        Game-->>Sess: Resumption.Resumed(state) or Refused(findings)
+        Sess-->>UC: Loaded.Playing(a session of the save's seed and log at that state, waiting on pending(state), having told nothing) or Refused(each finding as Unresumable)
+        UC-->>Driver: Restored: Playing(session), NoSuchSave, Unplayable(issues) or Refused(findings)
     end
     opt the bot checks that a run replays: ReplayRun (built, 22), session.replayed()
         UC->>Game: replay(seed, inputs) (built, 21): start, then step for each answer, each logged
@@ -1561,9 +1673,10 @@ What the steps rest on:
   and an answer that is no option refused, and `AdventureEnded(Defeat)` after a piece that told `PartyDefeated`
   ([20][p20]); `LogEntry`, `Game.fold`, `Game.replay` and `Replayed`, `Save` and `Save.Header`, `Game.resume` and
   `Resumption` with its four findings ([21][p21]); `Table`, `BoundTable`, `Session`, `BoundSession`, `AnswerDecision` and `ReplayRun`, with `Game.sceneText` and `Game.told` and the refusal's
-  words, `Step.Refused.said` ([22][p22]).
-- **Planned:** `SaveRun` and `LoadRun`, which opens the adventure a save names and refuses one of another adventure
+  words, `Step.Refused.said` ([22][p22]); `Game.save`, `SaveFormat`, `Table.load` and `Loaded`, `SaveStore`,
+  `SaveRun` and `LoadRun`, which opens the adventure a save's name gives and refuses one of another adventure
   ([23][p23]).
+- **Planned:** the JSON format and the file store ([28][p28]).
 - **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
   whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
   [Later][s145]).
@@ -1647,7 +1760,7 @@ Gaps in the plans, with no issue yet:
 - The D&D file adapter's name and owner, and D&D's `SystemJson`.
 - The module dependencies of `testing/system-d6-files` on `adapters/save-json` (slice 29) and of `app/headless`
   (slice 31).
-- How the planned packages of `application.save` and the adapters depend on each other.
+- How the planned packages of the adapters depend on each other.
 - Settled by slice 22: an option becomes `Input.Answer(the pending decision's id, option)`, and `BoundSession` holds
   the log, the state, the decision the turn stopped on and what the last input told. Settled by slice 20: a decision
   for an actor who is not the player, from `nextDecision` or waiting on top, is answered by `decidePolicy` in a piece

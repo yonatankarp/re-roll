@@ -12,31 +12,43 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.testing.d6.ChooseCost
+import com.yonatankarp.reroll.testing.d6.D6Frame
+import com.yonatankarp.reroll.testing.d6.D6State
 import com.yonatankarp.reroll.testing.d6.D6System
+import com.yonatankarp.reroll.testing.d6.GainLuck
+import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 internal val LIGHTHOUSE = PluginId.of("lighthouse")
 internal val GOBLIN_AMBUSH = PluginId.of("goblin-ambush")
 internal val PARLOUR = PluginId.of("parlour")
 internal val HAUNTED_HOUSE = PluginId.of("haunted-house")
 
-/** The lighthouse set out under d6. */
-internal fun theLighthouse(): Table = BoundTable(Game(D6System, lighthouse))
+/** Saves of runs under d6, kept in memory. */
+internal typealias D6Saves = KeptSaves<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>
 
-/** The goblin ambush set out under d6. */
-internal fun theAmbush(): Table = BoundTable(Game(D6System, goblinAmbush))
+/** The lighthouse set out under d6, its runs saved in [saves]. */
+internal fun theLighthouse(saves: D6Saves = D6Saves()) = BoundTable(LIGHTHOUSE, Game(D6System, lighthouse), saves)
+
+/** The goblin ambush set out under d6, its runs saved in [saves]. */
+internal fun theAmbush(saves: D6Saves = D6Saves()) = BoundTable(GOBLIN_AMBUSH, Game(D6System, goblinAmbush), saves)
 
 /** The parlour set out under the house's rules. */
-internal fun theParlour(): Table = BoundTable(Game(HouseRules, parlour))
+internal fun theParlour(): Table =
+    BoundTable(PARLOUR, Game(HouseRules, parlour), KeptSaves<Paced, Nothing, Nothing, Nothing, Nothing>())
 
-/** The haunted house set out under d6. */
-internal fun theHouse(): Table = BoundTable(Game(D6System, hauntedHouse))
+/** The haunted house set out under d6, its runs saved in [saves]. */
+internal fun theHouse(saves: D6Saves = D6Saves()) = BoundTable(HAUNTED_HOUSE, Game(D6System, hauntedHouse), saves)
 
-/** A shelf of the lighthouse, the goblin ambush, the parlour and the haunted house, each ready to play. */
-internal fun theShelf() = Shelf(
-    LIGHTHOUSE to Opened.Ready(theLighthouse()),
-    GOBLIN_AMBUSH to Opened.Ready(theAmbush()),
+/**
+ * A shelf of the lighthouse, the goblin ambush, the parlour and the haunted house, each ready to play, the runs under
+ * d6 all saved in [saves].
+ */
+internal fun theShelf(saves: D6Saves = D6Saves()) = Shelf(
+    LIGHTHOUSE to Opened.Ready(theLighthouse(saves)),
+    GOBLIN_AMBUSH to Opened.Ready(theAmbush(saves)),
     PARLOUR to Opened.Ready(theParlour()),
-    HAUNTED_HOUSE to Opened.Ready(theHouse()),
+    HAUNTED_HOUSE to Opened.Ready(theHouse(saves)),
 )
 
 /** The run under way, or a failure naming why it is not. */

@@ -78,6 +78,13 @@
       "visible": "no",
       "tolerate": "Nothing: a session saves only where its run settled, so no save the game writes is unsettled, and the corpus loads only saves it wrote.",
       "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences; Slice 21, validator round)"
+    },
+    {
+      "id": "another-adventures-save-refused",
+      "what": "A save kept under one adventure's name whose header names another adventure is refused as another adventure's; the old game opens the adventure the save's own header names and plays it.",
+      "visible": "no",
+      "tolerate": "Nothing: a run is saved only among its own adventure's saves, and the corpus loads only saves the game wrote that way.",
+      "plan": "engine-slices.md#30-slice-23-in-detail (Deliberate differences from the old engine)"
     }
   ]
 }

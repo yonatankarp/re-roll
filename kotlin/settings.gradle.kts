@@ -46,11 +46,13 @@
 //                     Table and Session have no type parameter. The ports: SeedSource (play) and ContentSource
 //                     (content: the adventures there are, and opening one onto its table). The use cases:
 //                     ListAdventures and StartRun (content), AnswerDecision and ReplayRun (play).
+//                     save: a session is written as text by its table's SaveFormat and kept in a SaveStore under its
+//                     adventure and a name; a table loads the text, taking the run up where it stood, or refuses it.
+//                     The use cases: SaveRun and LoadRun.
 //                     Depends on domain/run (and so the domain) only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 // To come, in this order, each with the tests that prove it:
-//   application       Saves (slice 23): SaveFormat, SaveStore, SaveRun, LoadRun.
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format
 //                     appears.

@@ -7,12 +7,14 @@ import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
+import com.yonatankarp.reroll.run.log.save
 import com.yonatankarp.reroll.run.log.told
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
@@ -26,9 +28,10 @@ import com.yonatankarp.reroll.run.turn.step
 import com.yonatankarp.reroll.story.state.EndReason
 
 /**
- * A session of [game], typed by its classes: the [log] of what the player put in with what each brought about, the
+ * A session at [table], typed by its classes: the [log] of what the player put in with what each brought about, the
  * [state] the run stands at, the decision [waiting] there, and what the last input [told]. Only its table and itself
- * make one, each from a run as it was played, so its parts always agree; every list it is handed is made for it.
+ * make one, each from a run as it was played or taken up again from its save, so its parts always agree; every list
+ * it is handed is made for it.
  */
 @ConsistentCopyVisibility
 internal data class BoundSession<
@@ -41,13 +44,17 @@ internal data class BoundSession<
     V : SystemEvent,
     R : Resume<F>,
     > internal constructor(
-    private val game: Game<S, C, N, F, E, P, V, R>,
+    private val table: BoundTable<S, C, N, F, E, P, V, R>,
     override val seed: Seed,
     private val log: List<LogEntry<S, F, R, E, V>>,
     private val state: GameState<S, F, R, E>,
     private val waiting: Pending<F, R>?,
     override val told: List<String>,
 ) : Session {
+    private val game: Game<S, C, N, F, E, P, V, R> get() = table.game
+
+    override val adventure: PluginId get() = table.adventure
+
     override val inputs: List<Input> get() = log.map { it.input }
 
     override val pending: Decision<*, *>?
@@ -67,7 +74,7 @@ internal data class BoundSession<
         return when (val step = game.step(state, answer)) {
             is Step.Taken -> Answered.Next(
                 BoundSession(
-                    game, seed, log + LogEntry(answer, step.turn.events), step.turn.state, step.turn.pending,
+                    table, seed, log + LogEntry(answer, step.turn.events), step.turn.state, step.turn.pending,
                     game.told(state, step.turn.events),
                 ),
             )
@@ -79,8 +86,10 @@ internal data class BoundSession<
     override fun replayed(): Session {
         val replayed = game.replay(seed, inputs)
         return BoundSession(
-            game, seed, replayed.log, replayed.state, game.pending(replayed.state),
+            table, seed, replayed.log, replayed.state, game.pending(replayed.state),
             game.told(game.fold(replayed.log.dropLast(1)), replayed.log.last().events),
         )
     }
+
+    override fun saved(): SavedText = table.saves.write(game.save(adventure, seed, log))
 }

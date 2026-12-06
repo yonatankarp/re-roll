@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.lighthouse
 import com.yonatankarp.reroll.application.fixtures.pace
+import com.yonatankarp.reroll.application.fixtures.theLighthouse
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
@@ -94,6 +95,7 @@ class ReplayRunTest {
     }
 
     private val game = Game(D6System, lighthouse)
+    private val table = theLighthouse()
     private val start = Input.Start(emptyMap())
     private val opened = game.start(Seed("bot-0"), start)
 
@@ -101,9 +103,9 @@ class ReplayRunTest {
     fun `a session that was not told what its run told replays to one that was`() {
         // Given
         val untold = BoundSession(
-            game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, emptyList(),
+            table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, emptyList(),
         )
-        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+        val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
         val actual = ReplayRun(untold)
@@ -116,9 +118,10 @@ class ReplayRunTest {
     fun `a session whose log lost what its start brought about replays to one whose log has it`() {
         // Given
         val unlogged = BoundSession(
-            game, Seed("bot-0"), listOf(LogEntry(start, emptyList())), opened.state, opened.pending, listOf(FOG, SHORE),
+            table, Seed("bot-0"), listOf(LogEntry(start, emptyList())), opened.state, opened.pending,
+            listOf(FOG, SHORE),
         )
-        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+        val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
         val actual = ReplayRun(unlogged)
@@ -131,10 +134,10 @@ class ReplayRunTest {
     fun `a session that stands where another seed led replays to where its own seed leads`() {
         // Given
         val elsewhere = BoundSession(
-            game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), game.start(Seed("bot-1"), start).state,
+            table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), game.start(Seed("bot-1"), start).state,
             opened.pending, listOf(FOG, SHORE),
         )
-        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+        val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
         val actual = ReplayRun(elsewhere)
@@ -147,9 +150,9 @@ class ReplayRunTest {
     fun `a session that forgot the decision its run waits on replays to one that waits on it`() {
         // Given
         val forgetful = BoundSession(
-            game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, null, listOf(FOG, SHORE),
+            table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, null, listOf(FOG, SHORE),
         )
-        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+        val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
         val actual = ReplayRun(forgetful)

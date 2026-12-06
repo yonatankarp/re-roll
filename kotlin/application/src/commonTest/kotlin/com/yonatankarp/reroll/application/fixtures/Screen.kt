@@ -32,3 +32,9 @@ internal fun aSceneScreen(id: String, scene: String, told: List<String>, vararg 
 /** What the player sees once the story has ended, [reason], in the scene that reads as [scene]. */
 internal fun anEndScreen(scene: String, reason: EndReason, told: List<String> = listOf(scene)) =
     Screen(scene, told, null, null, null, emptyList(), reason)
+
+/** What the player sees where d6 asks the cost of winning through against [foe] on the road. */
+internal fun aCostScreen(foe: String) = Screen(
+    ROAD, emptyList(), "d6:cost:roadside:$foe", ActorId.PLAYER, COST,
+    listOf(choice("spendLuck", "Spend your luck"), choice("takeTime", "Take your time")), null,
+)

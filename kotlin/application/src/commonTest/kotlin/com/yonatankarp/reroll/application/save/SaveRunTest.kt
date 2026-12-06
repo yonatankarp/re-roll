@@ -1,0 +1,52 @@
+package com.yonatankarp.reroll.application.save
+
+import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
+import com.yonatankarp.reroll.application.fixtures.Keeping
+import com.yonatankarp.reroll.application.fixtures.answering
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The house from bot-3, saved past the cellar door.
+class SaveRunTest {
+    private val keeping = Keeping()
+    private val pastTheDoor = keeping.aRunOf(HAUNTED_HOUSE, "bot-3").answering("0")
+
+    @Test
+    fun `a run is saved among its adventures saves under the name given`() {
+        // Given
+        val expected = setOf(SaveName(HAUNTED_HOUSE, "footsteps"))
+
+        // When
+        SaveRun(keeping.chest)(pastTheDoor, "footsteps")
+        val actual = keeping.chest.names
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `saving a run keeps it once`() {
+        // Given
+        val expected = 1
+
+        // When
+        SaveRun(keeping.chest)(pastTheDoor, "footsteps")
+        val actual = keeping.chest.written
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `saving a run writes it in its format once`() {
+        // Given
+        val expected = 1
+
+        // When
+        SaveRun(keeping.chest)(pastTheDoor, "footsteps")
+        val actual = keeping.saves.written
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

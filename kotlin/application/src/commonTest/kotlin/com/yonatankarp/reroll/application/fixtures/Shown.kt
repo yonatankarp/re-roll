@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.application.fixtures
 
-// How each scene of the lighthouse and the ambush reads, as the player is shown it.
+// How each scene of the lighthouse, the ambush and the parlour reads, as the player is shown it.
 
 internal const val SHORE = "Waves break on the rocks below the lighthouse."
 internal const val SHORE_AGAIN = "The tide has risen since you were last on the shore."
@@ -22,3 +22,5 @@ internal val AT_THE_SHORE = arrayOf(choice("0", "Climb the stairs"), choice("1",
 
 /** The stairs' two choices. */
 internal val ON_THE_STAIRS = arrayOf(choice("0", "Go back down"), choice("1", "Light the lamp"))
+
+internal const val RACING_CLOCK = "The parlour clock races."

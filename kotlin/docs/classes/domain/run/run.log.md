@@ -55,6 +55,8 @@ classDiagram
     }
     class `Save.Header` {
         <<data>>
+        +adventure: PluginId
+        +seed: Seed
         +system: PluginId
     }
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`

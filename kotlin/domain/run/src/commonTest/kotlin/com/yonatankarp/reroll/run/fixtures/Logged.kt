@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.log.Save
+import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Happened
@@ -58,11 +59,16 @@ internal fun <
 /** The d6 system's id. */
 internal val D6 = PluginId.of("d6")
 
-/** A save of [log], made under [system]. */
+/** The haunted house's id, which a save names unless told otherwise; taking a save up again reads no adventure. */
+internal val THE_HOUSE = PluginId.of("haunted-house")
+
+/** A save of [log], made under [system], of [adventure] started from [seed]. */
 internal fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> aSaveOf(
     log: List<LogEntry<S, F, R, E, V>>,
     system: PluginId = D6,
-) = Save(Save.Header(system), log)
+    adventure: PluginId = THE_HOUSE,
+    seed: Seed = Seed("hallway"),
+) = Save(Save.Header(system, adventure, seed), log)
 
 /** Where a run taken up again stands, or none when it was refused. */
 internal val <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect> Resumption<S, F, R, E>.taken:

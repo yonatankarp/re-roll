@@ -8,10 +8,18 @@ import com.yonatankarp.reroll.application.content.Started
 import com.yonatankarp.reroll.application.play.AnswerDecision
 import com.yonatankarp.reroll.application.play.Answered
 import com.yonatankarp.reroll.application.play.BoundTable
+import com.yonatankarp.reroll.application.play.Loaded
 import com.yonatankarp.reroll.application.play.ReplayRun
+import com.yonatankarp.reroll.application.play.SaveFormat
+import com.yonatankarp.reroll.application.play.SavedText
 import com.yonatankarp.reroll.application.play.SeedSource
 import com.yonatankarp.reroll.application.play.Session
 import com.yonatankarp.reroll.application.play.Table
+import com.yonatankarp.reroll.application.save.LoadRun
+import com.yonatankarp.reroll.application.save.Restored
+import com.yonatankarp.reroll.application.save.SaveName
+import com.yonatankarp.reroll.application.save.SaveRun
+import com.yonatankarp.reroll.application.save.SaveStore
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -120,7 +128,8 @@ val architectureSettings = Settings(
             listOf(
                 Table::class, Session::class, Answered::class, BoundTable::class, ContentSource::class, Opened::class,
                 SeedSource::class, ListAdventures::class, StartRun::class, Started::class, AnswerDecision::class,
-                ReplayRun::class,
+                ReplayRun::class, SavedText::class, SaveFormat::class, Loaded::class, SaveName::class, SaveStore::class,
+                SaveRun::class, LoadRun::class, Restored::class,
             ),
         ),
     ),
