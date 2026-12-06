@@ -1,5 +1,10 @@
 package com.yonatankarp.reroll.run.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
@@ -12,11 +17,6 @@ import com.yonatankarp.reroll.story.frame.offer
 import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
 
 /**
  * What a run waits on to make the choice of [scene] the player answered with [answer]: the frame the scene's own

@@ -1,5 +1,12 @@
 package com.yonatankarp.reroll.story.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -9,13 +16,6 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.scene.Rules
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /**
  * A rule system that rolls nothing: every check comes out as [check], which need not be an outcome any system

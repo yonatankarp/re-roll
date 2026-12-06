@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.application.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.fixtures.d6.Risk
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.adventure.AdventureResult
@@ -8,10 +12,6 @@ import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Variant
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.HasLuck
-import com.yonatankarp.reroll.testing.d6.Risk
 
 private fun visited(scene: String, atLeast: Int) = Condition.Visited(sceneId(scene), atLeast)
 

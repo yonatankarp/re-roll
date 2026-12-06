@@ -1,20 +1,20 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.content.StartRun
-import com.yonatankarp.reroll.application.play.Loaded
-import com.yonatankarp.reroll.application.play.Session
-import com.yonatankarp.reroll.application.save.Restored
-import com.yonatankarp.reroll.application.save.SaveName
+import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.log.Save
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.D6State
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /** The run taken up again, or a failure naming why it was not. */
 internal val Restored.session: Session
@@ -50,7 +50,7 @@ internal class Keeping {
 
     /** A run of [adventure] from this shelf, started from [seed] with the options [settings] chose. */
     fun aRunOf(adventure: PluginId, seed: String, settings: Map<SystemSetting.Id, Option.Id> = emptyMap()): Session =
-        StartRun(shelf, FixedSeeds(seed))(adventure, settings).session
+        StartRunService(shelf, FixedSeeds(seed))(adventure, settings).session
 
     /** What [session] holds as a save. */
     fun saveOf(session: Session): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> =

@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.fixtures.D6
+import com.yonatankarp.reroll.story.fixtures.Lure
 import com.yonatankarp.reroll.story.fixtures.caravan
 import com.yonatankarp.reroll.story.fixtures.effects
-import com.yonatankarp.reroll.story.fixtures.Lure
+import com.yonatankarp.reroll.story.fixtures.foe
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.lure
 import com.yonatankarp.reroll.story.fixtures.npcId
@@ -15,9 +18,6 @@ import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.EncounterOutcomes
 import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.story.fixtures.foe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

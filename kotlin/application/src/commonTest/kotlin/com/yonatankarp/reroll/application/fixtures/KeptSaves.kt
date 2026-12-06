@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.play.SaveFormat
-import com.yonatankarp.reroll.application.play.SavedText
+import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.story.state.EndReason

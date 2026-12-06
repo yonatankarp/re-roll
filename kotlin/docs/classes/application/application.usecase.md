@@ -1,0 +1,58 @@
+# `application.usecase`
+
+The classes of `com.yonatankarp.reroll.application.usecase`, in `application`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `AnswerDecisionService` {
+        <<object>>
+        +invoke(session: Session, option: Option.Id) Answered
+    }
+    class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        <<data>>
+        +adventure: PluginId
+        +answer(option: Option.Id) Answered
+        +ended: EndReason?
+        +inputs: List#lt;Input#gt;
+        +pending: Decision#lt;*, *#gt;?
+        +replayed() Session
+        +saved() SavedText
+        +scene: String?
+        +seed: Seed
+        +told: List#lt;String#gt;
+    }
+    class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        ~adventure: PluginId
+        ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
+        +load(text: SavedText) Loaded
+        ~saves: SaveFormat#lt;S, F, R, E, V#gt;
+        +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
+    }
+    class `ListAdventuresService` {
+        +invoke() List#lt;PluginId#gt;
+    }
+    class `LoadRunService` {
+        +invoke(name: SaveName) Restored
+    }
+    class `ReplayRunService` {
+        <<object>>
+        +invoke(session: Session) Session
+    }
+    class `SaveRunService` {
+        +invoke(session: Session, name: String) Unit
+    }
+    class `StartRunService` {
+        +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Started
+    }
+    `AnswerDecision` <|.. `AnswerDecisionService`
+    `ListAdventures` <|.. `ListAdventuresService`
+    `LoadRun` <|.. `LoadRunService`
+    `ReplayRun` <|.. `ReplayRunService`
+    `SaveRun` <|.. `SaveRunService`
+    `Session` <|.. `BoundSession`
+    `StartRun` <|.. `StartRunService`
+    `Table` <|.. `BoundTable`
+    `BoundSession` --> `BoundTable` : table
+```

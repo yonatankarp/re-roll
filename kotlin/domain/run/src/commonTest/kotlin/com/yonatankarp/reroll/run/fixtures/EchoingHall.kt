@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.run.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.adventure.AdventureResult
 import com.yonatankarp.reroll.story.party.Party
@@ -8,9 +11,6 @@ import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.FlagId
 import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.HasLuck
 
 internal const val EMPTY_HALL = "The hall is long and empty."
 internal const val ECHOING_HALL = "Your footsteps echo down the hall."

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.story.scene
 
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.story.fixtures.attitude
 import com.yonatankarp.reroll.story.fixtures.busy
 import com.yonatankarp.reroll.story.fixtures.clockAt
@@ -13,7 +14,6 @@ import com.yonatankarp.reroll.story.fixtures.visited
 import com.yonatankarp.reroll.story.scene.Bounds.AtLeast
 import com.yonatankarp.reroll.story.scene.Bounds.AtMost
 import com.yonatankarp.reroll.story.scene.Bounds.Between
-import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame

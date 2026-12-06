@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -38,7 +39,6 @@ import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.story.state.EndReason
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

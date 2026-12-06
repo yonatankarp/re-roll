@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.fixtures.Archivist
 import com.yonatankarp.reroll.run.fixtures.Croupier
@@ -17,7 +18,6 @@ import com.yonatankarp.reroll.run.fixtures.taken
 import com.yonatankarp.reroll.run.fixtures.turnsOf
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.turn.pending
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

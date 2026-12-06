@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.play.SavedText
-import com.yonatankarp.reroll.application.save.SaveName
-import com.yonatankarp.reroll.application.save.SaveStore
+import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.output.SaveStore
 
 /**
  * Saves kept in memory, each under its name, the last written under a name in place of the one before. It counts its

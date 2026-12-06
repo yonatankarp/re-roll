@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.play.SeedSource
+import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.run.start.Seed
 
 /** The seeds given, one for each run in turn. It counts how many it has handed out. */

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.fixtures.Call
@@ -9,15 +10,14 @@ import com.yonatankarp.reroll.run.fixtures.Marked
 import com.yonatankarp.reroll.run.fixtures.aRunInTheCasino
 import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.answering
-import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.cashIn
+import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.gainLuck
 import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.started
 import com.yonatankarp.reroll.run.fixtures.toDo
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.Stacked
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

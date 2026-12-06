@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.fixtures.D6
 import com.yonatankarp.reroll.run.fixtures.THE_HOUSE
@@ -8,7 +9,6 @@ import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

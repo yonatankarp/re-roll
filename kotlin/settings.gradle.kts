@@ -21,7 +21,7 @@
 //                     A choice may ask the rule system for a check, an effect may start an encounter whose end the
 //                     story waits for, and after every scene entered the director may cut to a beat, each once.
 //                     Party draws the companions who set out with the player's character.
-//                     Depends on domain/kernel only; its tests also use testing/system-d6.
+//                     Depends on domain/kernel only; its tests also use fixtures/system-d6.
 //   domain/run        Domain: a run of one adventure under one rule system, its Game. GameState is where a
 //                     run stands (the play dice, the stack of what it waits on, the story's state, the system's), and
 //                     it changes only by applying what Happened: an event of the run's own (started, dice rolled, a
@@ -36,36 +36,44 @@
 //                     run waits on carries it on.
 //                     The log keeps each input with what it brought about. A save holds the log, so a run is taken
 //                     up again by folding it, never rolling again; a run is replayed from its seed and inputs.
-//                     Depends on domain/story (and so domain/kernel) only; its tests also use testing/system-d6.
-//   application       Use cases and the ports they need. A driver calls use cases and nothing below them.
+//                     Depends on domain/story (and so domain/kernel) only; its tests also use fixtures/system-d6.
+//   application       Use cases and the ports they need, split by role, then by subdomain. A driver calls use cases
+//                     and nothing below them.
+//                     port/input: what a driver may call, one interface per use case with its input and result types.
 //                     play: a Table is one adventure set out under its rule system, and starts a Session, which is
 //                     all a driver sees of a run: the scene as it reads, the text of each scene the last input led
 //                     into, the decision waiting, how the story ended, its seed and inputs. Answering gives the next
 //                     session or a refusal in the words a player is told; a session replays itself from its seed and
-//                     inputs. BoundTable and its session are the one place the rule system's eight classes are bound;
-//                     Table and Session have no type parameter. The ports: SeedSource (play) and ContentSource
-//                     (content: the adventures there are, and opening one onto its table). The use cases:
-//                     ListAdventures and StartRun (content), AnswerDecision and ReplayRun (play).
-//                     save: a session is written as text by its table's SaveFormat and kept in a SaveStore under its
-//                     adventure and a name; a table loads the text, taking the run up where it stood, or refuses it.
-//                     The use cases: SaveRun and LoadRun.
-//                     Depends on domain/run (and so the domain) only; its tests also use testing/system-d6.
-//   adapters/content-yaml
+//                     inputs; a table loads a session's SavedText, taking the run up where it stood, or refuses it.
+//                     The use cases: AnswerDecision and ReplayRun (play), ListAdventures and StartRun (content),
+//                     SaveRun and LoadRun (save, with SaveName and Restored).
+//                     port/output: what the application needs from outside: ContentSource (the adventures there are,
+//                     and opening one onto its table), SeedSource, SaveStore (texts kept under an adventure and a
+//                     name) and SaveFormat (a session written as text by its table). They name port/input's types,
+//                     never the other way.
+//                     usecase: each use case's implementation, named for its interface with Service after it, and
+//                     BoundTable and its session, the one place the rule system's eight classes are bound; Table and
+//                     Session have no type parameter.
+//                     Depends on domain/run (and so the domain) only; its tests also use fixtures/system-d6.
+//   adapters/output/content-yaml
 //                     Driven adapter: plugins read from YAML files, the only place YAML appears.
 //                     plugin: scanPlugins scans the roots of a storage, root by root, rules/ before adventures/, each
 //                     folder in the order of its files' paths, for plugins, and reads each plugin.yaml into a Catalog:
 //                     every manifest read, a later copy of an id too, which is what choosing a run's plugins takes;
 //                     the adventures there are; and a typed finding, in words its author reads, for each file a plugin
 //                     may not hold and each manifest that is not one of its folder. The file scan is JVM code.
-//                     Depends on domain/kernel only for now; its tests also use testing/system-d6.
-//   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
-//                     would.
+//                     Depends on domain/kernel and domain/story only for now; its tests also use fixtures/system-d6.
+//   adapters/input    Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI): none
+//                     built yet.
+//   fixtures/system-d6
+//                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Depends on domain/kernel
+//                     only, as a plugin would.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
 //                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
 //                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
-//                     manifest's precedence and drops it. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
+//                     manifest's precedence and drops it. The content adapter owes fixtures/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
 // Outside the hexagon:
@@ -85,6 +93,6 @@ include(":domain:kernel")
 include(":domain:story")
 include(":domain:run")
 include(":application")
-include(":adapters:content-yaml")
-include(":testing:system-d6")
+include(":adapters:output:content-yaml")
+include(":fixtures:system-d6")
 include(":tools:architecture")

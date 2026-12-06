@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.Risk
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.attitudeAdjusted
@@ -13,8 +15,6 @@ import com.yonatankarp.reroll.story.fixtures.log
 import com.yonatankarp.reroll.story.fixtures.luckChanged
 import com.yonatankarp.reroll.story.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.story.fixtures.toldEnded
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

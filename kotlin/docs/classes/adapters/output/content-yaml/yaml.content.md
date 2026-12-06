@@ -1,0 +1,107 @@
+# `yaml.content`
+
+The classes of `com.yonatankarp.reroll.yaml.content`, in `adapters/output/content-yaml`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Content`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
+        <<sealed interface>>
+    }
+    class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
+        +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
+        +library: Library#lt;T#gt;
+    }
+    class `Content.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `SystemFiles`~out T : ContentEntry~ {
+        <<interface>>
+        +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
+    }
+    class `Told`~out T : ContentEntry~ {
+        <<sealed interface>>
+    }
+    class `Told.Found` {
+        <<sealed interface>>
+        +file: String
+        +issue: Issue
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.Handed`~out T : ContentEntry~ {
+        +entry: T
+        +file: String
+        +kind: ContentKind
+        +plugin: PluginId
+    }
+    class `Told.InStory` {
+        <<data>>
+        +file: String
+        +finding: StoryRead.Finding
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.KindNotFolder` {
+        <<data>>
+        +entry: ContentId
+        +file: String
+        +kind: ContentKind
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.Malformed` {
+        <<data>>
+        +file: String
+        +flaw: Flaw
+        +item: Int
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.NotAList` {
+        <<data>>
+        +file: String
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.NotYaml` {
+        <<data>>
+        +file: String
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.UnknownFile` {
+        <<data>>
+        +file: String
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.UnknownFolder` {
+        <<data>>
+        +file: String
+        +folder: String
+        +message: String
+        +plugin: PluginId
+        +system: PluginId
+    }
+    class `Told.Unreadable` {
+        <<data>>
+        +file: String
+        +message: String
+        +plugin: PluginId
+        +reason: String
+    }
+    `Content` <|.. `Content.Read` : Content#lt;T, E, P, C, N#gt;
+    `Content` <|.. `Content.Refused` : Content#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `Told.Found` <|.. `Told.InStory`
+    `Told.Found` <|.. `Told.KindNotFolder`
+    `Told.Found` <|.. `Told.Malformed`
+    `Told.Found` <|.. `Told.NotAList`
+    `Told.Found` <|.. `Told.NotYaml`
+    `Told.Found` <|.. `Told.UnknownFile`
+    `Told.Found` <|.. `Told.UnknownFolder`
+    `Told.Found` <|.. `Told.Unreadable`
+    `Told` <|.. `Told.Found` : Told#lt;Nothing#gt;
+    `Told` <|.. `Told.Handed` : Told#lt;T#gt;
+```

@@ -1,23 +1,23 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.content.Opened
-import com.yonatankarp.reroll.application.content.StartRun
-import com.yonatankarp.reroll.application.content.Started
-import com.yonatankarp.reroll.application.play.AnswerDecision
-import com.yonatankarp.reroll.application.play.Answered
-import com.yonatankarp.reroll.application.play.BoundTable
-import com.yonatankarp.reroll.application.play.Session
-import com.yonatankarp.reroll.application.play.Table
+import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Table
+import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
+import com.yonatankarp.reroll.application.usecase.BoundTable
+import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.state.Game
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.D6State
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 internal val LIGHTHOUSE = PluginId.of("lighthouse")
 internal val GOBLIN_AMBUSH = PluginId.of("goblin-ambush")
@@ -63,11 +63,11 @@ internal fun aRunOf(
     adventure: PluginId,
     seed: String,
     settings: Map<SystemSetting.Id, Option.Id> = emptyMap(),
-): Session = StartRun(theShelf(), FixedSeeds(seed))(adventure, settings).session
+): Session = StartRunService(theShelf(), FixedSeeds(seed))(adventure, settings).session
 
 /** This session carried on by answering with each of [options] in turn. */
 internal fun Session.answering(vararg options: String): Session = options.fold(this) { session, option ->
-    when (val answered = AnswerDecision(session, Option.Id(option))) {
+    when (val answered = AnswerDecisionService(session, Option.Id(option))) {
         is Answered.Next -> answered.session
         is Answered.Refused -> error("The answer $option was refused: ${answered.reason.said}")
     }

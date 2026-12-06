@@ -10,7 +10,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             // The fixture rule system, so the use cases are tested over a real run. Main code names no rule system.
-            implementation(project(":testing:system-d6"))
+            implementation(project(":fixtures:system-d6"))
         }
     }
 }

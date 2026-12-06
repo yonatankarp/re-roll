@@ -2014,19 +2014,20 @@ Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
 slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30),
-slice 24 (section 31), slice 25 (section 32) and slice 26a (section 33).
+slice 24 (section 31), slice 25 (section 32) and slice 26a (section 33). The application and adapters were then
+split by role (section 34); the module paths below are as they are since.
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
 ```
-domain/kernel   <- domain/story <- domain/run <- application <- adapters/* <- app/*
-      ^-- plugins/dnd, testing/system-d6 (kernel only)
+domain/kernel   <- domain/story <- domain/run <- application <- adapters/input/*, adapters/output/* <- app/*
+      ^-- plugins/dnd, fixtures/system-d6 (kernel only)
 ```
 
 - `domain/run`: game state, the pure turn step, the start of a run, the log. No I/O, no file format.
 - `application`: one use case a file, and the ports they need. A driver (the bot, later the UI) calls use cases and
   nothing below them.
-- `adapters/*`: YAML content, JSON saves, the bot. `app/headless` wires them.
+- `adapters/output/*`: YAML content, JSON saves; `adapters/input/*`: the bot. `app/headless` wires them.
 
 TS read for this cut: `engine/run/turn.ts` (531 lines) and `engine/run/save.ts` (315) in full; `engine/tools/bot.ts`
 (222) and `engine/tools/headless.ts` (269) in full; `engine/run/loader.ts` (787) by its functions and every issue
@@ -2083,7 +2084,7 @@ methods touch typed values. What it costs:
 | S12 | precedence hook | later, with precedence (D29) | no |
 
 Slices 9, 10 and 11 are kernel-only and come first, so the D&D track is unblocked through D14 after three sittings.
-Each also edits `testing/system-d6` and `domain/story` so they still compile, as slice 8 did; nothing else changes
+Each also edits `fixtures/system-d6` and `domain/story` so they still compile, as slice 8 did; nothing else changes
 there.
 
 A seam member's reader is by nature outside the kernel. Each of these slices names its reader: a later slice here,
@@ -2111,14 +2112,14 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 | 21 | `domain/run` | the log, replay, what a save holds | 19 |
 | 22 | `application` | playing: `Table`, `Session`, two ports, four use cases | 21 |
 | 23 | `application` | saves: two ports, two use cases | 22 |
-| 24 | `adapters/content-yaml` | manifests and scanning | 12 |
-| 25 | `adapters/content-yaml` | content entries and the system's seam | 13, 24 |
-| 26a | `adapters/content-yaml` | adventures read from their story files, every issue of an adventure plugin | 15, 25 |
-| 26b | `adapters/content-yaml` | implements `ContentSource`: selection and scan issues, one table per adventure | 22, 26a |
-| 27 | `testing/system-d6-files` | d6 read from YAML | 25 |
-| 28 | `adapters/save-json` | the save format and the file store | 23 |
-| 29 | `testing/system-d6-files` | d6 written to JSON | 27, 28 |
-| 30 | `adapters/bot` | the random bot | 23 |
+| 24 | `adapters/output/content-yaml` | manifests and scanning | 12 |
+| 25 | `adapters/output/content-yaml` | content entries and the system's seam | 13, 24 |
+| 26a | `adapters/output/content-yaml` | adventures read from their story files, every issue of an adventure plugin | 15, 25 |
+| 26b | `adapters/output/content-yaml` | implements `ContentSource`: selection and scan issues, one table per adventure | 22, 26a |
+| 27 | `fixtures/system-d6-files` | d6 read from YAML | 25 |
+| 28 | `adapters/output/save-json` | the save format and the file store | 23 |
+| 29 | `fixtures/system-d6-files` | d6 written to JSON | 27, 28 |
+| 30 | `adapters/input/bot` | the random bot | 23 |
 | 31 | `app/headless` | wiring. **MILESTONE A** | 26, 27, 29, 30 |
 
 12 and 13 can run beside 9 to 11. 24 can start after 12. 20 and 21 can run side by side. 30 needs only 23.
@@ -2482,7 +2483,7 @@ the module depends on `domain/kernel` only until 26 implements `ContentSource`; 
 the scan's folder check and `Catalog.adventures`, and the manifest model does not gain it; `ContentSource.adventures()`
 is 26's, since `open` is, and it hands on `Catalog.adventures`; `Issue` is a data class).
 
-- Module `adapters/content-yaml` (new; depends on `application`), package `yaml.plugin`. JVM file access.
+- Module `adapters/output/content-yaml` (new; depends on `application`), package `yaml.plugin`. JVM file access.
   The YAML library is chosen here and enters `libs.versions.toml`.
 - Roots, the kind folders (`rules/`, `adventures/`), folder equals id, kind equals folder, `plugin.yaml` to
   `PluginManifest` with the TS defaults (`requires: []`), a malformed file or manifest as an `Issue` with the TS
@@ -2511,7 +2512,7 @@ inside the item, the adapter adding the file and the item's place, so there is n
 gives `Issue`s, since `Opened.Refused` takes them; files in a plugin's own folder, "unknown file" among them, are
 26's; world lore folders are of no kind).
 
-- Module `adapters/content-yaml`, package `yaml.content`.
+- Module `adapters/output/content-yaml`, package `yaml.content`.
 - `SystemFiles<…>`: what a rule system supplies to be read from YAML. In this slice: `system`, and `entry(folder,
   node)`: sealed decoded entry or findings. `Node` is the adapter's own small tree (map, list, scalar, with the file
   and place for an issue), so a system's decoders do not see the YAML library.
@@ -2538,7 +2539,7 @@ and merged with the scan's issues, a root outside the storage, one table per adv
 line between them: 26a is everything one run's plugins give once its selection is chosen; 26b is choosing it and
 what a refused choice tells.
 
-- Module `adapters/content-yaml`, package `yaml.adventure`.
+- Module `adapters/output/content-yaml`, package `yaml.adventure`.
 - `SystemFiles` gains `check(node)`, `encounter(node)`, `effect(name, args)`, `predicate(name, args)`.
 - The story files (`adventure`, `scenes`, `npcs`, `factions`, `secrets`, `variants`, `beats`, `encounters`) to the
   story's parts, then `Adventure.of`. The adapter supplies every zod default (`by`, `atLeast`, `weight` 1; attitude
@@ -2563,8 +2564,8 @@ what a refused choice tells.
 
 #### 27. testing/system-d6-files: d6 read from YAML
 
-- Module `testing/system-d6-files` (new; depends on `testing/system-d6` and `adapters/content-yaml`). It also adds
-  d6's two content classes to `testing/system-d6`: `Foe` (menace 1 to 6, an optional trick) and `Trick`, and
+- Module `fixtures/system-d6-files` (new; depends on `fixtures/system-d6` and `adapters/output/content-yaml`). It also adds
+  d6's two content classes to `fixtures/system-d6`: `Foe` (menace 1 to 6, an optional trick) and `Trick`, and
   `D6Encounter.references` (its foes).
 - `D6Files : SystemFiles<…>`: `foes`, `tricks`, `{risk: low}`, an encounter, `d6:gainLuck`, `d6:hasLuck`.
 - Oracle: the TS fixture's schemas over the same nodes; entry counts by kind from the TS registry for the d6 packs;
@@ -2573,7 +2574,7 @@ what a refused choice tells.
 
 #### 28. adapters/save-json: the save format and the file store
 
-- Module `adapters/save-json` (new; depends on `application`), package `json.save`. The JSON library enters
+- Module `adapters/output/save-json` (new; depends on `application`), package `json.save`. The JSON library enters
   `libs.versions.toml` here.
 - `SystemJson<…>`: what a rule system supplies to be written to JSON and read back: its state, frames, resumes and
   events, each an exhaustive `when` over its own sealed classes.
@@ -2593,13 +2594,13 @@ what a refused choice tells.
 
 #### 29. testing/system-d6-files: d6 written to JSON
 
-- Module `testing/system-d6-files`. `D6Json : SystemJson<…>`: `D6State`, `D6Frame`, `ChooseCost`, `LuckChanged`.
+- Module `fixtures/system-d6-files`. `D6Json : SystemJson<…>`: `D6State`, `D6Frame`, `ChooseCost`, `LuckChanged`.
 - Tests: every frame and event d6 emits in its own tests survives a round trip; a save made while d6 waits on the
   cost decision loads and resumes into the same frame.
 
 #### 30. adapters/bot: the random bot
 
-- Module `adapters/bot` (new; depends on `application`), package `bot`.
+- Module `adapters/input/bot` (new; depends on `application`), package `bot`.
 - `playRun` and `testAdventure` over `StartRun`, `AnswerDecision` and `ReplayRun`: its own dice (`"$seed:bot"`), one
   option at random, a decision limit; the outcome (ending, dead end, defeat, too long); the report (runs, failures
   with seed and inputs, endings by last scene, defeats, scenes never visited); "Replay diverged" when the replayed
@@ -2826,7 +2827,7 @@ Could not place, because each waits on something no slice here brings:
   the game state.
 - **Tooling**: check-pack, lint, coverage, the importer, narration.
 - **`suspend` ports**, when a browser target is added.
-- **`adapters/compose-ui`, `app/desktop`.**
+- **`adapters/input/compose-ui`, `app/desktop`.**
 
 ### 14.6 Old slice numbers
 
@@ -8108,3 +8109,46 @@ above.
 - The adapter now has zod's words for a number out of range (`TooSmall`, `TooBig`, `NotPositive`), not whole
   (`NotWhole`), past `Int` (`AboveWhole`, `BelowWhole`), a value not one of a list (`NotOneOf`), text too short
   (`TooShort`), a list too short (`TooFew`) and a slug; `UnknownKeys` stays internal until 27 makes it public.
+
+## 34. Restructure by role
+
+A move and a split after slice 26a (`3626111`), with no behaviour change, at the owner's word that the application's
+ports did not say which were input and which output. `rename-map.md`, "Restructure by role", lists every old name and
+path with its new one.
+
+### What moved
+
+- `application` splits by role, then by subdomain. `port.input` (`content`, `play`, `save`) is what a driver may call:
+  one interface per use case, keeping its name (`StartRun`), with its input and result types. `port.output` is what the
+  application needs from outside: `ContentSource`, `Opened`, `SeedSource`, `SaveStore`, `SaveFormat`. `usecase` holds
+  each use case's implementation, named for its interface with `Service` after it (`StartRunService`; the two that
+  hold nothing, `AnswerDecisionService` and `ReplayRunService`, are objects), and `BoundTable` and `BoundSession`.
+- `Table`, `Loaded` and `SavedText` stay with `Session` in `port.input.play`. A driver holds a `Table` once an
+  adventure is open, and `port.output` names it (`Opened.Ready`) and `SavedText` (`SaveStore`, `SaveFormat`). With
+  `SavedText` in `port.output`, as first proposed, `port.input.play` (`Session.saved`, `Table.load`) and `port.output`
+  would read each other. As built, `port.output` reads `port.input`, never the other way, and the package graph has no
+  cycle (`./gradlew check`).
+- `adapters/content-yaml` is `adapters/output/content-yaml` (`:adapters:output:content-yaml`); its packages are
+  unchanged. Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI) will go under
+  `adapters/input/`; no empty module was made for them. No folder or package is named `in` or `out`: `in` is a Kotlin
+  keyword.
+- `testing/system-d6` is `fixtures/system-d6` (`:fixtures:system-d6`), package `fixtures.d6`: `fixtures/` holds the
+  rule systems only tests use, which never ship.
+- `testing/blackbox` stays. It is recorded data, not a module or a fixture rule system; the old game's recorder
+  (`app/cli/record-blackbox.ts`) writes there by default, and `blackbox.md` already plans the test packs under
+  `kotlin/testing/` (open question 4). Moving it would change the recorder, `npm run blackbox:check` and the docs for
+  no gain.
+- Rule 5: each use-case interface is read in main code by its implementation, and will be read by the drivers. The
+  tests run against the implementations.
+- `ci.yml` runs `./gradlew check` in `kotlin/` and names no module, so it is unchanged.
+
+### Proof
+
+- Tests, before (`3626111`) and after, from the JUnit results of `./gradlew check --rerun-tasks`, listed by module,
+  target, class and name: the same 960 lines (kernel 217, story 202, run 243, application 111, content-yaml 137,
+  system-d6 21, tools/architecture 29). No stale result was counted: every result file names a class with a source.
+- Each of the 148 test files that moved or changed differs from its old self only in its package line, its imports
+  and the use cases it builds (`StartRun(…)` is now `StartRunService(…)`), checked by comparing the files with those
+  lines taken out and the six `Service` names mapped back.
+- `git diff -M` shows every moved file as a rename, except where a use case's class became an interface and a
+  `…Service`: git pairs the old file with whichever of the two holds more of it, or, for the shortest, with neither.

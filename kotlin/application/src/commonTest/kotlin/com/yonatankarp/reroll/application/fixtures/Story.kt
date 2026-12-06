@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.scene.Clock
@@ -11,7 +12,6 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.story.scene.StoryEffect
-import com.yonatankarp.reroll.testing.d6.GainLuck
 
 // What an adventure of the application's tests says happens, by the slugs the adventure writes.
 

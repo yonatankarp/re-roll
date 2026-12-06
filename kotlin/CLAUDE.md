@@ -9,11 +9,15 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, 
 - `domain/kernel`: ids, versions, dice, and the seam a rule system implements.
 - `domain/story`: the adventure model, story state and events, findings, frames.
 - `domain/run`: a run's game state, the fold of what happens in it, the opening of a run, settling it, a turn: the decision it waits on, answering it, the start, and the system's own turns, answered by its policy; and the log: replay, what a save holds, and resume.
-- `application`: use cases and the ports they need. The bot and the UI call use cases and nothing below them. Built: playing (`play`: `Table`, `Session`, answering and replaying; `content`: listing adventures and starting a run) and saves (`save`: saving a run and loading it, through a `SaveStore` and the table's `SaveFormat`).
-- `adapters/content-yaml`: plugins read from YAML files. Built: scanning the roots of a storage for plugins and reading each one's manifest (`yaml.plugin`: `scanPlugins`, `Catalog`), a run's content entries, through the seam a rule system implements to be read from YAML (`yaml.content`: `readContent`, `SystemFiles`), and each adventure plugin's story files into its adventure, the rule system's parts through `StoryFiles` (`yaml.adventure`), on the JVM; opening a run (`ContentSource`) to come.
-- `adapters/*` (to come): JSON saves, the bot, the Compose UI.
+- `application`: use cases and the ports they need. The bot and the UI call use cases and nothing below them.
+  - `port/input`: what a driver may call, one interface per use case with its input and result types, by subdomain: `play` (`Table`, `Session`, `AnswerDecision`, `ReplayRun`), `content` (`ListAdventures`, `StartRun`), `save` (`SaveRun`, `LoadRun`).
+  - `port/output`: what the application needs from outside: `ContentSource`, `SeedSource`, `SaveStore`, `SaveFormat`. It names `port/input`'s types, never the other way.
+  - `usecase`: the implementations of `port/input`, each named for its interface with `Service` after it (`StartRun` is implemented by `StartRunService`), and `BoundTable` and `BoundSession`. Each use-case interface is read in main code by its implementation (rule 5), and by the drivers once they are built; tests run against the implementation.
+- `adapters/output/content-yaml`: plugins read from YAML files. Built: scanning the roots of a storage for plugins and reading each one's manifest (`yaml.plugin`: `scanPlugins`, `Catalog`), a run's content entries, through the seam a rule system implements to be read from YAML (`yaml.content`: `readContent`, `SystemFiles`), and each adventure plugin's story files into its adventure, the rule system's parts through `StoryFiles` (`yaml.adventure`), on the JVM; opening a run (`ContentSource`) to come.
+- `adapters/input` (to come): the driving adapters: the headless runner, the bot, the black-box runner, the Compose UI. `adapters/output` (to come): JSON saves.
 - `plugins/dnd`: the D&D 5.5e rule system. It depends on `domain/kernel` only.
-- `testing/system-d6`: a small rule system for tests.
+- `fixtures/system-d6`: a small rule system for tests. `fixtures/` holds test-only rule systems; nothing that ships depends on it.
+- `testing/blackbox`: the black-box cases recorded from the old game; data, no module.
 - `tools/architecture`: generates the class diagrams and the package graph in `docs/` from every other module. Outside the hexagon; nothing depends on it.
 - `domain/` is a folder, not a module. Each layer is its own Gradle module so the compiler enforces which way dependencies point.
 - Packages live under `com.yonatankarp.reroll`.
@@ -49,7 +53,7 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, 
 
    A throwing case binds `val actual = assertFailsWith<…> { … }.message` under `// When`. A table test keeps its table, with an expected column, under `// Given`. Shared setup comes from named fixtures with overridable defaults. Collaborators are hand-written fakes that implement the real interface, each in its own test file. No mocking library.
 10. **Nesting.** A value object that obviously belongs to exactly one type is nested in it and loses the owner's prefix: `Encounter.Id`, `Clock.Threshold`, `Dice.Roll`, not `EncounterId`, `ClockThreshold`, `DiceRoll`. One shared by several types, or with no owning type, stays top-level.
-11. **Packages by subdomain.** Inside a module, packages are named for subdomains in the domain's own vocabulary, never by building-block kind (`valueobjects`, `entities`), and never in a cycle. The parts of one aggregate stay in one package: the adventure's scenes, clocks, NPCs, secrets and effects refer to each other by id, so they live together, and run state lives apart from them.
+11. **Packages by subdomain.** Inside a module, packages are named for subdomains in the domain's own vocabulary, never by building-block kind (`valueobjects`, `entities`), and never in a cycle. The one exception: the application and the adapters split by role first (`port/input`, `port/output`, `usecase`; `adapters/input`, `adapters/output`), then by subdomain. Never `in` or `out`: `in` is a Kotlin keyword. The parts of one aggregate stay in one package: the adventure's scenes, clocks, NPCs, secrets and effects refer to each other by id, so they live together, and run state lives apart from them.
 12. **Closed sets are types.** Where the rules allow only certain values, use an enum or sealed type, not a number or a string: a die the rules name is one of d4, d6, d8, d10, d12, d20, d100 (`Die`), never an arbitrary `Int`. Picking one of N options is not a die and stays on the kernel's `Dice.roll(Int)`.
 
 ## How a slice is done

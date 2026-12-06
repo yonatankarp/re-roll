@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.content.ContentSource
-import com.yonatankarp.reroll.application.content.Opened
+import com.yonatankarp.reroll.application.port.output.ContentSource
+import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 
 /**

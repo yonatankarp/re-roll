@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.run.fixtures.Archivist
@@ -22,8 +24,6 @@ import com.yonatankarp.reroll.run.fixtures.story
 import com.yonatankarp.reroll.run.fixtures.turnsOf
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.Stacked
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

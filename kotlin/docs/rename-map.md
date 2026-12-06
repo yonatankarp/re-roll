@@ -1067,3 +1067,83 @@ a story's place by name; `Luck`, d6's rules as a condition asks them), `adventur
 `ShippedAdventuresTest`, `ShippedStoriesTest`, `DifferencesTest`. `content/Coins.kt`'s `content` reads with `D6Story`.
 `story`'s `AdventureContentTest` gains `an adventure that does not hold together names the rule systems content all
 the same`.
+
+## Restructure by role
+
+The application and the adapters split by role first, then by subdomain (`kotlin/CLAUDE.md`, rule 11), and the test
+rule system moved under `fixtures/`. No behaviour changed: the same 960 tests by module, class and name, before and
+after. A branch cut before it is brought up to date by replacing the left column with the right one, in this order:
+modules, packages, then each type's import.
+
+### Gradle modules and folders
+
+| Old | New |
+|---|---|
+| `:adapters:content-yaml` (`kotlin/adapters/content-yaml`) | `:adapters:output:content-yaml` (`kotlin/adapters/output/content-yaml`) |
+| `:testing:system-d6` (`kotlin/testing/system-d6`) | `:fixtures:system-d6` (`kotlin/fixtures/system-d6`) |
+| `kotlin/testing/blackbox` | unchanged: data, no module |
+| `docs/classes/adapters/content-yaml/*.md` | `docs/classes/adapters/output/content-yaml/*.md` |
+| `docs/classes/testing/system-d6/testing.d6.md` | `docs/classes/fixtures/system-d6/fixtures.d6.md` |
+| `docs/classes/application/application.{content,play,save}.md` | `docs/classes/application/application.{port.input.content,port.input.play,port.input.save,port.output,usecase}.md` |
+
+Driving adapters go under `adapters/input/`, driven ones under `adapters/output/`. None is named `in` or `out`, since
+`in` is a Kotlin keyword.
+
+### Packages
+
+| Old | New |
+|---|---|
+| `com.yonatankarp.reroll.testing.d6` | `com.yonatankarp.reroll.fixtures.d6` (every type unchanged) |
+| `com.yonatankarp.reroll.application.content` | split into `application.port.input.content` and `application.port.output` |
+| `com.yonatankarp.reroll.application.play` | split into `application.port.input.play`, `application.port.output` and `application.usecase` |
+| `com.yonatankarp.reroll.application.save` | split into `application.port.input.save` and `application.port.output` |
+| `com.yonatankarp.reroll.yaml.*` | unchanged |
+
+### Every application type
+
+The six use cases became interfaces of the same name in `port.input`. Each is implemented in `usecase` by a class (or,
+where it holds nothing, an object) named for it with `Service` after it. Code that built a use case, `StartRun(content, seeds)`,
+now builds its implementation, `StartRunService(content, seeds)`; code that called `AnswerDecision(session, option)`
+or `ReplayRun(session)` now calls `AnswerDecisionService(…)` or `ReplayRunService(…)`.
+
+| Old (`com.yonatankarp.reroll.application.…`) | New (`com.yonatankarp.reroll.application.…`) |
+|---|---|
+| `content.ListAdventures` (class) | `port.input.content.ListAdventures` (interface); `usecase.ListAdventuresService` (class) |
+| `content.StartRun` (class) | `port.input.content.StartRun` (interface); `usecase.StartRunService` (class) |
+| `content.Started` | `port.input.content.Started` |
+| `content.ContentSource` | `port.output.ContentSource` |
+| `content.Opened` | `port.output.Opened` |
+| `play.AnswerDecision` (object) | `port.input.play.AnswerDecision` (interface); `usecase.AnswerDecisionService` (object) |
+| `play.ReplayRun` (object) | `port.input.play.ReplayRun` (interface); `usecase.ReplayRunService` (object) |
+| `play.Session` | `port.input.play.Session` |
+| `play.Answered` | `port.input.play.Answered` |
+| `play.Table` | `port.input.play.Table` |
+| `play.Loaded` | `port.input.play.Loaded` |
+| `play.SavedText` | `port.input.play.SavedText` |
+| `play.SeedSource` | `port.output.SeedSource` |
+| `play.SaveFormat` | `port.output.SaveFormat` |
+| `play.BoundTable` | `usecase.BoundTable` |
+| `play.BoundSession` (internal) | `usecase.BoundSession` (internal) |
+| `save.SaveRun` (class) | `port.input.save.SaveRun` (interface); `usecase.SaveRunService` (class) |
+| `save.LoadRun` (class) | `port.input.save.LoadRun` (interface); `usecase.LoadRunService` (class) |
+| `save.Restored` | `port.input.save.Restored` |
+| `save.SaveName` | `port.input.save.SaveName` |
+| `save.SaveStore` | `port.output.SaveStore` |
+
+`Table`, `Loaded` and `SavedText` stay with `Session` in `port.input.play`: `Table.load` takes a `SavedText` and gives
+`Loaded`, `Session.saved` gives a `SavedText`, and `port.output` (`Opened.Ready`'s table, `SaveStore`'s texts) reads
+them. Were `SavedText` in `port.output`, `port.input.play` and `port.output` would read each other.
+
+### Test sources
+
+Every test class keeps its name; only package lines, imports and the use cases built (`…Service`) changed.
+
+| Old (`application/src/commonTest/…/application/`) | New |
+|---|---|
+| `content/ListAdventuresTest.kt`, `content/StartRunTest.kt` | `usecase/` |
+| `content/RefusedTest.kt` | `port/input/content/` |
+| `play/ReplayRunTest.kt`, `play/SessionAnswerTest.kt`, `play/SessionEqualityTest.kt`, `play/SessionRefusedTest.kt`, `play/SessionStartTest.kt`, `play/SessionToldTest.kt` | `usecase/` |
+| `play/LoadedTest.kt`, `play/SavedTextTest.kt` | `port/input/play/` |
+| `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`, `save/LoadRunSeedTest.kt`, `save/SaveRunTest.kt` | `usecase/` |
+| `save/RestoredTest.kt`, `save/SaveNameTest.kt` | `port/input/save/` |
+| `fixtures/*` | unchanged |
