@@ -70,7 +70,7 @@
 //                     only, as a plugin would.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
-//   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
+//   adapters/output/* Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
 //                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
 //                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
 //                     manifest's precedence and drops it. The content adapter owes fixtures/system-d6 its Foe (menace 1 to 6) and Trick entries, and the

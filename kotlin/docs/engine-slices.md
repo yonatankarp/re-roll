@@ -8138,8 +8138,8 @@ path with its new one.
   (`app/cli/record-blackbox.ts`) writes there by default, and `blackbox.md` already plans the test packs under
   `kotlin/testing/` (open question 4). Moving it would change the recorder, `npm run blackbox:check` and the docs for
   no gain.
-- Rule 5: each use-case interface is read in main code by its implementation, and will be read by the drivers. The
-  tests run against the implementations.
+- Rule 5: each use-case interface is read in main code by its implementation. The tests run against the
+  implementations.
 - `ci.yml` runs `./gradlew check` in `kotlin/` and names no module, so it is unchanged.
 
 ### Proof

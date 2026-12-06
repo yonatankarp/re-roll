@@ -764,13 +764,13 @@ flowchart LR
 
 Driving side:
 
-| Port | Kind | Implemented by | Driven by | Status | Plan |
-|---|---|---|---|---|---|
-| `AnswerDecision`, `ReplayRun` (`port.input.play`) | driving ports (use cases) | `AnswerDecisionService`, `ReplayRunService` | `adapters/input/bot` and the black-box adapter (planned) | built | [22][p22] |
-| `ListAdventures`, `StartRun` (`port.input.content`) | driving ports (use cases) | `ListAdventuresService`, `StartRunService` | the same | built | [22][p22] |
-| `SaveRun`, `LoadRun` (`port.input.save`) | driving ports (use cases) | `SaveRunService`, `LoadRunService` | the black-box adapter, the UI (planned) | built | [23][p23] |
-| `Table`, `Session` (`port.input.play`) | what a driver holds of an adventure and a run | `BoundTable`, `BoundSession` (`usecase`) | every driver | built | [22][p22] |
-| black-box contract (`blackbox/1`) | driving adapter beside the bot, calling only the use cases above | the black-box adapter; its runner replays `kotlin/testing/blackbox/cases`. `Session` gives every field of the core screen (engine-slices.md, section 29), `SaveRun` and `LoadRun` its `save`, `load` and `noSuchSave` (section 30) | the black-box runner | planned, after slices 24 to 27 | [blackbox.md][bb], [31][p31] |
+| Port | Kind | Implemented by | Status | Plan |
+|---|---|---|---|---|
+| `AnswerDecision`, `ReplayRun` (`port.input.play`) | driving ports (use cases) | `AnswerDecisionService`, `ReplayRunService` | built | [22][p22] |
+| `ListAdventures`, `StartRun` (`port.input.content`) | driving ports (use cases) | `ListAdventuresService`, `StartRunService` | built | [22][p22] |
+| `SaveRun`, `LoadRun` (`port.input.save`) | driving ports (use cases) | `SaveRunService`, `LoadRunService` | built | [23][p23] |
+| `Table`, `Session` (`port.input.play`) | what a driver holds of an adventure and a run | `BoundTable`, `BoundSession` (`usecase`) | built | [22][p22] |
+| black-box contract (`blackbox/1`) | driving adapter beside the bot, calling only the use cases above | the black-box adapter; its runner replays `kotlin/testing/blackbox/cases`. `Session` gives every field of the core screen (engine-slices.md, section 29), `SaveRun` and `LoadRun` its `save`, `load` and `noSuchSave` (section 30); replayed by the black-box runner | planned, after slices 24 to 27 | [blackbox.md][bb], [31][p31] |
 
 Driven side:
 
