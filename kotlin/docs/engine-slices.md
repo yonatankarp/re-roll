@@ -4914,7 +4914,7 @@ first, with the verdict each got. Files not listed are under 150 lines of scenar
 | story `AfterEncounterTest` | 387, now 291 | reworked | One test held 240 generated rows, every encounter by every rest by every story. Now 17 scenarios from the ford: a win, a defeat, a flight, each with and without a plan of the adventure's. |
 | story `AdventureTest` | 727, now four files of 132 to 255 | reworked (split) | Thirteen scenario tests that read well, in one file twice too long, and `finds everything wrong at once in the order it looks` is 120 lines. Split by behaviour: unknown names, flags and what only the rule system knows, the order of listing, what is kept from the caller. |
 | story `RunFrameTest` | 443, now four files of 113 to 304 | reworked | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
-| story `PlaythroughTest` | 366 | needs rework | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
+| story `PlaythroughTest` | 366, now two files of 146 and 249 | reworked | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
 | story `ResolveCheckTest` | 366 | needs rework | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
 | story `StartEncounterTest` | 284 | needs rework | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
 | story `PartyTest` | 235 | table justified, to trim | `DRAWN` is one behaviour over seeds and party sizes, and a seed's rolls can only be pinned by rows. 110 lines of it is more than the defects need. |
@@ -4997,3 +4997,22 @@ story or by another amount, and three of them are kept with an effect after them
 effect after them, 7 are kept: one of each kind of effect, and one whose clock sets off a threshold. All 21 trails
 are kept. The tables that remain are a range of one behaviour: the
 amounts an attitude or a resource moves by, the steps of a clock, the scene a clue is for, the kinds of effect.
+
+#### `PlaythroughTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `PlaythroughTest.kt` 366 lines | `PlaythroughTest.kt` 146, `PlaythroughFightsTest.kt` 249, `AtTheFord.kt` 74 |
+| Tests | 3, each over all eight trails through five maps (`TRAILS`, `TURNS`, `ASKED`, `STARTED`, `CHECKS`) | 8, one for each trail, with its turns, what the die was asked, and each encounter and check handed over beside it |
+| | The 452 mutants of the `frame` package | 439 killed, 5 alive, 8 do not compile; 291 killed by a test of `PlaythroughTest`, 1 by it alone | the 177 killed only by tests of the five files: 177 killed | |
+
+- `PlaythroughTest` (3): checks, beats and the road
+  (`a story cut to two beats on the way in goes on through a won fight and a wade to the road`,
+  `two missed wades bring the flood up until the late beat can fire`).
+- `PlaythroughFightsTest` (5): fights won, lost and fled
+  (`a party beaten by the wolves and then by the keeper is left with no way on`,
+  `a flight with nothing planned comes back into the scene where the director has its turn again`).
+- `AtTheFord.kt`: a `Trail` (where it starts, the player's luck, how checks come out and fights end, the dice, the
+  answers), `played(trail)`, and `Played`, which a test compares whole.
+
+Every turn, count, option and check is the one the maps held for the trail, carried over; nothing was left out.
