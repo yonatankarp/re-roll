@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -145,14 +146,23 @@ fun aFight(
 /** What a fight's start came to, as a test compares it: what happened, and every die rolled for it. */
 data class Begun(val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Roll>)
 
-/** What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement]. */
-fun aStart(encounter: DndEncounter, monsters: List<Actor>, order: List<ActorId>, placement: Placement) = listOf(
+/**
+ * What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement], at the
+ * party's [share] of damage it was weighed at, null for the difficulty's own.
+ */
+fun aStart(
+    encounter: DndEncounter,
+    monsters: List<Actor>,
+    order: List<ActorId>,
+    placement: Placement,
+    share: PartyShare? = null,
+) = listOf(
     Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
     Occurrence.Own(
         DndEvent.CombatStarted(
             encounter.id, monsters, order, placement,
             encounter.battlemap?.terrain ?: openGround(placement.grid.width, placement.grid.height),
-            NO_WAY_OUT, encounter.loot, partyShare = null,
+            NO_WAY_OUT, encounter.loot, share,
         ),
     ),
 )

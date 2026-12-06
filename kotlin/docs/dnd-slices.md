@@ -2677,6 +2677,67 @@ Owed by later slices (from D20a):
   replays' injected share becoming the computed one. A bot playing the player: fleeing when the foes outlast the party. The slices that model heals, areas, slot spells, reactions and the
   rest above: their branches of the monster policy.
 
+Deviations (D20b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mutate-dnd-d20b-a.out` to `-e.out`):
+- Split: D20b is the judge's threat and pressure and the share of damage a fight starts at (`worth.ts` `makeJudge`'s
+  `threat` and `pressure`, `damageToPartyFor`, `MOST_PRESSURE`, and `combat/start.ts` writing it). D20c is the party's
+  policy: `partyChoice`, `approach`, picking up, stabilising, the off-hand attack, Cunning Action, the rest of the
+  judge (`worth`, `freeThreat`, `hardestRound`, `horizon`, `slotPrice`, `dodgeWorth`, `damageWorth`), and the bot
+  fleeing D20a owes.
+- What the oracle shows (TS `makeJudge(...).threat`, `.pressure` and `damageToPartyFor` on fights set up by hand, and
+  `startEncounter` on the shipped fights with each pregen at each difficulty):
+  - A creature's threat: of each action costing the action that harms, its routine's average damage on each of its
+    first six foes still standing in the Initiative order, summed and divided by their number; the best such action;
+    a foe's times the party's share (the fight's, else the difficulty's). Average damage is the chance to hit, on a d20
+    with the judge's edge (`withEdge`), times each damage part's average (dice at their middle face) as the target
+    takes it (`finalDamage`, Resistance rounding the half down, never below 0 per part), with a stat block's extra dice
+    on Advantage added past the target's defences, all times 1.05 for Critical Hits. The chance is (21 less the Armor
+    Class plus the bonus, which carries Exhaustion's penalty) over 20, kept within 0.05 and 0.95.
+  - The judge's edge: Advantage from the attacker's Vex, the target opened by Help, an Invisible attacker, a Blinded
+    target, a target Paralyzed, Petrified, Restrained, Stunned or Unconscious (the conditions only), or a Prone target
+    close (within 5 feet, or any melee attack reaching 5 feet, as it steps beside); Disadvantage from a ranged attack
+    with a foe standing and not Incapacitated within 5 feet, a Dodging target, a grapple by another, a Prone target
+    not close, Sap, an attacker Frightened, Poisoned, Prone, Restrained or Blinded, or an Invisible target.
+  - Pressure: the foes' Hit Points over the party's threat (at least 1), over the party's Hit Points over the foes'
+    threat (at least 1), the latter at least 0.5. The share: the party not down (none: the difficulty's), the player's
+    frailty (the party's Hit Points over the player's times their number, at least 1, unless the player is down), and
+    past the difficulty's most (story 0.2, normal 0.8, hard 1) the share falls to the difficulty's times the most over
+    the pressure; at or under it the fight keeps the difficulty's. Weighed once on the fight just started.
+  - Every shipped fight with the fighter or the cleric starts lowered, at the shares the replays were recorded at.
+- Built: `system/Threat.kt` (`threat`), `system/LikelyEdge.kt`, `system/Pressure.kt`, `system/WeighedShare.kt`,
+  `DamageResponse.takenOnAverage`, `Difficulty.mostPressure`; fight start writes the weighed share into
+  `CombatStarted.partyShare`; `grappledAwayFrom` is shared with the attack roll. The replays no longer inject a share:
+  `ReplayShareTest` checks that each fight begins at the share its replay was recorded at, and the replays play on it.
+- Deliberate differences and choices:
+  - The plan's `object AverageDice : Dice` can't exist (Kotlin's dice give whole numbers); averages come from
+    `Amount.doubledAverage`, halved.
+  - Not played, as no modelled content reaches it: save, automatic and area damage (the wizard's Magic Missile is TS's
+    best for the wizard, so the wizard's threat differs), Sneak Attack (not modelled at all; TS counts it for a rogue
+    with an ally beside the target), riders and damage bonuses, on-hit saves, a prone-on-hit routine, Eye Rays and
+    their holds, legendary actions, pack tactics, Steady Aim, zones and flags beyond Vex, Sap and Help, familiars, and
+    fog (TS weighs only the foes the party sees, and lowers the share again as the fog lifts).
+  - A levelled spell always counts as affordable: no levelled spell is cast yet, so no slot is ever spent.
+  - The edge's branches past fight start (Vex, Sap, Help, Dodge, the conditions) are built and tested whole although
+    fight start is their only reader today; D20c's judge reads them in the middle of a fight.
+- Earlier slices' tests changed: three `FightStartTest` starts now expect their weighed shares (the oracle's 0.6, 0.48
+  and 0.6), `aStart` takes a share, `HitShareTest`'s private `at` gave way to `JudgeFixture`'s, and `ReplayFixture`'s
+  `aFightBegun` takes a replay and begins the fight as the rules do.
+- Tests: 75 new in `ThreatAttackerEdgeTest` (18), `ThreatTargetEdgeTest` (15), `ThreatDamageTest` (19),
+  `ThreatFoesTest` (7), `WeighedShareTest` (15) and `ReplayShareTest` (1, a row per replay). Each expected value is the
+  oracle's double, compared exactly. The best action is tested first (the longsword), in the middle (a spear goblin's
+  scimitar at a prone fighter) and last (the Unarmed Strike at a goblin resisting slashing); the six foes weighed with
+  the deciding foe first, sixth and seventh; the foe crowding an archer first, in the middle and last of three. The made-up archer and pike keep the goblin warrior's 1d4, so their
+  oracle copies keep its passives where Advantage comes in.
+- Mutation: 66 mutants against these classes, `ReplayShareTest` and `FightStartTest`, the control (D15's run-up)
+  surviving; all 65 others killed (the two at fight start by `ReplayShareTest` too), seven of them after new tests (a
+  pike's 10-foot reach at a prone fighter, an archer beside its own ally, the party's and the foes' threat floored at
+  1, a fight pressed exactly to normal's most, and the foe crowding an archer first or in the middle).
+
+Owed by later slices (from D20b):
+- D20c: the party's policy and the rest of the judge (above), and a bot playing the player that flees when the foes
+  outlast the party. The slices that model Sneak Attack, saves and areas, legendary actions and fog: their part of the
+  threat. D21: a levelled spell counted only while a slot is left.
+
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
  - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,
    who an area catches (cover, walls). TS: `combat/effects/costs.ts`, `combat/effects/targets.ts`,

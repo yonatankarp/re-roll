@@ -1,9 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.character.Pregen
-import com.yonatankarp.reroll.dnd.difficulty.PartyShare
-import com.yonatankarp.reroll.dnd.encounter.DndEncounter
-import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -19,22 +15,15 @@ private val FIGHTS = mapOf("roadside" to ROADSIDE_FIGHT, "rearguard" to REARGUAR
 
 private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER)
 
-/** [pregen]'s run at [difficulty] once [encounter] has begun on start-0, at the fight's weighed [share]. */
-private fun aFightBegun(encounter: DndEncounter, pregen: Pregen, difficulty: String, share: Double): DndState {
-    val run = THE_RULES.createRun(setup(mapOf(DIFFICULTY to Option.Id(difficulty))))
+/** [replay]'s run at its difficulty once its fight has begun on start-0, at the share of damage the fight was weighed at. */
+fun aFightBegun(replay: Replay): DndState {
+    val run = THE_RULES.createRun(setup(mapOf(DIFFICULTY to Option.Id(replay.difficulty))))
     val chosen = run.after(
-        THE_RULES.runFrame(requireNotNull(THE_RULES.nextDecision(run)).answered(optionFor(pregen)), run, noDice()).events,
+        THE_RULES.runFrame(
+            requireNotNull(THE_RULES.nextDecision(run)).answered(optionFor(PREGENS.getValue(replay.pregen))), run, noDice(),
+        ).events,
     )
-    val begun = chosen.fighting(encounter, "start-0")
-    val combat = checkNotNull(begun.combat)
-    return DndState(
-        begun.actors.values.toList(), begun.gold, begun.difficulty,
-        Combat(
-            combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
-            combat.options, combat.loot, combat.calmRounds, emptyMap(), PartyShare.of(share),
-            combat.dropped,
-        ),
-    )
+    return chosen.fighting(FIGHTS.getValue(replay.encounter), "start-0")
 }
 
 /** The script's answer: the first attack at a foe on offer, else a Death Saving Throw, else the end of the turn. */
@@ -56,7 +45,7 @@ private fun DndState.scripted(decision: Decision<DndFrame, DndResume>): Option.I
  * answer ("> who: answer", with "(asked)" for a decision a frame asked) and each move.
  */
 fun replayed(replay: Replay, monstersByPolicy: Boolean): List<String> {
-    var state = aFightBegun(FIGHTS.getValue(replay.encounter), PREGENS.getValue(replay.pregen), replay.difficulty, replay.share)
+    var state = aFightBegun(replay)
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
     val frames = ArrayDeque<DndFrame>()

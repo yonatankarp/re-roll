@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.damage
 
+import kotlin.math.floor
+
 /**
  * How a creature takes damage: flat [adjustments] to any of it, and the types it resists, is vulnerable to, is immune
  * to or absorbs. Each counts once, however many sources grant it.
@@ -33,6 +35,19 @@ class DamageResponse(
         if (type in resistances) total = halved(total)
         if (type in vulnerabilities) total *= 2
         return DamageTaken.Hurt(total)
+    }
+
+    /**
+     * What [amount] damage of [type], an average and so maybe a fraction, comes to, as [taken] works it out: Resistance
+     * halves it rounded down, and what it absorbs counts as that much less than none.
+     */
+    internal fun takenOnAverage(amount: Double, type: DamageType): Double {
+        if (type in absorbs) return -maxOf(0.0, amount)
+        if (type in immunities) return 0.0
+        var total = maxOf(0.0, adjustments.fold(amount) { sum, adjustment -> sum + adjustment })
+        if (type in resistances) total = floor(total / 2)
+        if (type in vulnerabilities) total *= 2
+        return total
     }
 
     companion object {

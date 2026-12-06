@@ -14,6 +14,7 @@ classDiagram
         +None: DamageResponse$
         +resistingAll() DamageResponse
         +taken(amount: Int, type: DamageType) DamageTaken
+        ~takenOnAverage(amount: Double, type: DamageType) Double
     }
     class `DamageTaken` {
         <<sealed interface>>

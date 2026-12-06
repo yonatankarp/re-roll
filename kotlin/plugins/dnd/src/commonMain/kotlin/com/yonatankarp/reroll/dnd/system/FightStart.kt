@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.d20
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Placement
@@ -22,7 +23,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative, the party that still lives first and then the monsters as
  * listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
- * fight keeps the adventure's [options] for how it may end, and the encounter's loot.
+ * fight keeps the adventure's [options] for how it may end, the encounter's loot, and the share of damage the party
+ * takes, weighed as it starts.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -53,16 +55,12 @@ internal fun startFight(
         partyIds.mapNotNull { placement.positions[it] },
         monsterIds.mapNotNull { placement.positions[it] },
     ) ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
-    return listOf(
-        Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
-        Occurrence.Own(
-            DndEvent.CombatStarted(
-                encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot,
-                // The share the fight's own threat would lower the party's damage to is not weighed yet.
-                partyShare = null,
-            ),
-        ),
+    fun started(share: PartyShare?) = DndEvent.CombatStarted(
+        encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot, share,
     )
+    // Weighed as the fight starts, with everyone in it, and kept: a fight's share never changes once begun.
+    val share = state.apply(started(null)).weighedShare(rulebook)
+    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share)))
 }
 
 /**

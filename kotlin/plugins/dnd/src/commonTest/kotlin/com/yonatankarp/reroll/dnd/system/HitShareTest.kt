@@ -16,8 +16,6 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-private fun DndState.at(difficulty: Difficulty) = DndState(actors.values.toList(), gold, difficulty, combat)
-
 private fun theGoblinOnTheFighter(difficulty: Difficulty, player: Actor = thePlayer(SRD_FIGHTER)) =
     anArena(aGoblin() to Square(5, 4), player to Square(5, 5)).at(difficulty)
 
