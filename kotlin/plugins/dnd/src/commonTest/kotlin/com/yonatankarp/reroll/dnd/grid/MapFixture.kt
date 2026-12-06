@@ -71,6 +71,12 @@ fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>
         is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
     }
 
+/** What was found wrong with a map as written: nothing when it was built. */
+fun Battlemap.Result.findings(): List<Battlemap.Finding> = when (this) {
+    is Battlemap.Result.Built -> emptyList()
+    is Battlemap.Result.Refused -> findings
+}
+
 /** So many creatures, named [prefix]1, [prefix]2 and so on. */
 fun actors(prefix: String, count: Int): List<ActorId> = List(count) { ActorId("$prefix${it + 1}") }
 
