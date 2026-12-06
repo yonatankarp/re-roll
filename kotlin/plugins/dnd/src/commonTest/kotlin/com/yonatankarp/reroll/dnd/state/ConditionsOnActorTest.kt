@@ -232,51 +232,6 @@ class ConditionsOnActorTest {
     }
 
     @Test
-    fun `a creature has a condition given between two others`() {
-        // Given
-        val toppled = conditionFrom(Condition.Prone, source = "mastery:topple")
-        val blinded = conditionFrom(Condition.Blinded, source = "spell:blindness")
-        val poisoned = conditionFrom(Condition.Poisoned, source = "monster:poison-spray")
-        val creature = hero(effects = listOf(toppled, poisoned, blinded))
-        val expected = true
-
-        // When
-        val actual = creature.has(Condition.Poisoned)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a creature is held in place by a condition after one that does not hold it`() {
-        // Given
-        val bane = conditionFrom(Condition.Frightened, source = "spell:bane")
-        val web = conditionFrom(Condition.Restrained, source = "spell:web")
-        val creature = hero(effects = listOf(bane, web, noHealingFrom()))
-        val expected = true
-
-        // When
-        val actual = creature.isHeldInPlace
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a creature is incapacitated by a condition after one that does not incapacitate it`() {
-        // Given
-        val bane = conditionFrom(Condition.Frightened, source = "spell:bane")
-        val creature = hero(effects = listOf(bane, conditionFrom(Condition.Stunned), noHealingFrom()))
-        val expected = true
-
-        // When
-        val actual = creature.isIncapacitated
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an enemy at 0 hit points is unconscious`() {
         // Given
         val downed = foe(hp = 0)
@@ -297,34 +252,6 @@ class ConditionsOnActorTest {
 
         // When
         val actual = stable.isUnconscious
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a creature cannot heal when the hold on healing came before another effect`() {
-        // Given
-        val toppled = conditionFrom(Condition.Prone, source = "mastery:topple")
-        val creature = hero(effects = listOf(noHealingFrom(), toppled))
-        val expected = true
-
-        // When
-        val actual = creature.cannotHeal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a creature is incapacitated by a condition before one that does not incapacitate it`() {
-        // Given
-        val bane = conditionFrom(Condition.Frightened, source = "spell:bane")
-        val creature = hero(effects = listOf(conditionFrom(Condition.Stunned), bane))
-        val expected = true
-
-        // When
-        val actual = creature.isIncapacitated
 
         // Then
         assertEquals(expected, actual)

@@ -1043,6 +1043,15 @@ killed; two no longer match the code (their merged forms are among the rest); `h
 equivalent survivor above; and damage taking one Hit Point more survives D11's classes because damage is D10's
 behaviour, which D10's `DamageTest` catches.
 
+After review (D11, round 3): every question over a creature's effects (`has`, `isIncapacitated`, `isHeldInPlace`,
+`cannotHeal`, `isUnconscious`) has a test with the matching effect first, between two others, last, and given twice
+(`QuestionsOverEffectsTest`, values from `oracle-dnd-d11.ts` "round 3"), and a creature at 0 Hit Points with
+Temporary Hit Points is unconscious; the earlier one-off position tests are folded into it. `mutate-dnd-d11-r3.py`
+runs the validator's round 3 mutants and, for each question, a first-only, a last-only and a count-of-one mutant,
+against D11's own test classes: 62 killed. Three of the validator's no longer match the code (two use the text from
+before the merge, and `hashCode` now also lists D12's fields; it was the equivalent survivor), and damage taking one
+Hit Point more is D10's behaviour, caught by D10's `DamageTest`.
+
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
 once-per-turn marks, what it carries, wears and has stowed, and the party's gold.
