@@ -38,7 +38,7 @@ private fun theWizardExhausted(levels: Int) =
 
 /** A made-up stat block: a goblin warrior at 4 Hit Points whose printed Initiative is -1 for all its Dexterity +2. */
 private val SLOWPOKE = Monster(
-    15, 4, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, emptyList(), null, initiative = -1,
+    15, 4, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, emptyList(), null, initiative = -1, speed = 30,
 )
 private val SLOWPOKE_ID = requireNotNull(ContentId.parse("test:monster/slowpoke"))
 
@@ -47,7 +47,10 @@ private val SLOW_FIGHT = encounterOf(
 )
 
 private val WITH_SLOWPOKES = DndSystem(
-    when (val result = Rulebook.of(listOf(SRD_ROGUE), SRD_ARMOUR, SRD_HELD, SRD_MONSTERS + (SLOWPOKE_ID to SLOWPOKE))) {
+    when (
+        val result =
+            Rulebook.of(listOf(SRD_ROGUE), SRD_ARMOUR, SRD_HELD, SRD_MONSTERS + (Monster.Id(SLOWPOKE_ID) to SLOWPOKE))
+    ) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
     },

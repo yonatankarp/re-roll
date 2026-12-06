@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -167,14 +169,15 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
-     * [placement] is where each stood, [options] what the adventure planned for how it may end, and [loot] what the
-     * party finds if it wins.
+     * [placement] is where each stood, [terrain] the ground it is fought on, [options] what the adventure planned for
+     * how it may end, and [loot] what the party finds if it wins.
      */
     class CombatStarted(
         val encounter: Encounter.Id,
         monsters: List<Actor>,
         order: List<ActorId>,
         val placement: Placement,
+        val terrain: Terrain,
         val options: Encounter.Options,
         val loot: DndEncounter.Loot?,
     ) : DndEvent {
@@ -187,13 +190,21 @@ sealed interface DndEvent : SystemEvent {
 
         override fun equals(other: Any?): Boolean = other is CombatStarted && other.encounter == encounter &&
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
-            other.placement.positions == placement.positions && other.options == options && other.loot == loot
+            other.placement.positions == placement.positions && other.terrain == terrain &&
+            other.options == options && other.loot == loot
 
         override fun hashCode(): Int =
-            listOf(encounter, monsters, order, placement.grid, placement.positions, options, loot).hashCode()
+            listOf(encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
-            "grid=${placement.grid}, positions=${placement.positions}, options=$options, loot=$loot)"
+            "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot)"
+    }
+
+    /** In a fight, the [actor] moved to [to], spending [feet] of its movement. */
+    data class Moved(val actor: ActorId, val to: Square, val feet: Int) : DndEvent {
+        init {
+            require(feet >= 0) { "A move spends no feet or more, not $feet" }
+        }
     }
 
     /**

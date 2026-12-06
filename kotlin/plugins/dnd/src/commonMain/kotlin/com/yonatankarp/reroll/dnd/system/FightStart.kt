@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
+import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.grid.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -18,8 +20,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative, the party that still lives first and then the monsters as
- * listed, and each side takes its place on the map, or in rows without one. The fight keeps the adventure's [options]
- * for how it may end, and the encounter's loot.
+ * listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
+ * fight keeps the adventure's [options] for how it may end, and the encounter's loot.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -30,9 +32,10 @@ internal fun startFight(
 ): List<Occurrence<DndEvent>> {
     val party = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
     val monsters = encounter.fielded.flatMap { fielded ->
-        val monster = checkNotNull(rulebook.monster(fielded.monster)) { "No stat block for ${fielded.monster}" }
+        val id = Monster.Id(fielded.monster)
+        val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
         (1..fielded.count).map { number ->
-            freshMonster(ActorId("${encounter.id}:${fielded.monster.name}-$number"), monster) to monster
+            freshMonster(ActorId("${encounter.id}:${fielded.monster.name}-$number"), id, monster) to monster
         }
     }
     val fighters =
@@ -44,10 +47,17 @@ internal fun startFight(
     val partyIds = party.map { it.id }
     val monsterIds = monsters.map { it.first.id }
     val placement = encounter.battlemap?.place(partyIds, monsterIds) ?: Placement.sides(partyIds, monsterIds)
+    // The map's walls with the corners opened that keep the party from being shut in where it starts.
+    val terrain = encounter.battlemap?.terrain?.opening(
+        partyIds.mapNotNull { placement.positions[it] },
+        monsterIds.mapNotNull { placement.positions[it] },
+    ) ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
     return listOf(
         Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
         Occurrence.Own(
-            DndEvent.CombatStarted(encounter.id, monsters.map { it.first }, order, placement, options, encounter.loot),
+            DndEvent.CombatStarted(
+                encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot,
+            ),
         ),
     )
 }
@@ -64,7 +74,7 @@ private fun partyInitiative(actor: Actor): Int {
 }
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
-private fun freshMonster(id: ActorId, monster: Monster) = Actor(
+private fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(
     id = id,
     side = Actor.Side.Enemy,
     hp = monster.stats().maxHp,
@@ -78,6 +88,7 @@ private fun freshMonster(id: ActorId, monster: Monster) = Actor(
     inventory = Actor.Inventory(emptyList(), emptyList()),
     build = null,
     heroicInspiration = false,
+    monster = statBlock,
 )
 
 private const val EXHAUSTION_PENALTY = 2

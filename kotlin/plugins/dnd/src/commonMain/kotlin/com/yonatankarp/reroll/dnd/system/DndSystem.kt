@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -81,7 +82,19 @@ class DndSystem(private val rulebook: Rulebook) :
                 events = state.actors.getValue(frame.actor).deathSaving(dice),
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
             )
+            is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor))))
         }
+        is DndFrame.Move -> {
+            val mover = state.actors.getValue(frame.actor)
+            val reach = checkNotNull(mover.squaresToMove(state, rulebook).find { it.square == frame.to }) {
+                "${frame.actor.value} can't reach ${frame.to}"
+            }
+            SystemResult(
+                events = listOf(Occurrence.Own(DndEvent.Moved(frame.actor, frame.to, reach.feet))),
+                next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
+            )
+        }
+        is DndFrame.Stay -> SystemResult()
         DndFrame.EndTurn -> endTurn(state)
         DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
     }
@@ -99,17 +112,20 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * The choice of character is never the policy's: only the player chooses one. A creature the player doesn't control
-     * takes the first thing it can do with its turn.
+     * ends its turn where it may, and otherwise does the first thing it can; where to move is the tactics' to choose,
+     * so until then it takes the first square offered.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id =
         when (val asked = decision.resume) {
             is ChooseCharacter -> error("The player chooses their own character")
-            is TurnOf -> asked.choices.first().option.id
+            is TurnOf -> (asked.choices.find { it == TurnChoice.Pass } ?: asked.choices.first()).option.id
+            is MoveTo -> asked.options.first().id
         }
 
     /**
      * Until the player has a character, choosing one is all there is to do. In a fight, whoever's turn it is acts: a
-     * dying creature rolls its Death Saving Throw, and any other may only end its turn.
+     * dying creature rolls its Death Saving Throw, and any other may move while it has somewhere to go, or end its
+     * turn.
      */
     override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
         val player = state.actors[ActorId.PLAYER] ?: return null
@@ -124,9 +140,15 @@ class DndSystem(private val rulebook: Rulebook) :
             val turn = TurnOf(actor.id, listOf(TurnChoice.DeathSave))
             return Decision("dnd5.5e:deathSave:$id:${combat.round}", actor.id, "$id is dying.", options(turn), turn)
         }
-        val turn = TurnOf(actor.id, listOf(TurnChoice.Pass))
-        // What is left of the turn tells one decision from the next; no creature moves yet, so it has moved 0 feet.
-        val left = (if (actor.budget.action) "a" else "") + (if (actor.budget.bonusAction) "b" else "") + "0"
+        val moving = if (actor.squaresToMove(state, rulebook).isEmpty()) {
+            emptyList()
+        } else {
+            listOf(TurnChoice.Move(actor.feetLeft(state, rulebook)))
+        }
+        val turn = TurnOf(actor.id, moving + TurnChoice.Pass)
+        // What is left of the turn tells one decision from the next.
+        val left = (if (actor.budget.action) "a" else "") + (if (actor.budget.bonusAction) "b" else "") +
+            combat.moved(actor.id)
         return Decision(
             "dnd5.5e:turn:$id:${combat.round}:$left",
             actor.id,
@@ -137,6 +159,24 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     private fun options(turn: TurnOf) = turn.choices.map { it.option }
+
+    /** Where [actor] moves: the squares beside its nearest standing foe first, then the cheapest, or nowhere. */
+    private fun whereTo(state: DndState, actor: ActorId): Decision<DndFrame, DndResume> {
+        val mover = state.actors.getValue(actor)
+        val combat = checkNotNull(state.combat) { "Moving outside a fight" }
+        val foes = state.actors.values.filter { it.side != mover.side && !it.isDown }
+            .mapNotNull { combat.placement.positions[it.id] }
+        val nearest = { square: Square -> foes.minOfOrNull { square.feetTo(it) } ?: Int.MAX_VALUE }
+        val reaches = mover.squaresToMove(state, rulebook).sortedWith(compareBy({ nearest(it.square) }, { it.feet }))
+        val choice = MoveTo(actor, reaches)
+        return Decision(
+            "dnd5.5e:moveTo:${actor.value}:${combat.moved(actor)}",
+            actor,
+            "Where does ${actor.value} move?",
+            choice.options,
+            choice,
+        )
+    }
 
     /** The turn passes on; a fight whose tenth round in a row with no one hurt has just begun ends as a stand-off. */
     private fun endTurn(state: DndState): Result {
@@ -193,4 +233,5 @@ private fun freshPlayer(id: ActorId) = Actor(
     inventory = Actor.Inventory(emptyList(), emptyList()),
     build = null,
     heroicInspiration = false,
+    monster = null,
 )

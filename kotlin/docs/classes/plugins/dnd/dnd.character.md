@@ -43,11 +43,13 @@ classDiagram
         +initiative: Int
         +level: Level
         +maxHp: Int
-        +of(baseAbilities: AbilityScores, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
+        +of(baseAbilities: AbilityScores, species: Species, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
         +passives: List#lt;Passive#gt;
         +proficiency: Int
         +savingThrows: Set#lt;Ability#gt;
         +skills: Set#lt;Skill#gt;
+        +species: Species
+        +speedIn(armour: List#lt;Armor#gt;) Int
         +spellSlots: SpellSlots
         +spells: List#lt;Spell#gt;
         +untrainedIn(armour: List#lt;Armor#gt;) Boolean
@@ -166,9 +168,9 @@ classDiagram
     `CharacterBuild.Result.Built` --> `CharacterBuild` : build
     `CharacterBuild.Result.Refused` --> `CharacterBuild.Finding` : findings
     `CharacterBuild` --> `CharacterClass` : classes
+    `CharacterBuild` --> `Species` : species
     `CharacterBuild` ..> `CharacterClass` : classLevels
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
     `Character` --> `CharacterBuild` : build
-    `Character` --> `Species` : species
     `Pregen` --> `CharacterBuild` : build
 ```

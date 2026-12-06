@@ -11,8 +11,8 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** A character as it plays: its build, its species, and what it has on and to hand, with the numbers they give. */
-class Character(private val build: CharacterBuild, private val species: Species, equipped: List<Equipped>) {
+/** A character as it plays: its build and what it has on and to hand, with the numbers they give. */
+class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     private val armour: List<Armor> = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Worn -> item.armor
@@ -67,8 +67,7 @@ class Character(private val build: CharacterBuild, private val species: Species,
     val untrainedArmor: Boolean = build.untrainedIn(armour)
 
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
-    val speed: Int =
-        maxOf(0, species.speed - if (armour.any { it.slows(build.abilities[Ability.Strength]) }) SLOWED else 0)
+    val speed: Int = build.speedIn(armour)
 
     /**
      * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike, then
@@ -115,7 +114,5 @@ class Character(private val build: CharacterBuild, private val species: Species,
         class Held(val shield: Shield) : Equipped
     }
 }
-
-private const val SLOWED = 10
 
 private const val SPELL_SAVE_BASE = 8

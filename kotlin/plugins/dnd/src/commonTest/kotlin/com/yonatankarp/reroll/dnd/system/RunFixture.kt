@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -27,8 +28,8 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 
 /** The monsters the shipped encounters field, under their content ids, as the rulebook knows them. */
 val SRD_MONSTERS = mapOf(
-    requireNotNull(ContentId.parse("srd52:monster/goblin-warrior")) to SrdMonsters.goblinWarrior,
-    requireNotNull(ContentId.parse("goblin-ambush:monster/chief")) to SrdMonsters.goblinChief,
+    Monster.Id(requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))) to SrdMonsters.goblinWarrior,
+    Monster.Id(requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))) to SrdMonsters.goblinChief,
 )
 
 /** The weapons and shields the pregens start with, under their SRD item ids. */
@@ -93,7 +94,7 @@ val DndState.player: Actor get() = actors.getValue(ActorId.PLAYER)
 
 /** The same run with the player changed as [change] says. */
 fun DndState.withPlayer(change: (Actor) -> Actor): DndState =
-    DndState(actors.values.map { if (it.id == ActorId.PLAYER) change(it) else it }, gold, difficulty)
+    DndState(actors.values.map { if (it.id == ActorId.PLAYER) change(it) else it }, gold, difficulty, combat)
 
 val PERCEPTION_TO_SPOT_THE_AMBUSH = DndCheck.OfSkill(Skill.Perception, Dc.of(12))
 val ATHLETICS_TO_FORCE_THE_DOOR = DndCheck.OfSkill(Skill.Athletics, Dc.of(13))
@@ -138,4 +139,5 @@ fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER) = Actor(
     inventory = Actor.Inventory(emptyList(), emptyList()),
     build = null,
     heroicInspiration = false,
+    monster = null,
 )

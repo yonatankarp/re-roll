@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 
 class MonsterRefusalTest {
     private fun aStatBlock(hp: Int = 7, multiattack: Int = 1) =
-        Monster(12, hp, abilityScores(), 2, multiattack, emptyList(), null, initiative = 0)
+        Monster(12, hp, abilityScores(), 2, multiattack, emptyList(), null, initiative = 0, speed = 30)
 
     @Test
     fun `a monster with no hit points cannot be built`() {

@@ -4,11 +4,14 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.grid.Battlemap
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.ROAD
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.grid.Walls
 import com.yonatankarp.reroll.dnd.grid.battlemapOf
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -77,7 +80,10 @@ val REARGUARD_CHIEF = ActorId("rearguard:chief-1")
 val ALLY = ActorId("ally")
 val GOBLIN = ActorId("goblin")
 
-/** A creature for a fight set up by hand: on [side] at [hp], playing the fighter's build when in the party. */
+/**
+ * A creature for a fight set up by hand: on [side] at [hp], playing the fighter's build in the party and a goblin
+ * warrior's stat block (or [statBlock]) as an enemy.
+ */
 fun fighter(
     id: ActorId,
     side: Actor.Side = Actor.Side.Party,
@@ -88,10 +94,12 @@ fun fighter(
     exhaustion: Int = 0,
     budget: Actor.Budget = Actor.Budget.Whole,
     usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    statBlock: ContentId = GOBLIN_WARRIOR,
 ) = Actor(
     id, side, hp, 0, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion), budget,
     usedThisTurn, Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
     build = if (side == Actor.Side.Party) SRD_FIGHTER.build else null, heroicInspiration = false,
+    monster = if (side == Actor.Side.Party) null else Monster.Id(statBlock),
 )
 
 /** A goblin warrior for a fight set up by hand, at its 10 Hit Points unless the test says otherwise. */
@@ -99,7 +107,10 @@ fun goblin(id: ActorId = GOBLIN, hp: Int = 10, exhaustion: Int = 0, budget: Acto
     fighter(id, Actor.Side.Enemy, hp = hp, exhaustion = exhaustion, budget = budget)
 
 /** A goblin warrior as a fight brings it in: at its full Hit Points and with nothing else. */
-fun aFreshGoblin(id: ActorId, hp: Int = 10) = fighter(id, Actor.Side.Enemy, hp = hp)
+fun aFreshGoblin(id: ActorId) = fighter(id, Actor.Side.Enemy, hp = 10)
+
+/** The goblin chief as a fight brings it in, at its 15 Hit Points. */
+fun aFreshChief(id: ActorId) = fighter(id, Actor.Side.Enemy, hp = 15, statBlock = GOBLIN_CHIEF)
 
 fun conditioned(condition: Condition) =
     ActiveEffect(ActiveEffect.Source.of("test:effect"), ActorId.PLAYER, ActiveEffect.What.Has(condition))
@@ -119,7 +130,10 @@ fun aFight(
     calmRounds: Int = 0,
 ) = DndState(
     actors.toList(),
-    combat = Combat(A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), options, loot, calmRounds),
+    combat = Combat(
+        A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), openGround(10, 10), options, loot, calmRounds,
+        emptyMap(),
+    ),
 )
 
 /** What a fight's start came to, as a test compares it: what happened, and every die rolled for it. */
@@ -128,8 +142,18 @@ data class Begun(val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Ro
 /** What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement]. */
 fun aStart(encounter: DndEncounter, monsters: List<Actor>, order: List<ActorId>, placement: Placement) = listOf(
     Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
-    Occurrence.Own(DndEvent.CombatStarted(encounter.id, monsters, order, placement, NO_WAY_OUT, encounter.loot)),
+    Occurrence.Own(
+        DndEvent.CombatStarted(
+            encounter.id, monsters, order, placement,
+            encounter.battlemap?.terrain ?: openGround(placement.grid.width, placement.grid.height),
+            NO_WAY_OUT, encounter.loot,
+        ),
+    ),
 )
+
+/** Open ground of [width] by [height]: no wall, no difficult terrain and no cover. */
+fun openGround(width: Int, height: Int) =
+    Terrain(GridSize(width, height), Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
 
 /** Where everyone stands on a grid of [width] by [height]. */
 fun placed(width: Int, height: Int, vararg positions: Pair<ActorId, Square>) =
@@ -163,8 +187,9 @@ fun Decision<DndFrame, DndResume>.question() = Question(id, actor, prompt, optio
 data class Taken(val actor: ActorId, val answer: Option.Id, val events: List<Occurrence<DndEvent>>)
 
 /**
- * The fight played from [state] as the engine plays it for [turns] decisions: the player answers with the first
- * option, as a dying player rolls its Death Saving Throw, and everyone else as the rules' policy says. Each answer's
+ * The fight played from [state] as the engine plays it for [turns] decisions: the player ends its turn where it may and
+ * otherwise takes the first option, as a dying player rolls its Death Saving Throw, and everyone else answers as the
+ * rules' policy says. Each answer's
  * frames run in order and their events fold in. Stops early when nothing is asked.
  */
 fun played(state: DndState, turns: Int, dice: Dice): Pair<List<Taken>, DndState> {
@@ -173,7 +198,7 @@ fun played(state: DndState, turns: Int, dice: Dice): Pair<List<Taken>, DndState>
     repeat(turns) {
         val decision = THE_RULES.nextDecision(now) ?: return taken to now
         val answer = if (decision.actor == ActorId.PLAYER) {
-            decision.options.first().id
+            decision.options.find { it == TurnChoice.Pass.option }?.id ?: decision.options.first().id
         } else {
             THE_RULES.decidePolicy(decision, now, dice)
         }

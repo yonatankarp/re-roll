@@ -135,7 +135,7 @@ fun Terrain.coverFrom(from: Square): List<String> =
  */
 fun Terrain.walkedFrom(start: Square, feet: Int, written: List<String>): List<String> {
     val walls = squaresOf(written, "#").toSet()
-    val steps = reachable(start, feet, blocked = walls, occupied = emptySet(), squeeze = false)
+    val steps = reachable(start, feet, blocked = walls, occupied = emptySet(), squeeze = false, jump = null)
         .associate { it.square to (it.feet / 5).digitToChar() }
     return drawn(grid) { square -> if (square == start) '@' else steps[square] ?: written[square.y][square.x] }
 }

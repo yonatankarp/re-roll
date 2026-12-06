@@ -29,6 +29,15 @@ classDiagram
     class `DndFrame.EndTurn` {
         <<data object>>
     }
+    class `DndFrame.Move` {
+        <<data>>
+        +actor: ActorId
+        +to: Square
+    }
+    class `DndFrame.Stay` {
+        <<data>>
+        +actor: ActorId
+    }
     class `DndFrame.TakeAction` {
         <<data>>
         +actor: ActorId
@@ -54,11 +63,17 @@ classDiagram
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
     }
+    class `MoveTo` {
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +options: List#lt;Option#gt;
+        +reaches: List#lt;Terrain.Reach#gt;
+    }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         +isGear(item: ContentId) Boolean
-        +monster(monster: ContentId) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, held: Set#lt;ContentId#gt;, monsters: Map#lt;ContentId, Monster#gt;)$ Rulebook.Result
+        +monster(monster: Monster.Id) Monster?
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, held: Set#lt;ContentId#gt;, monsters: Map#lt;Monster.Id, Monster#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
     }
     class `Rulebook.Finding` {
@@ -81,9 +96,20 @@ classDiagram
         +findings: List#lt;Rulebook.Finding#gt;
     }
     class `TurnChoice` {
-        <<enum>>
-        Pass
-        DeathSave
+        <<sealed interface>>
+        +option: Option
+    }
+    class `TurnChoice.DeathSave` {
+        <<data object>>
+        +option: Option
+    }
+    class `TurnChoice.Move` {
+        <<data>>
+        +feetLeft: Int
+        +option: Option
+    }
+    class `TurnChoice.Pass` {
+        <<data object>>
         +option: Option
     }
     class `TurnOf` {
@@ -95,9 +121,12 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.EndTurn`
+    `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `ChooseCharacter`
+    `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `TurnOf`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
@@ -108,6 +137,9 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `TurnChoice` <|.. `TurnChoice.DeathSave`
+    `TurnChoice` <|.. `TurnChoice.Move`
+    `TurnChoice` <|.. `TurnChoice.Pass`
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
     `Rulebook.Result.Built` --> `Rulebook` : rulebook

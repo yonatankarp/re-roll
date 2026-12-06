@@ -2,7 +2,10 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
+import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.system.aFight
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.goblin
@@ -22,20 +25,40 @@ private val GOBLIN = ActorId("goblin")
 private val ROADSIDE = Encounter.Id("roadside")
 private val ON_THE_ROAD = placed(16, 11, PLAYER to Square(2, 4), GOBLIN to Square(9, 4))
 
-private fun aCombat(index: Int = 0, round: Int = 1, placement: Placement = ON_THE_ROAD) =
-    Combat(ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement, NO_WAY_OUT, null, 0)
+private val ROAD_GROUND = openGround(16, 11)
+
+/** A fight's start on the road, with no way out and no loot unless the test says otherwise. */
+private fun aStartOf(
+    order: List<ActorId>,
+    monsters: List<Actor> = emptyList(),
+    placement: Placement = ON_THE_ROAD,
+    terrain: Terrain = ROAD_GROUND,
+    options: Encounter.Options = NO_WAY_OUT,
+    loot: DndEncounter.Loot? = null,
+) = DndEvent.CombatStarted(ROADSIDE, monsters, order, placement, terrain, options, loot)
+
+private fun aCombat(
+    index: Int = 0,
+    round: Int = 1,
+    placement: Placement = ON_THE_ROAD,
+    terrain: Terrain = ROAD_GROUND,
+    options: Encounter.Options = NO_WAY_OUT,
+    loot: DndEncounter.Loot? = null,
+    calmRounds: Int = 0,
+    moved: Map<ActorId, Int> = emptyMap(),
+) = Combat(ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement, terrain, options, loot, calmRounds, moved)
 
 class CombatTest {
     @Test
     fun `a fight begun brings its monsters in after everyone already there, at the top of round 1`() {
         // Given
         val run = DndState(listOf(fighter(PLAYER)))
-        val begun = DndEvent.CombatStarted(
-            ROADSIDE, listOf(goblin(GOBLIN)), listOf(GOBLIN, PLAYER), ON_THE_ROAD, NO_WAY_OUT, null,
-        )
+        val begun = aStartOf(listOf(GOBLIN, PLAYER), monsters = listOf(goblin(GOBLIN)))
         val expected = DndState(
             listOf(fighter(PLAYER), goblin(GOBLIN)),
-            combat = Combat(ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD, NO_WAY_OUT, null, 0),
+            combat = Combat(
+                ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD, ROAD_GROUND, NO_WAY_OUT, null, 0, emptyMap(),
+            ),
         )
 
         // When
@@ -160,7 +183,7 @@ class CombatTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            DndEvent.CombatStarted(ROADSIDE, emptyList(), emptyList(), ON_THE_ROAD, NO_WAY_OUT, null)
+            aStartOf(emptyList())
         }.message
 
         // Then
@@ -171,7 +194,7 @@ class CombatTest {
     fun `a fight's start keeps its own copy of the order`() {
         // Given
         val order = mutableListOf(PLAYER, GOBLIN)
-        val begun = DndEvent.CombatStarted(ROADSIDE, emptyList(), order, ON_THE_ROAD, NO_WAY_OUT, null)
+        val begun = aStartOf(order)
         val expected = listOf(PLAYER, GOBLIN)
 
         // When
@@ -185,10 +208,10 @@ class CombatTest {
     @Test
     fun `fight starts apart only in where someone stood are not the same`() {
         // Given
-        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, null)
+        val expected = aStartOf(listOf(PLAYER))
 
         // When
-        val actual = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), placed(16, 11), NO_WAY_OUT, null)
+        val actual = aStartOf(listOf(PLAYER), placement = placed(16, 11))
 
         // Then
         assertNotEquals(expected, actual)
@@ -213,9 +236,7 @@ class CombatTest {
         val expected = aCombat()
 
         // When
-        val actual = Combat(
-            ROADSIDE, listOf(PLAYER, GOBLIN), 0, 1, ON_THE_ROAD, Encounter.Options(true, false, false), null, 0,
-        )
+        val actual = aCombat(options = Encounter.Options(true, false, false))
 
         // Then
         assertNotEquals(expected, actual)
@@ -227,7 +248,7 @@ class CombatTest {
         val expected = aCombat()
 
         // When
-        val actual = Combat(ROADSIDE, listOf(PLAYER, GOBLIN), 0, 1, ON_THE_ROAD, NO_WAY_OUT, REARGUARD_LOOT, 0)
+        val actual = aCombat(loot = REARGUARD_LOOT)
 
         // Then
         assertNotEquals(expected, actual)
@@ -239,7 +260,7 @@ class CombatTest {
         val expected = aCombat()
 
         // When
-        val actual = Combat(ROADSIDE, listOf(PLAYER, GOBLIN), 0, 1, ON_THE_ROAD, NO_WAY_OUT, null, 1)
+        val actual = aCombat(calmRounds = 1)
 
         // Then
         assertNotEquals(expected, actual)
@@ -248,11 +269,11 @@ class CombatTest {
     @Test
     fun `fight starts apart only in their loot are not the same`() {
         // Given
-        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, null)
+        val expected = aStartOf(listOf(PLAYER))
 
         // When
         val actual =
-            DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, REARGUARD_LOOT)
+            aStartOf(listOf(PLAYER), loot = REARGUARD_LOOT)
 
         // Then
         assertNotEquals(expected, actual)
@@ -261,12 +282,10 @@ class CombatTest {
     @Test
     fun `fight starts apart only in how they may end are not the same`() {
         // Given
-        val expected = DndEvent.CombatStarted(ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, NO_WAY_OUT, null)
+        val expected = aStartOf(listOf(PLAYER))
 
         // When
-        val actual = DndEvent.CombatStarted(
-            ROADSIDE, emptyList(), listOf(PLAYER), ON_THE_ROAD, Encounter.Options(true, true, false), null,
-        )
+        val actual = aStartOf(listOf(PLAYER), options = Encounter.Options(true, true, false))
 
         // Then
         assertNotEquals(expected, actual)

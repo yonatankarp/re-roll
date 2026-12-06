@@ -12,11 +12,12 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 
 /**
- * What a player made of a character: base scores, a background and its increase, and each level taken with the
- * answers given there. Holds what follows from those without any feature. Built only by [CharacterBuild.of].
+ * What a player made of a character: base scores, its [species], a background and its increase, and each level taken
+ * with the answers given there. Holds what follows from those without any feature. Built only by [CharacterBuild.of].
  */
 class CharacterBuild private constructor(
     base: AbilityScores,
+    val species: Species,
     background: Background,
     backgroundIncrease: Map<Ability, Int>,
     levels: List<LevelEntry>,
@@ -163,6 +164,10 @@ class CharacterBuild private constructor(
     /** What every class of the character trains it with, together. */
     internal val armorTraining: ArmorTraining = classes.map { it.armorTraining }.reduce { all, next -> all + next }
 
+    /** The species' speed in feet, 10 less in any of [armour] the character is too weak for, and never below 0. */
+    fun speedIn(armour: List<Armor>): Int =
+        maxOf(0, species.speed - if (armour.any { it.slows(abilities[Ability.Strength]) }) SLOWED else 0)
+
     /** Whether any of [armour] is of a type no class of the character trains it with. */
     fun untrainedIn(armour: List<Armor>): Boolean = armour.any { !armorTraining.covers(it) }
 
@@ -192,6 +197,7 @@ class CharacterBuild private constructor(
         /** The build, or everything wrong with it: the level count, then the background's increase, then each level. */
         fun of(
             baseAbilities: AbilityScores,
+            species: Species,
             background: Background,
             backgroundIncrease: Map<Ability, Int>,
             levels: List<LevelEntry>,
@@ -212,12 +218,14 @@ class CharacterBuild private constructor(
                 }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(CharacterBuild(baseAbilities, background, backgroundIncrease, levels))
+            return Result.Built(CharacterBuild(baseAbilities, species, background, backgroundIncrease, levels))
         }
     }
 }
 
 private const val MAX_LEVELS = 20
+
+private const val SLOWED = 10
 
 private const val BACKGROUND_CAP = 20
 

@@ -45,6 +45,7 @@ classDiagram
         +isIncapacitated: Boolean
         +isStable: Boolean
         +isUnconscious: Boolean
+        +monster: Monster.Id?
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
@@ -96,10 +97,13 @@ classDiagram
         ~hurt() Combat
         +index: Int
         +loot: DndEncounter.Loot?
+        +moved(actor: ActorId) Int
+        ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +placement: Placement
         +round: Int
+        +terrain: Terrain
     }
     class `DndEvent` {
         <<sealed interface>>
@@ -129,6 +133,7 @@ classDiagram
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +placement: Placement
+        +terrain: Terrain
     }
     class `DndEvent.ConditionRemoved` {
         <<data>>
@@ -184,6 +189,12 @@ classDiagram
     class `DndEvent.InspirationGranted` {
         <<data>>
         +actor: ActorId
+    }
+    class `DndEvent.Moved` {
+        <<data>>
+        +actor: ActorId
+        +feet: Int
+        +to: Square
     }
     class `DndEvent.OncePerTurnUsed` {
         <<data>>
@@ -286,6 +297,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`

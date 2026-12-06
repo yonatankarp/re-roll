@@ -21,7 +21,8 @@ class Move(
             difficult = squaresOf(rows, "~").toSet() + alsoDifficult, half = emptySet(), threeQuarters = emptySet(),
         )
         val blocked = (if (entersWalls) emptySet() else walls) + alsoBlocked
-        return terrain.reachable(from, feet, blocked, occupied = squaresOf(rows, "o").toSet(), squeeze = squeeze)
+        val occupied = squaresOf(rows, "o").toSet()
+        return terrain.reachable(from, feet, blocked, occupied, squeeze = squeeze, jump = null)
     }
 
     /** The map with, on each square the mover can end on, the 5-foot steps spent to get there: 1 for 5 feet. */

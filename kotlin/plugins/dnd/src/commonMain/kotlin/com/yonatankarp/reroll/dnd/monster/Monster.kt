@@ -5,11 +5,14 @@ import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.kernel.content.ContentId
+import kotlin.jvm.JvmInline
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its
  * Multiattack makes, its actions in the order printed, each an attack, its [text] as printed, which its
- * Multiattack sentence is read from, and its printed [initiative], which need not be its Dexterity modifier.
+ * Multiattack sentence is read from, its printed [initiative], which need not be its Dexterity modifier, and its
+ * walking [speed] in feet.
  */
 class Monster(
     private val armorClass: Int,
@@ -20,6 +23,7 @@ class Monster(
     actions: List<Action>,
     private val text: String?,
     val initiative: Int,
+    val speed: Int,
 ) {
     private val actions: List<Action> = actions.toList()
 
@@ -45,6 +49,12 @@ class Monster(
                 text, multiattack, known.zip(actions) { action, printed -> action.id to printed.name },
             ),
         )
+    }
+
+    /** How content names a stat block. */
+    @JvmInline
+    value class Id(private val id: ContentId) {
+        override fun toString(): String = id.toString()
     }
 
     /** One of its printed actions: what it is called, which its Multiattack sentence names, and the attack it makes. */

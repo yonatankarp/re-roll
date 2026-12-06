@@ -13,7 +13,7 @@ class Rulebook private constructor(
     pregens: List<Pregen>,
     armour: Map<ContentId, Armor>,
     held: Set<ContentId>,
-    monsters: Map<ContentId, Monster>,
+    monsters: Map<Monster.Id, Monster>,
 ) {
     val pregens: List<Pregen> = pregens.toList()
 
@@ -21,7 +21,7 @@ class Rulebook private constructor(
 
     private val held: Set<ContentId> = held.toSet()
 
-    private val monsters: Map<ContentId, Monster> = monsters.toMap()
+    private val monsters: Map<Monster.Id, Monster> = monsters.toMap()
 
     /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
     fun isGear(item: ContentId): Boolean = item in armour || item in held
@@ -30,7 +30,7 @@ class Rulebook private constructor(
     fun armor(item: ContentId): Armor? = armour[item]
 
     /** The stat block of [monster], or null when the content has none under that id. */
-    fun monster(monster: ContentId): Monster? = monsters[monster]
+    fun monster(monster: Monster.Id): Monster? = monsters[monster]
 
     /** Something in the run's content that keeps the rules from playing it. */
     sealed interface Finding {
@@ -54,7 +54,7 @@ class Rulebook private constructor(
             pregens: List<Pregen>,
             armour: Map<ContentId, Armor>,
             held: Set<ContentId>,
-            monsters: Map<ContentId, Monster>,
+            monsters: Map<Monster.Id, Monster>,
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty()) add(Finding.NoPregen)

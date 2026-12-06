@@ -1782,6 +1782,66 @@ turn with a new id; Kotlin re-asks with the choices that remain).
 Edge cases: prone/grappled/zero-speed conditions (D11) give no Move; moving through an ally but not ending there;
 `stay`; feet already moved carry into the next Move the same turn.
 
+Deviations (D15 as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d15.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d15.py`, outputs `mutate-dnd-d15-*.out`):
+- What the oracle shows (TS `moveSquares` for the fighter on each start square of the road map, a goblin, prone,
+  grappled, restrained, stunned, with feet moved, frightened, and on open ground with allies, foes, dead, stunned and
+  dying creatures in the way; the turn decision, the `moveTo` decision and its order, a move and the turn after it,
+  staying, and the start's terrain):
+  - A creature moves its speed less the feet it has moved this turn, none while grappled, restrained or
+    incapacitated (D11's `isHeldInPlace`); prone, it crawls at double the cost. A character's speed is its species'
+    less 10 in armour it is too weak for (D9a's rule), a monster's its stat block's walking speed.
+  - It can't enter walls nor the squares of creatures it can't pass: it passes allies, creatures at 0 Hit Points
+    and Incapacitated ones, a foe's square costing double; it can't stop on any creature's square; the dead are not
+    in the way. Frightened, it won't end a move nearer a living creature in the fight whose fear is on it.
+  - Every creature can Long Jump over difficult terrain in a straight line (TS `jumpOf`: its Strength score in feet
+    after a 10-foot run-up, half standing), landing on the first square past it, its way skipping the squares it
+    jumped (the brambles beside the road show it).
+  - The turn offers "Move (N ft left)" before "End your turn" while there is somewhere to go; its id carries the feet
+    moved. Moving asks `dnd5.5e:moveTo:<id>:<moved>`, squares beside the nearest standing foe first, then the
+    cheapest, each "I4 (30 ft)", then "Stay where you are". A move gives `moved(actor, to, feet)` and then whether the
+    fight is over; staying gives nothing, and the turn is asked again with what is left. The moved feet go back to 0
+    as the creature's own turn starts. Neither shipped map opens a wall corner at the start.
+- Built: `TurnChoice` is now sealed (`Pass`, `DeathSave`, `Move(feetLeft)`, whose option carries the feet); resume
+  `MoveTo(actor, reaches)`; frames `Move(actor, to)` and `Stay(actor)`; event `Moved(actor, to, feet)`. `Combat` keeps
+  the fight's `terrain` (the map's, with the corners opened at the start, D4b's `Terrain.opening`; open ground of the
+  placement's size without a map) and the feet each creature has moved, and `Moved` moves its square in the
+  placement. `Walls` and `Terrain` gain equality (owed since D4a; corners are a set, so their order is not kept, as D4a
+  recorded) and `Terrain.withDifficult`. `Terrain.reachable` takes a `LongJump?` and, with jumps, skips a square
+  reached more cheaply since it was queued (the step D4a left out until something could reach a square cheaper later).
+  `CharacterBuild` now holds the character's `species` and gives `speedIn(armour)`, which `Character.speed` reads too
+  (`Character` no longer takes a species). `Monster` gains its walking `speed` and `Monster.Id`; a monster actor keeps
+  its stat block's id (`Actor.monster`, owed since D8 and D14a), and `Rulebook` looks monsters up by it.
+- Deliberate differences and choices:
+  - The feet moved live in the fight (`Combat.moved`), not on the actor: they mean something only in a fight and end
+    with it, as TS's reset at the start and end of a fight does.
+  - Not built, each with its reader: opportunity attacks, the reactions to a creature entering or leaving reach and
+    the `FinishMove`/`AfterMove` steps they need (the plan's frames; on the plain path nothing stops or follows a move,
+    so the move is one frame); dragging what is grappled; other speeds (fly, swim, climb), water, Dash and the other
+    tactics, mounts, squeezing, sizes (a creature two sizes apart, Tiny, swarms, sharing a space), zones and their
+    barriers and costs (`cost`), leashes (Compelled Duel), Winter Strider and the like, the fog of war (the squares
+    are ordered by every standing foe, where TS orders a party member's by the foes the party sees), and damage from
+    the ground walked through.
+  - The policy ends a creature's turn when it may rather than take the first choice: where to move is the tactics'
+    (D20); a monster's move, if ever asked, takes the first square.
+  - Squares are named with the column's letter round A to Z and the row from 1, as TS's `squareName`.
+- Tests: 56 in four classes (`MoveSquaresTest`, `MovingTurnTest`, `MovedTest`, `GroundSamenessTest`); the expected
+  squares are the oracle's lists, transcribed whole in `RoadReaches.kt`. D14's fixtures follow: the player ends its
+  turn in `played`, fights carry their ground, and the chief keeps its own stat block.
+- Mutation: 62 mutants against D15's own test classes, the control (D4's Story share) surviving; 59 killed, two
+  equivalent: dropping the "reached more cheaply since" skip (a square's cheaper reach is always gone on from before
+  its dearer one, in a lower bucket, so the dearer visit sets nothing) and landing a leap of one square (a leap starts
+  only at a difficult square, so its first square is never one to land on). Three survived the first runs and were
+  killed by new tests (the downed and the incapacitated in the way, a dead goblin not counted as the nearest foe, the
+  moved feet in the move decision's id); every test kills at least one mutant, and one that killed none (open ground)
+  went.
+
+Owed by later slices (from D15):
+- Opportunity attacks and reactions to movement, with `FinishMove` and `AfterMove` (D-late reactions; D16 brings the
+  attack they make). Dash and the other tactics (their slice). Sizes, squeezing and the other movement modes (their
+  slices). Zones' costs and barriers (`Terrain.reachable`'s `cost`, D21 with the zones). The fog of war's ordering of
+  squares by the foes the party sees (the sight slice).
+
 **D16. The attack roll.** Size M.
 Scope: an attack choice against a target in reach or range, paying its cost, the d20 with the Advantage and
 Disadvantage sources that conditions, cover and range give, the hit test (natural 20, natural 1, AC + cover),

@@ -19,7 +19,10 @@ class TerrainTest {
         difficult += Square(1, 0)
         half += Square(1, 0)
         threeQuarters += Square(1, 0)
-        val reach = terrain.reachable(Square(0, 0), 5, blocked = emptySet(), occupied = emptySet(), squeeze = false)
+        val reach =
+            terrain.reachable(
+                Square(0, 0), 5, blocked = emptySet(), occupied = emptySet(), squeeze = false, jump = null,
+            )
         val actual = terrain.cover(Square(0, 0), Square(2, 0), emptySet()) to reach.single().feet
 
         // Then
@@ -40,7 +43,7 @@ class TerrainTest {
 
         // When
         val reach = rough.opening(listOf(start), emptyList())
-            .reachable(start, 10, blocked = emptySet(), occupied = emptySet(), squeeze = false)
+            .reachable(start, 10, blocked = emptySet(), occupied = emptySet(), squeeze = false, jump = null)
         val actual = Triple(
             reach.map { it.text() },
             half.opening(listOf(start), emptyList()).cover(start, Square(3, 0), emptySet()),
@@ -61,7 +64,10 @@ class TerrainTest {
         val expected = Cover.None to 5
 
         // When
-        val reach = terrain.reachable(Square(0, 0), 5, blocked = emptySet(), occupied = emptySet(), squeeze = false)
+        val reach =
+            terrain.reachable(
+                Square(0, 0), 5, blocked = emptySet(), occupied = emptySet(), squeeze = false, jump = null,
+            )
         val actual = terrain.cover(Square(0, 0), Square(2, 0), emptySet()) to reach.single().feet
 
         // Then

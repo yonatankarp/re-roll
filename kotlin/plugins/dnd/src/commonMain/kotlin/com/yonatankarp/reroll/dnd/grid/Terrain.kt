@@ -30,7 +30,7 @@ class Terrain(
             val current = ground
             val region = party.flatMap { start ->
                 val walked = current.reachable(
-                    start, Int.MAX_VALUE, blocked = squares, occupied = emptySet(), squeeze = false,
+                    start, Int.MAX_VALUE, blocked = squares, occupied = emptySet(), squeeze = false, jump = null,
                 )
                 listOf(start) + walked.map { it.square }
             }.toSet()
@@ -59,7 +59,8 @@ class Terrain(
     /**
      * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
      * It can't enter [blocked] squares nor stop on [occupied] ones, entering difficult terrain costs double, and it
-     * can't cut a corner of the walls unless it can [squeeze].
+     * can't cut a corner of the walls unless it can [squeeze]. With a [jump] it can leap over difficult terrain in a
+     * straight line, landing on the first square past it that isn't, for 5 feet a square.
      */
     fun reachable(
         start: Square,
@@ -67,24 +68,48 @@ class Terrain(
         blocked: Set<Square>,
         occupied: Set<Square>,
         squeeze: Boolean,
+        jump: LongJump?,
     ): List<Reach> {
         val cost = linkedMapOf(start to 0)
         val from = mutableMapOf<Square, Square>()
         // Cheapest first, from one bucket per 5 feet spent, since a square costs a multiple of 5 feet.
         val buckets = mutableListOf(mutableListOf(start))
+        fun open(at: Square, square: Square) =
+            square in grid && square !in blocked && (squeeze || !walls.cutsCorner(at, square))
+        fun reach(square: Square, at: Square, total: Int) {
+            if (total > feet || total >= (cost[square] ?: Int.MAX_VALUE)) return
+            cost[square] = total
+            from[square] = at
+            while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Square>()
+            buckets[total / SQUARE_FEET] += square
+        }
+        // Over the difficult squares ahead, onto the first square past them that isn't, if the jump is long enough.
+        fun leap(start: Square, dx: Int, dy: Int, spent: Int, jump: LongJump) {
+            val length = if (spent >= jump.runUp) jump.running else jump.standing
+            var at = start
+            var squares = 1
+            while (squares * SQUARE_FEET <= length) {
+                val square = at.step(dx, dy) ?: return
+                if (!open(at, square)) return
+                if (square !in difficult) {
+                    if (squares > 1) reach(square, start, spent + squares * SQUARE_FEET)
+                    return
+                }
+                at = square
+                squares += 1
+            }
+        }
         var bucket = 0
         while (bucket < buckets.size) {
             val spent = bucket * SQUARE_FEET
             for (at in buckets[bucket]) {
+                // A square reached more cheaply since it was put here was gone on from there already.
+                if (cost[at] != spent) continue
                 for ((dx, dy) in STEPS) {
                     val square = at.step(dx, dy) ?: continue
-                    if (square !in grid || square in blocked || (!squeeze && walls.cutsCorner(at, square))) continue
-                    val total = spent + if (square in difficult) SQUARE_FEET * 2 else SQUARE_FEET
-                    if (total > feet || total >= (cost[square] ?: Int.MAX_VALUE)) continue
-                    cost[square] = total
-                    from[square] = at
-                    while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Square>()
-                    buckets[total / SQUARE_FEET] += square
+                    if (!open(at, square)) continue
+                    reach(square, at, spent + if (square in difficult) SQUARE_FEET * 2 else SQUARE_FEET)
+                    if (jump != null && square in difficult) leap(at, dx, dy, spent, jump)
                 }
             }
             bucket += 1
@@ -129,6 +154,17 @@ class Terrain(
         }
         return maxOf(fromWalls, fromSquares)
     }
+
+    /** This ground with [more] squares of difficult terrain, as the squares of creatures that hamper a mover. */
+    fun withDifficult(more: Set<Square>): Terrain = Terrain(grid, walls, difficult + more, half, threeQuarters)
+
+    override fun equals(other: Any?): Boolean = other is Terrain && other.grid == grid && other.walls == walls &&
+        other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters
+
+    override fun hashCode(): Int = listOf(grid, walls, difficult, half, threeQuarters).hashCode()
+
+    override fun toString(): String =
+        "Terrain(grid=$grid, walls=$walls, difficult=$difficult, half=$half, threeQuarters=$threeQuarters)"
 }
 
 /** The four points where a square meets its neighbours. */

@@ -41,7 +41,7 @@ class FightStartTest {
     fun `the rearguard fields a goblin warrior and the chief, each counted on its own line`() {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
-        val monsters = listOf(aFreshGoblin(REARGUARD_GOBLIN), aFreshGoblin(REARGUARD_CHIEF, hp = 15))
+        val monsters = listOf(aFreshGoblin(REARGUARD_GOBLIN), aFreshChief(REARGUARD_CHIEF))
         val expected = Begun(
             aStart(
                 REARGUARD_FIGHT, monsters, listOf(REARGUARD_GOBLIN, PLAYER, REARGUARD_CHIEF),

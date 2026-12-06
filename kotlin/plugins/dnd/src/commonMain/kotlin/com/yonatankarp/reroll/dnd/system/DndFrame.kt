@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
@@ -11,6 +12,12 @@ sealed interface DndFrame : SystemFrame {
 
     /** [actor] does what it chose with its turn. */
     data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame
+
+    /** [actor] moves to [to], along the cheapest way there. */
+    data class Move(val actor: ActorId, val to: Square) : DndFrame
+
+    /** [actor] chose not to move after all. */
+    data class Stay(val actor: ActorId) : DndFrame
 
     /** The turn of whoever's turn it is ends, and the next one's begins. */
     data object EndTurn : DndFrame

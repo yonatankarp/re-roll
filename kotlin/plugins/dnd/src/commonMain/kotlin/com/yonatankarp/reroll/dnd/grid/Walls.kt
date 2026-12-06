@@ -62,6 +62,13 @@ class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
             Square(from.x, to.y) in squares &&
             Corner(maxOf(from.x, to.x), maxOf(from.y, to.y)) !in openCorners
     }
+
+    override fun equals(other: Any?): Boolean =
+        other is Walls && other.squares == squares && other.openCorners == openCorners
+
+    override fun hashCode(): Int = listOf(squares, openCorners).hashCode()
+
+    override fun toString(): String = "Walls(squares=$squares, openCorners=$openCorners)"
 }
 
 private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)

@@ -86,7 +86,8 @@ class ChooseCharacterTest {
         // When
         val actual = when (val frame = choice.answered(optionFor(SRD_ROGUE))) {
             is DndFrame.CharacterChosen -> frame.pregen
-            is DndFrame.TakeAction, DndFrame.EndTurn, DndFrame.CheckCombatEnd -> null
+            is DndFrame.TakeAction, is DndFrame.Move, is DndFrame.Stay, DndFrame.EndTurn, DndFrame.CheckCombatEnd ->
+                null
         }
 
         // Then

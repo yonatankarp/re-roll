@@ -30,10 +30,14 @@ class DndState(
         is DndEvent.RollReported -> this
         is DndEvent.CombatStarted -> copy(
             actors = actors.values.toList() + event.monsters,
-            combat = Combat(event.encounter, event.order, 0, 1, event.placement, event.options, event.loot, 0),
+            combat = Combat(
+                event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
+                emptyMap(),
+            ),
         )
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
+        is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = gold + event.gold)
         // Damage beyond what Temporary Hit Points take breaks a fight's calm.
         is DndEvent.Damaged -> copy(

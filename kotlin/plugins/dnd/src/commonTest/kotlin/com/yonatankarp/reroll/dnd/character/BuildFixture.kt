@@ -38,13 +38,17 @@ fun anAcolyte(levels: List<LevelEntry>, constitution: Int = 14) =
         mapOf(Ability.Wisdom to 2, Ability.Charisma to 1), levels,
     )
 
-/** A build for a test: 10 in each score, a Soldier with no increase and one Fighter level, unless the test says so. */
+/**
+ * A build for a test: 10 in each score, a Soldier with no increase and one Fighter level, a human, unless the test says
+ * so.
+ */
 fun buildOf(
     base: AbilityScores = abilityScores(),
     background: Background = SOLDIER,
     increase: Map<Ability, Int> = emptyMap(),
     levels: List<LevelEntry> = listOf(level(FIGHTER)),
-) = CharacterBuild.of(base, background, increase, levels)
+    species: Species = HUMAN,
+) = CharacterBuild.of(base, species, background, increase, levels)
 
 fun CharacterBuild.Result.built(): CharacterBuild = when (this) {
     is CharacterBuild.Result.Built -> build
