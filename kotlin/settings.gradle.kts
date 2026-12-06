@@ -15,9 +15,12 @@
 //                     what was asked for. A Condition answers whether it holds in a StoryState.
 //                     Running a StoryFrame (the effects still to happen, a scene to enter) gives the events and the
 //                     frames that come next and changes nothing. The story asks the run's rule system through its own
-//                     port, Rules, typed by that system's classes of effect and predicate, and names no system.
-//                     To come: the scene's decision, dead ends and endings; then checks, encounters, the director's
-//                     beats and companions.
+//                     port, Rules, typed by that system's classes of effect, predicate, check and encounter, and
+//                     names no system.
+//                     Adventure.offer gives the decision the story's scene puts to the player, or the story's end.
+//                     A choice may ask the rule system for a check, an effect may start an encounter whose end the
+//                     story waits for, and after every scene entered the director may cut to a beat, each once.
+//                     Party draws the companions who set out with the player's character.
 //                     Depends on domain/kernel only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.

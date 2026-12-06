@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.kernel.decision.AwaitDecision
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -60,8 +61,10 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
 
     private fun round(frame: D6Frame.Round, dice: Dice): SystemResult {
         val (encounter, remaining) = frame
-        val foe = remaining.firstOrNull()
-            ?: return SystemResult(events = listOf(NarrativeEvent.EncounterEnded(encounter)))
+        // Nothing here can be lost or fled: with no foe left, the party has won.
+        val foe = remaining.firstOrNull() ?: return SystemResult(
+            events = listOf(NarrativeEvent.EncounterEnded(encounter, Encounter.Outcome.Victory)),
+        )
         val roll = dice.roll(6)
         return when {
             roll >= 5 -> SystemResult(listOf(defeated(foe)), listOf(D6Frame.Round(encounter, remaining.drop(1))))

@@ -11,8 +11,11 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
+import com.yonatankarp.reroll.testing.d6.Risk
 
 private fun direct(
     label: String,
@@ -29,7 +32,7 @@ private fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
 // two can hold at once. Prying puts its goto first. Every choice in the yard has a condition, and the first two read
 // the same; climbing, which no story here opens, writes two gotos among three other effects. The road has no choice
 // at all.
-internal fun gatehouse(): Adventure<GainLuck, HasLuck> = built(
+internal fun gatehouse(): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = built(
     Adventure.of(
         D6, sceneId("gate"), mapOf(resourceId("gold") to 0, resourceId("oil") to 3),
         listOf(
@@ -53,6 +56,7 @@ internal fun gatehouse(): Adventure<GainLuck, HasLuck> = built(
                     direct("Trust your luck", system(GainLuck(1)), id = "pray", condition = hasLuck(1)),
                     Choice.Check(
                         null, "Force the lock", Condition.AnyOf(listOf(attitude("crow"), flagIs("knocked"))),
+                        D6Check(Risk.Low),
                         mapOf(
                             Outcomes.Name("notMiss") to effects(goto("yard")),
                             Outcomes.Name("miss") to effects(setFlag("jammed")),

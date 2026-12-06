@@ -1,17 +1,29 @@
 package com.yonatankarp.reroll.story.scene
 
+import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.check.CheckResult
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
- * The run's rule system, as far as a story needs one: something to ask and something to hand an effect to. The
- * kernel's GameSystem answers a predicate only when given its own state, which a story must neither know nor
- * carry, so whoever runs the story gives it the system and that state behind this.
+ * The run's rule system, as far as a story needs one: something to ask, something to hand an effect to, something
+ * to resolve a check and something to start an encounter. Each type parameter is that system's own class, so a
+ * story only ever hands it what it made. The kernel's GameSystem answers a predicate only when given its own
+ * state, which a story must neither know nor carry, so whoever runs the story gives it the system and that state
+ * behind this.
  */
-interface Rules<in E : SystemEffect, in P : SystemPredicate> {
+interface Rules<in E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter> {
     fun holds(predicate: P): Boolean
 
     /** What the system makes of [effect]. Like the story, it changes nothing itself. */
     fun apply(effect: E): SystemResult
+
+    /** How [check] comes out, by the system's rules and the [dice]. */
+    fun resolve(check: C, dice: Dice): CheckResult
+
+    /** The system takes over until [encounter] has ended, knowing what the adventure has planned for its end. */
+    fun start(encounter: N, options: Encounter.Options): SystemResult
 }

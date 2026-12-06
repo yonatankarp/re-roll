@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
@@ -16,7 +17,6 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private fun answer(scene: String, answer: String) = StoryFrame.ResolveChoice(sceneId(scene), Option.Id(answer))
 
@@ -75,7 +75,7 @@ class ResolveChoiceTest {
 
         // When
         val actual = expected.keys.associateWith { (scene, answer, story) ->
-            came(gatehouse.run(answer(scene, answer), stories.getValue(story), d6Rules()))
+            came(gatehouse.run(answer(scene, answer), stories.getValue(story), d6Rules(), LoadedDice()))
         }
 
         // Then
@@ -120,28 +120,7 @@ class ResolveChoiceTest {
 
         // When
         val actual = expected.keys.associateWith { (scene, answer, story) ->
-            refusal { gatehouse.run(answer(scene, answer), stories.getValue(story), d6Rules()) }
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // `gate "4"` rows: runResolveChoice has the rule system resolve the check, which the story can't do until
-    // checks are built (slice 8). Until then the answer stops the run, so no story carries on as if the check had
-    // come out one way or had not been asked for.
-    @Test
-    fun resolvingACheckStopsTheRunRatherThanSkippingIt() {
-        // Given
-        val gatehouse = gatehouse()
-        val stories = listOf("at the gate", "knocked").map(gatehouseStories()::getValue)
-        val expected = List(2) {
-            "An operation is not implemented: Resolving a check hands over to the rule system: slice 8"
-        }
-
-        // When
-        val actual = stories.map { story ->
-            assertFailsWith<NotImplementedError> { gatehouse.run(answer("gate", "4"), story, d6Rules()) }.message
+            refusal { gatehouse.run(answer(scene, answer), stories.getValue(story), d6Rules(), LoadedDice()) }
         }
 
         // Then

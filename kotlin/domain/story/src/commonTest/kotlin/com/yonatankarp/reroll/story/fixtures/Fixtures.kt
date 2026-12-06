@@ -1,7 +1,11 @@
 package com.yonatankarp.reroll.story.fixtures
 
+import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.GameEvent
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
@@ -30,7 +34,10 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.scene.Variant
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
 import com.yonatankarp.reroll.testing.d6.D6System
+import com.yonatankarp.reroll.testing.d6.Risk
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
 
@@ -92,13 +99,14 @@ internal fun check(
     condition: Condition<Nothing>? = null,
 ) =
     Choice.Check(
-        id?.let(::choiceId), label, condition, results.associate { (name, effects) -> Outcomes.Name(name) to effects },
+        id?.let(::choiceId), label, condition, D6Check(Risk.Low),
+        results.associate { (name, effects) -> Outcomes.Name(name) to effects },
     )
 
 /** A check whose every result leads to the attic. */
 internal fun checkOf(vararg names: String) = check(*names.map { it to effects(goto("attic")) }.toTypedArray())
 
-internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing>) =
+internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing, D6Check>) =
     Scene(sceneId(id), "A room", emptyList(), choices.toList())
 
 /** Why the value could not be built, or null when it could: TypeScript's verdict, with Kotlin's own words for it. */
@@ -135,18 +143,25 @@ internal fun beatId(text: String) = Beat.Id(slug(text))
 internal fun beat(id: String, scene: String, condition: Condition<Nothing>? = null) =
     Beat(beatId(id), sceneId(scene), condition, 1)
 
+/** An encounter as the d6 fixture system holds one, against a single foe. */
+internal fun d6Encounter(id: String, foe: String = "goblin") =
+    D6Encounter(Encounter.Id(id), listOf(requireNotNull(ContentId.parse("d6-base:foe/$foe"))))
+
 internal fun encounter(
     id: String,
     onVictory: Effects<Nothing>? = null,
     onDefeat: Effects<Nothing>? = null,
     onFlee: Effects<Nothing>? = null,
-) = EncounterOutcomes(Encounter.Id(id), onVictory, onDefeat, onFlee)
+) = EncounterOutcomes(d6Encounter(id), onVictory, onDefeat, onFlee)
+
+/** No encounters, for an adventure of the d6 system's that has none. */
+internal val NO_ENCOUNTERS: List<EncounterOutcomes<Nothing, D6Encounter>> = emptyList()
 
 /** The outcomes of the d6 fixture system (tests/fixtures/system-d6). */
 internal val D6: Outcomes = D6System.definition.outcomes
 
 /** The hall, with these choices and then one to the attic and one to the cellar, which both end the story. */
-internal fun hallWith(vararg choices: Choice<Nothing, Nothing>) =
+internal fun hallWith(vararg choices: Choice<Nothing, Nothing, D6Check>) =
     listOf(scene("hall", *choices, choice(goto("attic")), choice(goto("cellar"))), scene("attic"), scene("cellar"))
 
 // The world of oracle-story6.ts. The names each kind knows are disjoint, so looking a name up among the wrong
@@ -154,14 +169,15 @@ internal fun hallWith(vararg choices: Choice<Nothing, Nothing>) =
 internal fun adventure(
     startScene: String = "hall",
     resources: Map<String, Int> = mapOf("gold" to 0, "food" to 2, "oil" to 3),
-    scenes: List<Scene<Nothing, Nothing>> = hallWith(),
+    scenes: List<Scene<Nothing, Nothing, D6Check>> = hallWith(),
     npcs: List<Npc> = listOf(npc("hale"), npc("finch"), npc("crow")),
     factions: List<Faction<Nothing>> =
         listOf(faction("house", clock("dread"), clock("tide")), faction("sea", clock("dusk"))),
     secrets: List<Secret> = listOf("letter", "knock", "well").map { secret(it, "hall", "attic") },
     variants: List<Variant<Nothing>> = emptyList(),
     beats: List<Beat<Nothing>> = emptyList(),
-    encounters: List<EncounterOutcomes<Nothing>> = listOf(encounter("rats"), encounter("ghost"), encounter("mob")),
+    encounters: List<EncounterOutcomes<Nothing, D6Encounter>> =
+        listOf(encounter("rats"), encounter("ghost"), encounter("mob")),
     outcomes: Outcomes = D6,
 ) = Adventure.of(
     outcomes, sceneId(startScene), resources.mapKeys { resourceId(it.key) }, scenes, npcs, factions, secrets,
@@ -169,16 +185,17 @@ internal fun adventure(
 )
 
 /** What kept the adventure from being built, or null when it was. */
-internal fun findings(result: AdventureResult<*, *>): List<Finding>? = when (result) {
+internal fun findings(result: AdventureResult<*, *, *, *>): List<Finding>? = when (result) {
     is AdventureResult.Built -> null
     is AdventureResult.Refused -> result.findings
 }
 
-internal fun <E : SystemEffect, P : SystemPredicate> built(result: AdventureResult<E, P>): Adventure<E, P> =
-    when (result) {
-        is AdventureResult.Built -> result.adventure
-        is AdventureResult.Refused -> error("Not an adventure: ${result.findings}")
-    }
+internal fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> built(
+    result: AdventureResult<E, P, C, N>,
+): Adventure<E, P, C, N> = when (result) {
+    is AdventureResult.Built -> result.adventure
+    is AdventureResult.Refused -> error("Not an adventure: ${result.findings}")
+}
 
 internal fun undeclared(name: String, scene: String = "hall") = UndeclaredOutcome(sceneId(scene), Outcomes.Name(name))
 
@@ -193,7 +210,7 @@ internal fun unreachable(scene: String) = UnreachableScene(sceneId(scene))
 internal fun storyOf(npcs: List<Npc>, resources: Map<String, Int>): StoryState = built(
     Adventure.of(
         D6, sceneId("hall"), resources.mapKeys { resourceId(it.key) }, listOf(scene("hall")), npcs, emptyList(),
-        emptyList(), emptyList(), emptyList(), emptyList(),
+        emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
     ),
 ).begin()
 
@@ -211,15 +228,38 @@ internal fun secretRevealed(secret: String) = StoryEvent.SecretRevealed(secretId
 
 internal fun clueRevealed(secret: String, text: String) = StoryEvent.ClueRevealed(secretId(secret), text)
 
+internal fun beatFired(beat: String) = StoryEvent.BeatFired(beatId(beat))
+
+internal fun checkResolved(outcome: String) = StoryEvent.CheckResolved(Outcomes.Key(outcome))
+
+internal fun encounterStarted(encounter: String) = NarrativeEvent.EncounterStarted(Encounter.Id(encounter))
+
+internal fun encounterEnded(encounter: String, outcome: Encounter.Outcome) =
+    NarrativeEvent.EncounterEnded(Encounter.Id(encounter), outcome)
+
+/**
+ * The story after everything in [events] that a story folds, as the run's loop will fold them: its own events, and
+ * the end of an encounter.
+ */
+internal fun StoryState.afterAll(events: List<GameEvent>): StoryState = events.fold(this) { story, event ->
+    when (event) {
+        is StoryEvent -> story.apply(event)
+        is NarrativeEvent.EncounterEnded -> story.apply(event)
+        else -> story
+    }
+}
+
 internal fun StoryState.after(vararg events: StoryEvent): StoryState =
     events.fold(this) { story, event -> story.apply(event) }
 
-// The two stories of oracle-story5.ts, the busy one with a secret out as well (oracle-story7.ts). No name of the
-// opening is in sorted order, and busy has every part of the story away from where it began.
+// The two stories of oracle-story5.ts, the busy one with a secret out as well (oracle-story7.ts), a beat fired and
+// an encounter fled (oracle-story8b.mts). No name of the opening is in sorted order, and busy has every part of the
+// story away from where it began.
 internal fun opening(): StoryState =
     storyOf(listOf(npcAt("hale", 2), npcAt("finch", -1), npcAt("crow", 0)), mapOf("gold" to 0, "food" to 2, "oil" to 3))
 
-internal fun busy(): StoryState = opening().after(*becomingBusy())
+internal fun busy(): StoryState =
+    opening().after(*becomingBusy(), beatFired("toll")).apply(encounterEnded("mob", Encounter.Outcome.Flee))
 
 internal fun becomingBusy(): Array<StoryEvent> = arrayOf(
     entered("hall"), entered("attic"), entered("hall"), flagSet("lit", true), clockAdvanced("dread", 2),

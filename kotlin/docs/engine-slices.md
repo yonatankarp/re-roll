@@ -75,6 +75,8 @@ The argument against, and how it is contained:
   calls it. `run` gets two ports cut to what it needs: `PluginSource` (slice 9) and `SaveStore` (slice 12).
   Ports are plain blocking functions (no `suspend`): content is loaded once, saves are small, and the only target is JVM.
   `shortcut: blocking ports, switch to suspend when a browser target is added`.
+  **Since re-cut (section 14):** the ports are the application's, not `run`'s: `ContentSource`, `SeedSource`,
+  `SaveStore` and `SaveFormat`. `run` has none.
 - Assumption (not a question): the clean break covers saves only. Data-plugin YAML (`plugins/`, `books/`) keeps its
   current shape, and the YAML adapter bridges any gap (for example `{kind: system, effect: "d6:gainLuck", args: {…}}`
   to the polymorphic `SystemEffect` whose serial name is `d6:gainLuck`).
@@ -121,53 +123,16 @@ Milestone A: headless run of the d6 fixture adventures from disk.
    (`ResolveChoice`, for a direct choice only: a check choice is slice 8). Brings `Adventure`'s scene accessor and
    the scenes copy test. Oracle: `storyDecision` by script; `tests/engine.test.ts` "hides a choice whose condition
    fails", "reports a dead end when every choice is hidden", "scene text variants".
-8. **story: checks, encounters, director, companions.** `ResolveChoice`, `AfterEncounter`, `EncounterOptions` derivation,
+8. **story: checks, encounters, director, companions.** Built (section 13). `ResolveChoice`, `AfterEncounter`, `EncounterOptions` derivation,
    beats fire once by weight, `rollCompanions`. Oracle: `tests/engine.test.ts` "encounter outcomes" and beat cases, captured outputs.
-9. **run: registry.** The plugin manifest model (moved here from 2b: `Distribution`, `PluginRequirement`, sealed
-   `PluginKind`, `PluginManifest`; see "As built" in section 2). Port `PluginSource`; dependency order, cycles, version/SDK/system checks, one system per run,
-   id ownership, duplicates, replacements (chains, cycles), reference resolution, precedence order. Tested with an
-   in-memory source. Oracle: `tests/loader.test.ts` "plugin selection", "content", "replacements"; `tests/precedence.test.ts`.
-   Split 9a (selection and order) / 9b (content, replacements, precedence) if it runs long.
-10. **run: game state and starting a run.** `GameState`, `RunEvent` (runStarted, diceRolled, framePushed, framePopped),
-    `GameState.apply`, `startRun` (world and play dice streams, companions, variants, settings). Oracle:
-    `tests/engine.test.ts` "starting a run", and the TS `startRun` dice trace for fixed seeds.
-11. **run: the turn loop.** `step`, settle, `pendingDecision`, policy answers, work limit, defeat ends the run; adds
-    `Decision.policy` if a test needs it. Oracle: `tests/engine.test.ts` "story rules", "input handling", "party defeat",
-    "a turn-based system with interrupts" (its inline system ported as a test-only system).
-12. **run: saves and replay.** `LogEntry`, `Save`, `foldEvents`, `replayInputs`, load checks (other system, missing
-    plugin, changed-plugin warning), port `SaveStore`. Oracle: `tests/engine.test.ts` "saves" (the cases that are not
-    about zod shapes).
-13. **adapters/content-yaml: manifests and scanning.** YAML library chosen here. Owns reporting "only an adventure can
-    set precedence" for a rules manifest with `precedence` (the sealed model cannot hold one; TS reports it in `loader.ts`). Manifest DTO to `PluginManifest`,
-    folder-equals-id, kind-equals-folder, extension allowlist, symlinks, stray files, malformed YAML as issues.
-    Oracle: `oracle.ts` manifest table (section 5), `tests/loader.test.ts` "data plugin safety", "plugin selection" file cases.
-14. **adapters/content-yaml: entries and adventures.** Implements `PluginSource`: content files through each kind's
-    serializer, the eight story files, the system-effect/predicate bridge, content hash. Oracle: `tests/loader.test.ts`
-    "real fixture files"; entry counts per kind from the TS registry for `tests/fixtures`.
-15. **adapters/save-json: save files.** JSON codec built from the kernel, story, run and system schemas, format version,
-    file `SaveStore`, locked-kinds fixture. Oracle: round trip of a played d6 run; `tests/save-kinds.test.ts` as the model.
-16. **app/headless: play driver and random bot. MILESTONE A.** Plays d6 `goblin-ambush` and `haunted-house` from
-    `tests/fixtures` to an ending and replays to the same state. Oracle: `tests/engine.test.ts` "the test bot", and
-    dice-trace parity: the same seed and inputs give the same `diceRolled` rolls as TS `replayInputs` (dice are bit-identical
-    after slice 1, so any drift in draw order shows as a mismatch).
 
-Milestone B: `goblin-ambush` under the D&D plugin. These need re-cutting by whoever reads `plugins/systems/dnd5.5e/core`;
-I did not read it.
+Slices 9 to 16 as first cut here (registry, game state, the turn loop, saves, the two YAML slices, save JSON, the
+headless bot) were written before the application layer existed and mixed domain, use-case and adapter work.
+**Section 14 replaces them**: it has the slices from 9 to milestone A, one module each, and a table from the old
+numbers to the new. In sections 0 to 13 a slice number from 9 to 26 is an OLD number; look it up in that table.
 
-17. **kernel+run: asking mid-step.** `Question`, `Asked`, `Replay` frame, `SystemContext.ask`. Oracle: `tests/engine.test.ts` "asking the player in the middle of a step".
-18. **kernel+story: rests, scene actions, `sceneEntered`.** Optional seam hooks with empty defaults. Oracle: `tests/scene.test.ts`, rest cases in `tests/engine.test.ts`.
-19. **plugins/dnd: content kinds that `goblin-ambush` reaches** (pregens, classes, species, backgrounds, equipment, spells, monsters, conditions), with `playsAs`/`library`/`reprint` on `ContentEntry` and the loader. Oracle: per-kind entry counts of TS `loadRun` for `srd52` + `goblin-ambush`.
-20. **plugins/dnd: characters.** Derived statistics from a pregen. Oracle: `tests/character.test.ts`.
-21. **plugins/dnd: run creation and the opening decisions.** `createRun`, settings (difficulty), character choice. Oracle: `tests/dnd.test.ts`, `tests/creation-details.test.ts`.
-22. **plugins/dnd: checks.** `resolveCheck`. Oracle: `tests/ability-checks.test.ts`.
-23. **plugins/dnd: fight core.** `startEncounter`, initiative, turns, `nextDecision`, movement, attacks, damage, downed/defeated, combat end. Oracle: `tests/combat-mechanics.test.ts`, `tests/combat-actions.test.ts`. Certainly several sittings.
-24. **plugins/dnd: policy and tactics.** `decidePolicy`. Oracle: `tests/dnd.test.ts` policy cases, bot fixtures.
-25. **plugins/dnd: what the adventure's effects use** (XP, treasure, rests). Oracle: the matching `tests/*.test.ts`.
-26. **app/headless: smart bot plays D&D `goblin-ambush`. MILESTONE B.** Oracle: ends without error on N seeds, replay is identical, defeat rate inside the Normal band (15-45%) as the TS bot reports.
-
-After B, unsliced: what only the UI shows of the adventure model (`Clock.label`, faction `name` and `goal`, adventure
-`levels` and `blurb`, scene `ambience`), each with its zod `min(1)`/enum rule; world lore kinds (`world.ts`), `derive`, `lore`/`keys`, check-pack and lint, coverage, importer,
-narration/ambience ids, the session layer (undo, autosave), Compose UI.
+Milestone B (`goblin-ambush` under the D&D plugin) is the D&D plan's, `dnd-slices.md`. What this plan once listed
+for it and after it is in section 14's "Later" list.
 
 ---
 
@@ -1767,3 +1732,877 @@ The one story mutant that moved from killed to not compiling is 265, `Condition.
 a test used to catch. Mutant 926 names `Outcomes.Key` in full, did not compile under its old package in the first
 run (that run's output shows it as invalid), and is killed once respelt. No test was touched to get these figures.
 
+
+## 13. Slice 8 in detail
+
+Checks, encounters, the director's beats and companions, in one sitting. Oracle for every expected value:
+`/private/tmp/claude-501/s/881077021664/scratchpad/slice8/oracle-story8.ts` (output `oracle-story8.out`, 1125 lines),
+which runs the TS `runStoryFrame` and `storyDecision` (`engine/story/runtime.ts`), `applyEvent`
+(`engine/run/turn.ts`), `rollCompanions` (`engine/story/companions.ts`) and `validateAdventure`
+(`engine/story/adventure.ts`) over the adventure and the stories the Kotlin tests build (`Ford.kt`), with the d6
+fixture system, alone or with its `resolveCheck` and `startEncounter` scripted or watched. The script stops if the d6
+fixture ever grows `rests`, `sceneActions` or `sceneEntered` (slice 18). Beside each row for people it prints the row
+as the Kotlin table spells it (lines starting `KT`), and `gen-tests8.py` writes those into the test files between
+`// <name>` markers, so no row of the five big tables or of the trails was typed by hand.
+
+### What the plan left open, and what was decided
+
+The plan's line for this slice names `ResolveChoice`, `AfterEncounter`, the derivation of `EncounterOptions`, beats
+firing once by weight, and `rollCompanions`. Everything below it had to be designed here.
+
+- **Two more type parameters.** A check and an encounter are the rule system's own classes, as an effect and a
+  predicate are (section 9). A story that held a bare `Check` could only hand it to `GameSystem.resolveCheck(asked:
+  AnyCheck, …)` through a cast. So `Choice`, `Scene`, `Adventure`, `AdventureResult` and `Rules` gain `C : Check`, and
+  `EncounterOutcomes`, `Adventure`, `AdventureResult` and `Rules` gain `N : Encounter`. `Choice.Direct` is a
+  `Choice<E, P, Nothing>`. `StoryFrame` and `StoryResult` hold neither and stay as they were.
+- **The system's encounter sits beside its outcomes** (owed by slices 4 and 6). TS keeps two lists, `encounters` and
+  `encounterOutcomes` ("only those that declare one"). `EncounterOutcomes<E, N>` now holds the encounter itself where
+  it held its id, and one with no `onVictory`, `onDefeat` or `onFlee` is TS's encounter with no outcomes on record.
+- **The port.** `Rules.resolve(check, dice): CheckResult` and `Rules.start(encounter, options): SystemResult`. Whoever
+  runs the story (slice 10) implements them over the system (`resolveCheck`, `startEncounter`); the tests' `D6Rules`
+  does. `Adventure.run` takes the dice, for the check and for the director, and rolls for nothing else.
+- **Where the new kernel types went.** `Encounter.Outcome` and `Encounter.Options` are nested in `Encounter`
+  (rule 10), in `kernel.encounter`, which still depends on nothing. `NarrativeEvent.EncounterEnded` carries the
+  outcome.
+- **`CheckResolved` is a story event.** The plan (section 2, "designed but not built") put it among the kernel's
+  `NarrativeEvent`s. Since the package pass that would be a cycle: `kernel.check` reads `kernel.event` (a
+  `CheckResult` is made of `SystemEvent`s), and the event would name `Outcomes.Key`. Only the story emits it
+  (`runResolveChoice`), nothing in `engine/`, `plugins/` or `app/` reads it, and it folds into nothing: the same
+  case as `ClueRevealed`. So it is `StoryEvent.CheckResolved(outcome)`.
+- **How the story learns an encounter is over.** TS's `applyEvent` writes `story.encounterOutcome` when it folds the
+  system's `encounterEnded`. Kotlin's `StoryState` folds only `StoryEvent`s, so it gains one overload:
+  `apply(event: NarrativeEvent.EncounterEnded)`, the one thing of the rule system's that the story keeps. It is
+  `StoryState.lastEncounter`, null while no encounter has ended. Nothing clears it, as in TS.
+- **Nothing to do is no frame.** Section 9 left this to slice 8. Where TS pushes `effectsFrame([])` (a defeat with no
+  `onDefeat`, a flight from nowhere, a win with nothing planned), `afterEncounter` asks for no frame at all.
+  `ApplyEffects` still cannot be empty.
+- **`Party`.** `rollCompanions(dice, count, candidates)` takes whatever it is given, and the rule that makes its
+  arguments fit is in `AdventureInfoSchema` (`party.size` 1 to 8; `party.companions`, when given, at least one and at
+  least `size - 1`), which slice 4 deferred to here. Both are now one value object, `story.party.Party(size,
+  candidates)`, which cannot be built unless it can be filled, with `companions(dice)` drawing them. It is a package
+  of its own (`party -> kernel`): nothing of the scene graph names it and it names nothing of the scene graph.
+
+### Every TS behaviour in scope
+
+| TS (`runtime.ts` unless said) | Kotlin | Test |
+|---|---|---|
+| `runResolveChoice` for a check, 340-360: `resolveCheck`, the system's events then `checkResolved`, the system's frames then the result's effects | `resolve` in `ResolveChoice.kt` | `ResolveCheckTest` |
+| `resolveResults`, 284-297: the result named for the outcome, else for a group it is in; else `No result covers the outcome "x"` | `Choice.Check.result(outcome, outcomes)`; the adventure keeps the `Outcomes` it was checked against | `ResolveCheckTest` (wading names keys, leaping a group), `aCheckThatComesOutAsNothingTheSystemDeclaresHasNoResult` |
+| a check choice found by its own id (owed by 7b) | unchanged code | the ford's `leap`, by id and by place, in `ResolveCheckTest` and the trails |
+| `case "startEncounter"`, 422-459: unknown encounter; `canFlee`; `standOffWins`; `defeatContinues`; the system's events and frames; `story:afterEncounter` when outcomes are planned or the party can flee, else the rest as it was | `start` in `StartEncounter.kt` | `StartEncounterTest` |
+| `runAfterEncounter`, 516-543 | `afterEncounter` in `AfterEncounter.kt` | `AfterEncounterTest` |
+| `story:enterScene` asks for the director, 617 | `run` | `RunFrameTest.enteringASceneSaysSoAndGivesTheDirectorItsTurn` |
+| `runDirector`, 545-574: nowhere or in an ending, nothing; beats not fired whose condition holds; no roll when none; one roll below the sum of weights; `beatFired`, enter its scene | `direct` in `Director.kt` | `DirectorTest` |
+| `applyEvent`: `encounterEnded` (`turn.ts` 73), `beatFired` (136) | `StoryState.apply` (both overloads), `fired(beat)`, `lastEncounter` | `StoryStateTest` |
+| `rollCompanions`, `DEFAULT_COMPANIONS`, `DEFAULT_PARTY_SIZE` (`companions.ts`); `party` (`adventure.ts` 218-237) | `Party`, `Companion` | `PartyTest`, `CompanionTest` |
+| `EncounterOptions` (`kernel/system.ts` 345-354) | `Encounter.Options` | `EncounterOptionsTest`, `StartEncounterTest` |
+| `assertOwnEvents` on a check's and an encounter's events | cannot be written: a system's events are its own classes (0.1) | types |
+| rests and scene actions in `runResolveChoice`, 307-333; `system.sceneEntered`, 607 | deferred: 18 | |
+
+`Adventure.run` and `Adventure.offer` are public now, and the two tests that pinned a `TODO`
+(`startingAnEncounterStopsTheRunRatherThanSkippingIt`, `resolvingACheckStopsTheRunRatherThanSkippingIt`) are deleted.
+
+### Files
+
+Kernel: `encounter/Encounter.kt` (`Outcome`, `Options`), `event/NarrativeEvent.kt` (`EncounterEnded.outcome`).
+`testing/system-d6`: `D6System` says an encounter with no foe left was won.
+
+Story main:
+
+| File | What |
+|---|---|
+| `scene/Rules.kt` | `Rules<E, P, C, N>`: `resolve`, `start` |
+| `scene/Choice.kt` | `C`; `Choice.Check.check`; `result(outcome, outcomes)`; `isOpen(story, rules)` |
+| `scene/Scene.kt`, `scene/Condition.kt` | type parameters only |
+| `scene/EncounterOutcomes.kt` | holds the system's encounter |
+| `state/StoryEvent.kt` | `BeatFired`, `CheckResolved` |
+| `state/StoryState.kt` | `fired(beat)`, `lastEncounter`, `apply(NarrativeEvent.EncounterEnded)` |
+| `adventure/Adventure.kt`, `AdventureResult.kt` | `C`, `N`; keeps `outcomes`; `encounter(id)` (internal, nullable: after an encounter TS takes an unknown one for one with nothing planned); `beats` internal |
+| `frame/StoryFrame.kt` | `Director`; `AfterEncounter(encounter, effects)`, its list a copy |
+| `frame/RunFrame.kt` | public, takes the dice; the three new lines |
+| `frame/ResolveChoice.kt` | the check |
+| `frame/ApplyEffects.kt` | hands a `StartEncounter` to `start`; `following` is internal |
+| `frame/StartEncounter.kt`, `frame/AfterEncounter.kt`, `frame/Director.kt` (new) | one function each |
+| `frame/Offer.kt` | public; asks `Choice.isOpen` |
+| `party/Party.kt`, `party/Companion.kt` (new) | |
+
+```
+scene     -> kernel
+party     -> kernel
+state     -> scene, kernel
+finding   -> scene, kernel
+adventure -> scene, finding, state, kernel
+frame     -> scene, state, adventure, kernel
+```
+
+Kernel packages are as section 12 has them: `encounter` still depends on nothing, and `event -> actor, encounter`.
+
+### Deliberate differences from the TS
+
+- **`CheckResolved` is the story's event, not a narrative one** (above).
+- **The kernel's `GameSystem.startEncounter(encounter)` is not given the options yet.** The story's port carries
+  them, and a test pins every combination the story derives. No system built so far reads them (TS's d6 ignores
+  its third argument too), so a parameter on the kernel seam would have no reader. The first system that fights by
+  them (D&D, slice 23) widens the seam, as slice 7a left the dice for a system effect.
+- **`EncounterEnded` always says how it ended.** TS's `outcome` is optional and absent means won, which was save
+  compatibility. `D6System` says `Victory`.
+- **A stand-off cannot be said to win where the party cannot flee.** `Encounter.Options(canFlee = false,
+  standOffWins = true, …)` throws. TS's interface would take it; `runApplyEffects` never makes it.
+- **No empty frame** (above). A run's log of frames pushed would differ; saves are a clean break.
+- **`fired` answers whether a beat has fired.** TS keeps a list that could hold a beat twice; nothing reads it but
+  `includes`.
+- **Which result covers an outcome is looked for in the order the results are written.** TS looks for the outcome's
+  own key, then through the system's groups in the system's order. `Adventure.of` lets exactly one result cover
+  each outcome, so in a built adventure the two cannot differ, and `result` is internal.
+- **A party is checked when it is made.** TS's `rollCompanions` with fewer candidates than places draws
+  `dice.below(0)`, which throws, and `startRun` has a second check ("Not enough companions to fill the party") for
+  a party the schema already refused. Neither state can be built. `Party` reports the first thing wrong with it,
+  in its own words, where the schema reports every issue.
+- **A companion's id is the key it is drawn under**, an `ActorId` (`companion-1`, …), not a field: TS's
+  `CompanionProfile` repeats the id that `state.companions` already keys it by.
+- **The check choice with an id is the ford's, not the gatehouse's.** Slice 7b asked for one in the gatehouse;
+  adding a choice there would move every place its 7b rows name. The ford's `leap` is found by its id and by its
+  place (`1`) in `ResolveCheckTest`, and the mutant slice 7b named (`… && it is Choice.Direct`) is killed.
+- **A check answered with a group's name has no result.** When a rule system answers a check with the name of a
+  group (`notMiss`) and not a declared key, TS's `resolveResults` finds `results["notMiss"]` and carries on;
+  `Choice.Check.result` throws `No result covers the outcome "notMiss"` (`scene/Choice.kt`), since a group's name
+  is not a member of any group. A group's name is not an outcome: the kernel's `GameSystem.resolveCheck` refuses
+  any outcome the system never declared, so this is reachable only through the bare `Rules` port, and the slice
+  that implements `Rules` over a `GameSystem` (18) must call `resolveCheck`, never `decideCheck`.
+- **`direct` throws on a dice answer at or above the total weight** (`NoSuchElementException` from `first`); TS's
+  `runDirector` falls out of its loop and returns nothing. Real dice answer below what they are asked, so only a
+  fake can give one.
+- Still as built before: a system effect and `startEncounter` are given no dice and no state (section 9).
+
+### Corrections to earlier sections
+
+- Section 6's deferral table sends `Npc.name`, `pronouns` and `motive` to "8 (companions)". Companions are not NPCs
+  in TS: they come from `party.companions` or the game's own six. Nothing in the engine reads an NPC's name,
+  pronouns or motive, so they stay unmodelled with the rest of what only the UI shows.
+- Section 2's table puts `NarrativeEvent.CheckResolved` in the kernel: see above.
+
+### Tests
+
+Story fixtures: `Ford.kt` (the adventure of `oracle-story8.ts` and its 17 stories), `LoadedDice` (answers what it is
+loaded with and remembers each count asked; loaded with nothing it refuses, so it also shows that nothing was rolled),
+`WatchedRules` (the d6 system, remembering each check and encounter handed over) and `ScriptedRules` (every check
+comes out one way with two events of the system's, every encounter is over as it starts, and either may ask for
+frames of the system's own). `Playing.kt`'s driver is the class `Playthrough`, which now
+folds the end of an encounter into the story as well as the story's own events.
+
+| Test | Pins down | Oracle rows |
+|---|---|---|
+| `ResolveCheckTest.aCheckIsRolledByTheRuleSystemAndTheResultNamedForItsOutcomeWaits` | 48 rows: both checks of the bank, the leap by id and by place, from four stories, eight seeds each: events, the result's effects (goto last), and the one roll below 6 | "a check resolved by the d6 system" |
+| `ResolveCheckTest.whatTheRuleSystemMakesOfACheckComesBeforeTheStorysOwn` | 6 answers and outcomes: the system's two events in its order, then the story's; with no system frame and with two different ones | "a check as scripted" |
+| `ResolveCheckTest.theRuleSystemIsHandedTheChoicesOwnCheck` | high risk for wading, low for leaping | the same rows' `asked` |
+| `ResolveCheckTest.aCheckThatComesOutAsNothingTheSystemDeclaresHasNoResult` | the throw, whole message, for both checks | "=> fumble" |
+| `StartEncounterTest.theRuleSystemIsToldWhatTheAdventureHasPlannedForTheEncountersEnd` | 37 rows: five encounters (nothing planned, a victory, a defeat, a flight, all three) from eight stories (nowhere, choices open, every choice closed with luck absent, 0 and 1, an ending, a scene the adventure lacks) | "starting an encounter" |
+| `StartEncounterTest.theStoryWaitsForTheEndOfAnEncounterItHasASayIn`, `whatWasStillToHappenWaitsForTheEndToo` | the same rows, with nothing and with two effects still to happen: the system's event and frame first, then the wait or the rest, in the order written | each row's two lines |
+| `StartEncounterTest.whatTheRuleSystemAsksForComesBeforeTheStorysWait` | the rats and the mob, won and fled: two events and two different frames of the system's, in its order | "starting an encounter as scripted" |
+| `StartEncounterTest.anEffectCanOnlyStartAnEncounterTheAdventureHas`, `aStoryThatStandsInASceneTheAdventureLacks…` | the two throws | "bandits @", "@ lost" |
+| `AfterEncounterTest.howTheEncounterEndedDecidesWhatTheStoryDoesNext` | 240 rows: six encounters (one the adventure lacks; each end the adventure wrote does two things beside its goto, written first, in the middle or last) by five lists still to happen (none, one, two, one twice, a goto first) by eight stories (no encounter ended, won, beaten, fled, fled then won, fled from nowhere, fled in a scene the adventure lacks, nowhere) | "after an encounter" |
+| `AfterEncounterTest.whatTheAdventurePlannedIsFoundByTheEncountersExactId`, `StartEncounterTest.anEncounterIsStartedByItsExactId` | an id in capitals, with a space or a dash after it, or cut short names no encounter | "an encounter is known by its exact id" |
+| `DirectorTest.theDirectorCutsToOneOfTheBeatsThatCanFireTheHeavierTheLikelier` | 46 rows: 16 stories and lucks, every answer the die can give in each; what the die was asked | "the director" |
+| `DirectorTest.theDirectorHasNoTurnInASceneTheAdventureLacks` | the throw | "lost" |
+| `PlaythroughTest.aStoryPlaysOutThroughChecksEncountersAndBeats` | 8 trails, 32 turns, every event in order and every decision | "trails" |
+| `PlaythroughTest.theDieIsRolledOnlyForTheDirectorInTheOrderTheStoryComesToIt` | each count the die was asked, in order | "the die was asked" |
+| `PlaythroughTest.theRuleSystemIsHandedEachEncounterAndEachCheckAsTheStoryComesToIt` | options and checks along each trail | "options", "checks" |
+| `RunFrameTest.enteringASceneSaysSoAndGivesTheDirectorItsTurn` | seven entries, one into a scene the adventure lacks | "entering a scene" |
+| `StoryStateTest.aBeatFiredAndAnEncounterEndedAreKeptAndACheckResolvedIsNot` | 13 folds onto the far bank, three of them a beat, an end and a check one after another | "folding the new events" |
+| `StoryStateTest.theEndOfAnEncounterChangesNothingElse`, two rows more in `eachEventChangesItsOwnPartAndNothingElse` | onto the busy story and the ended one | "... onto the busy story" |
+| `StoryFrameTest.theWaitForAnEncounterKeepsWhatWasStillToHappenWhenTheCallersListChanges` | the copy, an effect written twice kept twice | |
+| `AdventureTest.keepsItsBeatsAndEncountersWhenTheCallersListsChange` | the two copies, each through its reader | "on the bank, luck null, die 2", "mob @ on the bank" |
+| `PartyTest.aCompanionIsDrawnForEveryPlaceBesideThePlayersAndNobodyTwice` | 24 rows: three seeds by eight parties (default, sizes 1, 2, 7, own candidates at sizes 1 to 4): who, under which id, and every roll | "the companions drawn" |
+| `PartyTest.aPartyIsOfOneToEightAndNamesEnoughCompanionsToFillIt` | 22 rows | "what a party may be" |
+| `PartyTest.keepsItsCompanionsWhenTheCallersListChanges`, `CompanionTest.aCompanionHasANameAndPronouns` | the copy; `""` refused and `" "` taken for each | "companion …" |
+| `EncounterOptionsTest.aStandOffIsOnlyWonWhereThereIsAWayOut` | all eight ways to fill the three in | the six that "starting an encounter" shows |
+| `D6SystemTest.aRoundWithNoFoesEndsTheEncounter` | the end is a victory | as before (TS: no outcome means won) |
+
+The order dice are drawn in: a check draws once, inside the system; the director draws once, and only when a beat can
+fire; nothing else draws. `ResolveCheckTest` and `PartyTest` compare the rolls of seeded dice with TS's, and
+`DirectorTest` and `PlaythroughTest` compare every count the die was asked.
+
+Test counts after slice 8: kernel 43, system-d6 19, story 110.
+
+### Mutation pass
+
+One mutant at a time on a clone of the tree, one build at a time, each list run whole after the last edit of main
+code. Scripts, lists and outputs are in `scratchpad/slice8/`. Three tests were added after the lists ran, each for a
+survivor (below); a test added can only kill more, and the mutants they aim at were run again.
+
+- **This slice's own** (`mut8.py` writes `mut8.json`, run by `mut-hand.py`, output `mut8.out`; `mut8-rerun.json`,
+  `mut8-d6.json`): 255 mutants over `Encounter.Options`, `D6System`, `Choice` (`isOpen`, `result`), `StoryState`,
+  `start`, `afterEncounter`, `direct`, `resolve`, `run`, `StoryFrame.AfterEncounter`, `applyFirst`, `Adventure`
+  (`encounter`, the two copies), `offer`, `Party` and `Companion`: each rule loosened, tightened and dropped; each
+  term of `canFlee`, of the options and of the wait dropped, swapped for another outcome's, or made constant; the
+  rest dropped, reversed, doubled, or run without waiting; each outcome's branch given another's effects, the
+  choice's effects before, after or instead; the default retreat always or never; beats reversed, sorted, cut to one,
+  fired ones kept, conditions ignored or inverted; the roll below the count, the heaviest weight, the sum plus one,
+  made twice, or as `roll`; each comparison of the walk through the weights; the system's events and frames
+  dropped, reversed, doubled, the story's event before them; the wrong result, every result, no result; a companion
+  drawn without being taken out, from the front, from the back, by `roll`; every bound of a party; each default
+  companion moved, dropped or changed. 251 killed, 4 survivors, all equivalent:
+  - `result` finding the last result that covers the outcome: `Adventure.of` lets exactly one cover it.
+  - `start` leaving `onFlee` out of "the adventure planned an end": where it wrote a flight the party can flee, and
+    either is enough for the story to wait.
+  - `Adventure.encounter` finding the last encounter of that id: ids are one encounter's alone in a built adventure.
+  - `Party` drawing with `dice.roll(n) - 1`: that is `dice.below(n)`.
+- The first run of that list (247 mutants) left nine real survivors, each closed: a beat fired or a check resolved
+  wiping how the last encounter ended (three folds one after another in `StoryStateTest`); the rest reversed on its
+  way into the wait, and where there is no wait (two effects still to happen in `StartEncounterTest`); the system's
+  frames reversed at an encounter's start (`whatTheRuleSystemAsksForComesBeforeTheStorysWait`, with a scripted start
+  that asks for two frames); an outcome's effects reversed, and the choice's (each end the ford writes now does two
+  things beside its goto, and `AfterEncounterTest` gained the lists "two" and "one twice"); the system's events
+  reversed at a check (`ScriptedRules` gives two); the wait's effects deduplicated (the copy test writes one twice);
+  an encounter found by its id whatever its case (`whatTheAdventurePlannedIsFoundByTheEncountersExactId`,
+  `anEncounterIsStartedByItsExactId`).
+- **Slice 7b's list**, as its targets are spelt now (`mut-7b-carried.json`, 71 of the 73: one aimed at the `TODO` this
+  slice deleted, and one is `Choice.isOpen`'s `?: false`, now in this slice's list; output `mut-7b-carried.out`): 68
+  killed, the same 2 equivalent survivors, and 1 that no longer compiles (`ResolveChoice` as a plain class:
+  `@ConsistentCopyVisibility`, added after that list was last run, is only allowed on a data class).
+- **The carried story list** (`mutate-carried8.py story`, the 1199 of sections 9 to 12 less the 3 that aimed at the
+  `TODO` in `applyFirst`; output `mutate-carried8-story.out`): 1182 killed, 12 survivors, 2 that do not compile (265
+  and 1162, as before). The script was taught this slice's spellings (`RESPELT`); 14 mutants whose own text needed
+  them too did not compile in the run, were written out by hand (`mut8-rerun.json`) and are all killed. The 12
+  survivors are the 14 equivalent ones of section 12 less two: dropping `Adventure`'s copy of its beats and of its
+  encounters is killed now that the director and an encounter's start read them. The copy of the variants is still
+  unread (slice 10).
+- **The kernel and d6 lists** (`mutate-carried8.py kernel`, `old`; outputs `mutate-carried8-kernel.out`,
+  `mutate-carried8-old.out`), run because `D6System` and `D6SystemTest` changed: kernel, 47 mutants, 46 killed, the
+  same 1 equivalent; old kernel and d6, 202 mutants, 200 killed and the same 2 that do not compile. Two of the 200 aim
+  at the line of `D6System` that now says the encounter was won, and were written out by hand (`mut8-d6.json`, counted
+  among this slice's own above).
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 10 | `Adventure.of` takes the adventure's `Party` and `startRun` draws from it with the world dice: nothing reads a party until then, so the adventure does not hold one. |
+| 10 | The loop folds every `NarrativeEvent.EncounterEnded` into the story (`StoryState.apply`) as well as into the system. The test driver (`afterAll` in `Fixtures.kt`) does it with a type test, like the two families of events section 9 left untyped. |
+| 18 (new number, 14.6) | Whoever implements `Rules` over a `GameSystem` (`SystemRules`) must call `resolveCheck`, not `decideCheck`: it refuses an outcome the system never declared. Through the bare port such an outcome reaches `Choice.Check.result`, which throws "No result covers the outcome" as TS does, except for a group's name, where TS carries on (a deliberate difference, above). |
+| 18 (new number) | `settle` hands `direct` the step's real dice, which cannot answer at or above the total weight; `direct` throws on such an answer where TS returns nothing (a deliberate difference, above). |
+| every slice (standing) | Any new `StoryState` field joins the `Snapshot` of `StoryStateTest` in the slice that adds it, with a busy story that holds it, or a fold that wipes it goes unseen (slice 8's fix round, below). |
+| 11 | `partyDefeated` and what `defeatContinues` means for it are the loop's: the story only says whether the adventure wrote a defeat. |
+| 15 | `StoryFrame.AfterEncounter` and `StoryFrame.Director` wait on the stack and must be written to a save; `AfterEncounter`'s constructor is public for the load. `StoryState` now also keeps the beats fired and how the last encounter ended. |
+| 18 | `sceneEntered` when a scene is entered; rests and scene actions in `resolve`. |
+| 23 | `GameSystem.startEncounter` takes `Encounter.Options` (and whatever dice or state the fight needs) with the first system that reads them, and `Rules.start` implementations pass them on. `Encounter.Outcome.Defeat` and `Flee` have no emitter in main code until then. |
+| UI | `Npc.name`, `pronouns`, `motive` (above). |
+
+### Slice 8, validator round
+
+The validator failed the slice on one gap. `StoryStateTest.eachEventChangesItsOwnPartAndNothingElse` compared a
+snapshot without the beats fired or the last encounter, over a busy story that held neither, so twelve mutants
+lived: `fired = emptySet()` in the fold of `ClockAdvanced`, `SecretRevealed`, `AdventureEnded` and `ClueRevealed`,
+and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `FlagSet`, `AttitudeAdjusted` and
+`ResourceAdjusted`. TS's `applyEvent` keeps both.
+
+- The busy story (`busy()` in `Fixtures.kt`) has now fired the toll beat and fled the mob, and `Snapshot` holds
+  `fired` (storm, toll, and luck, which never fires) and `lastEncounter`. `becomingBusy()` is still the eight
+  events, as the manor's stories fold them.
+- Expected rows: "one event on the busy story that has fired toll and fled the mob" of `oracle-story8b.mts` (the
+  slice's oracle with one section added): `applyEvent` on that story and on it ended, printing every key of the
+  story that changed. A row for `beatFired("toll")`, already fired, is new; `theEndOfAnEncounterChangesNothingElse`
+  now expects the outcome kept and nothing else changed.
+- No other test snapshots a `StoryState`: `Kept`, in the same file, already held both.
+- All twelve mutants are killed by `eachEventChangesItsOwnPartAndNothingElse`; `fired = emptySet()` in
+  `AdventureEnded` also by `theEndOfAnEncounterChangesNothingElse`.
+- No test was added: story 110, kernel 43, d6 19.
+
+## 14. Slices 9 onward, re-cut by layer (to milestone A)
+
+Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Nothing here is built.
+
+The layout it is cut for (`kotlin/CLAUDE.md`):
+
+```
+domain/kernel   <- domain/story <- domain/run <- application <- adapters/* <- app/*
+      ^-- plugins/dnd, testing/system-d6 (kernel only)
+```
+
+- `domain/run`: game state, the pure turn step, the start of a run, the log. No I/O, no file format.
+- `application`: one use case a file, and the ports they need. A driver (the bot, later the UI) calls use cases and
+  nothing below them.
+- `adapters/*`: YAML content, JSON saves, the bot. `app/headless` wires them.
+
+TS read for this cut: `engine/run/turn.ts` (531 lines) and `engine/run/save.ts` (315) in full; `engine/tools/bot.ts`
+(222) and `engine/tools/headless.ts` (269) in full; `engine/run/loader.ts` (787) by its functions and every issue
+message; `engine/shell/session.ts` only for the methods of `Game`; `app/cli/{bot,load-adventure}.ts`; the fixture
+manifests; and the D&D plan's seam changes S1 to S12 (`dnd-slices.md` 2.2 on `claude/kotlin-dnd`).
+
+**In sections 0 to 13 a slice number from 9 to 26 is an old number.** The table at 14.6 resolves it.
+
+### 14.1 Where the type parameters are bound
+
+A rule system brings its own classes: state `S`, check `C`, encounter `N`, frame `F`, effect `E`, predicate `P`,
+and after slices 10 and 11 its event `V` and its resume `R`. `Adventure` has `E, P, C, N`. Kotlin has no way to
+bundle them, so the plan keeps them in as few places as it can:
+
+1. `GameSystem<S, C, N, F, E, P, V, R>` (kernel): the seam.
+2. `Game<S, C, N, F, E, P, V, R>` (`domain/run`): one system with one adventure, the TS `RunContext`. Every pure
+   function of a run is a member of it or takes it. `GameState`, the stack and the log are generic in what they hold.
+3. `BoundTable<…>` and `BoundSession<…>` (`application`): the one generic pair in the application. They implement
+   two interfaces with no type parameter, `Table` and `Session`. Every use case and every driver sees only those.
+4. One typed seam in each file adapter (`SystemFiles<…>` for YAML, `SystemJson<…>` for JSON), implemented once per
+   rule system.
+5. One line per installed system in the composition root (`app/headless`), where the concrete classes are known and
+   Kotlin infers all eight: it pairs that system's YAML seam with a function from its `Game` to a `Table`, and the
+   function builds the `BoundTable` with that system's JSON format.
+
+No cast anywhere: a `Table` is made by generic code that still knows the types, and from then on only its own
+methods touch typed values. What it costs:
+
+- The application and the UI cannot read a system's state. Whatever a driver needs of it (a character sheet, the
+  board, a tactical answer for the bot) must be a member of `Session` that the system fills through a new seam
+  member, added when its reader exists. The TS shell already works this way (`system-ui.ts`).
+- A save passes through the application as text it does not read (`SavedText`). So saving is two ports: a typed
+  `SaveFormat<…>` held by the `BoundTable`, and a `SaveStore` of named texts.
+- `Session` compares by value (the bot's replay check), so `BoundSession` and everything in `GameState` are value
+  classes or data classes.
+- Three declarations carry eight type parameters (`GameSystem`, `Game`, `BoundTable`), and each adapter seam carries
+  the ones it decodes.
+
+### 14.2 Seam changes S1 to S12
+
+| | What | Slice | Before D14? |
+|---|---|---|---|
+| S1 | handlers are handed the state and the dice | 9 | yes (D13) |
+| S2 | `startEncounter` takes `Encounter.Options` | 9 | yes (D14) |
+| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: slice 10, read by 20. `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | 10 | yes (`PartyDefeated`) |
+| S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
+| S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` | 10 | yes (D13) |
+| S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` | 11 | yes: its shape is fixed here, before D14 defines `DndResume` |
+| S7 | `Decision.policy` | later (D41) | no |
+| S8 | typed text answers | later (D26) | no |
+| S9 | `RunSetup` with settings and party members | 9 (kernel), 17 (run resolves and fills them) | yes (D13) |
+| S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
+| S11 | asking in the middle of a step | later (D31) | no |
+| S12 | precedence hook | later, with precedence (D29) | no |
+
+Slices 9, 10 and 11 are kernel-only and come first, so the D&D track is unblocked through D14 after three sittings.
+Each also edits `testing/system-d6` and `domain/story` so they still compile, as slice 8 did; nothing else changes
+there.
+
+A seam member's reader is by nature outside the kernel. Each of these slices names its reader: a later slice here,
+or a D slice. See open question 3.
+
+### 14.3 The slices
+
+Every slice ends with `./gradlew check` green. "Oracle" is a script that runs the named TS over the inputs the
+Kotlin tests use. A port's collaborator in a test is a hand-written fake in its own file; no mocking library.
+
+| # | Module | Scope | Depends on |
+|---|---|---|---|
+| 9 | `domain/kernel` | handlers see state and dice; encounter options; run setup (S1, S2, S9) | 8 |
+| 10 | `domain/kernel` | a system's own events; `PartyDefeated` (S5, S3) | 9 |
+| 11 | `domain/kernel` | typed decisions and typed next steps (S6) | 10 |
+| 12 | `domain/kernel` | plugin manifests and choosing a run's plugins | 8 |
+| 13 | `domain/kernel` | content entries, replacements, the library | 12 |
+| 14 | `domain/story` | the rule system's answer stays typed | 11 |
+| 15 | `domain/story` | what a run reads of an adventure at its start | 13, 14 |
+| 16 | `domain/run` | `Game`, `GameState`, the run's events, the fold | 15 |
+| 17 | `domain/run` | the opening of a run | 16 |
+| 18 | `domain/run` | settling | 17 |
+| 19 | `domain/run` | answering; `start` | 18 |
+| 20 | `domain/run` | the system's own turns: its decisions, policy, defeat | 19 |
+| 21 | `domain/run` | the log, replay, what a save holds | 19 |
+| 22 | `application` | playing: `Table`, `Session`, two ports, four use cases | 21 |
+| 23 | `application` | saves: two ports, two use cases | 22 |
+| 24 | `adapters/content-yaml` | manifests and scanning | 12 |
+| 25 | `adapters/content-yaml` | content entries and the system's seam | 13, 24 |
+| 26 | `adapters/content-yaml` | adventures; implements `ContentSource` | 15, 22, 25 |
+| 27 | `testing/system-d6-files` | d6 read from YAML | 25 |
+| 28 | `adapters/save-json` | the save format and the file store | 23 |
+| 29 | `testing/system-d6-files` | d6 written to JSON | 27, 28 |
+| 30 | `adapters/bot` | the random bot | 23 |
+| 31 | `app/headless` | wiring. **MILESTONE A** | 26, 27, 29, 30 |
+
+12 and 13 can run beside 9 to 11. 24 can start after 12. 20 and 21 can run side by side. 30 needs only 23.
+
+#### 9. kernel: what a handler is handed (S1, S2, S9)
+
+- Module `domain/kernel`, packages `system`, `encounter`.
+- `GameSystem`: `decideCheck(asked, state, dice)` and `resolveCheck(asked, state, dice)`;
+  `startEncounter(encounter, options, state, dice)`; `runFrame(frame, state, dice)`;
+  `applyEffect(effect, state, dice)`; `decidePolicy(decision, state)`.
+- `PartyMember(id: ActorId, name, role)` with `Role { Player, Companion }`; `SystemSetting(id, label, options,
+  default)` with `resolve(chosen): Option.Id`, the chosen option when it is one of the setting's and the default
+  otherwise; `SystemDefinition.settings`; `RunSetup(settings, party: List<PartyMember>, dice)`.
+- TS: `kernel/system.ts` (`SystemContext`, `RunSetup`, `SystemSetting`), `resolveSettings` (`turn.ts` 382-398).
+- The story's `Rules` does not change: whoever implements it closes over the state and the dice (slice 18).
+- Tests: `GameSystemTest` with the kernel's fake `CoinSystem` reading its state, so a check's outcome depends on
+  the state handed in; `SystemSettingTest` from an oracle over `resolveSettings` (chosen, unknown, absent; a default
+  that is no option, duplicate option ids and no options refused: tighter than TS, which trusts the plugin). The d6
+  tests keep every expected value of `oracle-d6.ts`.
+- Readers: the loop (18, 20), the opening (17), and D13/D14.
+- Settles: section 9 "dice handed to a system effect" (kernel half); slice 8's "23: `startEncounter` takes
+  `Encounter.Options`"; section 2's "`SystemSetting`, `RunSetup.settings`, `PartyMember`: slice 10".
+- Not built, with no return planned: `SystemContext`, `Content`, `RunSetup.content` (section 2). State and dice are
+  parameters, and a system gets its content when it is constructed (S4).
+
+#### 10. kernel: a system's own events (S5, S3)
+
+- Module `domain/kernel`, packages `event`, `check`, `system`.
+- `GameSystem` gains `OwnEvent : SystemEvent`; `applyEvent(state, event: OwnEvent)`.
+- `Occurrence<out V>` (sealed): `Told(event: NarrativeEvent)`, `Own(event: V)`. `SystemResult<out V>` and
+  `CheckResult<out V>` hold `List<Occurrence<V>>`, in the order they happened.
+- `NarrativeEvent.PartyDefeated`.
+- TS: `kernel/events.ts` (`NarrativeEvent`, `NamespacedEvent`), `applyEvent` (`turn.ts` 68-76).
+- Deliberate difference: a narrative event is not folded into the system. TS hands the system both families;
+  neither d6 nor the D&D reducer has a case for a narrative one (D&D plan, S5).
+- Tests: `CoinSystem` and d6 keep their rows, with events wrapped; `D6System.applyEvent` loses its "anything else
+  returns the same state" row, which can no longer be written.
+- Readers: 14 (the story passes results on), 16 (the fold), 20 (`PartyDefeated`), D13.
+- Settles: half of the 7a validator's "two families of events behind one marker"; section 2's "`PartyDefeated`:
+  slice 11" (the kernel half).
+
+#### 11. kernel: typed decisions and typed next steps (S6)
+
+- Module `domain/kernel`, packages `decision`, `frame`, `system`, `check`.
+- `fun interface Resume<out F : Frame> { fun answered(answer: Option.Id): F }`.
+- `class Decision<out F : Frame, out R : Resume<F>>(id, actor, prompt, options, val resume: R)`; `answered` gives `F`.
+- `GameSystem` gains `OwnResume : Resume<OwnFrame>`; `decidePolicy(decision: Decision<OwnFrame, OwnResume>, state)`;
+  `nextDecision(state): Decision<OwnFrame, OwnResume>?`.
+- `Next<out F, out R>` (sealed): `Run(frame: F)`, `Ask(decision: Decision<F, R>)`. `SystemResult` and `CheckResult`
+  hold `List<Next<F, R>>` where they held `List<Frame>`.
+- Deleted: `AwaitDecision` (a system asks with `Next.Ask`; the run keeps the wait on its own stack, slice 16),
+  and `Kind` with `SystemDefinition.kinds` (no reader: each file adapter names a system's classes in its own
+  typed seam, 0.2). Both go into `rename-map.md` when the slice lands.
+- d6: `ChooseCost : Resume<D6Frame>`. Story: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>`.
+- TS: `DecisionSchema`, `awaitDecision`, `AWAIT_FRAME` (`kernel/system.ts`, `kernel/events.ts`).
+- Tests: `DecisionTest` (an answer gives the resume's own frame, no type test in the test); d6's cost decision row.
+- Readers: 14, 16, 19, 20, D14 (`DndResume`), D20 (policy).
+- Settles: 7b's "third thing left untyped"; the 7b validator's "a decision whose resume is a lambda must be refused
+  in `AwaitDecision`" (only a `Decision<OwnFrame, OwnResume>` can be asked by a system, so the scene's decision
+  cannot be put on the stack); the 7a validator's "`systemFrames: List<Frame>`" (kernel half).
+
+#### 12. kernel.plugin: manifests and choosing a run's plugins
+
+- Module `domain/kernel`, package `plugin`.
+- `PluginManifest(id, version, sdk, kind, requires)`, `PluginRequirement(plugin, version)`, sealed `PluginKind`:
+  `Rules(system)`, `Adventure(system)`. `SystemDefinition.version`.
+- `Selection.of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>)`: sealed
+  `Selected(order, system)` or `Refused(findings)`. Findings, typed: a missing plugin, a dependency cycle, a
+  required version not met, an SDK not met, an unknown system, a system version not met, more than one system.
+  The order is the TS load order (requirements first, sorted as `resolveOrder` sorts them).
+- TS: `resolveOrder`, `resolveSystem` (`loader.ts` 205-320), `kernel/manifest.ts`.
+- Oracle: `loadRun` over an in-memory `Storage` holding only manifests; `tests/loader.test.ts` "plugin selection".
+  Rows keep order and duplicates in `requires` (section 2's notes: a plugin requiring itself is a cycle; one
+  required twice).
+- Not here: `Distribution`, `PluginKind.World`, `precedence`, `edition`, `attribution` (Later).
+- Settles: section 2's "manifest model moved to slice 9" and "a system's `version`: slice 9".
+  `SystemRequirement.toString` is not needed: the TS message prints the id and the range apart.
+
+#### 13. kernel.content: entries, replacements, the library
+
+- Module `domain/kernel`, packages `content`, `encounter`, `system`.
+- `ContentEntry { id; replaces: ContentId?; references: List<ContentId> }`. `Encounter.references`,
+  `SystemEffect.references`.
+- `Library.of(selected, entries by plugin, named: what else names content, by plugin)`: sealed `Built(library)` or
+  `Refused(findings)`. Findings: an id its plugin does not own, an id declared twice, a replacement of nothing, a
+  replacement cycle, an unknown reference, a reference whose plugin is not in `requires`. `Library.entry(id)`
+  follows replacements.
+- TS: `loader.ts` 560-750 (`LoadedEntry`, ownership, replacements, references).
+- Oracle: `loadRun` over in-memory files of the d6 fixture kinds; `tests/loader.test.ts` "content", "replacements".
+- Tests use hand-written entries in the kernel's test sources. d6's own `Foe` and `Trick` come with slice 27.
+- Needed for milestone A: `goblin-ambush` requires `d6-override`, which replaces entries of `d6-base`.
+- Settles: section 2's "`ContentEntry`: slice 9" and "`Encounter.references`, `SystemEffect.references`"; section
+  8's "content references: 9".
+
+#### 14. story: the rule system's answer stays typed
+
+- Module `domain/story`, packages `scene`, `frame`. No behaviour changes; every oracle row stays.
+- `Rules<E, P, C, N, out X>`: `apply(effect): X`, `start(encounter, options): X`,
+  `resolve(check, dice): Rules.Resolved<X>` (`outcome`, `made: X`). `X` is what the system made of it; the story
+  never looks inside.
+- `StoryResult<E, X>(made: X?, events: List<StoryEvent>, frames: List<StoryFrame<E>>)`. One frame asks the system at
+  most once, and what the system made always comes before the story's own events and frames (sections 9 and 13), so
+  one optional `X` keeps the order.
+- `offer` gives the typed decision of slice 11.
+- The fakes (`D6Rules`, `TollRules`, `ScriptedRules`, `WatchedRules`) and `Playthrough` lose every
+  `filterIsInstance` and type test.
+- `GameEvent` is deleted if nothing holds the families together after this slice.
+- Tests: the existing 110, unchanged in what they expect. The carried mutation lists are run again.
+- Settles: the 7a validator's two notes "for slice 10" (story half); the 7b validator's "`systemFrames` also takes
+  a `StoryFrame`"; slice 8's "the test driver folds the end of an encounter with a type test" (test half).
+
+#### 15. story: what a run reads of an adventure at its start
+
+- Module `domain/story`, packages `adventure`, `scene`, `frame`.
+- `Adventure.of` takes the `Party`; `Adventure.party`.
+- `Adventure.opening(dice): List<StoryFrame<E>>`: one roll below the sum of weights for each variant, in order, the
+  option's effects as a frame; then the start scene's entry, to run after them (`turn.ts` 429-451).
+- `Adventure.references: List<ContentId>`: each encounter's, each system effect's, and `Npc.statsId` (new, a
+  `ContentId?`), in the order TS collects them (`adventure.ts` 364, 430-455, 571).
+- Value equality of what waits on a stack: `Effects`, `Condition`, `StoryFrame.ApplyEffects`, `AfterEncounter`.
+- TS: `startRun` (variants), `adventure.ts` as cited, `AdventureInfoSchema.party`.
+- Oracle: the world-dice trace of TS `startRun` for the story test adventures; `validateAdventure`'s collected
+  references.
+- Tests: `OpeningTest` (each roll and each frame, several seeds, weights that a sort or a reversal would change);
+  the variants copy test, now observable; `AdventureTest` references; an equality test per class.
+- Not ported: `Variant.Option.id` and `story.variants`. Nothing in `engine/`, `app/` or the D&D core reads which
+  option was rolled.
+- Settles: slice 8's "10: `Adventure.of` takes the `Party`"; section 6's "variant option ids: 10" (dropped) and
+  "`Npc.statsId`: 6"; sections 7 and 9 "the copy of the variants: 10"; section 9's "value equality: 8 or 12".
+
+#### 16. run.state: the game, its state, its events, the fold
+
+- Module `domain/run` (new; `api(project(":domain:story"))`), package `run.state`.
+- `Game<S, C, N, F, E, P, V, R>(system, adventure)`: the TS `RunContext`.
+- `GameState<S, F, R, E>`: the play dice's `RngState`, the stack, the `StoryState`, the system's state.
+- `Stacked<F, R, E>` (sealed): `Story(frame: StoryFrame<E>)`, `System(frame: F)`, `Waiting(decision: Decision<F, R>)`.
+- `RunEvent` (sealed): `RunStarted(state)`, `DiceRolled(rolls, state)`, `FramePushed(frame)`, `FramePopped`.
+- `Happened` (sealed): `OfRun`, `OfStory(StoryEvent)`, `Told(NarrativeEvent)`, `Own(V)`.
+- `Game.apply(state, happened): GameState`: `when` over the four families. `Told(EncounterEnded)` also goes to
+  `StoryState.apply`; `Own` goes to `system.applyEvent`.
+- TS: `applyEvent` (`turn.ts` 62-148), `GameStateSchema` (`kernel/events.ts`).
+- Oracle: `applyEvent` run on each event with the d6 system, from several states.
+- Not ported: `partyIds` and `companions` in the state (no reader before the UI's party view; Later).
+- Settles: section 0.3's "`GameState`, `RunEvent`, `Input` move to `run`"; the 7a validator's two notes (run half);
+  slice 8's "the loop folds every `EncounterEnded` into the story".
+
+#### 17. run.start: the opening of a run
+
+- Module `domain/run`, package `run.start`.
+- `Seed` (not empty). `Game.opening(seed, chosen settings): RunStarted`.
+- Order of the world dice (`RngState.fromSeed("$seed:world")`), as TS: the companions (`Party.companions`), then
+  `system.createRun(RunSetup(resolved settings, party, world dice))`, then `Adventure.opening`. The player is
+  `PartyMember(player, "You", Player)`; each companion is a `Companion` member under its drawn id. The play dice
+  start at `"$seed:play"`. The story starts at `Adventure.begin()`.
+- TS: `startRun` (`turn.ts` 400-456) without its last line, `resolveSettings`.
+- Oracle: the `runStarted` state and the world-dice rolls of TS `startRun`, fixed seeds, the two fixture adventures
+  and the story test adventures; `tests/engine.test.ts` "starting a run".
+- Tests: `OpeningTest`; a test-only system with two settings in the run's test sources (d6 has none).
+- Deliberate difference: TS's "Not enough companions to fill the party" cannot happen (`Party`, slice 8).
+- Settles: the run half of S9 and of slice 8's party note.
+
+#### 18. run.turn: settling
+
+- Module `domain/run`, package `run.turn`.
+- `Game.settle(state, events so far): Turn`; `Turn(state, events, pending)`.
+- One piece of work at a time, as TS: a system frame on top runs through `system.runFrame`; a story frame through
+  `Adventure.run`; an empty stack asks `Adventure.offer`, and `Ending` or `DeadEnd` becomes
+  `StoryEvent.AdventureEnded`; an ended story stops.
+- What each piece of work records, in TS order: the frame popped, `DiceRolled` when it rolled, what it produced, the
+  director's frame when the system told of a `GmOpportunity`, then its frames pushed last first.
+- `SystemRules`: `Rules` over the system, the state and the step's dice. It calls `resolveCheck`.
+- The work limit (10,000) and its message.
+- TS: `settle`, `handle` (`turn.ts` 240-379).
+- Oracle: every event of TS `startRun` and `step` for the fixture adventures and the story test adventures, by seed.
+  The trace is compared after dropping TS's pushes and pops of empty effect frames (slice 8: Kotlin has no empty
+  frame); every `diceRolled` must match exactly. `tests/engine.test.ts` "story rules", "stops a handler that never
+  settles" (a test system whose frame asks for itself).
+- Settles: 7b's "`Ending`/`DeadEnd` to `AdventureEnded`; not asking once the story has ended"; the 7b validator's
+  "enter the start scene before asking" (the opening puts the entry on the stack); slice 8's "call `resolveCheck`";
+  section 9's "dice for a system effect" (run half).
+- If it runs long, split after the story frames: 18a without system frames, 18b with them.
+
+#### 19. run.turn: answering; start
+
+- Module `domain/run`, package `run.turn`.
+- `Input` (sealed): `Start(settings)`, `Answer(decision id, option)`.
+- `Game.pending(state)`: the decision on top of the stack, else the story's, none once ended.
+- `Game.step(state, answer)`: sealed `Stepped(turn)` or `Refused(reason)`; reasons typed: no decision is waiting,
+  another decision is waiting, the option is not one of its options. A refusal leaves the state as it was.
+- `Game.start(seed, settings): Turn` is the opening, settled.
+- TS: `pendingDecision`, `answerEvents`, `step` (`turn.ts` 156-195, 505-531).
+- Oracle: `tests/engine.test.ts` "input handling", and the traces of slice 18 carried through answers.
+- Not ported: `typedAnswer` (S8), the replay frame (S11).
+
+#### 20. run.turn: the system's own turns
+
+- Module `domain/run`, package `run.turn`.
+- With no system frame on top, the loop asks `system.nextDecision(state)`. A decision whose actor is not the player
+  is answered by `system.decidePolicy`, with the step's dice recorded; an answer that is none of its options throws
+  TS's "Policy chose unknown option".
+- `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`.
+- TS: `waitingDecision`, the policy branch and `partyDefeated` in `settle`.
+- Tests: a test-only turn-based system in the run's test sources, ported from the inline system of
+  `tests/engine.test.ts` "a turn-based system with interrupts". Oracle: that block's first two cases and "party
+  defeat", by event trace.
+- Deliberate difference to record: `defeatContinues` is not read by the loop. The system is told it at the
+  encounter's start and decides whether to tell of a defeated party.
+- Settles: slice 8's "11: `partyDefeated` and `defeatContinues`"; section 2's "`PartyDefeated`: slice 11".
+
+#### 21. run.log: the log, replay, what a save holds
+
+- Module `domain/run`, package `run.log`.
+- `LogEntry(input, events: List<Happened>)`. `Game.fold(log): GameState?`. `Game.replay(seed, inputs): Replayed`
+  (state and log); it throws TS's two messages for inputs that do not begin with one start.
+- `Save(header, log)`, `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)`.
+- `Game.resume(save)`: sealed `Resumed(state)` or `Refused(findings)`: another system's save, another adventure's,
+  no run start, a run started twice.
+- TS: `createSave`, `foldEvents`, `checkLog`, `replayInputs`, the system check of `loadSave` (`save.ts`).
+- Oracle: `tests/engine.test.ts` "rebuilds the exact state from the log", "doesn't re-roll dice when loading",
+  "rejects a save from another system"; `replayInputs` over the bot's inputs of slice 18's traces.
+- Not ported, by 0.1: `checkFrame`, `checkResume`, `checkResumable`, the event and state schema checks. Not ported
+  for now: "The save is damaged" (TS catches whatever the rules throw while folding).
+- No format, no version number: those are the adapter's (28).
+
+#### 22. application: playing
+
+- Module `application` (new; `api` on `domain/run`), packages `play`, `content`.
+- `play.Table`: `scenes: Set<Scene.Id>`, `start(seed, settings): Session`, `replay(session): Session`.
+- `play.Session`: `seed`, `inputs`, `pending: Decision<*, *>?`, `ended: EndReason?`, `scene: Scene.Id?`,
+  `visited: Set<Scene.Id>`, `answer(option): Answered` (sealed `Next(session)` or `Refused(reason)`). Value-equal.
+- `play.BoundTable<…>(game)` and `BoundSession<…>`: the generic implementations (14.1).
+- Port `content.ContentSource`: `adventures(): List<PluginId>`, sorted; `open(adventure): Opened`, sealed
+  `Ready(table)` or `Refused(issues: List<Issue>)`.
+- Port `play.SeedSource`: `next(): Seed`.
+- Use cases, one a file, named for what the TS `Game` and bot call: `ListAdventures` (`listAdventures`), `StartRun`
+  (`start`: opens the adventure, takes the next seed, starts), `AnswerDecision` (`answer`), `ReplayRun`
+  (`replayInputs`).
+- Tests: a fake `ContentSource` holding a `BoundTable` over d6 and a small adventure built in code; a fake
+  `SeedSource`. Expected sessions come from the oracle rows of slices 18 and 19 for that adventure.
+- TS: `engine/shell/session.ts` (`listAdventures`, `start`, `answer`), `app/cli/load-adventure.ts`.
+
+#### 23. application: saves
+
+- Module `application`, package `save`.
+- `SavedText` (value class), `SaveName(adventure: PluginId, name)`.
+- Port `save.SaveFormat<S, F, R, E, V>`: `write(save): SavedText`, `read(text)`: sealed `Read(save)` or
+  `Unreadable(findings)`. Held by the `BoundTable`.
+- Port `save.SaveStore`: `write(name, text)`, `read(name): SavedText?`.
+- `Session.saved(): SavedText`; `Table.load(text): Loaded`, sealed `Resumed(session)` or `Refused(findings)`.
+- Use cases: `SaveRun` (`save`), `LoadRun` (`load`: reads the text, opens the adventure the name gives, loads).
+- Tests: an in-memory `SaveStore`; a fake `SaveFormat` that keeps each save under a token and hands it back, so no
+  JSON is needed to pin "saved, loaded, the same session", "another adventure's save is refused", "nothing under
+  that name".
+- TS: `session.ts` (`save`, `load`), `kernel/storage.ts`.
+
+#### 24. adapters/content-yaml: manifests and scanning
+
+- Module `adapters/content-yaml` (new; depends on `application`), package `yaml.plugin`. JVM file access.
+  The YAML library is chosen here and enters `libs.versions.toml`.
+- Roots, the kind folders (`rules/`, `adventures/`), folder equals id, kind equals folder, `plugin.yaml` to
+  `PluginManifest` with the TS defaults (`requires: []`), a malformed file or manifest as an `Issue` with the TS
+  words. Safety: the extension allowlist, symlinks, stray files, a missing `plugin.yaml`.
+- Keys the model does not hold yet (`distribution`, `precedence`, `edition`, `attribution`) are read against the TS
+  schema and dropped.
+- Implements `ContentSource.adventures()`.
+- TS: `scanPlugins` (`loader.ts` 122-203), `PluginManifestSchema`.
+- Oracle: section 5's manifest table; `tests/loader.test.ts` "data plugin safety" and the file cases of "plugin
+  selection". Tests write their files to a temporary folder.
+- `Issue` becomes a data class here, the first slice to compare a list of them (a one-line kernel edit).
+- Settles: section 2's notes for "slice 13" except the precedence issue (Later, with precedence).
+
+#### 25. adapters/content-yaml: content entries and the system's seam
+
+- Module `adapters/content-yaml`, package `yaml.content`.
+- `SystemFiles<…>`: what a rule system supplies to be read from YAML. In this slice: `system`, and `entry(folder,
+  node)`: sealed decoded entry or findings. `Node` is the adapter's own small tree (map, list, scalar, with the file
+  and place for an issue), so a system's decoders do not see the YAML library.
+- Content files of the selected plugins, through the system's decoder, into `Library.of`; `Selection` and `Library`
+  findings rendered as `Issue`s with the TS words; "unknown content folder", "content files must be .yaml".
+- TS: `loadRun` (`loader.ts` 468-760), the content half.
+- Tests: a hand-written `SystemFiles` fake with one entry kind. Oracle: `tests/loader.test.ts` "content",
+  "replacements", by message.
+- Settles: the D&D plan's 5.2 "a system's entry decoders are supplied to the content adapter".
+
+#### 26. adapters/content-yaml: adventures
+
+- Module `adapters/content-yaml`, package `yaml.adventure`.
+- `SystemFiles` gains `check(node)`, `encounter(node)`, `effect(name, args)`, `predicate(name, args)`.
+- The story files (`adventure`, `scenes`, `npcs`, `factions`, `secrets`, `variants`, `beats`, `encounters`) to the
+  story's parts, then `Adventure.of`. The adapter supplies every zod default (`by`, `atLeast`, `weight` 1; attitude
+  0; flag `true`).
+- Every way content can be refused becomes an `Issue` with its file and the TS words: a zod-shaped problem ("file is
+  required", "must be a list", a number that is no `Int`), a constructor's refusal (a clock threshold above its max,
+  two choices with one id, a blank result name, a party that cannot be filled), and each story `Finding`.
+- Keys only the UI reads (`title`, `blurb`, `levels`, `art`, `ambience`, `rest`, an NPC's name, a clock's label) are
+  read against the TS schema and dropped.
+- Implements `ContentSource.open`: scan, select, load the library with the adventure's references, build the
+  adventure, hand the `Game` to the binder the composition root gave for that system (14.1), return the `Table`.
+- TS: `validateAdventure` (`adventure.ts` 299-381) and the adventure half of `loadRun`.
+- Oracle: `tests/loader.test.ts` "adventures" by message, case by case.
+- Settles: every "slice 14" note of sections 6, 7 and 8: defaults, failed constructions as issues, `Int`, "file is
+  required", "must be a list", findings rendered, the blank result name.
+
+#### 27. testing/system-d6-files: d6 read from YAML
+
+- Module `testing/system-d6-files` (new; depends on `testing/system-d6` and `adapters/content-yaml`). It also adds
+  d6's two content classes to `testing/system-d6`: `Foe` (menace 1 to 6, an optional trick) and `Trick`, and
+  `D6Encounter.references` (its foes).
+- `D6Files : SystemFiles<…>`: `foes`, `tricks`, `{risk: low}`, an encounter, `d6:gainLuck`, `d6:hasLuck`.
+- Oracle: the TS fixture's schemas over the same nodes; entry counts by kind from the TS registry for the d6 packs;
+  `tests/loader.test.ts` "real fixture files".
+- Settles: section 2's "d6 `Foe`, `Trick` and their references: slice 14" and the note in `settings.gradle.kts`.
+
+#### 28. adapters/save-json: the save format and the file store
+
+- Module `adapters/save-json` (new; depends on `application`), package `json.save`. The JSON library enters
+  `libs.versions.toml` here.
+- `SystemJson<…>`: what a rule system supplies to be written to JSON and read back: its state, frames, resumes and
+  events, each an exhaustive `when` over its own sealed classes.
+- `JsonSaveFormat<…>(system: SystemJson<…>) : SaveFormat<…>`: the header, a format version, the log. Every run,
+  story and narrative event, every story frame (`AfterEncounter` and `Director` too), `StoryState` with the beats
+  fired and how the last encounter ended, all under Kotlin's own names. Text that is not JSON, an unknown version
+  and an unknown kind are findings.
+- `FileSaveStore : SaveStore`: one file a save, replaced atomically.
+- TS: `SaveFileSchema`, `migrate`, the JSON half of `loadSave`; `platform/node/storage.ts`.
+- Tests: a hand-written `SystemJson` fake; round trips of logs that hold every kind; `tests/engine.test.ts` "rejects
+  text that isn't a save", "rejects an unknown format version", "rejects an event from outside the known list",
+  "stores saves through Storage".
+- Settles: slice 8's "15: `AfterEncounter`, `Director`, beats fired, the last encounter"; section 2's "names to
+  classes: slice 15".
+
+#### 29. testing/system-d6-files: d6 written to JSON
+
+- Module `testing/system-d6-files`. `D6Json : SystemJson<…>`: `D6State`, `D6Frame`, `ChooseCost`, `LuckChanged`.
+- Tests: every frame and event d6 emits in its own tests survives a round trip; a save made while d6 waits on the
+  cost decision loads and resumes into the same frame.
+
+#### 30. adapters/bot: the random bot
+
+- Module `adapters/bot` (new; depends on `application`), package `bot`.
+- `playRun` and `testAdventure` over `StartRun`, `AnswerDecision` and `ReplayRun`: its own dice (`"$seed:bot"`), one
+  option at random, a decision limit; the outcome (ending, dead end, defeat, too long); the report (runs, failures
+  with seed and inputs, endings by last scene, defeats, scenes never visited); "Replay diverged" when the replayed
+  session is not equal.
+- `NumberedSeeds(prefix) : SeedSource`: `bot-0`, `bot-1`, …
+- TS: `engine/tools/bot.ts`.
+- Tests: fake `Table`s (one that ends, one that dead-ends, one that never ends, one whose replay differs). Oracle:
+  `tests/engine.test.ts` "the test bot".
+- Not ported: `smart`, `rests`, `avoidEndings` (Later).
+
+#### 31. app/headless: wiring. MILESTONE A
+
+- Module `app/headless` (new): the composition root. One line installs d6: `D6Files`, and a binder that builds a
+  `BoundTable` with `JsonSaveFormat(D6Json)`.
+- Tests: the bot plays d6 `goblin-ambush` and `haunted-house` from the fixture packs to an ending, N seeds each;
+  every `DiceRolled` equals the TS `diceRolled` for the same seed and inputs; a run saved in the middle, loaded and
+  played on ends in the same session as the run that never stopped.
+- The fixture packs are read from the repository's `tests/fixtures` (open question 4).
+- `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
+
+### 14.4 Where each owed note went
+
+| Note (section) | Slice |
+|---|---|
+| `@Serializable`, serializers, names to classes (2) | 25 to 29: each adapter's typed seam |
+| `ContentEntry` (2) | 13 |
+| `Content`, `SystemContext`, `RunSetup.content` (2) | not built (9) |
+| `Encounter.references`, `SystemEffect.references` (2, 8) | 13; collected in 15; checked in 26 |
+| d6 `Foe`, `Trick` (2) | 27 |
+| `GameEvent` marker (2) | built in 7a; kept or deleted by 14 |
+| `PartyDefeated` (2, 13) | 10, 20 |
+| `ActorDowned`, `LevelGained` (2) | D17, D25 |
+| `ItemGained`, `ItemLost` (2) | never (S3) |
+| `Decision.text`, `TextAnswer` (2) | Later (S8) |
+| `Option.hidden` (2) | Later (UI) |
+| `SystemSetting`, `RunSetup.settings`, `PartyMember` (2) | 9, 17 |
+| a system's `version` (2) | 12 |
+| `ActorId.toString` (2) | with the first message that prints an actor; none planned |
+| the manifest model and its notes (2) | 12, 24 |
+| "only an adventure can set precedence" (2) | Later, with precedence |
+| `Issue` a data class (2) | 24 |
+| manifest oracle rows (5) | 24 |
+| `Asked`, `ask`, the replay frame (2) | Later (S11) |
+| `Decision.revisable`, `SystemSetting.undo`/`variant` (2) | Later (session layer) |
+| `Decision.policy` (2) | Later (S7) |
+| `tactical` (2) | Later (the smart bot) |
+| rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | Later (S10) |
+| `playsAs`, `reprint`, `library`, `derive`, `lore`, `keys`, `setting` (2, 6) | D&D plan (D29, D36) |
+| `precedence`, `edition` hooks (2) | Later (S12) |
+| `world.ts` (2) | Later |
+| blocking ports (0.3, 4) | stays: `shortcut`, Later |
+| data-plugin YAML keeps its shape (0.3) | 24 to 27 |
+| zod defaults supplied by the adapter (6) | 26 |
+| failed constructions and `Int` as issues (6) | 26 |
+| scene `art`, `AssetPath`, "missing asset" (6, 8) | Later (UI) |
+| `Npc.statsId` (6, 8) | 15 |
+| `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
+| variant option ids, `story.variants` (6, 7) | not ported (15) |
+| the party (6, 13) | 15, 17 |
+| "must be a list", "file is required", findings rendered (8) | 26 |
+| the check against the system's schema (8) | 26, 27 |
+| blank result name (8, validator) | 26 |
+| value equality of `Condition`, `Effects`, `ApplyEffects` (7, 9) | 15 |
+| the copy of the variants (7, 9, 11) | 15 |
+| dice handed to a system effect (9) | 9, 18 |
+| two families of events; `systemFrames` untyped (9, validator) | 10, 11, 14, 16 |
+| `tests/scene.test.ts` (9) | D&D plan |
+| `Secret.truth`, `spoilerTerms`; `Npc.name`, `pronouns`, `motive` (9, 13) | Later (UI) |
+| un-nest the ids or cut `state` (10, fix round) | settled by the package pass (12) |
+| `Ending`/`DeadEnd` to `AdventureEnded`; not asking once ended (11) | 18 |
+| the story's frame typed through a decision (11) | 11, 14 |
+| enter the start scene before asking (11, validator) | 17, 18 |
+| `systemFrames` also takes a `StoryFrame` (11, validator) | 14 |
+| a lambda resume refused in a wait (11, validator) | 11, 16 |
+| `Adventure.of` takes the `Party` (13) | 15 |
+| the loop folds `EncounterEnded` into the story (13) | 16 |
+| `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 |
+| `direct` on a dice answer at or above the total weight (13, fix round) | 18: the step's real dice cannot give one; stays a deliberate difference |
+| a new `StoryState` field joins the `StoryStateTest` snapshot (13, fix round) | standing: every slice that adds one; none to milestone A is planned to |
+| `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 |
+| `startEncounter` takes the options (13, "23") | 9 |
+| `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
+
+Could not place, because each waits on something no slice here brings:
+
+- Section 12: three tests read main code above their subject's package (`FactionTest`, `ConditionTest`,
+  `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange`), and `Scene.text` is pinned only from `OfferTest`.
+  "A later slice that gives any of them a nearer reader should move it": no slice to milestone A does.
+- Section 2: `ActorId.toString`, until a message prints an actor.
+
+### 14.5 Later (after milestone A), one line each
+
+- **Precedence**: an adventure's `precedence`, the default order, the S12 hook, "only an adventure can set
+  precedence" (`precedenceOrder`, `tests/precedence.test.ts`). Needed by D29.
+- **The system factory (S4)**: `SystemFiles.system(entries)`, with the first system that reads content (D29).
+- **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins".
+- **Content hash**: a plugin's hash, the save header's plugin list, "this save needs the plugin", "the plugin has
+  changed since this save".
+- **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
+- **Asking in the middle of a step** (S11, old slice 17). D31.
+- **Rests, scene actions, `sceneEntered`** (S10, old slice 18). D22, D23.
+- **`Decision.policy`** (S7). D41. **Typed text answers** (S8). D26.
+- **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
+- **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
+- **The session layer**: undo, autosave, restart, `ListSaves`, `DeleteSave`, `SettingsFor`.
+- **What only the UI reads**: `Distribution`, adventure `title`, `blurb`, `levels`, scene `art` with "missing
+  asset", `ambience`, NPC names, clock labels, faction names, secrets' truths, `Option.hidden`, the companions in
+  the game state.
+- **Tooling**: check-pack, lint, coverage, the importer, narration.
+- **`suspend` ports**, when a browser target is added.
+- **`adapters/compose-ui`, `app/desktop`.**
+
+### 14.6 Old slice numbers
+
+| Old | Was | Now |
+|---|---|---|
+| 9 | run: registry | 12 (manifests, selection), 13 (entries, replacements, references); precedence: Later |
+| 10 | run: game state and starting a run | 9 (settings, party members), 15 (party, variants), 16, 17 |
+| 11 | run: the turn loop | 18, 19, 20 |
+| 12 | run: saves and replay | 21 (domain), 23 (ports and use cases); plugin hashes: Later |
+| 13 | content-yaml: manifests and scanning | 24 |
+| 14 | content-yaml: entries and adventures | 25, 26, 27 |
+| 15 | save-json | 28, 29; locked kinds: Later |
+| 16 | app/headless: bot, milestone A | 30, 31 |
+| 17 | asking mid-step | Later (S11) |
+| 18 | rests, scene actions, `sceneEntered` | Later (S10) |
+| 19 to 26 | the D&D outline | `dnd-slices.md`. Old 21's `Decision.text`: Later (S8). Old 23's `startEncounter` options: 9. Old 26: D30 |
+
+The D&D plan writes old numbers as `E9` to `E16`: its "E9" (registry) is 12, 13 and the three Later items D29
+needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 25 and 26; "E15" is 28.
+
+### 14.7 Open questions for the owner
+
+1. **Where the plugin rules live.** Manifests, selection, replacements and the reference check are pure domain rules,
+   and the layout names three domain modules. This plan puts them in `domain/kernel` (`plugin`, `content`), where
+   `PluginId`, `SystemRequirement` and `ContentId` already are, and which the D&D plugin can see. The other way is a
+   fourth module, `domain/library`. *Recommendation:* the kernel; a module for about ten files buys nothing yet.
+2. **What a save holds.** TS saves the events, so a load never rolls again and a rules fix cannot change what
+   happened. That needs a JSON codec for every class a system persists (about 220 kinds for D&D) and is the reason
+   for `SaveFormat`, `SystemJson` and slice 29. Saving only the seed and the inputs would delete all of that, and
+   every rules fix would then break or silently change old saves. *Recommendation:* keep the events, as the design
+   doc says; the codecs are written once per kind and are exhaustive `when`s.
+3. **Seam parameters whose reader is on the D&D branch.** Slice 9 adds state, dice, options and party names to the
+   seam. d6 reads none of them; in this branch their readers are the loop's test system (slice 20) and `CoinSystem`.
+   Rule 5 asks for a reader in main code. *Recommendation:* allow it for the seam, since a seam's reader is a plugin
+   by nature, and tell the validator; the alternative is to hold S1, S2 and S9 until slice 20, which blocks D13.
+4. **Where the Kotlin tests read the d6 fixture packs from.** `kotlin/` is meant to be self-contained, but the
+   oracle runs the TS over `tests/fixtures`. *Recommendation:* read `../tests/fixtures` until the TS is deleted, then
+   move the packs under `kotlin/testing/`; two copies would drift.
+5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
+   `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
+   the other way is a Compose UI generic in eight types, or a cast.

@@ -1,11 +1,22 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Rules
+import com.yonatankarp.reroll.story.state.StoryEvent
 
-/** The choice [frame] answers with is made: what it does waits in a frame of its own. */
-internal fun <E : SystemEffect> Adventure<E, *>.resolve(frame: StoryFrame.ResolveChoice): StoryResult<E> {
+/**
+ * The choice [frame] answers with is made: what it does waits in a frame of its own. A check is resolved by the
+ * rule system first, and what waits is the result named for how it came out.
+ */
+internal fun <E : SystemEffect, C : Check> Adventure<E, *, C, *>.resolve(
+    frame: StoryFrame.ResolveChoice,
+    rules: Rules<*, *, C, *>,
+    dice: Dice,
+): StoryResult<E> {
     val answer = frame.answer.value
     val choices = scene(frame.scene).choices
     // By id first. A place is how a choice without an id is answered, and an id is never a number.
@@ -13,6 +24,13 @@ internal fun <E : SystemEffect> Adventure<E, *>.resolve(frame: StoryFrame.Resolv
         ?: answer.takeIf { it.all { digit -> digit in '0'..'9' } }?.toIntOrNull()?.let(choices::getOrNull)
     return when (val made = requireNotNull(choice) { "Unknown choice $answer" }) {
         is Choice.Direct -> StoryResult(storyFrames = listOf(StoryFrame.ApplyEffects(made.effects)))
-        is Choice.Check -> TODO("Resolving a check hands over to the rule system: slice 8")
+        is Choice.Check -> {
+            val result = rules.resolve(made.check, dice)
+            StoryResult(
+                result.events + StoryEvent.CheckResolved(result.outcome),
+                result.frames,
+                listOf(StoryFrame.ApplyEffects(made.result(result.outcome, outcomes))),
+            )
+        }
     }
 }

@@ -1,17 +1,18 @@
 package com.yonatankarp.reroll.story.scene
 
+import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import kotlin.jvm.JvmInline
 
-class Scene<out E : SystemEffect, out P : SystemPredicate>(
+class Scene<out E : SystemEffect, out P : SystemPredicate, out C : Check>(
     val id: Id,
     private val text: String,
     textVariants: List<TextVariant<P>>,
-    choices: List<Choice<E, P>>,
+    choices: List<Choice<E, P, C>>,
 ) {
     internal val textVariants: List<TextVariant<P>> = textVariants.toList()
-    val choices: List<Choice<E, P>> = choices.toList()
+    val choices: List<Choice<E, P, C>> = choices.toList()
 
     /** With nothing left to choose, the story is over. A choice that is closed, or goes nowhere, still is one. */
     val isEnding: Boolean get() = choices.isEmpty()
@@ -25,7 +26,7 @@ class Scene<out E : SystemEffect, out P : SystemPredicate>(
     }
 
     /** What the scene reads as where [story] stands: the first other text whose condition holds, else its own. */
-    fun text(story: Story, rules: Rules<*, P>): String =
+    fun text(story: Story, rules: Rules<*, P, *, *>): String =
         textVariants.find { it.condition.holds(story, rules) }?.text ?: text
 
     /** The slug of a scene, which can't be mistaken for the slug of anything else. */

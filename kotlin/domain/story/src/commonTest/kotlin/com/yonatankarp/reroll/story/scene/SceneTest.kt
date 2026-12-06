@@ -89,7 +89,7 @@ class SceneTest {
 
         // When
         val actual = expected.keys.associateWith { text ->
-            refusal { Scene<Nothing, Nothing>(sceneId("hall"), text, emptyList(), emptyList()) }
+            refusal { Scene<Nothing, Nothing, Nothing>(sceneId("hall"), text, emptyList(), emptyList()) }
         }
 
         // Then
@@ -115,7 +115,7 @@ class SceneTest {
         // Given
         val expected = Scene.TextVariant(flagIs("lit"), "Lit")
         val texts = mutableListOf(expected)
-        val scene = Scene<Nothing, Nothing>(sceneId("hall"), "Dark", texts, emptyList())
+        val scene = Scene<Nothing, Nothing, Nothing>(sceneId("hall"), "Dark", texts, emptyList())
 
         // When
         texts += Scene.TextVariant(flagIs("lit"), "Added")

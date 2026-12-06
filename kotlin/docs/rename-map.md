@@ -281,3 +281,52 @@ Staying in `com.yonatankarp.reroll.kernel.system`: `GameSystem`, `SystemDefiniti
 
 The story's other fixtures (`Fixtures.kt`, `Manor.kt`, `Gatehouse.kt`, `D6Rules.kt`, `TollRules.kt`) stay in
 `com.yonatankarp.reroll.story.fixtures`; `CoinSystem` (with `Toss`, `Tossed`) stays in the `kernel.system` tests.
+
+## Slice 8
+
+What slice 8 (checks, encounters, the director, companions) renamed, reshaped or added. Apply it after everything above.
+`C` is the rule system's class of check and `N` its class of encounter; a part that holds neither is typed `Nothing` there.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `story.scene.Rules<E, P>` | `Rules<E, P, C, N>`, with `resolve(check: C, dice: Dice): CheckResult` and `start(encounter: N, options: Encounter.Options): SystemResult` beside `holds` and `apply` |
+| `story.scene.Choice<E, P>`, `Choice.Check<E, P>` | `Choice<E, P, C>`, `Choice.Check<E, P, C>`; `Choice.Direct<E, P>` is a `Choice<E, P, Nothing>` |
+| `Choice.Check(id, label, condition, results)` | `Choice.Check(id, label, condition, check, results)` |
+| `story.scene.Scene<E, P>` | `Scene<E, P, C>` |
+| `story.scene.EncounterOutcomes<E>(encounter: Encounter.Id, onVictory, onDefeat, onFlee)` | `EncounterOutcomes<E, N>(encounter: N, onVictory, onDefeat, onFlee)`: it holds the system's encounter, whose `id` is the id it had |
+| `story.adventure.Adventure<E, P>`, `AdventureResult<E, P>`, `AdventureResult.Built<E, P>` | `Adventure<E, P, C, N>`, `AdventureResult<E, P, C, N>`, `AdventureResult.Built<E, P, C, N>` |
+| `Condition.holds(story, rules: Rules<*, P>)`, `Scene.text(story, rules: Rules<*, P>)` | `rules: Rules<*, P, *, *>` |
+| `internal Adventure<E, *>.run(frame, story, rules)` | `public Adventure<E, P, C, N>.run(frame, story, rules, dice)` |
+| `internal Adventure<*, P>.offer(story, rules)` | `public Adventure<*, P, *, *>.offer(story, rules)` |
+| `kernel.event.NarrativeEvent.EncounterEnded(encounter)` | `NarrativeEvent.EncounterEnded(encounter, outcome: Encounter.Outcome)` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `EncounterOutcomeSchema` (`"victory" \| "defeat" \| "flee"`) | `com.yonatankarp.reroll.kernel.encounter.Encounter.Outcome` (`Victory`, `Defeat`, `Flee`) |
+| `EncounterOptions` (`kernel/system.ts`) | `com.yonatankarp.reroll.kernel.encounter.Encounter.Options(canFlee, standOffWins, defeatContinues)` |
+| `checkResolved` event | `com.yonatankarp.reroll.story.state.StoryEvent.CheckResolved(outcome: Outcomes.Key)` |
+| `beatFired` event | `com.yonatankarp.reroll.story.state.StoryEvent.BeatFired(beat: Beat.Id)` |
+| `story.firedBeats` | `StoryState.fired(beat): Boolean` |
+| `story.encounterOutcome` | `StoryState.lastEncounter: Encounter.Outcome?`, set by `StoryState.apply(event: NarrativeEvent.EncounterEnded)` |
+| `story:director` frame, `DIRECTOR_FRAME` | `com.yonatankarp.reroll.story.frame.StoryFrame.Director` |
+| `story:afterEncounter` frame | `com.yonatankarp.reroll.story.frame.StoryFrame.AfterEncounter(encounter: Encounter.Id, effects: List<StoryEffect<E>>)` |
+| `runDirector`, `runAfterEncounter`, `runApplyEffects`' `case "startEncounter"` | internal `direct`, `afterEncounter`, `start` in `story.frame` (`Director.kt`, `AfterEncounter.kt`, `StartEncounter.kt`) |
+| `resolveResults` | internal `Choice.Check.result(outcome, outcomes)` |
+| a choice's `when` being absent or holding | `Choice.isOpen(story, rules)` |
+| `CompanionProfile`, `Companion` (`story/companions.ts`) | `com.yonatankarp.reroll.story.party.Companion(name, pronouns)`; its id is the key it is drawn under |
+| adventure `party` (`size`, `companions`), `DEFAULT_PARTY_SIZE`, `DEFAULT_COMPANIONS` | `com.yonatankarp.reroll.story.party.Party(size = 4, candidates = the six)` |
+| `rollCompanions(dice, count, candidates)` | `Party.companions(dice): Map<ActorId, Companion>` |
+
+### Test sources
+
+New: `kernel.encounter.EncounterOptionsTest`; `story.frame.ResolveCheckTest`, `StartEncounterTest`, `AfterEncounterTest`,
+`DirectorTest`, `PlaythroughTest`; `story.party.PartyTest`, `CompanionTest`; fixtures `Ford.kt` (`ford`, `fordBeats`,
+`fordEncounters`, `fordStories`), `LoadedDice`, `WatchedRules`, `ScriptedRules`. In `story.frame`'s `Playing.kt` the driver is
+the class `Playthrough` (`answer`, `turn`, `settle`), and `answering` and `play` take the dice.
+`RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `enteringASceneSaysSoAndGivesTheDirectorItsTurn`.
+Deleted, as slices 7a and 7b said: `RunFrameTest.startingAnEncounterStopsTheRunRatherThanSkippingIt`,
+`ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt`.

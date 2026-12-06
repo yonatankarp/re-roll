@@ -34,6 +34,8 @@ import com.yonatankarp.reroll.story.scene.EncounterOutcomes
 import com.yonatankarp.reroll.story.scene.Faction
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -43,11 +45,11 @@ private val FILLER = effects(adjustResource("gold"))
 /** An adventure of these parts, yet to be put together: calling it gives what is found against it. */
 private fun story(
     startScene: String,
-    scenes: List<Scene<Nothing, Nothing>>,
+    scenes: List<Scene<Nothing, Nothing, D6Check>>,
     factions: List<Faction<Nothing>> = emptyList(),
     variants: List<Variant<Nothing>> = emptyList(),
     beats: List<Beat<Nothing>> = emptyList(),
-    encounters: List<EncounterOutcomes<Nothing>> = emptyList(),
+    encounters: List<EncounterOutcomes<Nothing, D6Encounter>> = emptyList(),
 ): () -> List<Finding>? = {
     findings(
         Adventure.of(

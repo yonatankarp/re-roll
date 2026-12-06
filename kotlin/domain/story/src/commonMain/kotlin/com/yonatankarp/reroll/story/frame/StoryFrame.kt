@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.scene.Effects
@@ -20,6 +21,18 @@ sealed interface StoryFrame<out E : SystemEffect> : Frame {
     }
 
     data class EnterScene(val scene: Scene.Id) : StoryFrame<Nothing>
+
+    /** The story's own turn after a scene is entered: it may cut to a beat. */
+    data object Director : StoryFrame<Nothing>
+
+    /**
+     * Waits under the rule system's frames for [encounter] to end. [effects] is what the choice that started it
+     * still had to do, in the order written: how the encounter ended decides whether any of it happens.
+     */
+    class AfterEncounter<out E : SystemEffect>(val encounter: Encounter.Id, effects: List<StoryEffect<E>>) :
+        StoryFrame<E> {
+        val effects: List<StoryEffect<E>> = effects.toList()
+    }
 
     /**
      * The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices.

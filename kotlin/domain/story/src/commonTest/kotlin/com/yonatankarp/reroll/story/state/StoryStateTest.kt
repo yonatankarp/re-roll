@@ -1,15 +1,23 @@
 package com.yonatankarp.reroll.story.state
 
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.fixtures.after
+import com.yonatankarp.reroll.story.fixtures.afterAll
 import com.yonatankarp.reroll.story.fixtures.attitudeAdjusted
+import com.yonatankarp.reroll.story.fixtures.beatFired
+import com.yonatankarp.reroll.story.fixtures.beatId
 import com.yonatankarp.reroll.story.fixtures.becomingBusy
 import com.yonatankarp.reroll.story.fixtures.busy
+import com.yonatankarp.reroll.story.fixtures.checkResolved
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
 import com.yonatankarp.reroll.story.fixtures.clockId
 import com.yonatankarp.reroll.story.fixtures.clueRevealed
+import com.yonatankarp.reroll.story.fixtures.encounterEnded
 import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.flagId
 import com.yonatankarp.reroll.story.fixtures.flagSet
+import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.manor
 import com.yonatankarp.reroll.story.fixtures.npcId
 import com.yonatankarp.reroll.story.fixtures.opening
@@ -22,7 +30,10 @@ import com.yonatankarp.reroll.story.fixtures.storyOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Everything a story answers, for names it has heard of and names it has not (storm, stranger, favor). */
+/**
+ * Everything a story answers, for names it has heard of and names it has not (storm, stranger, favor; the beat luck).
+ * A part the story gains joins this in the slice that adds it, or a fold that wipes it goes unseen.
+ */
 private data class Snapshot(
     val scene: String?,
     val visits: Map<String, Int>,
@@ -31,6 +42,8 @@ private data class Snapshot(
     val attitudes: Map<String, Int>,
     val resources: Map<String, Int>,
     val revealed: Map<String, Boolean>,
+    val fired: Map<String, Boolean>,
+    val lastEncounter: Encounter.Outcome?,
     val ended: EndReason?,
 )
 
@@ -42,6 +55,8 @@ private fun snapshot(story: StoryState) = Snapshot(
     attitudes = listOf("hale", "finch", "crow", "stranger").associateWith { story.attitude(npcId(it)) },
     resources = listOf("gold", "food", "oil", "favor").associateWith { story.resource(resourceId(it)) },
     revealed = listOf("letter", "knock", "well").associateWith { story.revealed(secretId(it)) },
+    fired = listOf("storm", "toll", "luck").associateWith { story.fired(beatId(it)) },
+    lastEncounter = story.lastEncounter,
     ended = story.ended,
 )
 
@@ -53,6 +68,8 @@ private val UNTOUCHED = Snapshot(
     attitudes = mapOf("hale" to 0, "finch" to 0, "crow" to 0, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 0, "oil" to 0, "favor" to 0),
     revealed = mapOf("letter" to false, "knock" to false, "well" to false),
+    fired = mapOf("storm" to false, "toll" to false, "luck" to false),
+    lastEncounter = null,
     ended = null,
 )
 
@@ -69,10 +86,31 @@ private val BUSY = Snapshot(
     attitudes = mapOf("hale" to 2, "finch" to -1, "crow" to 5, "stranger" to 0),
     resources = mapOf("gold" to 0, "food" to 2, "oil" to 1, "favor" to 0),
     revealed = mapOf("letter" to false, "knock" to true, "well" to false),
+    fired = mapOf("storm" to false, "toll" to true, "luck" to false),
+    lastEncounter = Encounter.Outcome.Flee,
     ended = null,
 )
 
 private fun ended(reason: EndReason) = StoryEvent.AdventureEnded(reason)
+
+/**
+ * What a story of the ford keeps of its beats and encounters: which of the four beats have fired, in the order the
+ * adventure writes them, how the last encounter ended, and the rest of what it answers.
+ */
+private data class Kept(val fired: List<String>, val lastEncounter: Encounter.Outcome?, val rest: List<Any?>)
+
+private fun kept(story: StoryState) = Kept(
+    fired = listOf("storm", "toll", "luck", "late").filter { story.fired(beatId(it)) },
+    lastEncounter = story.lastEncounter,
+    rest = listOf(
+        story.scene, story.visits(sceneId("bank")), story.visits(sceneId("far")), story.flag(flagId("soaked")),
+        story.clock(clockId("flood")), story.attitude(npcId("keeper")), story.resource(resourceId("rope")),
+        story.resource(resourceId("gold")), story.ended,
+    ),
+)
+
+// The ford's story on the far bank: there, by way of the bank, with the rope it began with.
+private val ON_THE_FAR_BANK = listOf(sceneId("far"), 1, 1, false, 0, 0, 1, 0, null)
 
 // Every expected value is what TypeScript answers for the same story (oracle-story5.ts): initialStory for the
 // opening, applyEvent in engine/run/turn.ts for each event, read the way evaluateLeaf reads (`?? 0`, `?? false`).
@@ -92,15 +130,17 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // "busy" row: eight events, each folded on top of the last.
+    // "busy" row, and the "busier" row of oracle-story8b.mts: the eight events and then the toll beat fired and the
+    // mob fled, each folded on top of the last.
     @Test
     fun theBusyStoryIsWhatItsEventsMadeIt() {
         // Given
         val opening = opening()
+        val fled = encounterEnded("mob", Encounter.Outcome.Flee)
         val expected = BUSY
 
         // When
-        val busy = opening.after(*becomingBusy())
+        val busy = opening.after(*becomingBusy(), beatFired("toll")).apply(fled)
         val actual = snapshot(busy)
 
         // Then
@@ -113,7 +153,9 @@ class StoryStateTest {
     // onto the ended story as it does onto the busy one and leaves the ending be, and a second ending replaces the
     // first. The four rows before the ending are "folding the reveal events" of oracle-story7.ts: a secret revealed
     // is out, one that was out already stays so, and a clue is told to the player without the story keeping
-    // anything of it.
+    // anything of it. The busy story has fired a beat and fled an encounter, and every row is a row of "one event on
+    // the busy story that has fired toll and fled the mob" (oracle-story8b.mts): no event but a beat fired touches
+    // the beats fired, and none here how the last encounter ended.
     @Test
     fun eachEventChangesItsOwnPartAndNothingElse() {
         // Given
@@ -142,6 +184,11 @@ class StoryStateTest {
             secretRevealed("knock") to BUSY,
             secretRevealed("well") to BUSY.copy(revealed = BUSY.revealed + ("well" to true)),
             clueRevealed("letter", "Ash in the grate") to BUSY,
+            // A beat fired joins the one that had, firing that one again changes nothing, and a check resolved
+            // changes nothing at all.
+            beatFired("storm") to BUSY.copy(fired = BUSY.fired + ("storm" to true)),
+            beatFired("toll") to BUSY,
+            checkResolved("hit") to BUSY,
             ended(EndReason.Defeat) to BUSY.copy(ended = EndReason.Defeat),
         )
         val expectedOnBusy = changes.map { it.second }
@@ -160,6 +207,81 @@ class StoryStateTest {
         assertEquals(expectedOnOver, actualOnOver)
         assertEquals(expectedBusyAfterwards, actualBusyAfterwards)
         assertEquals(expectedOverAfterwards, actualOverAfterwards)
+    }
+
+    // "folding the new events" rows of oracle-story8.ts, each folded onto the ford's story on the far bank: a beat
+    // that fired has fired, whichever fired before it, and firing again changes nothing (TypeScript's list holds
+    // it twice; nothing reads it but to ask whether a beat has fired). The story keeps how the last encounter to
+    // end ended, whichever encounter that was, and whatever fires or is resolved after it. How a check came out is
+    // told to the player and kept nowhere. The oracle's "the rest unchanged": none of them touches anything else.
+    // TypeScript also takes an end with no outcome for a win; here an end always says how.
+    @Test
+    fun aBeatFiredAndAnEncounterEndedAreKeptAndACheckResolvedIsNot() {
+        // Given
+        val onTheFarBank = fordStories().getValue("on the far bank")
+        val untouched = Kept(emptyList(), null, ON_THE_FAR_BANK)
+        val fled = encounterEnded("mob", Encounter.Outcome.Flee)
+        val folds: Map<String, List<GameEvent>> = mapOf(
+            "nothing" to emptyList(),
+            "storm" to listOf(beatFired("storm")),
+            "toll, storm" to listOf(beatFired("toll"), beatFired("storm")),
+            "storm twice" to listOf(beatFired("storm"), beatFired("storm")),
+            "won" to listOf(encounterEnded("mob", Encounter.Outcome.Victory)),
+            "beaten" to listOf(encounterEnded("mob", Encounter.Outcome.Defeat)),
+            "fled" to listOf(fled),
+            "fled, then beaten" to listOf(fled, encounterEnded("rats", Encounter.Outcome.Defeat)),
+            "beaten, then won" to listOf(
+                encounterEnded("mob", Encounter.Outcome.Defeat), encounterEnded("rats", Encounter.Outcome.Victory),
+            ),
+            "a check resolved" to listOf(checkResolved("hit")),
+            "fled, then storm" to listOf(fled, beatFired("storm")),
+            "storm, then fled" to listOf(beatFired("storm"), fled),
+            "storm, fled, then a check resolved" to listOf(beatFired("storm"), fled, checkResolved("hit")),
+        )
+        val expected = mapOf(
+            "nothing" to untouched,
+            "storm" to untouched.copy(fired = listOf("storm")),
+            "toll, storm" to untouched.copy(fired = listOf("storm", "toll")),
+            "storm twice" to untouched.copy(fired = listOf("storm")),
+            "won" to untouched.copy(lastEncounter = Encounter.Outcome.Victory),
+            "beaten" to untouched.copy(lastEncounter = Encounter.Outcome.Defeat),
+            "fled" to untouched.copy(lastEncounter = Encounter.Outcome.Flee),
+            "fled, then beaten" to untouched.copy(lastEncounter = Encounter.Outcome.Defeat),
+            "beaten, then won" to untouched.copy(lastEncounter = Encounter.Outcome.Victory),
+            "a check resolved" to untouched,
+            "fled, then storm" to Kept(listOf("storm"), Encounter.Outcome.Flee, ON_THE_FAR_BANK),
+            "storm, then fled" to Kept(listOf("storm"), Encounter.Outcome.Flee, ON_THE_FAR_BANK),
+            "storm, fled, then a check resolved" to Kept(listOf("storm"), Encounter.Outcome.Flee, ON_THE_FAR_BANK),
+        )
+
+        // When
+        val actual = folds.mapValues { (_, events) -> kept(onTheFarBank.afterAll(events)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The encounterEnded rows of oracle-story8b.mts: the end of an encounter changes how the last one ended and
+    // nothing else, the beats fired included, in a story that goes on or one that is over. The busy story fled its
+    // last one, so fleeing again changes nothing.
+    @Test
+    fun theEndOfAnEncounterChangesNothingElse() {
+        // Given
+        val busy = busy()
+        val over = busy.apply(ended(EndReason.DeadEnd))
+        val outcomes = Encounter.Outcome.entries
+        val expected = outcomes.map {
+            BUSY.copy(lastEncounter = it) to BUSY.copy(lastEncounter = it, ended = EndReason.DeadEnd)
+        }
+
+        // When
+        val actual = outcomes.map { outcome ->
+            val end = encounterEnded("mob", outcome)
+            snapshot(busy.apply(end)) to snapshot(over.apply(end))
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // "letter twice" and "well then letter" rows of oracle-story7.ts, on the busy story, whose knock is out.
