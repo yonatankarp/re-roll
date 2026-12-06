@@ -267,4 +267,47 @@ class BattlemapStartsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `every monster start not open is found, the first, a middle one and the last`() {
+        // Given
+        val written = listOf(
+            "..#.",
+            "...#",
+        )
+        val party = listOf(Square(0, 0))
+        val monsters = listOf(Square(2, 0), Square(1, 1), Square(9, 9), Square(1, 0), Square(3, 1))
+        val expected = listOf<Finding>(
+            StartNotOpen(Side.Monsters, Square(2, 0)),
+            StartNotOpen(Side.Monsters, Square(9, 9)),
+            StartNotOpen(Side.Monsters, Square(3, 1)),
+        )
+
+        // When
+        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party start in a wall that is listed twice is found twice`() {
+        // Given
+        val written = listOf(
+            "..#",
+            "...",
+        )
+        val party = listOf(Square(0, 0), Square(2, 0), Square(1, 1), Square(2, 0))
+        val monsters = listOf(Square(2, 1))
+        val expected = listOf<Finding>(
+            StartNotOpen(Side.Party, Square(2, 0)),
+            StartNotOpen(Side.Party, Square(2, 0)),
+        )
+
+        // When
+        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

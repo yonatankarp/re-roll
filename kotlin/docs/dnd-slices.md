@@ -1404,6 +1404,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `grid/WallsTest.kt` | 132, 5 | `OpeningCornersRoundsTest.kt` 237/13, `OpeningCornersTest.kt` 191/11, `WallsTest.kt` 71/4 | 499, 28 | 15 of 16 (`Terrain.opening`); 16 of 17 and 1 that does not compile (`Walls.kt`) | the same 15; the same 16 |
 | `dice/DiceExpressionTest.kt` | 414, 12 | `DiceExpressionRollTest.kt` 310/6, `DiceExpressionTest.kt` 111/6 | 421, 12 | 13 of 14 (`DiceExpression.kt`) | the same 13 |
 | `grid/BattlemapTerrainTest.kt` (again) | 124, 3 | `BattlemapTerrainTest.kt` 163/6 | 163, 6 | 22 of 26 and 2 that crash (`Battlemap.kt`) | the same 22 and 2 |
+| `grid/BattlemapStartsTest.kt` (two gaps) | 270, 14 | `BattlemapStartsTest.kt` 313/16 | 313, 16 | 22 of 26 and 2 that crash (`Battlemap.kt`) | 24 and the same 2 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1496,3 +1497,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   (`Terrain.coverFrom`) and the walk drawn over the written map as steps spent (`Terrain.walkedFrom`, both in
   `MapFixture.kt`). The cover is unchanged and the steps are the old strings' feet; their paths are `Reach`'s tests'
   business and are no longer compared here.
+- **The battle map's two gaps.** Two scenarios close the gaps left above, each with the old engine's answer
+  (`BattlemapSchema`): of five monster starts, the first, a middle one and the last not open are all three found,
+  in order; a party start in a wall listed twice is found twice. Both mutants now die. No mutant of `Battlemap.kt`
+  is left alive.
