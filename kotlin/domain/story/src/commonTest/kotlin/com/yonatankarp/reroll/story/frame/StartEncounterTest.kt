@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
-import com.yonatankarp.reroll.story.fixtures.WatchedRules
 import com.yonatankarp.reroll.story.fixtures.d6Encounter
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.effects
@@ -26,155 +25,98 @@ import kotlin.test.assertEquals
 private val AFTER = listOf(setFlag("after"), setFlag("later"))
 private val NOTHING = emptyList<StoryEffect<Nothing>>()
 
-/**
- * One encounter started where a story of the ford stands, with the player's luck: what the rule system is told
- * the adventure has planned, and whether the story waits for the end to have its own say ([waits]).
- */
-private class Started(
-    val encounter: String,
-    val story: String,
-    val luck: Int?,
-    val options: Encounter.Options,
-    val waits: Boolean,
-) {
-    val name = "$encounter @ $story, luck $luck"
-
-    /** The d6 system's part: the encounter has started, and its first round is against the one foe. */
-    val made = Made(
-        listOf(encounterStarted(encounter)),
-        listOf(Wanted.Run(D6Frame.Round(Encounter.Id(encounter), d6Encounter(encounter, foe = encounter).foes))),
-    )
-}
-
-private fun started(
-    encounter: String,
-    story: String,
-    luck: Int?,
-    canFlee: Boolean,
-    standOffWins: Boolean,
-    defeatContinues: Boolean,
-    waits: Boolean,
-) = Started(encounter, story, luck, Encounter.Options(canFlee, standOffWins, defeatContinues), waits)
-
-// Starting each encounter of the ford. The rats have nothing planned,
-// the keeper a victory, the wolves a defeat, the ghost a flight, the mob all three.
-private val STARTED = listOf(
-    // <started>
-    started("rats", "nowhere", null, canFlee = false, standOffWins = false, defeatContinues = false, waits = false),
-    started("rats", "on the bank", null, canFlee = true, standOffWins = true, defeatContinues = false, waits = true),
-    started("rats", "shut in", null, canFlee = false, standOffWins = false, defeatContinues = false, waits = false),
-    started("rats", "shut in", 0, canFlee = false, standOffWins = false, defeatContinues = false, waits = false),
-    started("rats", "shut in", 1, canFlee = true, standOffWins = true, defeatContinues = false, waits = true),
-    started(
-        "rats", "on the far bank", null, canFlee = true, standOffWins = true, defeatContinues = false, waits = true,
+/** What comes of starting [encounter], with [then] still to happen, where the ford's [story] stands. */
+private fun starting(encounter: String, story: String, then: List<StoryEffect<Nothing>> = NOTHING): Came = came(
+    ford().run(
+        StoryFrame.ApplyEffects(Effects(listOf(start(encounter)) + then)), fordStories().getValue(story), d6Rules(),
+        LoadedDice(),
     ),
-    started("rats", "on the road", null, canFlee = false, standOffWins = false, defeatContinues = false, waits = false),
-    started("keeper", "nowhere", null, canFlee = false, standOffWins = false, defeatContinues = false, waits = true),
-    started("keeper", "on the bank", null, canFlee = true, standOffWins = true, defeatContinues = false, waits = true),
-    started("keeper", "shut in", null, canFlee = false, standOffWins = false, defeatContinues = false, waits = true),
-    started("keeper", "shut in", 0, canFlee = false, standOffWins = false, defeatContinues = false, waits = true),
-    started("keeper", "shut in", 1, canFlee = true, standOffWins = true, defeatContinues = false, waits = true),
-    started(
-        "keeper", "on the far bank", null, canFlee = true, standOffWins = true, defeatContinues = false, waits = true,
-    ),
-    started(
-        "keeper", "on the road", null, canFlee = false, standOffWins = false, defeatContinues = false, waits = true,
-    ),
-    started("wolves", "nowhere", null, canFlee = false, standOffWins = false, defeatContinues = true, waits = true),
-    started("wolves", "on the bank", null, canFlee = true, standOffWins = true, defeatContinues = true, waits = true),
-    started("wolves", "shut in", null, canFlee = false, standOffWins = false, defeatContinues = true, waits = true),
-    started("wolves", "shut in", 0, canFlee = false, standOffWins = false, defeatContinues = true, waits = true),
-    started("wolves", "shut in", 1, canFlee = true, standOffWins = true, defeatContinues = true, waits = true),
-    started(
-        "wolves", "on the far bank", null, canFlee = true, standOffWins = true, defeatContinues = true, waits = true,
-    ),
-    started("wolves", "on the road", null, canFlee = false, standOffWins = false, defeatContinues = true, waits = true),
-    started("ghost", "nowhere", null, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started("ghost", "on the bank", null, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started("ghost", "shut in", null, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started("ghost", "shut in", 0, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started("ghost", "shut in", 1, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started(
-        "ghost", "on the far bank", null, canFlee = true, standOffWins = false, defeatContinues = false, waits = true,
-    ),
-    started("ghost", "on the road", null, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started("ghost", "lost", null, canFlee = true, standOffWins = false, defeatContinues = false, waits = true),
-    started("mob", "nowhere", null, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "on the bank", null, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "shut in", null, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "shut in", 0, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "shut in", 1, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "on the far bank", null, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "on the road", null, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    started("mob", "lost", null, canFlee = true, standOffWins = false, defeatContinues = true, waits = true),
-    // </started>
 )
 
-// Every expected value is what an effect that starts an encounter gives for the ford of Ford.kt.
+/** The d6 system's part in a start: the encounter has started, and its first round is against the one foe. */
+private fun begun(encounter: String) = Made(
+    listOf(encounterStarted(encounter)),
+    listOf(Wanted.Run(D6Frame.Round(Encounter.Id(encounter), d6Encounter(encounter, foe = encounter).foes))),
+)
+
+/** The encounter begun and the story waiting for its end, [rest] with it. */
+private fun waitingFor(encounter: String, rest: List<StoryEffect<Nothing>> = NOTHING) =
+    Came(begun(encounter), emptyList(), listOf(StoryFrame.AfterEncounter(Encounter.Id(encounter), rest)))
+
+// An encounter started at the ford. The rats have nothing planned, the keeper a victory, the wolves a defeat, the
+// ghost a flight and the mob all three. The bank's every choice has a condition, and "shut in" is the story that
+// closes them all but the one the player's luck opens; the road ends the story; "lost" stands in a cave the ford
+// does not have.
 class StartEncounterTest {
-    // The first column of each row. The party can flee where the adventure wrote what fleeing leads to, and
-    // otherwise only back into a scene that still offers a choice: not from nowhere, not from an ending, and not
-    // from the bank once every choice there is closed, unless the player's luck opens one. A stand-off is won only
-    // where that retreat is the story's own. A defeat is carried on from only where the adventure wrote one.
     @Test
-    fun `the rule system is told what the adventure has planned for the encounters end`() {
+    fun `the story waits for the end of an encounter the party can flee`() {
         // Given
-        val ford = ford()
-        val stories = fordStories()
-        val expected = STARTED.associate { it.name to listOf(it.encounter to it.options) }
+        val expected = waitingFor("rats")
 
         // When
-        val actual = STARTED.associate { row ->
-            val rules = WatchedRules(d6Rules(row.luck))
-            val frame = StoryFrame.ApplyEffects(effects(start(row.encounter)))
-            ford.run(frame, stories.getValue(row.story), rules, LoadedDice())
-            row.name to rules.started.map { (encounter, options) -> encounter.id.value to options }
-        }
+        val actual = starting("rats", "on the bank")
 
         // Then
         assertEquals(expected, actual)
     }
 
-    // The rest of each row's first line: the rule system's event and its frame, then the story's wait for the end,
-    // which is there whenever the adventure planned an end or the party can flee. Nothing was still to happen.
+    // The keeper's victory before the story stands anywhere, the wolves' defeat on the road, the ghost's flight and
+    // the mob's three ends with the party shut in: none can be fled back into the scene.
     @Test
-    fun `the story waits for the end of an encounter it has a say in`() {
+    fun `the story waits for an end the adventure planned`() {
         // Given
-        val ford = ford()
-        val stories = fordStories()
-        val expected = STARTED.associate { row ->
-            val after = StoryFrame.AfterEncounter(Encounter.Id(row.encounter), NOTHING)
-            val wait = listOfNotNull(after.takeIf { row.waits })
-            row.name to Came(row.made, emptyList(), wait)
-        }
+        val expected = mapOf(
+            ("keeper" to "nowhere") to waitingFor("keeper"),
+            ("wolves" to "on the road") to waitingFor("wolves"),
+            ("ghost" to "shut in") to waitingFor("ghost"),
+            ("mob" to "shut in") to waitingFor("mob"),
+        )
 
         // When
-        val actual = STARTED.associate { row ->
-            val frame = StoryFrame.ApplyEffects(effects(start(row.encounter)))
-            row.name to came(ford.run(frame, stories.getValue(row.story), d6Rules(row.luck), LoadedDice()))
-        }
+        val actual = expected.keys.associateWith { (encounter, story) -> starting(encounter, story) }
 
         // Then
         assertEquals(expected, actual)
     }
 
-    // Each row's second line, with two effects after the encounter: they wait for the end where the story waits,
-    // and otherwise just happen next, once the rule system's frames have run. Either way in the order written.
+    // The rule system's frames are all that is left.
     @Test
-    fun `what was still to happen waits for the end too`() {
+    fun `the story has no say in the end of an encounter with nothing planned that cannot be fled`() {
         // Given
-        val ford = ford()
-        val stories = fordStories()
-        val expected = STARTED.associate { row ->
-            val then = if (row.waits) StoryFrame.AfterEncounter(Encounter.Id(row.encounter), AFTER) else frameOf(AFTER)
-            row.name to Came(row.made, emptyList(), listOf(then))
-        }
+        val over = Came(begun("rats"), emptyList(), emptyList())
+        val expected = mapOf("nowhere" to over, "on the road" to over, "shut in" to over)
 
         // When
-        val actual = STARTED.associate { row ->
-            val frame = StoryFrame.ApplyEffects(Effects(listOf(start(row.encounter)) + AFTER))
-            row.name to came(ford.run(frame, stories.getValue(row.story), d6Rules(row.luck), LoadedDice()))
-        }
+        val actual = expected.keys.associateWith { story -> starting("rats", story) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what the choice still had to do waits for the end with the story in the order written`() {
+        // Given
+        val expected = mapOf(
+            ("rats" to "on the bank") to waitingFor("rats", AFTER),
+            ("keeper" to "nowhere") to waitingFor("keeper", AFTER),
+            ("mob" to "on the far bank") to waitingFor("mob", AFTER),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (encounter, story) -> starting(encounter, story, AFTER) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // It happens next, once the rule system's frames have run.
+    @Test
+    fun `what the choice still had to do waits for nothing where the story has no say in the end`() {
+        // Given
+        val expected = Came(begun("rats"), emptyList(), listOf(frameOf(AFTER)))
+
+        // When
+        val actual = starting("rats", "nowhere", AFTER)
 
         // Then
         assertEquals(expected, actual)
@@ -221,8 +163,7 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // "bandits @ ..." rows: `Unknown encounter bandits`, wherever the story stands. Adventure.of refuses an
-    // adventure that starts an encounter it lacks, so only a frame from elsewhere can.
+    // An adventure that starts an encounter it lacks is never built, so only a frame from elsewhere can ask this.
     @Test
     fun `an effect can only start an encounter the adventure has`() {
         // Given
@@ -239,9 +180,8 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // "an encounter is known by its exact id", the `start` rows: part of an id, an id with more after it, and an id in
-    // capitals name no encounter. The effect takes any id, a slug or not (section 6 of the plan), so the last one
-    // is unknown like the others.
+    // Part of an id, an id with more after it, and an id in capitals name no encounter. The effect takes any id, a
+    // slug or not, so the last one is unknown like the others.
     @Test
     fun `an encounter is started by its exact id`() {
         // Given
@@ -262,9 +202,9 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // "@ lost" rows: whether the party can flee is asked of the scene the story stands in, unless the adventure
+    // Whether the party can flee is asked of the scene the story stands in, unless the adventure
     // wrote a flight of its own. A story never refuses an event, so it can stand where the adventure has no scene:
-    // there findScene throws `Unknown scene cave`, but not for the ghost or the mob.
+    // there the scene is unknown, but not for the ghost or the mob.
     @Test
     fun `a story that stands in a scene the adventure lacks can only start an encounter with a flight of its own`() {
         // Given

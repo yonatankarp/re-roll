@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -17,203 +16,41 @@ import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.ford
 import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.goto
+import com.yonatankarp.reroll.story.fixtures.luckChanged
 import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-private fun luckChanged(by: Int) = Occurrence.Own(LuckChanged(ActorId.PLAYER, by))
-
 private fun onTheBank(answer: String) = StoryFrame.ResolveChoice(sceneId("bank"), Option.Id(answer))
 
-/** One check of the bank's resolved by the d6 system: what came of it, and what the dice rolled. */
-private class Checked(
-    val answer: String,
-    val story: String,
-    val seed: String,
-    val came: Came,
-    val rolls: List<Dice.Roll>,
-) {
-    val name = "$answer @ $story, $seed"
+/** A check of the bank's as the d6 system resolved it: what came of it, and each roll of the dice. */
+private data class Checked(val came: Came, val rolls: List<Dice.Roll>)
+
+/** The bank's choice [answer] names, resolved by the d6 system with dice of [seed], where the ford's [story] stands. */
+private fun checked(answer: String, story: String, seed: String): Checked {
+    val dice = SeededDice(RngState.fromSeed(seed))
+    val result = ford().run(onTheBank(answer), fordStories().getValue(story), d6Rules(), dice)
+    return Checked(came(result), dice.rolls)
 }
 
-private fun checked(
-    answer: String,
-    story: String,
-    seed: String,
-    told: List<Occurrence<SystemEvent>>,
+/**
+ * A check that came out as [outcome] on one die that rolled [roll] below six: the story's own word on the outcome
+ * after what the rule system told, and [result] waiting in one frame.
+ */
+private fun rolled(
+    roll: Int,
     outcome: String,
-    result: List<StoryEffect<GainLuck>>,
-    rolls: List<Dice.Roll>,
+    vararg result: StoryEffect<GainLuck>,
+    told: List<Occurrence<SystemEvent>> = emptyList(),
 ) = Checked(
-    answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(frameOf(result))), rolls,
-)
-
-// Checks resolved by the d6 system. The leap from the road is answered by its id: a choice with an id has no place.
-// Each row has what the rule system told, then the outcome the story names in its own event after it.
-private val CHECKED = listOf(
-    // <checked>
-    checked(
-        "0", "on the bank", "ford-0", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "0", "on the bank", "ford-1", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "0", "on the bank", "ford-2", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "0", "on the bank", "ford-3", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
-    ),
-    checked("0", "on the bank", "ford-4", emptyList(), "hit", listOf(goto("far")), listOf(Dice.Roll(6, 5))),
-    checked(
-        "0", "on the bank", "ford-5", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "0", "on the bank", "ford-6", emptyList(), "mixed", listOf(adjustResource("rope", -1), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "0", "on the bank", "ford-7", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "0", "nowhere", "ford-0", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "0", "nowhere", "ford-1", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "0", "nowhere", "ford-2", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "0", "nowhere", "ford-3", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
-    ),
-    checked("0", "nowhere", "ford-4", emptyList(), "hit", listOf(goto("far")), listOf(Dice.Roll(6, 5))),
-    checked(
-        "0", "nowhere", "ford-5", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "0", "nowhere", "ford-6", emptyList(), "mixed", listOf(adjustResource("rope", -1), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "0", "nowhere", "ford-7", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-0", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-1", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-2", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-3", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-4", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 5)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-5", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-6", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "leap", "on the bank", "ford-7", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "leap", "soaked", "ford-0", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "leap", "soaked", "ford-1", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "soaked", "ford-2", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "soaked", "ford-3", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "leap", "soaked", "ford-4", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 5)),
-    ),
-    checked(
-        "leap", "soaked", "ford-5", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "soaked", "ford-6", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "leap", "soaked", "ford-7", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "leap", "on the road", "ford-0", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "leap", "on the road", "ford-1", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "on the road", "ford-2", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "on the road", "ford-3", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "leap", "on the road", "ford-4", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 5)),
-    ),
-    checked(
-        "leap", "on the road", "ford-5", listOf(GM_OPPORTUNITY), "miss",
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "leap", "on the road", "ford-6", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "leap", "on the road", "ford-7", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    // </checked>
+    Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(frameOf(result.toList()))),
+    listOf(Dice.Roll(6, roll)),
 )
 
 /** What the rule system said of a check, scripted: the outcome, and the result that waits for it. */
@@ -230,8 +67,8 @@ private class Scripted(
 private val WADE = D6Check(Risk.High)
 private val LEAP = D6Check(Risk.Low)
 
-// "a check as scripted" rows. Wading names each outcome; leaping names the group both hit and mixed are in, written
-// after its miss and with its goto first.
+// The outcomes a rule system is scripted to give. Wading names each outcome; leaping names the group both hit and
+// mixed are in, written after its miss and with its goto first.
 private val SCRIPTED = listOf(
     Scripted("0", "hit", WADE, goto("far")),
     Scripted("0", "mixed", WADE, adjustResource("rope", -1), goto("far")),
@@ -243,23 +80,76 @@ private val SCRIPTED = listOf(
 
 // Every expected value is what resolving a choice that is a check gives for the ford of Ford.kt.
 class ResolveCheckTest {
-    // The d6 system rolls one die for a check and takes one off for a high risk: 5 and up hits, 3 and 4 are mixed,
-    // less misses and gives the GM an opportunity. Its events come before the story's own word on how the check
-    // came out, and the result named for the outcome, or for a group it is in, waits in one frame, its goto last.
-    // Wading is found by its place and the leap by its id, and where the story stands changes nothing.
+    // The d6 system rolls one die for a check: 5 and up hits, 3 and 4 are mixed, less misses and gives the GM an
+    // opportunity. A high risk, as wading is, takes one off the die. What the system told comes before the story's
+    // own word on how the check came out. Wading names a result for each outcome and is answered by its place.
     @Test
     fun `a check is rolled by the rule system and the result named for its outcome waits`() {
         // Given
-        val ford = ford()
-        val stories = fordStories()
-        val expected = CHECKED.associate { it.name to (it.came to it.rolls) }
+        val expected = mapOf(
+            "ford-4" to rolled(5, "hit", goto("far")),
+            "ford-6" to rolled(4, "mixed", adjustResource("rope", -1), goto("far")),
+            "ford-0" to rolled(1, "miss", setFlag("soaked"), advance("flood", 1), told = listOf(GM_OPPORTUNITY)),
+        )
 
         // When
-        val actual = CHECKED.associate { row ->
-            val dice = SeededDice(RngState.fromSeed(row.seed))
-            val result = ford.run(onTheBank(row.answer), stories.getValue(row.story), d6Rules(), dice)
-            row.name to (came(result) to dice.rolls)
-        }
+        val actual = expected.keys.associateWith { seed -> checked("0", "on the bank", seed) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The leap names one result for a miss and one for the group that a hit and a mixed outcome are both in, written
+    // with its goto first. It is answered by its id.
+    @Test
+    fun `a result named for a group waits for every outcome in the group with its goto last`() {
+        // Given
+        val expected = mapOf(
+            "ford-4" to rolled(5, "hit", setFlag("dry"), goto("far")),
+            "ford-3" to rolled(2, "mixed", setFlag("dry"), goto("far")),
+            "ford-0" to rolled(1, "miss", setFlag("soaked"), told = listOf(GM_OPPORTUNITY)),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { seed -> checked("leap", "on the bank", seed) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The wade's risk is high and the leap's low, so the roll that is mixed for the leap misses for the wade, and
+    // the one that hits for the leap is mixed for the wade.
+    @Test
+    fun `the same roll comes out by the risk of the check each choice holds`() {
+        // Given
+        val missed = listOf(GM_OPPORTUNITY)
+        val expected = mapOf(
+            ("0" to "ford-3") to rolled(2, "miss", setFlag("soaked"), advance("flood", 1), told = missed),
+            ("leap" to "ford-3") to rolled(2, "mixed", setFlag("dry"), goto("far")),
+            ("0" to "ford-6") to rolled(4, "mixed", adjustResource("rope", -1), goto("far")),
+            ("leap" to "ford-6") to rolled(4, "hit", setFlag("dry"), goto("far")),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (answer, seed) -> checked(answer, "on the bank", seed) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Before the story stands anywhere, with the party soaked, which closes the leap, and from the road: the frame
+    // names the bank, and a choice answered is resolved whatever the story has come to since it was offered.
+    @Test
+    fun `where the story stands changes nothing of how a check is resolved`() {
+        // Given
+        val expected = mapOf(
+            ("0" to "nowhere") to rolled(5, "hit", goto("far")),
+            ("leap" to "soaked") to rolled(5, "hit", setFlag("dry"), goto("far")),
+            ("leap" to "on the road") to rolled(5, "hit", setFlag("dry"), goto("far")),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (answer, story) -> checked(answer, story, "ford-4") }
 
         // Then
         assertEquals(expected, actual)
@@ -296,7 +186,7 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // The `asked` column of the same rows: the check handed over is the choice's own.
+    // The check handed over is the choice's own, whatever comes of it.
     @Test
     fun `the rule system is handed the choices own check`() {
         // Given
