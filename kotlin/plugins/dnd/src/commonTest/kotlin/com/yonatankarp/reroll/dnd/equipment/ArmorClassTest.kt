@@ -16,12 +16,12 @@ import kotlin.test.assertEquals
 
 // Expected values are the TypeScript game's: scratchpad oracle-dnd-d6.ts (deriveStats(...).ac and .untrainedArmor for
 // the rogue, cleric and wizard pregens and the fighter with Archery for Defense, at several Dexterity scores and in
-// several kinds of armour, some giving less than 10 plus Dexterity would).
+// several kinds of armour, some giving less than 10 plus Dexterity would; and the made-up smallest armour and shield).
 class ArmorClassTest {
-    private val fighter = ArmorTraining(setOf(Armor.Type.Light, Armor.Type.Medium, Armor.Type.Heavy), shields = true)
-    private val rogue = ArmorTraining(setOf(Armor.Type.Light), shields = false)
-    private val cleric = ArmorTraining(setOf(Armor.Type.Light, Armor.Type.Medium), shields = true)
-    private val wizard = ArmorTraining(emptySet(), shields = false)
+    private val fighter = SrdTraining.fighterArmor
+    private val rogue = SrdTraining.rogueArmor
+    private val cleric = SrdTraining.clericArmor
+    private val wizard = SrdTraining.wizardArmor
 
     private class Worn(
         val training: ArmorTraining,
@@ -179,6 +179,39 @@ class ArmorClassTest {
 
         // When
         val actual = listOf(training.covers(leatherArmor), training.covers(chainMail))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun theSmallestArmourDexterityCapAndShieldWork() {
+        // Given: a Cleric in made-up armour of base 1 (light), base 12 letting in no Dexterity (medium), and with a
+        // shield of +1; the Dexterity score, then the Armor Class
+        val thinnest = Armor(Armor.Type.Light, 1, Armor.Dexterity.Added)
+        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0))
+        val buckler = Shield(1)
+        val table = listOf(
+            Worn(cleric, 8, thinnest, null, ac = 0, untrained = false),
+            Worn(cleric, 8, stiff, null, ac = 11, untrained = false),
+            Worn(cleric, 8, null, buckler, ac = 10, untrained = false),
+            Worn(cleric, 8, stiff, buckler, ac = 12, untrained = false),
+            Worn(cleric, 14, thinnest, null, ac = 3, untrained = false),
+            Worn(cleric, 14, stiff, null, ac = 12, untrained = false),
+            Worn(cleric, 14, null, buckler, ac = 13, untrained = false),
+            Worn(cleric, 14, stiff, buckler, ac = 13, untrained = false),
+            Worn(cleric, 18, thinnest, null, ac = 5, untrained = false),
+            Worn(cleric, 18, stiff, null, ac = 12, untrained = false),
+            Worn(cleric, 18, null, buckler, ac = 15, untrained = false),
+            Worn(cleric, 18, stiff, buckler, ac = 13, untrained = false),
+        )
+        val expected = table.map { it.ac to it.untrained }
+
+        // When
+        val actual = table.map { row ->
+            val ac = armorClass(abilityScores(dexterity = row.dexterity), row.armor, row.shield, row.training)
+            ac to (row.armor != null && !row.training.covers(row.armor))
+        }
 
         // Then
         assertEquals(expected, actual)

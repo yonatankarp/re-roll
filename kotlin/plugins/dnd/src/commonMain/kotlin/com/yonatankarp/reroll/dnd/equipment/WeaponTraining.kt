@@ -12,6 +12,7 @@ class WeaponTraining(categories: Set<Weapon.Category>, martialOnlyWith: Set<Weap
         require(this.martialOnlyWith?.isEmpty() != true) { "A limit on martial weapons names at least one property" }
     }
 
+    /** Whether the class is proficient with [weapon]: its category is trained, and a martial one meets the limit. */
     fun covers(weapon: Weapon): Boolean {
         if (weapon.category !in categories) return false
         val limit = martialOnlyWith ?: return true

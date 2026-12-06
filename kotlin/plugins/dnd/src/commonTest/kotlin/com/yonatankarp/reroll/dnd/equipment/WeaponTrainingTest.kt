@@ -6,13 +6,10 @@ import kotlin.test.assertFailsWith
 
 // Expected values are the TypeScript game's: scratchpad oracle-dnd-d6.ts (weaponProficient with the srd52 classes).
 class WeaponTrainingTest {
-    private val fighter = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null)
-    private val rogue = WeaponTraining(
-        setOf(Weapon.Category.Simple, Weapon.Category.Martial),
-        setOf(Weapon.Property.Finesse, Weapon.Property.Light),
-    )
-    private val cleric = WeaponTraining(setOf(Weapon.Category.Simple), null)
-    private val wizard = WeaponTraining(setOf(Weapon.Category.Simple), null)
+    private val fighter = SrdTraining.fighterWeapons
+    private val rogue = SrdTraining.rogueWeapons
+    private val cleric = SrdTraining.clericWeapons
+    private val wizard = SrdTraining.wizardWeapons
 
     private class Trained(val training: WeaponTraining, val weapons: List<String>)
 

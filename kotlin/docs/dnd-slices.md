@@ -586,11 +586,13 @@ Deviations (D6 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d6
 `mutate-dnd-d6.py`/`.out`):
 - Package `equipment` (`Weapon`, `Armor`, `Shield`, `WeaponTraining`, `ArmorTraining`, `armorClass`). It reads
   `ability`, `dice`, `damage` and `formula`; nothing reads it. `Damage(amount, type)` is in `damage`, which now reads
-  `formula`. `Die.larger` (TS `largerDie`) is in `dice`.
+  `formula`. TS `largerDie` is a private function beside the weapon, its only reader.
 - No `Item`, `Item.Id`, name, `Coins` cost, weight or `Weapon.Mastery` yet: nothing in D6 reads them. The Rulebook's
   lookups (D9a) bring the item and its id, the shop slice the cost, the carrying slice the weight, the mastery slice
   `Mastery`. Armour's `strength` (speed, D9a) and `stealthDisadvantage` (checks) wait for their readers likewise.
-  No `ArmorClass` value class: the Armor Class is an `Int`, as TS, until a monster's printed one (D8) needs a type.
+  No `ArmorClass` value class: the Armor Class is an `Int`, as TS. Nothing in D6 reads one back, and it has no
+  floor to guard (made-up armour of base 1 at Dexterity 8 gives 0 in TS too); D8, where a monster's printed AC and an
+  attack roll meet it, decides whether a type earns its place.
 - `Weapon.Property` holds the six D6 reads: Ammunition, Finesse, Reach, Thrown and Versatile in the attack, Light in
   the Rogue's training. Heavy, Loading and Two-Handed are on the burn-down; the fixture leaves them out.
 - `Weapon.attack(abilities, proficient, twoHanded)` is TS `weaponActivation` with no magic: no `damageBonus`,
@@ -620,6 +622,12 @@ Deviations (D6 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d6
 - The merge of `claude/kotlin-dnd` gave `DiceExpression` a `Die` in place of its sides; `Amount.Rolled` is fixed here.
 - Mutation: 50 mutants. One survived (armour giving less than 10 plus Dexterity raised to it) and was killed by new
   oracle rows: ring mail and hide armour at Dexterity 18 and 20. None equivalent.
+- After review: the smallest values that build are tested in use (armour of base 1, a Dexterity cap of 0, a +1
+  shield, ranges of 5/5 and 5/20, all made up and run through TS `deriveStats` or `weaponActivation`), and made-up
+  Versatile weapons with every die and with 2d6 and 3d10 show each die grows and the count stays. The weapon's own
+  damage is `Weapon.BaseDamage` (it was `Weapon.Damage`, beside `damage.Damage`). The four classes' trainings are one
+  fixture, `SrdTraining`. Mutation again (`mutate-dnd-d6-r1.out`): 59 mutants over the changed code and the
+  validator's five survivors, all killed.
 
 **D7. Classes, species, backgrounds and a character's build.** Size M.
 Scope: the content a build names, the build itself (its base scores, origin and per-level answers), and what
