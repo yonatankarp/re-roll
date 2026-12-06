@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -11,7 +12,8 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
- * player chose, the [combat] going on, if any, and what each merchant has sold the party.
+ * player chose, the [combat] going on, if any, what each merchant has sold the party, and how long since it last had a
+ * Long Rest.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -20,6 +22,8 @@ class DndState(
     val difficulty: Difficulty = Difficulty.Normal,
     val combat: Combat? = null,
     shopBought: Map<Merchant, List<ContentId>> = emptyMap(),
+    /** The hours since the party's last Long Rest ended: null before its first. */
+    val sinceLongRest: Int? = null,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -33,6 +37,11 @@ class DndState(
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
+        // Rests are all that passes time, so they are the clock a Long Rest a day is counted by.
+        is DndEvent.RestFinished -> when (event.rest) {
+            Rest.Long -> copy(sinceLongRest = event.hours)
+            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
+        }
         is DndEvent.RollReported -> this
         is DndEvent.CombatStarted -> copy(
             actors = actors.values.toList() + event.monsters,
@@ -67,7 +76,8 @@ class DndState(
         gold: Coins = this.gold,
         combat: Combat? = this.combat,
         shopBought: Map<Merchant, List<ContentId>> = this.shopBought,
-    ) = DndState(actors, gold, difficulty, combat, shopBought)
+        sinceLongRest: Int? = this.sinceLongRest,
+    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, and when the
@@ -147,6 +157,7 @@ class DndState(
             )
             is DndEvent.GearChanged -> actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed))
             is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event))
+            is DndEvent.Rested -> actor.rested(event)
             is DndEvent.ItemUsed -> actor.copy(
                 inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
             )
@@ -162,12 +173,14 @@ class DndState(
     }
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
-        other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought
+        other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
+        other.sinceLongRest == sinceLongRest
 
-    override fun hashCode(): Int = listOf(actors, gold, difficulty, combat, shopBought).hashCode()
+    override fun hashCode(): Int = listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest).hashCode()
 
     override fun toString(): String =
-        "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought)"
+        "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
+            "sinceLongRest=$sinceLongRest)"
 }
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
@@ -182,6 +195,19 @@ private fun Actor.damaged(event: DndEvent.Damaged): Actor {
         tempHp = tempHp - absorbed,
         hp = maxOf(0, hp - remaining),
         deathSaves = if (event.massive) counted.copy(failures = MOST) else counted.plus(0, hitWhileDown),
+    )
+}
+
+// A Long Rest heals to the maximum and clears Temporary Hit Points and Death Saving Throws, and takes away a level of
+// Exhaustion; either rest leaves spent only what it did not give back.
+private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
+    Rest.Short -> copy(spent = event.spent)
+    Rest.Long -> copy(
+        spent = event.spent,
+        hp = event.maxHp,
+        tempHp = 0,
+        deathSaves = Actor.DeathSaves.None,
+        exhaustion = exhaustion + -1,
     )
 }
 

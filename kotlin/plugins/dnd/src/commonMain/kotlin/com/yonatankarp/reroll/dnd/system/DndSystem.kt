@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -170,13 +171,20 @@ class DndSystem(private val rulebook: Rulebook) :
         )
         DndFrame.EndTurn -> endTurn(state)
         DndFrame.CheckCombatEnd -> fightOver(state, rulebook)
-        is DndFrame.GearStep -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
+        is DndFrame.ChoosingGear -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
         is DndFrame.Equip -> equipped(frame, state, rulebook)
+        is DndFrame.Stow -> stowed(frame, state)
         DndFrame.CarryOn -> SystemResult()
         is DndFrame.ShopStep -> SystemResult(next = listOf(Next.Ask(shopStep(frame, state, rulebook))))
         is DndFrame.Buy -> bought(frame, state, rulebook)
         is DndFrame.Sell -> sold(frame, state, rulebook)
         DndFrame.LeaveShop -> SystemResult()
+        DndFrame.ShortRestStep -> shortRestStep(state, rulebook)
+        DndFrame.SpendHitDie -> hitDieSpent(state, rulebook, dice)
+        DndFrame.GearWhileResting ->
+            SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
+        DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
+        is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -190,6 +198,8 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         is DndEffect.VisitShop -> SystemResult(next = listOf(Next.Run(DndFrame.ShopStep(0, effect.shop))))
         is DndEffect.Drink -> SystemResult(events = drunk(effect.potion, state, rulebook, dice))
+        DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
+        DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
     }
 
     override fun holds(predicate: DndPredicate, state: DndState): Boolean = when (predicate) {
@@ -203,7 +213,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * The choice of character is never the policy's: only the player chooses one. A creature the player doesn't control
      * ends its turn where it may, and otherwise does the first thing it can; where to move is the tactics' to choose,
      * so until then it takes the first square offered. After a find it puts on what makes its character better, and at
-     * a shop it leaves.
+     * a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes gear when that makes its character
+     * better.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id =
         when (val asked = decision.resume) {
@@ -213,6 +224,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is MissedAttack -> asked.options.first().id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
+            is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
         }
 
     /**

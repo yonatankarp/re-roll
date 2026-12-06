@@ -40,6 +40,7 @@ classDiagram
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         +expertise: Set#lt;Skill#gt;
+        +hitDice: List#lt;CharacterClass.HitDie#gt;
         +initiative: Int
         +level: Level
         +maxHp: Int
@@ -148,6 +149,7 @@ classDiagram
     }
     class `Species` {
         +speed: Int
+        +traits: List#lt;Feature#gt;
     }
     class `Subclass` {
         +featuresTo(level: Level) List#lt;Feature#gt;
@@ -175,6 +177,7 @@ classDiagram
     `CharacterBuild.LevelEntry` --> `CharacterClass` : characterClass
     `CharacterBuild.Result.Built` --> `CharacterBuild` : build
     `CharacterBuild.Result.Refused` --> `CharacterBuild.Finding` : findings
+    `CharacterBuild` --> `CharacterClass.HitDie` : hitDice
     `CharacterBuild` --> `CharacterClass` : classes
     `CharacterBuild` --> `Species` : species
     `CharacterBuild` ..> `CharacterClass` : classLevels

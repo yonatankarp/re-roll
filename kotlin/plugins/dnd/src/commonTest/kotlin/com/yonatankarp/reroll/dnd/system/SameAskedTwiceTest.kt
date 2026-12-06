@@ -77,4 +77,45 @@ class SameAskedTwiceTest {
         // Then
         assertNotEquals(expected, actual)
     }
+
+    @Test
+    fun `the same short rest, asked twice, is the same decision`() {
+        // Given
+        val scaleMail = listOf(SrdItems.scaleMail)
+        val run = aRunAs(SRD_FIGHTER).withFound(scaleMail, stowed = scaleMail).withPlayerAt(hp = 5)
+        val expected = run.shortRestAsked()
+
+        // When
+        val actual = run.shortRestAsked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest with its hit die spent is another decision`() {
+        // Given
+        val scaleMail = listOf(SrdItems.scaleMail)
+        val run = aRunAs(SRD_FIGHTER).withFound(scaleMail, stowed = scaleMail)
+        val expected = run.withPlayerAt(hp = 5).shortRestAsked()
+
+        // When
+        val actual = run.withPlayerAt(5, hitDiceSpent(1)).shortRestAsked()
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `the same gear at rest, asked twice, is the same decision`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withFound(listOf(SrdItems.dagger), stowed = listOf(SrdItems.dagger))
+        val expected = run.gearAtRestAsked()
+
+        // When
+        val actual = run.gearAtRestAsked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

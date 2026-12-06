@@ -19,6 +19,10 @@ import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.featureId
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.formula.FakeNumbers
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -28,7 +32,11 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
 // The SRD pregens as they play: a Human (speed 30, from plugins/rules/srd52/species/core.yaml) with
 // the pregen's gear on and to hand. The rogue's thieves' tools are left out: nothing here reads them.
 
-val HUMAN = Species(30)
+/** A human: 30 feet of speed, and its traits, of which only Resourceful's Heroic Inspiration plays. */
+val HUMAN = Species(
+    30,
+    listOf(Feature(featureId("human-traits"), listOf(Passive.InspirationAfterRest(Rest.Long)))),
+)
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))
 

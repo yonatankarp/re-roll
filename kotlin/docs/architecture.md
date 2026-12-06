@@ -291,6 +291,7 @@ flowchart BT
             package_dnd_health["health"]
             package_dnd_monster["monster"]
             package_dnd_progression["progression"]
+            package_dnd_rest["rest"]
             package_dnd_shop["shop"]
             package_dnd_spellcasting["spellcasting"]
             package_dnd_state["state"]
@@ -318,6 +319,7 @@ flowchart BT
             package_dnd_equipment --> package_dnd_formula
             package_dnd_equipment --> package_dnd_treasure
             package_dnd_feature --> package_dnd_dice
+            package_dnd_feature --> package_dnd_rest
             package_dnd_formula --> package_dnd_ability
             package_dnd_formula --> package_dnd_dice
             package_dnd_health --> package_dnd_dice
@@ -342,6 +344,7 @@ flowchart BT
             package_dnd_state --> package_dnd_grid
             package_dnd_state --> package_dnd_health
             package_dnd_state --> package_dnd_monster
+            package_dnd_state --> package_dnd_rest
             package_dnd_state --> package_dnd_shop
             package_dnd_state --> package_dnd_treasure
             package_dnd_system --> package_dnd_ability
@@ -359,6 +362,7 @@ flowchart BT
             package_dnd_system --> package_dnd_grid
             package_dnd_system --> package_dnd_health
             package_dnd_system --> package_dnd_monster
+            package_dnd_system --> package_dnd_rest
             package_dnd_system --> package_dnd_shop
             package_dnd_system --> package_dnd_state
             package_dnd_system --> package_dnd_treasure
@@ -474,7 +478,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D22)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D23)
 
 ```mermaid
 flowchart BT
@@ -495,11 +499,12 @@ flowchart BT
     dnd_health["dnd.health<br/>package · built<br/>wounds and death saves"]
     dnd_treasure["dnd.treasure<br/>package · built<br/>coins"]
     dnd_shop["dnd.shop<br/>package · built<br/>a merchant's stock and prices"]
+    dnd_rest["dnd.rest<br/>package · built<br/>short and long rests"]
     dnd_difficulty["dnd.difficulty<br/>package · built<br/>the difficulty setting"]
     dnd_check["dnd.check<br/>package · built<br/>a scene's check and its DC"]
     dnd_encounter["dnd.encounter<br/>package · built<br/>an adventure's fight: its monsters, map and loot"]
     dnd_state["dnd.state<br/>package · built<br/>DndState, actors, DndEvent, active effects, attack outcomes"]
-    dnd_system["dnd.system<br/>package · built<br/>DndSystem, its Rulebook, frames, effects, predicates, attacks and hits, treasure, potions, shops"]
+    dnd_system["dnd.system<br/>package · built<br/>DndSystem, its Rulebook, frames, effects, predicates, attacks and hits, treasure, potions, shops, rests"]
 
     dnd_action --> dnd_damage
     dnd_action --> dnd_spellcasting
@@ -523,6 +528,7 @@ flowchart BT
     dnd_equipment --> dnd_formula
     dnd_equipment --> dnd_treasure
     dnd_feature --> dnd_dice
+    dnd_feature --> dnd_rest
     dnd_formula --> dnd_ability
     dnd_formula --> dnd_dice
     dnd_health --> dnd_dice
@@ -546,6 +552,7 @@ flowchart BT
     dnd_state --> dnd_grid
     dnd_state --> dnd_health
     dnd_state --> dnd_monster
+    dnd_state --> dnd_rest
     dnd_state --> dnd_shop
     dnd_state --> dnd_treasure
     dnd_system --> dnd_ability
@@ -563,12 +570,13 @@ flowchart BT
     dnd_system --> dnd_grid
     dnd_system --> dnd_health
     dnd_system --> dnd_monster
+    dnd_system --> dnd_rest
     dnd_system --> dnd_shop
     dnd_system --> dnd_state
     dnd_system --> dnd_treasure
 ```
 
-What each D&D package imports from the kernel (built, D22); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built, D23); packages not listed import nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|
@@ -649,7 +657,7 @@ dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
 dnd.encounter -> dnd.grid, dnd.treasure, kernel.content, kernel.encounter
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.treasure
-dnd.feature -> dnd.dice, kernel.content
+dnd.feature -> dnd.dice, dnd.rest, kernel.content
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid -> kernel.actor
 dnd.health -> dnd.dice
@@ -657,12 +665,12 @@ dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kern
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
 dnd.state -> dnd.action, dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter, dnd.grid,
-             dnd.health, dnd.monster, dnd.shop, dnd.treasure, kernel.actor, kernel.content, kernel.encounter,
+             dnd.health, dnd.monster, dnd.rest, dnd.shop, dnd.treasure, kernel.actor, kernel.content, kernel.encounter,
              kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
-              dnd.encounter, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.monster, dnd.shop,
-              dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice,
-              kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, kernel.version
+              dnd.encounter, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.monster, dnd.rest,
+              dnd.shop, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content, kernel.decision,
+              kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, kernel.version
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -691,8 +699,8 @@ story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kern
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 testing.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
               kernel.frame, kernel.plugin, kernel.system, kernel.version
-dnd.ability, dnd.condition, dnd.difficulty, dnd.progression, dnd.treasure, kernel.actor, kernel.dice, kernel.frame,
-kernel.version -> (none)
+dnd.ability, dnd.condition, dnd.difficulty, dnd.progression, dnd.rest, dnd.treasure, kernel.actor, kernel.dice,
+kernel.frame, kernel.version -> (none)
 ```
 <!-- end generated: baseline -->
 
@@ -832,7 +840,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
-| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.check`](classes/plugins/dnd/dnd.check.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.shop`](classes/plugins/dnd/dnd.shop.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.system`](classes/plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
+| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.check`](classes/plugins/dnd/dnd.check.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/plugins/dnd/dnd.shop.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.system`](classes/plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `testing/system-d6` | [`testing.d6`](classes/testing/system-d6/testing.d6.md) |
 <!-- end generated: index -->
 

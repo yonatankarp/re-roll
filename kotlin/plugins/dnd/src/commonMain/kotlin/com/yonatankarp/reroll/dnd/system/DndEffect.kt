@@ -43,6 +43,16 @@ sealed interface DndEffect : SystemEffect {
         override val references: List<ContentId> get() = shop.stock.map { it.item }
     }
 
+    /** The party takes a Short Rest: an hour, spending Hit Dice to heal. */
+    data object ShortRest : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+    }
+
+    /** The party takes a Long Rest: eight hours, and back to full health. */
+    data object LongRest : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+    }
+
     /** The player's character drinks the [potion] it carries. */
     data class Drink(val potion: ContentId) : DndEffect {
         override val references: List<ContentId> get() = listOf(potion)

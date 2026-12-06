@@ -2383,6 +2383,58 @@ spent state; `tests/hit-points.test.ts` shipped cases.
 Edge cases: a hit die heals die + CON, at least 1; a long rest gives back half the hit dice (pin the rounding in
 the oracle); no rest in a fight; long rest heals to full and lowers exhaustion by one; the 24-hour wait label.
 
+Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`, its sections named below):
+- Built without the rest offer (S10's `rests` is not in the kernel yet): effects `ShortRest` and `LongRest`; frames
+  `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend`, `FinishRest(rest)`, and the gear step at
+  rest `GearAtRest(step)` with `Stow` (D22's owed `stow:`); resume `ShortRestChoice(die?, gear)`; events
+  `Rested(actor, rest, maxHp, spent)` and `RestFinished(rest, hours)`; `DndState.sinceLongRest`; package `rest` with
+  `Rest { Short(1 hour), Long(8) }`; `CharacterBuild.hitDice` (in the order the levels were taken); and the rest
+  policy (spend while it may, then change gear when a change makes the character better, then finish).
+- D12's owed typed resource keys: `Actor.Resource` is sealed, `HitDice`, `SpellSlot(level 1..9)` and `Pool(name)`,
+  parsed from the names the content gives (`hitDice`, `slot:N`, anything else); `of`, `parse` and `toString` keep
+  D12's names, so its tests stand. A `slot:0` or `slot:10` is a pool, as TS keys only ever name slots 1 to 9.
+- D22's gear step is now two moments under `DndFrame.ChoosingGear`: `GearStep` (a find) and `GearAtRest`.
+  `GearChoice` holds `GearChoice.Change.Equip` and `Stow`; `Equip` and `Stow` carry the moment they ask again. The
+  file `FoundGear.kt` became `Treasure.kt` and `ChangingGear.kt`. At rest each item offers putting on, then
+  stowing, item by item in the order first carried ("the gear step with nothing found").
+- Human Resourceful: a long rest gives each member a feature names Heroic Inspiration (TS `restInspiration`, the
+  `human-traits` feature every SRD pregen has: "finishing a rest", two `inspirationGranted`). `Species` gains its
+  `traits` (features, empty unless given), the build's passives take them first, as TS does, and
+  `Passive.InspirationAfterRest(rest)` is the self-only variant the human plays. D9b's two tests that list the
+  fighter's passives now start with it, and the shared `HUMAN` test species has the trait.
+- Deliberate differences from TS:
+  - The gear step at rest is told "Change your gear.": TS adds "You are attuned to N of 3 items.", which is D36's.
+  - What a rest gives back is a long rest's Hit Dice and spell slots; a feature's own uses come back by its resource
+    definition's recharges (TS `resourceDefs`, "recovered": Second Wind one on a short rest, all on a long one;
+    Arcane Recovery's slots on the wizard's short rest), which no Kotlin feature has yet: D24a (Second Wind), D24d
+    (Arcane Recovery). Pact Magic's short-rest slots: with the first Pact Magic class. Until then a short rest gives
+    nothing back and a pool stays spent through a long rest.
+  - The plan's "a long rest gives back half the hit dice" is not TS: the oracle gives back all ("recovered":
+    `hitDice` is cleared on a long rest).
+  - No `TimePassed`: its producers are a scene's hour (S10 `sceneEntered`) and the environment (D42), and what it
+    folds, a dead member's hours and effects that linger, has no reader yet. Effects that linger past a fight (D11's
+    owed `lingers`, D14b's) can't exist: every effect ends with the fight and nothing adds one outside it, so a rest
+    has none to end; the slice that brings an effect outlasting a fight brings `lingers` and what rests do to it.
+  - No rest in a fight and the 24-hour wait's label belong to the offer (S10); `sinceLongRest` is what the wait
+    will read ("hours since the last long rest").
+  - Not modelled, each with its slice: a Chef's meal, Sewer Plague's halved dice and a disease's hampered rest (D42),
+    regeneration over the hour, temporary Hit Points or inspiration for allies as a rest ends, Decanting's item,
+    Portent, familiars and companions found again (D26), shorter long rests (`restHours`, Trance), Memorize Spell's
+    swaps, a long rest's `keepHp` and `exhaustionFloor` (D42). No SRD pregen has any of them.
+- Tests: 68 new (`RestedTest` 6, `SinceLongRestTest` 2, `ResourceKindsTest` 5, `ShortRestStepTest` 13, `HitDieTest`
+  11, `CompanionsSpendTest` 8, `FinishRestTest` 5, `GearAtRestTest` 9, `RestPolicyTest` 6, and 3 in
+  `SameAskedTwiceTest`: the short rest and the gear at rest compare by value), every value from the oracle.
+- Mutation (`mutate-dnd-d23.py`, outputs `mutate-dnd-d23-*.out`): 56 mutants against D23's test classes, the control
+  (D22's resale rounding) surviving as it should, all 55 others killed. One survived the first run, the Hit Die
+  rolled always being the first: scripted dice can't tell a d8 from a d10, so a test on seeded dice was added.
+
+Owed by later slices (from D23):
+- S10: the rest offer (no rest in a fight, the 24-hour wait read from `sinceLongRest`), and the sheet's gear actions.
+- Feature recharges at rests (D24a Second Wind, D24d Arcane Recovery), and Pact Magic's short-rest slots.
+- `TimePassed`, lingering effects ended by rests, and a dead member's hours: their slices (S10, D42, the slice of the
+  first effect that outlasts a fight).
+- Spells or features that give a short rest's benefits (TS `shortRestFor`, `givenDice`): their slices.
+
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
 Action, Expertise, subclass), D24c cleric (Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual

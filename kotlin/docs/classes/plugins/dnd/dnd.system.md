@@ -27,6 +27,14 @@ classDiagram
         <<data object>>
         +references: List#lt;ContentId#gt;
     }
+    class `DndEffect.LongRest` {
+        <<data object>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.ShortRest` {
+        <<data object>>
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.SpendGold` {
         <<data>>
         +gold: Coins
@@ -78,13 +86,20 @@ classDiagram
     class `DndFrame.CheckCombatEnd` {
         <<data object>>
     }
+    class `DndFrame.ChoosingGear` {
+        <<sealed interface>>
+        +step: Int
+    }
+    class `DndFrame.CompanionsSpend` {
+        <<data object>>
+    }
     class `DndFrame.EndTurn` {
         <<data object>>
     }
     class `DndFrame.Equip` {
         <<data>>
         +item: ContentId
-        +step: DndFrame.GearStep
+        +step: DndFrame.ChoosingGear
     }
     class `DndFrame.Escape` {
         <<data>>
@@ -96,11 +111,21 @@ classDiagram
         +feet: Int
         +to: Square
     }
+    class `DndFrame.FinishRest` {
+        <<data>>
+        +rest: Rest
+    }
+    class `DndFrame.GearAtRest` {
+        <<data>>
+        +step: Int
+    }
     class `DndFrame.GearStep` {
         +gold: Coins
         +items: List#lt;ContentId#gt;
-        ~next() DndFrame.GearStep
         +step: Int
+    }
+    class `DndFrame.GearWhileResting` {
+        <<data object>>
     }
     class `DndFrame.KeepTheMiss` {
         <<data>>
@@ -130,9 +155,20 @@ classDiagram
         +shop: Shop
         +step: Int
     }
+    class `DndFrame.ShortRestStep` {
+        <<data object>>
+    }
+    class `DndFrame.SpendHitDie` {
+        <<data object>>
+    }
     class `DndFrame.Stay` {
         <<data>>
         +actor: ActorId
+    }
+    class `DndFrame.Stow` {
+        <<data>>
+        +item: ContentId
+        +step: DndFrame.ChoosingGear
     }
     class `DndFrame.TakeAction` {
         <<data>>
@@ -165,12 +201,25 @@ classDiagram
     }
     class `GearChoice` {
         +CARRY_ON: Option$
+        +DONE: Option$
         +answered(answer: Option.Id) DndFrame
-        +equippable: List#lt;GearChoice.Equippable#gt;
+        +changes: List#lt;GearChoice.Change#gt;
         +options: List#lt;Option#gt;
-        +step: DndFrame.GearStep
+        +step: DndFrame.ChoosingGear
     }
-    class `GearChoice.Equippable` {
+    class `GearChoice.Change` {
+        <<sealed interface>>
+        +item: ContentId
+        +name: String
+        +option: Option
+    }
+    class `GearChoice.Change.Equip` {
+        <<data>>
+        +item: ContentId
+        +name: String
+        +option: Option
+    }
+    class `GearChoice.Change.Stow` {
         <<data>>
         +item: ContentId
         +name: String
@@ -235,6 +284,16 @@ classDiagram
         +item: ContentId
         +name: String
         +price: Coins
+    }
+    class `ShortRestChoice` {
+        <<data>>
+        +CHANGE_GEAR: Option$
+        +FINISH: Option$
+        +SPEND: Option.Id$
+        +answered(answer: Option.Id) DndFrame
+        +die: CharacterClass.HitDie?
+        +gear: Boolean
+        +options: List#lt;Option#gt;
     }
     class `TurnChoice` {
         <<sealed interface>>
@@ -322,9 +381,13 @@ classDiagram
     }
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndEffect` <|.. `DndEffect.LongRest`
+    `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
     `DndEffect` <|.. `DndEffect.Treasure`
     `DndEffect` <|.. `DndEffect.VisitShop`
+    `DndFrame.ChoosingGear` <|.. `DndFrame.GearAtRest`
+    `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.AttackRoll`
@@ -332,18 +395,24 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
+    `DndFrame` <|.. `DndFrame.ChoosingGear`
+    `DndFrame` <|.. `DndFrame.CompanionsSpend`
     `DndFrame` <|.. `DndFrame.EndTurn`
     `DndFrame` <|.. `DndFrame.Equip`
     `DndFrame` <|.. `DndFrame.Escape`
     `DndFrame` <|.. `DndFrame.FinishMove`
-    `DndFrame` <|.. `DndFrame.GearStep`
+    `DndFrame` <|.. `DndFrame.FinishRest`
+    `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.LeaveShop`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Sell`
     `DndFrame` <|.. `DndFrame.ShopStep`
+    `DndFrame` <|.. `DndFrame.ShortRestStep`
+    `DndFrame` <|.. `DndFrame.SpendHitDie`
     `DndFrame` <|.. `DndFrame.Stay`
+    `DndFrame` <|.. `DndFrame.Stow`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
@@ -352,8 +421,11 @@ classDiagram
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `ShopChoice`
+    `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
+    `GearChoice.Change` <|.. `GearChoice.Change.Equip`
+    `GearChoice.Change` <|.. `GearChoice.Change.Stow`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
@@ -375,12 +447,13 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
-    `DndFrame.Equip` --> `DndFrame.GearStep` : step
+    `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
+    `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
-    `GearChoice` *-- `GearChoice.Equippable` : equippable
-    `GearChoice` --> `DndFrame.GearStep` : step
+    `GearChoice` *-- `GearChoice.Change` : changes
+    `GearChoice` --> `DndFrame.ChoosingGear` : step
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells

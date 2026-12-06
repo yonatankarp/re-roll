@@ -97,6 +97,9 @@ class CharacterBuild private constructor(
         (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
     }
 
+    /** The Hit Point Dice of its levels, in the order taken: resting spends them in this order. */
+    val hitDice: List<CharacterClass.HitDie> = levels.map { it.characterClass.hitDie }
+
     /** The character's level: every class's levels counted. */
     val level: Level = Level.of(levels.size)
 
@@ -140,7 +143,9 @@ class CharacterBuild private constructor(
     /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
     val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
         when (passive) {
-            is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker -> 0
+            is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker,
+            is Passive.InspirationAfterRest,
+            -> 0
             Passive.ProficiencyToInitiative -> proficiency
         }
     }
@@ -189,7 +194,7 @@ class CharacterBuild private constructor(
         }
         classLevels = reached.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
-        passives = (listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
+        passives = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
             entry.answers.flatMap { answer ->
                 when (answer) {
                     is Answer.Feats -> answer.feats.mapNotNull { it.grant }

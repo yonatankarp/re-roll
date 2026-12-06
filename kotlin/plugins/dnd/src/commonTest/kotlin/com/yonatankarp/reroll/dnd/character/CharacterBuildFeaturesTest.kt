@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.rest.Rest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -79,8 +80,11 @@ class CharacterBuildFeaturesTest {
 
     @Test
     fun `a feat answered gives the build what its features do`() {
-        // Given: the Soldier's Savage Attacker, then the fighter's Defense, then Alert
-        val expected = listOf(Passive.SavageAttacker, Passive.ArmorClassInArmor(1), Passive.ProficiencyToInitiative)
+        // Given: the human's Resourceful, then the Soldier's Savage Attacker, then the fighter's Defense, then Alert
+        val expected = listOf(
+            Passive.InspirationAfterRest(Rest.Long), Passive.SavageAttacker, Passive.ArmorClassInArmor(1),
+            Passive.ProficiencyToInitiative,
+        )
 
         // When
         val actual = fighterPregen(1).built().passives

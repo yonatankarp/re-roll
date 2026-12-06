@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -155,6 +156,23 @@ sealed interface DndEvent : SystemEvent {
 
     /** The [actor] used up one [item] it carried, as a potion drunk. */
     data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
+
+    /**
+     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp]
+     * and takes away its Temporary Hit Points, its Death Saving Throws and a level of Exhaustion.
+     */
+    data class Rested(override val actor: ActorId, val rest: Rest, val maxHp: Int, val spent: Actor.Spent) : ToActor {
+        init {
+            require(maxHp >= 1) { "A creature has 1 or more Hit Points at most, not $maxHp" }
+        }
+    }
+
+    /** The party's [rest] is over, [hours] after it began. */
+    data class RestFinished(val rest: Rest, val hours: Int) : DndEvent {
+        init {
+            require(hours >= 1) { "A rest lasts an hour or more, not $hours" }
+        }
+    }
 
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
