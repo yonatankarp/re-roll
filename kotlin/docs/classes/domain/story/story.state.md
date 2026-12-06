@@ -61,6 +61,7 @@ classDiagram
         +secret: Secret.Id
     }
     class `StoryState` {
+        <<data>>
         +apply(event: NarrativeEvent.EncounterEnded) StoryState
         +apply(event: StoryEvent) StoryState
         +attitude(npc: Npc.Id) Int
