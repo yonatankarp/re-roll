@@ -842,6 +842,11 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   blank, which TS takes). The validator's 33 mutants (`mutate-dnd-d8-val.py`, the validator's script pointed at this
   worktree) are all killed but one equivalent: lower-casing the names handed to the routines, since every name is
   matched without regard to case and the ranged copy compares two names changed alike.
+- Tidy after round 4: an action named only by a space is built and keeps its name (pinned). Two of the validator's
+  mutants survive and are equivalent on every shipped text: taking a clause by "the first that names the attack
+  freely, else the first that counts it" instead of "the first that counts or names it" differs only when one attack
+  is counted in one routine and named freely in another, which none of the 26 shipped sentences does; and letting
+  the space after a count word be missing (`"($NUMBERS) ?"`) differs only for a count word glued to a name.
 
 **D9a. A character's statistics: martial level 1 to 3.** Size M.
 Scope: `Stats` for a character: abilities, proficiency, AC from worn gear, speed, saves, skills, weapon actions

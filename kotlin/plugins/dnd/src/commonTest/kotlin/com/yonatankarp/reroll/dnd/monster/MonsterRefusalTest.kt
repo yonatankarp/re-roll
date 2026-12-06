@@ -71,4 +71,16 @@ class MonsterRefusalTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an action named only by a space is built and keeps its name`() {
+        // Given
+        val expected = " "
+
+        // When
+        val actual = action(" ", 2, printed("1d4", null, DamageType.Bludgeoning)).name
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
