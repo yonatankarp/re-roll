@@ -1,0 +1,53 @@
+package com.yonatankarp.reroll.dnd.state
+
+import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.system.SystemState
+
+/** What the D&D rules keep about a run: its actors, each under its own id. */
+class DndState(actors: List<Actor>) : SystemState {
+    val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    init {
+        require(this.actors.size == actors.size) { "Two actors share an id" }
+    }
+
+    /** The state after [event]. Every event is about an actor in the state: the rules made it for one. */
+    fun apply(event: DndEvent): DndState {
+        val actor = checkNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
+        val changed = when (event) {
+            is DndEvent.Damaged -> actor.damaged(event)
+            is DndEvent.Healed -> actor.copy(hp = actor.hp + event.amount, deathSaves = Actor.DeathSaves.None)
+            is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
+            is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.natural, event.total))
+            is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
+        }
+        return DndState(actors.values.map { if (it.id == actor.id) changed else it })
+    }
+
+    override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors
+
+    override fun hashCode(): Int = actors.hashCode()
+
+    override fun toString(): String = "DndState(${actors.values})"
+}
+
+// Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
+// two on a critical hit, and one that was Stable starts its count again from nothing.
+private fun Actor.damaged(event: DndEvent.Damaged): Actor {
+    val absorbed = minOf(tempHp, event.amount)
+    val remaining = event.amount - absorbed
+    val hitWhileDown = if (isDown && remaining > 0 && side == Actor.Side.Party) (if (event.critical) 2 else 1) else 0
+    val counted = if (hitWhileDown > 0 && isStable) Actor.DeathSaves.None else deathSaves
+    return copy(
+        tempHp = tempHp - absorbed,
+        hp = maxOf(0, hp - remaining),
+        deathSaves = if (event.massive) counted.copy(failures = 3) else counted.plus(0, hitWhileDown),
+    )
+}
+
+private fun Actor.deathSaveRolled(outcome: DeathSave): Actor = when (outcome) {
+    DeathSave.Revived -> copy(hp = 1, deathSaves = Actor.DeathSaves.None)
+    DeathSave.Success -> copy(deathSaves = deathSaves.plus(1, 0))
+    is DeathSave.Failures -> copy(deathSaves = deathSaves.plus(0, outcome.count))
+}
