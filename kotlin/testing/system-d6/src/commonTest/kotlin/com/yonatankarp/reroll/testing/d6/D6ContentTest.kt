@@ -45,9 +45,9 @@ class D6ContentTest {
         // Given
         val roadside = D6Encounter(
             Encounter.Id("roadside"),
-            listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/wolf")),
+            listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/bandit")),
         )
-        val expected = listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/wolf"))
+        val expected = listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/bandit"))
 
         // When
         val actual = roadside.references

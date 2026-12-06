@@ -46,6 +46,7 @@ class OpeningTest {
     fun `another seed opens on another world`() {
         // Given
         val caravan = caravan()
+        val dice = listOf("gate", "mirage").associateWith(::worldDice)
         val expected = mapOf(
             "gate" to listOf(frameOf(SPICE), frameOf(ASLEEP), frameOf(CLEAR), AT_THE_GATE),
             "mirage" to listOf(frameOf(SALT), frameOf(ASLEEP), frameOf(RAIN), AT_THE_GATE),
@@ -56,7 +57,6 @@ class OpeningTest {
         )
 
         // When
-        val dice = expected.keys.associateWith(::worldDice)
         val actual = dice.mapValues { (_, world) -> caravan.opening(world) }
         val actualRolls = dice.mapValues { (_, world) -> world.rolls }
 

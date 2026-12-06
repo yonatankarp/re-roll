@@ -129,7 +129,8 @@ internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map
 internal fun clock(id: String, vararg thresholds: Effects<Nothing>) =
     Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> Clock.Threshold(index + 1, effects) })
 
-internal fun <E : SystemEffect> faction(id: String, vararg clocks: Clock<E>) = Faction(Faction.Id(slug(id)), clocks.toList())
+internal fun <E : SystemEffect> faction(id: String, vararg clocks: Clock<E>) =
+    Faction(Faction.Id(slug(id)), clocks.toList())
 
 /** A secret with a clue in each of these scenes. */
 internal fun secret(id: String, vararg clueScenes: String) =

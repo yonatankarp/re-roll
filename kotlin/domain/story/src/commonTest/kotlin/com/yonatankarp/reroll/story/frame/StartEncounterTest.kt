@@ -143,7 +143,8 @@ class StartEncounterTest {
         val ford = ford()
         val stories = fordStories()
         val expected = STARTED.associate { row ->
-            val wait = listOfNotNull(StoryFrame.AfterEncounter(Encounter.Id(row.encounter), NOTHING).takeIf { row.waits })
+            val after = StoryFrame.AfterEncounter(Encounter.Id(row.encounter), NOTHING)
+            val wait = listOfNotNull(after.takeIf { row.waits })
             row.name to Came(row.made, emptyList(), wait)
         }
 

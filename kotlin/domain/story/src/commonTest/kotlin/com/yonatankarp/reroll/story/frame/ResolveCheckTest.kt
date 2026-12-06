@@ -315,9 +315,9 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // "=> fumble" rows: resolveResults throws `No result covers the outcome "fumble"`. Adventure.of sees to it that
-    // every outcome of the system's has a result, so only a rule system that answers with an outcome it never
-    // declared gets here. The kernel's GameSystem refuses to; the port has no such guard.
+    // A check that comes out as "fumble", which the system never declared. Adventure.of sees to it that every
+    // outcome of the system's has a result, so only a rule system that answers with an outcome it never declared
+    // gets here. The kernel's GameSystem refuses to answer so; rules that stand in for one in a test can.
     @Test
     fun `a check that comes out as nothing the system declares has no result`() {
         // Given

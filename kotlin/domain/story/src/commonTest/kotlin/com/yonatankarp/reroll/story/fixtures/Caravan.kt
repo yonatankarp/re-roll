@@ -61,13 +61,18 @@ private fun fight(
     onFlee?.let { Effects(it) },
 )
 
-// The caravan. It starts at the gate, which is not the first scene it lists, and its last scene is not its ending. Its world differs from run to run in
-// three ways, the weather, the guard and the cargo, each with weights of its own, and a storm writes its goto first.
+// The caravan. It starts at the gate, which is not the first scene it lists, and its last scene is not its ending.
+// Its world differs from run to run in three ways, the weather, the guard and the cargo, each with weights of its
+// own, and a storm writes its goto first.
 // It names the rule system's content everywhere an adventure can: each encounter its foes, the bandits two and one of
 // them again in the ambush; a clock's thresholds, a variant's options and the ends of an encounter through the
 // system's own effect, the ambush at each of its three ends; three of its four people, the porter being one more of
-// what the guide is; and the choices of its scenes, a check's results among them, one of which lures two foes at once.
-// In each of those places a foe is named twice, and nowhere are they named in sorted order.
+// what the guide is; and the choices of its scenes, a check's results among them, one of which lures three foes at
+// once, the hawk twice. In each of those places a foe is named twice, and nowhere are they named in sorted order.
+// Two things in it are said twice over, word for word: the wolves lure the same pup when they are beaten and when
+// they are fled, and the inn lists the one way on twice.
+private val moveOn = choice(lure("cat"), goto("pass"), label = "Move on")
+
 internal fun caravan(
     variants: List<Variant<Lure>> = listOf(theWeather(), theGuard(), theCargo()),
     party: Party = Party(),
@@ -75,7 +80,7 @@ internal fun caravan(
     Adventure.of(
         D6, sceneId("gate"), mapOf(resourceId("water") to 2),
         listOf(
-            stop("inn", "A roadside inn.", choice(lure("cat"), goto("pass"), label = "Move on")),
+            stop("inn", "A roadside inn.", moveOn, moveOn),
             stop(
                 "gate", "The caravan waits at the gate.",
                 choice(lure("mule"), goto("pass"), label = "Set out"),
@@ -84,7 +89,7 @@ internal fun caravan(
                     null, "Read the sky", null, D6Check(Risk.Low),
                     mapOf(
                         Outcomes.Name("miss") to effects(lure("vulture")),
-                        Outcomes.Name("notMiss") to effects(setFlag("read"), lure("hawk", "jackal")),
+                        Outcomes.Name("notMiss") to effects(setFlag("read"), lure("hawk", "jackal", "hawk")),
                     ),
                 ),
             ),
@@ -119,7 +124,7 @@ internal fun caravan(
                 "bandits", listOf("bandit", "chief"),
                 onVictory = listOf(lure("crow")), onFlee = listOf(lure("hound"), goto("inn")),
             ),
-            fight("wolves", listOf("wolf")),
+            fight("wolves", listOf("wolf"), onVictory = listOf(lure("pup")), onFlee = listOf(lure("pup"))),
             fight(
                 "ambush", listOf("bandit"),
                 onVictory = listOf(lure("raven"), setFlag("safe")),

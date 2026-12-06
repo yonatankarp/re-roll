@@ -2670,6 +2670,10 @@ in the order the encounters are listed, also where TS does not).
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
 | `filterIsInstance<StoryEffect.Goto>` and `it is StoryEffect.Goto` in `StoryFrame.kt` and `Reachability.kt`: a type test over a sealed type (20, validator round) | built in the validator round of 14: `StoryEffect.destination`, one exhaustive `when` |
+| The world dice are drawn for the companions, then by the system's setup, then by the variants; and after a variant's goto enters a scene the director can fire a beat before the next variant's frame runs (21, validator round) | 17 |
+| A part that throws at construction stops `Adventure.of` from reporting the other findings in the same go, which the old engine does; a default `Party()` would let it carry on (21, validator round) | 26 |
+| Frame equality is only as good as each `SystemEffect`'s own `equals`: implementers need value equality (21, validator round) | D&D track |
+| "Resources that start at 0 left out" is equivalent only until something lists a story's resources; `hashCode` of `Effects` and of the frames is untested because nothing hashes them yet (21, validator round) | whichever slice first lists a story's resources, or hashes a frame |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -4726,8 +4730,9 @@ the file. `NamedBy.kt` has no entry in those lists.
   first. Three were real: the scenes without the first, without the last, and each scene's choices without the
   first. The caravan's first scene, its first choices and its last scene named nothing. The inn and "Set out" now
   lure something and the well is no longer listed last; all three are killed (`carried-survivors.out`).
-- The 12 equivalent: `scenes.distinct()` and `choices.distinct()` in `references` (no scene or choice object is
-  listed twice by a built adventure's fixtures, and two equal by identity are one); `findLast` for `find` over
+- The 11 equivalent (12 as first recorded; `choices.distinct()` in `references` is not one, see the validator
+  round below): `scenes.distinct()` in `references` (no scene object is listed twice by a built adventure, and two
+  equal by identity are one); `findLast` for `find` over
   scenes and over encounters (a built adventure has each id once); three comparisons of ids ignoring case (a slug
   has no upper case); the NPCs reversed, sorted by attitude, and distinct by id before `associate` in `begin` (a
   map, each id once); the resources that start at 0 left out of the story (a resource the story has not heard of
@@ -4762,6 +4767,41 @@ the generated `equals` beyond removing `data`; the lists carried for files this 
 - An NPC's `statsId` is a `ContentId` of the system's content, held to the adventure plugin's requirements like any
   reference.
 - Nothing else of the seam changed.
+
+### Slice 15, validator round
+
+Behaviour matched the old engine everywhere; two mutants lived for want of a fixture that says a thing twice. Test
+sources and this plan only.
+
+1. `references.distinct()` on a system effect's names (`NamedBy.kt`) lived: no lure of the caravan named a foe
+   twice. The check "Read the sky" now lures the hawk, the jackal and the hawk again. The old engine lists a name
+   as often as it is written (`oracle-caravan.ts`, rerun).
+2. `offstage().distinct()` in `Adventure.references` lived: since `Effects` has value equality, two ends of one
+   encounter that do the same thing are equal pairs. The wolves now lure the same pup when beaten and when fled,
+   and the old engine lists it twice.
+3. d6's own `an encounter names its foes` read wolf, bandit, wolf, the same backwards. It is wolf, bandit, bandit,
+   and `foes.reversed()` in `D6Encounter` dies in the d6 module.
+4. `scene.choices.distinct()` in `references` was recorded as equivalent and is not: a scene may list the same
+   choice twice with no id, and the old engine then names what it names twice. The caravan's inn now lists its
+   one way on twice, and the mutant dies.
+5. The caravan's names, from the old engine, 28 where there were 24: `pup`, `pup` after the bandits' two; `cat`
+   twice; `hawk` once more after the jackal. No opening changed: the ten seeds, the three orders and the parties
+   give the rolls and frames they gave.
+6. Rule 9 and rule 7: `OpeningTest.another seed opens on another world` and
+   `VariantTest.a roll below the sum of the weights picks the option it lands in` declare their dice under Given;
+   six lines over 120 characters are wrapped; a comment in `ResolveCheckTest` and two in `settings.gradle.kts` no
+   longer speak of the port.
+
+Recorded for later, and in 14.4:
+
+- Slice 17: the world dice are drawn for the companions, then by the system's setup, then by the variants. After
+  a variant's goto enters a scene the director can fire a beat before the next variant's frame runs.
+- Slice 26: a part that throws at construction stops `Adventure.of` from reporting the other findings in the same
+  go, which the old engine does. A default `Party()` would let it carry on.
+- D&D track: frame equality is only as good as each `SystemEffect`'s own `equals`, so implementers need value
+  equality.
+- "Resources that start at 0 left out of the story" is equivalent only until something lists a story's resources.
+- `hashCode` of `Effects` and of the frames is untested because nothing hashes them yet.
 
 ## 22. Test rework (rule 9)
 

@@ -83,9 +83,9 @@ class VariantTest {
         val weather = theWeather()
         val expected = mapOf(0 to CLEAR, 1 to RAIN, 2 to RAIN, 3 to RAIN, 4 to STORM, 5 to STORM)
         val expectedAsked = List(6) { listOf(6) }
+        val dice = expected.keys.map { LoadedDice(it) }
 
         // When
-        val dice = expected.keys.map { LoadedDice(it) }
         val actual = expected.keys.zip(dice).associate { (face, die) -> face to weather.rolled(die).effects.all }
         val actualAsked = dice.map { it.asked }
 
