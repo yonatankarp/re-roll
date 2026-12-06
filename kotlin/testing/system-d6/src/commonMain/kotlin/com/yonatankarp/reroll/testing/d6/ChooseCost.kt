@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.testing.d6
 
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.kernel.system.Encounter
-import com.yonatankarp.reroll.kernel.system.Frame
-import com.yonatankarp.reroll.kernel.system.Option
-import com.yonatankarp.reroll.kernel.system.Resume
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.frame.Frame
 
 data class ChooseCost(val encounter: Encounter.Id, val remaining: List<ContentId>) : Resume {
     override fun answered(answer: Option.Id): Frame {

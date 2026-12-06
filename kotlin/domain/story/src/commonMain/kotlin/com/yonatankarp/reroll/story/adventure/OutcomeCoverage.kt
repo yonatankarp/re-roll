@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice
 import com.yonatankarp.reroll.story.finding.UncoveredOutcome

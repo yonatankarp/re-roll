@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.GameEvent
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.fixtures.Gate
 import com.yonatankarp.reroll.story.fixtures.Toll
 import com.yonatankarp.reroll.story.fixtures.TollPaid

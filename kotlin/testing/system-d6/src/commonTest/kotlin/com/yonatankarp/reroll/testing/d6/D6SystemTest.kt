@@ -1,18 +1,18 @@
 package com.yonatankarp.reroll.testing.d6
 
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.AwaitDecision
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.AwaitDecision
-import com.yonatankarp.reroll.kernel.system.Encounter
-import com.yonatankarp.reroll.kernel.system.Frame
-import com.yonatankarp.reroll.kernel.system.NarrativeEvent
-import com.yonatankarp.reroll.kernel.system.Option
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.system.RunSetup
-import com.yonatankarp.reroll.kernel.system.SystemEvent
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals

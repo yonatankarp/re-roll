@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.state
 
-import com.yonatankarp.reroll.kernel.system.GameEvent
+import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.FlagId
 import com.yonatankarp.reroll.story.scene.Npc

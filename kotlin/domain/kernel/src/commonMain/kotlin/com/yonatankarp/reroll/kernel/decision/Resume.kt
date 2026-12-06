@@ -1,4 +1,6 @@
-package com.yonatankarp.reroll.kernel.system
+package com.yonatankarp.reroll.kernel.decision
+
+import com.yonatankarp.reroll.kernel.frame.Frame
 
 /** What a decision turns into once answered. */
 fun interface Resume {

@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding

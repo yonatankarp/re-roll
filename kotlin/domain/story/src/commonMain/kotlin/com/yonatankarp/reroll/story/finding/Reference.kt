@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.finding
 
-import com.yonatankarp.reroll.kernel.system.Encounter.Id as EncounterId
+import com.yonatankarp.reroll.kernel.encounter.Encounter.Id as EncounterId
 import com.yonatankarp.reroll.story.scene.Clock.Id as ClockId
 import com.yonatankarp.reroll.story.scene.Npc.Id as NpcId
 import com.yonatankarp.reroll.story.scene.ResourceId

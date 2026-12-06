@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.Frame
-import com.yonatankarp.reroll.kernel.system.Option
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.entered

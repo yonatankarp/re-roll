@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.Decision
-import com.yonatankarp.reroll.kernel.system.Option
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.scene.Rules

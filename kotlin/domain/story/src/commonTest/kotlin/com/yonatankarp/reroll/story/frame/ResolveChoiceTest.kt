@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.system.Option
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance

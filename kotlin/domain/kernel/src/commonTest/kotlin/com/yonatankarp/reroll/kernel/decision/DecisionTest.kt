@@ -1,5 +1,7 @@
-package com.yonatankarp.reroll.kernel.system
+package com.yonatankarp.reroll.kernel.decision
 
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.frame.Frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

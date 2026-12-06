@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.fixtures
 
-import com.yonatankarp.reroll.kernel.system.Encounter
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.scene
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import kotlin.jvm.JvmInline

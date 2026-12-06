@@ -1,4 +1,7 @@
-package com.yonatankarp.reroll.kernel.system
+package com.yonatankarp.reroll.kernel.decision
+
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.frame.Frame
 
 /** A question the run stops on until [actor] answers it. */
 class Decision(

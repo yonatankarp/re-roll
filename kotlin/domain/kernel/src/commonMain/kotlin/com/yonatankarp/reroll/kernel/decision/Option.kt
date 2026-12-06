@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.kernel.system
+package com.yonatankarp.reroll.kernel.decision
 
 import kotlin.jvm.JvmInline
 

@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.testing.d6
 
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

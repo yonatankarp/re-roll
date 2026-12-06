@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.system.Decision
+import com.yonatankarp.reroll.kernel.decision.Decision
 
 /** What the scene a story stands in puts to the player: something to choose, or nothing, and so the story's end. */
 sealed interface StoryDecision {

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.scene
 
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 
 /** What the story does when [encounter] ends each way. Null where it does nothing of its own. */

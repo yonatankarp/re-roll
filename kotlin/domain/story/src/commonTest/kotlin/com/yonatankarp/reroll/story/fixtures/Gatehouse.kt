@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.fixtures
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.scene.Bounds
 import com.yonatankarp.reroll.story.scene.Choice

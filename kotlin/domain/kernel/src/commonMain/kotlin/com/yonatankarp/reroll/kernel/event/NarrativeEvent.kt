@@ -1,4 +1,7 @@
-package com.yonatankarp.reroll.kernel.system
+package com.yonatankarp.reroll.kernel.event
+
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 
 /** The events every system shares, which the story reacts to without knowing the rules behind them. */
 sealed interface NarrativeEvent : SystemEvent {

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.kernel.system
 
+import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import kotlin.test.Test
