@@ -35,6 +35,15 @@ fun terrainOf(
 fun drawn(grid: GridSize, code: (Square) -> Char): List<String> =
     (0 until grid.height).map { y -> (0 until grid.width).joinToString("") { x -> code(Square(x, y)).toString() } }
 
+/** The [field] with # on each square the area covers and @ on its [caster] where the area leaves the caster out. */
+fun Area.drawnOn(field: GridSize, caster: Square): List<String> = drawn(field) { square ->
+    when {
+        square in this -> '#'
+        square == caster -> '@'
+        else -> '.'
+    }
+}
+
 /** Cover as a map draws it: 0 none, 2 half, 5 three-quarters, T total. */
 fun Cover.code(): Char = when (this) {
     Cover.None -> '0'
