@@ -123,7 +123,7 @@ class TacticTakenTest {
         // Given
         val fight = theFighterBesideAGoblin()
         val dashed = fight.after(fight.taking(PLAYER, TurnChoice.Dash(30, ACTION)).first)
-        val expected = listOf(moveOption(60), TurnChoice.Pass.option)
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(60), TurnChoice.Pass.option)
 
         // When
         val actual = dashed.offeredTurn()

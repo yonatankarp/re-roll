@@ -279,6 +279,11 @@ classDiagram
         +action: KnownAction.Id
         +foe: Actor
     }
+    class `RolledCheck` {
+        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+        +report: DndEvent.RollReported
+        +spent: DndEvent.ResourceSpent?
+    }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         +isGear(item: ContentId) Boolean
@@ -476,6 +481,13 @@ classDiagram
         +text: String
         +wounds: Wounds
     }
+    class `TurnChoice.UseFeature` {
+        <<data>>
+        +feature: Feature.Id
+        +name: String
+        +option: Option
+        +user: ActorId
+    }
     class `TurnOf` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
@@ -568,6 +580,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Shove`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
+    `TurnChoice` <|.. `TurnChoice.UseFeature`
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step

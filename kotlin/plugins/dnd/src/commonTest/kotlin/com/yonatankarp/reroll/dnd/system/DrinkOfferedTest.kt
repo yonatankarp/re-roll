@@ -17,13 +17,14 @@ private fun actionsOffered(skirmish: DndState): List<String> =
 
 class DrinkOfferedTest {
     @Test
-    fun `a hurt fighter is offered a potion once, after its weapons and before its Unarmed Strike`() {
+    fun `a hurt fighter is offered a potion once, after its weapons and before its Second Wind and Unarmed Strike`() {
         // Given
         val skirmish = aSkirmish(aHero(SRD_FIGHTER, POTIONS) { it.copy(hp = 4) })
         val expected = listOf(
             "weapon:${SrdItems.longsword}|goblin",
             "weapon:${SrdItems.shortbow}|goblin",
             "item:${SrdItems.potionOfHealing}|player",
+            "feature:srd52:feature/second-wind:0|player",
             "unarmed-strike|goblin",
         )
 
@@ -75,6 +76,7 @@ class DrinkOfferedTest {
         val expected = listOf(
             "weapon:${SrdItems.longsword}|goblin",
             "weapon:${SrdItems.shortbow}|goblin",
+            "feature:srd52:feature/second-wind:0|player",
             "unarmed-strike|goblin",
         )
 
@@ -103,10 +105,10 @@ class DrinkOfferedTest {
     }
 
     @Test
-    fun `with the action spent the potion is still offered`() {
+    fun `with the action spent the potion is still offered, before Second Wind`() {
         // Given
         val skirmish = aSkirmish(aHero(SRD_FIGHTER, POTIONS) { it.copy(hp = 4, budget = ACTION_SPENT) })
-        val expected = listOf("item:${SrdItems.potionOfHealing}|player")
+        val expected = listOf("item:${SrdItems.potionOfHealing}|player", "feature:srd52:feature/second-wind:0|player")
 
         // When
         val actual = actionsOffered(skirmish)
@@ -137,6 +139,7 @@ class DrinkOfferedTest {
         val expected = listOf(
             "weapon:${SrdItems.longsword}|goblin",
             "weapon:${SrdItems.shortbow}|goblin",
+            "feature:srd52:feature/second-wind:0|player",
             "unarmed-strike|goblin",
         )
 

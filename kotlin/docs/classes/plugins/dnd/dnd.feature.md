@@ -11,11 +11,46 @@ classDiagram
     }
     class `Feature` {
         value Id(id: ContentId)
+        +activation: Feature.Activation?
         +id: Feature.Id
+        +name: String
         +passives: List#lt;Passive#gt;
+        +uses: Feature.Uses?
+    }
+    class `Feature.Activation` {
+        +cost: Feature.Activation.Cost
+        +effect: Feature.Activation.Effect
+    }
+    class `Feature.Activation.Cost` {
+        <<enum>>
+        BonusAction
+        Free
+    }
+    class `Feature.Activation.Effect` {
+        <<sealed interface>>
+    }
+    class `Feature.Activation.Effect.ExtraAction` {
+        <<data object>>
+    }
+    class `Feature.Activation.Effect.Heal` {
+        +amount: Amount
+    }
+    class `Feature.Uses` {
+        +most(numbers: Numbers) Int
+        +pool: Pool
+        +recharges: Map#lt;Rest, Feature.Uses.Recharge#gt;
+    }
+    class `Feature.Uses.Recharge` {
+        <<enum>>
+        One
+        All
     }
     class `Passive` {
         <<sealed interface>>
+    }
+    class `Passive.AdvantageOnChecks` {
+        <<data>>
+        +skill: Skill
     }
     class `Passive.ArmorClassInArmor` {
         <<data>>
@@ -25,6 +60,9 @@ classDiagram
         <<data>>
         +from: D20Face
     }
+    class `Passive.InitiativeAdvantage` {
+        <<data object>>
+    }
     class `Passive.InspirationAfterRest` {
         <<data>>
         +rest: Rest
@@ -32,18 +70,41 @@ classDiagram
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
     }
+    class `Passive.RescuedCheck` {
+        <<data>>
+        +dice: DiceExpression
+        +pool: Pool
+    }
     class `Passive.SavageAttacker` {
         <<data object>>
     }
     class `Passive.TwoWeaponFighting` {
         <<data object>>
     }
+    class `Pool` {
+        <<value>>
+        +name: String
+        +of(name: String)$ Pool
+        +parse(name: String)$ Pool?
+    }
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
+    `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.CriticalRange`
+    `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.SavageAttacker`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
+    `Feature.Activation` *-- `Feature.Activation.Cost` : cost
+    `Feature.Activation` *-- `Feature.Activation.Effect` : effect
+    `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
+    `Feature.Uses` --> `Pool` : pool
+    `Feature` *-- `Feature.Activation` : activation
+    `Feature` *-- `Feature.Uses` : uses
     `Feature` --> `Passive` : passives
+    `Passive.RescuedCheck` --> `Pool` : pool
 ```

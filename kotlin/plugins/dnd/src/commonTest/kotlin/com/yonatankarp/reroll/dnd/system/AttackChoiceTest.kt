@@ -31,8 +31,8 @@ class AttackChoiceTest {
     fun `the fighter beside a goblin may swing, shoot or strike it before its other choices`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS +
-            grapplingAndShoving(GOBLIN) + PASS
+        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY) + SECOND_WIND_OPTION + atTheGoblin(UNARMED_KEY) + MOVE +
+            THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -45,7 +45,7 @@ class AttackChoiceTest {
     fun `the fighter 30 feet from a goblin may only shoot it`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 10), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(SHORTBOW_KEY) + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin(SHORTBOW_KEY) + SECOND_WIND_OPTION + MOVE + THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -205,7 +205,7 @@ class AttackChoiceTest {
         // Given
         val spent = thePlayer(SRD_FIGHTER).copy(budget = Actor.Budget(action = false, bonusAction = true, reaction = true))
         val fight = anArena(spent to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(MOVE, PASS)
+        val expected = listOf(SECOND_WIND_OPTION, MOVE, PASS)
 
         // When
         val actual = fight.offered()
@@ -237,7 +237,8 @@ class AttackChoiceTest {
         // Given
         val grappled = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Grappled, by = GOBLIN)))
         val fight = anArena(grappled to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY) + DODGE_OPTION + escapeOption(GOBLIN, 9) +
+        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY) + SECOND_WIND_OPTION + atTheGoblin(UNARMED_KEY) +
+            DODGE_OPTION + escapeOption(GOBLIN, 9) +
             DISENGAGE_OPTION + grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -255,9 +256,9 @@ class AttackChoiceTest {
             aGoblin(GOBLIN_2, hp = 5) to Square(6, 4), aGoblin(GOBLIN_3, hp = 1) to Square(4, 4),
         )
         val looks = listOf(GOBLIN to "wounded", GOBLIN_2 to "bloodied", GOBLIN_3 to "bloodied")
-        val expected = listOf(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY).flatMap { key ->
-            looks.map { (goblin, note) -> attackOption(key, goblin, note) }
-        } + MOVE + THE_PLAYERS_TACTICS +
+        fun atEach(key: String) = looks.map { (goblin, note) -> attackOption(key, goblin, note) }
+        val expected = atEach(LONGSWORD_KEY) + atEach(SHORTBOW_KEY) + SECOND_WIND_OPTION + atEach(UNARMED_KEY) + MOVE +
+            THE_PLAYERS_TACTICS +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + grapplingAndShoving(GOBLIN_3) + PASS
 
         // When

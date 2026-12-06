@@ -208,7 +208,7 @@ class OffHandTest {
     @Test
     fun `the fighter's second dagger attacks off-hand with nick`() {
         // Given
-        val expected = listOf(MOVE, offHandOption("dagger", nick = true), PASS)
+        val expected = listOf(SECOND_WIND_OPTION, MOVE, offHandOption("dagger", nick = true), PASS)
 
         // When
         val actual = theFighterAfter(listOf("dagger", "dagger"), DAGGER_SWUNG).offeredTurn()

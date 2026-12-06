@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.grid.Walls
@@ -64,10 +65,14 @@ internal fun startFight(
     )
 }
 
-/** A d20, with Advantage while Invisible and Disadvantage while Incapacitated. */
-private fun rolledInitiative(actor: Actor, dice: Dice): Int =
-    dice.d20(Edge.of(actor.has(Condition.Invisible), actor.isIncapacitated), rerollOnes = false, thirdDie = false)
-        .natural.value
+/**
+ * A d20, with Advantage while Invisible or with a feature that gives it, as Remarkable Athlete, and Disadvantage while
+ * Incapacitated.
+ */
+private fun rolledInitiative(actor: Actor, dice: Dice): Int {
+    val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
+    return dice.d20(Edge.of(advantage, actor.isIncapacitated), rerollOnes = false, thirdDie = false).natural.value
+}
 
 /** A party member's Initiative: its character's, 2 less for each level of Exhaustion. */
 private fun partyInitiative(actor: Actor): Int {

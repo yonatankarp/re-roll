@@ -15,9 +15,8 @@ private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
 private val MOVE = moveOption(30)
 private val AT_THE_GOBLIN =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").map {
-        attackOption(it, GOBLIN, "unhurt")
-    }
+    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
+        SECOND_WIND_OPTION + attackOption("unarmed-strike", GOBLIN, "unhurt")
 private val AT_THE_FIGHTER = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") }
 
 class TacticChoiceTest {
@@ -40,7 +39,7 @@ class TacticChoiceTest {
         // Given
         val dashed = thePlayer(SRD_FIGHTER, effects = listOf(tookThe(Tactic.Dash, by = PLAYER))).copy(budget = ACTION_SPENT)
         val fight = anArena(dashed to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(moveOption(60), PASS)
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(60), PASS)
 
         // When
         val actual = fight.offeredTurn()
@@ -55,7 +54,7 @@ class TacticChoiceTest {
         val dashed = thePlayer(SRD_FIGHTER, effects = List(2) { tookThe(Tactic.Dash, by = PLAYER) })
             .copy(budget = ACTION_SPENT)
         val fight = anArena(dashed to Square(5, 5), aGoblin() to Square(5, 4)).standing(PLAYER, Square(5, 5), moved = 50)
-        val expected = listOf(moveOption(40), PASS)
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(40), PASS)
 
         // When
         val actual = fight.offeredTurn()
@@ -68,7 +67,7 @@ class TacticChoiceTest {
     fun `an ally the rules play may dash or dodge but not disengage`() {
         // Given
         val fight = anArena(anAlly() to Square(5, 6), thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(MOVE) + THE_PLAIN_TACTICS + PASS
+        val expected = listOf(secondWindOption(ALLY), MOVE) + THE_PLAIN_TACTICS + PASS
 
         // When
         val actual = fight.offeredTurn()

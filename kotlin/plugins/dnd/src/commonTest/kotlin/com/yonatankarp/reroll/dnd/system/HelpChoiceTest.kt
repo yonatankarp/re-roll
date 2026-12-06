@@ -15,9 +15,8 @@ private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
 private val MOVE = moveOption(30)
 private val AT_THE_GOBLIN =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").map {
-        attackOption(it, GOBLIN, "unhurt")
-    }
+    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
+        SECOND_WIND_OPTION + attackOption("unarmed-strike", GOBLIN, "unhurt")
 
 class HelpChoiceTest {
     @Test
@@ -55,9 +54,9 @@ class HelpChoiceTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 6), anAlly(ALLY_2) to Square(4, 6),
             aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4),
         )
-        val attacks = listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").flatMap { key ->
-            listOf(GOBLIN, GOBLIN_2).map { attackOption(key, it, "unhurt") }
-        }
+        fun atBoth(key: String) = listOf(GOBLIN, GOBLIN_2).map { attackOption(key, it, "unhurt") }
+        val attacks = atBoth("weapon:srd52:item/longsword") + atBoth("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION +
+            atBoth("unarmed-strike")
         val helps = listOf(helpAttackOption(GOBLIN), helpAttackOption(GOBLIN_2), helpCheckOption(ALLY), helpCheckOption(ALLY_2))
         val expected = attacks + MOVE + THE_PLAYERS_TACTICS + helps +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
@@ -76,7 +75,7 @@ class HelpChoiceTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 6), aGoblin(hp = 0) to Square(5, 4),
             aGoblin(GOBLIN_2) to Square(9, 9),
         )
-        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt"), MOVE) +
+        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt"), SECOND_WIND_OPTION, MOVE) +
             THE_PLAYERS_TACTICS + helpCheckOption(ALLY) + PASS
 
         // When
@@ -147,7 +146,7 @@ class HelpChoiceTest {
         val fight = anArena(
             anAlly() to Square(5, 6), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), aGoblin() to Square(15, 15),
         )
-        val expected = listOf(MOVE) + THE_PLAIN_TACTICS + stabiliseOption(PLAYER) + PASS
+        val expected = listOf(secondWindOption(ALLY), MOVE) + THE_PLAIN_TACTICS + stabiliseOption(PLAYER) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -161,7 +160,7 @@ class HelpChoiceTest {
         // Given
         val spent = thePlayer(SRD_FIGHTER).copy(budget = ACTION_SPENT)
         val fight = anArena(spent to Square(5, 5), anAlly(hp = 0) to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = listOf(MOVE, PASS)
+        val expected = listOf(SECOND_WIND_OPTION, MOVE, PASS)
 
         // When
         val actual = fight.offeredTurn()

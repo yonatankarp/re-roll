@@ -60,12 +60,15 @@ internal fun companionsSpent(state: DndState, rulebook: Rulebook, dice: Dice): S
 }
 
 /**
- * The [rest] ends for each living member of the party, with what it gives back, then Heroic Inspiration for each
- * member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
+ * The [rest] ends for each living member of the party, with what it gives back, its features' uses among them, then
+ * Heroic Inspiration for each member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
  */
 internal fun restFinished(rest: Rest, state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val members = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
-    val rested = members.map { Occurrence.Own(DndEvent.Rested(it.id, rest, it.maxHp(rulebook), it.spent.afterRest(rest))) }
+    val rested = members.map { member ->
+        val uses = member.build?.features.orEmpty().mapNotNull { it.uses }
+        Occurrence.Own(DndEvent.Rested(member.id, rest, member.maxHp(rulebook), member.spent.afterRest(rest, uses)))
+    }
     val inspired = members
         .filter { member -> member.build?.passives.orEmpty().any { it == Passive.InspirationAfterRest(rest) } }
         .map { Occurrence.Own(DndEvent.InspirationGranted(it.id)) }

@@ -50,7 +50,8 @@ class AttackTargetsTest {
             thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), aGoblin(GOBLIN_2) to Square(1, 8),
             terrain = terrainOf(wall),
         )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN_2, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN_2, "unhurt"), SECOND_WIND_OPTION, MOVE) +
+            THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -66,7 +67,8 @@ class AttackTargetsTest {
         val fight = anArena(
             thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = terrainOf(cover),
         )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + HIDE_OPTION +
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), SECOND_WIND_OPTION, MOVE) +
+            THE_PLAYERS_TACTICS + HIDE_OPTION +
             PASS
 
         // When
@@ -83,7 +85,8 @@ class AttackTargetsTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 0) to Square(5, 4),
             aGoblin(GOBLIN_2, hp = 0) to Square(6, 4), aGoblin(GOBLIN_3) to Square(20, 20),
         )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN_3, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN_3, "unhurt"), SECOND_WIND_OPTION, MOVE) +
+            THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -97,7 +100,8 @@ class AttackTargetsTest {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(20, 20))
             .withOutsider(aGoblin(GOBLIN_2), Square(5, 4))
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), SECOND_WIND_OPTION, MOVE) +
+            THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -111,7 +115,8 @@ class AttackTargetsTest {
         // Given
         val charmed = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Charmed, by = GOBLIN)))
         val fight = anArena(charmed to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY, target = GOBLIN_2) + MOVE +
+        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, target = GOBLIN_2) + SECOND_WIND_OPTION +
+            atTheGoblin(UNARMED_KEY, target = GOBLIN_2) + MOVE +
             THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
 
         // When
@@ -139,7 +144,8 @@ class AttackTargetsTest {
     fun `an ally beside the fighter is no target`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 4), aGoblin() to Square(20, 20))
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS +
+        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), SECOND_WIND_OPTION, MOVE) +
+            THE_PLAYERS_TACTICS +
             helpCheckOption(ALLY) +
             PASS
 

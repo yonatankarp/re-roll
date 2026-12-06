@@ -2882,6 +2882,76 @@ and not Incapacitated within 5 feet of the target and no Disadvantage; a Finesse
 class grants and the class scaling `sneakAttackD6` that the stopgap character `Numbers` of D17a lacks, and the rogue
 through a shipped fight replayed as D17b replays the cleric.
 
+Deviations (D24a as built, the fighter through level 3, on lane 2; oracle `oracle-dnd-d24a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24a.py`, final output `mutate-dnd-d24a-f.out`):
+- What srd52 grants the fighter at levels 1 to 3 and what each plays as: Fighting Style (the Defense feat answered, D9a),
+  Second Wind, Weapon Mastery (D19), Action Surge and Tactical Mind at 2, the subclass at 3, and the Champion's
+  Improved Critical (D16a) and Remarkable Athlete. Fighting Style, Weapon Mastery and the subclass feature itself grant
+  nothing a rule reads, so the test fixtures leave them out of the class's grants.
+- Built: `CharacterClass` gains its `grants` and `scaling` by level (`grantsAt`, `scalingAt`); `CharacterBuild` gains
+  `features` (each once, in the order first granted: the species' traits, the background's feat, then level by level the
+  class's grants at that class level, then the feats answered there and the subclass's features) and `scaling` (each key
+  as the last level taken that names it says, TS `{...scaling, ...levelData.scaling}`); `passives` are now the features'.
+  The character's `Numbers.scaling` reads the build's (D17a's stopgap gave none): the owed class scaling for Second Wind
+  and Action Surge. `Feature` gains `name`, `uses` (`Feature.Uses`: the `Pool`, a non-blank name shared with Tactical Mind,
+  the most as a formula, `Recharge` `One` or `All` by rest) and `activation` (`Feature.Activation`: `Cost` `BonusAction` or `Free`, `Effect` `Heal(amount)` or
+  `ExtraAction`); `Feature.Id` prints its content id. `TurnChoice.UseFeature` (option `feature:<id>:0|<user>`, labelled
+  with the name) and `system/FeatureUse.kt`. Passives `InitiativeAdvantage`, `AdvantageOnChecks(skill)` and
+  `RescuedCheck(dice, pool)`.
+- Second Wind: offered while a use is left and the Bonus Action is, at full health too (TS offers it and spends the use
+  for a Healed of 0); taking it spends the Bonus Action, then a use, then heals 1d10 plus the Fighter level kept to the
+  room left, and nothing is rolled while something stops healing; then `CheckCombatEnd` and `AfterAction`.
+- Action Surge: offered while a use is left, the action is spent and the turn has no `surged` mark; it spends a use,
+  regains the action and marks the turn (TS `extraAction`), then the same frames. A fighter with one Fighter level among
+  others has none (scaling 0).
+- Order of a turn's options (owed by D22): feature uses come after every item at hand (weapons, throws and potions by
+  where each item came) and before the Unarmed Strike and spells, in the order the character has the features.
+- `keepsActing`: a feature the creature can use keeps its turn open (TS `runAfterAction` counts any affordable action),
+  so a level 1 fighter's turn goes on after its attack while Second Wind is left, at full health too.
+- Rests (owed by D23): `Rested` carries what is still spent after each feature's recharges: a Short Rest gives back one
+  use of Second Wind and all of Action Surge, a Long Rest all of both; `Spent.afterRest` takes the features' uses.
+- Tactical Mind (owed by D13): a failed check, in a scene or in a fight (Hide, Escape and Stabilise alike, as TS), gets
+  1d10 when a use of Second Wind is left and a 10 could make it; the d10 is added to the total either way, and the use
+  is spent (before the report) only when the check now succeeds. `rollCheck` returns a `RolledCheck` (the use spent, if
+  any, and the report).
+- Remarkable Athlete (owed by D16a): Initiative with Advantage (two d20s for that character, in the party's place in the
+  draw order) and Athletics checks with Advantage, cancelled by Disadvantage as any other; escaping a grapple with
+  Athletics has it too.
+- Earlier slices' tests changed: every turn-option list of a fighter (and of the ally built on its build) now holds
+  Second Wind where TS lists it (D14 to D22's oracles filtered it out and listed it apart): `AttackChoiceTest`,
+  `AttackTargetsTest`, `AttackTurnTest`, `DrinkOfferedTest` (two tests renamed for it), `FleeChoiceTest`,
+  `GrappleChoiceTest`, `HelpAmongAlliesTest`, `HelpChoiceTest`, `HideChoiceTest`, `MarksAmongOtherEffectsTest`,
+  `MovingTurnTest`, `OffHandTest`, `StandUpTest`, `TacticChoiceTest`, `TacticTakenTest`, `TurnDecisionTest`;
+  `CharacterBuildSubclassTest`'s champion passives add Tactical Mind's and Remarkable Athlete's (TS's order);
+  `ResourceKindsTest` passes no feature uses to `afterRest`. Every `Feature` made in tests names itself. The shipped and
+  policy replays are unchanged: their script and the party's policy end a turn TS keeps open for Second Wind.
+- Deliberate differences and choices:
+  - The fighter offers nothing after a surge that TS forbids: TS bars a spell's Magic action on the surged action, and no
+    character plays both a Fighter level 2 and a spell yet; it comes with the first such build (a multiclass, D44).
+  - Alert's activation (TS lists `feature:alert:0` with no cost, never offered) is not modelled.
+  - `Term.ClassLevel` keeps its `ContentId` (owed since D5/D9a): retyping it to `CharacterClass.Id` would make `formula`
+    read `character`, a cycle; Second Wind's heal reads the Fighter level through it as it is.
+  - A rescue's dice are those printed: no scaled rescue die (Knowledge from a Past Life) is played.
+- Tests: 74 new in `CharacterBuildGrantsTest` (10), `FeatureUsesTest` (1), `PoolTest` (2), `FeatureUseOfferedTest`
+  (14), `SecondWindTest` (9), `ActionSurgeTest` (4), `FeatureTurnEndTest` (5), `FeatureRechargeTest` (6),
+  `TacticalMindTest` (13) and `RemarkableAthleteTest` (10), every value from the oracle.
+- Mutation: 45 mutants against D24a's own test classes, the control (D22's resale rounding) surviving and all 44 others
+  killed; one did not compile at first and was rewritten.
+
+Owed by later slices (from D24a):
+- D20b: a companion fighter's Second Wind and Action Surge by the party's policy (the policy still ends a turn where it
+  may, so no companion uses a feature).
+- The first build with a Fighter level 2 and a spell: no Magic action on the surged action (TS `SURGED` and
+  `spellLevel`).
+- D25: the subclass and Fighting Style answers as level-up choices; Tactical Shift and Extra Attack at level 5.
+- Remarkable Athlete's move after a Critical Hit: TS does not give it either (its shortcut).
+- Passed on from the blocks that owed "the slice that plays features' uses" or "the feature-actions slice": Healing
+  Word keeping a turn open (D17b): D21a, with slots; Channel Divinity's uses, Divine Spark's dice and the
+  `mod:<ability>` scaling keys of Sear Undead (D17a): D24c; Arcane Recovery's wizard level (D17a, D23): D24d; Steady
+  Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. The character's `Numbers` is
+  still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
+  it stays owed with `Term.ClassLevel` on `CharacterClass.Id` (D5, D9a).
+
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
 as decisions (the choice kinds levels 2 and 3 of the four SRD classes ask), companions levelling by policy.

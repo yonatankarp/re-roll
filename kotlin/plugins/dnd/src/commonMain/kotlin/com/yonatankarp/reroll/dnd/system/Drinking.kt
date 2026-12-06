@@ -48,9 +48,9 @@ internal fun drunkInFight(
 }
 
 /**
- * The attacks a creature can make on its turn with the potions it can drink among them, as its actions come: each by
- * where the item it is made with first comes in what it has at hand, a throw just after the weapon's own attack, and the
- * rest, as the Unarmed Strike and spells, after, in the order they were.
+ * The attacks a creature can make on its turn with the potions it can drink and the features it can use among them, as
+ * its actions come: each by where the item it is made with first comes in what it has at hand, a throw just after the
+ * weapon's own attack, then the features, and the rest, as the Unarmed Strike and spells, after, in the order they were.
  */
 internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, rulebook: Rulebook): List<TurnChoice> {
     val atHand = atHand().distinct()
@@ -61,7 +61,7 @@ internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, rulebook: Rulebook)
             is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> Int.MAX_VALUE
         }
         place to attack
-    } + drinks(rulebook).map { atHand.indexOf(it.potion) to it }
+    } + drinks(rulebook).map { atHand.indexOf(it.potion) to it } + featureUses(rulebook).map { atHand.size to it }
     return placed.sortedBy { it.first }.map { it.second }
 }
 
@@ -83,5 +83,5 @@ private fun Actor.potionsAtHand(rulebook: Rulebook): List<ContentId> =
     atHand().distinct().filter { rulebook.item(it)?.healing != null }
 
 /** What [healing] gives back, rolled: no more than the Hit Points it has room for. */
-private fun Actor.healedBy(healing: Amount, rulebook: Rulebook, dice: Dice): Int =
+internal fun Actor.healedBy(healing: Amount, rulebook: Rulebook, dice: Dice): Int =
     minOf(healing.roll(numbers(rulebook), dice, 1), maxOf(0, maxHp(rulebook) - hp))

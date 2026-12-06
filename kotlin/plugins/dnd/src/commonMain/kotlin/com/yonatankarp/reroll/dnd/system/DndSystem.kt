@@ -66,8 +66,8 @@ class DndSystem(private val rulebook: Rulebook) :
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         checkNotNull(player.build) { "The player has no character yet" }
         val rolled = player.rollCheck(asked, state, rulebook, dice)
-        if (rolled.success) return CheckResult(SUCCESS, listOf(Occurrence.Own(rolled)))
-        return CheckResult(FAILURE, listOf(Occurrence.Own(rolled), Occurrence.Told(NarrativeEvent.GmOpportunity)))
+        if (rolled.report.success) return CheckResult(SUCCESS, rolled.events)
+        return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }
 
     override fun startEncounter(
@@ -159,6 +159,8 @@ class DndSystem(private val rulebook: Rulebook) :
                 events = drunkInFight(frame.choice, state, rulebook, dice),
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
             )
+            is TurnChoice.UseFeature ->
+                SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
             is TurnChoice.Use -> {
                 val attacker = state.actors.getValue(frame.actor)
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
@@ -320,7 +322,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * Until the player has a character, choosing one is all there is to do. In a fight, whoever's turn it is acts: a
      * dying creature rolls its Death Saving Throw, and any other may attack, drink a potion it has at hand while hurt,
-     * move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
+     * use a feature, move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
      * (the player alone, and not while Incapacitated), or end its turn.
      */
     override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
@@ -371,13 +373,15 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
      * left with something that costs one, its Bonus Action left with a tactic it may take with it or a potion at hand, an
-     * off-hand attack to make, or somewhere to move.
+     * off-hand attack to make, a feature it can use, or somewhere to move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
         val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
         val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
         val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
-        return (canAct || canTakeTactic || canAttackAgain || squaresToMove(state, rulebook).isNotEmpty()) &&
+        val canUseFeature = featureUses(rulebook).isNotEmpty()
+        val canMove = squaresToMove(state, rulebook).isNotEmpty()
+        return (canAct || canTakeTactic || canAttackAgain || canUseFeature || canMove) &&
             !isDown && !isIncapacitated
     }
 

@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.rest.Rest
 
 /** Something a feature does all the time, without being used. */
@@ -22,4 +24,16 @@ sealed interface Passive {
 
     /** The extra attack with a Light weapon in the other hand keeps the ability modifier, as Two-Weapon Fighting's. */
     data object TwoWeaponFighting : Passive
+
+    /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
+    data object InitiativeAdvantage : Passive
+
+    /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
+    data class AdvantageOnChecks(val skill: Skill) : Passive
+
+    /**
+     * A failed check gets [dice] added when their highest could make it, for a use of the feature counted in [pool], as
+     * Tactical Mind's 1d10 for a use of Second Wind. The use is kept when the check still fails.
+     */
+    data class RescuedCheck(val dice: DiceExpression, val pool: Pool) : Passive
 }

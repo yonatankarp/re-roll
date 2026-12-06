@@ -13,9 +13,8 @@ private val PASS = TurnChoice.Pass.option
 private val MOVE = moveOption(30)
 private val SHOOTING_THE_FAR_GOBLIN = attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt")
 private val AT_THE_GOBLIN =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").map {
-        attackOption(it, GOBLIN, "unhurt")
-    }
+    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
+        SECOND_WIND_OPTION + attackOption("unarmed-strike", GOBLIN, "unhurt")
 
 /** The fighter with [allies] beside it on 5,6, 4,6 and 6,6, and a goblin 50 feet off. */
 private fun theFighterBeside(vararg allies: Actor) = anArena(
@@ -25,7 +24,7 @@ private fun theFighterBeside(vararg allies: Actor) = anArena(
 
 /** The tactics offered when the dying ally is [dying] and the others, standing, are [standing]. */
 private fun stabilisingThenHelping(dying: Option, vararg standing: Option) =
-    listOf(SHOOTING_THE_FAR_GOBLIN, MOVE, dashOption(), DODGE_OPTION, dying, DISENGAGE_OPTION) + standing + PASS
+    listOf(SHOOTING_THE_FAR_GOBLIN, SECOND_WIND_OPTION, MOVE, dashOption(), DODGE_OPTION, dying, DISENGAGE_OPTION) + standing + PASS
 
 class HelpAmongAlliesTest {
     @Test
