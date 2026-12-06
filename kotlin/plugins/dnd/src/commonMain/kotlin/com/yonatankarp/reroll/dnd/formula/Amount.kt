@@ -19,7 +19,7 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?) {
     class Rolled(private val expression: DiceExpression, private val countFrom: ScalingKey?) {
         internal fun roll(numbers: Numbers, dice: Dice, times: Int): Int {
             val count = countFrom?.let(numbers::scaling) ?: expression.count
-            return if (count < 1) 0 else DiceExpression(count, expression.sides).roll(dice, times)
+            return if (count < 1) 0 else DiceExpression(count, expression.die).roll(dice, times)
         }
     }
 }

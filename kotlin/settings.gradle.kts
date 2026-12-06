@@ -22,8 +22,9 @@
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 //   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
-//                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula. Only
-//                     formula reads another (ability and dice). Depends on domain/kernel only.
+//                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
+//                     equipment. formula reads ability and dice; damage reads formula; equipment reads ability, dice,
+//                     damage and formula. Nothing reads equipment. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.

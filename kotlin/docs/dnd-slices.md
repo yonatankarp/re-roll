@@ -581,6 +581,46 @@ Oracle: `weaponActivation` and `bestAc` for each SRD weapon/armour the four preg
 Edge cases: finesse takes the better of STR/DEX; versatile; thrown range; heavy armour ignores DEX; medium caps
 at +2; a shield without armour; unarmed strike = 1 + STR mod (confirm); not proficient → no proficiency bonus.
 
+Deviations (D6 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d6.mjs`/`.out`, oracle
+`oracle-dnd-d6.ts`/`.out`, fixture generator `gen-dnd-d6.mjs`, table generator `gen-dnd-d6-tables.py`, mutants
+`mutate-dnd-d6.py`/`.out`):
+- Package `equipment` (`Weapon`, `Armor`, `Shield`, `WeaponTraining`, `ArmorTraining`, `armorClass`). It reads
+  `ability`, `dice`, `damage` and `formula`; nothing reads it. `Damage(amount, type)` is in `damage`, which now reads
+  `formula`. `Die.larger` (TS `largerDie`) is in `dice`.
+- No `Item`, `Item.Id`, name, `Coins` cost, weight or `Weapon.Mastery` yet: nothing in D6 reads them. The Rulebook's
+  lookups (D9a) bring the item and its id, the shop slice the cost, the carrying slice the weight, the mastery slice
+  `Mastery`. Armour's `strength` (speed, D9a) and `stealthDisadvantage` (checks) wait for their readers likewise.
+  No `ArmorClass` value class: the Armor Class is an `Int`, as TS, until a monster's printed one (D8) needs a type.
+- `Weapon.Property` holds the six D6 reads: Ammunition, Finesse, Reach, Thrown and Versatile in the attack, Light in
+  the Rogue's training. Heavy, Loading and Two-Handed are on the burn-down; the fixture leaves them out.
+- `Weapon.attack(abilities, proficient, twoHanded)` is TS `weaponActivation` with no magic: no `damageBonus`,
+  `itemBonus`, `classIds`/`classAbility`, riders or extra damage. It gives a `Weapon.Attack` (ability, proficient,
+  range, normal range, `Damage`) rather than an `Activation`, which D8 builds; TS's `reach: true` targeting flag is
+  not kept (the range is 10 then) until a reader needs it. `Weapon.thrown` is `thrownActivation` with no passives (no
+  Long Shots, no Thrown Weapon Fighting) and no magic throw. `Weapon.unarmedStrike` drops TS's `unarmed: true` flag
+  (its readers are Martial Arts and Wraps of Unarmed Power).
+- Deliberate differences: a weapon has a range exactly when it has Ammunition or Thrown (TS: optional, and an
+  Ammunition weapon without one reaches 80 feet), and a range is at least 5 feet with the long range at least the
+  normal one (TS: each at least 5). No shipped weapon breaks either rule (`survey-dnd-d6.out`). Armour's base and a
+  shield's bonus are at least 1 and a Dexterity cap at least 0 (TS: any whole number); every shipped entry meets them
+  (same survey).
+- `Armor.Dexterity` is `Ignored`, `Added` or `AddedUpTo(max)` (TS `addDex` and `maxDex`). The Armor Class takes one
+  armour or none (TS takes the bases of all worn armour); `armorDexMax` passives, `acFormula`s and flat bonuses wait
+  for D9a. A shield adds its bonus only with training in shields, as TS.
+- Training is plain input, as agreed with D7: `WeaponTraining(categories, martialOnlyWith)` is one class's
+  `weapons` and `martialWeaponProperties` (TS `weaponProficient`; an empty limit is refused, as the schema's
+  `min(1)`; a limit without the martial category is kept and ignored, as TS). `ArmorTraining(types, shields)` is a
+  class's `armor` list, and `covers(armor)` is the per-armour half of TS `untrainedArmor` (without `anyTraining`, a
+  magic armour's). D9a unions them over classes and feats.
+- Oracle: Armor Class and untrained armour come from `deriveStats` on pregen actors (rogue, cleric, wizard, and the
+  fighter with Archery in place of Defense, whose +1 is a passive) at six Dexterity scores in twenty pairings of
+  pregen and dress: 120 rows. Attacks come from `weaponActivation` for all 38 SRD weapons at four sets of scores, each one-handed,
+  two-handed and not proficient, compared by rolling their damage on seeds; and from `deriveStats` for the pregens'
+  own weapon actions, which the tests rebuild from `WeaponTraining.covers` and "two hands unless a shield is held".
+- The merge of `claude/kotlin-dnd` gave `DiceExpression` a `Die` in place of its sides; `Amount.Rolled` is fixed here.
+- Mutation: 50 mutants. One survived (armour giving less than 10 plus Dexterity raised to it) and was killed by new
+  oracle rows: ring mail and hide armour at Dexterity 18 and 20. None equivalent.
+
 **D7. Classes, species, backgrounds and a character's build.** Size M.
 Scope: the content a build names, the build itself (its base scores, origin and per-level answers), and what
 follows from it without any feature: final ability scores, hit points, class levels, saving-throw and skill
