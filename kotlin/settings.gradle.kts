@@ -30,11 +30,15 @@
 //                     The opening starts a run from a Seed: the world dice draw the companions, the system sets the
 //                     run up with them and the chosen settings, and the adventure's variants are rolled for, each
 //                     rolled option waiting on the stack above the start scene's entry.
+//                     A turn settles the run one piece of work at a time until a decision for the player stops it or
+//                     the story ends: a decision of the system's for another actor is answered by its policy, and a
+//                     party the system tells is defeated ends the adventure in defeat. An answer to the decision the
+//                     run waits on carries it on.
 //                     Depends on domain/story (and so domain/kernel) only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 // To come, in this order, each with the tests that prove it:
-//   domain/run        The rest of a run: the system's own turns (the policy's answers, a defeated party), the log.
+//   domain/run        The rest of a run: the log.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.

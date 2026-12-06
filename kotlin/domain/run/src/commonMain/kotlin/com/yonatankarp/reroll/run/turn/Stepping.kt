@@ -49,11 +49,11 @@ private fun refusal(decision: Decision<Frame, *>, answer: Input.Answer): Step.Re
 }
 
 // A decision waiting on top is done with once answered; one the system asks for by its own rules never waited there.
-private fun takenOff(state: GameState<*, *, *, *>): List<Happened.OfRun<Nothing, Nothing, Nothing, Nothing>> =
+internal fun takenOff(state: GameState<*, *, *, *>): List<Happened.OfRun<Nothing, Nothing, Nothing, Nothing>> =
     when (state.stack.lastOrNull()) {
         is Stacked.Waiting -> listOf(Happened.OfRun(RunEvent.FramePopped))
         is Stacked.Story, is Stacked.System, null -> emptyList()
     }
 
-private fun <F : SystemFrame, R : Resume<F>, E : SystemEffect> pushed(frame: Stacked<F, R, E>) =
+internal fun <F : SystemFrame, R : Resume<F>, E : SystemEffect> pushed(frame: Stacked<F, R, E>) =
     Happened.OfRun(RunEvent.FramePushed(frame))

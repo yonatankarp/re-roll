@@ -2069,11 +2069,11 @@ methods touch typed values. What it costs:
 |---|---|---|---|
 | S1 | handlers are handed the state and the dice, `decidePolicy` too (section 15) | 9, built | yes (D13) |
 | S2 | `startEncounter` takes `Encounter.Options` | 9, built | yes (D14) |
-| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: in the kernel since a branch of its own merged into the engine branch (`2754e9b`), for D14 to emit; the fold pins it as changing nothing (`GameSystemEventsTest`), and slice 20 owes the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)` (it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | built (kernel and fold); 20 (the loop) | yes (`PartyDefeated`, built) |
+| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: in the kernel since a branch of its own merged into the engine branch (`2754e9b`), for D14 to emit; the fold pins it as changing nothing (`GameSystemEventsTest`), and the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, is built in slice 20 (section 27; it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | built (kernel, fold, and the loop: 20) | yes (`PartyDefeated`, built) |
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
-| S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round) | later (D41) | no |
+| S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round); slice 20 answers by the policy only a decision for another actor, and adds no `policy` flag, which nothing would read (section 27) | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
@@ -2383,6 +2383,12 @@ built; `run.turn` imports `run.start`).
 
 #### 20. run.turn: the system's own turns
 
+**Built: section 27, which says where it differs from the lines below** (a decision for another actor waiting on top
+is answered too, as the old engine does; the policy's piece records its rolls, then the pop of a decision that waited
+on top, then the push of its frame; `defeatContinues` is not a deliberate difference, since the old loop does not read
+it either; the test system is the skirmish, ported from the old engine's inline turn-based system and changed so its
+policy reads the decision, the state and the dice).
+
 - Module `domain/run`, package `run.turn`.
 - With no system frame on top, the loop asks `system.nextDecision(state)`. A decision whose actor is not the player
   is answered by `system.decidePolicy`, with the step's dice recorded; an answer that is none of its options throws
@@ -2582,7 +2588,7 @@ built; `run.turn` imports `run.start`).
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
-| `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 owes the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)` |
+| `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 (built, 27: `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, last of the piece; `PartyDefeatedTest`, `PartyDefeatedCasinoTest`) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
 | `Decision.text`, `TextAnswer` (2) | Later (S8) |
@@ -2618,7 +2624,7 @@ built; `run.turn` imports `run.start`).
 | the copy of the variants (7, 9, 11) | 15 (built, 21: seen through `opening`) |
 | dice handed to a system effect (9) | 9, 18 (built, 25: `SystemRules` hands the piece's dice; `SystemRulesTest`) |
 | first behaviour pin of `startEncounter`'s `options`, `state` and `dice` and of `applyEffect`'s `state` and `dice` (15) | 18 (built, 25: the croupier records what each is handed; `SystemRulesTest`, and the rolls in every trace) |
-| first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | `runFrame`'s `state` and `dice`: 18 (built, 25: `the rule systems own frame is run with the run as it stands`, and the d6 rounds' rolls in the traces). `decidePolicy`'s: 20, whose loop's test system reads them and whose test compares the rolls |
+| first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | `runFrame`'s `state` and `dice`: 18 (built, 25: `the rule systems own frame is run with the run as it stands`, and the d6 rounds' rolls in the traces). `decidePolicy`'s: 20 (built, 27: the skirmish's policy answers by the state and rolls on the dice it is handed, and records both, `Policed`; every trace compares its rolls) |
 | the adventure's `setting` handed to the system (15) | D&D plan: joins `RunSetup` in the slice that first plays a feat with a `campaign` prerequisite (`meetsPrerequisite`, D44 today) |
 | D&D reading a variant setting's "on" option (15) | D13: by its own option ids, not by position |
 | two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14 (built: `StoryResult.events` holds only the story's and the system's whole answer is `made: X?`), 16 (built, 23: the run holds each in a `Happened` of its own family, as it came) |
@@ -2638,7 +2644,7 @@ built; `run.turn` imports `run.start`).
 | `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 |
 | `startEncounter` takes the options (13, "23") | 9 |
 | `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
-| `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test |
+| `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test. Back in the kernel on its own branch, with the fold's test; the loop's reaction built in 20 (27) |
 | D&D's settle passes (`settleForms`, `settleSummons`, `settleSides`) run on every event in TS, narrative included, and `settleSides` is not idempotent (16, fix round) | D13: decides and records, as a deliberate difference, whether each own event settles to a fixed point or settles once and lags until the next own event |
 | the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 (built, 23: `GameSystemEventsTest`; a fold of one event at a time cannot put one out of its place, so what the test pins is said there), 18 (built, 25: the d6 cost's own event then its telling, and the croupier's opening then its mark, in the traces; `told-reversed` dies) |
 | the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 (built: `stoppedOn` opens a `Next` by an exhaustive `when`) |
@@ -2649,7 +2655,7 @@ built; `run.turn` imports `run.start`).
 | a saved occurrence says which family it is of (16) | 28, 29 |
 | `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16 (built, 23: both data classes; `Decision`'s constructor is private and its `invoke` copies the options) |
 | answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 19 (built, 26: `step` answers through `Decision.answered`, after its own `accepts` check) |
-| first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20: the loop's test system asks through both and its policy reads `decision.resume` |
+| first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20 (built, 27: the skirmish's `nextDecision` gives a `Decision<Move, Cue>` whose answer is the skirmish's own `Move`, and its policy opens `decision.resume`, a `Cue`, by an exhaustive `when`) |
 | a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 (built, 25: `[Ask, Run]` and `[Run, Ask]` in `SettleOrderTest`) |
 | a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28, 29 |
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
@@ -2657,7 +2663,7 @@ built; `run.turn` imports `run.start`).
 | "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
 | once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26); 21 and 22 compare the pending decision whole, most often the scene's) |
 | a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 (built, 26: `an option the rule systems decision does not offer is refused though the decision would take any`, over the croupier's resume, which takes any answer; with `accepts` checked first, `resume.answered` in place of `Decision.answered` alone is an equivalent mutant, recorded there) |
-| TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (a decision for an actor who is not the player is answered by the policy) |
+| TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (built, 27: a decision for an actor who is not the player is answered by the policy; `PolicyTest`, `PolicyNothingStackedTest`) |
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
@@ -2711,7 +2717,7 @@ built; `run.turn` imports `run.start`).
 | an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22: `SeedSource` never gives one, and `Seed`'s `parse` refuses it at the driver's edge; 30: the bot never makes one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26 refuses, as a finding, an adventure whose variant weights (or beat weights) sum past `Int.MAX_VALUE`. No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
-| a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; no system on this branch gives one (d6 asks none, its cost is the player's) |
+| a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top) |
 | the old engine asks `nextDecision` once more before an answer, in `step`'s `pendingDecision` (25) | 19 (built, 26: `pending` asks it, and `step` asks through `pending`; the goblins' count is the old engine's 11, the floor's conditions are asked three times, `WaitingTest` counts each branch) |
 | the test driver `answered` (`run/fixtures/Answering.kt`) pushes the answered decision's frame, over a wait taken off, as the old engine's `answerEvents` does (25) | 19 (built, 26: `step` does it in main code; the driver calls `step` and `start`, and every answered trace gains the answer's own events) |
 | `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22: `Session.answer` takes an option of the pending decision, never a blank one |
@@ -5740,9 +5746,6 @@ layout line for `domain/run` names settling.
 - **No empty effect frame** (slice 8): compared after dropping them (above).
 - **A narrative event is not handed to the system's `applyEvent`** (slice 10); the croupier's twin folds only its own.
 - **The work limit is thrown as an `IllegalStateException`** with the old engine's words.
-- **`Told(PartyDefeated)` does not end the adventure, until slice 20.** The old engine records
-  `AdventureEnded(Defeat)` in the same piece of work, after its pushes, and stops there with frames still stacked;
-  settling here carries on. No system on this branch tells of it (validator round).
 
 ### Rule 5: readers
 
@@ -5845,14 +5848,13 @@ caravan's builders, `WatchedSystem`, `DiceRolled` in the fold's test); verdicts 
 | Slice | What |
 |---|---|
 | 19 | `step` builds the answer's events (the test driver's today) and settles from them; `pending` asks `nextDecision` as the old engine's `pendingDecision` does; `start` is the opening settled, which `started` in the test fixtures does today. |
-| 20 | A decision for an actor who is not the player, waiting on top or from `nextDecision`, is answered by `decidePolicy` with the piece's dice recorded; `PartyDefeated` ends the adventure in defeat. |
+| 20 | Built (section 27): a decision for an actor who is not the player, waiting on top or from `nextDecision`, is answered by `decidePolicy` with the piece's dice recorded; `PartyDefeated` ends the adventure in defeat. |
 | 21 | The log keeps each `Turn`'s events; `DiceRolled.rolls` is what a replay checks. |
 
 ### For the D&D track, when it merges this
 
-- `settle` asks `nextDecision` whenever the system's own frame is not on top, a story frame included, and stops on any
-  decision it gives until slice 20 brings the policy: a D&D system whose `nextDecision` gives a monster's turn will
-  stop the run there until then.
+- `settle` asks `nextDecision` whenever the system's own frame is not on top, a story frame included. Since slice 20
+  (section 27) it stops only on the player's decision and answers another actor's by `decidePolicy`.
 - `applyEffect`, `startEncounter` and `runFrame` are handed the state as the run stands before that piece and the
   piece's own dice, whose rolls are recorded; a D&D effect that rolls is replayed by them.
 - A `CheckResult`'s events and `next` reach the run in the order the system gives them, before the story's own.
@@ -5880,7 +5882,7 @@ go through `step`; expected values from `slice19/oracle-validator18.ts` (`base.t
   floor 9,997 settles and 9,998 throws).
 - **Lines over 120 characters** wrapped in the run's main and test sources and `ArchitectureSettings.kt`; `pending`'s
   scene question moved into a private `offered(state)` to fit, behaviour unchanged.
-- **Recorded**: `PartyDefeated` under this section's deliberate differences until slice 20; the KDoc of
+- **Recorded**: `PartyDefeated` under this section's deliberate differences until slice 20 (removed there, section 27); the KDoc of
   `NarrativeEvent.PartyDefeated` says the run keeps it as changing nothing and that the run loop is to end the
   adventure on it; `settings.gradle.kts`'s "To come" for `domain/run` names the system's own turns and the log, not
   the turn loop; the S7 row of 14.2 notes D&D's `policy: true` player decisions.
@@ -6070,7 +6072,7 @@ one of their killing tests now goes through `step` and `start`: 84 killed, and t
 
 | Slice | What |
 |---|---|
-| 20 | `pending` and `settle` stop on any decision `nextDecision` gives; a decision for an actor who is not the player is answered by the policy. |
+| 20 | Built (section 27): `settle` answers a decision for an actor who is not the player by the policy; `pending` stays as it is. |
 | 21 | `LogEntry(input, events)` holds an `Input`; `Step.Taken`'s turn's events are what one entry logs. |
 | 22 | `Session.answer` builds `Input.Answer` from the pending decision's id and an option of it, and renders a refusal. |
 
@@ -6080,4 +6082,183 @@ one of their killing tests now goes through `step` and `start`: 84 killed, and t
   option the decision does not offer.
 - `pending` asks `nextDecision` before every answer, as settling does: a D&D system's `nextDecision` must give the
   same decision for the same state each time it is asked.
+- Nothing of the seam changed.
+
+## 27. Slice 20 in detail
+
+The system's own turns: the policy's answer for an actor the player does not control, and the adventure's end on a
+defeated party, in `run.turn`. One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice20/`:
+`oracle-policy.ts` (`base.ts`, slice 19's printing and the croupier with the skirmish's names and `PartyDefeated`
+added, then `cases.ts`; output `oracle-policy.out`, 55 cases, 491 trace lines; `kt.py` prints a case's trace as the
+Kotlin tests spell it). It runs the old engine's `startRun` and `step` over the arena under the skirmish (five seeds
+fought through, one waited through, a fight under way with nothing stacked at no hits and at three, a monster that
+cheats on its reaction and on its turn, a skirmish that routs the party with no defeat planned and with one) and over
+the casino under a croupier that tells of the party's defeat (by the first bet, after a mark, before a mark, twice,
+with an opening for the game master, with a deal wanted, in a deal, on a roll for the house, as a brawl starts). Each
+prints the whole trace, the decision the run stopped on, what is left on the stack, how many times `nextDecision` and
+`decidePolicy` were asked, and what the skirmish's policy was handed; or the words thrown.
+
+### What was built
+
+```kotlin
+// run.turn, Policy.kt
+internal fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.byPolicy(
+    decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?
+```
+
+- **The policy.** Wherever settling would stop on a decision of the rule system's (one waiting on top, or one
+  `nextDecision` gives with the story's frame or nothing on top), it stops only when the decision's actor is the
+  player. Another actor's decision is answered by `decidePolicy(decision, state, dice)`, with the run as it stands and
+  the piece's dice, in a piece of work of its own that records, in this order: `DiceRolled` when the policy rolled,
+  `FramePopped` when the decision waited on top, then `FramePushed` of the decision's frame for the answer. The piece
+  pops nothing of its own. An answer that is none of the decision's options is thrown as an `IllegalStateException`
+  with the old engine's words, `Policy chose unknown option "<answer>" for <decision id>`, before the decision is
+  answered.
+- **The party's defeat.** A piece of work whose system told `PartyDefeated` records `AdventureEnded(Defeat)` last of
+  all, after its pushes (the director's included), once however many times it was told. The next piece finds the story
+  ended and the run stops with what was still to do on the stack, waiting on nothing. Every piece that runs the
+  system's handlers is one: its own frame, an effect, a check, the start of an encounter.
+- **No new public type.** `takenOff` and `pushed` (`Stepping.kt`) and `rolled` (`Settle.kt`) are internal now, shared
+  with `byPolicy`; nothing else of slice 19's main code changed.
+
+### Architecture changes
+
+`run.turn` gains the edge to `kernel.actor` (`ActorId.PLAYER`), in the generated baseline and 3.6's import table. In
+`architecture.md`: `run.turn` is built, not built in part (3, 3.6), and 3.6's planned table loses its `run.turn` row;
+the module table, section 4's `Game` box and 4.1's `Game` row name the policy; section 6 draws the policy's piece and
+the party's defeat as built and lists them among what the steps rest on; section 8 settles where a decision of another
+actor is answered. No class view changes (`byPolicy` is internal), so `ArchitectureSettings.kt` is unchanged.
+`kotlin/CLAUDE.md`'s layout line and `settings.gradle.kts`'s module comments name the system's own turns as built.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **A decision for another actor waiting on top is answered too.** The plan names only `nextDecision`; the old
+   engine's `waitingDecision` gives the decision waiting on top first, and the policy answers either. The skirmish
+   asks the monster how it meets the player's blow by a `Next.Ask`, so its policy answers a decision waiting on top.
+2. **What the policy's piece records** is the old engine's `handle(false, …)` over `answerEvents`: its rolls come
+   before the pop of the decision that waited on top, the reverse of a frame's piece, whose pop comes first. It is
+   not routed through `worked`.
+3. **The unknown option is checked before answering**, with the old words, so `Decision.answered`'s own refusal never
+   speaks.
+4. **`pending` is unchanged.** The old engine's `pendingDecision` does not look at the actor, and `pending` does not
+   either: a settled run never stands where another actor's decision comes next, since settling answers it, so
+   `pending` gives one only for a run handed in unsettled.
+5. **`PartyDefeated` is read off what the system made** (`made.events`), as the director is; the story never tells
+   it, and the policy's piece holds only the answer's own events, so the two agree with the old engine, which reads
+   all a piece produced.
+6. **`defeatContinues` is no deliberate difference.** The plan recorded the loop not reading it as one; the old loop
+   does not read it either. The system is told it at an encounter's start and decides whether to tell of a defeated
+   party or end the encounter in defeat (the routed skirmish does both, `PartyDefeatedTest`).
+7. **S7 stays Later (D41).** A player's decision marked to be answered by the policy has no reader on this branch, so
+   no `policy` flag is added; every decision for the player stops the run.
+8. **The test system is the skirmish** (`fixtures/Skirmish.kt`, the arena in `fixtures/Arena.kt`), ported from the
+   old engine's inline turn-based system of "a turn-based system with interrupts", d6-typed like the croupier, with its
+   twin in the oracle. Changed from that system so each part of the policy's seam is read: every turn offers `act` and
+   `wait`; an attack by either side asks the other how they meet it, so the monster's reaction waits on top; the
+   monster's policy opens `decision.resume` (a `Cue`) by an exhaustive `when`, attacks on its turn until two blows have
+   been blocked, rolling nothing, and rolls a d6 to meet a blow, blocking when it rolls above the blows that hit; it
+   records what it was handed (`Policed`). A skirmish that routs tells of the party's defeat as an encounter starts, or
+   ends the encounter in defeat where the adventure plans one; a monster that cheats answers `flee`. The old test's
+   first two cases are `a decision for an actor the player does not control is answered by the rule systems policy`
+   and `a fight run through to its last round goes on with the rest of the choice`; "party defeat" is
+   `PartyDefeatedTest`; the third case (a save made mid-attack) is slice 21's.
+9. **The croupier is unchanged**: its `Call` already tells any narrative event, so the casino's defeats need nothing
+   new.
+
+### Deliberate differences from the old engine
+
+None new. Section 25's "`Told(PartyDefeated)` does not end the adventure, until slice 20" is removed: the loop now
+ends it as the old engine does.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `byPolicy` | `settle` | `PolicyTest`, `PolicyNothingStackedTest`, `PolicyRefusedTest` |
+| `takenOff`, `pushed`, `rolled` (now internal) | `step`, `byPolicy`; `settle`, `byPolicy` | as before, and the policy's traces |
+| `decidePolicy`'s `decision`, `state` and `dice`, `nextDecision`'s typed decision | `byPolicy`, `settle` | the skirmish's `Policed` and the rolls in every policy trace |
+| `Skirmish.policed`, `Policed` (test) | | `PolicyTest`, `PolicyNothingStackedTest` |
+
+### Oracle
+
+| Cases | What |
+|---|---|
+| 5 × 5 | the arena under the skirmish from `t`, `mid`, `arena`, `u`, `v`: started, the fight chosen, then act, block, act |
+| 6 | the same from `t`, the player waiting each turn and taking each blow |
+| 5 | a fight under way with nothing stacked, the player's turn due: no hits (act, block) and three (act, take, act) |
+| 6 | the cheating monster, on its reaction and on its turn: each started, the fight chosen, and the answer that makes it cheat |
+| 4 | the routed skirmish, with no defeat planned and with one, each started and the fight chosen |
+| 9 | the casino's defeats, each from `chips`, one answer |
+
+The Kotlin tests compare 16 traces whole (171 trace lines, every `DiceRolled` in them), what the skirmish's policy was
+handed in two runs, the decisions a fight stops on in turn, the stack, the decision and the scene a routed run is left
+with, and the two words thrown.
+
+### Tests
+
+Kernel 217, story 201, run 156 (was 131), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `turn/PolicyTest.kt` | `a decision for an actor the player does not control is answered by the rule systems policy`; `the rule systems policy is handed each decision with the fight as the work before left it`; `the rule systems policy answers nothing for the player`; `a fight run through to its last round goes on with the rest of the choice`; `a player who waits lets the monster take its turn by its policy`; `each turn of a fight the player waits through stops on the decision that comes next` |
+| `turn/PolicyNothingStackedTest.kt` | `a decision the rule system asks for with nothing stacked is answered by its policy with nothing taken off`; `the rule systems policy is handed the fight as it stands with nothing stacked`; `the monster takes a blow when its roll comes no higher than the blows that have hit` |
+| `turn/PolicyRefusedTest.kt` | `an answer the policy gives to the monsters reaction that is none of its options stops the run`; `an answer the policy gives on the monsters turn that is none of its options stops the run` |
+| `turn/PartyDefeatedTest.kt` | `a party defeated as the fight starts ends the adventure in defeat once what comes next is put off`; `a party defeated stops the run with the rest of the choice still stacked`; `a party defeated leaves the run waiting on nothing`; `a party defeated leaves the story in the scene the fight began in`; `a defeat the adventure planned for carries on into what it planned` |
+| `turn/PartyDefeatedCasinoTest.kt` | `a party defeated by an effect ends the adventure once the rest of the effects are put off`; `a party defeated after another event ends the adventure all the same`; `a party defeated before another event ends the adventure all the same`; `a party told defeated twice ends the adventure once`; `a party defeated with an opening for the game master ends the adventure after the director is put off`; `a party defeated where the rule system wants a deal next ends the adventure with the deal never run`; `a party defeated in the rule systems own frame ends the adventure`; `a party defeated on a roll for the house ends the adventure after the check is resolved`; `a party defeated as a brawl starts ends the adventure with its end still awaited` |
+
+Fixtures: `Skirmish.kt` (`Bout`, `Fought`, `Move`, `Cue`, `turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`,
+`TAKE`, `Policed`, `Skirmish(routs, cheats)`), `Arena.kt` (`anArena(onDefeat)`, `anArenaFight`, `aRunInTheArena`).
+
+### Mutation pass
+
+One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice20/clone`, `clone2`), never in the
+worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut20.py` (slice 19's, taking several
+replacements a mutant); list `muts20.py` (`muts20.json`); verdicts with every killing test in `muts20.out` and
+`round.out`.
+
+**Own: 41 mutants, 38 killed, 3 equivalent.**
+
+- `byPolicy`, 17: the player's check negated, gone, always true; the policy on dice of its own, asked twice; the answer
+  not checked, the check negated, another message; the first option answered whatever the policy said; the rolls
+  dropped, recorded when there are none; nothing taken off, always something taken off; the pop before the rolls, the
+  push before the pop, all of it reversed; the push twice.
+- The policy's three call sites in `settle` (a decision waiting on top, one asked over the story's frame, one asked
+  with nothing stacked), 13: each on the settle's start state, each on dice of its own, each never answered by the
+  policy; with nothing stacked, the scene asked in the same piece after the policy; over the story's frame, the frame
+  run after the policy; the policy asked twice; `nextDecision` asked twice with nothing stacked.
+- The party's defeat, 11: never; always; on a game master's opening; once for each telling; only when told first;
+  only when told last; as an ending; before the pushes; between the director and what comes next; before the story's
+  events; with the stack cleared.
+
+Survivors on the first run, and what came of each (`round.out`):
+
+- **Closed: the defeat only when told last.** Every defeat was told last of what its piece told; `a party defeated
+  before another event ends the adventure all the same` tells it before a mark (oracle row added: 55 cases).
+- **Equivalent: the policy on dice of its own, at each of the three call sites.** The piece's dice are made from where
+  the play dice stand at the top of the piece, and nothing rolls on them before the policy; dice of its own made there
+  roll the same and are the ones recorded. (Inside `byPolicy`, dice of its own that are not recorded die by every
+  policy trace.)
+
+**Carried:** every mutant of slices 18's and 19's lists, and of slice 18's validator round, on `Settle.kt` and
+`Stepping.kt` (`carried.json` from `carried18`, `muts19`, `twice19`, `wait19`, `fix19`, `v18a`, `v18b`, `twice19b`):
+113, of which 12 were respelt for the lines this slice changed (`respelt.json`, and `popped-last`, whose second
+replacement now lands after the defeat): 110 killed, and the three equivalents of sections 25 and 26 (the story's
+frames reversed; `resolve.answered` for the scene's and for the system's decision). Verdicts in `carried20.out` and
+`carried20b2.out`. Slices 16's and 17's lists, and slice 18's mutants of `SystemRules.kt`, were not run again: no file
+they mutate changed here.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 21 | The policy's piece is logged like any other: its rolls are what a replay checks. The third case of the old engine's turn-based tests, a save made in the middle of an attack, is replay's. |
+| D41 | S7: a player's decision marked to be answered by the policy. |
+
+### For the D&D track, when it merges this
+
+- `settle` stops only on a decision whose actor is `ActorId.PLAYER`; a D&D decision for a monster or a companion,
+  from `nextDecision` or asked by a `Next.Ask`, is answered by `decidePolicy` with the run as it stands and the piece's
+  dice, whose rolls are recorded. An answer that is none of the decision's options stops the run.
+- Telling `PartyDefeated` ends the adventure in defeat once the piece's pushes are recorded; whether a defeat ends the
+  run or the encounter (`defeatContinues`) is the system's to decide, as before.
 - Nothing of the seam changed.

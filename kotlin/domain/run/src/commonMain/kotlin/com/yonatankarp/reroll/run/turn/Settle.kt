@@ -27,10 +27,11 @@ import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
 
 /**
- * The run carried on from [state], which [events] brought it to, until a decision stops it or its story ends. One
- * piece of work at a time, each folded into the run before the next: the rule system's frame on top runs; else a
- * decision waiting on top, or one the system asks for by its own rules, stops the run; else the story's frame on top
- * runs; else the story is asked what its scene offers, and a scene with nothing to offer ends it.
+ * The run carried on from [state], which [events] brought it to, until a decision for the player stops it or its
+ * story ends. One piece of work at a time, each folded into the run before the next: the rule system's frame on top
+ * runs; else a decision waiting on top, or one the system asks for by its own rules, stops the run when it is the
+ * player's and is answered by the system's policy when it is another actor's; else the story's frame on top runs;
+ * else the story is asked what its scene offers, and a scene with nothing to offer ends it.
  */
 fun <
     S : SystemState,
@@ -59,13 +60,18 @@ fun <
         val rules = SystemRules(system, now.system, dice)
         when (val top = now.stack.lastOrNull()) {
             is Stacked.System -> record(worked(dice, StoryResult(system.runFrame(top.frame, now.system, dice))))
-            is Stacked.Waiting -> return Turn(now, happened, Pending.OfSystem(top.decision))
-            is Stacked.Story -> {
-                system.nextDecision(now.system)?.let { return Turn(now, happened, Pending.OfSystem(it)) }
-                record(worked(dice, adventure.run(top.frame, now.story, rules, dice)))
-            }
+            is Stacked.Waiting ->
+                record(byPolicy(top.decision, now, dice) ?: return Turn(now, happened, Pending.OfSystem(top.decision)))
+            is Stacked.Story -> record(
+                system.nextDecision(now.system)
+                    ?.let { byPolicy(it, now, dice) ?: return Turn(now, happened, Pending.OfSystem(it)) }
+                    ?: worked(dice, adventure.run(top.frame, now.story, rules, dice)),
+            )
             null -> {
-                system.nextDecision(now.system)?.let { return Turn(now, happened, Pending.OfSystem(it)) }
+                system.nextDecision(now.system)?.let {
+                    record(byPolicy(it, now, dice) ?: return Turn(now, happened, Pending.OfSystem(it)))
+                    return@repeat
+                }
                 when (val offered = adventure.offer(now.story, rules)) {
                     is StoryDecision.Asked -> return Turn(now, happened, Pending.OfStory(offered.decision))
                     StoryDecision.Ending -> record(listOf(ended(EndReason.Ending)))
@@ -86,7 +92,8 @@ private fun ended(reason: EndReason) = Happened.OfStory(StoryEvent.AdventureEnde
  * What a piece of work that took the frame on top records, in order: the frame taken off, the play dice when they
  * rolled, what the rule system says happened, then the story's own events; the director's turn when the system gave
  * the game master an opening, to come once the rest is done; then what comes next, what the system wants before
- * what the story does, pushed last first so the first listed runs first.
+ * what the story does, pushed last first so the first listed runs first; and the adventure's end in defeat when the
+ * system told of the party's, which stops the run with whatever is still stacked.
  */
 private fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> worked(
     dice: SeededDice,
@@ -96,14 +103,17 @@ private fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, 
     val director = listOf(Stacked.Story(StoryFrame.Director))
         .filter { told.contains(Occurrence.Told(NarrativeEvent.GmOpportunity)) }
     val next = result.made?.next.orEmpty().map(::waitingOn) + result.frames.map { Stacked.Story(it) }
+    val defeat = listOf(ended(EndReason.Defeat))
+        .filter { told.contains(Occurrence.Told(NarrativeEvent.PartyDefeated)) }
     return listOf(Happened.OfRun(RunEvent.FramePopped)) +
         listOfNotNull(dice.takeIf { it.rolls.isNotEmpty() }?.let(::rolled)) +
         told.map { Happened.OfSystem(it) } +
         result.events.map { Happened.OfStory(it) } +
-        (director + next.reversed()).map { Happened.OfRun(RunEvent.FramePushed(it)) }
+        (director + next.reversed()).map { Happened.OfRun(RunEvent.FramePushed(it)) } +
+        defeat
 }
 
-private fun rolled(dice: SeededDice) = Happened.OfRun(RunEvent.DiceRolled(dice.rolls, dice.state))
+internal fun rolled(dice: SeededDice) = Happened.OfRun(RunEvent.DiceRolled(dice.rolls, dice.state))
 
 private fun <F : SystemFrame, R : Resume<F>> waitingOn(next: Next<F, R>): Stacked<F, R, Nothing> = when (next) {
     is Next.Run -> Stacked.System(next.frame)

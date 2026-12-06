@@ -785,3 +785,33 @@ decision gives for the answer, since only a scene's decision makes a `ResolveCho
 a refusal; `answerTo`, `decisionId`), `fixtures/Croupier.kt` (`decided`: the marks it was asked for a decision of its
 own with), `fixtures/Casino.kt` (`aRunInTheCasino`, `inTheCasino`), and the answered traces of every settle test gain
 the answer's own events first.
+
+## Slice 20
+
+What slice 20 (the system's own turns: the policy, the party's defeat) added or changed. Apply it after everything
+above.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the policy branch of `settle`: `waiting.actor !== PLAYER_ACTOR`, then `handle(false, …)` over `decidePolicy` and `answerEvents` | the internal `fun Game<…>.byPolicy(decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?` (`run.turn`, `Policy.kt`): none for a decision whose actor is `ActorId.PLAYER`; otherwise `DiceRolled` when the policy rolled, `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed(Stacked.System(decision.answered(answer)))` |
+| `` `Policy chose unknown option "${answer}" for ${waiting.id}` `` | the same words, thrown as an `IllegalStateException` before the decision is answered |
+| `produced.some((item) => item.kind === "partyDefeated")` and its `{ kind: "adventureEnded", reason: "defeat" }` | in `worked`: `made.events` holding `Occurrence.Told(NarrativeEvent.PartyDefeated)`, then `StoryEvent.AdventureEnded(EndReason.Defeat)` last of the piece, after its pushes |
+| `waiting.policy` (a player's decision answered by the policy) | not ported (S7, Later) |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `settle`: any decision waiting on top or from `nextDecision` stops the run | only the player's; another actor's is answered by `byPolicy` in a piece of work of its own |
+| `settle`'s `worked` | also ends the adventure in defeat when the system told `PartyDefeated` |
+| `takenOff`, `pushed` (`Stepping.kt`), `rolled` (`Settle.kt`), private | internal, shared with `byPolicy` |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Skirmish.kt` (the skirmish, a turn-based rule system: `Bout`, `Fought`, `Move`, `Cue`,
+`turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`, `TAKE`, and `Policed`, what its policy was handed),
+`fixtures/Arena.kt` (`anArena`, `anArenaFight`, `aRunInTheArena`), and the tests `turn/PolicyTest.kt`,
+`turn/PolicyNothingStackedTest.kt`, `turn/PolicyRefusedTest.kt`, `turn/PartyDefeatedTest.kt`,
+`turn/PartyDefeatedCasinoTest.kt`.

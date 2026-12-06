@@ -14,8 +14,8 @@ sealed interface NarrativeEvent {
     data object GmOpportunity : NarrativeEvent
 
     /**
-     * The whole party is down: the run's defeat. The run keeps it as changing nothing; turning it into the
-     * adventure's end is the run loop's job, still to come.
+     * The whole party is down: the run's defeat. Folding it changes nothing; the run ends the adventure in defeat
+     * once the piece of work that told it has recorded the rest of what it gave.
      */
     data object PartyDefeated : NarrativeEvent
 }
