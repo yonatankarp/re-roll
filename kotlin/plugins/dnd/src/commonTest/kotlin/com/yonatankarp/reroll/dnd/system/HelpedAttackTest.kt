@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,6 +64,28 @@ class HelpedAttackTest {
             is Next.Ask -> asked.decision.id
             is Next.Run -> null
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter keeping its miss at a goblin helped against ends the help`() {
+        // Given
+        val fight = anArena(
+            thePlayer(SRD_FIGHTER).copy(heroicInspiration = true) to Square(5, 5), aHelpedGoblin() to Square(6, 5),
+            anAlly() to Square(5, 6),
+        )
+        val missed = TACTIC_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(2, 3)))
+        val asked = when (val next = missed.next.single()) {
+            is Next.Ask -> next.decision
+            is Next.Run -> error("A miss with Heroic Inspiration ran ${next.frame}")
+        }
+        val expected = listOf(helpEnded(GOBLIN))
+
+        // When
+        val kept = asked.resume.answered(Option.Id("decline"))
+        val actual = TACTIC_RULES.runFrame(kept, fight.after(missed.events), noDice()).events
 
         // Then
         assertEquals(expected, actual)

@@ -2301,6 +2301,20 @@ Owed by later slices (from D18b):
   stabilising as TS's tactics do. D24: Cunning Action's Bonus Action Hide. D27: Search, the hidden mark's Stealth total,
   light and darkness for hiding. The reactions slice: Shield, sparing the wizard's Unarmed Strike.
 
+After review (D18b, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d18b.json` and `-2.json`):
+- Declining the Heroic Inspiration reroll ends the Help on the target, as TS's `inspiration` frame does on `keep`; it
+  still does not give a hider away. D19a had already made keeping the miss spend the target's openings (with the
+  attacker's next-attack effects); this round adds the review's case end to end: the helped goblin on 6,5, the inspired
+  fighter on 5,5 with the longsword, d20s 2 and 3, the player declining.
+- A thrown weapon lying where it landed stays there when a creature moves, when the turn passes and when someone is
+  hurt (TS's reducers keep `combat.dropped` through `moved`, `turnAdvanced` and `damaged`); none of the three was
+  tested.
+- Tests: one in `HelpedAttackTest`, three in `ThrownWeaponsTest`.
+- Mutation, against D18b's test classes (help, hiding, throwing, picking up, the reroll): 6 and a control, all 6
+  killed, the review's two among them (keeping the miss spending nothing; moving dropping the weapons lying about).
+  Two (the turn passing, the calm broken) survived the first run and were killed by the new tests.
+
 **D19. Grapple, Shove and weapon mastery.** Size M.
 Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon
 masteries on a hit or miss.
