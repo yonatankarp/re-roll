@@ -99,4 +99,17 @@ class ExhaustionTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a party member at six levels and 0 hit points is dead with fewer than three failures`() {
+        // Given
+        val spent = hero(hp = 0, failures = 1, exhaustion = 6)
+        val expected = true
+
+        // When
+        val actual = spent.isDead
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -67,22 +67,6 @@ class ExhaustionEventsTest {
     }
 
     @Test
-    fun `no change or a lost level at five levels is only the change`() {
-        // Given
-        val worn = hero(exhaustion = 5)
-        val expected = listOf(
-            listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 0))),
-            listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, -1))),
-        )
-
-        // When
-        val actual = listOf(worn.exhaustionEvents(0), worn.exhaustionEvents(-1))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a creature already at six levels does not die of exhaustion again`() {
         // Given
         val spent = hero(exhaustion = 6)
@@ -137,6 +121,49 @@ class ExhaustionEventsTest {
 
         // When
         val actual = rested.exhaustionEvents(7)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no change at five levels is only the change`() {
+        // Given
+        val worn = hero(exhaustion = 5)
+        val expected = listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 0)))
+
+        // When
+        val actual = worn.exhaustionEvents(0)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lost level at five levels is only the change`() {
+        // Given
+        val worn = hero(exhaustion = 5)
+        val expected = listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, -1)))
+
+        // When
+        val actual = worn.exhaustionEvents(-1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an enemy reaching the sixth level dies of exhaustion too`() {
+        // Given
+        val worn = foe(exhaustion = 5)
+        val expected = listOf(
+            Occurrence.Own(DndEvent.ExhaustionChanged(FOE, 1)),
+            Occurrence.Own(DndEvent.ExhaustedToDeath(FOE)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(FOE)),
+        )
+
+        // When
+        val actual = worn.exhaustionEvents(1)
 
         // Then
         assertEquals(expected, actual)

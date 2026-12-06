@@ -41,6 +41,7 @@ sealed interface DndEvent : SystemEvent {
     /** Someone made the dying [actor] Stable. */
     data class Stabilized(override val actor: ActorId) : DndEvent
 
+    /** The [actor] came under [effect], after any it is already under. */
     data class EffectAdded(override val actor: ActorId, val effect: ActiveEffect) : DndEvent
 
     /** Every effect [source] left on the [actor] ended: only [caster]'s when one is named. */

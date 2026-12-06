@@ -25,6 +25,7 @@ data class ActiveEffect(val source: Source, val caster: ActorId, val what: What)
         /** The creature has [condition] while the effect lasts. */
         data class Has(val condition: Condition) : What
 
+        /** The effect changes the creature as [modifier] says while it lasts. */
         data class Changes(val modifier: Modifier) : What
     }
 }

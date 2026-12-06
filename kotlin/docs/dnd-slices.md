@@ -968,8 +968,9 @@ Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
 `mutate-dnd-d11.py`):
 - Packages: `condition` (`Condition`, reading nothing) and `state` (`ActiveEffect`, `Modifier`, the new events, and
   `Actor.Exhaustion`), which now reads `condition` too. Tests follow the sharpened rules 7 and 9: sentences in
-  backticks, scenarios from named fixtures (`conditionFrom`, `noHealingFrom`), no table but the two over the fourteen
-  conditions. D10's state tests lost their references to the TypeScript; their rule 9 rework (camelCase names, the
+  backticks, scenarios from named fixtures (`conditionFrom`, `noHealingFrom`). Tables are kept only where the rows are
+  one behaviour over a range of values: the fourteen conditions (`ConditionTest`), exhaustion's bounds and a run of
+  changes (`ExhaustionTest`), and blank and non-blank source names (`ActiveEffectTest`). D10's state tests lost their references to the TypeScript; their rule 9 rework (camelCase names, the
   generated scenario table) is still owed.
 - `Condition` is the fourteen, with `incapacitates` (TS `INCAPACITATING`) and `holdsInPlace` (Grappled, Restrained or
   incapacitating: the conditions TS `speedsLeft` stops movement for; its daze and no-square parts are the movement
@@ -986,7 +987,8 @@ Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     nothing here reads an effect's ending. `ends` is read as turns start (`state.ts` `turnStarts`), when
     Concentration ends (`removeConcentration`) and by Dispel Magic (`combat/dispel.ts`); `lingers` as a fight ends
     (`state.ts` `outlasting`, `combat/turn.ts`) and by rests (`lingerLess`). Both functions also need D9b's
-    `Duration`. They come with the turn and Concentration slices and with rests.
+    `Duration`. `ends` and `effectEnds` come with D14 (turns start) and D21 (Concentration, the effects spells
+    leave), `lingers` and `lingersFor` with D14 (a fight's end) and D23 (rests).
   - No `exhaustionOf`: its `exhausted` modifier (levels that last while an effect does) ships in no srd52 content,
     and its readers are `stats/character.ts` and `stats/monsters.ts` (D9a, D8's follow-up). No
     `immuneToCondition`: it reads a stat block's passives and its producers are D21's (as the plan says).
@@ -1003,9 +1005,23 @@ Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
   and kept within it (TS: a JavaScript number, the same clamp).
 - `Actor` is no longer a data class: its effects are stored as a copy, so it has its own `equals`, `hashCode`,
   `toString` and an internal `copy`.
-- Mutation: 30 mutants. 26 were killed at first; three more after new tests (an unconscious creature has no other
-  condition; two creatures differing only in effects, or only in exhaustion, are not the same). The fourth was the
-  redundant "not already at six" clause, now removed.
+- Mutation: 30 mutants (`mutate-dnd-d11.py`). 26 were killed at first; three more after new tests (an unconscious
+  creature has no other condition; two creatures differing only in effects, or only in exhaustion, are not the same).
+  The fourth was the redundant "not already at six" clause, now removed.
+
+After review (D11, round 1):
+- Merged onto the kernel's new packages: `Actor.exhaustionEvents` gives `Occurrence`s, the change and the death as
+  the system's own events and the defeat as `NarrativeEvent.ActorDefeated`.
+- `Exhaustion.None` is gone (no reader). `settings.gradle.kts` names `condition` and that `state` reads it.
+- New oracle rows (`oracle-dnd-d11.ts`, "round 1"): effects stay through damage (also to 0), healing, Temporary Hit
+  Points, a death save, stabilising, exhaustion and dying of it; a party member at six levels and 0 Hit Points with
+  one failure is dead; several conditions with the one asked about in the middle; an enemy above 0 at five levels
+  dies of one more (change, death, defeat).
+- Every field of `Actor`'s hand-written `equals` has a test where only it differs (effects in another order, and an
+  effect once against twice, are different creatures). Tests that asserted several questions at once are split, one
+  question each.
+- `mutate-dnd-d11-b.py` is the validator's 34 mutants on this code: 33 killed. The survivor leaves the effects out of
+  `hashCode`; equal creatures still hash alike, so the contract holds and no behaviour changes (equivalent).
 
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and

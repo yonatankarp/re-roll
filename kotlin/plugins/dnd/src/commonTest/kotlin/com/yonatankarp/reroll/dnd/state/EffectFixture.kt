@@ -16,7 +16,7 @@ fun noHealingFrom(source: String = "spell:chill-touch", caster: ActorId = FOE) =
 fun effectEnded(actor: ActorId, source: String, caster: ActorId? = null) =
     DndEvent.EffectEnded(actor, ActiveEffect.Source.of(source), caster)
 
-/** The state after each of [events] in turn, starting from [actors]. */
+/** The state after each of [events] in turn. */
 fun DndState.after(vararg events: DndEvent): DndState = events.fold(this) { state, event -> state.apply(event) }
 
 fun DndState.effectsOf(actor: ActorId): List<ActiveEffect> = actors.getValue(actor).effects
