@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.state
 
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.run.fixtures.D6Run
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
@@ -48,7 +49,7 @@ class GameRunEventsTest {
         val expected = aRunOnTheFerry(dice = stopped)
 
         // When
-        val actual = onTheFerry.after(RunEvent.DiceRolled(stopped))
+        val actual = onTheFerry.after(RunEvent.DiceRolled(listOf(Dice.Roll(6, 2)), stopped))
 
         // Then
         assertEquals(expected, actual)

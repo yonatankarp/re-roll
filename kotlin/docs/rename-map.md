@@ -711,3 +711,149 @@ omens), `fixtures/WatchedDice.kt`, `start/SeedTest.kt`, `start/OpeningTest.kt`, 
 `fixtures/Crossing.kt` (the crossing is an `Adventure<Nothing, Nothing, Nothing, Nothing>`; `slug` and `sceneId`
 internal), `fixtures/WatchedSystem.kt` (remembers the rolls of each setup), and every `Game(system)` in the fold's
 tests is `Game(system, crossing)`.
+
+## Slice 18
+
+What slice 18 (settling) reshaped or added. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `run.state.RunEvent.DiceRolled(dice)`, a class | `DiceRolled(rolls: List<Dice.Roll>, dice: RngState)`, a data class with a private constructor; its companion's `invoke` copies the rolls; refuses no rolls |
+| `RunEvent.RunStarted`, `RunEvent.FramePushed`, `Happened.OfRun`, `Happened.OfStory`, `Happened.OfSystem`, classes compared by identity | data classes |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `settle(run, start, startEvents)` (`engine/run/turn.ts`) | `fun Game<…>.settle(state: GameState<S, F, R, E>, events: List<Happened<S, F, R, E, V>>): Turn<S, F, R, E, V>` (`run.turn`, an extension) |
+| `StepResult { state, events, pending }` | `run.turn.Turn<S, F, R, E, V>(state, events, pending: Pending<F, R>?)`, its constructor internal; copies its events |
+| `pending: Decision \| null`, any decision | `run.turn.Pending<F, R>` (sealed): `OfStory(decision: Decision<StoryFrame.ResolveChoice, Resume<…>>)`, `OfSystem(decision: Decision<F, R>)`, data classes |
+| `handle(popFrame, work)` | the private `worked(dice, result)`: popped, `DiceRolled` when it rolled, the system's occurrences, the story's events, the director when told of a `GmOpportunity`, then `made.next` and the story's frames pushed last first |
+| `systemContext(dice, current, ask)` handed to a story effect, `resolveCheck`, `startEncounter`, a predicate | `run.turn.SystemRules<S, C, N, F, E, P, V, R>(system, state, dice)`, internal, a `story.scene.Rules<E, P, C, N, SystemResult<V, F, R>>`; a check's `made` is `SystemResult(result.events, result.next)` |
+| `waitingDecision(run, state)` in the loop | inside `settle`: a `Stacked.Waiting` on top stops the run on its decision; with a story frame or nothing on top, `system.nextDecision(state)` is asked first and any decision it gives stops the run (the policy is slice 20) |
+| `storyDecision(run, state)` `{ kind: "ended", reason }` | `StoryDecision.Ending` or `DeadEnd` recorded as `StoryEvent.AdventureEnded(EndReason.Ending or DeadEnd)` |
+| `MAX_WORK_PER_STEP = 10_000` and its message | `WORK_LIMIT` (private), the same message, thrown as an `IllegalStateException` |
+| `opensDirector`: any produced event of kind `gmOpportunity` | `made.events` holding `Occurrence.Told(NarrativeEvent.GmOpportunity)`; the director is pushed under all that comes next |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Story.kt` (effects, frames and story events by slug: `setFlag`, `goto`, `adjust`,
+`advance`, `adjustAttitude`, `reveal`, `startEncounter`, `gainLuck`, `effects`, `toDo(vararg)`, `afterEncounter`,
+`DIRECTOR`, `flagSet` and the rest), `fixtures/Trace.kt` (`popped`, `rolled`, `pushed`, `story`, `system`),
+`fixtures/Fights.kt` (`foes`, `cost`), `fixtures/Croupier.kt` (the croupier, a scripted rule system: `Tally`, `Marked`,
+`Call`, `CroupierFrame`, `Raise`, `cashIn`, and the records `Applied`, `Resolved`, `Started`, `Asked`),
+`fixtures/Casino.kt` (the casino, `GOBLIN`), `fixtures/GoblinAmbush.kt` and `fixtures/HauntedHouse.kt` (the two d6
+fixture adventures, by hand), `fixtures/Answering.kt` (`started`, `answered`, `answering`: a test driver that pushes
+the answered decision's frame and settles), `fixtures/Shown.kt` (a pending decision as a line), and the tests
+`turn/SettleOpeningTest.kt`, `turn/SettleGoblinAmbushTest.kt`, `turn/SettleHauntedHouseTest.kt`,
+`turn/SystemRulesTest.kt`, `turn/SettleOrderTest.kt`, `turn/SettleSystemDecisionTest.kt`, `turn/SettleStopsTest.kt`,
+`turn/TurnTest.kt`, `turn/PendingTest.kt`, `state/RunEventEqualityTest.kt`, `state/HappenedEqualityTest.kt`. Changed:
+`fixtures/Caravan.kt` (the riders and their beat, behind `riders`; its effects from `Story.kt`),
+`fixtures/WatchedSystem.kt` (counts the decisions it is asked for), `state/GameRunEventsTest.kt` (`DiceRolled` with a
+roll).
+
+## Slice 19
+
+What slice 19 (answering; start) added. Apply it after everything above. No main code of slice 18 changed.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Input` (`engine/kernel/events.ts`): `{ kind: "start", settings? }`, `{ kind: "answer", decisionId, optionId }` | `run.turn.Input` (sealed): `Start(settings: Map<SystemSetting.Id, Option.Id>)`, a data class whose companion's `invoke` copies the map; `Answer(decision: String, option: Option.Id)`, a data class refusing a blank decision id |
+| `pendingDecision(run, state)` | `fun Game<…>.pending(state: GameState<S, F, R, E>): Pending<F, R>?` (`run.turn`, an extension) |
+| `waitingDecision(run, state)` in `pendingDecision` | inside `pending`: a `Stacked.Waiting` on top is the decision; a `Stacked.System` on top is none; a `Stacked.Story` or nothing on top asks `system.nextDecision(state)` |
+| `storyDecision(run, state)` in `pendingDecision` | `adventure.offer(state.story, SystemRules(system, state.system, SeededDice(state.dice)))`: `Asked` is `Pending.OfStory`, `Ending` and `DeadEnd` none |
+| `step(run, state, input)` | `fun Game<…>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V>` (`run.turn`, an extension) |
+| `StepOutcome`: `{ ok: true, …StepResult }`, `{ ok: false, error }` | `run.turn.Step<S, F, R, E, V>` (sealed): `Taken(turn: Turn<S, F, R, E, V>)`; `Refused` (sealed): `NothingWaiting`, a data object; `AnotherWaiting(waiting: String, answered: String)`, `NotOffered(option: Option.Id)`, data classes |
+| `"No decision is waiting"` | `Step.Refused.NothingWaiting` |
+| `` `Expected an answer to ${decision.id}, not ${input.decisionId}` `` | `Step.Refused.AnotherWaiting(waiting = decision.id, answered = input.decisionId)` |
+| `` `Unknown option "${input.optionId}"` `` | `Step.Refused.NotOffered(option)` |
+| `answerEvents(state, decision, optionId)` | inside `step`: `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of `Stacked.Story(decision.answered(option))` for the scene's decision or `Stacked.System(decision.answered(option))` for the system's |
+| `startRun(run, seed, settings)`, the opening and its settle | `fun Game<…>.start(seed: Seed, start: Input.Start): Turn<S, F, R, E, V>` (`run.turn`, an extension): `settle(opening.state, [RunStarted])` |
+| `typedAnswer` | not ported (S8) |
+| `wouldEnd` | not ported (milestone B, with the smart bot) |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Choices.kt` (`resolveChoice(scene, answer)`: the frame a one-scene adventure's own
+decision gives for the answer, since only a scene's decision makes a `ResolveChoice`), the tests `turn/WaitingTest.kt`,
+`turn/StepTest.kt`, `turn/StepRefusedTest.kt`, `turn/StepRefusedEqualityTest.kt`, `turn/StartTest.kt`,
+`turn/InputTest.kt`. Changed: `fixtures/Answering.kt` (`started` calls `start`, `answered` calls `step` and fails on
+a refusal; `answerTo`, `decisionId`), `fixtures/Croupier.kt` (`decided`: the marks it was asked for a decision of its
+own with), `fixtures/Casino.kt` (`aRunInTheCasino`, `inTheCasino`), and the answered traces of every settle test gain
+the answer's own events first.
+
+## Slice 20
+
+What slice 20 (the system's own turns: the policy, the party's defeat) added or changed. Apply it after everything
+above.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the policy branch of `settle`: `waiting.actor !== PLAYER_ACTOR`, then `handle(false, …)` over `decidePolicy` and `answerEvents` | the internal `fun Game<…>.byPolicy(decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?` (`run.turn`, `Policy.kt`): none for a decision whose actor is `ActorId.PLAYER`; otherwise `DiceRolled` when the policy rolled, `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed(Stacked.System(decision.answered(answer)))` |
+| `` `Policy chose unknown option "${answer}" for ${waiting.id}` `` | the same words, thrown as an `IllegalStateException` before the decision is answered |
+| `produced.some((item) => item.kind === "partyDefeated")` and its `{ kind: "adventureEnded", reason: "defeat" }` | in `worked`: `made.events` holding `Occurrence.Told(NarrativeEvent.PartyDefeated)`, then `StoryEvent.AdventureEnded(EndReason.Defeat)` last of the piece, after its pushes |
+| `waiting.policy` (a player's decision answered by the policy) | not ported (S7, Later) |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `settle`: any decision waiting on top or from `nextDecision` stops the run | only the player's; another actor's is answered by `byPolicy` in a piece of work of its own |
+| `settle`'s `worked` | also ends the adventure in defeat when the system told `PartyDefeated` |
+| `takenOff`, `pushed` (`Stepping.kt`), `rolled` (`Settle.kt`), private | internal, shared with `byPolicy` |
+
+### Changed in main code by slice 19's validator round
+
+| Was | Is |
+|---|---|
+| `Step.Refused.AnotherWaiting(waiting, answered)`, built from any two strings | refuses a blank `waiting`, a blank `answered`, and the two equal |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Skirmish.kt` (the skirmish, a turn-based rule system: `Bout`, `Fought`, `Move`, `Cue`,
+`turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`, `TAKE`, and `Policed`, what its policy was handed),
+`fixtures/Arena.kt` (`anArena`, `anArenaFight`, `aRunInTheArena`), and the tests `turn/PolicyTest.kt`,
+`turn/PolicyNothingStackedTest.kt`, `turn/PolicyRefusedTest.kt`, `turn/PartyDefeatedTest.kt`,
+`turn/PartyDefeatedCasinoTest.kt`; by slice 19's validator round, `turn/StepNearMissTest.kt` and
+`turn/AnotherWaitingTest.kt`, and `turn/InputTest.kt`'s `an answer naming no decision cannot be made` (renamed).
+
+### Test sources changed by slice 20's validator round
+
+`fixtures/Skirmish.kt`: `Bout.companions` (drawn from `RunSetup.party`), a companion's turn policy that rolls;
+`fixtures/Arena.kt`: `anArena(onDefeat, party)` with the player alone unless given, `anArenaFightWithACompanion`; new
+`turn/PolicyCompanionTest.kt`; `StepNearMissTest`'s tables gain an expected column; two tests renamed (section 27).
+
+## Slice 21
+
+What slice 21 (the log, its fold, replay, what a save holds, resume) added. Apply it after everything above. No main
+code of slices 16 to 20 changed.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `LogEntry` (`engine/run/save.ts`): `{ input, events }` | `run.log.LogEntry<S, F, R, E, V>(input: Input, events: List<Happened<S, F, R, E, V>>)`, a data class whose companion's `invoke` copies the events |
+| `SaveFile` (`formatVersion`, `system: { id, version }`, `plugins`, `adventure`, `seed`, `log`) and `createSave` | `run.log.Save<S, F, R, E, V>(header: Save.Header, log: List<LogEntry<…>>)`, a data class whose `invoke` copies the log; `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)`. The format version, the system's version and the plugins' hashes are not in the domain (28 or Later) |
+| `foldEvents(run, log)` | `fun Game<…>.fold(log: List<LogEntry<S, F, R, E, V>>): GameState<S, F, R, E>?` (`run.log`, an extension): none when the first event is not `RunStarted` |
+| `replayInputs(run, seed, inputs)`, `ReplayResult` | `fun Game<…>.replay(seed: Seed, inputs: List<Input>): Replayed<S, F, R, E, V>`; `run.log.Replayed(state, log)`, a data class whose `invoke` copies the log |
+| `"A replay must begin with start"`, `"A run can only start once"`, a refused step's `outcome.error` | the same words, thrown as `IllegalArgumentException`s; a `Step.Refused` is said as the old engine says it |
+| `loadSave(text, registry, run)`'s system check and `checkLog`, `LoadedSave` | `fun Game<…>.resume(save: Save<…>): Resumption<S, F, R, E>`; `run.log.Resumption` (sealed): `Resumed(state)`, `Refused(findings)`, a data class refusing no findings and copying them |
+| `` `This save uses the "${save.system.id}" system, not "${run.system.id}"` `` | `Resumption.Finding.AnotherSystem(saved: PluginId, playing: PluginId)`, refusing the two equal |
+| `"The save has no run start"` | `Resumption.Finding.NoRunStart` |
+| `"The save starts its run more than once"` | `Resumption.Finding.StartedTwice` |
+| (none) | `Resumption.Finding.Unsettled`: the log leaves the run where settling it would still do something |
+| `checkFrame`, `checkResume`, `checkResumable`, the schema checks, `"The save is damaged"`, plugin hashes and warnings, `migrate` | not ported: no JSON in the domain (0.1, 28), and a load never asks the rules to read a frame |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Logged.kt` (`NOTHING_CHOSEN`, `turnsOf`, `logOf`, `D6`, `aSaveOf`, `taken`,
+`playedOn`), `fixtures/Archivist.kt` (a d6 system that only folds, and fails a test asked anything else), and the
+tests `log/FoldTest.kt`, `log/ResumeTest.kt`, `log/ResumeRefusedTest.kt`, `log/ResumeUnsettledTest.kt`,
+`log/ResumePlayOnTest.kt`, `log/ResumeDefeatTest.kt`, `log/ReplayTest.kt`, `log/ReplayRefusedTest.kt`,
+`log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt`.

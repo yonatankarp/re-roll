@@ -2012,7 +2012,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
-slice 14 (section 20), slice 15 (section 21), slice 16 (section 23) and slice 17 (section 24).
+slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
+slice 19 (section 26), slice 20 (section 27) and slice 21 (section 28).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2069,11 +2070,11 @@ methods touch typed values. What it costs:
 |---|---|---|---|
 | S1 | handlers are handed the state and the dice, `decidePolicy` too (section 15) | 9, built | yes (D13) |
 | S2 | `startEncounter` takes `Encounter.Options` | 9, built | yes (D14) |
-| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: in the kernel since its own branch, `claude/kotlin-party-defeated`, for D14 to emit; the fold pins it as changing nothing (`GameSystemEventsTest`), and slice 20 owes the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)` (it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | built (kernel and fold); 20 (the loop) | yes (`PartyDefeated`, built) |
+| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: in the kernel since a branch of its own merged into the engine branch (`2754e9b`), for D14 to emit; the fold pins it as changing nothing (`GameSystemEventsTest`), and the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, is built in slice 20 (section 27; it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | built (kernel, fold, and the loop: 20) | yes (`PartyDefeated`, built) |
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
-| S7 | `Decision.policy` | later (D41) | no |
+| S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round); slice 20 answers by the policy only a decision for another actor, and adds no `policy` flag, which nothing would read (section 27) | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
@@ -2340,6 +2341,11 @@ its setup).
 
 #### 18. run.turn: settling
 
+**Built: section 25, which says where it differs from the lines below** (not split; `settle` is an extension in
+`run.turn`; the run stops on a `Pending`, the scene's or the system's; the system is asked for a decision of its own
+wherever the old engine asks it, and any decision it gives stops the run until slice 20 answers one that is not the
+player's; `runFrame`'s state is pinned here, not in 20; `DiceRolled` refuses no rolls).
+
 - Module `domain/run`, package `run.turn`.
 - `Game.settle(state, events so far): Turn`; `Turn(state, events, pending)`.
 - One piece of work at a time, as TS: a system frame on top runs through `system.runFrame`; a story frame through
@@ -2361,6 +2367,11 @@ its setup).
 
 #### 19. run.turn: answering; start
 
+**Built: section 26, which says where it differs from the lines below** (`pending` asks the system's `nextDecision`
+as the old engine's `pendingDecision` does; the result is `Step`, `Taken(turn)` or one of three `Refused` cases;
+`start(seed, Input.Start)` takes the start input, so `Input.Start` has a reader; a blank decision id or option cannot be
+built; `run.turn` imports `run.start`).
+
 - Module `domain/run`, package `run.turn`.
 - `Input` (sealed): `Start(settings)`, `Answer(decision id, option)`.
 - `Game.pending(state)`: the decision on top of the stack, else the story's, none once ended.
@@ -2373,12 +2384,18 @@ its setup).
 
 #### 20. run.turn: the system's own turns
 
+**Built: section 27, which says where it differs from the lines below** (a decision for another actor waiting on top
+is answered too, as the old engine does; the policy's piece records its rolls, then the pop of a decision that waited
+on top, then the push of its frame; `defeatContinues` is not a deliberate difference, since the old loop does not read
+it either; the test system is the skirmish, ported from the old engine's inline turn-based system and changed so its
+policy reads the decision, the state and the dice).
+
 - Module `domain/run`, package `run.turn`.
 - With no system frame on top, the loop asks `system.nextDecision(state)`. A decision whose actor is not the player
   is answered by `system.decidePolicy`, with the step's dice recorded; an answer that is none of its options throws
   TS's "Policy chose unknown option".
 - `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`. `NarrativeEvent.PartyDefeated` is in the kernel
-  already: it went in on its own branch, `claude/kotlin-party-defeated`, for D14 to emit. The fold keeps it as
+  already: it went in on a branch of its own, merged into the engine branch (`2754e9b`), for D14 to emit. The fold keeps it as
   changing nothing, as the old engine's `applyEvent` does from every run its oracle tried (`oracle-party-defeated.ts`,
   5 rows: on the ferry, after losing to the rats with nothing stacked, at a run's start, after the adventure ended in
   defeat, told twice; it also hands the event to d6's `applyEvent`, which gives back the state it was handed: slice
@@ -2394,6 +2411,11 @@ its setup).
 - Settles: slice 8's "11: `partyDefeated` and `defeatContinues`"; section 2's "`PartyDefeated`: slice 11".
 
 #### 21. run.log: the log, replay, what a save holds
+
+**Built: section 28, which says where it differs from the lines below** (`resume` gives a `Resumption`, `Resumed` or
+`Refused` with every finding; it does not check the adventure, which 23's `LoadRun` opens from the save's name; it
+refuses a log that leaves the run unsettled; `replay` also throws for an answer the run refuses, in the words a player
+is told).
 
 - Module `domain/run`, package `run.log`.
 - `LogEntry(input, events: List<Happened>)`. `Game.fold(log): GameState?`. `Game.replay(seed, inputs): Replayed`
@@ -2558,6 +2580,9 @@ its setup).
 - Tests: the bot plays d6 `goblin-ambush` and `haunted-house` from the fixture packs to an ending, N seeds each;
   every `DiceRolled` equals the TS `diceRolled` for the same seed and inputs; a run saved in the middle, loaded and
   played on ends in the same session as the run that never stopped.
+- **Acceptance test: the d6 black-box corpus** (`kotlin/docs/blackbox.md`): every case under
+  `kotlin/testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
+  core screens and refusals. Needs the adapter and the runner (14.4), so slices 22 to 27 first.
 - The fixture packs are read from the repository's `tests/fixtures` (open question 4).
 - `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
 
@@ -2572,7 +2597,7 @@ its setup).
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
-| `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 owes the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)` |
+| `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 (built, 27: `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, last of the piece; `PartyDefeatedTest`, `PartyDefeatedCasinoTest`) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
 | `Decision.text`, `TextAnswer` (2) | Later (S8) |
@@ -2606,31 +2631,31 @@ its setup).
 | blank result name (8, validator) | 26 |
 | value equality of `Condition`, `Effects`, `ApplyEffects` (7, 9) | 15 (built, 21: `Effects`, `StoryFrame.ApplyEffects`, `AfterEncounter`). `Condition`: not built; no frame holds one and nothing compares one, so whoever first does adds it; none planned |
 | the copy of the variants (7, 9, 11) | 15 (built, 21: seen through `opening`) |
-| dice handed to a system effect (9) | 9, 18 |
-| first behaviour pin of `startEncounter`'s `options`, `state` and `dice` and of `applyEffect`'s `state` and `dice` (15) | 18: the `Rules` adapter over a `GameSystem`, tested with a system that reads its state and the options, so a wrong state or wrong options is seen. d6 reads neither and cannot show it |
-| first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | 20: the loop's test system reads them, and the test compares the rolls |
+| dice handed to a system effect (9) | 9, 18 (built, 25: `SystemRules` hands the piece's dice; `SystemRulesTest`) |
+| first behaviour pin of `startEncounter`'s `options`, `state` and `dice` and of `applyEffect`'s `state` and `dice` (15) | 18 (built, 25: the croupier records what each is handed; `SystemRulesTest`, and the rolls in every trace) |
+| first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | `runFrame`'s `state` and `dice`: 18 (built, 25: `the rule systems own frame is run with the run as it stands`, and the d6 rounds' rolls in the traces). `decidePolicy`'s: 20 (built, 27: the skirmish's policy answers by the state and rolls on the dice it is handed, and records both, `Policed`; every trace compares its rolls. Settled for every call site in slice 20's validator round, `PolicyCompanionTest`: a companion's turn, asked over the story's frame and with nothing stacked, and the monster's reaction to the companion's blow waiting on top, each come after work that rolled and changed the fight in the same settle, so a policy handed the settle's starting state or dice is seen) |
 | the adventure's `setting` handed to the system (15) | D&D plan: joins `RunSetup` in the slice that first plays a feat with a `campaign` prerequisite (`meetsPrerequisite`, D44 today) |
 | D&D reading a variant setting's "on" option (15) | D13: by its own option ids, not by position |
 | two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14 (built: `StoryResult.events` holds only the story's and the system's whole answer is `made: X?`), 16 (built, 23: the run holds each in a `Happened` of its own family, as it came) |
 | `tests/scene.test.ts` (9) | D&D plan |
 | `Secret.truth`, `spoilerTerms`; `Npc.name`, `pronouns`, `motive` (9, 13) | Later (UI) |
 | un-nest the ids or cut `state` (10, fix round) | settled by the package pass (12) |
-| `Ending`/`DeadEnd` to `AdventureEnded`; not asking once ended (11) | 18 |
+| `Ending`/`DeadEnd` to `AdventureEnded`; not asking once ended (11) | 18 (built, 25: `SettleStopsTest`) |
 | the story's frame typed through a decision (11) | 11 (built: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>` and the test driver's type test is gone) |
-| enter the start scene before asking (11, validator) | 17 (built, 24: entering the start scene waits at the bottom of the opening's stack), 18 (settling runs it before the story is asked) |
+| enter the start scene before asking (11, validator) | 17 (built, 24: entering the start scene waits at the bottom of the opening's stack), 18 (built, 25: settling runs it before the story is asked; `SettleOpeningTest`) |
 | `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field went in 14 (20) |
 | a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (built, 23: `Stacked.Waiting(decision: Decision<F, R>)`, the system's own) |
 | `Adventure.of` takes the `Party` (13) | 15 (built, 21) |
 | the loop folds `EncounterEnded` into the story (13) | 16 (built, 23: `Game.apply` hands `Told(EncounterEnded)` to `StoryState.apply`) |
-| `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 |
-| `direct` on a dice answer at or above the total weight (13, fix round) | 18: the step's real dice cannot give one; stays a deliberate difference |
+| `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 (built, 25: `decideCheck` is `protected`, so `SystemRules` cannot reach it, the compiler's pin; the goblins' `notMiss` and the casino's `notMiss` result are reached by a hit in the traces) |
+| `direct` on a dice answer at or above the total weight (13, fix round) | 18 (settled, 25: the piece's `SeededDice` never gives one); stays a deliberate difference |
 | a new `StoryState` field joins the `StoryStateTest` snapshot (13, fix round) | standing: every slice that adds one; none to milestone A is planned to |
 | `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 |
 | `startEncounter` takes the options (13, "23") | 9 |
 | `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
-| `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test |
+| `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test. Back in the kernel on its own branch, with the fold's test; the loop's reaction built in 20 (27) |
 | D&D's settle passes (`settleForms`, `settleSummons`, `settleSides`) run on every event in TS, narrative included, and `settleSides` is not idempotent (16, fix round) | D13: decides and records, as a deliberate difference, whether each own event settles to a fixed point or settles once and lags until the next own event |
-| the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 (built, 23: `GameSystemEventsTest`; a fold of one event at a time cannot put one out of its place, so what the test pins is said there), 18 (the order of a result's events, once `settle` folds them) |
+| the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 (built, 23: `GameSystemEventsTest`; a fold of one event at a time cannot put one out of its place, so what the test pins is said there), 18 (built, 25: the d6 cost's own event then its telling, and the croupier's opening then its mark, in the traces; `told-reversed` dies) |
 | the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 (built: `stoppedOn` opens a `Next` by an exhaustive `when`) |
 | first behaviour pin of what `applyEvent` is handed (16) | 16 (built, 23: `WatchedSystem` records each state and event the fold hands it; no `Told` reaches it) |
 | `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14 (built, 20): the system's answer left `StoryResult.events`, `GameEvent` went and the supertype with it |
@@ -2638,16 +2663,16 @@ its setup).
 | `Happened.Told`, `Happened.Own` of slice 16 repeat `Occurrence.Told`, `Occurrence.Own` (16) | 16 (built, 23: `Happened.OfSystem(occurrence: Occurrence<V>)`) |
 | a saved occurrence says which family it is of (16) | 28, 29 |
 | `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16 (built, 23: both data classes; `Decision`'s constructor is private and its `invoke` copies the options) |
-| answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 19: nothing answers in 16 (23) |
-| first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20: the loop's test system asks through both and its policy reads `decision.resume` |
-| a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 |
+| answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 19 (built, 26: `step` answers through `Decision.answered`, after its own `accepts` check) |
+| first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20 (built, 27: the skirmish's `nextDecision` gives a `Decision<Move, Cue>` whose answer is the skirmish's own `Move`, and its policy opens `decision.resume`, a `Cue`, by an exhaustive `when`) |
+| a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 (built, 25: `[Ask, Run]` and `[Run, Ask]` in `SettleOrderTest`) |
 | a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28, 29 |
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 | the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
 | "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
-| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slices 19 and 22 compare the pending decision, most often the scene's) |
-| a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 |
-| TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18, 20 |
+| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26)); 21 (built, 28: `ResumePlayOnTest` compares the decision a resumed fight waits on whole, a system's; the scene's `pending` is compared whole by 22's `Session`) |
+| a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 (built, 26: `an option the rule systems decision does not offer is refused though the decision would take any`, over the croupier's resume, which takes any answer; with `accepts` checked first, `resume.answered` in place of `Decision.answered` alone is an equivalent mutant, recorded there) |
+| TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (built, 27: a decision for an actor who is not the player is answered by the policy; `PolicyTest`, `PolicyNothingStackedTest`) |
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
@@ -2672,33 +2697,53 @@ its setup).
 | a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25: the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration in that plugin, which gives the file; a `NotOwn` is matched the same way, by its place among the plugin's entries of that id. Entries are handed over in listing order, never sorted |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
-| what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18: `settle` is the first main code to keep it, and its test sees the two swapped, for a check (the system's event and `CheckResolved`), for an effect and for the start of an encounter (the system's `next` and the story's wait) |
-| `StoryResult.made` has no reader in main code (20) | 18: `SystemRules` is the `Rules` whose `X` is the system's `SystemResult<V, F, R>`; a check's is built from the `CheckResult`'s events and `next` beside its outcome (`Rules.Resolved`) |
-| the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 |
+| what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18 (built, 25: `worked` in `Settle.kt`; `SettleOrderTest`'s three paths) |
+| `StoryResult.made` has no reader in main code (20) | 18 (built, 25: `SystemRules` is the `Rules` whose `X` is `SystemResult<V, F, R>`; a check's is `SystemResult(result.events, result.next)`; `settle` reads it) |
+| the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 (built, 25) |
 | the tests' `Logged` (the story's event or a system's occurrence, in one stream) repeats slice 16's `Happened` (20) | stays in the story's test sources: `domain/run` is above `domain/story` |
 | on entering a scene TS gives the story's `sceneEntered` first and then the system's events from its `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook (`plugins/systems/dnd5.5e/core/index.ts`). `StoryResult.made` with "whatever it holds comes first" cannot express that path (20, validator round) | Later (S10; D22, D23): either the hook stays out of `StoryResult.made` (`settle` asks the system once it has the entry) or the contract of `StoryResult` is amended. TS calls the hook with the system's state as it is before the frame's events are folded |
-| `settle` keeps "the system's first" on each path, with a test that fails when the two are swapped (20, validator round) | 18: `settle` folds `made.events` before the result's events and pushes `made.next` above the result's frames. Three tests, one a path: a check (a system event and `CheckResolved`; a system frame and the result's frame), an effect (a system frame and what was still to happen), the start of an encounter (a system frame and the story's wait) |
-| the director's frame after a GM opportunity (20, validator round) | 18: read off `made.events` and pushed under the result's frames, with a test that sees it above them |
-| the `Rules` adapter hands the step's dice (20, validator round) | 18: a test where a system effect rolls and exactly one roll is logged |
+| `settle` keeps "the system's first" on each path, with a test that fails when the two are swapped (20, validator round) | 18 (built, 25: `SettleOrderTest`: a check, an effect, the start of an encounter; the swaps `story-before-system` and `system-next-under-story` die by them) |
+| the director's frame after a GM opportunity (20, validator round) | 18 (built, 25: `an opening for the game master gives the director a turn once all that follows is done`; on a d6 round's miss in the goblin traces) |
+| the `Rules` adapter hands the step's dice (20, validator round) | 18 (built, 25: `each system effect rolls once on the play dice and the roll is recorded`) |
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
 | `Adventure.party` and `opening` have no reader in main code (21) | 17 (built, 24): `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it, but no test of slice 16 puts either frame on a stack; slice 16's validator round): the first run test to compare a stack holding an `ApplyEffects` is 17's (built, 24: `OpeningStackTest`, the variants' frames), one holding an `AfterEncounter` 18's (an encounter started by a story effect); in main code, 21 and 22 (below) |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (`Session` compares by value) and 30 (the bot's replay check); 21's main code compares no state |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
 | `filterIsInstance<StoryEffect.Goto>` and `it is StoryEffect.Goto` in `StoryFrame.kt` and `Reachability.kt`: a type test over a sealed type (20, validator round) | built in the validator round of 14: `StoryEffect.destination`, one exhaustive `when` |
-| The world dice are drawn for the companions, then by the system's setup, then by the variants; and after a variant's goto enters a scene the director can fire a beat before the next variant's frame runs (21, validator round) | the dice: 17 (built, 24). The beat: 17 keeps each variant's frame a frame of its own on the stack (built, 24); that the director fires between them is settling, 18, with the row "cargo first, a beat when the storm has come" of `slice17/oracle-opening.out` (section 24) |
+| The world dice are drawn for the companions, then by the system's setup, then by the variants; and after a variant's goto enters a scene the director can fire a beat before the next variant's frame runs (21, validator round) | the dice: 17 (built, 24). The beat: 17 keeps each variant's frame a frame of its own on the stack (built, 24); that the director fires between them is settling, 18 (built, 25: `the variants run last listed first and a beat fires where one of them leads before the next runs`) |
 | A part that throws at construction stops `Adventure.of` from reporting the other findings in the same go, which the old engine does; a default `Party()` would let it carry on (21, validator round) | 26 |
 | Frame equality is only as good as each `SystemEffect`'s own `equals`: implementers need value equality (21, validator round) | D&D track |
 | "Resources that start at 0 left out" is equivalent only until something lists a story's resources; `hashCode` of `Effects` and of the frames is untested because nothing hashes them yet (21, validator round) | whichever slice first lists a story's resources, or hashes a frame |
 | `Game.adventure` (14.3, slice 16) (23) | 17 (built, 24): `Game.opening` reads it. Slice 16's fold reads only the system |
-| `DiceRolled.rolls` (14.3, slice 16) (23) | 18: `settle` records the rolls of each piece of work, and its trace test compares every `DiceRolled` |
-| equality of `RunEvent` and `Happened` (23) | 18: the first test that compares a trace of what happened makes them data classes |
-| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (`fold(log)` rebuilds the exact state), 22 (`Session` compares by value, the bot's replay check) |
+| `DiceRolled.rolls` (14.3, slice 16) (23) | 18 (built, 25: every trace compares each `DiceRolled` whole; the croupier's check rolls two) |
+| equality of `RunEvent` and `Happened` (23) | 18 (built, 25: data classes; `RunEventEqualityTest`, `HappenedEqualityTest`) |
+| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (`Session` compares by value) and 30 (the bot's replay check) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
-| a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18: the trace test that makes `RunEvent` a data class compares the opening's `RunStarted` whole |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference. 22: `SeedSource` never gives one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
+| a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22: `SeedSource` never gives one, and `Seed`'s `parse` refuses it at the driver's edge; 30: the bot never makes one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
+| a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26 refuses, as a finding, an adventure whose variant weights (or beat weights) sum past `Int.MAX_VALUE`. No shipped adventure comes near |
+| the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
+| a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
+| the old engine asks `nextDecision` once more before an answer, in `step`'s `pendingDecision` (25) | 19 (built, 26: `pending` asks it, and `step` asks through `pending`; the goblins' count is the old engine's 11, the floor's conditions are asked three times, `WaitingTest` counts each branch) |
+| the test driver `answered` (`run/fixtures/Answering.kt`) pushes the answered decision's frame, over a wait taken off, as the old engine's `answerEvents` does (25) | 19 (built, 26: `step` does it in main code; the driver calls `step` and `start`, and every answered trace gains the answer's own events) |
+| `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22: `Session.answer` takes an option of the pending decision, never a blank one |
+| `Step.Refused`'s three cases carry the parts of the old engine's words, not the words (26) | 21 (built, 28): `replay` throws a refused answer in those words, `ReplayRefusedTest`; 22 renders them for the player |
+| `Input` as a whole has no reader in main code; each case has one (`start`, `step`) (26) | 21 (built, 28): `LogEntry.input` holds either; `replay` and `resume` read it by an exhaustive `when` |
+| `Step.Taken` compares by identity, since `Turn` does (26) | 22, if anyone compares a step whole: 21 compares a turn's parts (`playedOn`) and `Replayed` whole, never a step |
+| `Turn` has no equality; its tests compare its parts (25) | 22: whoever first compares a turn whole; 21 does not (section 28) |
+| the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
+| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | 22, or the UI: no slice to milestone A owns it otherwise. The smart bot's use stays milestone B (D30) |
+| a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
+| a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 22 to 27 (it needs `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun` and content read from the packs); by 31 |
+| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
+| another adventure's save refused (14.3, slice 21) | 23 (section 28): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another; the domain's `Game` knows no adventure id, and the old engine's `loadSave` checks only the system |
+| a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | not ported (14.3); 28 when a save read across a change of rules must not crash |
+| the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -5196,7 +5241,7 @@ the story's `frame` and `state`. It is the module's only package.
 | Member | Reader in main code | Behaviour test now |
 |---|---|---|
 | `Game.apply`, `GameState`, `Stacked`, `RunEvent`, `Happened` | 17 (the opening's `RunStarted`), 18 (`settle`), 21 (`fold`) | `GameRunEventsTest`, `GameStoryEventsTest`, `GameSystemEventsTest`, `GameStateTest` |
-| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 21, 22 (14.4) | `a run differs from one that stands anywhere else` (`GameStateTest`, since the validator round: the fold's tests only ever assert equal states, so an equality that ignored a part passed them); `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
+| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 22, 30 (21 compares them in tests only, section 28) | `a run differs from one that stands anywhere else` (`GameStateTest`, since the validator round: the fold's tests only ever assert equal states, so an equality that ignored a part passed them); `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
 | equality of `Next.Ask` | 18 (`settle` reads `next`) | `asking for the same decision twice is the same ask` |
 | `StoryDecision.Asked.OnOffer` | `offer` | `OfferTest` (its refusal), `OfferAgainTest` (its equality) |
 
@@ -5279,7 +5324,7 @@ Not mutated: the declarations of `RunEvent` and `Happened` (classes with no beha
 | 17 (built, 24) | `Game` takes the adventure; `Game.opening` gives `RunStarted(GameState(play dice, the opening's frames pushed last first, adventure.begin(), system.createRun(setup)))`. |
 | 18 | `DiceRolled.rolls`; `RunEvent` and `Happened` data classes with the first trace test; `settle` folds a result's events in order through `Game.apply`, with a test that sees two swapped. |
 | 19 | Answering goes through `Decision.answered`, never `decision.resume.answered`. |
-| 21, 22 | The first readers in main code of `GameState`'s equality: `fold(log)` rebuilding the exact state; `Session` compared by value. |
+| 21, 22 | 21: built (section 28), but with tests only: `FoldTest`, `ResumeTest` and `ReplayTest` compare the folded and replayed state whole; 21's main code compares no state. The first readers in main code are 22 (`Session` compared by value) and 30 (the bot's replay check). |
 
 ### For the D&D track, when it merges this
 
@@ -5396,11 +5441,19 @@ frame     -> adventure, scene, state
 
 ### Architecture changes
 
-For the architecture document when its branch merges (not edited here):
+Made in `architecture.md` by the merge of the architecture branch (`69a7853`, `aff3b0c`); slice 17's validator round
+checked them against the baseline:
 
-- Section 3.6: `run.start` is built and holds `Seed` and the opening, an extension over `Game`. Its edges:
-  `run.start -> run.state, story.frame` and the kernel packages above.
-- `run.state` gains an edge, `run.state -> story.adventure`, since `Game` holds the adventure.
+- Section 3.6: `run.start` is built and holds `Seed` and the opening, an extension over `Game`. The two packages'
+  edges, as the generated baseline (section 3.7) gives them:
+
+  ```
+  run.start -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
+               kernel.system, run.state, story.frame
+  run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
+               story.adventure, story.frame, story.state
+  ```
+- `run.state` gained `run.state -> story.adventure`, since `Game` holds the adventure.
 - Section 4.1 and 14.1: `Game(system, adventure)` binds the adventure's four classes to the system's, as planned.
 - Section 6: the opening puts the start scene's entry at the bottom of the stack and each variant's frame above it;
   it gives `RunStarted` and settles nothing (settling is slice 18; `start`, the opening settled, slice 19).
@@ -5440,9 +5493,13 @@ For the architecture document when its branch merges (not edited here):
 
 ### Deliberate differences from the old engine
 
-- **An empty seed is refused.** The old engine opens a run from `""` (oracle row "an empty seed"). Its seeds come
-  from the shell's random eight characters or a save's `z.string()`; a run's seed is what replays it, and an empty one
-  is no seed. A seed of spaces, a tab or one letter opens as in the old engine (oracle rows).
+- **An empty seed is refused.** The old engine opens a run from `""` (oracle row "an empty seed"), and one of its
+  paths makes one: the text-play script takes `{"restart": ""}` and passes the empty seed on, since the headless driver
+  defaults only a missing seed. Kotlin refuses it because nothing old has to keep working: its saves are a clean break
+  and its drivers are new, and a run's seed is what replays it, which an empty one does poorly. The drivers owe the
+  refusal at their edge: slice 22 (`SeedSource`, and `Seed`'s `parse`) and slice 30 (the bot's seeds), beside the
+  `parse` owed to 22 and 28 (section 24, slice 17's validator round). A seed of spaces, a tab or one letter opens as in
+  the old engine (oracle rows).
 - **What the old engine's "Not enough companions to fill the party" guards cannot happen**: `Party` cannot be built with too few
   (slice 8), so there is no such error.
 - Not ported, as planned: `partyIds` and `companions` in the state (the party view, Later), `story.variants` (slice
@@ -5452,7 +5509,7 @@ For the architecture document when its branch merges (not edited here):
 
 | Member | Reader in main code | Behaviour test |
 |---|---|---|
-| `Seed`, its `toString` | the opening; 21 (`Save.Header.seed`) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
+| `Seed`, its `toString` | the opening; `Save.Header.seed` (21, built) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
 | `opening` | 19 (`start`) | `OpeningTest`, `OpeningStackTest`, `OpeningWorldTest`, `OpeningPartyTest`, `OpeningSettingsTest` |
 | `Game.adventure` | the opening | every opening test |
 | `Adventure.party`, the story's `opening`, `SystemSetting.resolve`, `SystemDefinition.settings`, `RunSetup` | the opening (their first reader in main code) | as above |
@@ -5549,12 +5606,927 @@ killed (`v16.out`).
 |---|---|
 | 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
 | 19 | `start(seed, settings)` is the opening settled. |
-| 21 | `Save.Header.seed` is a `Seed`. |
-| 22, 28 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read). |
+| 21 | Built (section 28): `Save.Header.seed` is a `Seed`. |
+| 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). |
 
 ### For the D&D track, when it merges this
 
 - `createRun(setup)` is now called: the player first (`ActorId.PLAYER`, "You", `Player`), then each companion drawn
   (`companion-1`, … by name, `Companion`), the settings resolved against the system's own, and the world dice after
   the companions' draws and before the variants'. A D&D setup that rolls changes which variant options come out.
+- Nothing of the seam changed.
+
+### Slice 17, validator round
+
+The opening matched the old engine on every one of the validator's 123 openings, roll by roll; what it failed were
+gaps in the tests. Tests, this plan and its oracle only (`slice17v/oracle-v.ts`, `oracle-v.out`, scratchpad
+`/private/tmp/claude-501/s/881077021664/scratchpad/`). Made before slice 18's work.
+
+1. **Two companions of one name were both kept by nothing a test saw**: the companions de-duplicated by name lived.
+   `OpeningPartyTest.two companions of one name both join the party` draws a party of five from Ann, Ann, Bo and Cy
+   (`ANN_ANN_BO_AND_CY`): from `oasis` Ann, Ann, Cy, Bo, and from `gate` Ann, Ann, Bo, Cy, as the old engine gives.
+   The mutant `.distinctBy { it.name }` on the companions dies by it (`slice17v/v17.out`).
+2. **`SeedTest` caught a refusal by hand and held two behaviours.** It is `an empty seed is refused`
+   (`assertFailsWith`) and `a seed of one character is accepted` (a space, a tab, one letter, each reading as itself).
+3. **The reason for refusing an empty seed was wrong**: the old engine's text-play script does make one. Corrected
+   under the deliberate differences above, with the refusal owed to the drivers, 22 and 30 (14.4).
+4. **`OpeningStackTest`'s comment had the running order backwards** (the cargo's frame runs first, then the guard's,
+   then the weather's) and named a storm no seed there rolls. Corrected.
+5. **Architecture**: `architecture.md` lists the opening as built everywhere (sections 3, 3.6, 4, 4.1, 5.4, 6); the
+   architecture changes above now give `run.state`'s and `run.start`'s edges in full, as the baseline has them.
+6. **The story's opening was pinned only as `caravan.begin()`.** `OpeningTest.a runs story opens at no scene with
+   what the party carries and how each npc is disposed` reads the story's own readers against the oracle: no scene,
+   two water, the guide at 1, the cook at 0, the rival at -1.
+7. **Tidied**: `OpeningPartyTest`'s `the rule system is set up once a run` repeated `OpeningWorldTest`'s first test and
+   is gone, and with it `HouseRules.setups`, which nothing else read; a stray blank line in `OpeningTest`.
+8. **Recorded in 14.4**: a variant's weights sum as an `Int` (26 refuses a sum past `Int.MAX_VALUE`, a deliberate
+   difference); the party view's field is optional in a saved payload when it comes.
+
+Tests: run 38 (was 36: the party of one name and the story's readers added, the seed's test split in two, the
+repeated setup test deleted).
+
+## 25. Slice 18 in detail
+
+Settling: a new package, `run.turn`, in `domain/run`. Not split. One oracle, `slice18/oracle-settle.ts` (output
+`oracle-settle.out`, 106 cases, 1,183 trace lines), which runs the old engine's `startRun` and `step` (both end in its
+`settle`, which is not exported) over the caravan of slice 17 (cargo first with the riders' beat; the default
+variants, three seeds), the fixture adventures `goblin-ambush` and `haunted-house` loaded from `tests/fixtures` (six and
+seven seeds, answered through to their ends), the casino (an adventure of the run's own) under the croupier (a
+scripted rule system whose twin is `run/fixtures/Croupier.kt`), and a count down that finds the work limit's edge. It
+prints each trace as the Kotlin tests spell it, how many times the system was asked for a decision of its own, the
+decision the run stopped on, and what each croupier handler was handed. The old engine pushes an empty
+`story:applyEffects` frame where Kotlin pushes nothing (slice 8): the trace keeps a copy of the stack and drops such a
+push and the pop that takes it off (one case, the lost brawl, drops two events). Scratchpad:
+`/private/tmp/claude-501/s/881077021664/scratchpad/slice18/`; the Kotlin expected values are filled from the output by
+`gen.py` over the templates in `tpl/`.
+
+### What was built
+
+```kotlin
+// run.turn
+fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.settle(
+    state: GameState<S, F, R, E>,
+    events: List<Happened<S, F, R, E, V>>,           // what brought the run to state, already folded
+): Turn<S, F, R, E, V>
+class Turn<out S, out F, out R, out E, out V> internal constructor(
+    val state: GameState<S, F, R, E>, events: List<Happened<S, F, R, E, V>>, val pending: Pending<F, R>?)
+sealed interface Pending<out F, out R> {
+    data class OfStory(val decision: Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>)
+    data class OfSystem<out F, out R>(val decision: Decision<F, R>)
+}
+internal class SystemRules<S, C, N, F, E, P, V, R>(system, state: S, dice: Dice) : Rules<E, P, C, N, SystemResult<V, F, R>>
+
+// run.state
+data class RunEvent.DiceRolled private constructor(val rolls: List<Dice.Roll>, val dice: RngState)   // invoke copies; no rolls refused
+data class RunEvent.RunStarted, data class RunEvent.FramePushed, data class Happened.OfRun / OfStory / OfSystem
+```
+
+- **The loop.** At most 10,000 pieces of work, each folded through `Game.apply` before the next. Each piece has its
+  own `SeededDice` from where the play dice stand, handed to the story, to `SystemRules` and to `runFrame` alike, and
+  `SystemRules` is made with the system's state as the run stands. In order: an ended story stops the run with
+  nothing pending; a system frame on top runs through `runFrame`; a system's decision waiting on top stops the run on
+  it; with a story frame or nothing on top the system is asked `nextDecision`, and a decision stops the run on it;
+  else a story frame on top runs through `Adventure.run`; else the scene is asked, and a decision stops the run on it
+  while `Ending` and `DeadEnd` are recorded as `AdventureEnded`. Past the limit: "The game did not settle within 10000
+  steps. A handler is probably looping."
+- **What a piece records**, in this order: `FramePopped`; `DiceRolled(rolls, dice)` when the piece rolled; the
+  system's occurrences as it gave them; the story's events; the director pushed when the system told of a
+  `GmOpportunity`; then what the system wants next (`Next.Run` as `Stacked.System`, `Next.Ask` as `Stacked.Waiting`)
+  and the story's frames after it, pushed last first. A system frame's piece is recorded the same way, with no
+  story part.
+- **`SystemRules`**: `holds` asks `system.holds(predicate, state)`; `apply` and `start` hand the state and the piece's
+  dice to `applyEffect` and `startEncounter`; `resolve` calls `resolveCheck` with the state and the dice the story
+  hands on, and makes the check's `made` of the `CheckResult`'s events and `next`.
+
+### Architecture changes
+
+Made in `architecture.md` in this slice: `run.turn` is built (sections 3, 3.6, the module table), with the edges
+
+```
+run.turn -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
+            run.state, story.frame, story.scene, story.state
+```
+
+`SystemRules` is built and implements the story's `Rules` (section 4); `Game`'s settling is an extension in `run.turn`
+(4.1); `Turn` and `Pending` join the game state view (5.4, `ArchitectureSettings.kt`); section 6's settle is drawn as
+built, with the policy left planned for 20, and two of section 8's open points are settled. `kotlin/CLAUDE.md`'s
+layout line for `domain/run` names settling.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **Not split.** The plan's cut ("18a without system frames") would leave a branch of the stack's `when` with no
+   behaviour, and the work limit, the system's decisions and the goblins' traces all need system frames.
+2. **The run stops on a `Pending`**, the scene's decision or the system's, a sealed pair where the old engine has one
+   `Decision`: the two are of two families of frames, and slice 19 answers each with its own frame without a type test.
+   The scene's is held as its `Decision`, not as `StoryDecision.Asked`, which compares by identity.
+3. **The system's own decisions are asked for here.** The old engine asks `nextDecision` whenever its own frame is not
+   on top, a story frame included (17's validator note). `settle` does the same, and any decision stops the run, as a
+   decision waiting on top does. The old engine answers one for an actor who is not the player with the policy; that
+   is slice 20's, and until then such a decision stops the run too (14.4). No system on this branch gives one: d6
+   asks for none and its cost is the player's. The counts are compared: the old engine asks 12 times settling the
+   caravan's opening with the riders, 10 times settling the goblins' first fight (11 in the oracle: `step` asks once
+   more before the answer, 19's).
+4. **`settle` takes the events that brought the run to the state it is handed** and keeps them first, as the old
+   engine's `startEvents`; it does not fold them again.
+5. **The director is read off what the system made**, `Told(GmOpportunity)` among `made.events`, where the old engine
+   reads it off all the piece produced; the story never tells one, so the two agree.
+6. **`resolve` rolls on the dice the story hands it**, which are the piece's: `Rules.resolve` takes the dice, and the
+   story hands on the dice `settle` gave it. Rolling on the dice `SystemRules` holds is the same object (an
+   equivalent mutant, below).
+7. **`resolveCheck`, never `decideCheck`**: `decideCheck` is `protected`, so `SystemRules` cannot call it; the compiler
+   is the pin. The oracle's croupier, a plain object, gives an outcome none of its own ("bust") and the old engine
+   fails later, on "No result covers the outcome"; Kotlin's `resolveCheck` refuses it first (slice 9), so no test was
+   written for it.
+8. **`DiceRolled` refuses no rolls.** The old engine records one only when something rolled.
+9. **`runFrame`'s state is pinned here**, not in 20 (14.4): the mutant handing it the state the settle began with
+   lived until the croupier recorded the marks each deal is run with.
+10. **The scene is asked through a `SystemRules` with the piece's dice**, though asking rolls nothing.
+11. **Answering is the test driver's** (`Answering.kt`): it pushes the decision's frame, over the wait taken off where
+    one waited, as the old engine's `answerEvents`, and settles from there with no events handed in. The oracle's
+    traces of an answer drop the answer's own events to match. Slice 19's `step` is the main code for it.
+12. **The plan's other oracle sources.** "The story test adventures" (the ford, the manor, the gatehouse and the rest)
+    live in the story's test sources, which `domain/run`'s tests cannot see; the casino, the goblin ambush, the haunted
+    house and the caravan stand in for them here. Of the old engine's "story rules" tests, settling holds the encounter
+    finished before the choice's remaining effects (the goblins' traces), the outcome matched through a group (a hit
+    reaching `notMiss`), the dead end (the vault), the beat that fires once (the riders, the footsteps, the pit boss), the
+    director's turn on a game master's opening (a d6 miss, the croupier's lost roll), and the system's story effect and
+    predicate (the luck gained, the back room, the footsteps' luck). The goto that lands last, the clock's threshold
+    that fires once and overrules the choice's goto, the threshold with nothing left to do and the clock's cap are the
+    story's own frames' and are held by the story's tests (`ApplyEffectsTest`, `ApplyEffectsClockTest`,
+    `PlaythroughTest`); no trace here crosses a threshold (no haunted seed brings the dread to three). An encounter fled
+    with nothing planned for it is traced (the casino's brawl). "Stops a handler that never settles" is the work limit's
+    two tests, at its edge.
+13. **`Told(PartyDefeated)` changes nothing in settling**, as in the fold (merged at `2754e9b`); following it with
+    `AdventureEnded(Defeat)` is slice 20's.
+
+### Deliberate differences from the old engine
+
+- **No empty effect frame** (slice 8): compared after dropping them (above).
+- **A narrative event is not handed to the system's `applyEvent`** (slice 10); the croupier's twin folds only its own.
+- **The work limit is thrown as an `IllegalStateException`** with the old engine's words.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `settle`, `Turn`, `Pending` | 19 (`start`, `step`), 22 (`Session`) | every `turn` test |
+| `SystemRules` | `settle` | `SystemRulesTest` and the traces |
+| `DiceRolled.rolls` | the log (21, built: kept in `LogEntry`), 28 (saves) | every trace; `RunEventEqualityTest` |
+| equality of `RunEvent`, `Happened`, `Pending` | 22, 30 (slice 19's `step` compares only the pending decision's id, section 26; 21 compares logs and a resumed run's pending whole in tests only, section 28) | `RunEventEqualityTest`, `HappenedEqualityTest`, `PendingTest`, and every trace |
+| the seam parameters pinned by the compiler only until now: `applyEffect`'s and `startEncounter`'s state and dice, `startEncounter`'s options, `runFrame`'s state and dice | `SystemRules`, `settle` | `SystemRulesTest` |
+
+### Oracle
+
+| Cases | What |
+|---|---|
+| 2 + 6 | the caravan with the riders, `oasis`, opened and answered; the default caravan from `gate`, `oasis`, `dune`, through to the well |
+| 20 + 2 | the goblin ambush from `road`, `ambush`, `crows`, `pines`, `elder` through each cost to the end; from `home` to the village |
+| 26 | the haunted house from `hallway`, `cellar`, `dread`, `rose`, `ash` by the cellar door; from `hallway` and `letter` by the caretaker |
+| 46 | the casino under the croupier: bets marked or not, marked and dealt, a bet that wants two counts, asks then counts and counts then asks; rolls for the house marked and counting, after the bets, lost with an opening and without; a brawl won, lost, fled and after the bets; the back room, the vault, the street; cash in between the bets, after a count, before the floor and with nothing stacked |
+| 1 + 3 | a roll that comes out none of the croupier's outcomes; the work limit's edge (a count from 9,996 and 9,997 settles, from 9,998 is stopped) |
+
+The Kotlin tests compare 434 trace lines of 29 traces against it, every `DiceRolled` whole, and the decision each
+turn stopped on. The expected story at the opening is `caravan.begin()`, held to the old engine by the story's tests.
+
+### Tests
+
+Kernel 217, story 201, run 94 (was 38 after slice 17's validator round, 39 with the merged `PartyDefeated` test), d6
+21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `turn/SettleOpeningTest.kt` | `a settled opening starts with the run as it was opened`; `the variants run last listed first and a beat fires where one of them leads before the next runs`; `an opening with no beat to fire does what each variant rolled and comes to the start scene`; `a settled opening stops on what the start scene offers` |
+| `turn/SettleGoblinAmbushTest.kt` | `a missed look at the treeline is fought out before the party comes to the fight`; `driving the goblins off gains luck and ends the adventure on the safe road`; `a round won through stops the fight on what it costs`; `a cost paid in luck beats the foe and the fight goes on to the next cost`; `a cost paid in time fights the foe again until the encounter ends`; `a look at the treeline that spots the ambush goes straight to the fight`; `turning back to warn the village ends the adventure there`; `each turn of the ambush stops on the decision that comes next` |
+| `turn/SettleHauntedHouseTest.kt` | `a settled opening sets the ghosts mood before the party enters the hallway`; `rising dread with luck to spare cuts the story to the footsteps above`; `rising dread with no luck to spare cuts to nothing`; `talking the caretaker round reveals her letter on the way to the cellar door`; `a lock forced cleanly gets the party out onto the lane`; `a lock forced at a cost raises the dread on the way out`; `a lock that will not give seals the doors`; `each turn in the house stops on the decision that comes next` |
+| `turn/SystemRulesTest.kt` | `each system effect is handed the run as the effects before it left it`; `the rule systems own frame is run with the run as it stands`; `each system effect rolls once on the play dice and the roll is recorded`; `an encounter starts with what the adventure planned for its end and the run as it stands`; `a check is resolved with the run as it stands and the play dice`; `a condition is answered by the run as it stands`; `the scene asks the rule system each condition once with the run as it stands` |
+| `turn/SettleOrderTest.kt` | `what the rule system made of a check comes before what the story made of it`; `what the rule system wants after an effect runs before the effects still to come`; `what the rule system wants at the start of an encounter runs before the story waits for its end`; `an opening for the game master gives the director a turn once all that follows is done`; `an encounter lost that the adventure planned nothing for does nothing once it ends`; `an encounter fled that the adventure planned nothing for goes back into the scene it began in`; `a decision the rule system asks first stops the run before anything it wants after it`; `a decision the rule system asks after a frame stops the run once that frame has run` |
+| `turn/SettleSystemDecisionTest.kt` | `the rule system is asked for a decision of its own before the story does anything more`; `the rule systems own frames run before it is asked for a decision of its own`; `a decision the rule system asks for stops an opening before its first piece of work`; `a decision the rule system asks for stops the run before the scene is asked what it offers`; `the rule system is asked for a decision of its own once before each piece of the storys work`; `the rule system is never asked for a decision of its own while its own frame is on top` |
+| `turn/SettleStopsTest.kt` | `a scene with no choices ends the adventure`; `a scene whose every choice is closed ends the adventure at a dead end`; `a run whose story has ended settles to nothing more than what brought it there`; `a run settles in as many pieces of work as the limit allows`; `a run that needs one piece of work more than the limit is stopped as looping` |
+| `turn/TurnTest.kt`, `turn/PendingTest.kt` | `a turn keeps what happened when the callers list changes`; `two decisions a run stopped on that ask the same are equal`; `a decision a run stopped on differs from one that asks anything else` |
+| `state/RunEventEqualityTest.kt`, `state/HappenedEqualityTest.kt` | `two run events that say the same are equal`; `a run event differs from one that says anything else` (a run started elsewhere, the rolls the other way round, one roll fewer, the dice stopped elsewhere, another frame); `rolled dice keep their rolls when the callers list changes`; `dice that rolled nothing are refused`; `two things that happened alike are equal`; `something that happened differs from anything else that happened` |
+
+Fixtures: the croupier (`Croupier.kt`: a scripted rule system with d6's checks, encounters, effects and predicates,
+rolling one d6 for an effect or an encounter and two for a check, recording what each handler was handed and the marks
+each deal runs with, and asking the player to cash in from a number of marks), the casino, the goblin ambush and the
+haunted house by hand (`Casino.kt`, `GoblinAmbush.kt`, `HauntedHouse.kt`), the caravan's riders, `Story.kt`,
+`Trace.kt`, `Fights.kt`, `Shown.kt`, `Answering.kt`; `WatchedSystem` counts the decisions it is asked for.
+
+### Mutation pass
+
+One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice18/clone`, `clone2`), never in the
+worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut.py`, `mut2.py`; list `muts.py`
+(`muts18.json`, split `muts18a.json`, `muts18b.json`); verdicts with every killing test in `muts18a.out`,
+`muts18b.out`, `rerun18.out` and `twice18.out`.
+
+**Own: 86 mutants, 84 killed, 2 equivalent.**
+
+- The loop, 28: the ended check gone; the dice from the settle's start or one set for the whole settle; the rules, the
+  frame, the story and the system's decision on the settle's start state, the rules, the frame and the story on dice
+  of their own; a waiting decision lost or run on; no decision asked over a story frame or on an empty stack, or one
+  asked over the system's frame; the offer on the settle's start, its decision lost; an ending as a dead end and back,
+  an ending told nothing; the limit one less and one more, another message; the fold skipped; the events handed in
+  dropped, reversed, their last dropped; each event put first.
+- What a piece records, 26: nothing popped, popped last; the rolls not recorded, recorded when there are none,
+  reversed, only the first, only the last; the story's events before the system's; the system's reversed, its first
+  dropped, all dropped; the story's reversed, its last dropped; the director never, always, for any telling, above
+  what comes next; the system's next under the story's frames, reversed, its first and its last dropped; nothing
+  reversed; the story's frames reversed, their first and their last dropped; each push once.
+- `SystemRules`, 11: `holds` negated; `resolve` on the dice it holds, on other dice; its events or its next dropped or
+  reversed; `apply` and `start` on other dice; the options with the stand-off flipped, with no flight.
+- Each collaborator called twice, 10 (`twice18.json`): `applyEffect`, `startEncounter`, `resolveCheck`, `holds`,
+  `runFrame`, `nextDecision` over a story frame and on an empty stack, `Adventure.run`, `offer`, and each event folded
+  twice. All killed; `holds` and `offer` twice only by `the scene asks the rule system each condition once with the run
+  as it stands`, added for them.
+- The types, 11: `Turn`'s events not copied; `Pending`'s two cases not data classes; the rolls not copied; no roll
+  accepted; `DiceRolled`, `RunStarted`, `FramePushed` and the three `Happened` cases not data classes.
+
+Survivors on the first run, and what came of each (`rerun18.out`):
+
+- **Closed: the frame run on the settle's start state.** No test system read the state a frame is run with. The
+  croupier now records the marks each deal is run with (`the rule systems own frame is run with the run as it stands`).
+- **Closed: the events handed in, reversed or their last dropped.** Every test handed in one event or none. The ended
+  story's test hands in two.
+- **Closed: each push once.** No piece pushed two equal frames; a bet now wants two counts alike.
+- **Closed: the check's events and next reversed in `SystemRules`.** No check gave two of either; the croupier's lost
+  roll now tells of an opening and then marks, and its counted roll wants a count from one and then another.
+- **Equivalent: the story's frames reversed.** No story frame gives two frames in one result (an effect leaves what is
+  still to happen in one frame; a check, an encounter, an entry, the director and the end of an encounter give one),
+  so there is no order to reverse (14.4).
+- **Equivalent: `resolve` rolling on the dice `SystemRules` holds.** The story hands on the dice `settle` gave it,
+  which are those `SystemRules` holds.
+
+**Carried:** slice 16's 46 (`carried16.json`, two of them respelt for the branch `PartyDefeated` joined in
+`Game.apply`): 46 killed. Slice 17's 44 (`carried17.json`): 43 killed and the one equivalent of section 24, the
+settings in the other order. Both were run again on this tree because their tests and fixtures changed here (the
+caravan's builders, `WatchedSystem`, `DiceRolled` in the fold's test); verdicts in `carried16.out` and
+`carried17.out`.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 19 | `step` builds the answer's events (the test driver's today) and settles from them; `pending` asks `nextDecision` as the old engine's `pendingDecision` does; `start` is the opening settled, which `started` in the test fixtures does today. |
+| 20 | Built (section 27): a decision for an actor who is not the player, waiting on top or from `nextDecision`, is answered by `decidePolicy` with the piece's dice recorded; `PartyDefeated` ends the adventure in defeat. |
+| 21 | Built (section 28): `LogEntry` keeps each turn's events, `DiceRolled.rolls` among them; `replay` gives them again, and `ReplayTest` compares them whole. |
+
+### For the D&D track, when it merges this
+
+- `settle` asks `nextDecision` whenever the system's own frame is not on top, a story frame included. Since slice 20
+  (section 27) it stops only on the player's decision and answers another actor's by `decidePolicy`.
+- `applyEffect`, `startEncounter` and `runFrame` are handed the state as the run stands before that piece and the
+  piece's own dice, whose rolls are recorded; a D&D effect that rolls is replayed by them.
+- A `CheckResult`'s events and `next` reach the run in the order the system gives them, before the story's own.
+- Nothing of the seam changed.
+
+### Slice 18, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator18/`) matched settling with the old engine
+on 2,490 trace lines of its own and failed the slice on test gaps. Fixed after slice 19 (section 26), so the new tests
+go through `step`; expected values from `slice19/oracle-validator18.ts` (`base.ts` and `cases18v.ts`, output
+`oracle-validator18.out`, 9 cases, 36 trace lines).
+
+- **Rule 7**: `SystemRulesTest`'s comment on the extra ask before an answer named the old engine; slice 19 had already
+  reworded it in the domain's terms.
+- **The state `nextDecision` is asked with on an empty stack** (`nd-stale-state-empty`, survived):
+  `the rule system is asked for a decision of its own with the run as the work before left it`: the croupier asks
+  from one mark on, a cash-in whose deal marks is answered from no marks with nothing else stacked, and it is asked
+  again.
+- **The director after an opening told anywhere** (`director-on-first-only`, survived):
+  `an opening for the game master told after another event still gives the director a turn`, the check telling of a
+  mark and then of the opening.
+- **The work limit's edge with an ending** (`ended-also-after-piece`, survived): `a run whose end is the last piece of
+  work the limit allows is stopped as looping`. On the street a countdown from 9,997 makes the end the 10,000th piece
+  of work, and the old engine throws, since it looks for the end only before a piece (from 9,996 it settles; on the
+  floor 9,997 settles and 9,998 throws).
+- **Lines over 120 characters** wrapped in the run's main and test sources and `ArchitectureSettings.kt`; `pending`'s
+  scene question moved into a private `offered(state)` to fit, behaviour unchanged.
+- **Recorded**: `PartyDefeated` under this section's deliberate differences until slice 20 (removed there, section 27); the KDoc of
+  `NarrativeEvent.PartyDefeated` says the run keeps it as changing nothing and that the run loop is to end the
+  adventure on it; `settings.gradle.kts`'s "To come" for `domain/run` names the system's own turns and the log, not
+  the turn loop; the S7 row of 14.2 notes D&D's `policy: true` player decisions.
+
+Mutants: the validator's 86 (`v18a.json`, `v18b.json`, from its `muts.json`) run on this tree: 84 killed, the three above each by its new test alone (`v18a.out`), and the two equivalents of the slice's own pass (the story's frames reversed; `resolve` on the dice `SystemRules` holds). Slice 19's
+mutants of `pending`'s scene question, respelt for `offered` (`wait19.json`): 6, all killed (`wait19.out`).
+
+Tests: run 130 (127 after slice 19); 131 with `starting a run sets it up with the rule system once`, added after it.
+
+## 26. Slice 19 in detail
+
+Answering and the start: `Input`, `Game.pending`, `Game.step`, `Step` and `Game.start`, in `run.turn`. Two oracles,
+in `/private/tmp/claude-501/s/881077021664/scratchpad/slice19/`: slice 18's `oracle-settle.ts` run again on this tree
+(`oracle-settle.out`, identical to slice 18's: 106 cases, 1,183 trace lines, whose traces of an answer already hold the
+answer's own events), and `oracle-answer.ts` (`base.ts`, slice 18's printing and the croupier, then `cases.ts`;
+output `oracle-answer.out`, 40 cases, 83 trace lines): the old engine's `pendingDecision` over thirteen states of the
+casino (each top of the stack, with the croupier asking and not, ended), `step`'s refusals (17 cases: nothing waiting
+in four ways, another decision in six, an option not offered in six, of the scene's and of the system's), and ten
+answers taken (the croupier's cash-in from a wait on top, from `nextDecision` over the story's frame, before the floor
+and with nothing stacked; the floor's bet by id and the bar's three choices by place; the goblins' first cost; turning
+back to the village). Each prints the refusal's words or the whole trace, how many times the system was asked for a
+decision of its own, what the croupier was handed, and what the run waits on after a refusal. The Kotlin expected
+traces of the settle tests are regenerated from `oracle-settle.out` by `gen19.py`, slice 18's `gen.py` without the line
+that dropped an answer's own events, over slice 18's templates (`tpl/`).
+
+### What was built
+
+```kotlin
+// run.turn
+sealed interface Input {
+    data class Start private constructor(val settings: Map<SystemSetting.Id, Option.Id>)  // invoke copies
+    data class Answer(val decision: String, val option: Option.Id)                          // a blank decision refused
+}
+fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.pending(state: GameState<S, F, R, E>): Pending<F, R>?
+fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.step(
+    state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V>
+fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.start(seed: Seed, start: Input.Start): Turn<S, F, R, E, V>
+sealed interface Step<out S, out F, out R, out E, out V> {
+    class Taken<…>(val turn: Turn<S, F, R, E, V>)
+    sealed interface Refused : Step<Nothing, Nothing, Nothing, Nothing, Nothing> {
+        data object NothingWaiting
+        data class AnotherWaiting(val waiting: String, val answered: String)
+        data class NotOffered(val option: Option.Id)
+    }
+}
+```
+
+- **`pending(state)`**, read off the state alone: none once the story has ended, asking nothing; the system's decision
+  waiting on top, asking nothing; none under the system's own frame, asking nothing; with the story's frame on top,
+  what `nextDecision` gives, or none; with nothing on top, what `nextDecision` gives, else what the scene offers
+  (`Ending` and `DeadEnd` are none: only settling records the end). The scene is asked through a `SystemRules` over
+  the state's system and play dice, as settling asks it; asking rolls nothing.
+- **`step(state, answer)`**: refused, in this order, when nothing waits (`NothingWaiting`), when the decision waiting
+  has another id (`AnotherWaiting(waiting, answered)`), when the decision does not offer the option (`NotOffered`).
+  Otherwise the answer's events are `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of the
+  decision's frame for the answer (`Decision.answered`): `Stacked.Story` for the scene's, `Stacked.System` for the
+  system's. They are folded and handed to `settle` as what brought the run there, so the turn's events begin with
+  them: `Taken(turn)`. A refused answer changes nothing: the state is a value, and nothing of the decision runs.
+- **`start(seed, start)`**: `settle(opening.state, [RunStarted])`, the opening with `start.settings`.
+- **The test driver** (`fixtures/Answering.kt`): `started` calls `start` with nothing chosen, `answered` calls `step`
+  with the id of the decision the turn stopped on and fails the test on a refusal. `fixtures/Choices.kt` builds the
+  frame a scene's decision gives for an answer through a one-scene adventure, since `StoryFrame.ResolveChoice`'s
+  constructor is the story's own.
+
+### Architecture changes
+
+Made in `architecture.md`: `run.turn` gains the edge `run.turn -> run.start` (`start` settles `opening`), drawn in
+3.6's flowchart and import note and in the generated graph; 3.6's planned table keeps only the system's own turns for
+`run.turn`; section 4's `Game` box, 4.1's `Game` row and 5.4's prose name `pending`, `step` and `start`; `Input` and
+`Step` join the game state view (`ArchitectureSettings.kt`); section 6 draws `step` as built, with `pending`'s branches,
+the three refusals in their order and the answer's events, and settles the open point of what an answer records
+(section 8). `kotlin/CLAUDE.md`'s layout line for `domain/run` names the turn.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **`pending` asks the system's `nextDecision`**, which the plan's line ("the decision on top of the stack, else the
+   story's") leaves out and the old engine's `pendingDecision` does (14.4, from 25). `step` asks through `pending`, so
+   an answer asks the system once more before it settles: the goblins' first answer asks 11 times (10 in settling), the
+   floor's condition is asked three times over a bet and a return from the bar (once more when the bet is checked).
+   Both counts are the old engine's.
+2. **`step` refuses for the first thing wrong**, the id before the option: an answer to another decision with an option
+   that is none either is `AnotherWaiting`, as the old engine says "Expected an answer to …".
+3. **The result is `Step`**: `Taken(turn)`, and `Refused` a sealed interface of the three reasons, where the plan has
+   `Stepped(turn)` or `Refused(reason)`. A refusal holds no state: the state handed in is a value and is the state as
+   it was. The reasons hold the parts of the old engine's words, not the words (14.4).
+4. **`start(seed, Input.Start)`**, where the plan has `start(seed, settings)`: the start input is then read in main code
+   (rule 5); the seed is not an input, as in the old engine, whose start input holds only the settings (it is the
+   save's header, 21).
+5. **What an answer records**, open in the architecture's section 6: the old engine's `answerEvents`, the pop of a
+   decision that waited on top and the push of its frame. No event names the answer; the log keeps the input (21).
+   The pop is decided by an exhaustive `when` over the top of the stack, not by comparing it to the decision.
+6. **`Input` moves to `run`** (section 0.3): `run.turn.Input`, with both cases.
+7. **`wouldEnd` and `typedAnswer`** are not ported: the first is the smart bot's (milestone B, D30), the second S8.
+
+### Deliberate differences from the old engine
+
+- **A blank answer cannot be built.** `Input.Answer`'s option is an `Option.Id`, which refuses a blank id, and its
+  decision id refuses a blank one: the old engine refuses `""` as `Unknown option ""` or another decision. The driver
+  that builds an answer takes the option from the decision (22).
+- **The refusal's words are not held** (above); whoever shows one renders them (14.4).
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `Input.Start`, `Input.Answer` | `start`, `step` | `StartTest`, every `turn` test through the driver, `InputTest` |
+| `Input` | `LogEntry`, `replay`, `resume` (21, built) | `InputTest`, `ReplayTest`, `ResumeRefusedTest` |
+| `pending` | `step`; 22 (`Session.pending`) | `WaitingTest` |
+| `step`, `Step` | 22 (`Session.answer`) | `StepTest`, `StepRefusedTest`, `StepRefusedEqualityTest`, the driver |
+| `start` | 22 (`StartRun`) | `StartTest`, `SettleOpeningTest`, the driver |
+| `Croupier.decided` (test) | | `WaitingTest` |
+
+### Oracle
+
+| Cases | What |
+|---|---|
+| 106 | slice 18's, run again: the same output, now compared whole (the answers' own events kept) |
+| 13 | `pendingDecision`: a wait on top, alone and over the system's frame with the croupier asking; the system's frame on top, asking and not; the story's frame on top, asking and not; nothing on top, asking, not (the floor, with no marks and with two), a scene with no choices, every choice closed; ended, with nothing and with a wait on top |
+| 17 | refusals: another decision than the floor's, with an option that is none too, the cash-in's while the floor waits, the floor's while the cash-in waits, the road's while a cost waits, another than the road's; options `99`, `vip` (closed), `0` (by place, every choice having an id), `fold` (to the cash-in), `giveUp` (to a cost), `99` to the road; nothing waiting with the system's frame on top, with the story's frame on top, once the casino and the goblins have ended |
+| 10 | answers taken: the cash-in between the bets (over the story's frame), before the floor (over its entry), with nothing stacked, waiting on top; the floor's bet; the bar's `0`, `1`, `2`; the goblins' first cost; the village |
+
+The Kotlin tests compare 33 traces whole (the 29 of slice 18, each answered one now with the answer's events first,
+and four of `StepTest`) and every `DiceRolled` in them, and the refusals and pending decisions of the cases above.
+The settle traces are unchanged but for those first lines: generating every template with slice 18's `gen.py` and with
+`gen19.py` from the same output differs only by them, and by the test of a cash-in with nothing stacked, whose
+expected trace was written by hand as the settle's alone (`[popped]`) and is now the oracle's.
+
+### Tests
+
+Kernel 217, story 201, run 127 (was 94), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `turn/WaitingTest.kt` | `a run whose story has ended waits on nothing and asks the rule system nothing`; `a run waits on the rule systems decision on top and does not ask it for another`; `a run with the rule systems own frame on top waits on nothing and asks the rule system nothing`; `a run with the storys frame on top waits on a decision the rule system asks for once`; `a run with the storys frame on top and nothing asked for waits on nothing`; `a run with nothing on top waits on a decision the rule system asks for and the scene is not asked`; `a run with nothing on top and nothing asked for waits on what the scene offers`; `the scene asks the rule system about its choices with the run as it stands`; `a run in a scene that offers nothing waits on nothing` |
+| `turn/StepRefusedTest.kt` | `an answer to a run whose story has ended is refused as nothing waits`; `an answer to a run with the rule systems own frame on top is refused as nothing waits`; `an answer to a run with the storys frame on top and nothing asked for is refused as nothing waits`; `an answer to another decision than the scenes is refused naming both`; `an answer to the rule systems decision while the scenes waits is refused`; `an answer to the scenes decision while the rule systems waits is refused`; `an answer to the scene left behind while a cost waits is refused`; `an answer to another decision is refused for that though its option is none either`; `an option the scene does not offer is refused`; `a choice closed to the party is refused as not offered`; `a choice with an id is not answered by its place`; `an option the rule systems decision does not offer is refused though the decision would take any`; `a cost that is none of the costs is refused` |
+| `turn/StepTest.kt` | `a choice without an id is answered by its place`; `the rule systems decision waiting on top is taken off and its frame put on`; `a decision the rule system asks for by its own rules is answered over the storys frame`; `a decision the rule system asks for by its own rules is answered onto an empty stack` |
+| `turn/StartTest.kt`, `turn/InputTest.kt`, `turn/StepRefusedEqualityTest.kt` | `a run is started with the settings chosen for it`; `starting a run sets it up with the rule system once`; `two inputs that say the same are equal`; `an input differs from one that says anything else`; `a start keeps its settings when the callers map changes`; `an answer to no decision is refused`; `two refusals for the same reason are equal`; `a refusal differs from one for anything else` |
+
+Changed: every answered trace of `SettleGoblinAmbushTest`, `SettleHauntedHouseTest`, `SettleOrderTest`,
+`SettleStopsTest`, `SettleSystemDecisionTest` and `SystemRulesTest` begins with the answer's own events;
+`SettleSystemDecisionTest`'s goblins count 11 (the answer's check, then settling's 10); `SystemRulesTest`'s
+`the scene asks the rule system each condition once each time it is asked what it offers` (renamed) has three asks;
+`SettleStopsTest`'s limit run has 19,999 events.
+
+### Mutation pass
+
+One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice19/clone`, `clone2`), never in the
+worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut19.py` (slice 18's, with a second
+replacement where a mutant needs one); list `muts.py` (`muts19.json`); verdicts with every killing test in
+`muts19.out` and `fix19.out`.
+
+**Own: 49 mutants, 47 killed, 2 equivalent.** One (`Input.Start` not a data class) did not compile as first spelt,
+the `@ConsistentCopyVisibility` left on it, and was respelt without it (killed).
+
+- `Input`, 5: the settings not copied; `Start`, `Answer` not data classes; a blank decision accepted; another message.
+- `Step`, 2: `AnotherWaiting`, `NotOffered` not data classes.
+- `pending`, 14: the end not checked; the wait on top as none, or the system asked first; the system asked under its
+  own frame; not asked over the story's frame, the scene offered there too; asked twice over the story's frame and on
+  an empty stack; not asked on an empty stack; the scene asked first; the scene asked twice; the scene's decision lost;
+  the scene asked with another state's marks; the system asked with another state.
+- `step`, 21: nothing waiting taken; no refusal for the scene's or the system's decision; the id not checked; the
+  option checked first; the ids swapped; `resume.answered` for the scene's and for the system's decision; that with
+  no `accepts` check; never popping; popping over the story's frame and over anything; the pop after the push; the
+  push twice, for each; not folded; the events not handed to `settle`; folded twice; `pending` asked twice; the
+  events reversed.
+- `start`, 4: the settings dropped; not settled; the opening not recorded; recorded twice.
+- Called twice (`twice19.json`, `twice19.out`), 3: `settle` twice in `step` and in `start`, killed by the counts of
+  asks; `opening` twice in `start` survived (the world dice are reseeded, so the run comes out the same) and is killed
+  by `starting a run sets it up with the rule system once`, added for it (the old engine asks `createRun` once:
+  `oracle-setup.ts`).
+
+Survivors on the first run, and what came of each (`fix19.out`):
+
+- **Closed: the scene asked with another state's marks.** Every pending test stood at no marks; `the scene asks the
+  rule system about its choices with the run as it stands` stands at two (oracle row added: 40 cases).
+- **Equivalent: `resume.answered` in place of `Decision.answered`, for the scene's decision and for the system's.**
+  `step` checks `accepts` before answering, so the check `Decision.answered` adds never refuses. The mutant that also
+  drops the `accepts` check dies by `an option the rule systems decision does not offer is refused though the decision
+  would take any` and the other `NotOffered` tests: that is the pin of 14.4.
+
+**Carried:** slice 18's 86 (`carried18.json`: `muts18a`, `muts18b`, `rerun18`, `twice18`), run again because every
+one of their killing tests now goes through `step` and `start`: 84 killed, and the same two equivalents as section 25
+(the story's frames reversed; `resolve` on the dice `SystemRules` holds); verdicts in `carried18.out`. Slices 16's and
+17's lists were not run again: no file they mutate, and no test that killed them, changed here.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 20 | Built (section 27): `settle` answers a decision for an actor who is not the player by the policy; `pending` stays as it is. |
+| 21 | Built (section 28): `LogEntry(input, events)` holds an `Input`; `replay` logs each `Step.Taken`'s turn's events. |
+| 22 | `Session.answer` builds `Input.Answer` from the pending decision's id and an option of it, and renders a refusal. The session's confirmation of a choice that surely ends the adventure (the old engine's `wouldEnd(…, true)` in its shell) is 22's, or the UI's (validator round). |
+| 21, 28 | 21: built (section 28), by construction: a domain `Save` cannot hold a blank answer or option. 28: reading one from a file is a finding of an unreadable save, not a crash (validator round). |
+
+### For the D&D track, when it merges this
+
+- An answer to a D&D decision is checked against its options before its resume is asked, so a resume never sees an
+  option the decision does not offer.
+- `pending` asks `nextDecision` before every answer, as settling does: a D&D system's `nextDecision` must give the
+  same decision for the same state each time it is asked.
+- Nothing of the seam changed.
+
+### Slice 19, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator19/`: `oracle.ts`, `oracle.out`, `muts2.json`,
+`muts3.json`) matched answering with the old engine on 969 trace lines and 74 refusals of its own and failed the slice
+on one test gap. Fixed after slice 20 (section 27), in a commit of its own; expected values from
+`slice19v/oracle-near.ts` (slice 19's `base.ts`, then `cases.ts`; output `oracle-near.out`, 14 answers).
+
+- **An answer names its decision and its option exactly**: no test saw that. Six mutants loosening `refusal` lived
+  (the decision id compared ignoring case, trimmed, or matched by its start; an option by place with its leading zeros
+  dropped; the option compared ignoring case or trimmed). `StepNearMissTest`: `an option that only comes near one
+  offered is refused as not offered` (`01` on the bar, `BET`, `bet `, ` bet` on the floor) and `an answer to a decision
+  id that only comes near the one waiting is refused as another` (`SCENE:FLOOR`, `scene:`, `scene:floo`,
+  `scene:floor `, ` scene:floor`), two tables of one behaviour each, every row the old engine's refusal. All six die
+  (`slice20/round.out`).
+- **`Step.Refused.AnotherWaiting` cannot be built invalid**: both ids non-blank and different, each with a message of
+  its own (`AnotherWaitingTest`: `a refusal for another decision cannot be made without two decisions`). Its three
+  `require`s, each dropped, die by that test.
+- **Renamed**: `InputTest`'s `an answer to no decision is refused`, which tests a constructor, is `an answer naming no
+  decision cannot be made`.
+- **Recorded** (14.4 and the table above): the old shell's confirmation of a choice that surely ends the adventure
+  (`wouldEnd(…, true)`) is owed to 22 or the UI; a typed text answer is refused as no option until S8 (D26); a saved
+  log holding a blank answer loads as a damaged save in 21 and 28.
+
+Slice 19's mutants of `Step.kt`, run again since `AnotherWaiting` changed (`step19.json`): 2, both killed
+(`slice20/step19.out`).
+
+Tests: run 160 (157 after slice 20).
+
+## 27. Slice 20 in detail
+
+The system's own turns: the policy's answer for an actor the player does not control, and the adventure's end on a
+defeated party, in `run.turn`. One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice20/`:
+`oracle-policy.ts` (`base.ts`, slice 19's printing and the croupier with the skirmish's names and `PartyDefeated`
+added, then `cases.ts`; output `oracle-policy.out`, 55 cases, 491 trace lines; `kt.py` prints a case's trace as the
+Kotlin tests spell it). It runs the old engine's `startRun` and `step` over the arena under the skirmish (five seeds
+fought through, one waited through, a fight under way with nothing stacked at no hits and at three, a monster that
+cheats on its reaction and on its turn, a skirmish that routs the party with no defeat planned and with one) and over
+the casino under a croupier that tells of the party's defeat (by the first bet, after a mark, before a mark, twice,
+with an opening for the game master, with a deal wanted, in a deal, on a roll for the house, as a brawl starts). Each
+prints the whole trace, the decision the run stopped on, what is left on the stack, how many times `nextDecision` and
+`decidePolicy` were asked, and what the skirmish's policy was handed; or the words thrown.
+
+### What was built
+
+```kotlin
+// run.turn, Policy.kt
+internal fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.byPolicy(
+    decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?
+```
+
+- **The policy.** Wherever settling would stop on a decision of the rule system's (one waiting on top, or one
+  `nextDecision` gives with the story's frame or nothing on top), it stops only when the decision's actor is the
+  player. Another actor's decision is answered by `decidePolicy(decision, state, dice)`, with the run as it stands and
+  the piece's dice, in a piece of work of its own that records, in this order: `DiceRolled` when the policy rolled,
+  `FramePopped` when the decision waited on top, then `FramePushed` of the decision's frame for the answer. The piece
+  pops nothing of its own. An answer that is none of the decision's options is thrown as an `IllegalStateException`
+  with the old engine's words, `Policy chose unknown option "<answer>" for <decision id>`, before the decision is
+  answered.
+- **The party's defeat.** A piece of work whose system told `PartyDefeated` records `AdventureEnded(Defeat)` last of
+  all, after its pushes (the director's included), once however many times it was told. The next piece finds the story
+  ended and the run stops with what was still to do on the stack, waiting on nothing. Every piece that runs the
+  system's handlers is one: its own frame, an effect, a check, the start of an encounter.
+- **No new public type.** `takenOff` and `pushed` (`Stepping.kt`) and `rolled` (`Settle.kt`) are internal now, shared
+  with `byPolicy`; nothing else of slice 19's main code changed.
+
+### Architecture changes
+
+`run.turn` gains the edge to `kernel.actor` (`ActorId.PLAYER`), in the generated baseline and 3.6's import table. In
+`architecture.md`: `run.turn` is built, not built in part (3, 3.6), and 3.6's planned table loses its `run.turn` row;
+the module table, section 4's `Game` box and 4.1's `Game` row name the policy; section 6 draws the policy's piece and
+the party's defeat as built and lists them among what the steps rest on; section 8 settles where a decision of another
+actor is answered. No class view changes (`byPolicy` is internal), so `ArchitectureSettings.kt` is unchanged.
+`kotlin/CLAUDE.md`'s layout line and `settings.gradle.kts`'s module comments name the system's own turns as built.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **A decision for another actor waiting on top is answered too.** The plan names only `nextDecision`; the old
+   engine's `waitingDecision` gives the decision waiting on top first, and the policy answers either. The skirmish
+   asks the monster how it meets the player's blow by a `Next.Ask`, so its policy answers a decision waiting on top.
+2. **What the policy's piece records** is the old engine's `handle(false, …)` over `answerEvents`: its rolls come
+   before the pop of the decision that waited on top, the reverse of a frame's piece, whose pop comes first. It is
+   not routed through `worked`.
+3. **The unknown option is checked before answering**, with the old words, so `Decision.answered`'s own refusal never
+   speaks.
+4. **`pending` is unchanged.** The old engine's `pendingDecision` does not look at the actor, and `pending` does not
+   either: a settled run never stands where another actor's decision comes next, since settling answers it, so
+   `pending` gives one only for a run handed in unsettled.
+5. **`PartyDefeated` is read off what the system made** (`made.events`), as the director is; the story never tells
+   it, and the policy's piece holds only the answer's own events, so the two agree with the old engine, which reads
+   all a piece produced.
+6. **`defeatContinues` is no deliberate difference.** The plan recorded the loop not reading it as one; the old loop
+   does not read it either. The system is told it at an encounter's start and decides whether to tell of a defeated
+   party or end the encounter in defeat (the routed skirmish does both, `PartyDefeatedTest`).
+7. **S7 stays Later (D41).** A player's decision marked to be answered by the policy has no reader on this branch, so
+   no `policy` flag is added; every decision for the player stops the run.
+8. **The test system is the skirmish** (`fixtures/Skirmish.kt`, the arena in `fixtures/Arena.kt`), ported from the
+   old engine's inline turn-based system of "a turn-based system with interrupts", d6-typed like the croupier, with its
+   twin in the oracle. Changed from that system so each part of the policy's seam is read: every turn offers `act` and
+   `wait`; an attack by either side asks the other how they meet it, so the monster's reaction waits on top; the
+   monster's policy opens `decision.resume` (a `Cue`) by an exhaustive `when`, attacks on its turn until two blows have
+   been blocked, rolling nothing, and rolls a d6 to meet a blow, blocking when it rolls above the blows that hit; it
+   records what it was handed (`Policed`). A skirmish that routs tells of the party's defeat as an encounter starts, or
+   ends the encounter in defeat where the adventure plans one; a monster that cheats answers `flee`. The old test's
+   first two cases are `a decision for an actor the player does not control is answered by the rule systems policy`
+   and `a fight run through to its last round goes on with the rest of the choice`; "party defeat" is
+   `PartyDefeatedTest`; the third case (a save made mid-attack) is slice 21's.
+9. **The croupier is unchanged**: its `Call` already tells any narrative event, so the casino's defeats need nothing
+   new.
+
+### Deliberate differences from the old engine
+
+None new. Section 25's "`Told(PartyDefeated)` does not end the adventure, until slice 20" is removed: the loop now
+ends it as the old engine does.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `byPolicy` | `settle` | `PolicyTest`, `PolicyNothingStackedTest`, `PolicyRefusedTest` |
+| `takenOff`, `pushed`, `rolled` (now internal) | `step`, `byPolicy`; `settle`, `byPolicy` | as before, and the policy's traces |
+| `decidePolicy`'s `decision`, `state` and `dice`, `nextDecision`'s typed decision | `byPolicy`, `settle` | the skirmish's `Policed` and the rolls in every policy trace |
+| `Skirmish.policed`, `Policed` (test) | | `PolicyTest`, `PolicyNothingStackedTest` |
+
+### Oracle
+
+| Cases | What |
+|---|---|
+| 5 × 5 | the arena under the skirmish from `t`, `mid`, `arena`, `u`, `v`: started, the fight chosen, then act, block, act |
+| 6 | the same from `t`, the player waiting each turn and taking each blow |
+| 5 | a fight under way with nothing stacked, the player's turn due: no hits (act, block) and three (act, take, act) |
+| 6 | the cheating monster, on its reaction and on its turn: each started, the fight chosen, and the answer that makes it cheat |
+| 4 | the routed skirmish, with no defeat planned and with one, each started and the fight chosen |
+| 9 | the casino's defeats, each from `chips`, one answer |
+
+The Kotlin tests compare 16 traces whole (171 trace lines, every `DiceRolled` in them), what the skirmish's policy was
+handed in two runs, the decisions a fight stops on in turn, the stack, the decision and the scene a routed run is left
+with, and the two words thrown.
+
+### Tests
+
+Kernel 217, story 201, run 157 (was 131; 156 at the slice's commit, with `each turn of a fight the player attacks
+through stops on the decision that comes next` added after), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `turn/PolicyTest.kt` | `a decision for an actor the player does not control is answered by the rule systems policy`; `the rule systems policy is handed each decision with the fight as the work before left it`; `the rule systems policy answers nothing for the player`; `a fight run through to its last round goes on with the rest of the choice`; `a player who waits lets the monster take its turn by its policy`; `each turn of a fight the player attacks through stops on the decision that comes next`; `each turn of a fight the player waits through stops on the decision that comes next` |
+| `turn/PolicyNothingStackedTest.kt` | `a decision the rule system asks for with nothing stacked is answered by its policy with nothing taken off`; `the rule systems policy is handed the fight as it stands with nothing stacked`; `the policys answer puts on the frame the decision gives for that answer` |
+| `turn/PolicyRefusedTest.kt` | `an answer the policy gives to the monsters reaction that is none of its options stops the run`; `an answer the policy gives on the monsters turn that is none of its options stops the run` |
+| `turn/PartyDefeatedTest.kt` | `a party defeated as the fight starts ends the adventure in defeat once what comes next is put off`; `a party defeated stops the run with the rest of the choice still stacked`; `a party defeated leaves the run waiting on nothing`; `a party defeated leaves the story in the scene the fight began in`; `an encounter lost without the party defeated goes on into what the adventure planned for the loss` |
+| `turn/PartyDefeatedCasinoTest.kt` | `a party defeated by an effect ends the adventure once the rest of the effects are put off`; `a party defeated after another event ends the adventure all the same`; `a party defeated before another event ends the adventure all the same`; `a party told defeated twice ends the adventure once`; `a party defeated with an opening for the game master ends the adventure after the director is put off`; `a party defeated where the rule system wants a deal next ends the adventure with the deal never run`; `a party defeated in the rule systems own frame ends the adventure`; `a party defeated on a roll for the house ends the adventure after the check is resolved`; `a party defeated as a brawl starts ends the adventure with its end still awaited` |
+
+Fixtures: `Skirmish.kt` (`Bout`, `Fought`, `Move`, `Cue`, `turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`,
+`TAKE`, `Policed`, `Skirmish(routs, cheats)`), `Arena.kt` (`anArena(onDefeat)`, `anArenaFight`, `aRunInTheArena`).
+
+### Mutation pass
+
+One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice20/clone`, `clone2`), never in the
+worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut20.py` (slice 19's, taking several
+replacements a mutant); list `muts20.py` (`muts20.json`); verdicts with every killing test in `muts20.out` and
+`round.out`.
+
+**Own: 41 mutants, 38 killed, 3 equivalent.**
+
+- `byPolicy`, 17: the player's check negated, gone, always true; the policy on dice of its own, asked twice; the answer
+  not checked, the check negated, another message; the first option answered whatever the policy said; the rolls
+  dropped, recorded when there are none; nothing taken off, always something taken off; the pop before the rolls, the
+  push before the pop, all of it reversed; the push twice.
+- The policy's three call sites in `settle` (a decision waiting on top, one asked over the story's frame, one asked
+  with nothing stacked), 13: each on the settle's start state, each on dice of its own, each never answered by the
+  policy; with nothing stacked, the scene asked in the same piece after the policy; over the story's frame, the frame
+  run after the policy; the policy asked twice; `nextDecision` asked twice with nothing stacked.
+- The party's defeat, 11: never; always; on a game master's opening; once for each telling; only when told first;
+  only when told last; as an ending; before the pushes; between the director and what comes next; before the story's
+  events; with the stack cleared.
+
+Survivors on the first run, and what came of each (`round.out`):
+
+- **Closed: the defeat only when told last.** Every defeat was told last of what its piece told; `a party defeated
+  before another event ends the adventure all the same` tells it before a mark (oracle row added: 55 cases).
+- **Equivalent: the policy on dice of its own, at each of the three call sites.** The piece's dice are made from where
+  the play dice stand at the top of the piece, and nothing rolls on them before the policy; dice of its own made there
+  roll the same and are the ones recorded. (Inside `byPolicy`, dice of its own that are not recorded die by every
+  policy trace.)
+
+**Carried:** every mutant of slices 18's and 19's lists, and of slice 18's validator round, on `Settle.kt` and
+`Stepping.kt` (`carried.json` from `carried18`, `muts19`, `twice19`, `wait19`, `fix19`, `v18a`, `v18b`, `twice19b`):
+113, of which 12 were respelt for the lines this slice changed (`respelt.json`, and `popped-last`, whose second
+replacement now lands after the defeat): 110 killed, and the three equivalents of sections 25 and 26 (the story's
+frames reversed; `resolve.answered` for the scene's and for the system's decision). Verdicts in `carried20.out` and
+`carried20b2.out`. Slices 16's and 17's lists, and slice 18's mutants of `SystemRules.kt`, were not run again: no file
+they mutate changed here.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 21 | Built (section 28): the policy's piece is logged like any other, its rolls compared by `ReplayTest` (`a replay of a fight logs the policys rolls where the run rolled them`); the save made in the middle of an attack is `ResumePlayOnTest`'s. |
+| D41 | S7: a player's decision marked to be answered by the policy. |
+
+### For the D&D track, when it merges this
+
+- `settle` stops only on a decision whose actor is `ActorId.PLAYER`; a D&D decision for a monster or a companion,
+  from `nextDecision` or asked by a `Next.Ask`, is answered by `decidePolicy` with the run as it stands and the piece's
+  dice, whose rolls are recorded. An answer that is none of the decision's options stops the run.
+- Telling `PartyDefeated` ends the adventure in defeat once the piece's pushes are recorded; whether a defeat ends the
+  run or the encounter (`defeatContinues`) is the system's to decide, as before.
+- Nothing of the seam changed.
+
+### Slice 20, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator20/`: `oracle.ts`, `m/A.jsonl`, `m/B.jsonl`,
+`mut-oracle.py`) matched the policy with the old engine on 8,197 trace lines of its own (655 cases, 911 policy calls)
+and failed the slice on a gap in the fixture and the section 6 diagram. Fixed in a commit of its own, after the merge of
+the black-box branch and before slice 21; expected values from `slice20v/oracle-v.ts` (slice 20's oracle, its
+skirmish given companions; output `oracle-v.out`, 87 cases, 967 trace lines; slice 20's 55 cases come out as before,
+but for the state's empty `companions`).
+
+- **The policy's state and dice were seen only in the first piece of a settle.** Five mutants lived: the policy asked
+  only for the monster (`P03`); a decision waiting on top handed the settle's starting state (`S07`) or dice (`S10`);
+  one `nextDecision` gives over the story's frame (`S11`) or with nothing stacked (`S12`) handed the settle's starting
+  dice. The skirmish's turn policy rolled nothing, and the only other actor's decision waiting on top came first in
+  its settle. The skirmish now draws the player's companions from `RunSetup.party` (`Bout.companions`) and puts them
+  between the player and the monster; a companion's turn policy rolls a d6 and attacks above 3, and its blow asks for
+  the monster's reaction. The arena's party is the player alone unless given (`Party(1)`), so every earlier trace is
+  unchanged; `anArenaFightWithACompanion` gives one companion. `PolicyCompanionTest`: `a companions turn is answered by
+  the rule systems policy with the dice the work before left`, `the rule systems policy is handed each decision with
+  the fight as the work before it left it`, `a companions turn asked for with nothing stacked is answered with the dice
+  the work before left`. All five die, each only by these (`slice20v/five.out`). The monster's turn policy still rolls
+  nothing: the companion's turn reads each call site's dice, so a second rolling turn would add nothing a test sees.
+- **The section 6 diagram never rendered**: a bare `;` ends a Mermaid sequence statement. Written as `#59;` in the
+  merge of the black-box branch (`bc0869e`); every block of `architecture.md` renders.
+- **The resume from a save made mid-attack** is slice 21's, built there (section 28).
+- **Rule 9**: `StepNearMissTest`'s two tables have an expected column of their own. Renamed for what the engine does:
+  `the monster takes a blow when its roll comes no higher than the blows that have hit` is `the policys answer puts on
+  the frame the decision gives for that answer`; `a defeat the adventure planned for carries on into what it planned`
+  is `an encounter lost without the party defeated goes on into what the adventure planned for the loss`.
+
+Tests: run 163 (was 160).
+
+## 28. Slice 21 in detail
+
+The log, its fold, replay, what a save holds, and resume, in `run.log`. What a save holds follows the owner's open
+decision [#242](https://github.com/yonatankarp/re-roll/issues/242)'s recommendation, built on until it is overruled: a
+save holds the log, each input with the events it brought about, so a run taken up again never rolls again and a fix to
+the rules cannot change what already happened in it. Domain only: no JSON and no files (23, 28), and Kotlin saves are
+a clean break, so nothing of the old format, its version or its migrations is ported.
+
+One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice21/`: `oracle-log.ts` (slice 20's `base.ts`, its
+skirmish as it was before slice 20's validator round in `skirmish.ts`, then `cases21.ts`; output `oracle-log.out`, 44
+cases). It runs the old engine's `startRun`, `step`, `replayInputs`, `foldEvents`, `createSave` and `loadSave`
+(`engine/run/save.ts`) over: the goblins from five seeds (two answers, or four with a cost paid each way from
+`ambush`), the house from `hallway` and `letter`, the arena under the skirmish from `mid` and `t` (four answers), the
+routed skirmish and the casino defeated by its first bet. For each play it prints the inputs, each entry's trace (445
+trace lines in all), whether the replay gives the play's log and state (11 replays, all yes), and at each of 38 fold
+points whether the fold of the log so far is the state played to, what it waits on, whether playing on from it gives
+the next entry (all yes), and its play dice, scene, stack and system state. Then: the old test's resume from a save
+made in the middle of an attack (the block from the save is the live run's, its trace); the words `replayInputs`
+throws for seven inputs it cannot play; `loadSave` over twenty saves of the house (each prefix, another system, five
+logs with no run start, four started twice, two with both problems, another adventure and seed, entries reversed, the
+last dropped) and what it asks the rules while loading; what a replay of the house asks (`createRun` once,
+`nextDecision` 26 times); what loading a save made mid-run asks (`nextDecision` once); and a fight cut short with the
+monster's reaction waiting on top, which the old engine loads and hands the monster's decision to the player as
+pending.
+
+### What was built
+
+```kotlin
+// run.log
+data class LogEntry<S, F, R, E, V> private constructor(val input: Input, val events: List<Happened<S, F, R, E, V>>)
+data class Save<S, F, R, E, V> private constructor(val header: Header, val log: List<LogEntry<S, F, R, E, V>>) {
+    data class Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
+}
+data class Replayed<S, F, R, E, V> private constructor(val state: GameState<S, F, R, E>, val log: List<LogEntry<…>>)
+sealed interface Resumption<S, F, R, E> {
+    data class Resumed(val state: GameState<S, F, R, E>)
+    data class Refused private constructor(val findings: List<Finding>)       // never none
+    sealed interface Finding {
+        data class AnotherSystem(val saved: PluginId, val playing: PluginId)  // never the same
+        data object NoRunStart
+        data object StartedTwice
+        data object Unsettled
+    }
+}
+fun Game<…>.fold(log: List<LogEntry<S, F, R, E, V>>): GameState<S, F, R, E>?
+fun Game<…>.replay(seed: Seed, inputs: List<Input>): Replayed<S, F, R, E, V>
+fun Game<…>.resume(save: Save<S, F, R, E, V>): Resumption<S, F, R, E>
+```
+
+- **`fold(log)`**: every event of every entry, in order, folded by `Game.apply` from the first, which must be the
+  run's start; none when it is not. A later start folds from there, as the old engine's `foldEvents` does. The rule
+  system is asked only to fold its own events (`applyEvent`), each once.
+- **`replay(seed, inputs)`**: `start(seed, first)`, then `step` for each answer, each logged with its turn's events.
+  It throws, with the old engine's words, for inputs that do not begin with a start ("A replay must begin with start"),
+  a second start ("A run can only start once"), and an answer the run refuses, said as a player is told it ("No
+  decision is waiting", "Expected an answer to … , not …", `Unknown option "…"`).
+- **`resume(save)`**: refused for every finding: `AnotherSystem(saved, playing)` when the header's system is not the
+  game's; `NoRunStart` when the log is empty, its first input is not the start, or its first entry does not begin with
+  the run's start; `StartedTwice` when the log holds two run starts or a start after its first entry. The log being
+  sound, the folded state is settled once more: if that would record anything, the save is refused as `Unsettled`;
+  otherwise `Resumed(state)`. Nothing rolls: settling a settled run only asks what it waits on.
+- **`Save`** is a domain value: built by whoever keeps a run (23's `Session.saved()`), read by `resume`. Its header's
+  `adventure` and `seed` are for whoever opens the adventure and plays on (23, 30).
+
+### Architecture changes
+
+`run.log` is a new package of `domain/run`, importing `run.start`, `run.state` and `run.turn`, and nothing imports it.
+Generated: its class page, the package graph's three edges, its line in the derived baseline. `LogEntry`, `Save`,
+`Replayed` and `Resumption` join the game state view (`ArchitectureSettings.kt`). In `architecture.md`: `domain/run` is
+built (section 2's table, section 3's module box and table, the ports box), 3.6 draws `run.log` with its edges and
+imports and loses it from the planned table, 4.1's `Game` row and 5.4's prose name the log, and section 6 draws the
+save, the load (`resume`: findings, the fold, the settled check) and the replay, and lists them among what the steps
+rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE.md`'s layout line and
+`settings.gradle.kts`'s module comments name the log as built.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **Another adventure's save is not refused here.** The plan lists it among `resume`'s findings, but neither `Game`
+   nor `Adventure` knows the adventure's plugin id, and the old engine's `loadSave` checks only the system: its session
+   reads the adventure from the save and opens that one. So 23's `LoadRun`, which opens the adventure the save's name
+   gives, refuses another adventure's save (14.4). Giving `Game` an id would change every `Game(…)` of slices 16 to 20
+   for a check the domain does not need.
+2. **The result is `Resumption`**, `Resumed(state)` or `Refused(findings)`, as the plan has it; the findings are nested
+   in it, as `Library`'s are.
+3. **Every finding is reported**, where the old engine stops at the first: a save of another system with no run start
+   is refused for both, and one that begins with an answer and starts later is refused as `NoRunStart` and
+   `StartedTwice` (the old engine says only "no run start"). Each alone is the old engine's refusal; `ResumeTest` pins
+   both combined cases and their order: the system first, then the log's, as the old engine checks them.
+4. **`Unsettled`** (validator note on slice 20): `pending` reads no actor, so it is right only on a settled run; a log
+   cut short in the middle of an answer's work would hand the player the rule system's work, or a decision for the
+   monster or a companion. The old engine loads such a log and does exactly that (oracle). `resume` settles the folded
+   state once and refuses the save when that would record anything. A run saved by playing always stands where it
+   settled, so every save a session makes passes; checking asks the rules what the run waits on, as the old engine's
+   `checkResumable` asks `pendingDecision`, and rolls nothing (`nextDecision` once for the house saved mid-run, the
+   old engine's count).
+5. **Not checked on load**, by 0.1: `checkFrame`, `checkResume`, `checkResumable`'s frame checks and the schema
+   checks. A Kotlin save is typed: whatever 28 reads is already a frame of the system's own classes.
+6. **The blank answer** (14.4, from 26's validator round): a domain `Save` cannot hold one, since neither
+   `Input.Answer`'s decision id nor `Option.Id` can be built blank (`InputTest`); 28 turns the failed construction
+   into a finding of an unreadable save.
+7. **`replay` renders a refusal** in the old engine's words: it is the first main code to say one (14.4). The words
+   are the bot's failure message (30).
+8. **`fold` is public**, as the plan names it; its reader in main code is `resume`.
+9. **No equality for `Turn` or `Step.Taken`**: replay compares `Replayed` whole and the tests compare a turn's parts.
+
+### Deliberate differences from the old engine
+
+- **Every finding** is reported, not only the first (above).
+- **`Unsettled`**: a log that leaves the run unsettled is refused, where the old engine loads it.
+- **Not ported**: the save's format version and migrations, its system version and plugin list with hashes and their
+  warnings (28 decides), "The save is damaged" (rules that throw while folding; 14.4), and the check of another
+  adventure (23).
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `LogEntry`, `input`, `events` | `fold`, `resume`, `replay`; 22 (`Session`'s log) | `FoldTest`, `ReplayTest`, `LogEntryTest` |
+| `Save`, `header`, `log`, `Header.system` | `resume` | `ResumeTest`, `ResumeRefusedTest`, `SaveTest` |
+| `Header.adventure`, `Header.seed` | none in 21: a recorded exception to rule 5, since the plan fixes the header's shape here and its readers are 23 (`LoadRun` opens the adventure and refuses another's save; the session plays on from the seed) and 30 | `SaveTest` (equality only) |
+| `fold` | `resume` | `FoldTest` |
+| `replay`, `Replayed` | 22 (`ReplayRun`), 30 (the bot's check) | `ReplayTest`, `ReplayRefusedTest`, `ReplayedTest` |
+| `resume`, `Resumption`, its findings | 23 (`Table.load`) | `ResumeTest`, `ResumeRefusedTest`, `ResumeUnsettledTest`, `ResumePlayOnTest`, `ResumeDefeatTest`, `ResumptionTest` |
+
+### Tests
+
+Kernel 217, story 201, run 225 (163 after slice 20's validator round), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `log/FoldTest.kt` | `a log folded up to each entry stands where the run stood after it`; `a log folded up to each entry leaves the play dice and the scene where the run left them`; `a fight folded up to each entry stands at the same blow with the same stack`; `a log folded up to each entry keeps the rule systems own state as its events left it`; `a log is folded asking the rule system only to fold its own events each once in order`; `a log that holds nothing folds to no run`; `a log whose first event is not the runs start folds to no run`; `a log whose start is held by a later entry folds from there`; `a log that starts its run again folds from the later start` |
+| `log/ResumeTest.kt` | `a save taken up again stands where the run stood when it was saved`; `a save made under another rule system is refused naming that system and the one played`; `taking up a save of an ended run asks the rule system only to fold its own events each once in order`; `a save is taken up whatever adventure and seed it names`; `a save under another rule system with no run start is refused for both`; `a save that begins with an answer and starts its run later is refused for both` |
+| `log/ResumeRefusedTest.kt` | `a save whose log holds nothing is refused as having no run start`; `a save whose log begins with an answer is refused as having no run start`; `a save whose first event is not the runs start is refused as having no run start`; `a save whose start holds nothing is refused though its next entry starts the run`; `a save whose first entry is an answer holding the runs start is refused as having no run start`; `a save that starts its run again in an answer is refused as started twice`; `a save that starts its run twice in its start is refused as started twice`; `a save with a second start after its answers is refused as started twice though it holds nothing`; `a save with a second start between its start and its answers is refused as started twice` |
+| `log/ResumeUnsettledTest.kt` | `a save that stops with the rule systems own work on top is refused as unsettled`; `a save that stops with a decision for the monster waiting on top is refused as unsettled`; `a save that stops where the rule system asks for a companions turn is refused as unsettled`; `taking up a save of a run waiting on the player asks the rule system once what it waits on` |
+| `log/ResumePlayOnTest.kt` | `a fight saved in the middle of an attack waits on the same blow when taken up`; `a fight saved in the middle of an attack blocks the blow as the run that never stopped does`; `a fight saved after any entry plays on to the same end as the run that never stopped`; `a run of the goblins saved after any entry plays on to the same end as the run that never stopped` |
+| `log/ResumeDefeatTest.kt` | `a run saved after its partys defeat is taken up ended in defeat with the rest of the choice stacked`; `a run taken up after its partys defeat waits on nothing`; `an answer to a run taken up after its partys defeat is refused as nothing waits`; `a run taken up after its party was defeated by an effect keeps the rest of the effects stacked` |
+| `log/ReplayTest.kt` | `a replay logs the start and each answer with what each brought about`; `a replay of a fight logs the policys rolls where the run rolled them`; `a replay of the goblins comes out as the run that was played`; `a replay sets the run up once`; `a replay asks the rule system for decisions of its own as often as the run that was played` |
+| `log/ReplayRefusedTest.kt` | `a replay of no inputs is refused as not beginning with the start`; `a replay that begins with an answer is refused as not beginning with the start`; `a replay that starts twice is refused as starting the run again`; `a replay with a start after its answers is refused as starting the run again`; `a replay that answers another decision than the one waiting is refused naming both`; `a replay that answers with an option not offered is refused naming the option`; `a replay that answers after the adventure has ended is refused as nothing waits` |
+| `log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt` | equal, differs on each part, keeps its list when the caller's changes; a refusal for nothing and another system that is the same cannot be made |
+
+Fixtures: `Logged.kt` (`NOTHING_CHOSEN`, `turnsOf`, `logOf`, `D6`, `aSaveOf`, `taken`, `playedOn`), `Archivist.kt`.
+
+The replay points: the goblins from three seeds and the house replayed whole and compared with the play; each prefix
+of the house, the fight from `mid` and the goblins from `crows` folded and pinned by the oracle's dice, scene, stack and
+system state; the fight from `mid` and the goblins from `ambush` saved after every entry, resumed and played on to the
+end (nine points); mid-attack, with the player's blow to meet; after the routed party's defeat and the casino's.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice21/clone`), never in the worktree, `nice -n 15
+gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut.py` (slice 20's); list `muts21.json`; verdicts with every
+killing test in `muts21.out`.
+
+**Own: 56 mutants, 55 killed, 1 equivalent.**
+
+- `LogEntry`, `Save`, `Header`, `Replayed`, `Resumption`, 13: each list not copied; each not a data class; a refusal
+  for nothing and another system that is the same allowed.
+- `fold`, 9: from the last event; the last entry dropped; the entries reversed; each entry's events reversed; repeated
+  events folded once; the first entry only; no event a start; each entry's last event dropped; and the start folded
+  again, equivalent (folding `RunStarted` gives its own state).
+- `resume`, 17: the system not checked, the two swapped; each of the three parts of `NoRunStart` dropped; `StartedTwice`
+  at three starts or at one, without the later start input, from the third entry, counting the first; a start read as
+  none; the settled check dropped, done twice, always failing; the findings reversed; one finding taken as none; the
+  run resumed where a second settle leaves it (killed by the count of asks).
+- `replay`, 17: from the last input; the start replayed as an answer; an answer skipped; the start logged without its
+  first event; the answers not logged, logged twice, logged with the start's input, logged before they are stepped;
+  the log reversed; started twice; each answer stepped twice (killed by the count of asks); the state where it
+  started; each of the five messages.
+
+Slices 16 to 20's lists were not run again: no main file they mutate changed. Slice 20's validator round changed its
+fixtures only, and the five mutants it found alive all die (`slice20v/five.out`).
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 22 | `Session` keeps the log (`LogEntry` per input) and compares by value; `ReplayRun` is `replay`; the session renders a refusal (`replay`'s words are the old engine's). |
+| 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. |
+| 28 | The JSON of `Save`: what the old format held beyond the domain's header (versions, plugins and hashes) is 28's to decide; a blank answer or option read from a file is a finding of an unreadable save. |
+| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. |
+
+### For the D&D track, when it merges this
+
+- A save holds every event a D&D run records, so each D&D event, frame, resume and its state need value equality and,
+  in 28's adapter, a JSON form (`SystemJson`).
+- Taking a run up again asks `nextDecision` (and `holds`, for the scene's choices) once, as settling does: a D&D
+  system must answer them from the state alone, and rolls nothing there.
 - Nothing of the seam changed.
