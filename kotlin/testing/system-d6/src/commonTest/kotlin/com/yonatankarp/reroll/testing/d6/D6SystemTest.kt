@@ -137,11 +137,13 @@ class D6SystemTest {
         val expectedFrames: List<Frame> = listOf(D6Frame.Round(roadside, listOf(X, Y)))
 
         // When
-        val actual = D6System.startEncounter(D6Encounter(roadside, listOf(X, Y)))
+        val result = D6System.startEncounter(D6Encounter(roadside, listOf(X, Y)))
+        val actualEvents = result.events
+        val actualFrames = result.frames
 
         // Then
-        assertEquals(expectedEvents, actual.events)
-        assertEquals(expectedFrames, actual.frames)
+        assertEquals(expectedEvents, actualEvents)
+        assertEquals(expectedFrames, actualFrames)
     }
 
     @Test
@@ -212,12 +214,14 @@ class D6SystemTest {
         val expectedRolls = emptyList<Dice.Roll>()
 
         // When
-        val actual = D6System.runFrame(D6Frame.Round(E, emptyList()), dice)
+        val result = D6System.runFrame(D6Frame.Round(E, emptyList()), dice)
+        val actualEvents = result.events
+        val actualFrames = result.frames
         val actualRolls = dice.rolls
 
         // Then
-        assertEquals(expectedEvents, actual.events)
-        assertEquals(expectedFrames, actual.frames)
+        assertEquals(expectedEvents, actualEvents)
+        assertEquals(expectedFrames, actualFrames)
         assertEquals(expectedRolls, actualRolls, "an ended encounter must not use up a roll")
     }
 
@@ -229,11 +233,13 @@ class D6SystemTest {
         val expectedFrames: List<Frame> = listOf(D6Frame.Round(E, listOf(Y)))
 
         // When
-        val actual = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), dice("z"))
+        val result = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck), dice("z"))
+        val actualEvents = result.events
+        val actualFrames = result.frames
 
         // Then
-        assertEquals(expectedEvents, actual.events)
-        assertEquals(expectedFrames, actual.frames)
+        assertEquals(expectedEvents, actualEvents)
+        assertEquals(expectedFrames, actualFrames)
     }
 
     @Test
@@ -244,14 +250,18 @@ class D6SystemTest {
         val expectedNobodyLeftFrames: List<Frame> = listOf(D6Frame.Round(E, emptyList()))
 
         // When
-        val actualWaited = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), dice("z"))
-        val actualNobodyLeft = D6System.runFrame(D6Frame.PayCost(E, emptyList(), Cost.SpendLuck), dice("z"))
+        val waited = D6System.runFrame(D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime), dice("z"))
+        val actualWaitedEvents = waited.events
+        val actualWaitedFrames = waited.frames
+        val nobodyLeft = D6System.runFrame(D6Frame.PayCost(E, emptyList(), Cost.SpendLuck), dice("z"))
+        val actualNobodyLeftEvents = nobodyLeft.events
+        val actualNobodyLeftFrames = nobodyLeft.frames
 
         // Then
-        assertEquals(expectedEvents, actualWaited.events)
-        assertEquals(expectedWaitedFrames, actualWaited.frames)
-        assertEquals(expectedEvents, actualNobodyLeft.events, "luck is not spent on a foe who is not there")
-        assertEquals(expectedNobodyLeftFrames, actualNobodyLeft.frames)
+        assertEquals(expectedEvents, actualWaitedEvents)
+        assertEquals(expectedWaitedFrames, actualWaitedFrames)
+        assertEquals(expectedEvents, actualNobodyLeftEvents, "luck is not spent on a foe who is not there")
+        assertEquals(expectedNobodyLeftFrames, actualNobodyLeftFrames)
     }
 
     // The TypeScript resume frame is d6:payCost with the answer added.
@@ -316,11 +326,13 @@ class D6SystemTest {
         val expectedFrames = emptyList<Frame>()
 
         // When
-        val actual = D6System.applyEffect(GainLuck(2))
+        val result = D6System.applyEffect(GainLuck(2))
+        val actualEvents = result.events
+        val actualFrames = result.frames
 
         // Then
-        assertEquals(expectedEvents, actual.events)
-        assertEquals(expectedFrames, actual.frames)
+        assertEquals(expectedEvents, actualEvents)
+        assertEquals(expectedFrames, actualFrames)
     }
 
     @Test

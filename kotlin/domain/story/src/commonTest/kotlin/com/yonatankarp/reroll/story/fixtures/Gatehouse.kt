@@ -26,8 +26,9 @@ private fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
 // The gatehouse of oracle-story7b.ts. At the gate, choices with and without an id alternate, so a choice's place
 // among all of them and its place among the open ones differ as soon as one is closed; each kind of condition
 // closes one, and the first and the last have none. Its other texts are in an order no story's facts follow, and
-// two can hold at once. Prying puts its goto first. Every choice in the yard has a condition, and both read the
-// same; the road has no choice at all.
+// two can hold at once. Prying puts its goto first. Every choice in the yard has a condition, and the first two read
+// the same; climbing, which no story here opens, writes two gotos among three other effects. The road has no choice
+// at all.
 internal fun gatehouse(): Adventure<GainLuck, HasLuck> = built(
     Adventure.of(
         D6, sceneId("gate"), mapOf(resourceId("gold") to 0, resourceId("oil") to 3),
@@ -65,6 +66,11 @@ internal fun gatehouse(): Adventure<GainLuck, HasLuck> = built(
                 listOf(
                     direct("Cross the yard", goto("road"), condition = flagIs("lit")),
                     direct("Cross the yard", goto("road"), id = "dig", condition = resourceAt("gold")),
+                    direct(
+                        "Climb the wall",
+                        setFlag("climbed"), goto("road"), setFlag("seen"), goto("gate"), adjustAttitude("crow"),
+                        condition = flagIs("jammed"),
+                    ),
                 ),
             ),
             Scene(

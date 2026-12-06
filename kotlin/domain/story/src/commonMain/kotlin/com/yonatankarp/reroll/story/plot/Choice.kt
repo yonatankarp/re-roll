@@ -21,7 +21,7 @@ sealed interface Choice<out E : SystemEffect, out P : SystemPredicate> {
         override val id: Id?,
         override val label: String,
         override val condition: Condition<P>?,
-        val effects: Effects<E>,
+        internal val effects: Effects<E>,
     ) : Choice<E, P> {
         override val branches: List<Effects<E>> = listOf(effects)
 

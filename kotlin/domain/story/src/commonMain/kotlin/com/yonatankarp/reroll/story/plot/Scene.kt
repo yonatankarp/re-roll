@@ -10,7 +10,7 @@ class Scene<out E : SystemEffect, out P : SystemPredicate>(
     textVariants: List<TextVariant<P>>,
     choices: List<Choice<E, P>>,
 ) {
-    val textVariants: List<TextVariant<P>> = textVariants.toList()
+    internal val textVariants: List<TextVariant<P>> = textVariants.toList()
     val choices: List<Choice<E, P>> = choices.toList()
 
     /** With nothing left to choose, the story is over. A choice that is closed, or goes nowhere, still is one. */

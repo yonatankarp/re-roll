@@ -21,6 +21,9 @@ sealed interface StoryFrame<out E : SystemEffect> : Frame {
 
     data class EnterScene(val scene: Scene.Id) : StoryFrame<Nothing>
 
-    /** The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices. */
-    data class ResolveChoice(val scene: Scene.Id, val answer: Option.Id) : StoryFrame<Nothing>
+    /**
+     * The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices.
+     * Only the decision a scene offers makes one, so no answer reaches a choice that was not on offer.
+     */
+    data class ResolveChoice internal constructor(val scene: Scene.Id, val answer: Option.Id) : StoryFrame<Nothing>
 }

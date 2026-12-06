@@ -1621,3 +1621,26 @@ Run after the last edit of main or test code, on a clone of the final tree, one 
   same (the yard's).
 
 Test counts after slice 7b: kernel 42, system-d6 19, story 86.
+
+### Slice 7b, validator round
+
+- **The order a choice's effects reach the frame in was pinned by nothing**: reversing them in `resolve` survived,
+  since every gatehouse choice had at most one effect beside its goto. The yard gains a third choice, "Climb the
+  wall" (closed by the flag `jammed`, which no story here sets, so no decision changes), written
+  `[setFlag climbed, goto road, setFlag seen, goto gate, adjustAttitude crow]`. Oracle rows `yard "2" @ in the yard`
+  and `@ at the gate`: `apply[setFlag(climbed,true) setFlag(seen,true) adjustAttitude(crow,1) goto(gate)]`. The row
+  past the yard's end is now `yard "3"`. The reversing mutant fails `anAnswerNamesAChoiceByItsIdOrItsPlace`.
+- `Scene.textVariants` and `Choice.Direct.effects` are `internal`, as `resultNames` is: nothing outside the module
+  reads them.
+- `StoryFrame.ResolveChoice` has an internal constructor (and so an internal `copy`): outside the module only a
+  decision's answer makes one, so no caller can resolve a choice that was closed.
+- The d6 tests and `DecisionTest` bind `events`, `frames` and `message` under `// When` (rule 9).
+
+Owed to later slices:
+
+| Slice | What |
+|---|---|
+| 8 | Add a check choice WITH its own id to the gatehouse and pin finding it by id: the mutant `it.id?.toString() == answer && it is Choice.Direct` survives today, since the only check choice is found by place. |
+| 10 | `begin()` then `offer` throws "The run has no current scene", and a story that entered an undeclared scene throws "Unknown scene …": the loop must enter the start scene before it asks, or `offer` must return a sealed result. |
+| 10 | `StoryResult.systemFrames: List<Frame>` also takes a `StoryFrame` now that `StoryFrame : Frame`: the loop's types must keep the two lists apart. |
+| save | A `Decision` whose resume is a lambda (the scene's) must be refused when it is wrapped in `AwaitDecision`: it cannot be written to a save. |

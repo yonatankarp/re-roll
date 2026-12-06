@@ -105,11 +105,11 @@ class DecisionTest {
         val expectedSeen = emptyList<Option.Id>()
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { asked.answered(Option.Id("zzz")) }
+        val actual = assertFailsWith<IllegalArgumentException> { asked.answered(Option.Id("zzz")) }.message
         val actualSeen = seen.toList()
 
         // Then
-        assertEquals(expectedMessage, actual.message)
+        assertEquals(expectedMessage, actual)
         assertEquals(expectedSeen, actualSeen)
     }
 

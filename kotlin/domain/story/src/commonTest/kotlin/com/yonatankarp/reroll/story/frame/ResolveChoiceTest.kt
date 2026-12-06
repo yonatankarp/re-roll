@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.story.fixtures.Came
+import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
 import com.yonatankarp.reroll.story.fixtures.came
@@ -30,7 +31,8 @@ class ResolveChoiceTest {
     // A choice is found by its own id, or by its place among all the scene's choices, whether or not it has an id
     // and whether or not it is open: the decision is what refuses an answer that was not on offer. Zeros before a
     // place change nothing. Where the story stands, and whether it has ended, changes nothing either. Prying
-    // writes its goto first, and the frame holds it last.
+    // writes its goto first, and the frame holds it last. Climbing writes two gotos among three other effects: the
+    // others keep the order written, and only the last goto follows them.
     @Test
     fun anAnswerNamesAChoiceByItsIdOrItsPlace() {
         // Given
@@ -41,6 +43,7 @@ class ResolveChoiceTest {
         val wait = waiting(advance("dread"))
         val pray = waiting(system(GainLuck(1)))
         val toTheRoad = waiting(goto("road"))
+        val climb = waiting(setFlag("climbed"), setFlag("seen"), adjustAttitude("crow"), goto("gate"))
         val expected = mapOf(
             Triple("gate", "0", "nowhere") to knock,
             Triple("gate", "0", "at the gate") to knock,
@@ -68,6 +71,8 @@ class ResolveChoiceTest {
             Triple("yard", "1", "in the yard") to toTheRoad,
             Triple("yard", "dig", "in the yard") to toTheRoad,
             Triple("yard", "dig", "in the yard, lit, gold") to toTheRoad,
+            Triple("yard", "2", "in the yard") to climb,
+            Triple("yard", "2", "at the gate") to climb,
         )
 
         // When
@@ -106,7 +111,7 @@ class ResolveChoiceTest {
             Triple("gate", "prying", "at the gate") to "Unknown choice prying",
             Triple("gate", "pr", "at the gate") to "Unknown choice pr",
             Triple("gate", "re-pry", "at the gate") to "Unknown choice re-pry",
-            Triple("yard", "2", "in the yard") to "Unknown choice 2",
+            Triple("yard", "3", "in the yard") to "Unknown choice 3",
             Triple("yard", "pry", "in the yard") to "Unknown choice pry",
             Triple("road", "0", "on the road") to "Unknown choice 0",
             Triple("road", "0", "at the gate") to "Unknown choice 0",

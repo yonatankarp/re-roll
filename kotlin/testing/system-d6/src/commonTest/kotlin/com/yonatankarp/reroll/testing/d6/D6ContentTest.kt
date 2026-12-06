@@ -16,10 +16,12 @@ class D6ContentTest {
         val expected = "Encounter roadside needs a foe"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { D6Encounter(Encounter.Id("roadside"), emptyList()) }
+        val actual = assertFailsWith<IllegalArgumentException> {
+            D6Encounter(Encounter.Id("roadside"), emptyList())
+        }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 
     @Test
