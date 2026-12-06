@@ -863,6 +863,52 @@ failures; damage un-stabilises; healing from 0 clears death saves; temp hp keeps
 successes stabilise; natural 20 revives at 1 hp; hp never below 0 nor above max (max comes from `Stats`: the
 event carries the capped amount, per "payloads carry outcomes").
 
+Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d10.ts`/`.out`, generator
+`gen-dnd-d10.py`, mutants `mutate-dnd-d10.py`):
+- Package `state` (`Actor`, `DndEvent`, `DndState`), reading `health` (`DeathSave`) and the kernel's `ActorId`,
+  `SystemState` and `SystemEvent`, all used as they are: no seam change was needed.
+- Only what the five events fold is modelled. `Actor` is `id` (the kernel's `ActorId`), `side`, `hp`, `tempHp` and
+  `deathSaves`. Not here: `source` (nothing folded here reads it; `Character(build)` and `Monster(Monster.Id)` come
+  with the slice that first reads one, D14 or D9a, and D8's `Monster.Id`), `position` (movement), `name` (the UI's),
+  and the state's `difficulty` (D17 reads it). `freshActor` is not here either: no event here adds an actor, so a
+  `DndState` is built from its actors (the slice that adds them, D14's fight start or the character choice, brings
+  it). `hpSet` (a creature splitting in two keeps half its Hit Points, `combat/reactions.ts`) comes with that reaction. `unconscious` is left out: it
+  adds the Unconscious condition to `isDown`, so it comes with conditions (D11).
+- `isDown` is 0 Hit Points, `isDead` 0 Hit Points and an enemy or three failures, `isStable` as TS. TS's other
+  branches (an effect that keeps a creature fighting at 0, exhaustion 6, summons, called monsters and familiars)
+  come with their slices.
+- Deliberate differences from TS:
+  - Death save counts stop at three. TS counts on (a natural 1 at two failures makes four, a stable character's
+    success makes four). The rules' readers play the same: `isDead` and `isStable` ask for three or more,
+    `combat/actions.ts` adds a roll's failures and compares with three, and `actions/policy.ts` sorts by failures only
+    among the dying (`dyingNow`, under three). The sheets differ: `ui/print-sheet.ts` `ticks` draws one dot per
+    count, so TS can print four to six, and `ui/official-sheet.ts` ticks boxes while the index is under the count
+    (the same at three or more). Pinned by the marked rows. The slice that brings `fightingOn` with `delayDeath`
+    (Rage beyond Death) must revisit the 0 to 3 bounds: TS keeps counting failures past three while the creature
+    fights on.
+  - `Healed` carries the amount already kept under the maximum (TS carries `amount` and `max` and caps in the
+    reducer), as the plan says. TS can lower Hit Points above a lowered maximum by healing; that needs
+    `maxHpReduced`, which is not here.
+  - Hit Points and Temporary Hit Points are never below 0, and an event's amount never below 0 (TS: any integer).
+  - `Damaged` has no damage type: nothing folded reads it.
+- Kept as TS: an event for an actor not in the state fails (`checkNotNull`, TS throws "Unknown actor"): the rules
+  only make events for their own actors, so it is a fault, not an outcome. Massive damage sets three failures even
+  above 0 Hit Points or on an enemy; healing by 0 clears death saves; `Stabilized` sets three successes even above 0.
+  A dying enemy takes no failure from damage, but a death save rolled for one still counts (TS's reducer does not
+  ask the side).
+- `DeathSaveRolled(counts, total)` applies D3's `DeathSave.of`, as TS's reducer does; `counts` is the roll the d20
+  counts as (TS `counts ?? natural`). The natural roll itself is the log's, not the state's.
+- Healing past `Int.MAX_VALUE` Hit Points fails (`check`) instead of wrapping round.
+- Mutation: 35 mutants, 33 killed at first; one more after a new oracle row (a stable character taking massive
+  damage loses its successes too). One survives and is equivalent: adding the hit's failures on top of massive
+  damage's three, which the cap at three leaves at three.
+
+After review (D10, round 1): seven oracle rows for starting states the table lacked (a stable actor with one or two
+failures taking damage restarts at the hit's failures; healing while up clears death saves; `Stabilized` on a dead
+party member makes it stable; a natural 20 above 0 Hit Points sets 1; an enemy at 0 and a dead party member revive
+on a natural 20). Damage asks whether the actor was at 0 Hit Points (TS `wasDown`), not `isDown`, which will grow.
+`mutate-dnd-d10-b.py`: the validator's six survivors and fresh mutants on the changed code, every one killed.
+
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
 when it ends), what conditions imply (incapacitated, speed 0, can't heal), exhaustion, and folding
