@@ -1,37 +1,44 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
-/** Where [actor] moves: one of [reaches], each named by its square, or nowhere. */
-class MoveTo(val actor: ActorId, reaches: List<Terrain.Reach>) : DndResume {
-    val reaches: List<Terrain.Reach> = reaches.toList()
+/** Where [actor] moves: one of [walks], each named by its square, or nowhere. */
+class MoveTo(val actor: ActorId, walks: List<Walk>) : DndResume {
+    val walks: List<Walk> = walks.toList()
 
-    /** A square for each reach, as "B5 (10 ft)", in the order given, then staying put. */
+    /**
+     * A square for each walk, as "B5 (10 ft)", or "B5 (20 ft, dragging goblin and wolf)" with those it drags, in the
+     * order given, then staying put.
+     */
     val options: List<Option>
-        get() = reaches.map { Option(it.square.option, "${it.square.name} (${it.feet} ft)") } + STAY
+        get() = walks.map { Option(it.reach.square.option, "${it.reach.square.name} (${it.reach.feet} ft${it.dragging})") } +
+            STAY
 
     override fun answered(answer: Option.Id): DndFrame {
         if (answer == STAY.id) return DndFrame.Stay(actor)
-        val reach = requireNotNull(reaches.find { it.square.option == answer }) { "Not a square to move to: $answer" }
-        return DndFrame.Move(actor, reach.square)
+        val walk = requireNotNull(walks.find { it.reach.square.option == answer }) { "Not a square to move to: $answer" }
+        return DndFrame.Move(actor, walk.reach.square)
     }
 
     /** The answer that moves to [square], or stays put with none. */
     internal fun toward(square: Square?): Option.Id = square?.option ?: STAY.id
 
-    override fun equals(other: Any?): Boolean = other is MoveTo && other.actor == actor && other.reaches == reaches
+    override fun equals(other: Any?): Boolean = other is MoveTo && other.actor == actor && other.walks == walks
 
-    override fun hashCode(): Int = listOf(actor, reaches).hashCode()
+    override fun hashCode(): Int = listOf(actor, walks).hashCode()
 
-    override fun toString(): String = "MoveTo(actor=$actor, reaches=$reaches)"
+    override fun toString(): String = "MoveTo(actor=$actor, walks=$walks)"
 
     private companion object {
         val STAY = Option(Option.Id("stay"), "Stay where you are")
     }
 }
+
+/** Whom the walk drags, as ", dragging goblin and wolf", or nothing. */
+private val Walk.dragging: String
+    get() = if (dragged.isEmpty()) "" else ", dragging ${dragged.joinToString(" and ") { it.actor.value }}"
 
 private val Square.option: Option.Id get() = Option.Id("$x,$y")
 

@@ -172,15 +172,15 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         is DndFrame.Move -> {
             val mover = state.actors.getValue(frame.actor)
-            val reach = checkNotNull(mover.squaresToMove(state, rulebook).find { it.square == frame.to }) {
+            val walk = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
                 "${frame.actor.value} can't reach ${frame.to}"
             }
             // The Opportunity Attacks come before the move, so one that drops the mover stops it where it stood.
-            val attacks = state.provokedByWalking(mover, reach.path, rulebook)
+            val attacks = state.provokedByWalking(mover, walk, rulebook)
             SystemResult(
                 events = attacks.map { reactionSpent(it) },
                 next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
-                    Next.Run(DndFrame.FinishMove(frame.actor, frame.to, reach.feet)) +
+                    Next.Run(DndFrame.FinishMove(frame.actor, frame.to, walk.reach.feet, walk.dragged)) +
                     Next.Run(DndFrame.CheckCombatEnd),
             )
         }
@@ -191,7 +191,8 @@ class DndSystem(private val rulebook: Rulebook) :
             if (stopped) {
                 SystemResult()
             } else {
-                SystemResult(events = listOf(Occurrence.Own(DndEvent.Moved(frame.actor, frame.to, frame.feet))))
+                val moves = listOf(DndEvent.Moved(frame.actor, frame.to, frame.feet)) + state.draggedAlong(frame.dragged, frame.actor)
+                SystemResult(events = moves.map { Occurrence.Own(it) })
             }
         }
         is DndFrame.Escape -> {
@@ -448,8 +449,9 @@ class DndSystem(private val rulebook: Rulebook) :
         val foes = combat.order.map { state.actors.getValue(it) }.filter { it.side != mover.side && !it.isDown }
             .map { combat.placement.positions[it.id] }
         val nearest = { square: Square -> foes.minOfOrNull { foe -> foe?.let { square.feetTo(it) } ?: 0 } ?: Int.MAX_VALUE }
-        val reaches = mover.squaresToMove(state, rulebook).sortedWith(compareBy({ nearest(it.square) }, { it.feet }))
-        val choice = MoveTo(actor, reaches)
+        val walks = mover.squaresToMove(state, rulebook)
+            .sortedWith(compareBy({ nearest(it.reach.square) }, { it.reach.feet }))
+        val choice = MoveTo(actor, walks)
         return Decision(
             "dnd5.5e:moveTo:${actor.value}:${combat.moved(actor)}",
             actor,

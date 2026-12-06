@@ -140,7 +140,7 @@ class TacticTakenTest {
         val expected = 60
 
         // When
-        val actual = dashed.actors.getValue(PLAYER).squaresToMove(dashed, SRD_RULEBOOK).maxOf { it.feet }
+        val actual = dashed.actors.getValue(PLAYER).squaresToMove(dashed, SRD_RULEBOOK).maxOf { it.reach.feet }
 
         // Then
         assertEquals(expected, actual)

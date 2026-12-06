@@ -2560,6 +2560,50 @@ Owed by later slices (from D19c):
 - D19d: dragging a grappled creature. D20: the policy grappling, shoving, escaping and attacking off-hand as TS's
   tactics do. Sizes: the Grapple and Shove size limit. The stat blocks that grapple: their escape DC and reach.
 
+Deviations (D19d as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d19d.ts`/`.out` and
+`oracle-dnd-d19d-extra.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19d.py`,
+outputs `mutate-dnd-d19d-a.out` to `-d.out`):
+- What the oracle shows (TS `moveSquares`, `dragSquares`, `dragEvents`, the `move` and `finishMove` frames and the move
+  options in `combat/queries.ts`, `combat/movement.ts` and `combat/actions.ts`):
+  - A grappler's walks are its plain walks, each replaced in place when it ends more than 5 feet from any creature it
+    holds (each living creature with a square and a grapple whose caster is the grappler, as the actors are listed,
+    not by the turn order) and the doubled search reaches it: then the walk takes the doubled search's feet and way, at
+    2 per foot (3 when Prone, where a plain walk crawls at 2). Where the doubled search can't reach, or a held creature
+    has no room, the plain walk stays, and the grapple ends as the fight is looked at (D19c).
+  - Each held creature, in turn, goes to the first of the squares the walk crossed, the last first, then the start,
+    then the squares around the end (rows top to bottom, each left to right) nearest it first, that is free and within
+    5 feet of the end. Free means no wall, not the end, and no living creature other than those being dragged; the
+    grappler's start is free; each placed creature takes its square.
+  - The move offers "F7 (10 ft, dragging goblin)", the names joined by " and ". A dragged creature makes no Opportunity
+    Attack; one let go does. The walk finishes with the walker's move, then each dragged creature it still holds (any
+    grapple whose caster it is) moved to its square spending no feet.
+  - Exhaustion's and an earlier move's lost feet come off the movement before it is halved: two levels drag 10 feet,
+    a Dash drags 30. A goblin holding a dying fighter drags it (only the dead are left).
+- Built: `Walk` (`reach`, `dragged`, `Walk.Dragged`), which `squaresToMove`, `MoveTo` and `FinishMove` (an optional
+  `dragged`) carry; `system/Dragging.kt` (`heldIn`, `dragging`, `draggedAlong`); `provokedByWalking` takes the walk.
+- Deliberate differences and choices:
+  - Sizes are not modelled (D19c), so a drag always costs double: TS drags a Tiny creature, or one two sizes smaller,
+    at the plain cost, and so does a creature with Abduct. A grapple holds 5 feet, as only the Unarmed Strike grapples.
+  - Monsters never grapple in play yet (no modelled stat block's action grapples), so the monsters' policy never drags;
+    the rules for a monster's walk drag what it holds all the same.
+  - `Walk.Dragged` is nested in `Walk`, whose creatures it names; `FinishMove` only carries a walk's list on.
+  - Not played: a mount carrying its rider's drag, Compelled Duel's leash, swimming, flying and climbing walks.
+- Earlier slices' tests changed only to read the walk's `reach` (`MoveFixture`, `ExhaustedMovingTest`,
+  `TacticTakenTest`).
+- Tests: 40 new in `DraggingTest` (16), `DragPlacementTest` (10) and `DraggedMoveTest` (14). A goblin held by
+  three grapplers, the fighter's grapple first, second and last, is dragged and comes along (the oracle agrees).
+- Mutation: 42 mutants against D19d's own test classes, the control (D15's run-up) surviving; 38 killed, six of
+  them after new tests (the fighter's grapple only first or only last of a goblin's grapples, when walking and when
+  finishing; the second goblin's tie between the row above and the column beside; a goblin beside the
+  end staying put) and a mutant rewritten to compile. Three equivalent: the drag taking the plain walk's way (both are
+  cheapest ways on the same ground, and the oracle finds no drag whose way differs in 235 across four fights), the
+  doubled search's guard for no feet (the search finds nothing anyway), and the trail not reversed (on a cheapest
+  walk only the last square crossed, or the start for one step, lies within 5 feet of the end).
+
+Owed by later slices (from D19d):
+- Sizes: the drag at the plain cost for a Tiny creature or one two sizes smaller, and Abduct. The stat blocks that
+  grapple: their hold's reach (`holdFeet`) and the monsters' policy dragging what they hold.
+
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
    lowest-hp target not behind three-quarters cover; stepping toward a target; first-option rules for simple

@@ -58,7 +58,7 @@ class ExhaustedMovingTest {
         val expected = 20
 
         // When
-        val actual = fight.actors.getValue(PLAYER).squaresToMove(fight, SRD_RULEBOOK).maxOf { it.feet }
+        val actual = fight.actors.getValue(PLAYER).squaresToMove(fight, SRD_RULEBOOK).maxOf { it.reach.feet }
 
         // Then
         assertEquals(expected, actual)

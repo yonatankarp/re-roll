@@ -11,15 +11,16 @@ import com.yonatankarp.reroll.dnd.state.DndState
 internal class OpportunityAttack(val foe: Actor, val action: KnownAction.Id)
 
 /**
- * The Opportunity Attacks [mover] provokes walking [path] from where it stands: from each foe, in the Initiative order,
- * whose reach some step of the walk leaves.
+ * The Opportunity Attacks [mover] provokes taking [walk] from where it stands: from each foe, in the Initiative order,
+ * whose reach some step of the walk leaves, but not from one it drags along, which never leaves its reach.
  */
-internal fun DndState.provokedByWalking(mover: Actor, path: List<Square>, rulebook: Rulebook): List<OpportunityAttack> {
+internal fun DndState.provokedByWalking(mover: Actor, walk: Walk, rulebook: Rulebook): List<OpportunityAttack> {
     val start = combat?.placement?.positions?.get(mover.id) ?: return emptyList()
-    val steps = listOf(start) + path
+    val steps = listOf(start) + walk.reach.path
+    val dragged = walk.dragged.map { it.actor }.toSet()
     return provoked(mover, rulebook) { reach, foe ->
         steps.zipWithNext().any { (from, to) -> from.feetTo(foe) <= reach && to.feetTo(foe) > reach }
-    }
+    }.filter { it.foe.id !in dragged }
 }
 
 /**

@@ -40,7 +40,7 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook): Square? {
         }
     }
     val now = gap(here)
-    val gaps = actor.squaresToMove(this, rulebook).map { it to gap(it.square) }
+    val gaps = actor.squaresToMove(this, rulebook).map { it.reach to gap(it.reach.square) }
     val closest = gaps.minOfOrNull { (_, gap) -> gap } ?: return null
     if (closest >= now) return null
     val ranged = reach > MELEE_REACH

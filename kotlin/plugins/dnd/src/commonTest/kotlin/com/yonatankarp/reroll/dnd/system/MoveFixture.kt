@@ -48,4 +48,4 @@ fun aField(vararg others: Pair<Actor, Square>): DndState {
 
 /** Where [actor] can move in [state], each square written as "x,y/feet/path". */
 fun DndState.reachesOf(actor: ActorId = ActorId.PLAYER): List<String> =
-    actors.getValue(actor).squaresToMove(this, SRD_RULEBOOK).map { it.text() }
+    actors.getValue(actor).squaresToMove(this, SRD_RULEBOOK).map { it.reach.text() }

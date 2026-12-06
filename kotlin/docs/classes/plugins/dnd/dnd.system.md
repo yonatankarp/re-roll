@@ -116,6 +116,7 @@ classDiagram
     class `DndFrame.FinishMove` {
         <<data>>
         +actor: ActorId
+        +dragged: List#lt;Walk.Dragged#gt;
         +feet: Int
         +to: Square
     }
@@ -271,8 +272,8 @@ classDiagram
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
         +options: List#lt;Option#gt;
-        +reaches: List#lt;Terrain.Reach#gt;
         ~toward(square: Square?) Option.Id
+        +walks: List#lt;Walk#gt;
     }
     class `OpportunityAttack` {
         +action: KnownAction.Id
@@ -480,6 +481,15 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +choices: List#lt;TurnChoice#gt;
     }
+    class `Walk` {
+        +dragged: List#lt;Walk.Dragged#gt;
+        +reach: Terrain.Reach
+    }
+    class `Walk.Dragged` {
+        <<data>>
+        +actor: ActorId
+        +to: Square
+    }
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
     `DndEffect` <|.. `DndEffect.LongRest`
@@ -561,6 +571,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
@@ -568,6 +579,7 @@ classDiagram
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
     `MasteryPlayed` --> `DndFrame` : next
+    `MoveTo` --> `Walk` : walks
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
@@ -580,4 +592,5 @@ classDiagram
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
+    `Walk` *-- `Walk.Dragged` : dragged
 ```

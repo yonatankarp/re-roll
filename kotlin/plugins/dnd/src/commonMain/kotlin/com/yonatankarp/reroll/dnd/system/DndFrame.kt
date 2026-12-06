@@ -24,9 +24,15 @@ sealed interface DndFrame : SystemFrame {
 
     /**
      * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
-     * made: not when they left it down, nor with no movement left to spend.
+     * made: not when they left it down, nor with no movement left to spend. Those it [dragged] and still holds come
+     * along to their squares without spending their own movement.
      */
-    data class FinishMove(val actor: ActorId, val to: Square, val feet: Int) : DndFrame
+    data class FinishMove(
+        val actor: ActorId,
+        val to: Square,
+        val feet: Int,
+        val dragged: List<Walk.Dragged> = emptyList(),
+    ) : DndFrame
 
     /** [actor] has run from the fight: the party gets away unless it is down. */
     data class Escape(val actor: ActorId) : DndFrame
