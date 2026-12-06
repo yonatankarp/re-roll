@@ -2013,8 +2013,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
-slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30)
-and slice 24 (section 31).
+slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30),
+slice 24 (section 31) and slice 25 (section 32).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2503,6 +2503,13 @@ is 26's, since `open` is, and it hands on `Catalog.adventures`; `Issue` is a dat
 
 #### 25. adapters/content-yaml: content entries and the system's seam
 
+**Built: section 32, which says where it differs from the lines below** (`SystemFiles` has `entry(folder, item)`
+only: which folders a system reads, and the kind of id each holds, stay `SystemDefinition.contentKinds`, and the
+system's id comes with the selection; the decoder reads slice 24's `Yaml`, made public, and says each flaw's place
+inside the item, the adapter adding the file and the item's place, so there is no `Node`; a refused run's content
+gives `Issue`s, since `Opened.Refused` takes them; files in a plugin's own folder, "unknown file" among them, are
+26's; world lore folders are of no kind).
+
 - Module `adapters/content-yaml`, package `yaml.content`.
 - `SystemFiles<…>`: what a rule system supplies to be read from YAML. In this slice: `system`, and `entry(folder,
   node)`: sealed decoded entry or findings. `Node` is the adapter's own small tree (map, list, scalar, with the file
@@ -2704,9 +2711,9 @@ is 26's, since `open` is, and it hands on `Catalog.adventures`; `Issue` is a dat
 | the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26 |
 | each `Selection.Finding` as an `Issue` with the TS words (18) | 26 |
 | `Selection.Selected.order` is the order `Library.of` reads plugins in (18) | 13 (built: declaring and what is named go plugin by plugin in that order) |
-| the folder half of "an id its plugin does not own": an id of another kind than its folder's (19) | 25 |
-| each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25, 26 |
-| a plugin's declaring findings stand, in TS, among the issues of reading its files and before its adventure's (19) | 25, 26 |
+| the folder half of "an id its plugin does not own": an id of another kind than its folder's (19) | 25 (built, 32: `Told.KindNotFolder`, in `NotOwn`'s words, and the entry not handed to `Library.of`; `ContentDeclaringTest`) |
+| each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25 (built, 32: `issuesOf`, every finding of an entry, `ContentFindingsTest`); 26: those of what an adventure names, with no file |
+| a plugin's declaring findings stand, in TS, among the issues of reading its files and before its adventure's (19) | 25 (built, 32: file by file and item by item, `ContentFindingsTest`); 26: before its adventure's |
 | `Library.entry` has no reader in main code (19) | Later (S4): the system factory `SystemFiles.system(entries)`, D29. Until then the library's tests that build one pin it |
 | twins (`playsAs`): read after every other entry, "plays as unknown entry", "without requiring its plugin", "a different kind" (19) | D&D plan (D29, D36), with `playsAs` |
 | derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
@@ -2715,7 +2722,10 @@ is 26's, since `open` is, and it hands on `Catalog.adventures`; `Issue` is a dat
 | a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24 (settled, 31, as the row above: `^01` reads as `^1`, a range number past `Int` is refused; the shipped manifests print as written) |
 | the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
 | the order `Selection.of` is handed the installed plugins in (18, 19, validator round) | 24 (built, 31): every copy, in scan order: root by root as the roots are given, in each root `rules` before `adventures`, in each of those the folders in the order of their files' paths, code unit by code unit (`a-b/` and `a.b/` before `a/`), as the storage lists them (`ScanOrderTest`) |
-| a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25: the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration in that plugin, which gives the file; a `NotOwn` is matched the same way, by its place among the plugin's entries of that id. Entries are handed over in listing order, never sorted |
+| a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25 (built, 32): the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration handed over in that plugin, the k-th `NotOwn` its k-th; an item refused for its shape or its kind is no declaration (`ContentDeclaringTest`). Entries are handed over in listing order, never sorted (`ContentOrderTest`) |
+| a file in a plugin's own folder: "unknown file" for one that is not its manifest, or, in an adventure, not one of its story files (25) | 26, which reads the story files; until then `readContent` reads folders only |
+| a `Library.Finding` of what an adventure names (`from` null) told with no file: no caller of 25 hands `named` (25) | 26 |
+| what every system's decoder needs of the adapter: zod's words for a number out of range, one not whole, a value not one of a list (`Problem` is sealed in the adapter), and a public way to make `Problem.UnknownKeys` (25) | 27 (d6's `menace`), D29 (D&D's kinds) |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
 | what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18 (built, 25: `worked` in `Settle.kt`; `SettleOrderTest`'s three paths) |
@@ -7487,3 +7497,243 @@ nowhere unreadable; the reason with the machine's path; a copy in its own folder
 identity.
 
 adapters/content-yaml 53 tests (was 45).
+
+## 32. Slice 25 in detail
+
+`adapters/content-yaml`, package `yaml.content`: the content entries of a run, read from the files of each of its
+plugins' content folders through the seam a rule system implements to be read from YAML, `SystemFiles`, and put
+together by the kernel's `Library.of`; each finding, of reading a file or of the library, told as the old engine's
+`Issue` in the file it names and in the old engine's order. Adventures (26) and d6's implementation of the seam (27)
+are later. Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice25/`, run with Node 26 over the old
+engine's source:
+
+- `oracle-content.ts` (output `oracle-content.out`): twelve cases, each a set of real folders written in a temporary
+  directory and read by `scanPlugins` and `loadRun` (`engine/run/loader.ts`) through `createNodeStorage`. The rule
+  system is the d6 fixture under the id `coins` with two content kinds of its own, `cards` (`card`) and `tokens`
+  (`token`), whose entries have an `id`, a `replaces` that may be left out, a `name` and `links` that may be left
+  out, their references; each kind's `parse` is wrapped to log the folder and the item's name, so the seam's calls
+  are compared too. The catalog's issues of the selected plugins, which `loadRun` puts first, are checked to be
+  exactly the scan's and stripped, so what is printed is what reading the content found. Eleven cases are tests as
+  they are; the twelfth, `world-folders`, is the difference below.
+
+### What was built
+
+```kotlin
+// yaml.content (common)
+interface SystemFiles<out T : ContentEntry> {
+    fun entry(folder: String, item: Yaml): Decoded<T>       // folder: one of SystemDefinition.contentKinds' keys
+    sealed interface Decoded<out T : ContentEntry> {
+        class Entry<out T : ContentEntry>(val entry: T) : Decoded<T>
+        class Refused(flaws: List<Flaw>) : Decoded<Nothing>   // never empty, each at its place in the item; a copy
+    }
+}
+sealed interface Content<out T : ContentEntry> {
+    class Read<out T : ContentEntry> internal constructor(val library: Library<T>) : Content<T>
+    class Refused internal constructor(val issues: List<Issue>) : Content<Nothing>     // never empty
+}
+internal sealed interface Told<out T> {                       // what one item or file gives, in order
+    class Handed(plugin, entry: T, file, kind: ContentKind)
+    sealed interface Found { plugin; file; message; issue }
+        UnknownFolder(folder, system), NotYaml, Unreadable(reason), NotAList, Malformed(item: Int, flaw: Flaw),
+        KindNotFolder(entry: ContentId, kind: ContentKind)
+}
+internal fun issuesOf(told: List<Told<ContentEntry>>, found: List<Library.Finding>): List<Issue>
+
+// yaml.content (JVM)
+fun <T : ContentEntry> readContent(storage: Path, catalog: Catalog, selected: Selection.Selected, files: SystemFiles<T>): Content<T>
+
+// yaml.plugin, changed
+sealed interface Yaml                                    // public; Mapping and Sequence with internal constructors
+Problem.NotContentId                                     // "must look like plugin:kind/name"
+internal class Catalog.Plugin(folder: KindFolder, root: String, manifest: PluginManifest, files: List<String>)
+internal fun Catalog.plugin(id: PluginId): Catalog.Plugin?          // the first copy met
+internal fileText, FileText, extensionOf                  // were private to PluginScan.kt
+```
+
+`readContent` is the content half of `loadRun` (`loader.ts` 501-582, with `parseContentFile` and `addEntry` at
+384-460, and the issues of 647-750), step by step in its order:
+
+1. **Plugin by plugin in `Selected.order`**, each read from its first copy in the catalog (the one `Selection.of`
+   chose), file by file in the order the scan listed them, by path code unit by code unit, the files the scan told
+   (a symlink, a type outside the allowlist) included, as the old engine keeps them in the plugin's record.
+2. **Each file**, the first of these that applies: a file in the plugin's own folder is passed over (its manifest,
+   or an adventure's story: 26); in an adventure, a file under `assets/` or `narration/` is passed over; a folder
+   that is no key of the system's `contentKinds` is "unknown content folder "<folder>" for system <id>"; a file
+   whose type, without case, is not `.yaml` is "content files must be .yaml" (`.yml` and `.json` are refused,
+   `.YAML` is read); a file not there (a symlink that leads nowhere, which the scan has told) gives nothing; one that
+   cannot be read, or leads out of the storage, or is not one YAML document, is "cannot read: <reason>", and only
+   that; one that is not a list (an empty file, a comment, `~`, a map, text) is "must be a list".
+3. **Each item**, in the order written, is handed to `SystemFiles.entry` with its folder, once: refused, each flaw is
+   told at the item's place before its own (`2.links.1: …`, `0: …` for the whole item); an entry whose id has
+   another kind than its folder's is told in `NotOwn`'s words (`id "p:token/w" must start with "p:card/"`) and not
+   handed to the library; any other entry is handed to `Library.of` under its plugin.
+4. **`Library.of(selected, entries by plugin in that order, named = none)`**. Each `NotOwn` and `DeclaredTwice` is
+   told at the declaration it is of, among what reading that plugin's files found; then the library's other findings
+   in its order, each in the file of the entry it names (the entry that replaces, or the one whose reference it is):
+   the first declaration of that id in its own plugin, which is the one the library reads.
+5. `Read(library)` when nothing was found, else `Refused(issues)`.
+
+A content file is read as a manifest is, through slice 24's `fileText` and `YamlDocument`, so what its validator
+round bounds holds here too: a document nested more than 500 deep or whose aliases repeat more than 10,000 values
+cannot be read, a symlink that leads to itself cannot be read and one that leads nowhere gives nothing, and a core tag
+on text it does not fit is the text.
+
+The k-th `NotOwn` of an id under a plugin is that id's k-th declaration handed over by the plugin, and the k-th
+`DeclaredTwice` its (k+1)-th: a plugin's entries of one id are all of another plugin, or all of its own and the first
+read. An item refused for its shape or its kind is never handed over, so it is not counted
+(`an entry refused for its kind or its shape declares nothing`).
+
+### Architecture changes
+
+New package `yaml.content` in `adapters/content-yaml`, reading `yaml.plugin`, `kernel.content`, `kernel.library`,
+`kernel.plugin`, `kernel.selection` and `kernel.system`. Generated: its box and its edge to `yaml.plugin` in the
+component view, its baseline line, its class page and the index's row, and `yaml.plugin`'s page (`Catalog.Plugin`,
+`Problem.NotContentId`, `FileText`). `ArchitectureSettings.kt` is unchanged: the module was named in 24, and the new
+package needs no view of its own. In `architecture.md`: section 2's content container and its row, section 3's
+module box and row, 3.6's paragraph and import table with `yaml.content`, the planned table without it, section 4's
+`SystemFiles` built with a solid edge from the adapter and its row, and 7.1's row for the adapter's seam.
+`kotlin/CLAUDE.md`'s layout names `yaml.content`.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **`SystemFiles` has one member, `entry(folder, item)`.** The plan lists `system` too. Which folders a system reads
+   and the kind of id each holds are `SystemDefinition.contentKinds`, which the selection hands over with the system,
+   and so is the system's id, which "unknown content folder" prints; a member giving them again would have no
+   reader (rule 5). The factory of S4 (`SystemFiles.system(entries)`, Later) is another member, with its reader.
+2. **`SystemDefinition.contentKinds` stays in the kernel.** Its comment said it would move out with this slice. It
+   is read here, by folder, and D29 fills it for D&D; moving it to the seam would change the kernel, d6 (whose YAML
+   seam is 27's) and ten test systems for nothing this slice needs. The comment now says what it is.
+3. **There is no `Node`.** The plan's `Node` carries the file and the place for an issue. The adapter knows the file
+   and the item's place, and adds both; a decoder says where in the item a flaw is, as the manifest reader says
+   where in a manifest, so the decoder reads slice 24's `Yaml`, made public, and nothing names the YAML library.
+   `Yaml.Mapping` and `Yaml.Sequence` keep internal constructors, so their lists stay the reader's alone.
+4. **A decoder's flaws are `Flaw`s of `Problem`s**, slice 24's, which gain `NotContentId`. `Problem` is sealed in the
+   adapter, so the words of every zod-shaped message are the adapter's, and a system that needs another asks for it
+   (14.4).
+5. **A refused run's content gives `Issue`s**, not typed findings: the library's findings are typed in the kernel,
+   the decoder's are `Flaw`s, and what the adapter finds of its own is a typed `Told.Found`, each told as an issue
+   at the end, since the only reader is the player: `Opened.Refused` takes issues.
+6. **Files in a plugin's own folder are 26's.** The old engine tells a `.yaml` file there that is not the manifest
+   or, in an adventure, one of its story files, "unknown file", and reads the story files; both belong with the
+   story (14.4). `readContent` reads folders only, and the tests write no other file there.
+7. **`Catalog.plugin(id)` takes the first copy met**, the one `Selection.of` reads. With another copy of a plugin the
+   run needs, the selection is refused, so which copy is read cannot be seen (mutation pass).
+8. **What an adventure names** is handed to `Library.of` as nothing: it is 26's, with the adventure. A
+   `Library.Finding` with no entry (`from` null) is told with no file, the old engine's way, untested until 26.
+9. **The slice-24 owed row**: "`Yaml` grows into the `Node` a system's decoders read" is point 3; "the scan's list of
+   each plugin's files arrives with its reader" is `Catalog.Plugin`.
+
+### Deliberate differences from the old engine
+
+- **World lore folders are of no kind.** The old engine reads a folder named for a world kind in a rules or adventure
+  plugin as that kind: `places/` and the other lore folders are "content folder "places" is lore, which belongs in a
+  world plugin", and `rulings/` is read as rulings. World kinds are Later (14.5), so here each is "unknown content
+  folder" (`a folder of world lore is no content folder`). No plugin under `plugins/` or `tests/fixtures` has such a
+  folder; staged for later, so not in `differences.json` (`blackbox.md` section 7).
+- **Twins (`playsAs`), `reprint` and `library`** are the D&D track's: an item with a `playsAs` is not put aside to be
+  read after every plugin, and the test system's decoder refuses the three as unknown keys. No oracle case has one.
+- The words after "cannot read: " are the YAML library's or Java's, as in slice 24; the tests compare such an issue
+  as "cannot read" alone, but for "path escapes storage root".
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `readContent`, `Content` | none before 26 (`open`) | every `Content…Test` |
+| `SystemFiles.entry`, `Decoded` | `readContent` | `CardFiles` in every `Content…Test`; `the system is handed each item of the files it reads once and in order`; `DecodedTest` |
+| `Yaml` public | a system's decoder: `CardFiles` (tests), `D6Files` (27) | `ContentFindingsTest` |
+| `Problem.NotContentId` | a system's decoder | `an item that does not fit is told each thing wrong at its place in the file` |
+| `Catalog.plugin`, `Catalog.Plugin` | `readContent` | every `Content…Test` |
+
+### Tests
+
+Kernel 217, story 201, run 243, application 111, adapters/content-yaml 70 (53 after slice 24's validator round), d6 21,
+tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `ContentOrderTest` | `entries are read in the order their files are listed and their items written` (`listing`); `the system is handed each item of the files it reads once and in order` (its calls); `plugins are read in the order they load and one outside the run is not read` (`plugins`); `a run whose content reads well plays every entry of every plugin` (`built`: what plays for six ids) |
+| `ContentDeclaringTest` | `each later declaration of an id is told in its own file` (`declared-twice`); `an entry refused for its kind or its shape declares nothing` (`refused-copies`); `an id of another plugin or of another kind than its folder is told where it is read` (`not-own`: each half alone and both, twice of one id) |
+| `ContentFilesTest` | `every content file that cannot be read for entries is told` (`files`: every way a file is refused, a symlink inside and one leading out, a folder inside `cards/`, `.YAML`); `the system is handed only the items of files read for entries` (its calls); `an adventures pictures and clips are not its content` (`adventure-folders`); `a folder of world lore is no content folder` (the difference) |
+| `ContentFindingsTest` | `what reading a file finds is told among the entries the library would not declare` (`interleaved`); `an item that does not fit is told each thing wrong at its place in the file` (`shapes`); `what the library finds is told in the file of the entry it names` (`library`: one of every finding of an entry, an id declared by two other plugins before its own, a ring led into from another file, and the first entry to replace listed before entries whose ids sort before it) |
+| `DecodedTest` | `a refused entry keeps its flaws when the callers list changes`; `an entry cannot be refused for nothing` |
+| `ToldTest` | `an entry of its folders kind cannot be told it is not` |
+
+Every expected issue, order, call and entry is the oracle's, but for the difference. The test system is `coins`
+(`Coins.kt`), its entry `Card`, immutable, and its seam `CardFiles`, a hand-written `SystemFiles` that reads a card as
+the oracle's schema does, key by key in the schema's order and the unknown keys last, and records each item it is
+handed. Test files are under 170 lines.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
+(`slice25/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:adapters:content-yaml:jvmTest`.
+Runner `mut.py` (slice 24's), list `gen-muts.py` (`muts25.json`), verdicts with the killing tests in `muts25.out`; after
+slice 24's validator round merged under this slice, the 24 mutants of the library's rendering (`ContentIssues`), the hand-over and the
+catalog were run again (`muts25b.json`, `muts25b.out`).
+
+**75 mutants, 74 killed, 1 equivalent.**
+
+- `ContentReading`, 39: the plugins reversed, by id, the first only; the files reversed, by name, without the last;
+  files in a plugin's own folder read; an adventure's `assets/` and `narration/` read, a rules plugin's skipped, only
+  one of the two skipped; an unknown folder silent, under the plugin's id, naming the file; the type unchecked, with
+  its case, checked before the folder; the path without the plugin's root; a missing file told unreadable; a failed
+  read silent, without its reason; an unreadable document silent, also told not a list; nothing and a map read as
+  an empty list; the items reversed, without the first, counted from 1; the flaws reversed, the first only; the kind
+  unchecked, the plugin checked in its place, a refused entry handed on too; the seam asked twice, handed the path;
+  a library built despite findings, the library's findings dropped; the entries handed over reversed, by id.
+- `ContentIssues`, 21: `NotOwn` at the declaration after, `DeclaredTwice` at the first; the times not counted; the
+  declarations of any plugin; the file of the last declaration; `NotOwn` under the id's plugin; the library's findings
+  first, reversed, the declaring ones after what reading found; `AlreadyReplaced` in the file of `by`, a cycle in the
+  file of `through`, `ReferenceUnrequired` in the file of the reference, `ReplacesUnrequired` in the file of the
+  replaced; eight findings' words.
+- `Told`, 8: five words; the item's place always joined, dropped; `KindNotFolder`'s check. `SystemFiles`, 2: the flaws
+  not copied, refused for nothing. `PluginScan`, 3: the root of the kind folder, the files by name, without the last.
+  `Problem`, 1: the content id's words. `Catalog`, 1: the last copy (below).
+
+Every mutant of reading and rendering is killed by a test of the group it belongs to; `what the library finds is told
+in the file of the entry it names` kills every `ContentIssues` mutant but two: the counting, which
+`each later declaration of an id is told in its own file` kills, and the declaring findings put after what reading
+found, which the tests of files and of declaring kill.
+
+**The entries handed over sorted by id lived at first**: a stable sort keeps each id's declarations in their order, so
+the declaring findings stayed in place, and the library's later findings were of entries already in id order. The
+library test's first entry to replace is now `over:card/zu`, listed before `v`, `w` and `y` (the oracle rerun gives
+the same issues with the new id), and the mutant dies there.
+
+**`Catalog.plugin` taking the last copy lives, equivalent**: a run that needs a plugin installed twice is refused by
+`Selection.of` (`InstalledTwice`), so no selected plugin has a second copy to read.
+
+Not mutated: `Content`'s two classes and `Told.Handed`, plain holders a test compares through what they hold; the
+`requireNotNull` of a selection not chosen from the catalog, which throws either way.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 26 | Files in a plugin's own folder: the story files, "unknown file"; what an adventure names handed to `Library.of` and its findings told with no file; the adventure's issues after its plugin's content issues; `open` reading the catalog's first copy as here. |
+| 27 | `D6Files`: d6's decoder of `foes/` and `tricks/`, with the `Problem`s d6's schema needs (`menace` a whole number from 1 to 6). |
+| Later | World kinds and lore folders; the system factory that reads `Library.entry` (S4). |
+
+### For the D&D track, when it merges this
+
+- **D29 implements `SystemFiles<DndEntry>` for D&D's content kinds**, in the D&D file adapter (D&D 5.2), against
+  this seam:
+  - `entry(folder, item)` is called once per item of a `.yaml` file of each folder in
+    `DndSystem.definition.contentKinds`, which D29 makes complete: each folder by name, each kind's `idPrefix`.
+    The adapter has already refused another folder, another file type, an unreadable file and one that is not a
+    list; a folder outside `contentKinds` never reaches the decoder, so its `when (folder)` can trust it.
+  - It returns `Decoded.Entry(entry)` or `Decoded.Refused(flaws)`, never empty. Each `Flaw` is at its place inside
+    the item (`name`, `actions.0.damage`; "" for the whole item); the adapter puts the item's place and the file
+    before it. To match zod's issues one for one, a decoder checks the keys in the schema's order, the base keys
+    first (`id`, `replaces`, `playsAs`, `reprint`, `library`), then the kind's own, and the keys the kind does not
+    have last, as one `Problem.UnknownKeys`, and goes on past a flaw to report every one.
+  - It need not check that the id is of its plugin or of its folder's kind: the adapter does both, in the old words.
+  - The entry's `references` are what the library checks (`ContentEntry`); `replaces` is followed by the library.
+    The entry class is immutable (section 19).
+- What D&D needs that is not here, each the engine track's to add when asked (7.1): zod's words for a number out of
+  range, not whole, a value not one of a list, a string too short; a public way to make `UnknownKeys`; twins
+  (`playsAs`, read after every plugin, with their three issues), `reprint`, `library`, `derive`, precedence. Each
+  is a new `Problem` member or a new step of `readContent`, additive.
+- The decoder reads `Yaml` (`yaml.plugin`): `Mapping.entries` in the order written and `get(key)`, `Sequence.items`,
+  `Text.text`, `Number.value`, `TrueOrFalse`, `Nothing`, and each one's `shape` for "received …".

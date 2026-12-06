@@ -21,7 +21,7 @@ class SystemDefinition(
     /** What the player chooses as a game starts, in the order the system asks. */
     val settings: List<SystemSetting> = settings.toList()
 
-    // shortcut: keyed by content folder, with "assets" reserved, moves out when the content adapter slice lands.
+    /** The kinds of entry the system reads, each by the folder of a plugin that holds its entries. */
     val contentKinds: Map<String, ContentKind> = contentKinds.toMap()
 
     // A broken system is a programming error, so it fails at startup rather than reporting issues.

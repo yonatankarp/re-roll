@@ -976,3 +976,42 @@ New in `adapters/content-yaml`: `commonTest`: `Manifests.kt` (`TOME`, `tomeWith`
 `ManifestKeptTest.kt`, `ManifestVersionTest.kt`, `YamlDocumentTest.kt`; `jvmTest`: `Storage.kt` (`aStorage`, a folder
 of roots written for one test; `Catalog.issues()`, `installedSeen()`), `MainAndExtra.kt`, `ScanOrderTest.kt`,
 `ScanSelectionTest.kt`, `ScanFilesTest.kt`, `ScanManifestTest.kt`, `ScanCopiesTest.kt`, `ShippedPluginsTest.kt`.
+
+## Slice 25
+
+What slice 25 (content entries read from a plugin's content folders through the system's seam) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| internal `Yaml` (`yaml.plugin`) | public `sealed interface Yaml`: a rule system's decoder reads an item of a content file from it. `Mapping` and `Sequence` have internal constructors, so only the YAML reader makes one |
+| `Problem` (zod's messages for a manifest) | of any value of a plugin's file; gains `NotContentId` ("must look like plugin:kind/name") |
+| `Catalog(met: List<Pair<KindFolder, PluginManifest>>, findings)` | `Catalog(met: List<Catalog.Plugin>, findings)`; internal `Catalog.plugin(id)`: the first copy met, as the old catalog's `plugins.get(id)` |
+| the old `PluginRecord { manifest, root, files }` | internal `Catalog.Plugin(folder, root, manifest, files)`: the files named from the plugin's folder, in the order listed |
+| private `fileText`, `FileText`, `extensionOf` in `PluginScan.kt` | internal, read by the content reader too |
+| `SystemDefinition.contentKinds`, a `shortcut` comment saying it moves out with the content adapter | kept, its comment says what it is; the content adapter is its first reader |
+
+### New in main code
+
+Package `com.yonatankarp.reroll.yaml.content` in `adapters/content-yaml`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `ContentKind.parse(raw)` (`contentKind({ idPrefix, schema, references })`), one per content folder | `interface SystemFiles<out T : ContentEntry> { fun entry(folder: String, item: Yaml): SystemFiles.Decoded<T> }`: the system's one decoder; which folders and which kind of id each holds stays `SystemDefinition.contentKinds` |
+| `Parsed<T>`: `{ ok: true, entry, references }` or `{ ok: false, error }` | `SystemFiles.Decoded`: `Entry(entry)` (the references are the entry's own, `ContentEntry.references`) or `Refused(flaws)`, never empty, each a `Flaw` relative to the item |
+| the content half of `loadRun` (`parseContentFile`, `addEntry`, the issues of the replace and reference checks) | `fun <T : ContentEntry> readContent(storage: Path, catalog: Catalog, selected: Selection.Selected, files: SystemFiles<T>): Content<T>` (JVM) |
+| `LoadResult` for content: `{ ok: true, registry }` or `{ ok: false, issues }` | `Content`: `Read(library: Library<T>)` or `Refused(issues: List<Issue>)` |
+| the issues of reading a content file | internal `Told.Found`: `UnknownFolder`, `NotYaml`, `Unreadable(reason)`, `NotAList`, `Malformed(item, flaw)`, `KindNotFolder(entry, kind)` (the folder's half of "must start with"); an entry handed on is `Told.Handed` |
+| `zodIssues(plugin, path, error, String(index))` | `Told.Malformed`: the item's place before the flaw's, `2.links.1` |
+| each issue of the library check, in the entry's file | internal `issuesOf(told, found)`: each `Library.Finding` in the old words, `NotOwn` and `DeclaredTwice` at the declaration they are of |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `content/DecodedTest.kt`, `content/ToldTest.kt`; `jvmTest`:
+`content/Card.kt` (an entry of the test system), `content/CardFiles.kt` (its `SystemFiles`, which records each item
+it is handed), `content/Coins.kt` (`coins`, the test system's definition with `cards/` and `tokens/`; `coinsPlugin`,
+`story`, `content`, `Content.issues()`, `Content.plays(ids)`), `content/ContentOrderTest.kt`,
+`content/ContentDeclaringTest.kt`, `content/ContentFilesTest.kt`, `content/ContentFindingsTest.kt`. `Storage.plugin`
+(`plugin/Storage.kt`) takes the system a plugin is written for, `d6` by default.

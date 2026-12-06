@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.plugin
 
-/** What is wrong with one value of a manifest, in the words its author is told. */
+/** What is wrong with one value of a plugin's file, in the words its author is told. */
 sealed interface Problem {
     val message: String
 
@@ -14,6 +14,11 @@ sealed interface Problem {
 
     data object NotPluginId : Problem {
         override val message: String get() = "Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/"
+    }
+
+    /** Text that is no content id. */
+    data object NotContentId : Problem {
+        override val message: String get() = "must look like plugin:kind/name"
     }
 
     data object NotVersion : Problem {

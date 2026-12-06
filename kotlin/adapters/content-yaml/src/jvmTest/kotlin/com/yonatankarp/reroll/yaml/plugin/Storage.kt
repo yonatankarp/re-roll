@@ -17,12 +17,18 @@ private val scratch: Path = createTempDirectory("plugin-scan").also { folder ->
 
 /** A folder of plugin roots written for one test, which a scan reads. */
 internal class Storage(val folder: Path) {
-    /** A plugin's `plugin.yaml` in [at], whose id is the folder's name: written for d6@^1 and SDK ^1. */
-    fun plugin(at: String, kind: String = "rules", version: String = "1.0.0", requires: List<String> = emptyList()) {
+    /** A plugin's `plugin.yaml` in [at], whose id is the folder's name: written for [system]@^1 and SDK ^1. */
+    fun plugin(
+        at: String,
+        kind: String = "rules",
+        version: String = "1.0.0",
+        requires: List<String> = emptyList(),
+        system: String = "d6",
+    ) {
         val id = at.substringAfterLast('/')
         val requirements = requires.joinToString("") { "  - { plugin: $it, version: ^1 }\n" }
         val listed = if (requires.isEmpty()) "" else "requires:\n$requirements"
-        val manifest = "id: $id\nkind: $kind\nversion: $version\nsdk: ^1\nsystem: d6@^1\n" +
+        val manifest = "id: $id\nkind: $kind\nversion: $version\nsdk: ^1\nsystem: $system@^1\n" +
             "${listed}distribution: shipped\n"
         file("$at/plugin.yaml", manifest)
     }

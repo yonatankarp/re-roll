@@ -9,15 +9,29 @@ import com.yonatankarp.reroll.kernel.plugin.PluginManifest
  * it: root by root as given, in each root `rules/` before `adventures/`, in each of those by path.
  */
 class Catalog internal constructor(
-    private val met: List<Pair<KindFolder, PluginManifest>>,
+    private val met: List<Plugin>,
     val findings: List<Finding>,
 ) {
     /** Every manifest that was read, a later copy of an id too: what the choice of a run's plugins is handed. */
-    val installed: List<PluginManifest> get() = met.map { it.second }
+    val installed: List<PluginManifest> get() = met.map { it.manifest }
 
     /** The adventures there are to play: each id once, whose first copy is in an `adventures/` folder. */
     val adventures: List<PluginId>
-        get() = met.distinctBy { it.second.id }.filter { it.first == KindFolder.Adventures }.map { it.second.id }
+        get() = met.distinctBy { it.manifest.id }.filter { it.folder == KindFolder.Adventures }.map { it.manifest.id }
+
+    /** The first copy met of the plugin [id], the one a run reads, or null when none was. */
+    internal fun plugin(id: PluginId): Plugin? = met.firstOrNull { it.manifest.id == id }
+
+    /**
+     * A plugin as the scan met it: in a [folder] of a root, at [root], with its [manifest] and every file it holds,
+     * named from its own folder, in the order listed.
+     */
+    internal class Plugin(
+        val folder: KindFolder,
+        val root: String,
+        val manifest: PluginManifest,
+        val files: List<String>,
+    )
 
     /** What is wrong with a [file] of a [plugin], named by its folder, which may be no valid id. */
     sealed interface Finding {

@@ -25,7 +25,7 @@ private val ALLOWED_EXTENSIONS =
  * relative to [storage], with `/` between folders, whatever the platform.
  */
 fun scanPlugins(storage: Path, roots: List<String>): Catalog {
-    val met = mutableListOf<Pair<KindFolder, PluginManifest>>()
+    val met = mutableListOf<Catalog.Plugin>()
     val firstAt = mutableMapOf<String, String>()
     val findings = mutableListOf<Finding>()
     for (root in roots) {
@@ -47,13 +47,13 @@ fun scanPlugins(storage: Path, roots: List<String>): Catalog {
                 }
                 plugins.getOrPut(name) { mutableListOf() } += inside
             }
-            for (name in plugins.keys) {
+            for ((name, files) in plugins) {
                 val pluginRoot = "$prefix/$name"
                 val manifest = read(storage, name, "$pluginRoot/$MANIFEST", folder, findings) ?: continue
                 val first = firstAt[name]
                 if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
                 else firstAt[name] = pluginRoot
-                met += folder to manifest
+                met += Catalog.Plugin(folder, pluginRoot, manifest, files)
             }
         }
     }
@@ -94,7 +94,7 @@ private fun read(
     }
 }
 
-private fun extensionOf(path: String): String {
+internal fun extensionOf(path: String): String {
     val name = path.substringAfterLast('/')
     val dot = name.lastIndexOf('.')
     return if (dot > 0) name.substring(dot).lowercase() else ""
@@ -124,7 +124,8 @@ private fun listed(storage: Path, prefix: String): List<Listed> {
     return found.sortedBy { it.path }
 }
 
-private sealed interface FileText {
+/** The text of a file of a storage, or why there is none. */
+internal sealed interface FileText {
     data object Missing : FileText
     class Failed(val reason: String) : FileText
     class Read(val text: String) : FileText
@@ -132,7 +133,7 @@ private sealed interface FileText {
 
 // A file is read through a symlink only when what it leads to is inside the storage. A symlink that leads nowhere
 // is no file; one that leads back to itself cannot be read.
-private fun fileText(storage: Path, path: String): FileText {
+internal fun fileText(storage: Path, path: String): FileText {
     val file = storage.resolve(path)
     return try {
         if (!file.toRealPath().startsWith(storage.toRealPath())) FileText.Failed("path escapes storage root: $path")

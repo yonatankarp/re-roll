@@ -10,6 +10,7 @@ classDiagram
         +adventures: List#lt;PluginId#gt;
         +findings: List#lt;Catalog.Finding#gt;
         +installed: List#lt;PluginManifest#gt;
+        ~plugin(id: PluginId) Catalog.Plugin?
     }
     class `Catalog.Finding` {
         <<sealed interface>>
@@ -77,6 +78,15 @@ classDiagram
         +plugin: String
         +reason: String
     }
+    class `Catalog.Plugin` {
+        +files: List#lt;String#gt;
+        +folder: KindFolder
+        +manifest: PluginManifest
+        +root: String
+    }
+    class `FileText` {
+        <<sealed interface>>
+    }
     class `FileText.Failed` {
         +reason: String
     }
@@ -132,6 +142,10 @@ classDiagram
         +message: String
     }
     class `Problem.NotCaretRange` {
+        <<data object>>
+        +message: String
+    }
+    class `Problem.NotContentId` {
         <<data object>>
         +message: String
     }
@@ -236,6 +250,7 @@ classDiagram
     `ManifestRead` <|.. `ManifestRead.Written`
     `Problem` <|.. `Problem.NoSuchKind`
     `Problem` <|.. `Problem.NotCaretRange`
+    `Problem` <|.. `Problem.NotContentId`
     `Problem` <|.. `Problem.NotDistribution`
     `Problem` <|.. `Problem.NotPluginId`
     `Problem` <|.. `Problem.NotSystemRequirement`
@@ -253,8 +268,9 @@ classDiagram
     `Catalog.Finding.KindNotFolder` --> `KindFolder` : folder
     `Catalog.Finding.KindNotFolder` --> `Kind` : kind
     `Catalog.Finding.Malformed` --> `Flaw` : flaw
+    `Catalog.Plugin` --> `KindFolder` : folder
     `Catalog` *-- `Catalog.Finding` : findings
-    `Catalog` --> `KindFolder` : met
+    `Catalog` *-- `Catalog.Plugin` : met
     `Flaw` --> `Problem` : problem
     `KindFolder` --> `Kind` : kind
     `ManifestRead.Refused` --> `Flaw` : flaws
