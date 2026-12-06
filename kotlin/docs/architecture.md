@@ -4,7 +4,8 @@ What the game is made of, drawn in the C4 style, and what is built against what 
 slice is checked against: a slice that adds or changes a module, package, port or dependency edge updates this file in
 the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 
-- **Built** means it is in the code at the sha named beside the graph. **Planned** means a plan section says it will
+- **Built** means it is in the code: at the sha named beside a hand-drawn graph, and at this commit for what is
+  generated (sections 3.7 and 5). **Planned** means a plan section says it will
   be; each planned thing links to that section. Where a plan leaves a choice open, this file points to the decision
   issue and does not choose.
 - In the diagrams a planned box has a dashed border and the word *planned*; a planned arrow is dashed. Every box says
@@ -104,24 +105,37 @@ flowchart TB
 ## 3. Components (C4 level 3): the Gradle modules
 
 Each layer is its own Gradle module, so the compiler enforces that dependencies point inward. `domain/` is a folder,
-not a module.
+not a module. Every module sits in its layer's boundary: Domain, Application, Adapters, Plugins (rule systems),
+Testing and Apps. Where the plan gives a module no domain name yet, its box says only its path.
 
 ```mermaid
 flowchart BT
-    kernel["domain/kernel<br/>module · built<br/>ids, versions, dice, plugins, content, the rule-system seam"]
-    story["domain/story<br/>module · built<br/>the adventure, story state and events, story frames"]
-    run["domain/run<br/>module · planned<br/>a run's state, its opening, the turn, the log"]
-    app["application<br/>module · planned<br/>use cases and the ports they need"]
-    yaml["adapters/content-yaml<br/>module · planned<br/>reads manifests, entries and adventures"]
-    json["adapters/save-json<br/>module · planned<br/>the save format and the file store"]
-    bot["adapters/bot<br/>module · planned<br/>the random bot, a driver of use cases"]
-    ui["adapters/ui-compose<br/>module · planned<br/>the Compose UI, a driver of use cases"]
-    dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd-rules<br/>the D&D 5.5e rule system"]
-    dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
-    d6["testing/system-d6<br/>module · built<br/>a small rule system for tests"]
-    d6files["testing/system-d6-files<br/>module · planned<br/>d6 read from YAML and written to JSON"]
-    headless["app/headless<br/>module · planned<br/>composition root for milestone A"]
-    desktop["app/desktop<br/>module · planned<br/>composition root of the desktop app"]
+    subgraph layer_domain["Domain"]
+        kernel["domain/kernel<br/>module · built<br/>the rule-system seam and the shared vocabulary: ids, versions, dice, plugins, content"]
+        story["domain/story<br/>module · built<br/>adventures and scenes: the adventure, story state and events, story frames"]
+        run["domain/run<br/>module · planned<br/>a run of the game: its state, its opening, the turn, the log"]
+    end
+    subgraph layer_application["Application"]
+        app["application<br/>module · planned<br/>use cases and the ports they need"]
+    end
+    subgraph layer_adapters["Adapters"]
+        yaml["adapters/content-yaml<br/>module · planned<br/>reads manifests, entries and adventures"]
+        json["adapters/save-json<br/>module · planned<br/>the save format and the file store"]
+        bot["adapters/bot<br/>module · planned<br/>the random bot, a driver of use cases"]
+        ui["adapters/ui-compose<br/>module · planned<br/>the Compose UI, a driver of use cases"]
+        dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
+    end
+    subgraph layer_plugins["Plugins (rule systems)"]
+        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd-rules<br/>the D&D 5.5e rule system"]
+    end
+    subgraph layer_testing["Testing"]
+        d6["testing/system-d6<br/>module · built<br/>a small rule system for tests"]
+        d6files["testing/system-d6-files<br/>module · planned<br/>d6 read from YAML and written to JSON"]
+    end
+    subgraph layer_apps["Apps"]
+        headless["app/headless<br/>module · planned<br/>composition root for milestone A"]
+        desktop["app/desktop<br/>module · planned<br/>composition root of the desktop app"]
+    end
 
     story --> kernel
     d6 --> kernel
@@ -169,21 +183,95 @@ Where the plugin rules live (manifests, selection, replacements, the reference c
 [#241](https://github.com/yonatankarp/re-roll/issues/241): built in `domain/kernel` on the recommendation; the other
 choice is a `domain/library` module.
 
+The built modules only, generated from the same import data as the baseline (section 3.7): each layer's boundary
+holds its modules, each module's boundary its packages and the edges between them, and one arrow joins each pair of
+modules that depend on each other. `kotlin/tools/architecture` names the layers and modules in its settings
+(section 5).
+
+<!-- generated: components -->
+```mermaid
+flowchart BT
+    subgraph layer_domain["Domain"]
+        subgraph module_domain_kernel["Rule-system seam and shared vocabulary — domain/kernel"]
+            package_kernel_actor["actor"]
+            package_kernel_check["check"]
+            package_kernel_content["content"]
+            package_kernel_decision["decision"]
+            package_kernel_dice["dice"]
+            package_kernel_encounter["encounter"]
+            package_kernel_event["event"]
+            package_kernel_frame["frame"]
+            package_kernel_library["library"]
+            package_kernel_plugin["plugin"]
+            package_kernel_selection["selection"]
+            package_kernel_system["system"]
+            package_kernel_version["version"]
+            package_kernel_check --> package_kernel_decision
+            package_kernel_check --> package_kernel_event
+            package_kernel_check --> package_kernel_frame
+            package_kernel_content --> package_kernel_plugin
+            package_kernel_decision --> package_kernel_actor
+            package_kernel_decision --> package_kernel_frame
+            package_kernel_encounter --> package_kernel_content
+            package_kernel_event --> package_kernel_actor
+            package_kernel_event --> package_kernel_encounter
+            package_kernel_library --> package_kernel_content
+            package_kernel_library --> package_kernel_plugin
+            package_kernel_library --> package_kernel_selection
+            package_kernel_plugin --> package_kernel_version
+            package_kernel_selection --> package_kernel_plugin
+            package_kernel_selection --> package_kernel_system
+            package_kernel_selection --> package_kernel_version
+            package_kernel_system --> package_kernel_actor
+            package_kernel_system --> package_kernel_check
+            package_kernel_system --> package_kernel_content
+            package_kernel_system --> package_kernel_decision
+            package_kernel_system --> package_kernel_dice
+            package_kernel_system --> package_kernel_encounter
+            package_kernel_system --> package_kernel_event
+            package_kernel_system --> package_kernel_frame
+            package_kernel_system --> package_kernel_plugin
+            package_kernel_system --> package_kernel_version
+        end
+        subgraph module_domain_story["Adventures and scenes — domain/story"]
+            package_story_adventure["adventure"]
+            package_story_finding["finding"]
+            package_story_frame["frame"]
+            package_story_party["party"]
+            package_story_scene["scene"]
+            package_story_state["state"]
+            package_story_adventure --> package_story_finding
+            package_story_adventure --> package_story_party
+            package_story_adventure --> package_story_scene
+            package_story_adventure --> package_story_state
+            package_story_finding --> package_story_scene
+            package_story_frame --> package_story_adventure
+            package_story_frame --> package_story_scene
+            package_story_frame --> package_story_state
+            package_story_state --> package_story_scene
+        end
+    end
+    subgraph layer_testing["Testing"]
+        subgraph module_testing_system_d6["The d6 rule system for tests — testing/system-d6"]
+            package_testing_d6["d6"]
+        end
+    end
+    module_domain_story --> module_domain_kernel
+    module_testing_system_d6 --> module_domain_kernel
+```
+<!-- end generated: components -->
+
 ### 3.1 How the built graph is derived
 
-The built edges below are not drawn from memory. A script reads, at a given sha, every Kotlin file under a
-`src/<target>Main/` source set of `kotlin/`, takes each file's `package` line and its `import` lines, and maps an
-imported name to the longest package declared by any main file at that sha; that package's module is the target
-module. Same-package references need no import and give no edge. The script also looks for fully qualified names in
-code (none were found) and for cycles (none, section 3.7). Test source sets are not read.
+The built edges are not drawn from memory. `kotlin/tools/architecture` reads every Kotlin file under a
+`src/<target>Main/` source set of each module in `kotlin/settings.gradle.kts`, takes each file's `package` line and
+every name under `com.yonatankarp.reroll` it mentions outside a comment (its imports, and any fully qualified name in
+code), and maps the name to the longest package declared by a main file; that package's module is the target
+module. Same-package references need no import and give no edge. Test source sets are not read. A cycle between
+packages or between modules fails the generator and `./gradlew check`. The result is the baseline in section 3.7,
+which `check` compares with the code.
 
-| Graph | Modules read | sha |
-|---|---|---|
-| Kernel, story, d6 | `domain/kernel`, `domain/story`, `testing/system-d6` | `e226e909d352c9f6cb4e987351e3573345add2b4` (`main`) |
-| D&D | `plugins/dnd` | `9070256560711323f424480751e7050676558c2e` (`claude/kotlin-dnd-rules`) |
-
-The main sources of the kernel, the story and d6 are the same at both shas, and the script gives the same graph for
-them at either.
+The package diagrams of sections 3.2 to 3.5 are drawn by hand from that baseline, at the sha in their headings.
 
 ### 3.2 `domain/kernel`: packages (built, `e226e90`)
 
@@ -360,11 +448,12 @@ builds a package records its edges here.
 
 ### 3.7 The derived edges, as a baseline
 
-The script's output, which the diagrams above repeat. A later check derives the graph again and compares it with
-this list.
+Generated from the main sources of every module in `kotlin/settings.gradle.kts` (section 3.1); the diagrams above
+repeat it. Each package's line names the packages it refers to; the last line names those that refer to no other.
 
+<!-- generated: baseline -->
 ```text
-sha e226e909d352c9f6cb4e987351e3573345add2b4 (domain/kernel, domain/story, testing/system-d6)
+modules: domain/kernel, domain/story, testing/system-d6
 module: domain/story -> domain/kernel
 module: testing/system-d6 -> domain/kernel
 kernel.check -> kernel.decision, kernel.event, kernel.frame
@@ -377,19 +466,24 @@ kernel.plugin -> kernel.version
 kernel.selection -> kernel.plugin, kernel.system, kernel.version
 kernel.system -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter,
                  kernel.event, kernel.frame, kernel.plugin, kernel.version
-kernel.actor, kernel.dice, kernel.frame, kernel.version -> (none)
-story.adventure -> story.finding, story.party, story.scene, story.state,
-                   kernel.check, kernel.content, kernel.encounter, kernel.system
-story.finding -> story.scene, kernel.check, kernel.encounter
-story.frame -> story.adventure, story.scene, story.state, kernel.actor, kernel.check, kernel.decision, kernel.dice,
-               kernel.encounter, kernel.frame, kernel.system
+story.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.system, story.finding, story.party,
+                   story.scene, story.state
+story.finding -> kernel.check, kernel.encounter, story.scene
+story.frame -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.frame, kernel.system,
+               story.adventure, story.scene, story.state
 story.party -> kernel.actor, kernel.dice
 story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kernel.system
-story.state -> story.scene, kernel.check, kernel.encounter, kernel.event
-testing.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter,
-              kernel.event, kernel.frame, kernel.plugin, kernel.system, kernel.version
-cycles: none (packages), none (modules)
+story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
+testing.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
+              kernel.frame, kernel.plugin, kernel.system, kernel.version
+kernel.actor, kernel.dice, kernel.frame, kernel.version -> (none)
+```
+<!-- end generated: baseline -->
 
+`plugins/dnd` is not on this branch. Its edges, derived on `claude/kotlin-dnd-rules` at `9070256` with the same rule,
+until it merges and the block above takes it in:
+
+```text
 sha 9070256560711323f424480751e7050676558c2e (plugins/dnd)
 module: plugins/dnd -> domain/kernel
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
@@ -519,29 +613,399 @@ event log at all is [#242](https://github.com/yonatankarp/re-roll/issues/242).
 
 ## 5. Level 4: classes
 
-The diagrams in this section are generated from the code, not drawn by hand, so they cannot drift from it. The tool
-that generates them is still to be built, on this branch; until it runs, each heading below holds a placeholder.
-Each generated diagram will say the sha it was generated from.
+The class diagrams are generated from the compiled classes by `kotlin/tools/architecture`, not drawn by hand: one page
+per main package of every module, and the three views below. `./gradlew check` fails when a page or a region of this
+file marked `generated` differs from what the code gives, so they are always of the commit they are in; regenerate
+with `./gradlew :tools:architecture:generate` and commit. What they leave out or fold (the members the compiler
+writes, private members, a nested value class folded into its owner's box) and which types each view names are set in
+`tools/architecture/src/main/kotlin/.../ArchitectureSettings.kt`, never in the output.
+
+How to read them: a box is a class with its public (`+`), internal (`~`) and protected (`#`) members; underlined ones
+are its companion's, italic ones abstract. `value Id(slug: Slug)` in a box is a value class nested in it. A solid
+triangle arrow points to the class extended, a dashed one to the interface implemented, labelled with the type
+arguments. A diamond arrow is a property whose type is nested in its class, a plain arrow any other property whose
+type is a box; a dotted arrow is a property that refers to another box by its nested id. A box with no members drawn
+only as the end of a triangle arrow belongs to another package.
+
+<!-- generated: index -->
+| Module | Packages |
+|---|---|
+| `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
+| `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
+| `testing/system-d6` | [`testing.d6`](classes/testing/system-d6/testing.d6.md) |
+<!-- end generated: index -->
 
 ### 5.1 The rule-system seam
 
-`GameSystem` and its eight type parameters, `SystemDefinition`, `RunSetup`, `Decision`, `Resume`, `Next`,
-`Occurrence`, `SystemEvent`, `NarrativeEvent`, `SystemResult`, `CheckResult`, `Encounter`, `SystemEffect`.
+`GameSystem`, the bounds of its eight type parameters, and what its functions take and give.
 
-*Placeholder: generated diagram to come.*
+<!-- generated: seam -->
+```mermaid
+classDiagram
+    class `Check` {
+        <<interface>>
+    }
+    class `CheckResult`~out V : SystemEvent, out F : SystemFrame, out R : Resume#lt;F#gt;~ {
+        +events: List#lt;Occurrence#lt;V#gt;#gt;
+        +next: List#lt;Next#lt;F, R#gt;#gt;
+        +outcome: Outcomes.Key
+    }
+    class `Decision`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        +accepts(answer: Option.Id) Boolean
+        +actor: ActorId
+        +answered(answer: Option.Id) F
+        +id: String
+        +options: List#lt;Option#gt;
+        +prompt: String
+        +resume: R
+    }
+    class `Encounter` {
+        <<interface>>
+        value Id(value: String)
+        +id: Encounter.Id
+        +references: List#lt;ContentId#gt;
+    }
+    class `Encounter.Options` {
+        <<data>>
+        +canFlee: Boolean
+        +defeatContinues: Boolean
+        +standOffWins: Boolean
+    }
+    class `Encounter.Outcome` {
+        <<enum>>
+        Victory
+        Defeat
+        Flee
+    }
+    class `GameSystem`~State : SystemState, AnyCheck : Check, AnyEncounter : Encounter, OwnFrame : SystemFrame, Effect : SystemEffect, Predicate : SystemPredicate, OwnEvent : SystemEvent, OwnResume : Resume#lt;OwnFrame#gt;~ {
+        <<abstract>>
+        +applyEffect(effect: Effect, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +applyEvent(state: State, event: OwnEvent)* State
+        +createRun(setup: RunSetup)* State
+        #decideCheck(asked: AnyCheck, state: State, dice: Dice)* CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
+        +definition: SystemDefinition
+        +holds(predicate: Predicate, state: State)* Boolean
+        +nextDecision(state: State) Decision#lt;OwnFrame, OwnResume#gt;?
+        +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+    }
+    class `NarrativeEvent` {
+        <<sealed interface>>
+    }
+    class `NarrativeEvent.ActorDefeated` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `NarrativeEvent.EncounterEnded` {
+        <<data>>
+        +encounter: Encounter.Id
+        +outcome: Encounter.Outcome
+    }
+    class `NarrativeEvent.EncounterStarted` {
+        <<data>>
+        +encounter: Encounter.Id
+    }
+    class `NarrativeEvent.GmOpportunity` {
+        <<data object>>
+    }
+    class `Next`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        <<sealed interface>>
+    }
+    class `Next.Ask`~out F : Frame, out R : Resume#lt;F#gt;~ {
+        +decision: Decision#lt;F, R#gt;
+    }
+    class `Next.Run`~out F : Frame~ {
+        <<data>>
+        +frame: F
+    }
+    class `Occurrence`~out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `Occurrence.Own`~out V : SystemEvent~ {
+        <<data>>
+        +event: V
+    }
+    class `Occurrence.Told` {
+        <<data>>
+        +event: NarrativeEvent
+    }
+    class `Resume`~out F : Frame~ {
+        <<interface>>
+        +answered(answer: Option.Id)* F
+    }
+    class `RunSetup` {
+        +dice: Dice
+        +party: List#lt;RunSetup.Member#gt;
+        +settings: Map#lt;SystemSetting.Id, Option.Id#gt;
+    }
+    class `RunSetup.Member` {
+        <<data>>
+        +id: ActorId
+        +name: String
+        +role: RunSetup.Member.Role
+    }
+    class `RunSetup.Member.Role` {
+        <<enum>>
+        Player
+        Companion
+    }
+    class `SystemDefinition` {
+        +contentKinds: Map#lt;String, ContentKind#gt;
+        +id: PluginId
+        +outcomes: Outcomes
+        +settings: List#lt;SystemSetting#gt;
+        +version: Version
+    }
+    class `SystemEffect` {
+        <<interface>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `SystemEvent` {
+        <<interface>>
+    }
+    class `SystemFrame` {
+        <<interface>>
+    }
+    class `SystemPredicate` {
+        <<interface>>
+    }
+    class `SystemResult`~out V : SystemEvent, out F : SystemFrame, out R : Resume#lt;F#gt;~ {
+        +events: List#lt;Occurrence#lt;V#gt;#gt;
+        +next: List#lt;Next#lt;F, R#gt;#gt;
+    }
+    class `SystemState` {
+        <<interface>>
+    }
+    `Frame` <|.. `SystemFrame`
+    `NarrativeEvent` <|.. `NarrativeEvent.ActorDefeated`
+    `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
+    `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
+    `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `Next` <|.. `Next.Ask` : Next#lt;F, R#gt;
+    `Next` <|.. `Next.Run` : Next#lt;F, Nothing#gt;
+    `Occurrence` <|.. `Occurrence.Own` : Occurrence#lt;V#gt;
+    `Occurrence` <|.. `Occurrence.Told` : Occurrence#lt;Nothing#gt;
+    `CheckResult` --> `Next` : next
+    `CheckResult` --> `Occurrence` : events
+    `GameSystem` --> `SystemDefinition` : definition
+    `NarrativeEvent.EncounterEnded` --> `Encounter.Outcome` : outcome
+    `NarrativeEvent.EncounterEnded` ..> `Encounter` : encounter
+    `NarrativeEvent.EncounterStarted` ..> `Encounter` : encounter
+    `Next.Ask` --> `Decision` : decision
+    `Occurrence.Told` --> `NarrativeEvent` : event
+    `RunSetup.Member` *-- `RunSetup.Member.Role` : role
+    `RunSetup` *-- `RunSetup.Member` : party
+    `SystemResult` --> `Next` : next
+    `SystemResult` --> `Occurrence` : events
+```
+<!-- end generated: seam -->
 
 ### 5.2 The story's frames and results
 
 `StoryFrame` and its variants, `StoryResult`, `Rules`, `StoryDecision`.
 
-*Placeholder: generated diagram to come.*
+<!-- generated: story frames -->
+```mermaid
+classDiagram
+    class `Rules`~in E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter, out X : Any~ {
+        <<interface>>
+        +apply(effect: E)* X
+        +holds(predicate: P)* Boolean
+        +resolve(check: C, dice: Dice)* Rules.Resolved#lt;X#gt;
+        +start(encounter: N, options: Encounter.Options)* X
+    }
+    class `Rules.Resolved`~out X : Any~ {
+        +made: X
+        +outcome: Outcomes.Key
+    }
+    class `StoryDecision` {
+        <<sealed interface>>
+    }
+    class `StoryDecision.Asked` {
+        +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
+    }
+    class `StoryDecision.DeadEnd` {
+        <<data object>>
+    }
+    class `StoryDecision.Ending` {
+        <<data object>>
+    }
+    class `StoryFrame`~out E : SystemEffect~ {
+        <<sealed interface>>
+    }
+    class `StoryFrame.AfterEncounter`~out E : SystemEffect~ {
+        <<data>>
+        +effects: List#lt;StoryEffect#lt;E#gt;#gt;
+        +encounter: Encounter.Id
+        +invoke(encounter: Encounter.Id, effects: List#lt;StoryEffect#lt;E#gt;#gt;)$ StoryFrame.AfterEncounter#lt;E#gt;
+    }
+    class `StoryFrame.ApplyEffects`~out E : SystemEffect~ {
+        <<data>>
+        +effects: Effects#lt;E#gt;
+        +invoke(effects: Effects#lt;E#gt;)$ StoryFrame.ApplyEffects#lt;E#gt;
+    }
+    class `StoryFrame.Director` {
+        <<data object>>
+    }
+    class `StoryFrame.EnterScene` {
+        <<data>>
+        +scene: Scene.Id
+    }
+    class `StoryFrame.ResolveChoice` {
+        <<data>>
+        +answer: Option.Id
+        +scene: Scene.Id
+    }
+    class `StoryResult`~out E : SystemEffect, out X : Any~ {
+        +events: List#lt;StoryEvent#gt;
+        +frames: List#lt;StoryFrame#lt;E#gt;#gt;
+        +made: X?
+    }
+    `Frame` <|.. `StoryFrame`
+    `StoryDecision` <|.. `StoryDecision.Asked`
+    `StoryDecision` <|.. `StoryDecision.DeadEnd`
+    `StoryDecision` <|.. `StoryDecision.Ending`
+    `StoryFrame` <|.. `StoryFrame.AfterEncounter` : StoryFrame#lt;E#gt;
+    `StoryFrame` <|.. `StoryFrame.ApplyEffects` : StoryFrame#lt;E#gt;
+    `StoryFrame` <|.. `StoryFrame.Director` : StoryFrame#lt;Nothing#gt;
+    `StoryFrame` <|.. `StoryFrame.EnterScene` : StoryFrame#lt;Nothing#gt;
+    `StoryFrame` <|.. `StoryFrame.ResolveChoice` : StoryFrame#lt;Nothing#gt;
+    `StoryDecision.Asked` --> `StoryFrame.ResolveChoice` : decision
+    `StoryResult` --> `StoryFrame` : frames
+```
+<!-- end generated: story frames -->
 
 ### 5.3 The adventure aggregate
 
 `Adventure` and what it owns (`Scene`, `Choice`, `Clock`, `Npc`, `Secret`, `Faction`, `Variant`, `Beat`, `Party`),
 and what refers to what by id.
 
-*Placeholder: generated diagram to come.*
+<!-- generated: adventure -->
+```mermaid
+classDiagram
+    class `Adventure`~out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
+        ~beats: List#lt;Beat#lt;P#gt;#gt;
+        +begin() StoryState
+        ~clock(id: Clock.Id) Clock#lt;E#gt;
+        ~encounter(id: Encounter.Id) EncounterOutcomes#lt;E, N#gt;?
+        +of(outcomes: Outcomes, startScene: Scene.Id, resources: Map#lt;ResourceId, Int#gt;, scenes: List#lt;Scene#lt;E, P, C#gt;#gt;, npcs: List#lt;Npc#gt;, factions: List#lt;Faction#lt;E#gt;#gt;, secrets: List#lt;Secret#gt;, variants: List#lt;Variant#lt;E#gt;#gt;, beats: List#lt;Beat#lt;P#gt;#gt;, encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;, party: Party)$ AdventureResult#lt;E, P, C, N#gt;
+        ~outcomes: Outcomes
+        +party: Party
+        +references: List#lt;ContentId#gt;
+        ~scene(id: Scene.Id) Scene#lt;E, P, C#gt;
+        ~secret(id: Secret.Id) Secret
+        ~startScene: Scene.Id
+        ~variants: List#lt;Variant#lt;E#gt;#gt;
+    }
+    class `Beat`~out P : SystemPredicate~ {
+        value Id(slug: Slug)
+        +condition: Condition#lt;P#gt;?
+        +id: Beat.Id
+        +scene: Scene.Id
+        +weight: Int
+    }
+    class `Choice`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
+        <<sealed interface>>
+        value Id(slug: Slug)
+        +branches: List#lt;Effects#lt;E#gt;#gt;
+        +condition: Condition#lt;P#gt;?
+        +id: Choice.Id?
+        +isOpen(story: Story, rules: Rules#lt;*, P, *, *, *#gt;) Boolean
+        +label: String
+    }
+    class `Choice.Check`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
+        +branches: List#lt;Effects#lt;E#gt;#gt;
+        ~check: C
+        +condition: Condition#lt;P#gt;?
+        +id: Choice.Id?
+        +label: String
+        ~result(outcome: Outcomes.Key, outcomes: Outcomes) Effects#lt;E#gt;
+        ~resultNames: Set#lt;Outcomes.Name#gt;
+    }
+    class `Choice.Direct`~out E : SystemEffect, out P : SystemPredicate~ {
+        +branches: List#lt;Effects#lt;E#gt;#gt;
+        +condition: Condition#lt;P#gt;?
+        ~effects: Effects#lt;E#gt;
+        +id: Choice.Id?
+        +label: String
+    }
+    class `Clock`~out E : SystemEffect~ {
+        value Id(slug: Slug)
+        +advanced(value: Int, by: Int) Int
+        +crossed(before: Int, after: Int) List#lt;StoryEffect#lt;E#gt;#gt;
+        +id: Clock.Id
+        +max: Int
+        +thresholds: List#lt;Clock.Threshold#lt;E#gt;#gt;
+    }
+    class `Clock.Threshold`~out E : SystemEffect~ {
+        +effects: Effects#lt;E#gt;
+        +value: Int
+    }
+    class `Faction`~out E : SystemEffect~ {
+        value Id(slug: Slug)
+        +clocks: List#lt;Clock#lt;E#gt;#gt;
+        +id: Faction.Id
+    }
+    class `Npc` {
+        value Id(slug: Slug)
+        +attitude: Int
+        +id: Npc.Id
+        +knows: List#lt;Secret.Id#gt;
+        +statsId: ContentId?
+    }
+    class `Party` {
+        +companions(dice: Dice) Map#lt;ActorId, Companion#gt;
+    }
+    class `Scene`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
+        value Id(slug: Slug)
+        +choices: List#lt;Choice#lt;E, P, C#gt;#gt;
+        +id: Scene.Id
+        +isEnding: Boolean
+        +text(story: Story, rules: Rules#lt;*, P, *, *, *#gt;) String
+        ~textVariants: List#lt;Scene.TextVariant#lt;P#gt;#gt;
+    }
+    class `Scene.TextVariant`~out P : SystemPredicate~ {
+        +condition: Condition#lt;P#gt;
+        +text: String
+    }
+    class `Secret` {
+        value Id(slug: Slug)
+        +clueIn(scene: Scene.Id?) Clue
+        +clues: List#lt;Clue#gt;
+        +id: Secret.Id
+    }
+    class `Variant`~out E : SystemEffect~ {
+        value Id(slug: Slug)
+        +id: Variant.Id
+        +options: List#lt;Variant.Option#lt;E#gt;#gt;
+        +rolled(dice: Dice) Variant.Option#lt;E#gt;
+    }
+    class `Variant.Option`~out E : SystemEffect~ {
+        +effects: Effects#lt;E#gt;
+        +weight: Int
+    }
+    `Choice` <|.. `Choice.Check` : Choice#lt;E, P, C#gt;
+    `Choice` <|.. `Choice.Direct` : Choice#lt;E, P, Nothing#gt;
+    `Adventure` --> `Beat` : beats
+    `Adventure` --> `Clock` : clocks
+    `Adventure` --> `Npc` : npcs
+    `Adventure` --> `Party` : party
+    `Adventure` --> `Scene` : scenes
+    `Adventure` --> `Secret` : secrets
+    `Adventure` --> `Variant` : variants
+    `Adventure` ..> `Faction` : factionIds
+    `Adventure` ..> `Scene` : startScene
+    `Beat` ..> `Scene` : scene
+    `Clock` *-- `Clock.Threshold` : thresholds
+    `Faction` --> `Clock` : clocks
+    `Npc` ..> `Secret` : knows
+    `Scene` *-- `Scene.TextVariant` : textVariants
+    `Scene` --> `Choice` : choices
+    `Variant` *-- `Variant.Option` : options
+```
+<!-- end generated: adventure -->
 
 ### 5.4 A run's game state
 
@@ -639,12 +1103,14 @@ What the steps rest on:
 
 ## 7. Ownership and parallel work
 
-Three tracks work on the rewrite at once, each on its own branch and often on its own machine.
+Three tracks work on the rewrite at once, each on its own branch and often on its own machine. Two Macs share the
+work: this one, which runs the engine track and reviews, validates and merges the D&D track, and the other Mac, the
+only writer of D&D slices D13 to D28.
 
 | Track | Owns | Branch | Tracker |
 |---|---|---|---|
-| Engine | `domain/*`, `application`, `adapters/*`, `testing/*`, `app/*`; `adapters/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
-| D&D | `plugins/dnd` | `claude/kotlin-dnd`, with `claude/kotlin-dnd-rules` on a second machine | [#237](https://github.com/yonatankarp/re-roll/issues/237), [#238](https://github.com/yonatankarp/re-roll/issues/238) |
+| Engine, on this Mac | `domain/*`, `application`, `adapters/*`, `testing/*`, `app/*`; `adapters/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
+| D&D | `plugins/dnd`. The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
 | UI, when it starts | `adapters/ui-*`, `app/desktop` | not yet | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
 Open: the D&D file adapter ([D&D 5.2][dyaml]) is a module under `adapters/` that names D&D classes, so neither
@@ -660,7 +1126,7 @@ Open: the D&D file adapter ([D&D 5.2][dyaml]) is a module under `adapters/` that
 | `engine-slices.md` | the engine track | each session writes under its own slice's section |
 | `dnd-slices.md` | the D&D track | the same; on `claude/kotlin-dnd` until it merges |
 | `kotlin/CLAUDE.md` | either track, with the owner's say for a new rule | its own commit, so a merge conflict is small |
-| This document | the track whose slice changes a module, package, port or edge | in the same commit as that change, with the new sha of its graph; the validator re-derives the graph and compares |
+| This document | the track whose slice changes a module, package, port or edge | in the same commit as that change: the hand-drawn parts by hand, the `generated` regions and `docs/classes` by `./gradlew :tools:architecture:generate`; `./gradlew check` fails when those differ from the code |
 
 ### 7.2 Claiming a slice
 
@@ -677,12 +1143,12 @@ flowchart LR
     rewrite["claude/kotlin-rewrite<br/>branch · engine track"]
     main["main<br/>branch · what has been approved"]
     dndb["claude/kotlin-dnd<br/>branch · D&D track"]
-    rulesb["claude/kotlin-dnd-rules<br/>branch · D&D on a second machine"]
+    rulesb["claude/kotlin-dnd-rules<br/>branch · D13 to D28, written on the other Mac"]
 
     rewrite -->|"staged PRs, the owner approves"| main
     main -->|"merged in for engine changes"| dndb
     rewrite -->|"merged in for engine changes"| dndb
-    rulesb -->|"reviewed, then merged"| dndb
+    rulesb -->|"reviewed, validated and merged on this Mac"| dndb
     dndb -->|"PR 235, the owner approves"| main
 ```
 
@@ -690,7 +1156,9 @@ flowchart LR
   1 to 15).
 - `claude/kotlin-dnd` merges `main` or `claude/kotlin-rewrite` to pick up engine changes, and never edits the kernel
   itself.
-- The second machine's `claude/kotlin-dnd-rules` is reviewed and merged into `claude/kotlin-dnd`.
+- The other Mac writes D&D slices D13 to D28 on `claude/kotlin-dnd-rules`, and nobody else writes them; it stops
+  before D29 and D30, which need the engine's run loop. This Mac reviews and validates each slice, merges it into
+  `claude/kotlin-dnd` and reconciles any conflict there. Tracker #237 marks D13 to D28 as claimed by the other Mac.
 - `claude/kotlin-dnd` reaches `main` through its own pull request (#235).
 
 ## 8. Open points
