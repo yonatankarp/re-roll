@@ -499,6 +499,11 @@ What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped.
 
 ### Test sources
 
+Since the test rework (engine-slices section 22) `SelectionTest` is `SelectionOrderTest`, `SelectionMissingTest`,
+`SelectionCycleTest`, `SelectionVersionTest`, `SelectionSdkTest`, `SelectionSystemTest`,
+`SelectionSeveralFindingsTest` and `SelectionInstalledTwiceTest`, and `Plugins.kt` has `plugin`, `system`, `id`,
+`range`, `version`, `version1Of`, `runOf`, `loaded`, `ruleSystem` and `findings` (`Case` and `Seen` went).
+
 New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
 `Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.ranges are equal when written with the same numbers`. Every
 `SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says its id version outcomes and content kinds` also

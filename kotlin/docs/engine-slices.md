@@ -3835,7 +3835,8 @@ a run of several requested plugins. `kind` is not Later: slice 24.
 
 Kernel 66 (was 55), story 111, d6 19.
 
-- `SelectionTest` (9), seven of them tables printed by the oracle, one per group:
+- As written then; section 22 has the tests as they are now. `SelectionTest` (9), seven of them tables printed by
+  the oracle, one per group:
   `a plugin loads after all it requires which load in order of their ids` (14 rows),
   `a plugin that is not installed is found for whoever needs it` (13: the first, middle and last of three requirements, two
   and three at once, required twice, missed by two plugins, nothing installed),
@@ -3850,7 +3851,7 @@ Kernel 66 (was 55), story 111, d6 19.
 - `PluginManifestTest.keeps its requirements as written when the callers list changes` (1).
 - `VersionTest.ranges are equal when written with the same numbers` (1).
 - `D6SystemTest.says its id version outcomes and content kinds` also compares the version.
-- The kernel's tests name no rule system: the systems of `SelectionTest` are `coins`, `tiles`, `cards`, `runes` and
+- The kernel's tests name no rule system: the systems of the selection's tests are `coins`, `tiles`, `cards`, `runes` and
   `zones`.
 
 ### Mutation pass
@@ -3910,7 +3911,8 @@ Oracles in `/private/tmp/claude-501/s/881077021664/scratchpad/slice13/job1/`.
    its requirements, its SDK and its system. `Selection.of` follows it: `installed` is in the order met, the first
    of an id is the one that loads, and `Selection.Finding.InstalledTwice(plugin)` is given at the TS's place. The
    folder in the TS message is the scan's to know (slice 26 renders it, 14.4).
-   `SelectionTest.a plugin installed twice stops only a run that needs it` holds the 30 rows as the oracle prints them (the
+   `SelectionTest.a plugin installed twice stops only a run that needs it` (since section 22,
+   `SelectionInstalledTwiceTest`) held the 30 rows as the oracle prints them (the
    plugin asked for twice and three times; not part of the run, alone and required only by a plugin left out; a
    requirement whose second copy is first, in the middle and last of what is installed; which copy is read, eight
    ways; several plugins twice, with and against the load order; and among each other kind of finding) and
@@ -4823,4 +4825,42 @@ been since slice 14.
 
 A library is no longer compared as `Seen` by an entry's name: `Entry` has no name, and a test compares the entry
 that plays (`playing(ids)`) or the findings (`findings()`).
+
+### The selection
+
+| | Before | After |
+|---|---|---|
+| Files | `SelectionTest.kt` 1,743 lines, `Plugins.kt` 66 | eight test files of 81 to 283 lines (1,311 in all), `Plugins.kt` 62 |
+| Tests | 8, holding 123 generated cases | 69, holding 96 scenarios (ten tests hold one behaviour over a range: a version's or an SDK's edges, or a position) |
+| Implementer's 61 mutants (section 18) | 61 killed | 55 killed; 4 are of code that is gone (the refusal of two plugins with one id, which `InstalledTwice` replaced, and the copy of `SeveralSystems`' list); 1 does not compile as spelt and its respelling in the same list is killed; 1 is of d6's own module and was not run |
+| Validator's 70, first round | 67 killed, 3 lived | 64 killed, 3 of code that is gone, the same 3 lived |
+| Validator's 5, second round | 4 killed, 1 lived | 4 killed, the same 1 lived |
+| The 15 of the fix round in the kernel (`InstalledTwice`, `Version`) | 15 killed | 15 killed |
+
+- `SelectionOrderTest` (8): the load order, with the two shaped like the fixture packs
+  (`an adventure on expanded rules loads the base rules then the expansion then itself`,
+  `a run loads nothing that the plugin asked for does not require`).
+- `SelectionMissingTest` (8), `SelectionCycleTest` (8): `Missing` and `Cycle`.
+- `SelectionVersionTest` (10): `RequirementNotMet`. The edges of a range are one table
+  (`a required plugin is refused in a version outside the range and taken in one inside it`), as are an SDK's
+  (`SelectionSdkTest`, 4) and a rule system's version (`SelectionSystemTest`, 12, with `SeveralSystems`,
+  `UnknownSystem` and `SystemNotMet`).
+- `SelectionSeveralFindingsTest` (5): every kind of finding at once, three ways.
+- `SelectionInstalledTwiceTest` (14): `InstalledTwice`.
+
+Left out on purpose, with what still pins the behaviour: a chain installed the other way round and its last
+plugin run alone (the order tests install every plugin before or after what requires it); a later requirement that
+needs an earlier one (the diamond); a plugin missed by two others side by side (below and beside); rule systems
+named in order of load (the three listed by id); which of two copies loads, five further ways (the range, and one
+second copy that differs in everything else).
+
+One scenario came back after the mutation run: a ring between the first and the last of three requirements
+(`a ring between the first and the last of three requirements is found once`), without which "a plugin that has
+loaded is not visited again" held only for plugins that require nothing. Six recorded mutants no longer matched the
+source as spelt (`Refused(findings)` and `Selected(order, system)` now copy their lists; `SeveralSystems.of` is the
+constructor) and were run respelt. The validator's lists name its own clone, and were pointed at the clone used
+here.
+
+A selection is no longer compared as `Seen`: a test reads `loaded()`, `ruleSystem()` or `findings()` of
+`runOf(requested, installed, systems)`.
 
