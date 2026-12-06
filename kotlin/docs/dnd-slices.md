@@ -641,6 +641,53 @@ Edge cases: an increase capped at 20 (30 with `max: 30`), never lowering; level-
 later levels die/2 + 1; CON modifier applies to every level; slots for one caster come from the class, for two or
 more from the table (full / half rounded up / third rounded down); fewer than two casters → the class's own.
 
+Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d7.ts`/`.out`, run with
+`RE_ROLL_ROOTS=plugins` from the worktree; mutants `mutate-dnd-d7.py`):
+- Packages: `character` (`CharacterClass`, `Background`, `CharacterBuild`) reads `ability`, `progression` and
+  `spellcasting`; `spellcasting` (`SpellSlots`) reads `progression` only.
+- Only what a build reads is modelled. `CharacterClass` is `Id` (over the kernel's `ContentId`), `HitDie`, saving
+  throws and its slots by level (the levels it has data for). Not here: primary abilities (no reader), weapon and
+  armour training (owed to D9a, which feeds D6's `WeaponTraining`/`ArmorTraining` from the classes), spellcasting
+  ability (D9b), grants and choices (D9a), scaling (D9a, through D5's `Numbers`), swaps, tools, spell list.
+  `Background` is its three abilities and up to two skills: no `Id` (nothing looks one up before D9a's `Rulebook`),
+  feat (D9a), tool or choices. `Species` and `Size` are not here at all: nothing a build derives reads them (speed
+  and traits are D9a's, size D8's), so the build names no species yet.
+- Answer kinds: `Skills` and `Abilities` only. `Skills` has no expertise flag (the rogue's expertise answer still
+  makes its skills proficient; expertise is D9a's). `Subclass` is left out: no SRD subclass gives slots, so nothing
+  here reads it; it arrives with subclass grants (D9a), together with TS `casterLevel`'s "a third, rounded down"
+  branch for slots from a subclass (Eldritch Knight, Arcane Trickster, which are book content). `Abilities.Cap` is
+  `Twenty` or `Thirty` (TS `max: 30` or nothing).
+- `CharacterBuild.of(base, background, increase, levels)` takes the content itself, not ids, since there is no
+  `Rulebook` until D9a. It gives `Built` or `Refused(findings)`, in this order: `NoLevels`, `TooManyLevels`, each
+  background increase out of 1..2 then each outside the background (in ability order), then per level
+  `NoLevelData` and that level's answered increases out of 1..2. The build holds what it derives (`abilities`,
+  `maxHp`, `classLevels`, `savingThrows`, `skills`, `spellSlots`), worked out once when built.
+- Deliberate differences from TS:
+  - Hit points come from the rule, not from a stored `hitPointGain`: the die maximum at character level 1, half the
+    die plus one after (TS `levelEntry`, its only writer into a build; `placeholderEntry` is never saved). Every
+    oracle build holds exactly those numbers.
+  - An increase outside the background's abilities is refused. TS's schema takes it (only creation offers the
+    background's three).
+  - More than 20 levels is refused (`Level` is 1 to 20 since D1). TS throws only when a class has no data for its
+    21st level; 11 levels of one class and 10 of another would play there.
+  - A level with no class data is a finding, where `deriveStats` throws. Past 20 levels, only the first 20 are asked.
+- Kept as TS: hit points have no floor (a wizard 3 with CON 1 has -1); saving throws are the first class's only;
+  skills are the background's and every skills answer, as a set (TS's order is not kept: nothing reads it); slots
+  are the last level's that gave any, unless two or more casters are on the table; a caster counts its whole level
+  when its slots are the table's row at that level, else half rounded up when they are any row of the table (so a
+  Paladin 1 counts as full, as TS), else nothing, which leaves the table unused.
+- `Level.value` is public now (D1 kept it private): the slot table needs the number.
+- D5's `Term.ClassLevel` and `Numbers.classLevel` still take a `ContentId`; retyping them to `CharacterClass.Id`
+  would make `formula` read `character` with no reader here, so it is left to D9a, where `Stats` implements
+  `Numbers`.
+- Mutation: 41 mutants, all killed, none equivalent.
+
+Owed by later slices (from D7):
+- Pact Magic: TS leaves a class whose levels grant Pact Magic out of the multiclass table. Grants are D9a's; until
+  then a Warlock must not be built with slots (its level 2 row, `[2]`, is on the table and would be counted).
+- What features change in these numbers (D9a): `scoreIncrease` passives (scores past 20), `skillProficiency` and
+  `allSkills`, `saveProficiency` and feats that add saves (Resilient), and a `tools` answer naming a skill.
+
 **D8. Monsters and what they can do.** Size M.
 Scope: a stat block, the model of an activation as far as a plain attack needs it (cost, creature targeting,
 attack resolution with damage), and a monster's derived statistics and known actions.

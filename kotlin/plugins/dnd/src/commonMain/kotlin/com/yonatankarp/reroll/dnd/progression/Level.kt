@@ -4,7 +4,7 @@ import kotlin.jvm.JvmInline
 
 /** A character's level: 1 to 20. */
 @JvmInline
-value class Level private constructor(private val value: Int) {
+value class Level private constructor(val value: Int) {
     /** 2 at level 1, and one more at levels 5, 9, 13 and 17. */
     val proficiencyBonus: Int get() = 2 + (value - 1) / 4
 
