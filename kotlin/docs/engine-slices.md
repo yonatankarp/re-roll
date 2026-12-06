@@ -4916,7 +4916,7 @@ first, with the verdict each got. Files not listed are under 150 lines of scenar
 | story `RunFrameTest` | 443, now four files of 113 to 304 | reworked | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
 | story `PlaythroughTest` | 366, now two files of 146 and 249 | reworked | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
 | story `ResolveCheckTest` | 366, now 256 | reworked | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
-| story `StartEncounterTest` | 284 | needs rework | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
+| story `StartEncounterTest` | 284, now two files of 135 and 224 | reworked | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
 | story `PartyTest` | 235 | table justified, to trim | `DRAWN` is one behaviour over seeds and party sizes, and a seed's rolls can only be pinned by rows. 110 lines of it is more than the defects need. |
 | story `ResolveChoiceTest` | 154 | table justified | An answer by id or by place over the gatehouse's choices, with named results, but each is tried in three stories, which could be one. |
 | story `StoryStateTest` | 307 | fine | Six scenarios. One list of events folded onto two stories is one behaviour over the kinds of event. |
@@ -5032,3 +5032,22 @@ and missed), `a result named for a group waits for every outcome in the group wi
 carried over: 11 of the 40 rows are kept (the audit counted 41), two of them in two tests. The 29 left out are the
 seeds that roll what a kept seed rolls (`ford-1`, `ford-2`, `ford-5` and `ford-7`, which miss or come out mixed as
 `ford-0` and `ford-3` do) and every seed but one from each story that is not the bank.
+
+#### `StartEncounterTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `StartEncounterTest.kt` 284 lines | `StartEncounterTest.kt` 224, `StartEncounterOptionsTest.kt` 135 |
+| Tests | 7, three of them over 37 generated rows (`STARTED`: encounter by story by luck, with four flags) | 15: the three are eleven; the other four as they were |
+| | The 73 mutants of `StartEncounter.kt` | 72 killed, 1 alive; all 72 by a test of `StartEncounterTest`, 17 by it alone | the 72: 72 killed | |
+
+- `StartEncounterOptionsTest` (6): what the rule system is told
+  (`the party cannot flee an encounter with no flight planned where no choice is left to come back to`,
+  `a choice only the players luck opens is a way back`,
+  `a flight the adventure planned can be taken wherever the story stands and wins no stand-off`).
+- `StartEncounterTest` (9): whether the story waits for the end, and what the choice still had to do
+  (`the story waits for an end the adventure planned`,
+  `what the choice still had to do waits for nothing where the story has no say in the end`), then the four kept.
+
+Every expected value is a row of `STARTED`, carried over: what the system is told from 19 of the 37 rows, the wait
+from 8, and what was still to happen from 4.
