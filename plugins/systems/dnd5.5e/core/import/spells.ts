@@ -237,6 +237,25 @@ function olderSpellText(
       onLists.set(slug, [...(onLists.get(slug) ?? []), className]);
     }
   });
+  // Tasha's lists its spells in one table instead, with a column of the classes that have each.
+  for (const table of html.matchAll(/<table\b[\s\S]*?<\/table>/g)) {
+    const rows = [...table[0].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(
+      (row) =>
+        [...(row[1] ?? "").matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g)].map(
+          (cell) => plainText(cell[1] ?? ""),
+        ),
+    );
+    const header = rows[0] ?? [];
+    const spell = header.indexOf("Spell");
+    const classes = header.indexOf("Class");
+    if (spell < 0 || classes < 0) continue;
+    for (const row of rows.slice(1)) {
+      const slug = slugOf(row[spell] ?? "");
+      for (const className of (row[classes] ?? "").split(/,\s*/))
+        if (SPELL_LIST_CLASS.test(className))
+          onLists.set(slug, [...(onLists.get(slug) ?? []), className]);
+    }
+  }
   return headings.flatMap((heading, index) => {
     const next = headings
       .slice(index + 1)
