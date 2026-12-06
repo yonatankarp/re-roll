@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.fixtures.Gate
+import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.Toll
 import com.yonatankarp.reroll.story.fixtures.TollPaid
 import com.yonatankarp.reroll.story.fixtures.TollRules
@@ -25,7 +26,6 @@ import com.yonatankarp.reroll.story.fixtures.reveal
 import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.secretRevealed
 import com.yonatankarp.reroll.story.fixtures.setFlag
-import com.yonatankarp.reroll.story.fixtures.start
 import com.yonatankarp.reroll.story.fixtures.system
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.StoryEffect
@@ -33,7 +33,6 @@ import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private fun gainLuck(amount: Int) = system(GainLuck(amount))
 
@@ -261,7 +260,7 @@ class RunFrameTest {
         // When
         val actual = ROWS.associate { row ->
             val frame = StoryFrame.ApplyEffects(effects(row.effect))
-            row.name to came(manor.run(frame, stories.getValue(row.story), rules))
+            row.name to came(manor.run(frame, stories.getValue(row.story), rules, LoadedDice()))
         }
 
         // Then
@@ -281,7 +280,7 @@ class RunFrameTest {
         // When
         val actual = ROWS.associate { row ->
             val frame = StoryFrame.ApplyEffects(effects(row.effect, AFTER))
-            row.name to came(manor.run(frame, stories.getValue(row.story), rules))
+            row.name to came(manor.run(frame, stories.getValue(row.story), rules, LoadedDice()))
         }
 
         // Then
@@ -299,27 +298,29 @@ class RunFrameTest {
         val expected = List(3) { Came(emptyList(), emptyList(), listOf(sceneId("attic"))) }
 
         // When
-        val actual = from.map { came(manor.run(frame, stories.getValue(it), d6Rules())) }
+        val actual = from.map { came(manor.run(frame, stories.getValue(it), d6Rules(), LoadedDice())) }
 
         // Then
         assertEquals(expected, actual)
     }
 
-    // "enter attic", "enter hall" rows. What follows in TypeScript, the director's turn, is not built yet.
+    // "enter attic", "enter hall" rows, and "entering a scene" of oracle-story8.ts: the director has its turn after
+    // every entry, whatever the scene, even one the adventure lacks.
     @Test
-    fun enteringASceneSaysSoAndAsksForNothingMore() {
+    fun enteringASceneSaysSoAndGivesTheDirectorItsTurn() {
         // Given
         val manor = manor()
         val stories = manorStories()
         val entries = listOf(
             "attic" to "fresh", "hall" to "fresh", "attic" to "busy", "hall" to "busy", "attic" to "ended",
-            "hall" to "ended",
+            "hall" to "ended", "vault" to "fresh",
         )
-        val expected = entries.map { (scene, _) -> Came(listOf(entered(scene)), emptyList(), emptyList()) }
+        val expected =
+            entries.map { (scene, _) -> Came(listOf(entered(scene)), emptyList(), listOf(StoryFrame.Director)) }
 
         // When
         val actual = entries.map { (scene, story) ->
-            came(manor.run(StoryFrame.EnterScene(sceneId(scene)), stories.getValue(story), d6Rules()))
+            came(manor.run(StoryFrame.EnterScene(sceneId(scene)), stories.getValue(story), d6Rules(), LoadedDice()))
         }
 
         // Then
@@ -339,7 +340,7 @@ class RunFrameTest {
         val expected = List(2) { listOf(Came(paid, gate, emptyList()), Came(paid, gate, listOf(listOf(AFTER)))) }
 
         // When
-        val actual = stories.map { story -> frames.map { came(manor.run(it, story, TollRules)) } }
+        val actual = stories.map { story -> frames.map { came(manor.run(it, story, TollRules, LoadedDice())) } }
 
         // Then
         assertEquals(expected, actual)
@@ -356,7 +357,7 @@ class RunFrameTest {
         // When
         val actual = TRAILS.associate { trail ->
             val frame = StoryFrame.ApplyEffects(Effects(trail.effects))
-            trail.name to manor.play(frame, stories.getValue(trail.story), rules)
+            trail.name to manor.play(frame, stories.getValue(trail.story), rules, LoadedDice())
         }
 
         // Then
@@ -374,28 +375,8 @@ class RunFrameTest {
         val expected = listOf("Unknown clock storm", "Unknown secret well")
 
         // When
-        val actual = effects.map { refusal { manor.run(StoryFrame.ApplyEffects(effects(it)), story, d6Rules()) } }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // runApplyEffects' `case "startEncounter"` hands the encounter to the rule system, which the story can't do
-    // until encounters are built. Until then the effect stops the run, so no story carries on as if the fight
-    // had been skipped.
-    @Test
-    fun startingAnEncounterStopsTheRunRatherThanSkippingIt() {
-        // Given
-        val manor = manor()
-        val stories = listOf("fresh", "busy").map(manorStories()::getValue)
-        val frame = StoryFrame.ApplyEffects(effects(start("rats"), AFTER))
-        val expected = List(2) {
-            "An operation is not implemented: Starting an encounter hands over to the rule system: slice 8"
-        }
-
-        // When
-        val actual = stories.map { story ->
-            assertFailsWith<NotImplementedError> { manor.run(frame, story, d6Rules()) }.message
+        val actual = effects.map {
+            refusal { manor.run(StoryFrame.ApplyEffects(effects(it)), story, d6Rules(), LoadedDice()) }
         }
 
         // Then

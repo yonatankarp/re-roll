@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding
@@ -17,6 +18,9 @@ import com.yonatankarp.reroll.story.finding.ReferenceOrigin.KnownBy
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin.StartScene
 import com.yonatankarp.reroll.story.finding.UnknownReference
 import com.yonatankarp.reroll.story.fixtures.D6
+import com.yonatankarp.reroll.story.fixtures.LoadedDice
+import com.yonatankarp.reroll.story.fixtures.NO_ENCOUNTERS
+import com.yonatankarp.reroll.story.fixtures.WatchedRules
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
@@ -24,6 +28,7 @@ import com.yonatankarp.reroll.story.fixtures.adventure
 import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.attitude
 import com.yonatankarp.reroll.story.fixtures.beat
+import com.yonatankarp.reroll.story.fixtures.beatFired
 import com.yonatankarp.reroll.story.fixtures.beatId
 import com.yonatankarp.reroll.story.fixtures.built
 import com.yonatankarp.reroll.story.fixtures.check
@@ -33,6 +38,7 @@ import com.yonatankarp.reroll.story.fixtures.clockAt
 import com.yonatankarp.reroll.story.fixtures.clockId
 import com.yonatankarp.reroll.story.fixtures.clue
 import com.yonatankarp.reroll.story.fixtures.clueRevealed
+import com.yonatankarp.reroll.story.fixtures.d6Encounter
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.encounter
@@ -40,6 +46,9 @@ import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.faction
 import com.yonatankarp.reroll.story.fixtures.findings
 import com.yonatankarp.reroll.story.fixtures.flagIs
+import com.yonatankarp.reroll.story.fixtures.ford
+import com.yonatankarp.reroll.story.fixtures.fordBeats
+import com.yonatankarp.reroll.story.fixtures.fordEncounters
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.hallWith
 import com.yonatankarp.reroll.story.fixtures.npc
@@ -75,11 +84,13 @@ import com.yonatankarp.reroll.story.scene.Bounds
 import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.Condition
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
 import com.yonatankarp.reroll.story.scene.Faction
 import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
@@ -470,7 +481,7 @@ class AdventureTest {
             findings(
                 Adventure.of(
                     D6, sceneId("hall"), emptyMap(), listOf(hall, scene("attic")), emptyList(), emptyList(),
-                    emptyList(), emptyList(), emptyList(), emptyList(),
+                    emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
                 ),
             )
         }
@@ -514,7 +525,7 @@ class AdventureTest {
                     sceneId("attic"), "A room", listOf(text(attitude("x6"))),
                     listOf(choice(goto("cellar"), condition = attitude("x7"))),
                 ),
-                Scene<Nothing, HasLuck>(
+                Scene<Nothing, HasLuck, D6Check>(
                     sceneId("cellar"), "A room", listOf(text(resourceAt("x8"))), emptyList(),
                 ),
             ),
@@ -541,7 +552,7 @@ class AdventureTest {
             findings(
                 Adventure.of(
                     D6, sceneId("hall"), mapOf(resourceId("gold") to 0), scenes, listOf(npc("hale")),
-                    listOf(faction("house", clock("dread"))), emptyList(), emptyList(), emptyList(), emptyList(),
+                    listOf(faction("house", clock("dread"))), emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
                 ),
             )
         }
@@ -620,7 +631,7 @@ class AdventureTest {
                     secret("buried-letter", "hallway", "cellar-door"),
                     secret("what-knocks", "cellar-door", "footsteps-above"),
                 ),
-                listOf(ghostMood), listOf(footsteps), emptyList(),
+                listOf(ghostMood), listOf(footsteps), NO_ENCOUNTERS,
             )
         }
         val expected = listOf(null, null)
@@ -650,7 +661,7 @@ class AdventureTest {
         val adventure = built(
             Adventure.of(
                 D6, sceneId("hall"), resources, scenes, npcs, emptyList(), secrets, emptyList(), emptyList(),
-                emptyList(),
+                NO_ENCOUNTERS,
             ),
         )
         val expectedOffered = Offered("scene:hall", ActorId.PLAYER, "A room", listOf("0" to "Climb"))
@@ -669,7 +680,8 @@ class AdventureTest {
         scenes += scene("cellar")
         val story = adventure.begin()
         val actualOffered = offered(adventure.offer(story.after(entered("hall")), d6Rules()))
-        val actualRevealed = adventure.run(StoryFrame.ApplyEffects(effects(reveal("letter"))), story, d6Rules()).events
+        val actualRevealed =
+            adventure.run(StoryFrame.ApplyEffects(effects(reveal("letter"))), story, d6Rules(), LoadedDice()).events
         val actualAttitudes = listOf("hale", "finch", "crow").map { story.attitude(npcId(it)) }
         val actualResources = listOf("gold", "food").map { story.resource(resourceId(it)) }
 
@@ -678,5 +690,38 @@ class AdventureTest {
         assertEquals(expectedAttitudes, actualAttitudes)
         assertEquals(expectedResources, actualResources)
         assertEquals(expectedRevealed, actualRevealed)
+    }
+
+    // The ford's beats and encounters, read by the director and by an encounter's start after the caller's lists
+    // have changed ("on the bank, luck null, die 2" and "mob @ on the bank" rows of oracle-story8.ts). With the
+    // caller's beats the storm would weigh 5 and the toll would be gone, so the die would be asked below 5 and the
+    // storm would fire; with the caller's encounters the mob would have nothing planned.
+    @Test
+    fun keepsItsBeatsAndEncountersWhenTheCallersListsChange() {
+        // Given
+        val beats = fordBeats().toMutableList()
+        val encounters = fordEncounters().toMutableList()
+        val ford = ford(beats, encounters)
+        val onTheBank = ford.begin().after(entered("bank"))
+        val expectedFired = listOf<GameEvent>(beatFired("toll"))
+        val expectedAsked = listOf(3)
+        val expectedOptions = listOf(Encounter.Options(canFlee = true, standOffWins = false, defeatContinues = true))
+
+        // When
+        beats[0] = Beat(beatId("storm"), sceneId("squall"), null, 5)
+        beats.removeAt(1)
+        encounters[4] = EncounterOutcomes(d6Encounter("mob"), null, null, null)
+        encounters.removeFirst()
+        val dice = LoadedDice(2)
+        val actualFired = ford.run(StoryFrame.Director, onTheBank, d6Rules(), dice).events
+        val actualAsked = dice.asked
+        val rules = WatchedRules(d6Rules())
+        ford.run(StoryFrame.ApplyEffects(effects(start("mob"))), onTheBank, rules, LoadedDice())
+        val actualOptions = rules.started.map { it.second }
+
+        // Then
+        assertEquals(expectedFired, actualFired)
+        assertEquals(expectedAsked, actualAsked)
+        assertEquals(expectedOptions, actualOptions)
     }
 }

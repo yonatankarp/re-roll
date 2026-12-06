@@ -7,6 +7,8 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
 
 private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = Clock.Threshold(value, effects(*effects))
 
@@ -31,7 +33,7 @@ internal fun manor(
             ),
         ),
     ),
-): Adventure<Nothing, Nothing> = built(
+): Adventure<Nothing, Nothing, D6Check, D6Encounter> = built(
     Adventure.of(
         D6, sceneId("hall"),
         mapOf(resourceId("gold") to 0, resourceId("food") to 2, resourceId("oil") to 3),

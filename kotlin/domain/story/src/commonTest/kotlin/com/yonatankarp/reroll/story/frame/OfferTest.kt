@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.frame.Frame
+import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.entered
@@ -237,7 +238,7 @@ class OfferTest {
 
         // When
         val actual = trails.mapValues { (_, trail) ->
-            gatehouse.answering(stories.getValue(trail.first), d6Rules(), trail.second)
+            gatehouse.answering(stories.getValue(trail.first), d6Rules(), LoadedDice(), trail.second)
         }
 
         // Then

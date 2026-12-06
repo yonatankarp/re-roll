@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.Effects
@@ -14,10 +16,10 @@ import com.yonatankarp.reroll.story.state.StoryState
  * The first effect of [frame] happens. The rest wait in a frame of their own, so each effect finds the story as
  * the ones before it left it.
  */
-internal fun <E : SystemEffect> Adventure<E, *>.applyFirst(
+internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter> Adventure<E, P, *, N>.applyFirst(
     frame: StoryFrame.ApplyEffects<E>,
     story: StoryState,
-    rules: Rules<E, *>,
+    rules: Rules<E, P, *, N>,
 ): StoryResult<E> {
     val rest = frame.effects.all.drop(1)
     return when (val effect = frame.effects.all.first()) {
@@ -27,7 +29,7 @@ internal fun <E : SystemEffect> Adventure<E, *>.applyFirst(
         is StoryEffect.AdvanceClock -> advance(clock(effect.clock), effect.by, story, rest)
         is StoryEffect.AdjustAttitude -> happened(rest, adjusted(effect, story))
         is StoryEffect.AdjustResource -> happened(rest, adjusted(effect, story))
-        is StoryEffect.StartEncounter -> TODO("Starting an encounter hands over to the rule system: slice 8")
+        is StoryEffect.StartEncounter -> start(effect.encounter, story, rules, rest)
         is StoryEffect.Reveal -> reveal(secret(effect.secret), story, rest)
         is StoryEffect.System -> rules.apply(effect.effect).let { StoryResult(it.events, it.frames, following(rest)) }
     }
@@ -36,7 +38,8 @@ internal fun <E : SystemEffect> Adventure<E, *>.applyFirst(
 private fun <E : SystemEffect> happened(rest: List<StoryEffect<E>>, vararg events: StoryEvent): StoryResult<E> =
     StoryResult(events.toList(), storyFrames = following(rest))
 
-private fun <E : SystemEffect> following(effects: List<StoryEffect<E>>): List<StoryFrame<E>> =
+/** The frame in which [effects] wait their turn, or none when nothing is left to happen. */
+internal fun <E : SystemEffect> following(effects: List<StoryEffect<E>>): List<StoryFrame<E>> =
     if (effects.isEmpty()) emptyList() else listOf(StoryFrame.ApplyEffects(Effects(effects)))
 
 private fun <E : SystemEffect> advance(

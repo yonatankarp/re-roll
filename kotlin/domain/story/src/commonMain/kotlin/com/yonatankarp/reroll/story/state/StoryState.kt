@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.story.state
 
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.FlagId
 import com.yonatankarp.reroll.story.scene.Npc
@@ -17,11 +20,14 @@ class StoryState private constructor(
     private val attitudes: Map<Npc.Id, Int>,
     private val resources: Map<ResourceId, Int>,
     private val revealed: Set<Secret.Id>,
+    private val fired: Set<Beat.Id>,
+    /** How the last encounter to end ended. Null while none has. */
+    val lastEncounter: Encounter.Outcome?,
     val ended: EndReason?,
 ) : Story {
     /** The story before anything has happened in it. */
     internal constructor(attitudes: Map<Npc.Id, Int>, resources: Map<ResourceId, Int>) :
-        this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), null)
+        this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), emptySet(), null, null)
 
     override fun visits(scene: Scene.Id): Int = visits[scene] ?: 0
 
@@ -34,6 +40,8 @@ class StoryState private constructor(
     override fun resource(resource: ResourceId): Int = resources[resource] ?: 0
 
     fun revealed(secret: Secret.Id): Boolean = secret in revealed
+
+    fun fired(beat: Beat.Id): Boolean = beat in fired
 
     /**
      * The story after [event]. It never refuses one: an event is what happened, and the state knows no adventure
@@ -49,8 +57,14 @@ class StoryState private constructor(
         is StoryEvent.SecretRevealed -> copy(revealed = revealed + event.secret)
         // A clue is for the player to read: the story keeps nothing of it.
         is StoryEvent.ClueRevealed -> this
+        is StoryEvent.BeatFired -> copy(fired = fired + event.beat)
+        // How a check came out is for the player to read too: what it led to comes in events of its own.
+        is StoryEvent.CheckResolved -> this
         is StoryEvent.AdventureEnded -> copy(ended = event.reason)
     }
+
+    /** The story after an encounter ended. It is the one thing of the rule system's that the story keeps. */
+    fun apply(event: NarrativeEvent.EncounterEnded): StoryState = copy(lastEncounter = event.outcome)
 
     private fun copy(
         scene: Scene.Id? = this.scene,
@@ -60,6 +74,8 @@ class StoryState private constructor(
         attitudes: Map<Npc.Id, Int> = this.attitudes,
         resources: Map<ResourceId, Int> = this.resources,
         revealed: Set<Secret.Id> = this.revealed,
+        fired: Set<Beat.Id> = this.fired,
+        lastEncounter: Encounter.Outcome? = this.lastEncounter,
         ended: EndReason? = this.ended,
-    ) = StoryState(scene, visits, flags, clocks, attitudes, resources, revealed, ended)
+    ) = StoryState(scene, visits, flags, clocks, attitudes, resources, revealed, fired, lastEncounter, ended)
 }

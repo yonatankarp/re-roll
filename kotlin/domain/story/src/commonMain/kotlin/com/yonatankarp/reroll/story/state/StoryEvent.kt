@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.story.state
 
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.event.GameEvent
+import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.FlagId
 import com.yonatankarp.reroll.story.scene.Npc
@@ -39,6 +41,12 @@ sealed interface StoryEvent : GameEvent {
 
     /** [text] is the clue the party found, as it read when they found it. */
     data class ClueRevealed(val secret: Secret.Id, val text: String) : StoryEvent
+
+    /** The story cut to [beat]'s scene of its own accord. */
+    data class BeatFired(val beat: Beat.Id) : StoryEvent
+
+    /** [outcome] is how the check a choice asked for came out, for the player to read. */
+    data class CheckResolved(val outcome: Outcomes.Key) : StoryEvent
 
     data class AdventureEnded(val reason: EndReason) : StoryEvent
 }

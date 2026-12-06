@@ -24,6 +24,8 @@ import com.yonatankarp.reroll.story.fixtures.twice
 import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
 import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -219,7 +221,7 @@ class OutcomeCoverageTest {
         // Given
         val results =
             listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { Outcomes.Name(it) to effects(goto("attic")) }
-        val check = Choice.Check<Nothing, Nothing>(null, "Try it", null, results)
+        val check = Choice.Check<Nothing, Nothing, D6Check>(null, "Try it", null, D6Check(Risk.Low), results)
         val expected = null
 
         // When

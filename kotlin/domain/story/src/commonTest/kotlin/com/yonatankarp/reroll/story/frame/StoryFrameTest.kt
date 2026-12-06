@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,6 +34,24 @@ class StoryFrameTest {
 
         // When
         val actual = rows.mapValues { (_, row) -> StoryFrame.ApplyEffects(Effects(row.first)).effects.all }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // With the caller's list cut short the wait would forget what a won encounter carries on with, and with a goto
+    // put first it would land where the choice never led. An effect written twice waits twice.
+    @Test
+    fun theWaitForAnEncounterKeepsWhatWasStillToHappenWhenTheCallersListChanges() {
+        // Given
+        val rest = mutableListOf<StoryEffect<Nothing>>(setFlag("a"), setFlag("a"), setFlag("b"))
+        val frame = StoryFrame.AfterEncounter(Encounter.Id("rats"), rest)
+        val expected = listOf(setFlag("a"), setFlag("a"), setFlag("b"))
+
+        // When
+        rest.removeLast()
+        rest.add(0, goto("attic"))
+        val actual = frame.effects
 
         // Then
         assertEquals(expected, actual)

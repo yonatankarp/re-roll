@@ -209,7 +209,8 @@ class D6SystemTest {
     fun aRoundWithNoFoesEndsTheEncounter() {
         // Given
         val dice = dice("z")
-        val expectedEvents: List<SystemEvent> = listOf(NarrativeEvent.EncounterEnded(Encounter.Id("e")))
+        val expectedEvents: List<SystemEvent> =
+            listOf(NarrativeEvent.EncounterEnded(Encounter.Id("e"), Encounter.Outcome.Victory))
         val expectedFrames = emptyList<Frame>()
         val expectedRolls = emptyList<Dice.Roll>()
 

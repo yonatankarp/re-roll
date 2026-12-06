@@ -9,8 +9,7 @@ sealed interface NarrativeEvent : SystemEvent {
 
     data class EncounterStarted(val encounter: Encounter.Id) : NarrativeEvent
 
-    /** The party won it. */
-    data class EncounterEnded(val encounter: Encounter.Id) : NarrativeEvent
+    data class EncounterEnded(val encounter: Encounter.Id, val outcome: Encounter.Outcome) : NarrativeEvent
 
     data object GmOpportunity : NarrativeEvent
 }

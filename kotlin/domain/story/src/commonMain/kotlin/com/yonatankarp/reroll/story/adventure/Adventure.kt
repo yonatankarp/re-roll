@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.finding.Duplicate
@@ -28,27 +30,29 @@ import com.yonatankarp.reroll.story.state.StoryState
  * check has one result for every way it can come out, and every scene can be come to, an ending among them. Only
  * [of] makes one.
  */
-class Adventure<out E : SystemEffect, out P : SystemPredicate> private constructor(
+class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter> private constructor(
+    /** The ways a check can come out in the system this adventure was put together for. */
+    internal val outcomes: Outcomes,
     private val startScene: Scene.Id,
     resources: Map<ResourceId, Int>,
-    scenes: List<Scene<E, P>>,
+    scenes: List<Scene<E, P, C>>,
     npcs: List<Npc>,
     factions: List<Faction<E>>,
     secrets: List<Secret>,
     variants: List<Variant<E>>,
     beats: List<Beat<P>>,
-    encounters: List<EncounterOutcomes<E>>,
+    encounters: List<EncounterOutcomes<E, N>>,
 ) {
     private val resources: Map<ResourceId, Int> = resources.toMap()
-    private val scenes: List<Scene<E, P>> = scenes.toList()
+    private val scenes: List<Scene<E, P, C>> = scenes.toList()
     private val npcs: List<Npc> = npcs.toList()
     // All the adventure keeps of its factions: nothing reads a faction once its id and its clocks are taken.
     private val factionIds: List<Faction.Id> = factions.map { it.id }
     private val clocks: List<Clock<E>> = factions.flatMap { it.clocks }
     private val secrets: List<Secret> = secrets.toList()
     private val variants: List<Variant<E>> = variants.toList()
-    private val beats: List<Beat<P>> = beats.toList()
-    private val encounters: List<EncounterOutcomes<E>> = encounters.toList()
+    internal val beats: List<Beat<P>> = beats.toList()
+    private val encounters: List<EncounterOutcomes<E, N>> = encounters.toList()
 
     init {
         for ((resource, amount) in this.resources) {
@@ -59,19 +63,23 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 
-    internal fun scene(id: Scene.Id): Scene<E, P> = requireNotNull(scenes.find { it.id == id }) { "Unknown scene $id" }
+    internal fun scene(id: Scene.Id): Scene<E, P, C> =
+        requireNotNull(scenes.find { it.id == id }) { "Unknown scene $id" }
 
     internal fun clock(id: Clock.Id): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
 
     internal fun secret(id: Secret.Id): Secret =
         requireNotNull(secrets.find { it.id == id }) { "Unknown secret $id" }
 
+    /** The encounter of that id with what the story has planned for its end, or null when the adventure has none. */
+    internal fun encounter(id: Encounter.Id): EncounterOutcomes<E, N>? = encounters.find { it.encounter.id == id }
+
     // One function for each check, put together in the order TypeScript's validateAdventure reports them.
-    private fun findings(outcomes: Outcomes): List<Finding> {
+    private fun findings(): List<Finding> {
         val reached = reachable(entries(), exits())
         return duplicateIds() +
             unknownOutsideScenes() +
-            scenes.flatMap { scene -> inTexts(scene) + scene.choices.flatMap { inChoice(scene.id, it, outcomes) } } +
+            scenes.flatMap { scene -> inTexts(scene) + scene.choices.flatMap { inChoice(scene.id, it) } } +
             unknown(ReferenceOrigin.StartScene, listOf(Reference.Scene(startScene))) +
             scenes.filterNot { it.id in reached }.map { UnreachableScene(it.id) } +
             listOfNotNull(NoReachableEnding.takeIf { scenes.none { it.isEnding && it.id in reached } })
@@ -83,7 +91,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
             repeated(clocks.map { it.id }).map(Duplicate::Clock) +
             repeated(factionIds).map(Duplicate::Faction) +
             repeated(secrets.map { it.id }).map(Duplicate::Secret) +
-            repeated(encounters.map { it.encounter }).map(Duplicate::Encounter) +
+            repeated(encounters.map { it.encounter.id }).map(Duplicate::Encounter) +
             repeated(variants.map { it.id }).map(Duplicate::Variant) +
             repeated(beats.map { it.id }).map(Duplicate::Beat)
 
@@ -95,7 +103,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
             } +
             encounters.flatMap { encounter ->
                 listOfNotNull(encounter.onVictory, encounter.onDefeat, encounter.onFlee)
-                    .map { ReferenceOrigin.AfterEncounter(encounter.encounter) to it }
+                    .map { ReferenceOrigin.AfterEncounter(encounter.encounter.id) to it }
             }
 
     private fun unknownOutsideScenes(): List<UnknownReference> =
@@ -108,11 +116,11 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
                 unknown(ReferenceOrigin.InBeat(it.id), listOf(Reference.Scene(it.scene)) + namedBy(it.condition))
             }
 
-    private fun inTexts(scene: Scene<E, P>): List<UnknownReference> =
+    private fun inTexts(scene: Scene<E, P, C>): List<UnknownReference> =
         unknown(ReferenceOrigin.InScene(scene.id), scene.textVariants.flatMap { namedBy(it.condition) })
 
     /** What is wrong with one choice: the names its condition uses, a check's cover, then each branch's names. */
-    private fun inChoice(scene: Scene.Id, choice: Choice<E, P>, outcomes: Outcomes): List<Finding> {
+    private fun inChoice(scene: Scene.Id, choice: Choice<E, P, C>): List<Finding> {
         val from = ReferenceOrigin.InScene(scene)
         val coverage = when (choice) {
             is Choice.Direct -> emptyList()
@@ -130,7 +138,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
         is Reference.Clock -> clocks.any { it.id == reference.id }
         is Reference.Npc -> npcs.any { it.id == reference.id }
         is Reference.Resource -> reference.id in resources
-        is Reference.Encounter -> encounters.any { it.encounter == reference.id }
+        is Reference.Encounter -> encounters.any { it.encounter.id == reference.id }
         is Reference.Secret -> secrets.any { it.id == reference.id }
     }
 
@@ -148,22 +156,23 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
          * against them at once, so whoever wrote them can fix them in one go. A resource that starts below 0 is not
          * a finding: like a part that can't be built, it throws.
          */
-        fun <E : SystemEffect, P : SystemPredicate> of(
+        fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> of(
             outcomes: Outcomes,
             startScene: Scene.Id,
             resources: Map<ResourceId, Int>,
-            scenes: List<Scene<E, P>>,
+            scenes: List<Scene<E, P, C>>,
             npcs: List<Npc>,
             factions: List<Faction<E>>,
             secrets: List<Secret>,
             variants: List<Variant<E>>,
             beats: List<Beat<P>>,
-            encounters: List<EncounterOutcomes<E>>,
-        ): AdventureResult<E, P> {
+            encounters: List<EncounterOutcomes<E, N>>,
+        ): AdventureResult<E, P, C, N> {
             // Checked on the adventure's own copies, so what was checked is what is kept.
-            val adventure =
-                Adventure(startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters)
-            val findings = adventure.findings(outcomes)
+            val adventure = Adventure(
+                outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters,
+            )
+            val findings = adventure.findings()
             return if (findings.isEmpty()) AdventureResult.Built(adventure) else AdventureResult.Refused(findings)
         }
 
