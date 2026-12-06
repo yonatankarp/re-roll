@@ -171,7 +171,7 @@ in `domain/story`'s and `domain/run`'s build files, not edges of main code, and 
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
 | `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
-| `domain/run` | built in part: `run.state` (slice 16), `run.start` (slice 17) and settling in `run.turn` (slice 18); answering, the system's own turns and the log, slices 19 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17], [18][p18]; [19][p19] to [21][p21] |
+| `domain/run` | built in part at `851cb6b`: `run.state` (slice 16), `run.start` (slice 17) and settling in `run.turn` (slice 18); answering, the system's own turns and the log, slices 19 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17], [18][p18]; [19][p19] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
 | `adapters/save-json` | planned, slice 28; depends on `application` | [28][p28] |
@@ -439,7 +439,7 @@ What each D&D package imports from the kernel (built, `9070256`); packages not l
 `character`, `creature`, `state`, `combat`, `system`) is a target: `content`, `combat` and `system` do not exist yet,
 and eleven packages that it does not list do.
 
-### 3.6 `domain/run`: packages (built, slice 18), and the planned packages
+### 3.6 `domain/run`: packages (built, `851cb6b`), and the planned packages
 
 ```mermaid
 flowchart BT
@@ -451,7 +451,7 @@ flowchart BT
     run_turn --> run_state
 ```
 
-What each run package imports from the story and the kernel (built, slice 18):
+What each run package imports from the story and the kernel (built, `851cb6b`):
 
 | Package | Story packages | Kernel packages |
 |---|---|---|

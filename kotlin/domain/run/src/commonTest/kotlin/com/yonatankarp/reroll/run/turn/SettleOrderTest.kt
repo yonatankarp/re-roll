@@ -231,6 +231,40 @@ class SettleOrderTest {
         assertEquals(expected, actual)
     }
 
+    // The fled brawl was planned nothing for either: its wait takes the party back into the floor, where it began.
+    @Test
+    fun `an encounter fled that the adventure planned nothing for goes back into the scene it began in`() {
+        // Given
+        val deal = Next.Run(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Flee))))))
+        val game = Game(Croupier(onStart = Call(listOf(STARTED_BRAWL), listOf(deal))), casino)
+        val floor = game.started("chips")
+        val expected = listOf(
+            popped,
+            pushed(toDo(startEncounter("brawl"), setFlag("brawled"), goto("bar"))),
+            popped,
+            rolled(RngState(1799224640, -1612939641, 335282158, -1750840188), 6 to 1),
+            system(Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id("brawl")))),
+            pushed(afterEncounter("brawl", setFlag("brawled"), goto("bar"))),
+            pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Flee))), listOf())))),
+            popped,
+            system(Occurrence.Told(ended("brawl", Encounter.Outcome.Flee))),
+            popped,
+            pushed(toDo(goto("floor"))),
+            popped,
+            pushed(enterScene("floor")),
+            popped,
+            story(entered("floor")),
+            pushed(DIRECTOR),
+            popped,
+        )
+
+        // When
+        val actual = game.answered(floor, "brawl").events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // Asked first, the cash-in decision is pushed last, on top of the count, and the run stops on it at once.
     @Test
     fun `a decision the rule system asks first stops the run before anything it wants after it`() {

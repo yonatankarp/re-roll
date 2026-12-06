@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.fixtures.Applied
+import com.yonatankarp.reroll.run.fixtures.Asked
 import com.yonatankarp.reroll.run.fixtures.Call
 import com.yonatankarp.reroll.run.fixtures.Croupier
 import com.yonatankarp.reroll.run.fixtures.CroupierFrame
@@ -30,6 +31,7 @@ import com.yonatankarp.reroll.run.fixtures.toDo
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.GainLuck
+import com.yonatankarp.reroll.testing.d6.HasLuck
 import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,6 +142,23 @@ class SystemRulesTest {
 
         // When
         val actual = game.answering(floor, "bet", "0").last().pending.shown()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The floor asks for two marks once as the run opens and once more back from the bar, with the marks as they then
+    // stand. The old engine asks once more before each answer, for the decision waiting, which answering here does not.
+    @Test
+    fun `the scene asks the rule system each condition once with the run as it stands`() {
+        // Given
+        val croupier = Croupier(onEffect = Call(listOf(Occurrence.Own(Marked))))
+        val game = Game(croupier, casino)
+        val floor = game.started("chips")
+        val expected = listOf(Asked(HasLuck(2), Tally(0)), Asked(HasLuck(2), Tally(2)))
+
+        // When
+        val actual = game.answering(floor, "bet", "0").let { croupier.asked }
 
         // Then
         assertEquals(expected, actual)

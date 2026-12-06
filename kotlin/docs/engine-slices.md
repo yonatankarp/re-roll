@@ -5615,7 +5615,7 @@ repeated setup test deleted).
 ## 25. Slice 18 in detail
 
 Settling: a new package, `run.turn`, in `domain/run`. Not split. One oracle, `slice18/oracle-settle.ts` (output
-`oracle-settle.out`, 104 cases, 1,160 trace lines), which runs the old engine's `startRun` and `step` (both end in its
+`oracle-settle.out`, 106 cases, 1,183 trace lines), which runs the old engine's `startRun` and `step` (both end in its
 `settle`, which is not exported) over the caravan of slice 17 (cargo first with the riders' beat; the default
 variants, three seeds), the fixture adventures `goblin-ambush` and `haunted-house` loaded from `tests/fixtures` (six and
 seven seeds, answered through to their ends), the casino (an adventure of the run's own) under the croupier (a
@@ -5711,6 +5711,20 @@ layout line for `domain/run` names settling.
 11. **Answering is the test driver's** (`Answering.kt`): it pushes the decision's frame, over the wait taken off where
     one waited, as the old engine's `answerEvents`, and settles from there with no events handed in. The oracle's
     traces of an answer drop the answer's own events to match. Slice 19's `step` is the main code for it.
+12. **The plan's other oracle sources.** "The story test adventures" (the ford, the manor, the gatehouse and the rest)
+    live in the story's test sources, which `domain/run`'s tests cannot see; the casino, the goblin ambush, the haunted
+    house and the caravan stand in for them here. Of the old engine's "story rules" tests, settling holds the encounter
+    finished before the choice's remaining effects (the goblins' traces), the outcome matched through a group (a hit
+    reaching `notMiss`), the dead end (the vault), the beat that fires once (the riders, the footsteps, the pit boss), the
+    director's turn on a game master's opening (a d6 miss, the croupier's lost roll), and the system's story effect and
+    predicate (the luck gained, the back room, the footsteps' luck). The goto that lands last, the clock's threshold
+    that fires once and overrules the choice's goto, the threshold with nothing left to do and the clock's cap are the
+    story's own frames' and are held by the story's tests (`ApplyEffectsTest`, `ApplyEffectsClockTest`,
+    `PlaythroughTest`); no trace here crosses a threshold (no haunted seed brings the dread to three). An encounter fled
+    with nothing planned for it is traced (the casino's brawl). "Stops a handler that never settles" is the work limit's
+    two tests, at its edge.
+13. **`Told(PartyDefeated)` changes nothing in settling**, as in the fold (merged at `2754e9b`); following it with
+    `AdventureEnded(Defeat)` is slice 20's.
 
 ### Deliberate differences from the old engine
 
@@ -5735,15 +5749,15 @@ layout line for `domain/run` names settling.
 | 2 + 6 | the caravan with the riders, `oasis`, opened and answered; the default caravan from `gate`, `oasis`, `dune`, through to the well |
 | 20 + 2 | the goblin ambush from `road`, `ambush`, `crows`, `pines`, `elder` through each cost to the end; from `home` to the village |
 | 26 | the haunted house from `hallway`, `cellar`, `dread`, `rose`, `ash` by the cellar door; from `hallway` and `letter` by the caretaker |
-| 44 | the casino under the croupier: bets marked or not, a bet that wants counts, asks then counts and counts then asks; rolls for the house marked and counting, after the bets, lost with an opening and without; a brawl won, lost and after the bets; the back room, the vault, the street; cash in between the bets, after a count, before the floor and with nothing stacked |
+| 46 | the casino under the croupier: bets marked or not, marked and dealt, a bet that wants two counts, asks then counts and counts then asks; rolls for the house marked and counting, after the bets, lost with an opening and without; a brawl won, lost, fled and after the bets; the back room, the vault, the street; cash in between the bets, after a count, before the floor and with nothing stacked |
 | 1 + 3 | a roll that comes out none of the croupier's outcomes; the work limit's edge (a count from 9,996 and 9,997 settles, from 9,998 is stopped) |
 
-The Kotlin tests compare 417 trace lines of 23 traces against it, every `DiceRolled` whole, and the decision each
+The Kotlin tests compare 434 trace lines of 29 traces against it, every `DiceRolled` whole, and the decision each
 turn stopped on. The expected story at the opening is `caravan.begin()`, held to the old engine by the story's tests.
 
 ### Tests
 
-Kernel 217, story 201, run 92 (was 38 after slice 17's validator round, 39 with the merged `PartyDefeated` test), d6
+Kernel 217, story 201, run 94 (was 38 after slice 17's validator round, 39 with the merged `PartyDefeated` test), d6
 21, tools/architecture 29.
 
 | File | Tests |
@@ -5751,8 +5765,8 @@ Kernel 217, story 201, run 92 (was 38 after slice 17's validator round, 39 with 
 | `turn/SettleOpeningTest.kt` | `a settled opening starts with the run as it was opened`; `the variants run last listed first and a beat fires where one of them leads before the next runs`; `an opening with no beat to fire does what each variant rolled and comes to the start scene`; `a settled opening stops on what the start scene offers` |
 | `turn/SettleGoblinAmbushTest.kt` | `a missed look at the treeline is fought out before the party comes to the fight`; `driving the goblins off gains luck and ends the adventure on the safe road`; `a round won through stops the fight on what it costs`; `a cost paid in luck beats the foe and the fight goes on to the next cost`; `a cost paid in time fights the foe again until the encounter ends`; `a look at the treeline that spots the ambush goes straight to the fight`; `turning back to warn the village ends the adventure there`; `each turn of the ambush stops on the decision that comes next` |
 | `turn/SettleHauntedHouseTest.kt` | `a settled opening sets the ghosts mood before the party enters the hallway`; `rising dread with luck to spare cuts the story to the footsteps above`; `rising dread with no luck to spare cuts to nothing`; `talking the caretaker round reveals her letter on the way to the cellar door`; `a lock forced cleanly gets the party out onto the lane`; `a lock forced at a cost raises the dread on the way out`; `a lock that will not give seals the doors`; `each turn in the house stops on the decision that comes next` |
-| `turn/SystemRulesTest.kt` | `each system effect is handed the run as the effects before it left it`; `the rule systems own frame is run with the run as it stands`; `each system effect rolls once on the play dice and the roll is recorded`; `an encounter starts with what the adventure planned for its end and the run as it stands`; `a check is resolved with the run as it stands and the play dice`; `a condition is answered by the run as it stands` |
-| `turn/SettleOrderTest.kt` | `what the rule system made of a check comes before what the story made of it`; `what the rule system wants after an effect runs before the effects still to come`; `what the rule system wants at the start of an encounter runs before the story waits for its end`; `an opening for the game master gives the director a turn once all that follows is done`; `an encounter lost that the adventure planned nothing for does nothing once it ends`; `a decision the rule system asks first stops the run before anything it wants after it`; `a decision the rule system asks after a frame stops the run once that frame has run` |
+| `turn/SystemRulesTest.kt` | `each system effect is handed the run as the effects before it left it`; `the rule systems own frame is run with the run as it stands`; `each system effect rolls once on the play dice and the roll is recorded`; `an encounter starts with what the adventure planned for its end and the run as it stands`; `a check is resolved with the run as it stands and the play dice`; `a condition is answered by the run as it stands`; `the scene asks the rule system each condition once with the run as it stands` |
+| `turn/SettleOrderTest.kt` | `what the rule system made of a check comes before what the story made of it`; `what the rule system wants after an effect runs before the effects still to come`; `what the rule system wants at the start of an encounter runs before the story waits for its end`; `an opening for the game master gives the director a turn once all that follows is done`; `an encounter lost that the adventure planned nothing for does nothing once it ends`; `an encounter fled that the adventure planned nothing for goes back into the scene it began in`; `a decision the rule system asks first stops the run before anything it wants after it`; `a decision the rule system asks after a frame stops the run once that frame has run` |
 | `turn/SettleSystemDecisionTest.kt` | `the rule system is asked for a decision of its own before the story does anything more`; `the rule systems own frames run before it is asked for a decision of its own`; `a decision the rule system asks for stops an opening before its first piece of work`; `a decision the rule system asks for stops the run before the scene is asked what it offers`; `the rule system is asked for a decision of its own once before each piece of the storys work`; `the rule system is never asked for a decision of its own while its own frame is on top` |
 | `turn/SettleStopsTest.kt` | `a scene with no choices ends the adventure`; `a scene whose every choice is closed ends the adventure at a dead end`; `a run whose story has ended settles to nothing more than what brought it there`; `a run settles in as many pieces of work as the limit allows`; `a run that needs one piece of work more than the limit is stopped as looping` |
 | `turn/TurnTest.kt`, `turn/PendingTest.kt` | `a turn keeps what happened when the callers list changes`; `two decisions a run stopped on that ask the same are equal`; `a decision a run stopped on differs from one that asks anything else` |
@@ -5769,9 +5783,9 @@ haunted house by hand (`Casino.kt`, `GoblinAmbush.kt`, `HauntedHouse.kt`), the c
 One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice18/clone`, `clone2`), never in the
 worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut.py`, `mut2.py`; list `muts.py`
 (`muts18.json`, split `muts18a.json`, `muts18b.json`); verdicts with every killing test in `muts18a.out`,
-`muts18b.out` and `rerun18.out`.
+`muts18b.out`, `rerun18.out` and `twice18.out`.
 
-**Own: 76 mutants, 74 killed, 2 equivalent.**
+**Own: 86 mutants, 84 killed, 2 equivalent.**
 
 - The loop, 28: the ended check gone; the dice from the settle's start or one set for the whole settle; the rules, the
   frame, the story and the system's decision on the settle's start state, the rules, the frame and the story on dice
@@ -5786,6 +5800,10 @@ worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut.py`
   reversed; the story's frames reversed, their first and their last dropped; each push once.
 - `SystemRules`, 11: `holds` negated; `resolve` on the dice it holds, on other dice; its events or its next dropped or
   reversed; `apply` and `start` on other dice; the options with the stand-off flipped, with no flight.
+- Each collaborator called twice, 10 (`twice18.json`): `applyEffect`, `startEncounter`, `resolveCheck`, `holds`,
+  `runFrame`, `nextDecision` over a story frame and on an empty stack, `Adventure.run`, `offer`, and each event folded
+  twice. All killed; `holds` and `offer` twice only by `the scene asks the rule system each condition once with the run
+  as it stands`, added for them.
 - The types, 11: `Turn`'s events not copied; `Pending`'s two cases not data classes; the rolls not copied; no roll
   accepted; `DiceRolled`, `RunStarted`, `FramePushed` and the three `Happened` cases not data classes.
 
@@ -5804,9 +5822,11 @@ Survivors on the first run, and what came of each (`rerun18.out`):
 - **Equivalent: `resolve` rolling on the dice `SystemRules` holds.** The story hands on the dice `settle` gave it,
   which are those `SystemRules` holds.
 
-**Carried:** slice 16's 46 (`carried16.json`, two of them respelt for `PartyDefeated`'s branch in `Game.apply`) and
-slice 17's 44 (`carried17.json`), run again on this tree because their tests and fixtures changed here; verdicts in
-`carried16.out` and `carried17.out`.
+**Carried:** slice 16's 46 (`carried16.json`, two of them respelt for the branch `PartyDefeated` joined in
+`Game.apply`): 46 killed. Slice 17's 44 (`carried17.json`): 43 killed and the one equivalent of section 24, the
+settings in the other order. Both were run again on this tree because their tests and fixtures changed here (the
+caravan's builders, `WatchedSystem`, `DiceRolled` in the fold's test); verdicts in `carried16.out` and
+`carried17.out`.
 
 ### Owed to later slices
 
