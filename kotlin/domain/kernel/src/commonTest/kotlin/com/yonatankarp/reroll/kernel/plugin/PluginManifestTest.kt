@@ -17,7 +17,7 @@ class PluginManifestTest {
         val requires = mutableListOf(itself, base, again)
         val manifest = PluginManifest(
             PluginId.of("pack"),
-            Version(1, 0, 0),
+            Version.of("1.0.0"),
             CaretRange.of("^1"),
             SystemRequirement(PluginId.of("rules"), CaretRange.of("^1")),
             requires,

@@ -1,16 +1,15 @@
 package com.yonatankarp.reroll.kernel.selection
 
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.Cycle
+import com.yonatankarp.reroll.kernel.selection.Selection.Finding.InstalledTwice
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.Missing
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.RequirementNotMet
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.SdkNotMet
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.SeveralSystems
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.SystemNotMet
 import com.yonatankarp.reroll.kernel.selection.Selection.Finding.UnknownSystem
-import com.yonatankarp.reroll.kernel.version.Version
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // Every table below is printed by scratchpad slice12/oracle-selection.ts (its "KT" blocks, put here by
 // gen-tests12.py): scanPlugins and loadRun of engine/run/loader.ts over manifests in memory, each issue spelt as the
@@ -475,7 +474,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -487,7 +486,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^1"), Version(2, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^1"), version("2.0.0")),
         ),
     ),
     Case(
@@ -499,7 +498,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^1.3"), Version(1, 2, 9)),
+            RequirementNotMet(id("a"), id("b"), range("^1.3"), version("1.2.9")),
         ),
     ),
     Case(
@@ -511,7 +510,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^1.2.4"), Version(1, 2, 3)),
+            RequirementNotMet(id("a"), id("b"), range("^1.2.4"), version("1.2.3")),
         ),
     ),
     Case(
@@ -523,7 +522,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^0.1"), Version(0, 2, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^0.1"), version("0.2.0")),
         ),
     ),
     Case(
@@ -557,7 +556,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -571,7 +570,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("c"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("c"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -585,7 +584,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("d"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("d"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -599,9 +598,9 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
-            RequirementNotMet(id("a"), id("c"), range("^3"), Version(1, 0, 0)),
-            RequirementNotMet(id("a"), id("d"), range("^4"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
+            RequirementNotMet(id("a"), id("c"), range("^3"), version("1.0.0")),
+            RequirementNotMet(id("a"), id("d"), range("^4"), version("1.0.0")),
         ),
     ),
     Case(
@@ -613,7 +612,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -625,8 +624,8 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^3"), Version(1, 0, 0)),
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^3"), version("1.0.0")),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -639,8 +638,8 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("b"), id("c"), range("^3"), Version(1, 0, 0)),
-            RequirementNotMet(id("a"), id("c"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("b"), id("c"), range("^3"), version("1.0.0")),
+            RequirementNotMet(id("a"), id("c"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -663,7 +662,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
             Missing(id("b"), id("x")),
         ),
     ),
@@ -675,7 +674,7 @@ private val VERSION = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("a"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("a"), range("^2"), version("1.0.0")),
             Cycle(id("a"), id("a")),
         ),
     ),
@@ -851,7 +850,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0"), system("coins", "2.5.0")),
         refused(
-            SystemNotMet(id("a"), id("coins"), range("^2"), Version(1, 0, 0)),
+            SystemNotMet(id("a"), id("coins"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -899,7 +898,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SystemNotMet(id("a"), id("coins"), range("^2"), Version(1, 0, 0)),
+            SystemNotMet(id("a"), id("coins"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -910,7 +909,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "2.0.0")),
         refused(
-            SystemNotMet(id("a"), id("coins"), range("^1"), Version(2, 0, 0)),
+            SystemNotMet(id("a"), id("coins"), range("^1"), version("2.0.0")),
         ),
     ),
     Case(
@@ -921,7 +920,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.4.9")),
         refused(
-            SystemNotMet(id("a"), id("coins"), range("^1.5"), Version(1, 4, 9)),
+            SystemNotMet(id("a"), id("coins"), range("^1.5"), version("1.4.9")),
         ),
     ),
     Case(
@@ -943,7 +942,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SystemNotMet(id("c"), id("coins"), range("^1.1"), Version(1, 0, 0)),
+            SystemNotMet(id("c"), id("coins"), range("^1.1"), version("1.0.0")),
         ),
     ),
     Case(
@@ -956,7 +955,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SystemNotMet(id("b"), id("coins"), range("^1.2"), Version(1, 0, 0)),
+            SystemNotMet(id("b"), id("coins"), range("^1.2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -969,7 +968,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SystemNotMet(id("a"), id("coins"), range("^1.3"), Version(1, 0, 0)),
+            SystemNotMet(id("a"), id("coins"), range("^1.3"), version("1.0.0")),
         ),
     ),
     Case(
@@ -982,9 +981,9 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SystemNotMet(id("c"), id("coins"), range("^1.1"), Version(1, 0, 0)),
-            SystemNotMet(id("b"), id("coins"), range("^1.2"), Version(1, 0, 0)),
-            SystemNotMet(id("a"), id("coins"), range("^1.3"), Version(1, 0, 0)),
+            SystemNotMet(id("c"), id("coins"), range("^1.1"), version("1.0.0")),
+            SystemNotMet(id("b"), id("coins"), range("^1.2"), version("1.0.0")),
+            SystemNotMet(id("a"), id("coins"), range("^1.3"), version("1.0.0")),
         ),
     ),
     Case(
@@ -997,7 +996,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0"), system("tiles", "1.0.0")),
         refused(
-            SeveralSystems.of(id("c"), listOf(id("coins"), id("tiles"))),
+            SeveralSystems(id("c"), listOf(id("coins"), id("tiles"))),
         ),
     ),
     Case(
@@ -1010,7 +1009,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(),
         refused(
-            SeveralSystems.of(id("c"), listOf(id("coins"), id("tiles"))),
+            SeveralSystems(id("c"), listOf(id("coins"), id("tiles"))),
         ),
     ),
     Case(
@@ -1023,7 +1022,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SeveralSystems.of(id("c"), listOf(id("coins"), id("tiles"))),
+            SeveralSystems(id("c"), listOf(id("coins"), id("tiles"))),
         ),
     ),
     Case(
@@ -1036,7 +1035,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SeveralSystems.of(id("c"), listOf(id("coins"), id("tiles"), id("zones"))),
+            SeveralSystems(id("c"), listOf(id("coins"), id("tiles"), id("zones"))),
         ),
     ),
     Case(
@@ -1049,7 +1048,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            SeveralSystems.of(id("c"), listOf(id("cards"), id("coins"), id("tiles"))),
+            SeveralSystems(id("c"), listOf(id("cards"), id("coins"), id("tiles"))),
         ),
     ),
     Case(
@@ -1062,7 +1061,7 @@ private val SYSTEM = listOf(
         "a",
         listOf(system("coins", "1.0.0"), system("tiles", "1.0.0")),
         refused(
-            SeveralSystems.of(id("c"), listOf(id("coins"), id("tiles"))),
+            SeveralSystems(id("c"), listOf(id("coins"), id("tiles"))),
         ),
     ),
     Case(
@@ -1112,7 +1111,7 @@ private val SEVERAL = listOf(
         listOf(system("coins", "1.0.0")),
         refused(
             Missing(id("a"), id("b")),
-            SystemNotMet(id("a"), id("coins"), range("^2"), Version(1, 0, 0)),
+            SystemNotMet(id("a"), id("coins"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -1124,9 +1123,9 @@ private val SEVERAL = listOf(
         "a",
         listOf(system("coins", "1.0.0")),
         refused(
-            RequirementNotMet(id("a"), id("b"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
             SdkNotMet(id("a"), range("^2")),
-            SystemNotMet(id("b"), id("coins"), range("^3"), Version(1, 0, 0)),
+            SystemNotMet(id("b"), id("coins"), range("^3"), version("1.0.0")),
         ),
     ),
     Case(
@@ -1140,12 +1139,12 @@ private val SEVERAL = listOf(
         listOf(system("coins", "1.0.0")),
         refused(
             Cycle(id("a"), id("b")),
-            RequirementNotMet(id("a"), id("c"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("c"), range("^2"), version("1.0.0")),
             Missing(id("a"), id("x")),
             SdkNotMet(id("c"), range("^3")),
             SdkNotMet(id("a"), range("^2")),
-            SystemNotMet(id("b"), id("coins"), range("^1.1"), Version(1, 0, 0)),
-            SystemNotMet(id("c"), id("coins"), range("^2"), Version(1, 0, 0)),
+            SystemNotMet(id("b"), id("coins"), range("^1.1"), version("1.0.0")),
+            SystemNotMet(id("c"), id("coins"), range("^2"), version("1.0.0")),
         ),
     ),
     Case(
@@ -1159,11 +1158,11 @@ private val SEVERAL = listOf(
         listOf(system("coins", "1.0.0")),
         refused(
             Cycle(id("a"), id("b")),
-            RequirementNotMet(id("a"), id("c"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("c"), range("^2"), version("1.0.0")),
             Missing(id("a"), id("x")),
             SdkNotMet(id("c"), range("^3")),
             SdkNotMet(id("a"), range("^2")),
-            SeveralSystems.of(id("b"), listOf(id("coins"), id("tiles"))),
+            SeveralSystems(id("b"), listOf(id("coins"), id("tiles"))),
         ),
     ),
     Case(
@@ -1177,7 +1176,7 @@ private val SEVERAL = listOf(
         listOf(system("coins", "1.0.0")),
         refused(
             Cycle(id("a"), id("b")),
-            RequirementNotMet(id("a"), id("c"), range("^2"), Version(1, 0, 0)),
+            RequirementNotMet(id("a"), id("c"), range("^2"), version("1.0.0")),
             Missing(id("a"), id("x")),
             SdkNotMet(id("c"), range("^3")),
             SdkNotMet(id("a"), range("^2")),
@@ -1188,6 +1187,443 @@ private val SEVERAL = listOf(
     ),
 )
 // </several>
+
+// Printed by scratchpad slice13/job1/oracle-duplicates.ts: scanPlugins over three roots and loadRun. A row's plugins
+// are in the order the scan met them.
+// <twice>
+private val TWICE = listOf(
+    Case(
+        "the one asked for, twice",
+        listOf(
+            plugin("a"),
+            plugin("a"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("a")),
+        ),
+    ),
+    Case(
+        "the one asked for, three times",
+        listOf(
+            plugin("a"),
+            plugin("a"),
+            plugin("a"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("a")),
+            InstalledTwice(id("a")),
+        ),
+    ),
+    Case(
+        "twice and not part of the run",
+        listOf(
+            plugin("a"),
+            plugin("b"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        selected(listOf("a"), "coins 1.0.0"),
+    ),
+    Case(
+        "twice, required only by a plugin left out",
+        listOf(
+            plugin("a"),
+            plugin("c", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        selected(listOf("a"), "coins 1.0.0"),
+    ),
+    Case(
+        "a requirement twice, its second copy first of its root",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("b"),
+            plugin("d"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "a requirement twice, its second copy in the middle",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("b"),
+            plugin("d"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "a requirement twice, its second copy last",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("d"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "a requirement twice, its first copy first of all",
+        listOf(
+            plugin("b"),
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "two levels down",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b", requires = listOf("c" to "^1")),
+            plugin("c"),
+            plugin("c"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("c")),
+        ),
+    ),
+    Case(
+        "the first copy is the one that loads",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b", version = "1.2.0"),
+            plugin("b", version = "1.9.0"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "not part of the run, the first copy would be",
+        listOf(
+            plugin("a"),
+            plugin("b", version = "1.2.0"),
+            plugin("b", version = "1.9.0"),
+        ),
+        "b",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the second copy meets the range",
+        listOf(
+            plugin("a", requires = listOf("b" to "^2")),
+            plugin("b"),
+            plugin("b", version = "2.0.0"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the first copy meets the range",
+        listOf(
+            plugin("a", requires = listOf("b" to "^2")),
+            plugin("b", version = "2.0.0"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the second copy requires a missing plugin",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b", requires = listOf("x" to "^1")),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the first copy requires a missing plugin",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b", requires = listOf("x" to "^1")),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            Missing(id("b"), id("x")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the second copy requires more",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("b", requires = listOf("c" to "^1")),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the second copy names another system",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b", system = "tiles@^1"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "only the second copy is for another SDK",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b", sdk = "^2"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "two plugins twice, met in the order they load",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1", "c" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("b"),
+            plugin("c"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+            InstalledTwice(id("c")),
+        ),
+    ),
+    Case(
+        "two plugins twice, met against the order they load",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1", "c" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("c"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("c")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "three plugins twice, the middle one not part of the run",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1", "d" to "^1")),
+            plugin("b"),
+            plugin("c"),
+            plugin("d"),
+            plugin("d"),
+            plugin("c"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("d")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "one three times and one twice",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("a"),
+            plugin("b"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("a")),
+            InstalledTwice(id("b")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "every plugin of the run twice",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b"),
+            plugin("a"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+            InstalledTwice(id("a")),
+        ),
+    ),
+    Case(
+        "after a missing plugin and a version not met",
+        listOf(
+            plugin("a", requires = listOf("b" to "^2", "x" to "^1")),
+            plugin("b"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
+            Missing(id("a"), id("x")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "in a cycle",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b", requires = listOf("a" to "^1")),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            Cycle(id("a"), id("b")),
+            InstalledTwice(id("b")),
+        ),
+    ),
+    Case(
+        "before the SDK's",
+        listOf(
+            plugin("a", sdk = "^2", requires = listOf("b" to "^1")),
+            plugin("b", sdk = "^3"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+            SdkNotMet(id("b"), range("^3")),
+            SdkNotMet(id("a"), range("^2")),
+        ),
+    ),
+    Case(
+        "before several systems",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b", system = "tiles@^1"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+            SeveralSystems(id("b"), listOf(id("coins"), id("tiles"))),
+        ),
+    ),
+    Case(
+        "before an unknown system",
+        listOf(
+            plugin("a", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(),
+        refused(
+            InstalledTwice(id("b")),
+            UnknownSystem(id("b"), id("coins")),
+            UnknownSystem(id("a"), id("coins")),
+        ),
+    ),
+    Case(
+        "before a system's version not met",
+        listOf(
+            plugin("a", system = "coins@^2", requires = listOf("b" to "^1")),
+            plugin("b"),
+            plugin("b"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            InstalledTwice(id("b")),
+            SystemNotMet(id("a"), id("coins"), range("^2"), version("1.0.0")),
+        ),
+    ),
+    Case(
+        "with every other kind of finding",
+        listOf(
+            plugin("a", sdk = "^2", system = "coins@^2", requires = listOf("b" to "^2", "x" to "^1")),
+            plugin("b", requires = listOf("a" to "^1")),
+            plugin("b"),
+            plugin("a"),
+        ),
+        "a",
+        listOf(system("coins", "1.0.0")),
+        refused(
+            RequirementNotMet(id("a"), id("b"), range("^2"), version("1.0.0")),
+            Cycle(id("a"), id("b")),
+            Missing(id("a"), id("x")),
+            InstalledTwice(id("b")),
+            InstalledTwice(id("a")),
+            SdkNotMet(id("a"), range("^2")),
+            SystemNotMet(id("a"), id("coins"), range("^2"), version("1.0.0")),
+        ),
+    ),
+)
+// </twice>
 
 class SelectionTest {
     // resolveOrder: the plugin asked for and whatever it requires, at any depth, each once and after what it
@@ -1291,50 +1727,17 @@ class SelectionTest {
         assertEquals(expected, actual)
     }
 
-    // Not a row of the oracle: scanPlugins keeps the first plugin of an id and reports the other ("duplicate plugin
-    // id"), so loadRun is never handed two. Whoever reads manifests from disk here does the same, and two with one
-    // id reaching the choice is that code's mistake: first, between and last among the installed, and three times.
+    // The scan keeps the first plugin it meets of an id and reports each later one under that id, and loadRun adds
+    // a selected plugin's scan issues after what the load order found and before the SDK's: so a plugin installed
+    // twice stops a run that needs it, once for each copy past the first, in the order the copies are met, and
+    // stops no other run. Only the first copy is read.
     @Test
-    fun noTwoInstalledPluginsShareAnId() {
+    fun aPluginInstalledTwiceStopsOnlyARunThatNeedsIt() {
         // Given
-        val twice = "Plugin b is installed 2 times"
-        val installed = mapOf(
-            "first" to listOf(plugin("b", version = "2.0.0"), plugin("a"), plugin("b"), plugin("c")),
-            "between" to listOf(plugin("a"), plugin("b"), plugin("b", version = "2.0.0"), plugin("c")),
-            "last" to listOf(plugin("a"), plugin("c"), plugin("b"), plugin("b")),
-            "three times" to listOf(plugin("b"), plugin("b"), plugin("b")),
-            "not asked for" to listOf(plugin("a"), plugin("b"), plugin("b")),
-        )
-        val expected = mapOf(
-            "first" to twice,
-            "between" to twice,
-            "last" to twice,
-            "three times" to "Plugin b is installed 3 times",
-            "not asked for" to twice,
-        )
+        val expected = expected(TWICE)
 
         // When
-        val actual = installed.mapValues { (_, plugins) ->
-            assertFailsWith<IllegalArgumentException> {
-                Selection.of(plugins, id("a"), listOf(system("coins", "1.0.0")))
-            }.message
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges() {
-        // Given
-        val systems = mutableListOf(id("coins"), id("tiles"))
-        val finding = SeveralSystems.of(id("a"), systems)
-        val expected = listOf(id("coins"), id("tiles"))
-
-        // When
-        systems.clear()
-        systems += id("zones")
-        val actual = finding.systems
+        val actual = chosen(TWICE)
 
         // Then
         assertEquals(expected, actual)

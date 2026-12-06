@@ -47,7 +47,7 @@ private typealias Result = SystemResult<Landed, Spin, Again>
 internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Spin, Nothing, Nothing, Landed, Again>(
     SystemDefinition(
         PluginId.of("coin"),
-        Version(1, 0, 0),
+        Version.of("1.0.0"),
         CaretRange.of("^1"),
         Outcomes(
             listOf(Outcomes.Key("heads"), Outcomes.Key("edge"), Outcomes.Key("tails")),

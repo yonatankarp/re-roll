@@ -12,7 +12,7 @@ internal fun id(text: String) = PluginId.of(text)
 
 internal fun range(text: String) = CaretRange.of(text)
 
-internal fun version(text: String) = requireNotNull(Version.parse(text)) { "Not a version: $text" }
+internal fun version(text: String) = Version.of(text)
 
 /** A plugin's manifest as the oracle's `p` writes one: version 1.0.0 for SDK ^1 and the system coins@^1 unless said. */
 internal fun plugin(

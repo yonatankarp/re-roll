@@ -334,4 +334,31 @@ class ResolveCheckTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The place of a check that has an id names nothing, as for any choice with one (ResolveChoiceTest, a deliberate
+    // difference whose expected value is the rule's own): the leap is the bank's second choice. No die is drawn.
+    @Test
+    fun thePlaceOfACheckThatHasAnIdIsRefusedBeforeAnyDieIsDrawn() {
+        // Given
+        val ford = ford()
+        val stories = fordStories()
+        val noRolls = emptyList<Int>()
+        val expected = mapOf(
+            ("1" to "on the bank") to ("Unknown choice 1" to noRolls),
+            ("1" to "soaked") to ("Unknown choice 1" to noRolls),
+            ("01" to "on the bank") to ("Unknown choice 01" to noRolls),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (place, story) ->
+            val dice = LoadedDice()
+            val message = assertFailsWith<IllegalArgumentException> {
+                ford.run(onTheBank(place), stories.getValue(story), d6Rules(), dice)
+            }.message
+            message to dice.asked
+        }
+
+        // Then
+        assertEquals<Map<Pair<String, String>, Pair<String?, List<Int>>>>(expected, actual)
+    }
 }

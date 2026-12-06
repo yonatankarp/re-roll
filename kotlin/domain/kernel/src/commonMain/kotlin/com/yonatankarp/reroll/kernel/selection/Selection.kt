@@ -31,16 +31,15 @@ sealed interface Selection {
             val found: Version,
         ) : Finding
 
+        /** [plugin] is part of the run and installed once more than the one copy that loads, the first. */
+        data class InstalledTwice(val plugin: PluginId) : Finding
+
         /** [plugin] was written for an SDK of [range], which this one is not. */
         data class SdkNotMet(val plugin: PluginId, val range: CaretRange) : Finding
 
         /** The run's plugins name more than one rule system. [plugin] loads first, and [systems] are in order of id. */
         @ConsistentCopyVisibility
-        data class SeveralSystems private constructor(val plugin: PluginId, val systems: List<PluginId>) : Finding {
-            companion object {
-                fun of(plugin: PluginId, systems: List<PluginId>) = SeveralSystems(plugin, systems.toList())
-            }
-        }
+        data class SeveralSystems internal constructor(val plugin: PluginId, val systems: List<PluginId>) : Finding
 
         /** [plugin] was written for [system], which is not installed. */
         data class UnknownSystem(val plugin: PluginId, val system: PluginId) : Finding
@@ -57,14 +56,17 @@ sealed interface Selection {
     companion object {
         /**
          * The plugins a run of [requested] loads, out of those [installed], and the one of [systems] they all name.
-         * No two of [installed] share an id: whoever reads them from disk keeps one for each.
+         * [installed] is in the order the plugins were met on disk: of two with one id the first is the one that
+         * loads, and each later one is a finding when the run needs that plugin.
          */
         fun of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection {
-            val byId = installed.groupBy { it.id }.mapValues { (id, same) ->
-                requireNotNull(same.singleOrNull()) { "Plugin $id is installed ${same.size} times" }
-            }
+            val byId = installed.groupBy { it.id }.mapValues { (_, same) -> same.first() }
             val findings = mutableListOf<Finding>()
             val order = loadOrder(byId, requested, findings)
+            val met = mutableSetOf<PluginId>()
+            for (plugin in installed) {
+                if (!met.add(plugin.id) && order.any { it.id == plugin.id }) findings += Finding.InstalledTwice(plugin.id)
+            }
             for (plugin in order) {
                 if (!plugin.sdk.accepts(SDK_VERSION)) findings += Finding.SdkNotMet(plugin.id, plugin.sdk)
             }
@@ -119,7 +121,7 @@ private fun systemOf(
     val first = order.firstOrNull() ?: return null
     val named = order.map { it.system.system }.distinct()
     if (named.size > 1) {
-        findings += Selection.Finding.SeveralSystems.of(first.id, named.sortedBy { it.value })
+        findings += Selection.Finding.SeveralSystems(first.id, named.sortedBy { it.value })
         return null
     }
     val system = systems.find { it.id == first.system.system }

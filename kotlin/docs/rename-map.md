@@ -489,10 +489,12 @@ What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped.
 | `[id] dependency cycle through "<from>"` | `Selection.Finding.Cycle(plugin = id, through = from)` |
 | `[id] needs "<plugin>" <range>, found <version>` | `Selection.Finding.RequirementNotMet(plugin, required, range, found)` |
 | `[id] needs SDK <range>, found <SDK_VERSION>` | `Selection.Finding.SdkNotMet(plugin, range)` |
-| `[first loaded] a run uses one system, found: <ids, sorted>` | `Selection.Finding.SeveralSystems.of(plugin, systems)` |
+| `[first loaded] a run uses one system, found: <ids, sorted>` | `Selection.Finding.SeveralSystems(plugin, systems)`, built only by `Selection.of` (was `SeveralSystems.of`, until the validator round) |
+| `[id] duplicate plugin id, also at <root>`, a scan issue of a selected plugin | `Selection.Finding.InstalledTwice(plugin)`, once for each copy past the first (validator round) |
 | `[id] unknown system "<system>"` | `Selection.Finding.UnknownSystem(plugin, system)` |
 | `[id] needs system <system> <range>, found <version>` | `Selection.Finding.SystemNotMet(plugin, system, range, found)` |
-| `Catalog.plugins`, a map by id | `installed: List<PluginManifest>`, no two with one id |
+| `Catalog.plugins`, a map by id, and the scan's duplicate issues | `installed: List<PluginManifest>` in the order met: the first of an id loads |
+| a version, text matching `VERSION_PATTERN` | `Version.parse(text)` or `Version.of(text)`; the constructor and `copy` are private (was `Version(major, minor, patch)`, until the validator round) |
 | `requested: readonly string[]` | `requested: PluginId`, one |
 
 ### Test sources
@@ -502,3 +504,7 @@ New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin
 `SystemDefinition(…)` in a test takes a version second. `D6SystemTest.saysWhatTheTypeScriptFixtureSaysItIs` also
 compares the version. The story's `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` is
 `anAnswerNamesAChoiceByItsIdOrElseByItsPlace`, and `TollRules` names its decision `toll:winch`.
+In the validator round `SelectionTest.noTwoInstalledPluginsShareAnId` and
+`aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went, `aPluginInstalledTwiceStopsOnlyARunThatNeedsIt`
+and `VersionTest.aVersionWrittenInCodeMustBeValid` came, and the story gained
+`ResolveCheckTest.thePlaceOfACheckThatHasAnIdIsRefusedBeforeAnyDieIsDrawn`.

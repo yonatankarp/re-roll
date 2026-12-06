@@ -58,22 +58,48 @@ class VersionTest {
         assertEquals(expected, actual)
     }
 
+    // VERSION_PATTERN of engine/kernel/semver.ts, /^\d+\.\d+\.\d+$/, and two recorded differences: a number is
+    // read, so zeros before it are gone, and one too large for an Int is refused. Nothing else builds a version.
     @Test
     fun aVersionIsExactlyThreeWholeNumbers() {
         // Given
-        val expected = Version(10, 0, 27)
-        val malformed = listOf(
-            "", "1", "1.0", "1.0.0.0", "1.0.x", "1..0", "v1.0.0", "1.0.0-beta", "-1.0.0", " 1.0.0", "1.0.99999999999",
+        val expected = mapOf(
+            "10.0.27" to "10 0 27",
+            "0.0.0" to "0 0 0",
+            "1.2.3" to "1 2 3",
+            "01.002.0003" to "1 2 3",
+            "2147483647.0.0" to "2147483647 0 0",
+            "" to null, "1" to null, "1.0" to null, "1.0.0.0" to null, "1.0.x" to null, "1..0" to null,
+            "v1.0.0" to null, "1.0.0-beta" to null, "-1.0.0" to null, "1.-2.3" to null, "1.2.-3" to null,
+            "+1.0.0" to null, " 1.0.0" to null, "1.0.0 " to null, "1.0.99999999999" to null, "2147483648.0.0" to null,
         )
-        val expectedMalformed = malformed.associateWith<String, Version?> { null }
 
         // When
-        val actual = Version.parse("10.0.27")
-        val actualMalformed = malformed.associateWith(Version::parse)
+        val actual = expected.keys.associateWith { text ->
+            Version.parse(text)?.let { "${it.major} ${it.minor} ${it.patch}" }
+        }
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedMalformed, actualMalformed)
+    }
+
+    // Version.of is for versions written in code: the same rule as parse, but a bad one is an error, not a null.
+    @Test
+    fun aVersionWrittenInCodeMustBeValid() {
+        // Given
+        val expected = "1.2.3"
+        val refused = listOf("", "1.2", "-1.-2.-3", "1.2.3.4")
+        val expectedRefusals = refused.associateWith { "Not a version: $it" }
+
+        // When
+        val actual = Version.of("1.2.3").toString()
+        val actualRefusals = refused.associateWith { text ->
+            assertFailsWith<IllegalArgumentException> { Version.of(text) }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedRefusals, actualRefusals)
     }
 
     @Test

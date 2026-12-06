@@ -11,14 +11,14 @@ class SystemRequirementTest {
     fun readsTheSystemBeforeTheAtSignAndTheRangeAfterIt() {
         // Given
         val expected = mapOf(
-            "rules@^1" to ("rules" to mapOf(Version(1, 4, 0) to true, Version(2, 0, 0) to false)),
+            "rules@^1" to ("rules" to mapOf(Version.of("1.4.0") to true, Version.of("2.0.0") to false)),
             "a.b@^1.2.3" to (
                 "a.b" to mapOf(
-                    Version(1, 2, 3) to true, Version(1, 9, 0) to true, Version(1, 2, 2) to false,
-                    Version(2, 0, 0) to false,
+                    Version.of("1.2.3") to true, Version.of("1.9.0") to true, Version.of("1.2.2") to false,
+                    Version.of("2.0.0") to false,
                 )
                 ),
-            "0@^0" to ("0" to mapOf(Version(0, 3, 0) to true, Version(1, 0, 0) to false)),
+            "0@^0" to ("0" to mapOf(Version.of("0.3.0") to true, Version.of("1.0.0") to false)),
         )
 
         // When

@@ -21,7 +21,7 @@ private fun refusal(
     settings: List<SystemSetting> = emptyList(),
 ): String? = try {
     SystemDefinition(
-        PluginId.of(id), Version(1, 0, 0), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, settings,
+        PluginId.of(id), Version.of("1.0.0"), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, settings,
     )
     null
 } catch (refused: IllegalArgumentException) {
@@ -124,7 +124,7 @@ class SystemDefinitionTest {
         val settings = mutableListOf(setting("difficulty"), setting("flanking"))
         val definition = SystemDefinition(
             PluginId.of("rules"),
-            Version(1, 0, 0),
+            Version.of("1.0.0"),
             CaretRange.of("^1"),
             Outcomes(listOf(Outcomes.Key("hit"))),
             contentKinds,

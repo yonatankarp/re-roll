@@ -2199,7 +2199,8 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
 **Built: section 18, which says where it differs from the lines below** (`Selection` is in a package of its own,
 `selection`, since `system` reads `plugin`; a manifest holds its `system` and no `kind`, which arrives with its
 first reader in slice 24; `PluginRequirement` is nested as `PluginManifest.Requirement(plugin, range)`; the findings
-are nested in `Selection`; two installed plugins with one id are refused as a mistake of the caller's).
+are nested in `Selection`; of two installed plugins with one id the first loads and each later one is a finding,
+`InstalledTwice`, when the run needs that plugin, since the validator round).
 
 - Module `domain/kernel`, package `plugin`.
 - `PluginManifest(id, version, sdk, kind, requires)`, `PluginRequirement(plugin, version)`, sealed `PluginKind`:
@@ -2602,7 +2603,9 @@ are nested in `Selection`; two installed plugins with one id are refused as a mi
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
 | a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24: the scan's "kind … does not belong in …/" is its first reader; 26 reads which plugin is the adventure |
-| two installed plugins with one id are a mistake of whoever calls `Selection.of` (18) | 24: the scan keeps the first and reports the other, as `scanPlugins` does |
+| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24: the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included. 26: renders the finding with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, and does not add the scan's own issue for it a second time |
+| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`, where TS keeps the text `01.0.0`), and a number too large for an `Int` is refused where the TS pattern accepts it (18, validator round) | 24: checks that no manifest it reads is printed differently from the TS or refused, or keeps the text. No manifest under `plugins/` or `tests/fixtures` has either |
+| TS puts a plugin's scan issues in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26 |
 | the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26 |
 | each `Selection.Finding` as an `Issue` with the TS words (18) | 26 |
 | `Selection.Selected.order` is the order `Library.of` reads plugins in (18) | 13 |
@@ -2626,8 +2629,9 @@ Could not place, because each waits on something no slice here brings:
   system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
   loads with no system.
 - **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution`, `precedence`.
-- **A run of several requested plugins**: TS `loadRun` takes a list and every caller passes one
-  (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `Selection.of` takes one.
+- **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
+  passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
+  passes two, an adventure and a book. `Selection.of` takes one.
 - **Content hash**: a plugin's hash, the save header's plugin list, "this save needs the plugin", "the plugin has
   changed since this save".
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
@@ -3607,6 +3611,13 @@ The validator passed slice 11 with nothing that had to be fixed. What it found, 
    `Waiting`, which share no supertype, so a precise type would be a sealed wrapper repeating `Next` in every
    expected table; the field it spells, `StoryResult.systemFrames`, goes in slice 14.
 
+**Second pass (with slice 12's validator round).** The mutant `?.takeIf { it.id == null || it is Choice.Check }`
+in `ResolveChoice.kt` lived: no test refused the place of a *check* that has an id.
+`ResolveCheckTest.thePlaceOfACheckThatHasAnIdIsRefusedBeforeAnyDieIsDrawn` does: the leap is the bank's second
+choice, and `"1"` (from two stories) and `"01"` give `Unknown choice …` with the d6 rules over dice loaded with
+nothing, which were asked for no roll. The expected values are the rule's own, as point 4's. The mutant is killed by
+that test alone (`slice13/job1/verdicts.out`). Story 112 tests.
+
 ## 18. Slice 12 in detail
 
 Plugin manifests and choosing a run's plugins. `domain/kernel` only (open question 1 of 14.7 is decided: the plugin
@@ -3642,7 +3653,8 @@ sealed interface Selection {
         data class Cycle(val plugin: PluginId, val through: PluginId)
         data class RequirementNotMet(val plugin: PluginId, val required: PluginId, val range: CaretRange, val found: Version)
         data class SdkNotMet(val plugin: PluginId, val range: CaretRange)
-        data class SeveralSystems private constructor(val plugin: PluginId, val systems: List<PluginId>) { companion { fun of(plugin, systems) } }   // a copy
+        data class InstalledTwice(val plugin: PluginId)                                  // validator round
+        data class SeveralSystems internal constructor(val plugin: PluginId, val systems: List<PluginId>)   // validator round: was of(…), a copy
         data class UnknownSystem(val plugin: PluginId, val system: PluginId)
         data class SystemNotMet(val plugin: PluginId, val system: PluginId, val range: CaretRange, val found: Version)
     }
@@ -3665,7 +3677,8 @@ order:
 | `[id] dependency cycle through "<from>"` | `Cycle(plugin = id, through = from)` |
 | `[id] needs "<plugin>" <range>, found <version>` | `RequirementNotMet(plugin = id, required, range, found)` |
 | `[id] needs SDK <range>, found 1.0.0` | `SdkNotMet(plugin = id, range)`; "found" is `SDK_VERSION` |
-| `[first loaded] a run uses one system, found: <ids in order>` | `SeveralSystems.of(plugin, systems)` |
+| `[id] duplicate plugin id, also at <root>` (`file` the later copy's `plugin.yaml`), from the scan | `InstalledTwice(plugin = id)` (validator round) |
+| `[first loaded] a run uses one system, found: <ids in order>` | `SeveralSystems(plugin, systems)` |
 | `[id] unknown system "<system>"` | `UnknownSystem(plugin = id, system)` |
 | `[id] needs system <system> <range>, found <version>` | `SystemNotMet(plugin = id, system, range, found)` |
 
@@ -3708,11 +3721,10 @@ selection -> plugin, system, version
 4. **The findings are nested in `Selection`** (`Selection.Finding.Missing`, …): they belong to it alone. The
    story's findings are top-level in a package of their own because several checks share them.
 5. **`requested` is one plugin**, as the plan has it. TS takes a list and sorts it; every caller in `engine/` and
-   `app/` passes one. Later, if a run of several is ever asked for.
-6. **Two installed plugins with one id are refused by `require`**, not by a finding. TS cannot be handed two: its
-   catalog is a map, and `scanPlugins` keeps the first and reports the other with the folder it is in. That folder
-   is the scan's to know, so the finding is slice 24's, and here it is the caller's mistake
-   (`SelectionTest.noTwoInstalledPluginsShareAnId`, the one test whose expected values are not the oracle's).
+   `app/` passes one, and one test passes two (`tests/srd-twins.test.ts` 158). Later, if a run of several is ever
+   asked for.
+6. **Two installed plugins with one id** were refused by `require` when the slice was built. Corrected in the
+   validator round below: the first loads and each later one is a finding when the run needs that plugin.
 7. **The scan's issues are not in a selection.** TS reports a plugin whose manifest did not load by its own scan
    issues instead of "missing plugin", and adds the scan's issues for each selected plugin after the load order's.
    The domain knows only manifests that loaded; slice 26, which has both, puts them together (14.4).
@@ -3731,7 +3743,8 @@ selection -> plugin, system, version
 - **A world plugin, and a run with no system, cannot be written**: Later, with world plugins. So
   `resolveSystem`'s "a world plugin can require only world plugins" and "belongs to a world kind" are not here, and
   every manifest names a system.
-- **Two installed plugins with one id stop `Selection.of`** (point 6).
+- **A version with zeros before a number is the number, and a number too large for an `Int` is no version**
+  (validator round, point 4).
 - **A range written with zeros before a number is the range without them**, since slice 1: `^01` equals `^1` and
   prints as `^1`, where TS prints the text. No manifest under `plugins/` or `tests/fixtures` has one
   (`VersionTest.rangesAreEqualWhenWrittenWithTheSameNumbers` pins it; slice 24 is owed the check, 14.4).
@@ -3801,8 +3814,8 @@ first plugin, which are the same value by then (every plugin names one system).
 | Slice | What |
 |---|---|
 | 13 | `Library.of` reads plugins in `Selection.Selected.order`. |
-| 24 | The manifest's `kind` with the scan's check of it; the scan keeps the first plugin of an id and reports the other; a range written with zeros before a number. |
-| 26 | Each finding as the TS issue (the table above); the scan's issues in place of `Missing` for a plugin whose manifest did not load, and for each selected plugin after the load order's findings and before the SDK's. |
+| 24 | The manifest's `kind` with the scan's check of it; the scan hands on every manifest in the order met, the later copies of an id included; a range or a version written with zeros before a number, and a number too large for an `Int`. |
+| 26 | Each finding as the TS issue (the table above; `InstalledTwice` with the first copy's folder); the scan's issues in place of `Missing` for a plugin whose manifest did not load, each time it is visited, and for each selected plugin after the load order's findings and before the SDK's. |
 | Later | `distribution`, `edition`, `attribution`, `precedence`; world plugins; several requested plugins. |
 
 ### For the D&D track, when it merges this
@@ -3810,3 +3823,48 @@ first plugin, which are the same value by then (every plugin names one system).
 - `SystemDefinition` takes the system's version second: `SystemDefinition(id, version, sdk, outcomes, contentKinds,
   settings)`. The TS D&D system's is `1.0.0` (`plugins/systems/dnd5.5e`); D13 reads it from the oracle.
 - Nothing else of the seam changed.
+
+### Slice 12, validator round
+
+Oracles in `/private/tmp/claude-501/s/881077021664/scratchpad/slice13/job1/`.
+
+1. **Two installed plugins with one id no longer throw.** `oracle-duplicates.ts` (30 cases: `scanPlugins` over
+   three roots, then `loadRun`) shows what TS does: the scan keeps the first plugin it meets of an id and reports
+   each later one under that id (`duplicate plugin id, also at <root of the first>`), and `loadRun` adds the scan
+   issues of every *selected* plugin after what the load order found and before the SDK's. So a plugin installed
+   twice refuses a run that needs it, once for each copy past the first and in the order the scan met the copies
+   (not the order they load in), and a run that does not need it loads. Only the first copy is read: its version,
+   its requirements, its SDK and its system. `Selection.of` follows it: `installed` is in the order met, the first
+   of an id is the one that loads, and `Selection.Finding.InstalledTwice(plugin)` is given at the TS's place. The
+   folder in the TS message is the scan's to know (slice 26 renders it, 14.4).
+   `SelectionTest.aPluginInstalledTwiceStopsOnlyARunThatNeedsIt` holds the 30 rows as the oracle prints them (the
+   plugin asked for twice and three times; not part of the run, alone and required only by a plugin left out; a
+   requirement whose second copy is first, in the middle and last of what is installed; which copy is read, eight
+   ways; several plugins twice, with and against the load order; and among each other kind of finding) and
+   replaces `noTwoInstalledPluginsShareAnId`.
+2. **`SeveralSystems.of` is gone.** Its constructor is internal, as `Selected`'s and `Refused`'s are: only
+   `Selection.of` builds one, with a list nobody else holds, so there is nothing to copy, and
+   `aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went with the factory it tested.
+3. **A `Version` cannot be built invalid.** Its constructor is private and `@ConsistentCopyVisibility` makes `copy`
+   private with it; `Version.parse` gives null and `Version.of(text)` is `requireNotNull(parse(text))`, for a
+   version written in code. Every `Version(1, 0, 0)` is `Version.of("1.0.0")`.
+4. **What a version may be** (`oracle-version.ts`, 22 texts through `VERSION_PATTERN` and `satisfiesCaret`): three
+   runs of digits with dots between, as in TS. Two deliberate differences, neither in any manifest under `plugins/`
+   or `tests/fixtures`: zeros before a number are not kept (`01.002.0003` is `1.2.3`; TS keeps the text and
+   compares the same numbers), and a number above 2147483647 is refused where the TS pattern accepts any length.
+   Slice 24 is owed the check (14.4). `VersionTest.aVersionIsExactlyThreeWholeNumbers` has the 22 rows less one,
+   and `aVersionWrittenInCodeMustBeValid` the refusals of `of`.
+5. **Recorded** (14.4, 14.5): the two differences of point 4 (24); TS repeats a plugin's scan issues each time it
+   is visited (26); `tests/srd-twins.test.ts` 158 passes two requested plugins (Later; point 5 above is reworded).
+
+Mutants, one at a time (`mut.py` with `job1/spec-choice.py` and `job1/spec-kernel.py`; verdicts with the killing
+tests, read from the JUnit XML, in `job1/verdicts.out`; each build under `job1/builds/`). **16, all killed.**
+
+- `ResolveChoice`, 1: the place of a check with an id accepted.
+- `Selection.of`, 10, each killed by `aPluginInstalledTwiceStopsOnlyARunThatNeedsIt` alone: the last copy loads;
+  never found; found though not part of the run; the first copy found too; once however many copies; in load
+  order; in reverse; under the plugin asked for; after the SDK's; before the load order's.
+- `Version`, 5: `of` giving `0.0.0` for bad text, its message, two numbers accepted, a minus sign accepted, minor
+  and patch swapped.
+
+`check`: kernel 66 tests (two tests replaced by one, one added), story 112, d6 19, none failed.

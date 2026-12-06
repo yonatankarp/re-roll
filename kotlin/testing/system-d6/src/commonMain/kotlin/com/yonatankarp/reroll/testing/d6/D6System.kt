@@ -27,7 +27,7 @@ private typealias Result = SystemResult<LuckChanged, D6Frame, ChooseCost>
 object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost>(
     SystemDefinition(
         id = PluginId.of("d6"),
-        version = Version(1, 0, 0),
+        version = Version.of("1.0.0"),
         sdk = CaretRange.of("^1"),
         outcomes = Outcomes(listOf(HIT, MIXED, MISS), mapOf(Outcomes.Name("notMiss") to listOf(HIT, MIXED))),
         contentKinds = mapOf("tricks" to ContentKind("trick"), "foes" to ContentKind("foe")),
