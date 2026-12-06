@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.grid
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // A test draws its map as one string per row and one character per square, and says which characters it means.
 

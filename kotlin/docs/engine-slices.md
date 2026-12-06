@@ -114,7 +114,7 @@ Milestone A: headless run of the d6 fixture adventures from disk.
    `by`; `StoryFrame` (`ApplyEffects`, `EnterScene`), goto-last, clock max and thresholds, resource floor, reveal
    and its events. Oracle: `oracle-story7.ts` (`runStoryFrame`, `effectsFrame`, `applyEvent`, `evaluateCondition`,
    `validateAdventure`).
-   **7b, to build: the scene's decision.** `storyDecision` (`runtime.ts` 246-282): choice `label`, scene `text`,
+   **7b, built (section 11): the scene's decision.** `storyDecision` (`runtime.ts` 246-282): choice `label`, scene `text`,
    `textVariants` (the first whose condition holds; their names join `Adventure.of`'s findings, `adventure.ts` 590),
    a missing condition holding, the option ids (the choice's own or its place), the decision id `scene:<id>`,
    ended as an ending (no choices) or a dead end (none on offer), and the frame the decision resumes into
@@ -1073,8 +1073,7 @@ Mutation after the validator round's last edit: 960 mutants, 944 killed, none in
 
 ## 9. Slice 7 in detail
 
-Split in two. **7a is built** and is everything below. **7b (the scene's decision) is not built**; what it holds is
-in section 1 and in the "still deferred" table here. Oracle for every expected value of 7a:
+Split in two. **7a is built** and is everything below. **7b (the scene's decision) is built too: section 11.** Oracle for every expected value of 7a:
 `/private/tmp/claude-501/s/881077021664/scratchpad/oracle-story7.ts` (output in `oracle-story7.out`), which runs the
 TS `runStoryFrame`, `effectsFrame`, `evaluateCondition` (`engine/story/runtime.ts`), `applyEvent`
 (`engine/run/turn.ts`) and `validateAdventure` (`engine/story/adventure.ts`) over the adventure and the stories
@@ -1294,6 +1293,8 @@ for the D&D branch.
 
 ### Packages and what depends on what
 
+As they were after this pass. Section 12 (the package pass) has the packages as they are now.
+
 Kernel (`com.yonatankarp.reroll.kernel`), no root-package file left:
 
 | Package | Holds |
@@ -1441,7 +1442,7 @@ Output: `mutate-restructured-story.out`, `-kernel.out`, `-old.out`.
   killed. Fix round: the script as it stands carries the nine in those spellings by itself; run on indexes 444, 505
   to 507, 894 to 898 and 1162 it reports nine killed and one invalid (1162, the faction mutant with nothing left to
   mutate), which with the 1174 and 15 of the full run is 1183 / 15 / 1. The whole list is run again in one piece
-  with slice 7b.
+  with slice 7b (section 11).
 - Older lists: their 15 survivors all mutate `D6System`'s definition (its outcome order and group, content folders and
   kind names), which no test has read since the tests that did were replaced in later slices; the 2 that do not
   compile name things later slices removed. `rs/base-old-survivors.py` ran the same 17 on the tree as it was at
@@ -1477,3 +1478,292 @@ Output: `mutate-restructured-story.out`, `-kernel.out`, `-old.out`.
   output `mutate-fix-old.out`) give 200 killed, no survivor and the same 2 that do not compile, so all fifteen d6
   definition survivors are gone. Six mutants of this round's own (`mut-a.json`: each new `toString()` printing as it
   did before, and a roll not recorded when an equal one already is) are all killed.
+
+## 11. Slice 7b in detail
+
+The scene's decision, in one sitting: not split again. Oracle for every expected value:
+`oracle-story7b.ts` (output in `oracle-story7b.out`), which runs the TS `storyDecision` and `runStoryFrame`
+(`engine/story/runtime.ts`), `applyEvent` (`engine/run/turn.ts`) and `validateAdventure`
+(`engine/story/adventure.ts`) over the adventure and the stories the Kotlin tests build (`Gatehouse.kt`), with the d6
+fixture system. The script stops if the d6 fixture ever grows `rests`, `sceneActions` or `sceneEntered`, which would
+put slice 18's options into these rows.
+
+### Design (written before the code)
+
+What the model gains, each because the decision reads it:
+
+| TS (`adventure.ts`) | Kotlin | Rule |
+|---|---|---|
+| choice `label`, `min(1)` | `Choice.label`, on both `Direct` and `Check` | not blank (a deliberate difference, below) |
+| scene `text`, `min(1)` | `Scene`'s text, private; read through `Scene.text(story, rules)` | not empty |
+| scene `textVariants`, each `{when, text}` with `text` `min(1)` and `when` required | `Scene.TextVariant(condition, text)`, nested in the one type it belongs to; `Scene.textVariants`, a copy | text not empty; the condition is not nullable |
+| the direct choice's `effects` | `Choice.Direct.effects` (it was only reachable as `branches.single()`) | |
+
+`Scene.text(story, rules)` is `sceneText` (`runtime.ts` 181-191): the text of the first variant whose condition
+holds, else the scene's own. It sits on `Scene` because it reads nothing else.
+
+`Adventure.of` reports what a text variant's condition names, before the scene's choices, scene by scene
+(`adventure.ts` 590). The origin is the same `ReferenceOrigin.InScene` a choice has: TypeScript says no more than
+the file either.
+
+The decision, in package `frame`:
+
+- `StoryDecision` (sealed): `Asked(decision)`, `Ending`, `DeadEnd`. TS has `{kind: "ended", reason}` with two
+  reasons; two objects cannot hold `Defeat`, which `EndReason` could. Slice 11 turns each into
+  `StoryEvent.AdventureEnded` with its `EndReason`.
+- `Adventure.offer(story, rules): StoryDecision` is `storyDecision` (`runtime.ts` 246-282), less rests and scene
+  actions (slice 18): no current scene (an `IllegalStateException`: the story is at fault, not an argument) and an
+  unknown scene throw with TS's words; a scene with no choices is
+  `Ending`; otherwise each choice whose condition holds (none is "holds") becomes an option, in the order written,
+  with the choice's own id or else its place among ALL the scene's choices; none open is `DeadEnd`; else the kernel
+  `Decision` with id `scene:<id>`, the player as actor and the scene's text as prompt.
+- The decision resumes into `StoryFrame.ResolveChoice(scene, answer)`, so `StoryFrame` now is a kernel `Frame`:
+  `Resume.answered` gives one. The resume is a lambda, not a named class as d6's `ChooseCost` is: the scene's
+  decision is never kept on the stack or in a save, it is asked again from the story each time (TS
+  `pendingDecision`).
+- `Adventure.run` gains the frame: `resolve` (`runResolveChoice`, 299-361) finds the scene (TS's "Unknown scene"),
+  then the choice by its id, else by its place when the answer is all ASCII digits (`/^\d+$/`; `Number` of twenty
+  digits is past every index, as `toIntOrNull` giving null is), else "Unknown choice"; a direct choice gives one
+  `ApplyEffects` of its effects (the frame keeps the goto last, as `effectsFrame` does). Like TS it does not ask
+  again whether the choice is open: the `Decision` already refused an answer it did not offer.
+- A check choice is on offer like any other, and resolving it stops the run with `TODO` (slice 8 hands it to the
+  rule system). Pinned by a test, and unreachable from outside: `run` and `offer` are `internal` until slice 8.
+
+Why `frame` and not a package of its own: the decision and the frame it resumes into are one hand-over, and a
+`decision` package would hold two files that both need `frame` for `ResolveChoice`. `frame -> plot, adventure,
+kernel.system` stays as it was; nothing new points back.
+
+### Deliberate differences from the TS
+
+- **A choice's label can't be blank.** TS takes `" "` (`min(1)`), and so does its option schema. The kernel's
+  `Option` (slice 2) refuses a blank label, so a choice that could be built with one could not be offered; the
+  choice refuses it instead.
+- **`StoryDecision` has no reason field** (above).
+- **No rests and no scene actions among the options, and none resolved** (slice 18). Scene `rest` is not modelled.
+- **A check choice cannot be resolved yet** (slice 8).
+- **Scene `title`, `art`, `ambience` are not modelled**: nothing in the engine reads them (UI, after B). This
+  replaces the 7a table's "scene `title`: 7b".
+- A text variant with no condition cannot be written (TS: a schema issue).
+
+### Deferred, with the slice that owns it
+
+| Not built | Slice |
+|---|---|
+| Resolving a check choice; `Choice.Check`'s check; `run` and `offer` public | 8 |
+| `StoryDecision.Ending`/`DeadEnd` to `AdventureEnded`; not asking once the story has ended | 11 (the loop) |
+| Rest options, scene actions, hidden options | 18 |
+| `Adventure`'s copies of variants (10), beats, encounters (8) | as listed |
+
+### As built
+
+No difference from the design above. Files, story main:
+
+| File | What |
+|---|---|
+| `plot/Choice.kt` | `label` on both kinds, not blank; `Direct.effects` |
+| `plot/Scene.kt` | the text, not empty; `textVariants` (a copy); `text(story, rules)`; nested `Scene.TextVariant(condition, text)` |
+| `adventure/Adventure.kt` | `scene(id)` (internal, "Unknown scene"); `inTexts`: what a scene's other texts name, before its choices |
+| `finding/ReferenceOrigin.kt` | `InScene` is a scene's other texts or its choices (words only) |
+| `frame/StoryFrame.kt` | a kernel `Frame`; `ResolveChoice(scene, answer)` |
+| `frame/StoryDecision.kt` (new) | `Asked`, `Ending`, `DeadEnd` |
+| `frame/Offer.kt` (new) | `Adventure.offer` |
+| `frame/ResolveChoice.kt` (new) | `Adventure.resolve` |
+| `frame/RunFrame.kt` | the new frame's line |
+
+Story tests: `frame/OfferTest`, `frame/ResolveChoiceTest`, `plot/ChoiceTest` (new); `SceneTest`, `AdventureTest`
+(added to). Fixtures: `Gatehouse.kt` (the adventure of `oracle-story7b.ts` and its 25 stories), and in `Playing.kt`
+`Offered`/`offered` (a decision as a test compares it), `Turn` and `answering` (ask, answer, run, fold, ask again).
+`choice`, `check` and `scene` in `Fixtures.kt` take a label and give a text by default.
+
+| Test | Pins down | Oracle rows |
+|---|---|---|
+| `OfferTest.aSceneOffersEachChoiceWhoseConditionHoldsInTheOrderWritten` | 23 stories: each kind of condition closing and opening its choice, a choice with none, ids and places (a place counted among all choices), the first other text that holds (none, one, two at once, a flag set and lowered), a dead end, an ending, and each of those in a story that has ended | "the decision a scene offers" |
+| `OfferTest.whatOnlyTheRuleSystemKnowsOpensAChoiceAndPicksAText` | luck absent and 0 to 3, in five stories | "... by the player's luck" |
+| `OfferTest.aStoryThatStandsNowhereOffersNothing`, `aStoryThatStandsInASceneTheAdventureLacksOffersNothing` | the two throws, whole message | "nowhere", "lost" |
+| `OfferTest.anAnswerComesBackAsTheSceneAndTheOptionChosen` | every option of two decisions resumes into `ResolveChoice(scene, that option)` | the `resolve(...)` each row ends in |
+| `OfferTest.anAnswerRunsItsChoiceAndTheStoryAsksAgainFromWhereThatLeftIt` | five trails through `Decision.answered`, every frame and event, to the next decision | "asked, answered, asked again" |
+| `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` | 26 rows: by id, by place (also of a choice with an id, of a closed one, with zeros before it), from stories nowhere, elsewhere and ended; the goto last | "resolving a choice" |
+| `ResolveChoiceTest.anAnswerThatNamesNoChoiceOfTheSceneIsRefused` | 24 rows: past the end, twenty digits, 2^32, signs, a point, a space, an exponent, a non-ASCII digit, an unknown id, an id in capitals, an id with more around it or cut short, another scene's id, an ending, an unknown scene | the THROWS rows |
+| `ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt` | the `TODO`, from two stories. **Slice 8 deletes it.** | `gate "4"` (TS rolls) |
+| `ChoiceTest.aChoiceOfEitherKindNeedsALabelToBeReadBy` | "", " ", "Go" for both kinds | "direct label", "check label" (" " differs on purpose) |
+| `SceneTest.aSceneSaysSomething`, `whatASceneReadsAsInsteadSaysSomething`, `keepsItsOtherTextsWhenTheCallersListChanges` | the two text rules; the copy | "scene text", "other text" |
+| `AdventureTest.whatASceneReadsAsInsteadNamesOnlyWhatTheAdventureDeclares` | unknown first, middle, last; every kind; inside `all` and `any`; before the choices, scene by scene; one text twice | "what a scene's other texts name" |
+| `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange` | now also the scenes, read through `offer` | |
+
+No trail takes the gatehouse's "pray" choice: luck is the rule system's state, which the run's loop folds (slice 10).
+
+**For slice 10, a third thing left untyped** (with the two in the 7a validator round): `Decision.answered` gives the
+kernel's `Frame`, so the test driver (`answering` in `Playing.kt`) needs a type test to get the `ResolveChoice` back
+before it can run it. The loop must keep the story's frame typed through a decision.
+
+**For slice 8:** build the check hand-over in `resolve`, delete `resolvingACheckStopsTheRunRatherThanSkippingIt`
+and `startingAnEncounterStopsTheRunRatherThanSkippingIt`, and make `run` and `offer` public.
+
+### Mutation pass
+
+Run after the last edit of main or test code, on a clone of the final tree, one build at a time.
+
+- **The carried story list** (`mutate-restructured.py story`, 1199 mutants, output `mutate-7b-story.out`): 1184
+  killed, 14 survivors, 1 that does not compile (1162, as before), none lost. One more is killed than after the
+  restructuring: dropping `Adventure`'s copy of its scenes, an equivalent survivor until something read the scenes
+  after `of` returned. The other 14 are the same equivalent ones (section 9). The script was taught one new spelling
+  (`RESPELT`): fifteen mutants aim at the line that now looks through a scene's other texts before its choices.
+- **This slice's own** (`mut-7b-all.json`, run by `mut-hand.py`, output `mut-7b-all.out`): 72 mutants over
+  `Choice`, `Scene`, `Adventure`, `Offer`, `ResolveChoice`, `RunFrame` and `StoryFrame`: each rule loosened, tightened
+  and dropped; the first, last, only and every other text; texts looked through after the choices, all scenes'
+  first, some skipped, reversed, deduplicated; a missing condition closed, a condition inverted or ignored; a place
+  counted among the open choices, from 1, or used even where there is an id; the two ends swapped or dropped; each
+  part of the decision; ids matched loosely; each guard of a place; the choice's effects dropped or split; the
+  check skipped rather than stopped. 70 killed, 2 survivors, both equivalent:
+  finding a scene by its id from the end (ids are one scene's alone in a built adventure), and lowering the case
+  of the answer handed to the frame (a decision only passes on an answer it offered, and an option's id is a slug
+  or digits).
+- Earlier passes of this slice left two real survivors, each killed by a better row: an answer that only starts
+  with, ends with or is the start of a choice's id (`prying`, `re-pry`, `pr`), and two open choices that read the
+  same (the yard's).
+
+Test counts after slice 7b: kernel 42, system-d6 19, story 86.
+
+### Slice 7b, validator round
+
+- **The order a choice's effects reach the frame in was pinned by nothing**: reversing them in `resolve` survived,
+  since every gatehouse choice had at most one effect beside its goto. The yard gains a third choice, "Climb the
+  wall" (closed by the flag `jammed`, which no story here sets, so no decision changes), written
+  `[setFlag climbed, goto road, setFlag seen, goto gate, adjustAttitude crow]`. Oracle rows `yard "2" @ in the yard`
+  and `@ at the gate`: `apply[setFlag(climbed,true) setFlag(seen,true) adjustAttitude(crow,1) goto(gate)]`. The row
+  past the yard's end is now `yard "3"`. The reversing mutant fails `anAnswerNamesAChoiceByItsIdOrItsPlace`.
+- `Scene.textVariants` and `Choice.Direct.effects` are `internal`, as `resultNames` is: nothing outside the module
+  reads them.
+- `StoryFrame.ResolveChoice` has an internal constructor, and `@ConsistentCopyVisibility` makes its `copy` internal
+  with it: on Kotlin 2.5.0 a data class's `copy` stays public beside a non-public constructor (KT-11914, a warning
+  only) unless the class says so. Outside the module only a decision's answer makes one, so no caller can resolve a
+  choice that was closed. It is the only data class in `kotlin/` whose constructor is not public.
+- The d6 tests and `DecisionTest` bind `events`, `frames` and `message` under `// When` (rule 9).
+
+Owed to later slices:
+
+| Slice | What |
+|---|---|
+| 8 | Add a check choice WITH its own id to the gatehouse and pin finding it by id: the mutant `it.id?.toString() == answer && it is Choice.Direct` survives today, since the only check choice is found by place. |
+| 10 | `begin()` then `offer` throws "The run has no current scene", and a story that entered an undeclared scene throws "Unknown scene …": the loop must enter the start scene before it asks, or `offer` must return a sealed result. |
+| 10 | `StoryResult.systemFrames: List<Frame>` also takes a `StoryFrame` now that `StoryFrame : Frame`: the loop's types must keep the two lists apart. |
+| save | A `Decision` whose resume is a lambda (the scene's) must be refused when it is wrapped in `AwaitDecision`: it cannot be written to a save. |
+
+## 12. Package pass
+
+A behaviour-preserving pass over the packages, after slice 7b's validator round (`025a666`). No rule, message,
+factory, event or simple name changed, and no test was added, dropped or rewritten: a test file changed only in its
+`package` and `import` lines. `rename-map.md` has every old fully-qualified name and its new one.
+
+| Step | Commit | What |
+|---|---|---|
+| 1 | `e599571` | Run state in a package of its own, behind a read interface |
+| 2 | `4187ce1` | `story.plot` is `story.scene` |
+| 3 | `d2b89d6` | `kernel.system` cut by what depends on what |
+
+### Story (`com.yonatankarp.reroll.story`)
+
+| Package | Holds |
+|---|---|
+| `scene` | What an adventure is written in: `Scene` (+ `Id`, `TextVariant`), `Choice`, `Condition`, `Bounds`, `StoryEffect`, `Effects`, `Clock`, `Faction`, `Npc`, `Secret`, `Clue`, `Variant`, `Beat`, `EncounterOutcomes`, `Slug`, `FlagId`, `ResourceId`, and the two things it asks of a run: `Rules` (the rule system) and `Story` (where the story stands) |
+| `state` | `StoryState`, `StoryEvent`, `EndReason` |
+| `finding` | `Finding` and its family, `Reference`, `ReferenceOrigin` |
+| `adventure` | `Adventure`, `AdventureResult`, and the checks `Adventure.of` runs |
+| `frame` | `StoryFrame`, `StoryResult`, `StoryDecision`, `run`, `applyFirst`, `offer`, `resolve` |
+
+```
+scene     -> kernel
+state     -> scene, kernel
+finding   -> scene, kernel
+adventure -> scene, finding, state, kernel
+frame     -> scene, state, adventure, kernel
+```
+
+**The read interface.** `scene.Story` has the five questions a `Condition` asks and nothing else: `visits(scene)`,
+`flag(flag)`, `clock(clock)`, `attitude(npc)`, `resource(resource)`. `Condition.holds` and `Scene.text` take a
+`Story`; `StoryState` implements it. `revealed`, `scene` and `ended` are not on it: no condition reads them. This
+was the one edge from the adventure's parts into the state, so `scene` now looks at the kernel only.
+
+**Why `scene`, and why it does not join `adventure`.** "Plot" is in neither `docs/technical-design.md` nor the
+TypeScript engine. The design names this bounded context "Adventures and scenes" and says an adventure is written
+as a "scene graph"; its language for the context is the list of what this package holds (scene, choice, flag,
+clock, attitude, resource, secret, clue, beat, variant, NPC). So the root and its factory are `adventure`, and what
+it is made of is `scene`: the scenes, and everything their choices, conditions and effects name by id. Merging the
+two would be a cycle twice over: `finding` names the parts' ids and `Adventure.of` returns findings
+(`adventure -> finding -> scene`), and `Adventure.begin` gives a `StoryState`, which is keyed by the parts' ids
+(`adventure -> state -> scene`). Taking `finding` and `state` in as well would put 37 files of four subdomains in
+one package, which is what step 3 undoes in the kernel.
+
+### Kernel (`com.yonatankarp.reroll.kernel`)
+
+`kernel.system` held 23 of the kernel's 33 files. Nothing in it was `internal`, so no cut widened anything.
+
+| Package | Holds |
+|---|---|
+| `actor` | `ActorId` |
+| `encounter` | `Encounter` (+ `Id`) |
+| `frame` | `Frame`, `SystemFrame` |
+| `event` | `GameEvent`, `SystemEvent`, `NarrativeEvent` |
+| `decision` | `Decision`, `Option` (+ `Id`), `Resume`, `AwaitDecision` |
+| `check` | `Check`, `CheckResult`, `Outcomes` (+ `Key`, `Name`) |
+| `system` | The seam itself: `GameSystem`, `SystemDefinition`, `Kind`, `SDK_VERSION`, `RunSetup`, `SystemResult`, and the state, effect and predicate a system brings (`SystemState`, `SystemEffect`, `SystemPredicate`) |
+| `dice`, `version`, `plugin`, `content` | as before |
+
+```
+actor, encounter, frame, dice, version -> (nothing)
+event    -> actor, encounter
+decision -> actor, frame
+check    -> event, frame
+plugin   -> version
+content  -> plugin
+system   -> actor, encounter, frame, event, decision, check, dice, version, plugin, content
+```
+
+How the cut was found: `GameSystem` names nearly everything, so whatever it names had to leave or stay as a
+whole. `SystemEvent` and `SystemFrame` could not stay with the seam: a `CheckResult` and a `NarrativeEvent` are
+made of them, and the seam names `CheckResult`, so they sit with `GameEvent` and `Frame`. `SystemResult` is what a
+system's handler gives back and nothing below the seam reads it, so it stays. `actor` and `encounter` are one file
+each: three packages read each of them (`event`, `decision`, `system`; `event`, `system`, the story), and putting
+either in one of its readers would point the other readers at that package for an id.
+
+### Tests
+
+Test sources mirror the main packages, and the per-module counts are as before the pass: kernel 42, system-d6 19,
+story 86.
+
+- Kernel: `ActorIdTest` in `actor`; `EncounterIdTest` in `encounter`; `DecisionTest`, `OptionTest`, `OptionIdTest`
+  and the fake `Picked` in `decision`; the three `Outcomes*Test` in `check`; `GameSystemTest`,
+  `SystemDefinitionTest` and the fake `CoinSystem` in `system`.
+- Story: `StoryStateTest` and `StoryEventTest` in `state`; the rest of `plot` in `scene`. `Playing.kt` (the driver
+  that asks, answers, runs frames and folds events) left `fixtures` for the `frame` tests, whose subject it drives.
+- What test code declares depends one way: every test package reads `fixtures`, the `adventure` tests read the
+  `frame` tests' `offered`, and `fixtures` reads no test package. `fixtures` reads main `scene`, `state`, `finding`
+  and `adventure`, and no longer `frame`.
+- Three tests still read main code above their subject's package, as they did before: `FactionTest` (`scene`) pins
+  a faction's clocks by the findings of `Adventure.of`; `ConditionTest` (`scene`) reaches `state` through the
+  fixtures `opening()` and `busy()`, which build the `StoryState` a condition is asked of; and
+  `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange` reads the adventure's scenes through `frame.offer`
+  and what it reveals through `frame.run` of a `StoryFrame.ApplyEffects`. Each needs that reader to see what it
+  pins. A later slice that gives any of them a nearer reader should move it.
+- `Scene.text` (`scene`) is pinned only from `OfferTest` (`frame`), as it was before the pass: the pass did not
+  change that.
+
+### Mutation pass
+
+Run on a clone of `d2b89d6`, one build at a time, with the lists and scripts of the earlier passes. The scripts
+find a mutant's file by its name wherever it now lies, so they needed three changes: `story: StoryState` in a
+target is respelt `story: Story`; a mutant that spells a name out in full spells it by its new package
+(`rs/fqn-package-pass.json`); and 7b's list has the reversing mutant of the validator round as its 73rd.
+
+| List | Before the pass | After | Output |
+|---|---|---|---|
+| Story (`mutate-restructured.py story`, 1199) | 1184 killed, 14 equivalent, 1 does not compile | 1183 killed, the same 14, 2 do not compile | `mutate-pp-story.out` |
+| Kernel (`mutate-restructured.py kernel`, 47) | 46 killed, 1 equivalent | the same | `mutate-pp-kernel.out` |
+| Old kernel and d6 (`mutate-restructured.py old`, 202) | 200 killed, 2 do not compile | the same | `mutate-pp-old.out` |
+| Slice 7b's own (`mut-7b-all.json`, 72, now 73) | 70 killed, 2 equivalent | 71 killed, the same 2: the new one is the reversing mutant | `mut-pp-7b-all.out` |
+
+The one story mutant that moved from killed to not compiling is 265, `Condition.Visited` asking
+`story.scene == scene` instead of counting visits: `Story` has no `scene` to ask, so the compiler now refuses what
+a test used to catch. Mutant 926 names `Outcomes.Key` in full, did not compile under its old package in the first
+run (that run's output shows it as invalid), and is killed once respelt. No test was touched to get these figures.
+

@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
-import com.yonatankarp.reroll.kernel.system.Frame
-import com.yonatankarp.reroll.kernel.system.GameEvent
+import com.yonatankarp.reroll.kernel.event.GameEvent
+import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 
 /**

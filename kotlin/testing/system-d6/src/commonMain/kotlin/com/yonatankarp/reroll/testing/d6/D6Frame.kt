@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.testing.d6
 
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.kernel.system.Encounter
-import com.yonatankarp.reroll.kernel.system.SystemFrame
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
 sealed interface D6Frame : SystemFrame {
     /** One roll against the first of the foes still [remaining]. */

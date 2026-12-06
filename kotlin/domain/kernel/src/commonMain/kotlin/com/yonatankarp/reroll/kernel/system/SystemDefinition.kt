@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.kernel.system
 
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentKind
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.version.CaretRange

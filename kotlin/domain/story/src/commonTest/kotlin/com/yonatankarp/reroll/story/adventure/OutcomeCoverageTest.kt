@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.Reference
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin
@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.story.fixtures.secretId
 import com.yonatankarp.reroll.story.fixtures.twice
 import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
-import com.yonatankarp.reroll.story.plot.Choice
+import com.yonatankarp.reroll.story.scene.Choice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -219,7 +219,7 @@ class OutcomeCoverageTest {
         // Given
         val results =
             listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { Outcomes.Name(it) to effects(goto("attic")) }
-        val check = Choice.Check<Nothing, Nothing>(null, null, results)
+        val check = Choice.Check<Nothing, Nothing>(null, "Try it", null, results)
         val expected = null
 
         // When

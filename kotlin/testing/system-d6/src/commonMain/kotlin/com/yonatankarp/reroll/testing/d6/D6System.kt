@@ -1,21 +1,21 @@
 package com.yonatankarp.reroll.testing.d6
 
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.check.CheckResult
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.ContentKind
+import com.yonatankarp.reroll.kernel.decision.AwaitDecision
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.AwaitDecision
-import com.yonatankarp.reroll.kernel.system.CheckResult
-import com.yonatankarp.reroll.kernel.system.Decision
 import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.Kind
-import com.yonatankarp.reroll.kernel.system.NarrativeEvent
-import com.yonatankarp.reroll.kernel.system.Option
-import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
-import com.yonatankarp.reroll.kernel.system.SystemEvent
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.version.CaretRange
 

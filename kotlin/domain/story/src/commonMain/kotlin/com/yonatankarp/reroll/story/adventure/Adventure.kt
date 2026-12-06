@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.finding.Duplicate
@@ -10,18 +10,18 @@ import com.yonatankarp.reroll.story.finding.Reference
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin
 import com.yonatankarp.reroll.story.finding.UnknownReference
 import com.yonatankarp.reroll.story.finding.UnreachableScene
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.EncounterOutcomes
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.ResourceId
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.StoryState
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.ResourceId
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.story.state.StoryState
 
 /**
  * An adventure that holds together: each id is one thing's alone, every reference to its own things resolves, each
@@ -59,6 +59,8 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 
+    internal fun scene(id: Scene.Id): Scene<E, P> = requireNotNull(scenes.find { it.id == id }) { "Unknown scene $id" }
+
     internal fun clock(id: Clock.Id): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
 
     internal fun secret(id: Secret.Id): Secret =
@@ -69,7 +71,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
         val reached = reachable(entries(), exits())
         return duplicateIds() +
             unknownOutsideScenes() +
-            scenes.flatMap { scene -> scene.choices.flatMap { inChoice(scene.id, it, outcomes) } } +
+            scenes.flatMap { scene -> inTexts(scene) + scene.choices.flatMap { inChoice(scene.id, it, outcomes) } } +
             unknown(ReferenceOrigin.StartScene, listOf(Reference.Scene(startScene))) +
             scenes.filterNot { it.id in reached }.map { UnreachableScene(it.id) } +
             listOfNotNull(NoReachableEnding.takeIf { scenes.none { it.isEnding && it.id in reached } })
@@ -105,6 +107,9 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
             beats.flatMap {
                 unknown(ReferenceOrigin.InBeat(it.id), listOf(Reference.Scene(it.scene)) + namedBy(it.condition))
             }
+
+    private fun inTexts(scene: Scene<E, P>): List<UnknownReference> =
+        unknown(ReferenceOrigin.InScene(scene.id), scene.textVariants.flatMap { namedBy(it.condition) })
 
     /** What is wrong with one choice: the names its condition uses, a check's cover, then each branch's names. */
     private fun inChoice(scene: Scene.Id, choice: Choice<E, P>, outcomes: Outcomes): List<Finding> {

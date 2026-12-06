@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.fixtures.adventure
@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.story.fixtures.secretId
 import com.yonatankarp.reroll.story.fixtures.slug
 import com.yonatankarp.reroll.story.fixtures.variant
 import com.yonatankarp.reroll.story.fixtures.variantId
-import com.yonatankarp.reroll.story.plot.Faction
+import com.yonatankarp.reroll.story.scene.Faction
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

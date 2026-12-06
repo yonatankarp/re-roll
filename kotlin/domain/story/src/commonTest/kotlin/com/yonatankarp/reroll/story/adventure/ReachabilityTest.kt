@@ -27,13 +27,13 @@ import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
 import com.yonatankarp.reroll.story.fixtures.unreachable
 import com.yonatankarp.reroll.story.fixtures.variant
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.EncounterOutcomes
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Variant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -73,14 +73,14 @@ private fun everyWayIn(without: String?): List<Finding>? {
     val hall = scene(
         "hall",
         *listOfNotNull(
-            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
             way("by-first-goto", effects(goto("by-first-goto"), goto("hall")))
-                ?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+                ?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
             way(
                 "by-second-goto",
                 effects(adjustResource("gold"), goto("hall"), goto("by-second-goto"), adjustResource("gold")),
-            )?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
-            way("by-condition")?.let { Choice.Direct(null, flagIs("never"), it) },
+            )?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
+            way("by-condition")?.let { Choice.Direct(null, "Go on", flagIs("never"), it) },
             check(
                 result("hit", "by-hit"), result("mixed", "by-mixed"),
                 result("miss", "by-miss", effects(adjustResource("gold"), goto("by-miss"))),

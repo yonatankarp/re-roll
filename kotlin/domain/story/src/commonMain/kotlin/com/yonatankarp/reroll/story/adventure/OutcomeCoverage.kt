@@ -1,12 +1,12 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice
 import com.yonatankarp.reroll.story.finding.UncoveredOutcome
 import com.yonatankarp.reroll.story.finding.UndeclaredOutcome
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Scene
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Scene
 
 /** What keeps the results from answering each of the system's [outcomes] exactly once. */
 internal fun Choice.Check<*, *>.coverage(outcomes: Outcomes, scene: Scene.Id): List<Finding> {

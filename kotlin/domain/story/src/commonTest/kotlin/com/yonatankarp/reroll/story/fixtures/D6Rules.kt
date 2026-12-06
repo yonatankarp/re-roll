@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.story.fixtures
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.system.SystemResult
-import com.yonatankarp.reroll.story.plot.Rules
+import com.yonatankarp.reroll.story.scene.Rules
 import com.yonatankarp.reroll.testing.d6.D6State
 import com.yonatankarp.reroll.testing.d6.D6System
 import com.yonatankarp.reroll.testing.d6.GainLuck

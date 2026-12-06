@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.setFlag
-import com.yonatankarp.reroll.story.plot.Effects
+import com.yonatankarp.reroll.story.scene.Effects
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

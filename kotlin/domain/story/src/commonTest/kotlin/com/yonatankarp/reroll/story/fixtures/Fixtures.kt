@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.fixtures
 
-import com.yonatankarp.reroll.kernel.system.Encounter
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
@@ -11,27 +11,25 @@ import com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice
 import com.yonatankarp.reroll.story.finding.UncoveredOutcome
 import com.yonatankarp.reroll.story.finding.UndeclaredOutcome
 import com.yonatankarp.reroll.story.finding.UnreachableScene
-import com.yonatankarp.reroll.story.fixtures.adventure
-import com.yonatankarp.reroll.story.fixtures.findings
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Bounds
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Clue
-import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.EncounterOutcomes
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.FlagId
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.ResourceId
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.Slug
-import com.yonatankarp.reroll.story.plot.StoryEffect
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Bounds
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Clue
+import com.yonatankarp.reroll.story.scene.Condition
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.FlagId
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.ResourceId
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Slug
+import com.yonatankarp.reroll.story.scene.StoryEffect
+import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 import com.yonatankarp.reroll.testing.d6.D6System
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
@@ -83,22 +81,25 @@ internal fun resourceAt(resource: String, bounds: Bounds = Bounds.AtLeast(1)) =
 internal fun <E : SystemEffect> choice(
     vararg effects: StoryEffect<E>,
     id: String? = null,
+    label: String = "Go on",
     condition: Condition<Nothing>? = null,
-) = Choice.Direct(id?.let(::choiceId), condition, Effects(effects.toList()))
+) = Choice.Direct(id?.let(::choiceId), label, condition, Effects(effects.toList()))
 
 internal fun check(
     vararg results: Pair<String, Effects<Nothing>>,
     id: String? = null,
+    label: String = "Try it",
     condition: Condition<Nothing>? = null,
 ) =
     Choice.Check(
-        id?.let(::choiceId), condition, results.associate { (name, effects) -> Outcomes.Name(name) to effects },
+        id?.let(::choiceId), label, condition, results.associate { (name, effects) -> Outcomes.Name(name) to effects },
     )
 
 /** A check whose every result leads to the attic. */
 internal fun checkOf(vararg names: String) = check(*names.map { it to effects(goto("attic")) }.toTypedArray())
 
-internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing>) = Scene(sceneId(id), choices.toList())
+internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing>) =
+    Scene(sceneId(id), "A room", emptyList(), choices.toList())
 
 /** Why the value could not be built, or null when it could: TypeScript's verdict, with Kotlin's own words for it. */
 internal fun refusal(build: () -> Unit): String? = try {

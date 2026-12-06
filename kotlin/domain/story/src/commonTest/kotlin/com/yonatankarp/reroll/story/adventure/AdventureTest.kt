@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding
@@ -20,6 +21,7 @@ import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
 import com.yonatankarp.reroll.story.fixtures.adventure
+import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.attitude
 import com.yonatankarp.reroll.story.fixtures.beat
 import com.yonatankarp.reroll.story.fixtures.beatId
@@ -34,6 +36,7 @@ import com.yonatankarp.reroll.story.fixtures.clueRevealed
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.encounter
+import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.faction
 import com.yonatankarp.reroll.story.fixtures.findings
 import com.yonatankarp.reroll.story.fixtures.flagIs
@@ -62,18 +65,21 @@ import com.yonatankarp.reroll.story.fixtures.unreachable
 import com.yonatankarp.reroll.story.fixtures.variant
 import com.yonatankarp.reroll.story.fixtures.variantId
 import com.yonatankarp.reroll.story.fixtures.visited
+import com.yonatankarp.reroll.story.frame.Offered
 import com.yonatankarp.reroll.story.frame.StoryFrame
+import com.yonatankarp.reroll.story.frame.offer
+import com.yonatankarp.reroll.story.frame.offered
 import com.yonatankarp.reroll.story.frame.run
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Bounds
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Bounds
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Condition
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Variant
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
@@ -442,11 +448,14 @@ class AdventureTest {
                 choice(setFlag("x0"), goto("x1"), gainLuck(1), reveal("x2"), setFlag("x3"), gainLuck(2)),
             "all" to Choice.Direct(
                 null,
+                "Go on",
                 Condition.AllOf(listOf(hasLuck(1), clockAt("x1"), hasLuck(2), visited("x2"), hasLuck(3))),
                 toAttic,
             ),
-            "any" to Choice.Direct(null, Condition.AnyOf(listOf(clockAt("x1"), hasLuck(2), visited("x2"))), toAttic),
-            "leaf" to Choice.Direct(null, hasLuck(1), effects(gainLuck(1), setFlag("x0"))),
+            "any" to Choice.Direct(
+                null, "Go on", Condition.AnyOf(listOf(clockAt("x1"), hasLuck(2), visited("x2"))), toAttic,
+            ),
+            "leaf" to Choice.Direct(null, "Go on", hasLuck(1), effects(gainLuck(1), setFlag("x0"))),
         )
         val expected = mapOf(
             "effects" to listOf(aScene("x1") from HALL, aSecret("x2") from HALL),
@@ -457,11 +466,82 @@ class AdventureTest {
 
         // When
         val actual = choices.mapValues { (_, choice) ->
-            val hall = Scene(sceneId("hall"), listOf(choice, choice(goto("attic"))))
+            val hall = Scene(sceneId("hall"), "A room", emptyList(), listOf(choice, choice(goto("attic"))))
             findings(
                 Adventure.of(
                     D6, sceneId("hall"), emptyMap(), listOf(hall, scene("attic")), emptyList(), emptyList(),
                     emptyList(), emptyList(), emptyList(), emptyList(),
+                ),
+            )
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // "what a scene's other texts name" rows of oracle-story7b.ts: validateAdventure looks up what each other
+    // text's condition asks about, like a choice's, before the scene's choices and scene by scene; a flag and a
+    // system predicate name nothing. The unknown name stands first, in the middle and last among known ones.
+    @Test
+    fun whatASceneReadsAsInsteadNamesOnlyWhatTheAdventureDeclares() {
+        // Given
+        fun text(condition: Condition<HasLuck>) = Scene.TextVariant(condition, "Dust")
+        fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
+        fun hall(vararg texts: Scene.TextVariant<HasLuck>) =
+            listOf(Scene(sceneId("hall"), "A room", texts.toList(), listOf(choice(goto("attic")))), scene("attic"))
+        val attic = InScene(sceneId("attic"))
+        val cellar = InScene(sceneId("cellar"))
+        val rows = mapOf(
+            "known names" to hall(
+                text(clockAt("dread")), text(attitude("hale")), text(resourceAt("gold")), text(visited("attic")),
+                text(flagIs("x")), text(hasLuck(1)),
+            ),
+            "first unknown" to hall(text(clockAt("x1")), text(attitude("hale")), text(resourceAt("gold"))),
+            "middle unknown" to hall(text(clockAt("dread")), text(attitude("x1")), text(resourceAt("gold"))),
+            "last unknown" to hall(text(clockAt("dread")), text(attitude("hale")), text(resourceAt("x1"))),
+            "every kind, all and any" to hall(
+                text(clockAt("x1")),
+                text(Condition.AllOf(listOf(attitude("x2"), flagIs("x3"), visited("x4")))),
+                text(Condition.AnyOf(listOf(hasLuck(1), resourceAt("x5")))),
+                text(visited("x6")),
+            ),
+            "before the choices, scene by scene" to listOf(
+                Scene(
+                    sceneId("hall"), "A room", listOf(text(clockAt("x2")), text(clockAt("x3"))),
+                    listOf(choice(goto("x5"), condition = clockAt("x4")), choice(goto("attic"))),
+                ),
+                Scene(
+                    sceneId("attic"), "A room", listOf(text(attitude("x6"))),
+                    listOf(choice(goto("cellar"), condition = attitude("x7"))),
+                ),
+                Scene<Nothing, HasLuck>(
+                    sceneId("cellar"), "A room", listOf(text(resourceAt("x8"))), emptyList(),
+                ),
+            ),
+            "one text twice" to text(clockAt("x1")).let { hall(it, it) },
+        )
+        val expected = mapOf(
+            "known names" to null,
+            "first unknown" to listOf(aClock("x1") from HALL),
+            "middle unknown" to listOf(anNpc("x1") from HALL),
+            "last unknown" to listOf(aResource("x1") from HALL),
+            "every kind, all and any" to listOf(
+                aClock("x1") from HALL, anNpc("x2") from HALL, aScene("x4") from HALL, aResource("x5") from HALL,
+                aScene("x6") from HALL,
+            ),
+            "before the choices, scene by scene" to listOf(
+                aClock("x2") from HALL, aClock("x3") from HALL, aClock("x4") from HALL, aScene("x5") from HALL,
+                anNpc("x6") from attic, anNpc("x7") from attic, aResource("x8") from cellar,
+            ),
+            "one text twice" to listOf(aClock("x1") from HALL, aClock("x1") from HALL),
+        )
+
+        // When
+        val actual = rows.mapValues { (_, scenes) ->
+            findings(
+                Adventure.of(
+                    D6, sceneId("hall"), mapOf(resourceId("gold") to 0), scenes, listOf(npc("hale")),
+                    listOf(faction("house", clock("dread"))), emptyList(), emptyList(), emptyList(), emptyList(),
                 ),
             )
         }
@@ -487,7 +567,10 @@ class AdventureTest {
                         ),
                         choice(goto("village")),
                     ),
-                    Scene(sceneId("fight"), listOf(choice(system(GainLuck(1)), goto("safe-road")))),
+                    Scene(
+                        sceneId("fight"), "A room", emptyList(),
+                        listOf(choice(system(GainLuck(1)), goto("safe-road"))),
+                    ),
                     scene("village"),
                     scene("safe-road"),
                 ),
@@ -550,7 +633,8 @@ class AdventureTest {
     }
 
     // The adventure is checked and kept as its own copies: what the caller does to its collections afterwards
-    // reaches neither the NPCs nor the resources the story begins with, nor the clue a secret is revealed by.
+    // reaches neither the NPCs nor the resources the story begins with, nor the clue a secret is revealed by, nor
+    // what a scene offers.
     @Test
     fun keepsItsPartsWhenTheCallersCollectionsChange() {
         // Given
@@ -562,12 +646,14 @@ class AdventureTest {
                 listOf(clue("hall", "Ash in the grate"), clue("attic", "A page under the bed")),
             ),
         )
+        val scenes = mutableListOf(scene("hall", choice(goto("attic"), label = "Climb")), scene("attic"))
         val adventure = built(
             Adventure.of(
-                D6, sceneId("hall"), resources, listOf(scene("hall", choice(goto("attic"))), scene("attic")), npcs,
-                emptyList(), secrets, emptyList(), emptyList(), emptyList(),
+                D6, sceneId("hall"), resources, scenes, npcs, emptyList(), secrets, emptyList(), emptyList(),
+                emptyList(),
             ),
         )
+        val expectedOffered = Offered("scene:hall", ActorId.PLAYER, "A room", listOf("0" to "Climb"))
         val expectedAttitudes = listOf(2, -1, 0)
         val expectedResources = listOf(4, 0)
         val expectedRevealed = listOf(secretRevealed("letter"), clueRevealed("letter", "Ash in the grate"))
@@ -579,12 +665,16 @@ class AdventureTest {
         resources[resourceId("gold")] = 9
         resources[resourceId("food")] = 1
         secrets[0] = Secret(secretId("letter"), listOf(clue("hall", "Swapped"), clue("attic", "Swapped too")))
+        scenes[0] = scene("hall", choice(goto("attic"), label = "Swapped"), choice(goto("attic")))
+        scenes += scene("cellar")
         val story = adventure.begin()
+        val actualOffered = offered(adventure.offer(story.after(entered("hall")), d6Rules()))
         val actualRevealed = adventure.run(StoryFrame.ApplyEffects(effects(reveal("letter"))), story, d6Rules()).events
         val actualAttitudes = listOf("hale", "finch", "crow").map { story.attitude(npcId(it)) }
         val actualResources = listOf("gold", "food").map { story.resource(resourceId(it)) }
 
         // Then
+        assertEquals(expectedOffered, actualOffered)
         assertEquals(expectedAttitudes, actualAttitudes)
         assertEquals(expectedResources, actualResources)
         assertEquals(expectedRevealed, actualRevealed)

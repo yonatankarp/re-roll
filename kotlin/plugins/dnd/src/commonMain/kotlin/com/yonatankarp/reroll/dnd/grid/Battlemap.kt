@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.grid
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** A fight's map: the ground, and the squares each side starts on. Built only by [Battlemap.of]. */
 class Battlemap private constructor(
