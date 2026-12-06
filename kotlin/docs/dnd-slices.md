@@ -758,10 +758,10 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   action known by its place (TS `monster:<index>`, here `KnownAction.Id.Printed(index)`), the attack bonus, and the
   damage rolled with the stat block's numbers (`Stats` implements D5's `Numbers`: 8 plus proficiency as the spell
   save DC, since a monster casts with no ability; no class levels; no scaling).
-- `Monster(id, armorClass, hp, abilities, proficiency, actions)`. Every other stat block field has no reader in D8
-  and is on the burn-down with the slice that reads it: speed and speeds, initiative (D14; 110 of the 333 shipped
-  stat blocks print an initiative that is not their Dexterity modifier), saves (D13), size, creature type, passives
-  and features (their slices), shapes, legendary and lair actions, `perDay`/`recharge`/`rolled`, and the text.
+- `Monster(id, armorClass, hp, abilities, proficiency, multiattack, actions, text)`. Every other stat block field has
+  no reader in D8 and is on the burn-down with the slice that reads it: speed and speeds, initiative (D14; 110 of the
+  333 shipped stat blocks print an initiative that is not their Dexterity modifier), saves (D13), size, creature
+  type, passives and features (their slices), shapes, legendary and lair actions, `perDay`/`recharge`/`rolled`.
   `Monster.Id` wraps the kernel's `ContentId`, as D7's `CharacterClass.Id`, without checking its kind (TS doesn't).
 - Hit Points are at least 1 (the schema's `min(1)`). The printed AC and the proficiency bonus take any whole number,
   as TS (a printed AC of `Int.MIN_VALUE` gives 10 plus Dexterity, pinned).
@@ -774,13 +774,28 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   `onHit`) have no reader until the attack slice (D13), which brings them; `rangeFeet` waits with targeting. A stat
   block whose actions are not all plain attacks (a save, a reaction, a self-targeted action) cannot be built yet; the
   YAML adapter reports it as not played yet.
-- `multiattack`, TS `multiattackRoutines` (which reads a printed Multiattack sentence) and `multiattackUses` are not
-  ported: no shipped stat block whose actions are all plain attacks prints a Multiattack sentence (`survey-dnd-d8.out`),
-  and Apparatus of the Crab and Avatar of Death, the only such stat blocks with `multiattack` above 1, have no
-  text, so their routine is TS's "none". Reading the sentence is prose parsing: it belongs with the adapter or the combat slice that picks
-  a routine, which also owes the count.
-- `KnownAction(id, attack)` has no name (nothing reads one; the UI's). The adapter must keep every printed action in
-  order, since the ids are their places.
+- Corrected after review: the first survey took a schema default (`onHit: []`, `onMiss: []`, `bonus.add: []`) for a
+  field it could not hold. Read as absent, 124 shipped stat blocks hold only plain attacks (all of them costing an
+  action), 28 of them with `multiattack` above 1, and 26 of those print a Multiattack sentence (counts 2 to 5); the
+  other two (Apparatus of the Crab, Avatar of Death) print none (`survey-dnd-d8.out`, lines ROUND1).
+- So `Monster` holds the Multiattack's count (at least 1, the schema's `min(1)`), each action's name, and the
+  printed `text`, and `Stats` carries `multiattack` and `routines`: TS `multiattackRoutines`, ported as the pure
+  function it is (`monster/MultiattackRoutines.kt`, the same regular expressions, case rules and fills), giving for
+  each chosen attack the attacks it makes, or null without a sentence. It is tested on all 28 and on 19 made-up texts
+  through TS. Only attacks costing exactly an action join a routine in TS; every shipped plain attack costs an action,
+  and `Monster` holds no cost yet, so the check is not written (the cost slice, D13, brings it back). Prose is read in
+  the domain for now, as `Battlemap.of`'s map codes are: the YAML adapter slice may move it there and hand `Monster`
+  its routines. Whitespace is collapsed with the JVM's ASCII `\s` where JavaScript's also takes Unicode spaces; none
+  of the 26 texts holds one (survey). TS `multiattackUses` (the non-attack actions a routine uses) has no user while
+  every action is an attack, and waits for the first non-attack action. A hydra's living heads and `passiveAttacks`
+  (which can raise the count) are an actor's and a passive's; a fresh hydra's count equals its printed 5, pinned.
+- `KnownAction(id, attack)` has no name (nothing reads one; the UI's); the name lives on `Monster.Action`, where the
+  Multiattack sentence reads it. `Stats` keeps the lists it is given without copying: its constructor is internal and
+  only `Monster.stats()` builds one, from lists it has just made.
+- Owed by D9a: `action.Attack` (a stat block's printed bonus and damage) and `equipment.Weapon.Attack` (D6's weapon
+  attack: ability, proficiency, range, damage) are two attack models; D9a, which turns a character's weapons into
+  known actions, reconciles them.
+- The adapter must keep every printed action in order, since the ids are their places.
 - `ArmorClass` (deferred from D6): it stays an `Int`. D8 computes one inside `Monster.stats()` and nothing compares it
   with anything; there is no floor to guard (shipped ACs run 5 to 25, a made-up one of `Int.MIN_VALUE` is accepted by
   TS, and D6's made-up armour gave 0). D13, where an attack roll meets it, decides whether a type earns its place.
@@ -789,6 +804,12 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   made-up stat blocks fed through TS content (printed AC beaten by Dexterity, a tie, the lowest AC, 1 Hit Point,
   proficiency 0 and 9, the largest Hit Points, flat bonuses 1, 30 and -3, a bonus-only damage, two kinds of damage).
 - Mutation: 24 mutants, all killed. None equivalent.
+- After review, mutation again (`mutate-dnd-d8.py`, `mutate-dnd-d8-r1.out`, `-r1b.out`): 46 mutants over `Monster`,
+  `Stats` and the routines. Seven survived the first run and were killed by new made-up texts (a full stop with no
+  space after it, six of an attack, a count in capitals, no room for the others, more named than the count with
+  others left, names in another case) and by a list passed straight to `Monster`. One is equivalent: dropping "the
+  chosen attack is among the fixed ones" from "fixed ones and nothing left to fill", since a chosen attack in its
+  clause and not fixed is among the free ones, which are then not empty.
 
 **D9a. A character's statistics: martial level 1 to 3.** Size M.
 Scope: `Stats` for a character: abilities, proficiency, AC from worn gear, speed, saves, skills, weapon actions

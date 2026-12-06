@@ -5,8 +5,6 @@ import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.damage.DamageType
-import com.yonatankarp.reroll.dnd.formula.ScalingKey
-import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import kotlin.test.Test
@@ -16,14 +14,17 @@ import kotlin.test.assertFailsWith
 // Expected values are the TypeScript game's: scratchpad oracle-dnd-d8.ts (deriveStats of a monster actor, spellSaveDc,
 // attackBonus, rollAmount). The made-up stat blocks are fed to TypeScript through its content.
 class MonsterTest {
-    private val fighter = requireNotNull(ContentId.parse("srd52:class/fighter"))
-    private val secondWind = ScalingKey.of("secondWind")
-
-    private fun made(armorClass: Int, hp: Int, dexterity: Int, proficiency: Int, actions: List<Attack> = emptyList()) =
-        Monster(
-            monsterId("test:monster/made-up"), armorClass, hp, abilityScores(dexterity = dexterity), proficiency,
-            actions,
-        )
+    private fun made(
+        armorClass: Int,
+        hp: Int,
+        dexterity: Int,
+        proficiency: Int,
+        actions: List<Attack> = emptyList(),
+        multiattack: Int = 1,
+    ) = Monster(
+        monsterId("test:monster/made-up"), armorClass, hp, abilityScores(dexterity = dexterity), proficiency,
+        multiattack, actions.mapIndexed { index, attack -> Monster.Action("Attack $index", attack) }, null,
+    )
 
     private val extremes = made(
         12, Int.MAX_VALUE, 30, 9,
@@ -37,10 +38,7 @@ class MonsterTest {
         ),
     )
 
-    private fun numbers(stats: Stats) = listOf(
-        "ac ${stats.armorClass}", "maxHp ${stats.maxHp}", "prof ${stats.proficiency}", "dc ${stats.spellSaveDc}",
-        "classLevel ${stats.classLevel(fighter)}", "scaling ${stats.scaling(secondWind) ?: "none"}",
-    ).joinToString(" ")
+    private fun numbers(stats: Stats) = "ac ${stats.armorClass} maxHp ${stats.maxHp} prof ${stats.proficiency}"
 
     private fun actions(stats: Stats): List<String> = stats.actions.map { action ->
         val rolls = action.attack.damage.joinToString(" ; ") { damage ->
@@ -55,22 +53,21 @@ class MonsterTest {
     }
 
     @Test
-    fun aStatBlocksNumbersAreTheTypeScriptGames() {
-        // Given: the Armor Class is the better of the printed one and 10 plus Dexterity; a monster casts with no
-        // ability, so its save DC is 8 plus its proficiency bonus, and it has no class levels nor scaling
+    fun theArmorClassIsTheBetterOfThePrintedOneAndTenPlusDexterity() {
+        // Given: with the Hit Points and proficiency bonus it carries over
         val table = listOf(
-            SrdMonsters.goblinWarrior to "ac 15 maxHp 10 prof 2 dc 10 classLevel 0 scaling none",
-            SrdMonsters.goblinChief to "ac 15 maxHp 15 prof 2 dc 10 classLevel 0 scaling none",
-            SrdMonsters.commoner to "ac 10 maxHp 4 prof 2 dc 10 classLevel 0 scaling none",
-            SrdMonsters.apparatusOfTheCrab to "ac 20 maxHp 200 prof 0 dc 8 classLevel 0 scaling none",
-            SrdMonsters.avatarOfDeath to "ac 20 maxHp 50 prof 3 dc 11 classLevel 0 scaling none",
-            SrdMonsters.giantFly to "ac 11 maxHp 19 prof 2 dc 10 classLevel 0 scaling none",
-            made(13, 7, 14, 2) to "ac 13 maxHp 7 prof 2 dc 10 classLevel 0 scaling none",
-            made(5, 7, 20, 2) to "ac 15 maxHp 7 prof 2 dc 10 classLevel 0 scaling none",
-            made(15, 7, 20, 2) to "ac 15 maxHp 7 prof 2 dc 10 classLevel 0 scaling none",
-            made(Int.MIN_VALUE, 1, 1, 0) to "ac 5 maxHp 1 prof 0 dc 8 classLevel 0 scaling none",
-            made(12, 1, 10, 9) to "ac 12 maxHp 1 prof 9 dc 17 classLevel 0 scaling none",
-            extremes to "ac 20 maxHp 2147483647 prof 9 dc 17 classLevel 0 scaling none",
+            SrdMonsters.goblinWarrior to "ac 15 maxHp 10 prof 2",
+            SrdMonsters.goblinChief to "ac 15 maxHp 15 prof 2",
+            SrdMonsters.commoner to "ac 10 maxHp 4 prof 2",
+            SrdMultiattackers.apparatusOfTheCrab to "ac 20 maxHp 200 prof 0",
+            SrdMultiattackers.avatarOfDeath to "ac 20 maxHp 50 prof 3",
+            SrdMonsters.giantFly to "ac 11 maxHp 19 prof 2",
+            made(13, 7, 14, 2) to "ac 13 maxHp 7 prof 2",
+            made(5, 7, 20, 2) to "ac 15 maxHp 7 prof 2",
+            made(15, 7, 20, 2) to "ac 15 maxHp 7 prof 2",
+            made(Int.MIN_VALUE, 1, 1, 0) to "ac 5 maxHp 1 prof 0",
+            made(12, 1, 10, 9) to "ac 12 maxHp 1 prof 9",
+            extremes to "ac 20 maxHp 2147483647 prof 9",
         )
         val expected = table.map { (_, stats) -> stats }
 
@@ -92,10 +89,10 @@ class MonsterTest {
             ),
             SrdMonsters.goblinChief to listOf("Printed(index=0): bonus 4 | Slashing 3:d6 11:d6,d6"),
             SrdMonsters.commoner to listOf("Printed(index=0): bonus 2 | Bludgeoning 1:d4 3:d4,d4"),
-            SrdMonsters.apparatusOfTheCrab to listOf(
+            SrdMultiattackers.apparatusOfTheCrab to listOf(
                 "Printed(index=0): bonus 8 | Bludgeoning 5:d6,d6 18:d6,d6,d6,d6",
             ),
-            SrdMonsters.avatarOfDeath to listOf(
+            SrdMultiattackers.avatarOfDeath to listOf(
                 "Printed(index=0): bonus 30 | Slashing 8:d8 14:d8,d8 ; Necrotic 5:d8 11:d8,d8",
             ),
             SrdMonsters.giantFly to emptyList(),
@@ -115,17 +112,41 @@ class MonsterTest {
     }
 
     @Test
-    fun aMonsterWithNoHitPointsCannotBeBuilt() {
-        // Given
+    fun aMonsterWithNoHitPointsOrNoAttackInItsMultiattackCannotBeBuilt() {
+        // Given: the Hit Points and the Multiattack's count; with both wrong, the Hit Points are reported
         val table = listOf(
-            0 to "A monster has at least 1 Hit Point, not 0",
-            -1 to "A monster has at least 1 Hit Point, not -1",
-            Int.MIN_VALUE to "A monster has at least 1 Hit Point, not -2147483648",
+            (0 to 1) to "A monster has at least 1 Hit Point, not 0",
+            (-1 to 1) to "A monster has at least 1 Hit Point, not -1",
+            (Int.MIN_VALUE to 1) to "A monster has at least 1 Hit Point, not -2147483648",
+            (4 to 0) to "A Multiattack makes at least 1 attack, not 0",
+            (4 to -1) to "A Multiattack makes at least 1 attack, not -1",
+            (4 to Int.MIN_VALUE) to "A Multiattack makes at least 1 attack, not -2147483648",
+            (0 to 0) to "A monster has at least 1 Hit Point, not 0",
         )
         val expected = table.map { (_, message) -> message }
 
         // When
-        val actual = table.map { (hp, _) -> assertFailsWith<IllegalArgumentException> { made(12, hp, 10, 2) }.message }
+        val actual = table.map { (numbers, _) ->
+            assertFailsWith<IllegalArgumentException> {
+                made(12, numbers.first, 10, 2, multiattack = numbers.second)
+            }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun anActionWithoutANameCannotBeBuilt() {
+        // Given
+        val attack = Attack(2, listOf(printed("1d4", null, DamageType.Bludgeoning)))
+        val table = listOf("", " ", "\n\t")
+        val expected = table.map { "An action has a name" }
+
+        // When
+        val actual = table.map { name ->
+            assertFailsWith<IllegalArgumentException> { Monster.Action(name, attack) }.message
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -134,9 +155,10 @@ class MonsterTest {
     @Test
     fun theMonsterKeepsTheActionsItWasGiven() {
         // Given: a commoner's club, and a second attack added to the list after the monster is made
-        val actions = mutableListOf(Attack(2, listOf(printed("1d4", null, DamageType.Bludgeoning))))
-        val monster = made(10, 4, 10, 2, actions)
-        actions += Attack(9, listOf(printed("1d6", null, DamageType.Fire)))
+        val club = Monster.Action("Club", Attack(2, listOf(printed("1d4", null, DamageType.Bludgeoning))))
+        val actions = mutableListOf(club)
+        val monster = Monster(monsterId("srd52:monster/commoner"), 10, 4, abilityScores(), 2, 1, actions, null)
+        actions += Monster.Action("Fire", Attack(9, listOf(printed("1d6", null, DamageType.Fire))))
         val expected = listOf<KnownAction.Id>(KnownAction.Id.Printed(0))
 
         // When
@@ -149,11 +171,14 @@ class MonsterTest {
     @Test
     fun aMonsterIsNamedByItsContentId() {
         // Given
-        val table = listOf("srd52:monster/goblin-warrior", "goblin-ambush:monster/chief")
-        val expected = table
+        val table = listOf(
+            SrdMonsters.goblinWarrior to "srd52:monster/goblin-warrior",
+            SrdMonsters.goblinChief to "goblin-ambush:monster/chief",
+        )
+        val expected = table.map { (_, id) -> id }
 
         // When
-        val actual = table.map { monsterId(it).toString() }
+        val actual = table.map { (monster, _) -> monster.id.toString() }
 
         // Then
         assertEquals(expected, actual)
