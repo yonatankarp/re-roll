@@ -508,3 +508,34 @@ In the validator round `SelectionTest.noTwoInstalledPluginsShareAnId` and
 `aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went, `aPluginInstalledTwiceStopsOnlyARunThatNeedsIt`
 and `VersionTest.aVersionWrittenInCodeMustBeValid` came, and the story gained
 `ResolveCheckTest.thePlaceOfACheckThatHasAnIdIsRefusedBeforeAnyDieIsDrawn`.
+
+## Slice 13
+
+What slice 13 (content entries, replacements, the library) added. Apply it after everything above.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `ContentEntry` (`engine/kernel/system.ts`): `id`, `replaces`; the `references` closure of its kind | `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
+| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's |
+| the content half of `loadRun` (`engine/run/loader.ts`): `addEntry`, the replacement pass, `checkReference` | `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
+| `Registry.content(id)` | `Library.entry(id: ContentId): T?` |
+| `Registry.contentIds()`, `precedence`, `pluginHash` | not built: Later |
+| `{ ok: true, registry }` / `{ ok: false, issues }` | `Library.Result.Built(library)` / `Library.Result.Refused(findings: List<Library.Finding>)` |
+| `id "<id>" must start with "<plugin>:<kind>/"` | `Library.Finding.NotOwn(plugin, entry)`, the plugin half; the kind half is slice 25's |
+| `duplicate id "<id>"` | `Library.Finding.DeclaredTwice(plugin, entry)` |
+| `<id>: replaces unknown entry "<target>"` | `Library.Finding.ReplacesUnknown(plugin, entry, replaced)` |
+| `<id>: replaces "<target>" without requiring its plugin` | `Library.Finding.ReplacesUnrequired(plugin, entry, replaced)` |
+| `<id>: replaces a different kind` | `Library.Finding.ReplacesAnotherKind(plugin, entry)` |
+| `<id>: "<target>" is already replaced by "<other>"` | `Library.Finding.AlreadyReplaced(plugin, entry, replaced, by)` |
+| `replacement cycle through "<id>"` | `Library.Finding.ReplacementCycle(plugin, through, from)` |
+| `unknown reference "<id>"` | `Library.Finding.UnknownReference(plugin, reference, from)` |
+| `reference "<id>" needs its plugin in requires` | `Library.Finding.ReferenceUnrequired(plugin, reference, from)` |
+| an issue's `file`, for a reference | `from: ContentId?`, the entry the reference is of; null for what an adventure names |
+| `EncounterKind`'s and a story effect's `references` | not here: `Encounter.references` and `SystemEffect.references` arrive in slice 15 |
+
+### Test sources
+
+New: `kernel.library.LibraryTest`, with `Card` (`Card.kt`: `card`, `content`) and `Packs.kt` (`pack`, `Pack`,
+`Case`, `Seen`, `built`, `refused`, `selected`, `library`, `made`, `expected`).

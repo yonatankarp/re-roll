@@ -2011,7 +2011,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
-(section 15), slice 10 (section 16), slice 11 (section 17) and slice 12 (section 18).
+(section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18) and slice 13 (section 19).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2219,6 +2219,12 @@ are nested in `Selection`; of two installed plugins with one id the first loads 
 
 #### 13. kernel.content: entries, replacements, the library
 
+**Built: section 19, which says where it differs from the lines below** (`Library` is in a package of its own,
+`library`, since `selection` reads `system` and `system` reads `content`; `Encounter.references` and
+`SystemEffect.references` go to slice 15, their first reader; three more findings, which the TS has; the findings
+are nested in `Library`, and those of a reference say which entry it is of; the half of "an id its plugin does not
+own" that is the folder's kind is slice 25's).
+
 - Module `domain/kernel`, packages `content`, `encounter`, `system`.
 - `ContentEntry { id; replaces: ContentId?; references: List<ContentId> }`. `Encounter.references`,
   `SystemEffect.references`.
@@ -2256,8 +2262,12 @@ are nested in `Selection`; of two installed plugins with one id the first loads 
 - `Adventure.of` takes the `Party`; `Adventure.party`.
 - `Adventure.opening(dice): List<StoryFrame<E>>`: one roll below the sum of weights for each variant, in order, the
   option's effects as a frame; then the start scene's entry, to run after them (`turn.ts` 429-451).
+- `Encounter.references` and `SystemEffect.references` (kernel, `List<ContentId>`): moved here from slice 13, which
+  had no reader for them (section 19). d6's `D6Encounter` and `GainLuck` name nothing until slice 27 gives the
+  encounter its foes.
 - `Adventure.references: List<ContentId>`: each encounter's, each system effect's, and `Npc.statsId` (new, a
-  `ContentId?`), in the order TS collects them (`adventure.ts` 364, 430-455, 571).
+  `ContentId?`), in the order TS collects them (`adventure.ts` 364, 430-455, 571). Slice 26 hands them to
+  `Library.of` as what the adventure's plugin names.
 - Value equality of what waits on a stack: `Effects`, `Condition`, `StoryFrame.ApplyEffects`, `AfterEncounter`.
 - TS: `startRun` (variants), `adventure.ts` as cited, `AdventureInfoSchema.party`.
 - Oracle: the world-dice trace of TS `startRun` for the story test adventures; `validateAdventure`'s collected
@@ -2408,9 +2418,10 @@ are nested in `Selection`; of two installed plugins with one id the first loads 
 - Keys the model does not hold yet (`distribution`, `precedence`, `edition`, `attribution`) are read against the TS
   schema and dropped.
 - Owed by slice 12 (section 18): the manifest's `kind` arrives here with its first reader, "kind … does not belong
-  in …/" (a closed set of `Rules` and `Adventure`; `World` is Later); the scan keeps the first plugin of an id and
-  reports the other ("duplicate plugin id, also at …"), so `Selection.of` is never handed two; and the scan's
-  issues stay with the catalog, for slice 26 to put in a refused selection where the TS puts them.
+  in …/" (a closed set of `Rules` and `Adventure`; `World` is Later); the scan hands on every manifest it reads in
+  the order it meets them, the later copies of an id included, since `Selection.of` reads the first and gives
+  `InstalledTwice` for the others (section 18, validator round); and the scan's issues stay with the catalog, for
+  slice 26 to put in a refused selection where the TS puts them.
 - Implements `ContentSource.adventures()`.
 - TS: `scanPlugins` (`loader.ts` 122-203), `PluginManifestSchema`.
 - Oracle: section 5's manifest table; `tests/loader.test.ts` "data plugin safety" and the file cases of "plugin
@@ -2426,6 +2437,12 @@ are nested in `Selection`; of two installed plugins with one id the first loads 
   and place for an issue), so a system's decoders do not see the YAML library.
 - Content files of the selected plugins, through the system's decoder, into `Library.of`; `Selection` and `Library`
   findings rendered as `Issue`s with the TS words; "unknown content folder", "content files must be .yaml".
+- Owed by slice 13 (section 19): an entry whose id has another kind than its folder's is refused here, with the TS
+  words of `Library.Finding.NotOwn` (`id "…" must start with "<plugin>:<kind>/"`), and is not handed to
+  `Library.of`; a plugin's entries are handed over in the order of its files as the scan lists them and of the
+  items in each; each `Library.Finding` is rendered with the file of the entry it names (the table in section 19);
+  and what this slice finds while reading a file (a folder it does not know, an entry that does not parse) is put
+  between the `NotOwn` and `DeclaredTwice` findings of the same plugin where the TS has them, file by file.
 - TS: `loadRun` (`loader.ts` 468-760), the content half.
 - Tests: a hand-written `SystemFiles` fake with one entry kind. Oracle: `tests/loader.test.ts` "content",
   "replacements", by message.
@@ -2517,9 +2534,9 @@ are nested in `Selection`; of two installed plugins with one id the first loads 
 | Note (section) | Slice |
 |---|---|
 | `@Serializable`, serializers, names to classes (2) | 25 to 29: each adapter's typed seam |
-| `ContentEntry` (2) | 13 |
+| `ContentEntry` (2) | 13 (built: `kernel.content.ContentEntry`, read by `Library.of`) |
 | `Content`, `SystemContext`, `RunSetup.content` (2) | not built (9) |
-| `Encounter.references`, `SystemEffect.references` (2, 8) | 13; collected in 15; checked in 26 |
+| `Encounter.references`, `SystemEffect.references` (2, 8) | 15, with their first reader, `Adventure.references` (19: slice 13 had none); checked in 26, which hands them to `Library.of` as what the adventure's plugin names |
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; kept or deleted by 14 |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
@@ -2608,7 +2625,14 @@ are nested in `Selection`; of two installed plugins with one id the first loads 
 | TS puts a plugin's scan issues in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26 |
 | the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26 |
 | each `Selection.Finding` as an `Issue` with the TS words (18) | 26 |
-| `Selection.Selected.order` is the order `Library.of` reads plugins in (18) | 13 |
+| `Selection.Selected.order` is the order `Library.of` reads plugins in (18) | 13 (built: declaring and what is named go plugin by plugin in that order) |
+| the folder half of "an id its plugin does not own": an id of another kind than its folder's (19) | 25 |
+| each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25, 26 |
+| a plugin's declaring findings stand, in TS, among the issues of reading its files and before its adventure's (19) | 25, 26 |
+| `Library.entry` has no reader in main code (19) | Later (S4): the system factory `SystemFiles.system(entries)`, D29. Until then the rows of `LibraryTest` that build pin it |
+| twins (`playsAs`): read after every other entry, "plays as unknown entry", "without requiring its plugin", "a different kind" (19) | D&D plan (D29, D36), with `playsAs` |
+| derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
+| `Registry.contentIds`: the ids that play, by precedence then id (19) | Later, with precedence |
 | `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
 | a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24: checks no manifest it reads is printed differently from the TS, or keeps the text |
 | the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
@@ -2632,6 +2656,8 @@ Could not place, because each waits on something no slice here brings:
 - **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
   passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
   passes two, an adventure and a book. `Selection.of` takes one.
+- **The ids of a library in order** (`Registry.contentIds`: what plays, by precedence and then by id), with
+  precedence. `Library` answers for one id only.
 - **Content hash**: a plugin's hash, the save header's plugin list, "this save needs the plugin", "the plugin has
   changed since this save".
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
@@ -3868,3 +3894,237 @@ tests, read from the JUnit XML, in `job1/verdicts.out`; each build under `job1/b
   and patch swapped.
 
 `check`: kernel 66 tests (two tests replaced by one, one added), story 112, d6 19, none failed.
+
+## 19. Slice 13 in detail
+
+Content entries, replacements and the library a run reads. `domain/kernel` only. No I/O and no file format: a
+library is built from values, and reading content files is slice 25's. Oracles, in
+`/private/tmp/claude-501/s/881077021664/scratchpad/slice13/`:
+
+- `oracle-library.ts` (output `oracle-library.out`: 110 cases in 8 groups, each a line of what TS gave, and under
+  each group the same cases as the Kotlin table holds them, which `gen-tests13.py` puts into `LibraryTest.kt`).
+  Each case is `scanPlugins` and `loadRun` (`engine/run/loader.ts`) over the in-memory `Storage` of
+  `tests/memory-storage.ts`. The rule system is the d6 fixture under another id with two content kinds of its own,
+  `card` and `token`, whose entries have a name and a list of links, their references, and an encounter that lists
+  links, which is what an adventure names. Each entry is a file of its own, in the folder of its id's kind and named
+  for its place among its plugin's entries, so an issue's file says which entry it was found in. The script stops
+  at an issue it has no finding for, at one whose file is no entry's, and at a message that names another entry
+  than its file's, so no row is a guess.
+- `oracle-fixtures.ts` (`oracle-fixtures.out`): the shipped packs under `tests/fixtures` (`d6-base`,
+  `d6-override`, `goblin-ambush`, `haunted-house`) loaded with the real d6 fixture, and what `registry.content`
+  gives for every id they mention, for a run of each adventure. The rows "an adventure over an override of a base"
+  and "an adventure over the base alone" have that shape under ids that name no rule system, and give the same
+  answers id for id (the replaced trick finds the override's under `goblin-ambush` and its own under
+  `haunted-house`, where the override and the ambush's own foe are found under nothing).
+
+### What was built
+
+```kotlin
+// kernel.content
+interface ContentEntry { val id: ContentId; val replaces: ContentId?; val references: List<ContentId> }
+
+// kernel.library (new package)
+class Library<out T : ContentEntry> private constructor(…) {
+    fun entry(id: ContentId): T?                          // follows replacements
+    sealed interface Result<out T : ContentEntry> {
+        class Built<out T : ContentEntry> internal constructor(val library: Library<T>) : Result<T>
+        class Refused internal constructor(val findings: List<Finding>) : Result<Nothing>      // never empty
+    }
+    sealed interface Finding {
+        data class NotOwn(val plugin: PluginId, val entry: ContentId)
+        data class DeclaredTwice(val plugin: PluginId, val entry: ContentId)
+        data class ReplacesUnknown(val plugin: PluginId, val entry: ContentId, val replaced: ContentId)
+        data class ReplacesUnrequired(val plugin: PluginId, val entry: ContentId, val replaced: ContentId)
+        data class ReplacesAnotherKind(val plugin: PluginId, val entry: ContentId)
+        data class AlreadyReplaced(val plugin: PluginId, val entry: ContentId, val replaced: ContentId, val by: ContentId)
+        data class ReplacementCycle(val plugin: PluginId, val through: ContentId, val from: ContentId?)
+        data class UnknownReference(val plugin: PluginId, val reference: ContentId, val from: ContentId?)
+        data class ReferenceUnrequired(val plugin: PluginId, val reference: ContentId, val from: ContentId?)
+    }
+    companion object {
+        fun <T : ContentEntry> of(
+            selected: Selection.Selected,
+            declared: Map<PluginId, List<T>>,
+            named: Map<PluginId, List<ContentId>>,
+        ): Result<T>
+    }
+}
+```
+
+`Library.of` is the content half of `loadRun` (`loader.ts` 425-458 and 608-712), finding by finding and in the TS
+order:
+
+| TS issue, reported under | Finding |
+|---|---|
+| `[plugin] id "<id>" must start with "<plugin>:<kind>/"`, in the entry's file | `NotOwn(plugin, entry = id)`: the half that is the plugin's |
+| `[plugin] duplicate id "<id>"`, in the later entry's file | `DeclaredTwice(plugin, entry = id)` |
+| `[owner] <id>: replaces unknown entry "<target>"` | `ReplacesUnknown(plugin = owner, entry = id, replaced = target)` |
+| `[owner] <id>: replaces "<target>" without requiring its plugin` | `ReplacesUnrequired(plugin, entry, replaced)` |
+| `[owner] <id>: replaces a different kind` | `ReplacesAnotherKind(plugin, entry)` |
+| `[owner] <id>: "<target>" is already replaced by "<other>"` | `AlreadyReplaced(plugin, entry, replaced, by = other)` |
+| `[owner] replacement cycle through "<id>"`, in the file of an entry | `ReplacementCycle(plugin, through = id, from)`: `from` is the entry of that file, which is `through` itself when the entry would replace one of a ring |
+| `[owner] unknown reference "<id>"` | `UnknownReference(plugin, reference = id, from)` |
+| `[owner] reference "<id>" needs its plugin in requires` | `ReferenceUnrequired(plugin, reference = id, from)` |
+| the last three with `file` null, for what an adventure names | the same, `from` null |
+
+1. **Declaring**, for each plugin in `Selected.order` and each of its entries as listed: an id of another plugin is
+   found and the entry not read; an id already declared is found and the later entry not read. Plugins outside the
+   run are not read, and a plugin with nothing listed has nothing.
+2. **Replacing**, for each entry read, in the order read, the first of four that fails: what it replaces is
+   declared; by a plugin its own requires, directly or through another, or by its own; is of its kind; and nothing
+   replaced it before. Only a replacement that passes all four holds.
+3. **Each entry that was not replaced**, in the order read: when what it would have replaced (and could not,
+   another entry having done so first) leads into a ring of replacements, a cycle through the entry itself; then
+   each of its references as written: a ring, what plays for it not declared, or the plugin of the id written not
+   required. A replaced entry's references are not followed.
+4. **What each plugin names besides**, plugin by plugin in `Selected.order` and as listed, held to the same three.
+5. `Built` when nothing was found, else `Refused`. In a built library an id finds the entry at the end of its
+   chain of replacements.
+
+The kernel's packages, derived from the imports after the change. `library` is new and nothing reads it:
+
+```
+actor, encounter, frame, dice, version -> (nothing)
+event     -> actor, encounter
+decision  -> actor, frame
+check     -> decision, event, frame
+plugin    -> version
+content   -> plugin
+system    -> actor, check, content, decision, dice, encounter, event, frame, plugin, version
+selection -> plugin, system, version
+library   -> content, plugin, selection
+```
+
+### Where the plan and the TS disagreed or the plan was open, and what was decided
+
+1. **`Library` is in `kernel.library`, not `content`.** It takes a `Selection.Selected`; `selection` reads `system`
+   and `system` reads `content` (`ContentKind`), so `Library` in `content` would close a cycle (rule 11), as
+   `Selection` in `plugin` would have. `ContentEntry` stays in `content`. The other way, `Library.of` taking a bare
+   list of manifests, would let a caller hand it plugins no selection chose.
+2. **`Encounter.references` and `SystemEffect.references` are not built here.** The plan put them in this slice,
+   but nothing here reads them and no test could break on them (rule 5): `Library.of` is handed what a plugin
+   names as a list of ids. Their first reader is `Adventure.references`, so they go to slice 15 (14.3, 14.4).
+3. **Three findings the plan did not list**, which the TS reports: a replacement of an entry whose plugin is not
+   required, of another kind, and of an entry already replaced.
+4. **"An id its plugin does not own" is half of the TS check.** TS asks that an id start with
+   `<plugin>:<the kind of its folder>/`. The folder is the adapter's to know, so `NotOwn` is the plugin half and
+   the kind half is slice 25's, which refuses such an entry before `Library.of` sees it; either way one entry gives
+   one issue, in the same place. The oracle keeps every entry in the folder of its id's kind.
+5. **The findings of a reference say which entry it is of** (`from`), which the TS message does not: the TS issue
+   carries the entry's file, and slice 25 needs the entry to find it. The oracle reads it back from the file.
+6. **The findings are nested in `Library`**, as `Selection`'s are, and `Result` with them (rule 10).
+7. **`Library` has a type parameter**, the system's own class of entry, so that `entry(id)` gives it without a
+   cast (14.1 point 4, S4). `LibraryTest` reads each entry's `name`, which `ContentEntry` does not have.
+8. **`declared` and `named` are maps by plugin.** A plugin of the run that is no key has nothing, and a key that is
+   no plugin of the run is not read, as TS reads only the files of the selected plugins. The test fixture leaves
+   out every plugin with nothing to list, so both are rows of the oracle.
+9. **Nothing of the caller's is held.** The library's one map is built by `of`, and `Built` and `Refused` have
+   internal constructors and are handed lists nobody else holds. So there is no copy to test.
+10. **`Library.entry` has no reader in main code yet.** Its reader is the system factory of S4 (Later, D29). It is
+    the plan's member and the one way a built library can be observed, and the 31 rows that build pin it.
+
+### Deliberate differences from the TS
+
+- **A library is typed.** TS returns issues as text; here each is a finding with its parts, rendered by slices 25
+  and 26.
+- **The kind half of `NotOwn` is the adapter's** (point 4).
+- Nothing else. Kept on purpose, each a row of the oracle: entries that replace each other in a ring load as long as
+  nothing leads into them, and are then found under no id, their own included; an entry that replaces itself is
+  such a ring; a reference is held to the plugin of the id written, not of what plays for it; a replaced entry's
+  references are never checked; a failed replacement does not stop a later one of the same entry.
+- Not checked against shipped content beyond `tests/fixtures`: `plugins/` holds D&D content, whose entries use
+  `playsAs` and derived ids, which are the D&D track's (below). The four fixture packs load (`oracle-fixtures.ts`).
+
+### Left for Later (14.5) and for the D&D track
+
+- Later: `Registry.contentIds` and precedence; the content hash; world kinds and lore.
+- D&D plan (14.4): twins (`playsAs`, read after every other entry, with three issues of their own), derived entries
+  (`derive`, which also changes what "unknown reference" asks), `reprint`, `library`, `keys`.
+
+### Tests
+
+Kernel 74 (was 66), story 112, d6 19.
+
+- `LibraryTest` (8), each a table printed by the oracle, one per group:
+  `aPluginDeclaresEntriesOnlyUnderItsOwnId` (15 rows: alone, first, in the middle, last, every entry, in each
+  plugin in load order, a plugin left out of the run),
+  `anIdIsDeclaredOnce` (13: the first and the second, the first and the last, the two in the middle, three times,
+  two ids, in each plugin, which copy is read),
+  `anIdFindsTheEntryThatReplacedItsOwn` (17: chains, rings nobody leads into, the fixture packs' shape),
+  `anEntryReplacesADeclaredEntryOfItsKindThatItsPluginRequiresAndNobodyReplacedBefore` (20: each check first, in
+  the middle and last, each pair of checks that could fail together, one of each),
+  `anEntryNamesOnlyEntriesOfPluginsItsOwnRequires` (17: the first, the middle and the last of three and of five
+  references, of the first, a middle and the last entry, one twice),
+  `replacementsThatComeBackOnThemselvesAreFoundWhereSomethingLeadsIntoThem` (10),
+  `whatAPluginNamesOutsideItsEntriesIsHeldToTheSameRules` (14) and
+  `everythingInTheWayIsFoundInTheOrderTypeScriptFindsIt` (4: one of every finding, and the order of plugins and of
+  entries against their ids).
+  A result is compared as `Seen`: the name of the entry that plays for every id the row mentions and for one it
+  does not, or the findings.
+- Test sources: `Card` (an entry with a name and links, in a file of its own) and `Packs.kt` (`pack`, `Case`,
+  `Seen`, `built`, `refused`, `selected`, `library`, `made`). The run is chosen by `Selection.of`, with the
+  fixtures of `SelectionTest`. No rule system is named: the plugins are letters and the kinds `card` and `token`.
+
+### Mutation pass
+
+One mutant at a time in the worktree, the file restored after its build, one build at a time, `gtimeout 10m` each.
+Runner `slice13/mut.py`, list `spec13.py`; verdicts, each with the tests that kill it as the JUnit XML names them,
+in `mut/verdicts.out`, and each build's output under `mut/builds/`. All are of `Library.kt`, the one main file
+with logic (`ContentEntry` is an interface).
+
+**80 mutants, 78 killed, 2 equivalent.**
+
+- **Declaring, 16**: the plugin check dropped, inverted, reported under the id's plugin, the entry read all the
+  same; the second declaration not found (twice), the last copy read, the checks swapped, reported under the first
+  plugin loaded; the plugins in reverse and by id, the entries in reverse, by id, the first only; every listed
+  plugin read, and a plugin that must be listed.
+- **What a plugin requires, 4**: without itself, its direct requirements only, every plugin of the run, every
+  plugin loaded before it.
+- **Replacing, 19**: each of the four checks dropped; each finding's parts swapped or under the replaced entry's
+  plugin; each neighbouring pair of checks swapped; the kind check inverted and naming the replaced entry; a
+  replacement of another kind holding all the same; the last to replace winning, with and without the finding;
+  `by` the entry itself; the entries in reverse; the owner the first plugin loaded.
+- **What plays, 3**: a ring giving an entry, one step only, not followed.
+- **References, 24**: a ring taken for unknown, or not seen; unknown dropped; unrequired dropped, asked of what
+  plays, before unknown, before a ring, under the reference's plugin; `from` never given; a replaced entry's
+  references followed; entries that replace skipped; the entry's own ring dropped, after its references, through
+  the replaced entry, from nothing, whenever it replaces; the references in reverse, by id, once each, the first
+  only, dropped; the entries in reverse. The two equivalent ones are here.
+- **What is named, 9**: dropped, before the entries, the plugins in reverse, the ids in reverse, once each, by id,
+  under the last plugin loaded, a plugin that must be listed, every listed plugin read.
+- **The result, 5**: built despite findings, refused with none, the library not following replacements, holding
+  only what plays, finding nothing.
+
+Every one of the 78 is killed by `LibraryTest`; the test of the group the mutant belongs to is among its killers,
+and `everythingInTheWayIsFoundInTheOrderTypeScriptFindsIt` kills 58.
+
+The two that live are equivalent, for one reason: only a declared entry can be replaced (`ReplacesUnknown` comes
+first), so an id nobody declared plays for itself and what plays for a declared id is declared.
+
+- `unknown-by-the-id-written` (`reference !in entries` for `plays !in entries`): the two are the same question.
+- `unknown-names-what-plays` (`UnknownReference(plugin, plays, from)`): when the reference is unknown, what plays
+  is the reference.
+
+Both stop being equivalent when a kind can derive an entry (D&D track, 14.4): TS asks `content(resolved)`, and the
+code keeps that shape.
+
+Not mutated: the fields of the findings and of `Built` and `Refused`, plain values a row of the tables compares.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 15 | `Encounter.references` and `SystemEffect.references`, with `Adventure.references`. |
+| 25 | The kind half of `NotOwn`; entries handed over in the order of the files and of their items; each finding as the TS issue with the entry's file (the table above); the adapter's own issues of reading a file placed among a plugin's `NotOwn` and `DeclaredTwice` where TS has them. |
+| 26 | What an adventure names handed to `Library.of` under the adventure's plugin; a plugin's declaring findings before its adventure's issues, and those before the next plugin's. |
+| Later | `contentIds` with precedence; the system factory that reads `Library.entry` (S4). |
+
+### For the D&D track, when it merges this
+
+- A D&D entry implements `kernel.content.ContentEntry`: `id`, `replaces`, and `references` as a property (TS: the
+  closure beside the kind's schema). One sealed class of entry for the system is the `T` of its `Library<T>`.
+- Not modelled yet and the D&D track's to bring, each with its TS checks: `playsAs` (twins are read after every
+  other entry and are refused when the entry they play as is unknown, not required or of another kind), `derive`
+  (an entry no file lists; "unknown reference" must then ask whether what plays can be derived), `reprint`,
+  `library`, `keys`, `lore`.
+- The seam did not change: `SystemDefinition`, `GameSystem` and `ContentKind` are as slice 12 left them.
