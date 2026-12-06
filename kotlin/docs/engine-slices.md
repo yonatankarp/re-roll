@@ -2655,7 +2655,7 @@ built; `run.turn` imports `run.start`).
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 | the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
 | "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
-| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slices 19 and 22 compare the pending decision, most often the scene's) |
+| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26); 21 and 22 compare the pending decision whole, most often the scene's) |
 | a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 (built, 26: `an option the rule systems decision does not offer is refused though the decision would take any`, over the croupier's resume, which takes any answer; with `accepts` checked first, `resume.answered` in place of `Decision.answered` alone is an equivalent mutant, recorded there) |
 | TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (a decision for an actor who is not the player is answered by the policy) |
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
@@ -5751,7 +5751,7 @@ layout line for `domain/run` names settling.
 | `settle`, `Turn`, `Pending` | 19 (`start`, `step`), 22 (`Session`) | every `turn` test |
 | `SystemRules` | `settle` | `SystemRulesTest` and the traces |
 | `DiceRolled.rolls` | 21 (the log), 28 (saves) | every trace; `RunEventEqualityTest` |
-| equality of `RunEvent`, `Happened`, `Pending` | 19 (`step` compares the pending decision), 21 | `RunEventEqualityTest`, `HappenedEqualityTest`, `PendingTest`, and every trace |
+| equality of `RunEvent`, `Happened`, `Pending` | 21, 22 (slice 19's `step` compares only the pending decision's id, section 26) | `RunEventEqualityTest`, `HappenedEqualityTest`, `PendingTest`, and every trace |
 | the seam parameters pinned by the compiler only until now: `applyEffect`'s and `startEncounter`'s state and dice, `startEncounter`'s options, `runFrame`'s state and dice | `SystemRules`, `settle` | `SystemRulesTest` |
 
 ### Oracle
@@ -5888,7 +5888,7 @@ go through `step`; expected values from `slice19/oracle-validator18.ts` (`base.t
 Mutants: the validator's 86 (`v18a.json`, `v18b.json`, from its `muts.json`) run on this tree: 84 killed, the three above each by its new test alone (`v18a.out`), and the two equivalents of the slice's own pass (the story's frames reversed; `resolve` on the dice `SystemRules` holds). Slice 19's
 mutants of `pending`'s scene question, respelt for `offered` (`wait19.json`): 6, all killed (`wait19.out`).
 
-Tests: run 130 (127 after slice 19).
+Tests: run 130 (127 after slice 19); 131 with `starting a run sets it up with the rule system once`, added after it.
 
 ## 26. Slice 19 in detail
 
@@ -6017,7 +6017,7 @@ Kernel 217, story 201, run 127 (was 94), d6 21, tools/architecture 29.
 | `turn/WaitingTest.kt` | `a run whose story has ended waits on nothing and asks the rule system nothing`; `a run waits on the rule systems decision on top and does not ask it for another`; `a run with the rule systems own frame on top waits on nothing and asks the rule system nothing`; `a run with the storys frame on top waits on a decision the rule system asks for once`; `a run with the storys frame on top and nothing asked for waits on nothing`; `a run with nothing on top waits on a decision the rule system asks for and the scene is not asked`; `a run with nothing on top and nothing asked for waits on what the scene offers`; `the scene asks the rule system about its choices with the run as it stands`; `a run in a scene that offers nothing waits on nothing` |
 | `turn/StepRefusedTest.kt` | `an answer to a run whose story has ended is refused as nothing waits`; `an answer to a run with the rule systems own frame on top is refused as nothing waits`; `an answer to a run with the storys frame on top and nothing asked for is refused as nothing waits`; `an answer to another decision than the scenes is refused naming both`; `an answer to the rule systems decision while the scenes waits is refused`; `an answer to the scenes decision while the rule systems waits is refused`; `an answer to the scene left behind while a cost waits is refused`; `an answer to another decision is refused for that though its option is none either`; `an option the scene does not offer is refused`; `a choice closed to the party is refused as not offered`; `a choice with an id is not answered by its place`; `an option the rule systems decision does not offer is refused though the decision would take any`; `a cost that is none of the costs is refused` |
 | `turn/StepTest.kt` | `a choice without an id is answered by its place`; `the rule systems decision waiting on top is taken off and its frame put on`; `a decision the rule system asks for by its own rules is answered over the storys frame`; `a decision the rule system asks for by its own rules is answered onto an empty stack` |
-| `turn/StartTest.kt`, `turn/InputTest.kt`, `turn/StepRefusedEqualityTest.kt` | `a run is started with the settings chosen for it`; `two inputs that say the same are equal`; `an input differs from one that says anything else`; `a start keeps its settings when the callers map changes`; `an answer to no decision is refused`; `two refusals for the same reason are equal`; `a refusal differs from one for anything else` |
+| `turn/StartTest.kt`, `turn/InputTest.kt`, `turn/StepRefusedEqualityTest.kt` | `a run is started with the settings chosen for it`; `starting a run sets it up with the rule system once`; `two inputs that say the same are equal`; `an input differs from one that says anything else`; `a start keeps its settings when the callers map changes`; `an answer to no decision is refused`; `two refusals for the same reason are equal`; `a refusal differs from one for anything else` |
 
 Changed: every answered trace of `SettleGoblinAmbushTest`, `SettleHauntedHouseTest`, `SettleOrderTest`,
 `SettleStopsTest`, `SettleSystemDecisionTest` and `SystemRulesTest` begins with the answer's own events;
@@ -6032,7 +6032,7 @@ worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut19.p
 replacement where a mutant needs one); list `muts.py` (`muts19.json`); verdicts with every killing test in
 `muts19.out` and `fix19.out`.
 
-**Own: 46 mutants, 44 killed, 2 equivalent.** One (`Input.Start` not a data class) did not compile as first spelt,
+**Own: 49 mutants, 47 killed, 2 equivalent.** One (`Input.Start` not a data class) did not compile as first spelt,
 the `@ConsistentCopyVisibility` left on it, and was respelt without it (killed).
 
 - `Input`, 5: the settings not copied; `Start`, `Answer` not data classes; a blank decision accepted; another message.
@@ -6047,6 +6047,10 @@ the `@ConsistentCopyVisibility` left on it, and was respelt without it (killed).
   push twice, for each; not folded; the events not handed to `settle`; folded twice; `pending` asked twice; the
   events reversed.
 - `start`, 4: the settings dropped; not settled; the opening not recorded; recorded twice.
+- Called twice (`twice19.json`, `twice19.out`), 3: `settle` twice in `step` and in `start`, killed by the counts of
+  asks; `opening` twice in `start` survived (the world dice are reseeded, so the run comes out the same) and is killed
+  by `starting a run sets it up with the rule system once`, added for it (the old engine asks `createRun` once:
+  `oracle-setup.ts`).
 
 Survivors on the first run, and what came of each (`fix19.out`):
 
