@@ -1,0 +1,84 @@
+package com.yonatankarp.reroll.tools.architecture
+
+import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.check.CheckResult
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
+import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.RunSetup
+import com.yonatankarp.reroll.kernel.system.SystemDefinition
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.kernel.system.SystemResult
+import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.frame.StoryDecision
+import com.yonatankarp.reroll.story.frame.StoryFrame
+import com.yonatankarp.reroll.story.frame.StoryResult
+import com.yonatankarp.reroll.story.party.Party
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.Rules
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Variant
+import kotlin.reflect.KVisibility
+
+/** The settings docs/ is generated with. Change them here, never in a generated page. */
+val architectureSettings = Settings(
+    layers = mapOf(
+        "domain" to "Domain",
+        "application" to "Application",
+        "adapters" to "Adapters",
+        "plugins" to "Plugins (rule systems)",
+        "testing" to "Testing",
+        "app" to "Apps",
+    ),
+    domains = mapOf(
+        "domain/kernel" to "Rule-system seam and shared vocabulary",
+        "domain/story" to "Adventures and scenes",
+        "testing/system-d6" to "The d6 rule system for tests",
+        "plugins/dnd" to "The D&D 5.5e rule system",
+    ),
+    hiddenMembers = listOf(
+        // What the compiler writes for a data class, a value class and an enum.
+        Regex("""copy\(.*"""),
+        Regex("""component\d+\(\): .*"""),
+        Regex("""equals\(other: Any\?\): Boolean"""),
+        Regex("""hashCode\(\): Int"""),
+        Regex("""toString\(\): String"""),
+        Regex("""entries: EnumEntries<.*>"""),
+        Regex("""values\(\): Array<.*>"""),
+        Regex("""valueOf\(value: String\): .*"""),
+    ),
+    hiddenVisibilities = setOf(KVisibility.PRIVATE),
+    foldValueClasses = true,
+    views = listOf(
+        View(
+            "seam",
+            listOf(
+                GameSystem::class, SystemState::class, Check::class, Encounter::class, SystemFrame::class,
+                SystemEffect::class, SystemPredicate::class, SystemEvent::class, Resume::class, SystemDefinition::class,
+                RunSetup::class, Decision::class, Next::class, Occurrence::class, NarrativeEvent::class,
+                SystemResult::class, CheckResult::class,
+            ),
+        ),
+        View("story frames", listOf(StoryFrame::class, StoryResult::class, Rules::class, StoryDecision::class)),
+        View(
+            "adventure",
+            listOf(
+                Adventure::class, Scene::class, Choice::class, Clock::class, Npc::class, Secret::class, Faction::class,
+                Variant::class, Beat::class, Party::class,
+            ),
+        ),
+    ),
+)

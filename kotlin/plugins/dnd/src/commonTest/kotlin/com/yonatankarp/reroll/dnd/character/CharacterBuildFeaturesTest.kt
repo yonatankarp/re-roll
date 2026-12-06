@@ -92,6 +92,19 @@ class CharacterBuildFeaturesTest {
     @Test
     fun `each class is listed once in the order first taken`() {
         // Given
+        val build = buildOf(levels = listOf(level(ROGUE), level(FIGHTER), level(FIGHTER))).built()
+        val expected = listOf(ROGUE.id, FIGHTER.id)
+
+        // When
+        val actual = build.classes.map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class taken again after another keeps the place it was first taken in`() {
+        // Given
         val build = buildOf(levels = listOf(level(ROGUE), level(FIGHTER), level(ROGUE))).built()
         val expected = listOf(ROGUE.id, FIGHTER.id)
 

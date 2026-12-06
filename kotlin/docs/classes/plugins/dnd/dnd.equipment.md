@@ -1,0 +1,102 @@
+# `dnd.equipment`
+
+The classes of `com.yonatankarp.reroll.dnd.equipment`, in `plugins/dnd`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Armor` {
+        +armorClass(dexterityModifier: Int) Int
+        +slows(strength: Ability.Score) Boolean
+        +type: Armor.Type
+    }
+    class `Armor.Dexterity` {
+        <<sealed interface>>
+        +allowed(modifier: Int)* Int
+    }
+    class `Armor.Dexterity.Added` {
+        <<object>>
+        +allowed(modifier: Int) Int
+    }
+    class `Armor.Dexterity.AddedUpTo` {
+        +allowed(modifier: Int) Int
+    }
+    class `Armor.Dexterity.Ignored` {
+        <<object>>
+        +allowed(modifier: Int) Int
+    }
+    class `Armor.Type` {
+        <<enum>>
+        Light
+        Medium
+        Heavy
+    }
+    class `ArmorTraining` {
+        +covers(armor: Armor) Boolean
+        +plus(other: ArmorTraining) ArmorTraining
+        +shields: Boolean
+    }
+    class `Shield` {
+        +bonus: Int
+    }
+    class `Weapon` {
+        +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
+        +category: Weapon.Category
+        +properties: Set#lt;Weapon.Property#gt;
+        +thrown(abilities: AbilityScores, proficient: Boolean) Weapon.Attack?
+        +unarmedStrike(abilities: AbilityScores)$ Weapon.Attack
+    }
+    class `Weapon.Attack` {
+        +ability: Ability
+        +damage: Damage
+        +normalRange: Int?
+        +proficient: Boolean
+        +range: Int
+    }
+    class `Weapon.BaseDamage` {
+        <<sealed interface>>
+        +dealt(ability: Ability, larger: Boolean)* Damage
+    }
+    class `Weapon.BaseDamage.Flat` {
+        +dealt(ability: Ability, larger: Boolean) Damage
+    }
+    class `Weapon.BaseDamage.Rolled` {
+        +dealt(ability: Ability, larger: Boolean) Damage
+    }
+    class `Weapon.Category` {
+        <<enum>>
+        Simple
+        Martial
+    }
+    class `Weapon.Property` {
+        <<enum>>
+        Ammunition
+        Finesse
+        Light
+        Reach
+        Thrown
+        Versatile
+    }
+    class `Weapon.Range` {
+        +disadvantagePast: Int?
+        +long: Int
+    }
+    class `WeaponTraining` {
+        +covers(weapon: Weapon) Boolean
+    }
+    `Armor.Dexterity` <|.. `Armor.Dexterity.AddedUpTo`
+    `Armor.Dexterity` <|.. `Armor.Dexterity.Added`
+    `Armor.Dexterity` <|.. `Armor.Dexterity.Ignored`
+    `Weapon.BaseDamage` <|.. `Weapon.BaseDamage.Flat`
+    `Weapon.BaseDamage` <|.. `Weapon.BaseDamage.Rolled`
+    `ArmorTraining` --> `Armor.Type` : types
+    `Armor` *-- `Armor.Dexterity` : dexterity
+    `Armor` *-- `Armor.Type` : type
+    `WeaponTraining` --> `Weapon.Category` : categories
+    `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
+    `Weapon` *-- `Weapon.BaseDamage` : baseDamage
+    `Weapon` *-- `Weapon.Category` : category
+    `Weapon` *-- `Weapon.Property` : properties
+    `Weapon` *-- `Weapon.Range` : range
+```

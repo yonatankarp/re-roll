@@ -104,15 +104,15 @@ class AfterEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // The choice still had to go to the camp, and so does the keeper beaten.
+    // The choice still had to go on to the road, and the keeper beaten leads to the camp.
     @Test
-    fun `of the gotos of the choice and of the victory one is made`() {
+    fun `of the gotos of the choice and of the victory the victorys is made`() {
         // Given
         val won = story("won")
         val expected = followedBy(AFTER, setFlag("won"), adjustResource("gold", 1), goto("camp"))
 
         // When
-        val actual = after(theEndOf("keeper", goto("camp"), AFTER), won)
+        val actual = after(theEndOf("keeper", goto("road"), AFTER), won)
 
         // Then
         assertEquals(expected, actual)

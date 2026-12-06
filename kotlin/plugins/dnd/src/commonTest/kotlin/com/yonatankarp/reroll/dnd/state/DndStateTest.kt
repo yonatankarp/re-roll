@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,9 +10,13 @@ import kotlin.test.assertNotEquals
 class DndStateTest {
     @Test
     fun `an event changes only its own creature`() {
-        // Given
-        val state = DndState(listOf(hero(hp = 3), foe(tempHp = 2)))
-        val expected = DndState(listOf(aDyingHero(), foe(tempHp = 2)))
+        // Given: the other creature has temporary hit points, death saves, an effect and exhaustion to lose
+        val other = foe(
+            tempHp = 2, successes = 1, failures = 2, effects = listOf(conditionFrom(Condition.Prone, caster = HERO)),
+            exhaustion = 1,
+        )
+        val state = DndState(listOf(hero(hp = 3), other))
+        val expected = DndState(listOf(aDyingHero(), other))
 
         // When
         val actual = state.apply(damaged(HERO, 5))
