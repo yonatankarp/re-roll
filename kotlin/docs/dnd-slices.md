@@ -1144,7 +1144,15 @@ Owed by later slices (from D12):
 - `Item.Id`: the slice that brings an item type (D22), replacing the kernel `ContentId`s in `Actor.Inventory` and
   `TreasureFound`.
 - `traded` (buying and selling): D22. Attunement: D36.
-- Turning a fractional gold cost into `Coins` with TS's rounding (above): D21 and D13.
+- Turning a fractional gold cost into `Coins` with TS's rounding (above): D21 and D13. There is no single copper rule
+  to port: the float artefacts depend on the purse, so a cost of 0.005 gp spends 1 copper from 10 gp but none from 1
+  gp or 100 gp (`oracle-dnd-d12.ts` "round 2"). Those slices either reproduce TS's float arithmetic or record the
+  difference.
+
+After review (D12, round 2): damage leaves what a creature has spent, carries, did once this turn and has used of its
+turn (`TurnAndGearThroughOtherEventsTest`, oracle "round 2"); creatures stowing the same items in another order, or
+an item once and twice, are not the same. `mutate-dnd-d12-r2.py` (the validator's 48 mutants with D12's new tests named,
+against D12's own tests): all killed, the control mutant surviving as it should.
 
 ### Phase 3: the system (needs seam changes S1 to S5; S6 before D20)
 
