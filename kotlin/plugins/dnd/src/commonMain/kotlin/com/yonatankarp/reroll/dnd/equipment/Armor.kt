@@ -1,13 +1,26 @@
 package com.yonatankarp.reroll.dnd.equipment
 
-/** Armour worn on the body: its type, the Armor Class it gives, and how much of the wearer's Dexterity it lets in. */
-class Armor(val type: Type, private val base: Int, private val dexterity: Dexterity) {
+import com.yonatankarp.reroll.dnd.ability.Ability
+
+/**
+ * Armour worn on the body: its type, the Armor Class it gives, how much of the wearer's Dexterity it lets in, and the
+ * Strength score below which it slows its wearer, if any.
+ */
+class Armor(
+    val type: Type,
+    private val base: Int,
+    private val dexterity: Dexterity,
+    private val strength: Ability.Score? = null,
+) {
     init {
         require(base >= 1) { "Armour gives an Armor Class of at least 1, not $base" }
     }
 
     /** The Armor Class it gives a wearer with this Dexterity modifier. */
     fun armorClass(dexterityModifier: Int): Int = base + dexterity.allowed(dexterityModifier)
+
+    /** Whether a wearer with this Strength score is too weak for it and loses 10 feet of speed. */
+    fun slows(strength: Ability.Score): Boolean = this.strength != null && strength.value < this.strength.value
 
     enum class Type { Light, Medium, Heavy }
 

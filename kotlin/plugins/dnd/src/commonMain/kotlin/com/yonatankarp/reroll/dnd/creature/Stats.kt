@@ -6,16 +6,19 @@ import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** A creature's numbers as the rules work them out, and the actions it knows. */
+/**
+ * A creature's numbers as the rules work them out, the actions it knows, how many attacks its Multiattack makes, and,
+ * for a printed Multiattack, the attacks each chosen attack makes (null without one).
+ */
 class Stats internal constructor(
     override val abilities: AbilityScores,
     override val proficiency: Int,
     val maxHp: Int,
     val armorClass: Int,
-    actions: List<KnownAction>,
+    val actions: List<KnownAction>,
+    val multiattack: Int,
+    val routines: Map<KnownAction.Id, List<KnownAction.Id>>?,
 ) : Numbers {
-    val actions: List<KnownAction> = actions.toList()
-
     /** 8 plus the proficiency bonus: no creature these numbers come from casts with an ability yet. */
     override val spellSaveDc: Int get() = SPELL_SAVE_BASE + proficiency
 

@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.action
 
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.content.ContentId
+
 /** Something a creature knows how to do, and how it is named among the creature's actions. */
 class KnownAction internal constructor(val id: Id, val attack: Attack) {
     /** Which of a creature's actions it is. */
@@ -10,5 +13,17 @@ class KnownAction internal constructor(val id: Id, val attack: Attack) {
                 require(index >= 0) { "A printed action's place is 0 or more, not $index" }
             }
         }
+
+        /** An attack with a weapon the creature has to hand, named by the weapon's content. */
+        data class Wielded(val weapon: ContentId) : Id
+
+        /** A throw of a weapon the creature has to hand. */
+        data class Thrown(val weapon: ContentId) : Id
+
+        /** The Unarmed Strike every creature can make. */
+        data object UnarmedStrike : Id
+
+        /** A spell the creature knows, cast. */
+        data class Cast(val spell: Spell.Id) : Id
     }
 }

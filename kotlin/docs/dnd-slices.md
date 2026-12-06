@@ -764,10 +764,10 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   action known by its place (TS `monster:<index>`, here `KnownAction.Id.Printed(index)`), the attack bonus, and the
   damage rolled with the stat block's numbers (`Stats` implements D5's `Numbers`: 8 plus proficiency as the spell
   save DC, since a monster casts with no ability; no class levels; no scaling).
-- `Monster(armorClass, hp, abilities, proficiency, actions)`. Every other stat block field has no reader in D8
-  and is on the burn-down with the slice that reads it: speed and speeds, initiative (D14; 110 of the 333 shipped
-  stat blocks print an initiative that is not their Dexterity modifier), saves (D13), size, creature type, passives
-  and features (their slices), shapes, legendary and lair actions, `perDay`/`recharge`/`rolled`, and the text.
+- `Monster(armorClass, hp, abilities, proficiency, multiattack, actions, text)`. Every other stat block field has
+  no reader in D8 and is on the burn-down with the slice that reads it: speed and speeds, initiative (D14; 110 of the
+  333 shipped stat blocks print an initiative that is not their Dexterity modifier), saves (D13), size, creature
+  type, passives and features (their slices), shapes, legendary and lair actions, `perDay`/`recharge`/`rolled`.
   No `id` and no `Monster.Id`: nothing in D8 reads either (rule 5). They arrive with the first reader, D9a's
   `Rulebook.monster(id)` or D10's `Actor.Source.Monster(Monster.Id)`, wrapping the kernel's `ContentId` as D7's
   `CharacterClass.Id` does, without checking its kind (TS doesn't).
@@ -783,13 +783,28 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   `onHit`) have no reader until the attack slice (D13), which brings them; `rangeFeet` waits with targeting. A stat
   block whose actions are not all plain attacks (a save, a reaction, a self-targeted action) cannot be built yet; the
   YAML adapter reports it as not played yet.
-- `multiattack`, TS `multiattackRoutines` (which reads a printed Multiattack sentence) and `multiattackUses` are not
-  ported: no shipped stat block whose actions are all plain attacks prints a Multiattack sentence (`survey-dnd-d8.out`),
-  and Apparatus of the Crab and Avatar of Death, the only such stat blocks with `multiattack` above 1, have no
-  text, so their routine is TS's "none". Reading the sentence is prose parsing: it belongs with the adapter or the combat slice that picks
-  a routine, which also owes the count.
-- `KnownAction(id, attack)` has no name (nothing reads one; the UI's). The adapter must keep every printed action in
-  order, since the ids are their places.
+- Corrected after review: the first survey took a schema default (`onHit: []`, `onMiss: []`, `bonus.add: []`) for a
+  field it could not hold. Read as absent, 124 shipped stat blocks hold only plain attacks (all of them costing an
+  action), 28 of them with `multiattack` above 1, and 26 of those print a Multiattack sentence (counts 2 to 5); the
+  other two (Apparatus of the Crab, Avatar of Death) print none (`survey-dnd-d8.out`, lines ROUND1).
+- So `Monster` holds the Multiattack's count (at least 1, the schema's `min(1)`), each action's name, and the
+  printed `text`, and `Stats` carries `multiattack` and `routines`: TS `multiattackRoutines`, ported as the pure
+  function it is (`monster/MultiattackRoutines.kt`, the same regular expressions, case rules and fills), giving for
+  each chosen attack the attacks it makes, or null without a sentence. Its routines were checked
+  against TS `deriveStats` on all 28 and on made-up texts (`oracle-dnd-d8.ts`). Only attacks costing exactly an action join a routine in TS; every shipped plain attack costs an action,
+  and `Monster` holds no cost yet, so the check is not written (the cost slice, D13, brings it back). Prose is read in
+  the domain for now, as `Battlemap.of`'s map codes are: the YAML adapter slice may move it there and hand `Monster`
+  its routines. Whitespace is collapsed with the JVM's ASCII `\s` where JavaScript's also takes Unicode spaces; none
+  of the 26 texts holds one (survey). TS `multiattackUses` (the non-attack actions a routine uses) has no user while
+  every action is an attack, and waits for the first non-attack action. A hydra's living heads and `passiveAttacks`
+  (which can raise the count) are an actor's and a passive's; a fresh hydra's count equals its printed 5, pinned.
+- `KnownAction(id, attack)` has no name (nothing reads one; the UI's); the name lives on `Monster.Action`, where the
+  Multiattack sentence reads it. `Stats` keeps the lists it is given without copying: its constructor is internal and
+  only `Monster.stats()` builds one, from lists it has just made.
+- Owed by D9a: `action.Attack` (a stat block's printed bonus and damage) and `equipment.Weapon.Attack` (D6's weapon
+  attack: ability, proficiency, range, damage) are two attack models; D9a, which turns a character's weapons into
+  known actions, reconciles them.
+- The adapter must keep every printed action in order, since the ids are their places.
 - `ArmorClass` (deferred from D6): it stays an `Int`. D8 computes one inside `Monster.stats()` and nothing compares it
   with anything; there is no floor to guard (shipped ACs run 5 to 25, a made-up one of `Int.MIN_VALUE` is accepted by
   TS, and D6's made-up armour gave 0). D13, where an attack roll meets it, decides whether a type earns its place.
@@ -798,6 +813,40 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   made-up stat blocks fed through TS content (printed AC beaten by Dexterity, a tie, the lowest AC, 1 Hit Point,
   proficiency 0 and 9, the largest Hit Points, flat bonuses 1, 30 and -3, a bonus-only damage, two kinds of damage).
 - Mutation: 24 mutants, all killed. None equivalent.
+- After review, mutation again (`mutate-dnd-d8.py`, `mutate-dnd-d8-r1.out`, `-r1b.out`): 46 mutants over `Monster`,
+  `Stats` and the routines. Seven survived the first run and were killed by new made-up texts (a full stop with no
+  space after it, six of an attack, a count in capitals, no room for the others, more named than the count with
+  others left, names in another case) and by a list passed straight to `Monster`. One is equivalent: dropping "the
+  chosen attack is among the fixed ones" from "fixed ones and nothing left to fill", since a chosen attack in its
+  clause and not fixed is among the free ones, which are then not empty.
+- Rules update (rule 7, 9 and 12, after the engine track's D5 to D8 review): the merge follows upstream and drops
+  `Monster.Id` (no reader). The round-1 tests are rewritten as scenarios named by behaviour, with no reference to
+  the TypeScript in any `.kt`. The generated fixture of 28 stat blocks and the generated routine table are gone. The
+  routines are pinned by `MultiattackRoutinesTest` (one Bite and three Claws, a ranged copy used in any combination,
+  an "or" between counts, more counted than the Multiattack makes with and without another named, no room left, six
+  of an attack, counts and names in any case, a name only as a whole word, a name ending in a sign) and
+  `MultiattackSentenceTest` (no text, the heading only as written, a full stop with no space after it, a sentence
+  over lines and spaces), on the shipped Xorn and Guard Captain (their printed text kept from their actions on) and
+  made-up beasts; every expected routine is TS's for the same text (`oracle-dnd-d8.ts`, rows `MULTI`). Each test was
+  kept only where it alone kills a planted defect (`mutate-dnd-d8-who.py`, outputs `who-a.out` to `who-c.out`): the
+  black bear, the scout, "an attack the sentence does not name is made once", "a sentence naming no attack", "more
+  counted than the count are all made", "names in any case" (merged with counts) and "the sentence may end the text"
+  killed nothing the others did not, and went. `Stats`'s own numbers are pinned in `creature/StatsTest`, its spell
+  save DC at proficiency -1, 0 and 9. Mutation over the rewritten tests: 49 mutants, 48 killed, the one equivalent as
+  above.
+- Validator round 2: five survivors of the validator's own mutants are killed by scenarios TS answers the same way
+  (`oracle-dnd-d8.ts`, rows `r2-`): an "or" between counts capitalised, an "or" with no comma before it, three
+  others filling the room in turn from the chosen one, an attack named in two routines taking the first, a tab after
+  the heading; a sixth (the sentence read greedily to the last full stop) by "the sentence ends at its first full stop
+  followed by a space". An action's name is refused only when empty, as the schema's `min(1)` (it was refused when
+  blank, which TS takes). The validator's 33 mutants (`mutate-dnd-d8-val.py`, the validator's script pointed at this
+  worktree) are all killed but one equivalent: lower-casing the names handed to the routines, since every name is
+  matched without regard to case and the ranged copy compares two names changed alike.
+- Tidy after round 4: an action named only by a space is built and keeps its name (pinned). Two of the validator's
+  mutants survive and are equivalent on every shipped text: taking a clause by "the first that names the attack
+  freely, else the first that counts it" instead of "the first that counts or names it" differs only when one attack
+  is counted in one routine and named freely in another, which none of the 26 shipped sentences does; and letting
+  the space after a count word be missing (`"($NUMBERS) ?"`) differs only for a count word glued to a name.
 
 **D9a. A character's statistics: martial level 1 to 3.** Size M.
 Scope: `Stats` for a character: abilities, proficiency, AC from worn gear, speed, saves, skills, weapon actions
@@ -816,6 +865,107 @@ Oracle: full `deriveStats` JSON for the two pregens at levels 1, 2, 3 (TS `level
 Edge cases: expertise doubles proficiency; two-weapon and versatile actions listed once each; armour without
 training (`untrainedArmor`); an unequipped (stowed) weapon gives no action.
 
+Deviations (D9a as built, branch `claude/kotlin-dnd-rules`; oracle `oracle-dnd-d9a.ts`/`.out` run from the worktree,
+mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
+- What the oracle shows: TS `deriveStats` of the fighter and rogue pregens (Human, their gear, levels 2 and 3 spliced
+  on with the subclass answer at 3) at levels 1, 2 and 3, and an ablation that empties each feature's passives in turn
+  and compares the fields this slice owns (abilities, proficiency, AC, speed, saves, skills, expertise, untrained
+  armour, the weapon and unarmed actions with their bonus and damage). Of 55 feature-and-level pairs, only Defense
+  changes any of them (+1 AC in armour, at each of the fighter's levels); the other 52 change nothing. Levels 2 and 3
+  of either class grant nothing that moves these numbers.
+- Packages: new `feature` (`Feature`, `Feat`, `Passive`), reading nothing. `character` gains `Character`,
+  `Equipped` and `Species` and now reads `action`, `equipment` and `feature` as well. No cycle.
+- `Passive` has one variant, `ArmorClassInArmor(bonus)` (TS `modifier: bonus to ac, armor: any`), the only passive
+  the ablation shows moving a number here. `Feature(passives)` and `Feat(grants)` hold only what reaches it: the
+  fighter's Fighting Style answer names the Defense feat, which grants the Defense feature. No `Feature.Id`,
+  activations or `ResourceDef`: Second Wind, Action Surge, Alert, Steady Aim and their pools change no number here
+  and arrive with the slice that plays features' actions; initiative (Alert), resources, scaling, the passives
+  list, Remarkable Athlete, Second-Story Work and the rest likewise. No `Rulebook`: nothing in D9a resolves an id
+  (the build takes its content, as D7's does); it arrives with the first lookup by id, the YAML adapter or D14.
+- `CharacterBuild.Answer` gains `Expertise(skills)` (TS `skills` with `expertise: true`: those skills are proficient
+  too) and `Feats(feats)`. The build gives `expertise`, `passives` (what the features of every feat answered do) and
+  `classes` (each class once, in the order first taken). Class grants, species traits and the background's feat give
+  no passive here, so they are not modelled; nor is the `Subclass` answer (Champion and Thief at level 3 change
+  nothing here). "Expertise doubles the proficiency bonus" is the check bonus, not a number of the sheet: it waits for
+  the checks slice, which reads `expertise`.
+- `CharacterClass` gains `weaponTraining` and `armorTraining` (D6's types, from the class's `weapons`,
+  `martialWeaponProperties` and `armor`). The character is proficient with a weapon when any class covers it, and
+  trained with an armour type or shields when any class is (`ArmorTraining.plus`), as TS unions every class's.
+- `Character(build, species, equipped)` is the character as it plays. It gives:
+  - `proficiency`: the bonus at the sum of all class levels.
+  - `armorClass`: D6's `armorClass` over the best of the armours worn (10 plus Dexterity without any) with the best
+    shield held, plus `ArmorClassInArmor` bonuses while any armour is worn. TS takes the best base and the best
+    shield the same way (pinned with two armours and two shields).
+  - `untrainedArmor`: any armour worn of a type the classes together don't train.
+  - `speed`: the species' speed, 10 less when any armour worn asks more Strength than the score (`Armor.strength`,
+    owed by D6), never below 0. Carrying weight (TS `encumberedSpeed`, capacity 15 times Strength) is not here:
+    items have no weight yet, and no pregen comes near its capacity; it arrives with the carrying slice.
+  - `actions`: each weapon to hand once (two daggers give one), in the order given, its throw right after it, then
+    the Unarmed Strike; a weapon is swung in both hands unless a shield is held, trained in shields or not.
+  Abilities, Hit Points, saving throws, skills and expertise are the build's.
+- D8's two attack models are reconciled the D8 way: a weapon's `Weapon.Attack` becomes an `action.Attack(bonus,
+  damage)`, the bonus being the proficiency bonus when proficient plus the ability's modifier (TS `attackBonus`'s
+  computed branch, no item bonuses, exhaustion or ordeal). Range and normal range stay on `Weapon.Attack`: targeting
+  is not yet on a known action (D13 brings it for monsters and characters alike). `KnownAction.Id` gains
+  `Wielded(weapon)`, `Thrown(weapon)` and `UnarmedStrike` (TS `weapon:<item>`, `throw:<item>`, `unarmed-strike`).
+  Feature actions, which TS lists between the weapons and the Unarmed Strike, are not here.
+- `Equipped` is what is on and to hand: `Wielded(id, weapon)`, `Worn(armor)`, `Held(shield)`. Stowing is the
+  inventory's (TS `equipped`, the inventory without the stowed, one copy per stowed entry): the caller hands over
+  what is equipped. Gear that is no weapon, armour or shield (thieves' tools) is not handed over.
+- `Species(speed)`: the walking speed only; traits arrive with the first trait that moves a number.
+- The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
+  scaling tables, and `ScalingKey` refuses TS's `mod:<ability>` keys); its weapons' damage reads only ability
+  modifiers. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
+  `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both stay owed.
+- `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; it defaults to null so
+  the D6 tests the engine track is reworking need no change. Only chain mail asks Strength in
+  the shipped srd52 equipment (13).
+- Test fixtures: `CharacterClass` fixtures carry every transcribed class's weapon and armour training; the fighter
+  pregen answers Defense, the rogue pregen answers its expertise as `Expertise`. D7's `Pregens.kt`, `Srd.kt` and
+  `BuildFixture.kt` changed for that; `CharacterBuildTest` (being reworked upstream) did not.
+- Tests are scenarios on the fighter and rogue: armour class, armour training, speed, proficiency, weapon actions,
+  and the build's expertise, feats and classes. Each test kills at least one planted defect; four that killed none
+  went (a shield without training, which D6 pins; the rogue's leather; trained armour not untrained; the species'
+  speed). Mutation: 29 mutants, all killed, none equivalent.
+- After review (D9a, round 1; the validator's 41 mutants in `mutate-dnd-d9a-val.py`, pointed at this worktree, and
+  its oracle rows `val-dnd-d9a-oracle2.out`/`oracle3.out`, checked against `oracle-dnd-d9a.ts`, rows `R1`):
+  - A feature counts once however often it is granted (TS gathers features as a set): Defense answered at levels 1
+    and 2 gives 17 in chain mail, not 18. So `Feature` gains its `Id` (the kernel's `ContentId`), which the build's
+    `passives` dedupe by. `Feat(grant)` holds at most one feature: every srd52 feat grants none or one (18 one, 2
+    none), so the list shape went (rule 5).
+  - Every best-of, any and first question is tested with the deciding element first, in the middle and last: the
+    best armour, the best shield, untrained armour and armour too heavy (`CharacterBestOfTest`), and the classes'
+    training whichever class comes first (fighter then rogue, rogue then fighter).
+  - New scenarios: a fighter 1 and rogue 3 still at proficiency +2; the rogue's spear beside a shield it isn't
+    trained with (both d6, a shield held keeps the weapon in one hand whatever the training); a trident thrown
+    without training (-1, d8); Defense answered at level 2 only, and after Alert in the same answer; expertise
+    answered on a later class's level; two weapons alike but of different content listed apart; the fighter and the
+    rogue at level 3.
+  - `Armor.strength` is an `Ability.Score?` (rule 12). The answers' and the feature's lists are pinned as copies.
+    `Character` no longer keeps what it is handed: every number is worked out as it is built, so a stored copy had
+    no reader (the validator's last mutant, aliasing it, is gone with it).
+  - Tests name actions by their typed ids, not by printed strings, and each asserts one behaviour.
+  - Mutation: the validator's 41 mutants all killed by D9a's own test classes but the one whose line is gone; my own
+    29 all killed.
+- Owed by later slices (from D9a: what D5 to D8 handed it and it did not deliver):
+  - `Item` and `Item.Id`, the Rulebook's lookups by id with `Background.Id` and `Monster.Id`: the YAML adapter slice
+    or D14, whichever first resolves an id.
+  - `armorDexMax` passives, `acFormula`s (Mage Armor, Unarmored Defense) and other flat AC bonuses: the slice that plays
+    the first feature or effect granting one (D21 for Mage Armor).
+  - Armour and weapon training from feats (Lightly/Moderately/Heavily Armored, Martial Weapon Training): the slice
+    that models those feats.
+  - D7's list: `scoreIncrease` passives (scores past 20), `skillProficiency` and `allSkills`, `saveProficiency` and
+    Resilient, the `tools` answer naming a skill, deriving `pactMagic` from the class's grants, and `casterLevel`'s
+    third rounded down for subclass slots: each with the first content that needs it (an Epic Boon, a Skilled feat,
+    Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
+  - D5: `Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers` (class scaling tables,
+    `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
+    reader: the slice that plays extra damage on a hit.
+  - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
+    and proficiency): D13.
+  - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
+    when those tests next change.
+
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip
 scaling tier, and spell actions for the SRD cleric and wizard pregens through level 3.
@@ -830,6 +980,43 @@ only attack cantrips and slot counts; decide when the slice starts.)
 Oracle: `deriveStats` for cleric and wizard pregens at 1, 2, 3: `slots`, `spellAbility`, action ids, save DC.
 Edge cases: cantrip dice at level 5 boundary (tier function tested to 17 even if the pregens stop at 3); a spell
 on two class lists; prepared count; a ritual.
+
+Deviations (D9b as built, branch `claude/kotlin-dnd-rules`; oracle `oracle-dnd-d9b.ts`/`.out` run from the worktree,
+mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
+- Decided at the start (Q10, rule 5): no `Activation.Resolution.Save`/`Automatic` is held. Of the pregens' spells
+  through level 3, only those that make a spell attack are modelled: Fire Bolt and Ray of Frost (wizard cantrips),
+  Guiding Bolt (cleric 1) and Acid Arrow (the wizard's level 3 pick here). Sacred Flame and Sleep (saves), Guidance,
+  Light, Bless, Cure Wounds, Healing Word, Shield of Faith, Aid, Lesser Restoration (the Life Domain's), Magic
+  Missile, Shield, Mage Armor and Comprehend Languages are owed to D21, which interprets saves and automatic effects;
+  the YAML adapter reports them as not played yet until then. So `spellMod` (Cure Wounds, Healing Word) is still
+  owed, now to D21, and Mage Armor's Armor Class with it.
+- `Spell(id, level, dice, type, upgrade)` in `spellcasting`: the damage a hit deals and, for a cantrip, the dice it
+  adds at each tier (TS `cantrip.perTier.addDice`). `Spell.Level` is 0 to 9; `Spell.Id` wraps the kernel's
+  `ContentId`. Not here: school, classes ("a spell on two class lists"), duration, casting time, ritual, range
+  (targeting, D13) and a higher slot's dice (`upcast`, with casting from a slot); none has a reader. Deliberate
+  difference: only a cantrip may carry an upgrade (TS reads `cantrip` on a cantrip only and ignores it elsewhere).
+- `CantripTier` is the closed set of four (TS `cantripTier`, 0 to 3), at the character's level with all its classes
+  counted. A cantrip's dice grow by the upgrade's dice once for each tier, but only when the upgrade rolls the same
+  die (TS `addDice`; pinned with a made-up 1d10 cantrip adding 1d6, which stays 1d10, and one of 1d6 adding 2d6,
+  which is 3d6 at level 5).
+- `CharacterClass` gains `spellcastingAbility` (TS `spellcasting.ability`; no srd52 subclass casts). The character's
+  `spellAbility` is that of the casting class with the most levels, the first taken of equals (TS sorts its classes
+  by level, a stable sort); `spellSaveDc` is 8 plus the proficiency bonus and that modifier, `spellAttackBonus` the
+  proficiency bonus and that modifier (no item bonuses yet). A character with no casting class has none and keeps the
+  bare 8 plus proficiency, as TS.
+- `CharacterBuild.Answer.Spells(spells)`; the build gives `spells`, once each in the order answered. The character
+  casts each after the Unarmed Strike (TS lists spells after its other actions; feature actions, between, are still
+  not here), at plus its spell attack bonus, and casts none while wearing armour it isn't trained with (TS skips the
+  spells then).
+- Not read: the prepared count (TS's `preparedSpells` scaling limits creation, not the sheet), rituals, the Subclass
+  answer (the Life Domain's spells are not attacks; the Evoker's level 3 features change no number here), and TS's
+  `mod:<ability>` scaling keys (no spell attack through level 3 reads one).
+- Fixtures: the cleric and wizard pregens answer their attack spells, the wizard's level 2 Scholar answer is now
+  `Expertise(Arcana)`, and the wizard runs to level 5 (two levels with no answers) for the cantrip tier. Every class
+  fixture carries its spellcasting ability from srd52.
+- Tests: `CantripTierTest`, `SpellTest`, `CharacterSpellcastingTest`, `CharacterSpellActionsTest`. Mutation: 27
+  mutants, every one killed by these four classes alone; one survived the first run (an upgrade's count read as 1)
+  and the made-up 2d6 upgrade killed it. Each test kills at least one mutant; none killed nothing.
 
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 
@@ -850,6 +1037,52 @@ Edge cases: temp hp absorbs first; damage while down adds a failure, two on a cr
 failures; damage un-stabilises; healing from 0 clears death saves; temp hp keeps the larger, never adds; three
 successes stabilise; natural 20 revives at 1 hp; hp never below 0 nor above max (max comes from `Stats`: the
 event carries the capped amount, per "payloads carry outcomes").
+
+Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d10.ts`/`.out`, generator
+`gen-dnd-d10.py`, mutants `mutate-dnd-d10.py`):
+- Package `state` (`Actor`, `DndEvent`, `DndState`), reading `health` (`DeathSave`) and the kernel's `ActorId`,
+  `SystemState` and `SystemEvent`, all used as they are: no seam change was needed.
+- Only what the five events fold is modelled. `Actor` is `id` (the kernel's `ActorId`), `side`, `hp`, `tempHp` and
+  `deathSaves`. Not here: `source` (nothing folded here reads it; `Character(build)` and `Monster(Monster.Id)` come
+  with the slice that first reads one, D14 or D9a, and D8's `Monster.Id`), `position` (movement), `name` (the UI's),
+  and the state's `difficulty` (D17 reads it). `freshActor` is not here either: no event here adds an actor, so a
+  `DndState` is built from its actors (the slice that adds them, D14's fight start or the character choice, brings
+  it). `hpSet` (a creature splitting in two keeps half its Hit Points, `combat/reactions.ts`) comes with that reaction. `unconscious` is left out: it
+  adds the Unconscious condition to `isDown`, so it comes with conditions (D11).
+- `isDown` is 0 Hit Points, `isDead` 0 Hit Points and an enemy or three failures, `isStable` as TS. TS's other
+  branches (an effect that keeps a creature fighting at 0, exhaustion 6, summons, called monsters and familiars)
+  come with their slices.
+- Deliberate differences from TS:
+  - Death save counts stop at three. TS counts on (a natural 1 at two failures makes four, a stable character's
+    success makes four). The rules' readers play the same: `isDead` and `isStable` ask for three or more,
+    `combat/actions.ts` adds a roll's failures and compares with three, and `actions/policy.ts` sorts by failures only
+    among the dying (`dyingNow`, under three). The sheets differ: `ui/print-sheet.ts` `ticks` draws one dot per
+    count, so TS can print four to six, and `ui/official-sheet.ts` ticks boxes while the index is under the count
+    (the same at three or more). Pinned by the marked rows. The slice that brings `fightingOn` with `delayDeath`
+    (Rage beyond Death) must revisit the 0 to 3 bounds: TS keeps counting failures past three while the creature
+    fights on.
+  - `Healed` carries the amount already kept under the maximum (TS carries `amount` and `max` and caps in the
+    reducer), as the plan says. TS can lower Hit Points above a lowered maximum by healing; that needs
+    `maxHpReduced`, which is not here.
+  - Hit Points and Temporary Hit Points are never below 0, and an event's amount never below 0 (TS: any integer).
+  - `Damaged` has no damage type: nothing folded reads it.
+- Kept as TS: an event for an actor not in the state fails (`checkNotNull`, TS throws "Unknown actor"): the rules
+  only make events for their own actors, so it is a fault, not an outcome. Massive damage sets three failures even
+  above 0 Hit Points or on an enemy; healing by 0 clears death saves; `Stabilized` sets three successes even above 0.
+  A dying enemy takes no failure from damage, but a death save rolled for one still counts (TS's reducer does not
+  ask the side).
+- `DeathSaveRolled(counts, total)` applies D3's `DeathSave.of`, as TS's reducer does; `counts` is the roll the d20
+  counts as (TS `counts ?? natural`). The natural roll itself is the log's, not the state's.
+- Healing past `Int.MAX_VALUE` Hit Points fails (`check`) instead of wrapping round.
+- Mutation: 35 mutants, 33 killed at first; one more after a new oracle row (a stable character taking massive
+  damage loses its successes too). One survives and is equivalent: adding the hit's failures on top of massive
+  damage's three, which the cap at three leaves at three.
+
+After review (D10, round 1): seven oracle rows for starting states the table lacked (a stable actor with one or two
+failures taking damage restarts at the hit's failures; healing while up clears death saves; `Stabilized` on a dead
+party member makes it stable; a natural 20 above 0 Hit Points sets 1; an enemy at 0 and a dead party member revive
+on a natural 20). Damage asks whether the actor was at 0 Hit Points (TS `wasDown`), not `isDown`, which will grow.
+`mutate-dnd-d10-b.py`: the validator's six survivors and fresh mutants on the changed code, every one killed.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with

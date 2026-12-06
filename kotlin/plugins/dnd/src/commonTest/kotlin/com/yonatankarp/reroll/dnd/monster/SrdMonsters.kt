@@ -14,35 +14,67 @@ fun printed(dice: String?, bonus: Int?, type: DamageType) = Damage(
     type,
 )
 
-// The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers
-// and attacks only (passives, speeds, size, type and the rest arrive with the slices that read them).
+/** A printed action: its name and the attack it makes. */
+fun action(name: String, bonus: Int, vararg damage: Damage) = Monster.Action(name, Attack(bonus, damage.toList()))
+
+// The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
+// the attacks and the Multiattack (passives, speeds, size, type and the rest arrive with the slices that read them).
+// A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
+// keeps none.
 object SrdMonsters {
     val goblinWarrior = Monster(
-        15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2,
+        15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
         listOf(
-            Attack(4, listOf(printed("1d6", 2, DamageType.Slashing))),
-            Attack(4, listOf(printed("1d6", 2, DamageType.Piercing))),
+            action("Scimitar", 4, printed("1d6", 2, DamageType.Slashing)),
+            action("Shortbow", 4, printed("1d6", 2, DamageType.Piercing)),
         ),
+        null,
     )
     val goblinChief = Monster(
-        15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2,
-        listOf(Attack(4, listOf(printed("1d6", 2, DamageType.Slashing)))),
+        15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,
+        listOf(action("Scimitar", 4, printed("1d6", 2, DamageType.Slashing))),
+        null,
     )
     val commoner = Monster(
-        10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2,
-        listOf(Attack(2, listOf(printed("1d4", null, DamageType.Bludgeoning)))),
+        10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2, 1,
+        listOf(action("Club", 2, printed("1d4", null, DamageType.Bludgeoning))),
+        null,
     )
+    val giantFly = Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null)
     val apparatusOfTheCrab = Monster(
-        20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0,
-        listOf(Attack(8, listOf(printed("2d6", null, DamageType.Bludgeoning)))),
+        20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
+        listOf(action("Claw", 8, printed("2d6", null, DamageType.Bludgeoning))),
+        null,
     )
     val avatarOfDeath = Monster(
-        20, 50, abilityScores(16, 16, 16, 16, 16, 16), 3,
+        20, 50, abilityScores(16, 16, 16, 16, 16, 16), 3, 2,
         listOf(
-            Attack(30, listOf(printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic))),
+            action(
+                "Reaping Scythe", 30, printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic),
+            ),
         ),
+        null,
     )
-    val giantFly = Monster(
-        11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, emptyList(),
+    val xorn = Monster(
+        19, 84, abilityScores(17, 10, 22, 11, 10, 11), 3, 4,
+        listOf(
+            action("Bite", 6, printed("4d6", 3, DamageType.Piercing)),
+            action("Claw", 6, printed("1d10", 3, DamageType.Slashing)),
+        ),
+        "Actions Multiattack. The xorn makes one Bite attack and three Claw attacks. Bite. Melee Attack Roll: +6, " +
+            "reach 5 ft. Hit: 17 (4d6 + 3) Piercing damage. Claw. Melee Attack Roll: +6, reach 5 ft. Hit: 8 " +
+            "(1d10 + 3) Slashing damage.\nBonus Actions Charge. The xorn moves up to its Speed or Burrow Speed " +
+            "straight toward an enemy it can sense.",
+    )
+    val guardCaptain = Monster(
+        18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
+        listOf(
+            action("Javelin", 6, printed("3d6", 4, DamageType.Piercing)),
+            action("Javelin (ranged)", 6, printed("3d6", 4, DamageType.Piercing)),
+            action("Longsword", 6, printed("2d10", 4, DamageType.Slashing)),
+        ),
+        "Actions Multiattack. The guard makes two attacks, using Javelin or Longsword in any combination. " +
+            "Javelin. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing " +
+            "damage. Longsword. Melee Attack Roll: +6, reach 5 ft. Hit: 15 (2d10 + 4) Slashing damage.",
     )
 }
