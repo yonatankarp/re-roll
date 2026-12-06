@@ -16,18 +16,17 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
 private val AT_THE_GOBLIN =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").map {
-        attackOption(it, GOBLIN, "unhurt")
-    }
+    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
+        SECOND_WIND_OPTION + attackOption("unarmed-strike", GOBLIN, "unhurt")
 private val AT_THE_FIGHTER = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") }
 private val A_WALL_DOWN_COLUMN_3 = terrainOf(List(30) { ".".repeat(30) }.marked('#', *(0..4).map { Square(3, it) }.toTypedArray()))
 
 private fun aBlindedGoblin(id: ActorId = GOBLIN) = aGoblin(id, effects = listOf(given(Condition.Blinded, by = PLAYER)))
 
-private val AT_THREE_GOBLINS =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").flatMap { key ->
-        listOf(GOBLIN, GOBLIN_2, GOBLIN_3).map { attackOption(key, it, "unhurt") }
-    }
+private fun atThreeGoblins(key: String) = listOf(GOBLIN, GOBLIN_2, GOBLIN_3).map { attackOption(key, it, "unhurt") }
+
+private val AT_THREE_GOBLINS = atThreeGoblins("weapon:srd52:item/longsword") +
+    atThreeGoblins("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION + atThreeGoblins("unarmed-strike")
 
 /** The fighter on 5,5 with three goblins beside it, on 5,4, 6,4 and 4,4 in turn. */
 private fun theFighterAmong(first: Actor, second: Actor, third: Actor) = anArena(
@@ -57,7 +56,7 @@ class HideChoiceTest {
     fun `the fighter with no foe standing may hide`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 0) to Square(5, 4))
-        val expected = listOf(moveOption(30)) + THE_PLAYERS_TACTICS + HIDE_OPTION + PASS
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(30)) + THE_PLAYERS_TACTICS + HIDE_OPTION + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -71,7 +70,7 @@ class HideChoiceTest {
         // Given
         val half = terrainOf(List(30) { ".".repeat(30) }.marked('h', Square(3, 2)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = half)
-        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt"), moveOption(30)) +
+        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt"), SECOND_WIND_OPTION, moveOption(30)) +
             THE_PLAYERS_TACTICS + PASS
 
         // When
@@ -87,7 +86,7 @@ class HideChoiceTest {
         val fight = anArena(
             thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = A_WALL_DOWN_COLUMN_3,
         )
-        val expected = listOf(moveOption(30)) + THE_PLAYERS_TACTICS + HIDE_OPTION + PASS
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(30)) + THE_PLAYERS_TACTICS + HIDE_OPTION + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -103,7 +102,7 @@ class HideChoiceTest {
             thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), aGoblin(GOBLIN_2) to Square(1, 8),
             terrain = A_WALL_DOWN_COLUMN_3,
         )
-        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt"), moveOption(30)) +
+        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt"), SECOND_WIND_OPTION, moveOption(30)) +
             THE_PLAYERS_TACTICS + PASS
 
         // When
@@ -161,7 +160,8 @@ class HideChoiceTest {
         val fight = anArena(
             anAlly() to Square(5, 6), thePlayer(SRD_FIGHTER) to Square(9, 9), aBlindedGoblin() to Square(5, 5),
         )
-        val expected = listOf(attackOption("unarmed-strike", GOBLIN, "unhurt"), moveOption(30)) + THE_PLAIN_TACTICS + PASS
+        val expected = listOf(secondWindOption(ALLY), attackOption("unarmed-strike", GOBLIN, "unhurt"), moveOption(30)) +
+            THE_PLAIN_TACTICS + PASS
 
         // When
         val actual = fight.offeredTurn()

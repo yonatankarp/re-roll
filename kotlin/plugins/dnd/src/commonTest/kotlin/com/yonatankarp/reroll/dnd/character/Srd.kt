@@ -12,12 +12,17 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D10
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D6
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
+import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FULL_CASTER
 import com.yonatankarp.reroll.dnd.spellcasting.HALF_CASTER
@@ -31,8 +36,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 fun classId(text: String) = CharacterClass.Id(requireNotNull(ContentId.parse(text)))
 
 /**
- * A class for a test: a d8, no saving throws, 20 levels without slots, simple weapons only, no armour and no
- * spellcasting, unless the test says otherwise.
+ * A class for a test: a d8, no saving throws, 20 levels without slots, simple weapons only, no armour, no
+ * spellcasting, and no features or scaling numbers, unless the test says otherwise.
  */
 fun characterClass(
     id: String = "test:class/plain",
@@ -43,7 +48,9 @@ fun characterClass(
     weapons: WeaponTraining = SIMPLE_WEAPONS,
     armor: ArmorTraining = NO_ARMOR,
     spellcasting: Ability? = null,
-) = CharacterClass(classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting)
+    grants: Map<Level, List<Feature>> = emptyMap(),
+    scaling: Map<Level, Map<ScalingKey, Int>> = emptyMap(),
+) = CharacterClass(classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting, grants, scaling)
 
 private val SIMPLE_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple), null)
 private val ALL_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null)
@@ -56,9 +63,30 @@ private fun byLevel(rows: List<SpellSlots>) = rows.withIndex().associate { (inde
 
 private val NO_SLOTS = byLevel(List(20) { SpellSlots.None })
 
+/** The Fighter's secondWind and actionSurge at each of its 20 levels. */
+private val FIGHTER_SCALING = (1..20).associate { level ->
+    val secondWind = when {
+        level >= 10 -> 4
+        level >= 4 -> 3
+        else -> 2
+    }
+    val actionSurge = when {
+        level >= 17 -> 2
+        level >= 2 -> 1
+        else -> null
+    }
+    Level.of(level) to listOfNotNull(
+        ScalingKey.of("secondWind") to secondWind,
+        actionSurge?.let { ScalingKey.of("actionSurge") to it },
+    ).toMap()
+}
+
+/** The Fighter, granting Second Wind at level 1, and Action Surge and Tactical Mind at level 2. */
 val FIGHTER = characterClass(
     "srd52:class/fighter", D10, setOf(Strength, Constitution),
     weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM, HEAVY), shields = true),
+    grants = mapOf(Level.of(1) to listOf(SECOND_WIND), Level.of(2) to listOf(ACTION_SURGE, TACTICAL_MIND)),
+    scaling = FIGHTER_SCALING,
 )
 val ROGUE = characterClass(
     "srd52:class/rogue", D8, setOf(Dexterity, Intelligence),

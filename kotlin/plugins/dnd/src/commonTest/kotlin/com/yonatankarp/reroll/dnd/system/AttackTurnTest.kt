@@ -135,7 +135,7 @@ class AttackTurnTest {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:b0", PLAYER, "Round 1: player's turn (12 HP).",
-            listOf(Option(Option.Id("move"), "Move (30 ft left)"), TurnChoice.Pass.option),
+            listOf(SECOND_WIND_OPTION, Option(Option.Id("move"), "Move (30 ft left)"), TurnChoice.Pass.option),
         )
 
         // When

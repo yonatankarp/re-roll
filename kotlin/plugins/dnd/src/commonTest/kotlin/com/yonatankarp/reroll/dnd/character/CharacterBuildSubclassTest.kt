@@ -1,7 +1,10 @@
 package com.yonatankarp.reroll.dnd.character
 
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.rest.Rest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,11 +15,12 @@ private fun criticalRangesOf(build: CharacterBuild) = build.passives.filterIsIns
 
 class CharacterBuildSubclassTest {
     @Test
-    fun `the champion at level 3 gains improved critical after what its feats give`() {
+    fun `the champion at level 3 gains improved critical and remarkable athlete after what its feats and class give`() {
         // Given
         val expected = listOf(
             Passive.InspirationAfterRest(Rest.Long), Passive.SavageAttacker, Passive.ArmorClassInArmor(1),
-            Passive.ProficiencyToInitiative, Passive.CriticalRange(face(19)),
+            Passive.ProficiencyToInitiative, Passive.RescuedCheck(DiceExpression.of("1d10"), Pool.of("second-wind")),
+            Passive.CriticalRange(face(19)), Passive.InitiativeAdvantage, Passive.AdvantageOnChecks(Skill.Athletics),
         )
 
         // When

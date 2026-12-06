@@ -14,9 +14,8 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
 private val AT_THE_GOBLIN =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").map {
-        attackOption(it, GOBLIN, "unhurt")
-    }
+    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
+        SECOND_WIND_OPTION + attackOption("unarmed-strike", GOBLIN, "unhurt")
 private val AT_THE_FIGHTER = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") }
 
 class GrappleChoiceTest {
@@ -79,7 +78,7 @@ class GrappleChoiceTest {
     fun `a goblin 10 feet off can be neither grappled nor shoved`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt"), moveOption(30)) +
+        val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt"), SECOND_WIND_OPTION, moveOption(30)) +
             THE_PLAYERS_TACTICS + PASS
 
         // When
@@ -109,9 +108,9 @@ class GrappleChoiceTest {
         // Given
         val held = thePlayer(SRD_FIGHTER, effects = listOf(grappledBy(GOBLIN), grappledBy(GOBLIN_2)))
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4))
-        val attacks = listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").flatMap { key ->
-            listOf(GOBLIN, GOBLIN_2).map { attackOption(key, it, "unhurt") }
-        }
+        fun atBoth(key: String) = listOf(GOBLIN, GOBLIN_2).map { attackOption(key, it, "unhurt") }
+        val attacks = atBoth("weapon:srd52:item/longsword") + atBoth("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION +
+            atBoth("unarmed-strike")
         val expected = attacks + DODGE_OPTION + escapeOption(GOBLIN, 9, "tactic:grapple") +
             escapeOption(GOBLIN_2, 9, "tactic:grapple") + DISENGAGE_OPTION + grapplingAndShoving(GOBLIN) +
             grapplingAndShoving(GOBLIN_2) + PASS
@@ -128,7 +127,7 @@ class GrappleChoiceTest {
         // Given
         val held = thePlayer(SRD_FIGHTER, effects = listOf(grappledBy(GOBLIN))).copy(budget = ACTION_SPENT)
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(PASS)
+        val expected = listOf(SECOND_WIND_OPTION, PASS)
 
         // When
         val actual = fight.offeredTurn()

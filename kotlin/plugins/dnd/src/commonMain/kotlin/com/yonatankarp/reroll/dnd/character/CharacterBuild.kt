@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
 import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
@@ -155,16 +157,23 @@ class CharacterBuild private constructor(
     val classLevels: Map<CharacterClass.Id, Level>
 
     /**
-     * What the features of the background's feat, of every feat answered and of each subclass up to its class's level
-     * do all the time, each feature once however often it is granted.
+     * Every feature the character has, each once however often it is granted, in the order first granted: the
+     * species' traits, the background's feat's, then level by level what the class grants at it, then the feats
+     * answered there and the subclass's features up to its class's level.
      */
+    val features: List<Feature>
+
+    /** What the features do all the time, feature by feature. */
     val passives: List<Passive>
+
+    /** Each scaling number of the class tables, as the last level taken that gives it says. */
+    val scaling: Map<ScalingKey, Int>
 
     /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
     val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
         when (passive) {
             is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
-            is Passive.InspirationAfterRest,
+            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             -> 0
             Passive.ProficiencyToInitiative -> proficiency
         }
@@ -206,6 +215,7 @@ class CharacterBuild private constructor(
         val reached = mutableMapOf<CharacterClass.Id, Level>()
         val casters = mutableMapOf<CharacterClass.Id, SpellSlots.Caster>()
         var last = SpellSlots.None
+        val numbers = mutableMapOf<ScalingKey, Int>()
         for (entry in levels) {
             val characterClass = entry.characterClass
             val level = Level.of((reached[characterClass.id]?.value ?: 0) + 1)
@@ -213,20 +223,27 @@ class CharacterBuild private constructor(
             val own = characterClass.levels.getValue(level)
             if (!own.isEmpty) last = own
             if (!own.isEmpty && !characterClass.pactMagic) casters[characterClass.id] = SpellSlots.Caster(own, level)
+            numbers += characterClass.scalingAt(level)
         }
         classLevels = reached.toMap()
+        scaling = numbers.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
-        passives = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
-            entry.answers.flatMap { answer ->
+        val taken = mutableMapOf<CharacterClass.Id, Int>()
+        features = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
+            val characterClass = entry.characterClass
+            val level = Level.of((taken[characterClass.id] ?: 0) + 1)
+            taken[characterClass.id] = level.value
+            characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
                 when (answer) {
                     is Answer.Feats -> answer.feats.mapNotNull { it.grant }
-                    is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(entry.characterClass.id))
+                    is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(characterClass.id))
                     is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells,
                     is Answer.WeaponMastery,
                     -> emptyList()
                 }
             }
-        }).distinctBy { it.id }.flatMap { it.passives }
+        }).distinctBy { it.id }
+        passives = features.flatMap { it.passives }
     }
 
     companion object {

@@ -110,7 +110,7 @@ classDiagram
     }
     class `Actor.Spent` {
         +Nothing: Actor.Spent$
-        ~afterRest(rest: Rest) Actor.Spent
+        ~afterRest(rest: Rest, uses: List#lt;Feature.Uses#gt;) Actor.Spent
         +get(resource: Actor.Resource) Int
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent

@@ -35,7 +35,9 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
 /** A human: 30 feet of speed, and its traits, of which only Resourceful's Heroic Inspiration plays. */
 val HUMAN = Species(
     30,
-    listOf(Feature(featureId("human-traits"), listOf(Passive.InspirationAfterRest(Rest.Long)))),
+    listOf(
+        Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, null),
+    ),
 )
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))

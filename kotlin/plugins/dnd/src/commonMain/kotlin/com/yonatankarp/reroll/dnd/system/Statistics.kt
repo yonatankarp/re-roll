@@ -59,7 +59,7 @@ internal val Actor.criticalFrom: D20Face
             is Passive.CriticalRange -> passive.from
             is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             Passive.TwoWeaponFighting,
-            is Passive.InspirationAfterRest,
+            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             -> null
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
@@ -88,8 +88,7 @@ internal fun Actor.numbers(rulebook: Rulebook): Numbers {
         override fun classLevel(characterClass: ContentId): Int =
             build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
 
-        // No class's scaling table is read yet: a weapon's or a spell's damage reads only an ability's modifier.
-        override fun scaling(key: ScalingKey): Int? = null
+        override fun scaling(key: ScalingKey): Int? = build.scaling[key]
     }
 }
 

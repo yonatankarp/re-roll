@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -134,6 +135,11 @@ sealed interface TurnChoice {
     /** [drinker] drinks the [potion] it has at hand, named [name], with its Bonus Action. */
     data class Drink(val drinker: ActorId, val potion: ContentId, val name: String) : TurnChoice {
         override val option get() = Option(Option.Id("item:$potion|${drinker.value}"), "Drink $name")
+    }
+
+    /** [user] uses its [feature], named [name], as its first way of being used. */
+    data class UseFeature(val user: ActorId, val feature: Feature.Id, val name: String) : TurnChoice {
+        override val option get() = Option(Option.Id("feature:$feature:0|${user.value}"), name)
     }
 
     /** What taking a tactic spends: the turn's action, or its Bonus Action where a feature allows. */

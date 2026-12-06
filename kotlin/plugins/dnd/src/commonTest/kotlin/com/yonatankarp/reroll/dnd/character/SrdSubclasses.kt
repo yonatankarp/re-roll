@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.character
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -11,20 +12,22 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // only the passives the rules play.
 
 /** Improved Critical: attack rolls land as Critical Hits on a 19 or 20. */
-val IMPROVED_CRITICAL = Feature(featureId("improved-critical"), listOf(Passive.CriticalRange(face(19))))
+val IMPROVED_CRITICAL =
+    Feature(featureId("improved-critical"), "Improved Critical", listOf(Passive.CriticalRange(face(19))), null, null)
 
-/**
- * The Fighter's Champion: Improved Critical at level 3. Remarkable Athlete, granted beside it, has no passive the rules
- * play yet, so it is not here.
- */
-val CHAMPION = Subclass(mapOf(Level.of(3) to listOf(IMPROVED_CRITICAL)))
+/** The Fighter's Champion: Improved Critical, then Remarkable Athlete, at level 3. */
+val CHAMPION = Subclass(mapOf(Level.of(3) to listOf(IMPROVED_CRITICAL, REMARKABLE_ATHLETE)))
 
 /** A feature made up for a test: Critical Hits on an 18 or more. */
-val KEEN = Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/keen"))), listOf(Passive.CriticalRange(face(18))))
+val KEEN = Feature(
+    Feature.Id(requireNotNull(ContentId.parse("test:feature/keen"))), "Keen", listOf(Passive.CriticalRange(face(18))), null, null,
+)
 
 /** A feature made up for a test: Critical Hits on a 17 or more. */
 val KEENER =
-    Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/keener"))), listOf(Passive.CriticalRange(face(17))))
+    Feature(
+        Feature.Id(requireNotNull(ContentId.parse("test:feature/keener"))), "Keener", listOf(Passive.CriticalRange(face(17))), null, null,
+    )
 
 /** A subclass made up for a test: Improved Critical then Keen at level 3, and Keener at level 5. */
 val A_KEEN_SUBCLASS = Subclass(mapOf(Level.of(3) to listOf(IMPROVED_CRITICAL, KEEN), Level.of(5) to listOf(KEENER)))

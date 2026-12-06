@@ -65,7 +65,7 @@ class ResourceKindsTest {
         val expected = spent(SECOND_WIND to 1)
 
         // When
-        val actual = before.afterRest(Rest.Long)
+        val actual = before.afterRest(Rest.Long, emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -78,7 +78,7 @@ class ResourceKindsTest {
         val expected = spent(HIT_DICE to 1, FIRST_LEVEL_SLOT to 2, SECOND_WIND to 1)
 
         // When
-        val actual = before.afterRest(Rest.Short)
+        val actual = before.afterRest(Rest.Short, emptyList())
 
         // Then
         assertEquals(expected, actual)

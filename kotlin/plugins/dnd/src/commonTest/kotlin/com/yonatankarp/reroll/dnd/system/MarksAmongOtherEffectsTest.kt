@@ -205,7 +205,7 @@ class MarksAmongOtherEffectsTest {
         // Given
         val dashed = theFighterWith(between(tookThe(Tactic.Dash, by = PLAYER))).copy(budget = ACTION_SPENT)
         val fight = anArena(dashed to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(moveOption(60), TurnChoice.Pass.option)
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(60), TurnChoice.Pass.option)
 
         // When
         val actual = fight.offeredTurn()

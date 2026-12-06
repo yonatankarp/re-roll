@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.d20
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -15,18 +16,24 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
+/** A check made: the use a feature spent to rescue it, if one did, and the roll reported. */
+internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEvent.RollReported) {
+    val events: List<Occurrence<DndEvent>> get() = listOfNotNull(spent, report).map { Occurrence.Own(it) }
+}
+
 /**
  * The [check] made by this creature: one d20, plus its bonus for the check, a character's from its build and a
- * monster's from its stat block. It rolls two and keeps the higher when an effect gives its checks Advantage, and the
- * lower when it is Poisoned or Frightened of something it can see in [state], when it makes a Strength or Dexterity
- * check in armour it isn't trained with, and when it makes a Stealth check in armour that hampers stealth.
+ * monster's from its stat block. It rolls two and keeps the higher when an effect gives its checks Advantage or a
+ * feature does with its skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when
+ * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
+ * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
  */
 internal fun Actor.rollCheck(
     check: DndCheck,
     state: DndState,
     rulebook: Rulebook,
     dice: Dice,
-): DndEvent.RollReported {
+): RolledCheck {
     val (ability, skill) = when (check) {
         is DndCheck.OfSkill -> check.skill.ability to check.skill
         is DndCheck.OfAbility -> check.ability to null
@@ -35,11 +42,39 @@ internal fun Actor.rollCheck(
     val build = build
     val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
     val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
-    val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) }
+    val passives = build?.passives.orEmpty()
+    val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
+        (skill != null && Passive.AdvantageOnChecks(skill) in passives)
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard
     val natural = dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural
-    val bonus = checkBonus(ability, skill, rulebook)
-    return DndEvent.RollReported(id, natural, natural.value + bonus, DndEvent.RollReported.Against.Check(check.dc))
+    val rolled = natural.value + checkBonus(ability, skill, rulebook)
+    val rescue = rescued(rolled, check.dc.value, rulebook, dice)
+    val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc))
+    return RolledCheck(rescue.spent, report)
+}
+
+/** What a feature added to a failed check, and the use it spent, if it spent one. */
+private class Rescue(val bonus: Int, val spent: DndEvent.ResourceSpent?)
+
+/**
+ * A check of [rolled] against [dc] that failed, rescued by the first feature with a use left whose dice could make it at
+ * their highest: they are rolled and added, and the use is spent only when the check now succeeds.
+ */
+private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice): Rescue {
+    if (rolled >= dc) return Rescue(0, null)
+    val rescue = build?.passives.orEmpty().mapNotNull { passive ->
+        when (passive) {
+            is Passive.RescuedCheck -> passive
+            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+            is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
+            Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks,
+            -> null
+        }
+    }.firstOrNull { hasUseLeft(it.pool, rulebook) && rolled + it.dice.count * it.dice.die.sides >= dc }
+        ?: return Rescue(0, null)
+    val bonus = rescue.dice.roll(dice, 1)
+    if (rolled + bonus < dc) return Rescue(bonus, null)
+    return Rescue(bonus, DndEvent.ResourceSpent(id, Actor.Resource.of(rescue.pool.name), 1))
 }
 
 /** A check made in a fight: what it gave, and whether it succeeded. */
@@ -52,7 +87,7 @@ internal fun DndState.checkedInAFight(actor: Actor, check: DndCheck, rulebook: R
         it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
     }
     val spent = if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(actor.id, HELP_SOURCE, null))) else emptyList()
-    return CheckInAFight(listOf(Occurrence.Own(rolled)) + spent, rolled.success)
+    return CheckInAFight(rolled.events + spent, rolled.report.success)
 }
 
 /**

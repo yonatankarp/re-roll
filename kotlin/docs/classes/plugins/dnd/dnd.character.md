@@ -40,6 +40,7 @@ classDiagram
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         +expertise: Set#lt;Skill#gt;
+        +features: List#lt;Feature#gt;
         +hitDice: List#lt;CharacterClass.HitDie#gt;
         +initiative: Int
         +level: Level
@@ -49,6 +50,7 @@ classDiagram
         +passives: List#lt;Passive#gt;
         +proficiency: Int
         +savingThrows: Set#lt;Ability#gt;
+        +scaling: Map#lt;ScalingKey, Int#gt;
         +skills: Set#lt;Skill#gt;
         +species: Species
         +speedIn(armour: List#lt;Armor#gt;) Int
@@ -127,11 +129,13 @@ classDiagram
     class `CharacterClass` {
         value Id(id: ContentId)
         +armorTraining: ArmorTraining
+        +grantsAt(level: Level) List#lt;Feature#gt;
         +hitDie: CharacterClass.HitDie
         +id: CharacterClass.Id
         +levels: Map#lt;Level, SpellSlots#gt;
         +pactMagic: Boolean
         +savingThrows: Set#lt;Ability#gt;
+        +scalingAt(level: Level) Map#lt;ScalingKey, Int#gt;
         +spellcastingAbility: Ability?
         +weaponTraining: WeaponTraining
     }

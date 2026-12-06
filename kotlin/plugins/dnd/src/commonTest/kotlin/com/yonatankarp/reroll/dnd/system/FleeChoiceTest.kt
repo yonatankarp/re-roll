@@ -17,9 +17,8 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
 private val AT_THE_GOBLIN =
-    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike").map {
-        attackOption(it, GOBLIN, "unhurt")
-    }
+    listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
+        SECOND_WIND_OPTION + attackOption("unarmed-strike", GOBLIN, "unhurt")
 
 /** The option to run from this fight, if the turn offers it. */
 private fun DndState.fleeing(): List<Option> = offeredTurn().filter { it.id == fleeOption().id }

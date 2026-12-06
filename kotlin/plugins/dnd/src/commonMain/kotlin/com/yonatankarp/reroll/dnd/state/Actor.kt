@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
@@ -205,17 +206,30 @@ class Actor(
             return Spent(if (left > 0) counts + (resource to left) else counts - resource)
         }
 
-        /** What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot. */
-        internal fun afterRest(rest: Rest): Spent = when (rest) {
-            Rest.Short -> this
-            Rest.Long -> Spent(
-                counts.filterKeys {
-                    when (it) {
-                        Resource.HitDice, is Resource.SpellSlot -> false
-                        is Resource.Pool -> true
-                    }
-                },
-            )
+        /**
+         * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot, and either rest
+         * what it recharges of each of the features' [uses].
+         */
+        internal fun afterRest(rest: Rest, uses: List<Feature.Uses>): Spent {
+            val kept = when (rest) {
+                Rest.Short -> this
+                Rest.Long -> Spent(
+                    counts.filterKeys {
+                        when (it) {
+                            Resource.HitDice, is Resource.SpellSlot -> false
+                            is Resource.Pool -> true
+                        }
+                    },
+                )
+            }
+            return uses.fold(kept) { spent, pool ->
+                val restoring = when (pool.recharges[rest]) {
+                    null -> null
+                    Feature.Uses.Recharge.One -> DndEvent.ResourceRestored.Restoring.Uses(1)
+                    Feature.Uses.Recharge.All -> DndEvent.ResourceRestored.Restoring.All
+                }
+                if (restoring == null) spent else spent.restored(Resource.of(pool.pool.name), restoring)
+            }
         }
 
         override fun equals(other: Any?): Boolean = other is Spent && other.counts == counts

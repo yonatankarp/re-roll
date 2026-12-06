@@ -50,7 +50,7 @@ class MovingTurnTest {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).",
-            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS + PASS,
+            SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + moveOption(30) + THE_PLAYERS_TACTICS + PASS,
         )
 
         // When
@@ -64,7 +64,7 @@ class MovingTurnTest {
     fun `a creature held in place is offered no move`() {
         // Given
         val grappled = aRoadsideFight().withPlayer { it.copy(effects = listOf(conditioned(Condition.Grappled))) }
-        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + DODGE_OPTION + escapeOption(PLAYER, 13) + DISENGAGE_OPTION + PASS
+        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + DODGE_OPTION + escapeOption(PLAYER, 13) + DISENGAGE_OPTION + PASS
 
         // When
         val actual = grappled.turn().options
@@ -124,7 +124,7 @@ class MovingTurnTest {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:ab15", PLAYER, "Round 1: player's turn (12 HP).",
-            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(15) + THE_PLAYERS_TACTICS + PASS,
+            SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + moveOption(15) + THE_PLAYERS_TACTICS + PASS,
         )
 
         // When
@@ -150,8 +150,9 @@ class MovingTurnTest {
     fun `after moving its whole speed beside both goblins the turn offers no move, only attacks, tactics and the end`() {
         // Given
         val goblins = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)
-        val attacks = listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike")
-            .flatMap { key -> goblins.map { attackOption(key, it, "unhurt") } }
+        fun atBoth(key: String) = goblins.map { attackOption(key, it, "unhurt") }
+        val attacks = atBoth("weapon:srd52:item/longsword") + atBoth("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION +
+            atBoth("unarmed-strike")
         val expected = "dnd5.5e:turn:player:1:ab30" to attacks + THE_PLAYERS_TACTICS +
             grapplingAndShoving(ROADSIDE_GOBLIN_1) + grapplingAndShoving(ROADSIDE_GOBLIN_2) + PASS
 
