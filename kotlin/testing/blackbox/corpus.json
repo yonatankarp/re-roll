@@ -1,0 +1,590 @@
+{
+  "contract": "blackbox/1",
+  "cases": [
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "bot-0",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-0, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-0",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "bot-1",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-1, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-1",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "bot-3",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-3, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-3",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "bot-4",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-4, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-4",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "haunted-house",
+      "name": "bot-0",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-0, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-0",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "haunted-house",
+      "name": "bot-2",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-2, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-2",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "haunted-house",
+      "name": "bot-3",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-3, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-3",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "haunted-house",
+      "name": "bot-5",
+      "milestone": "A",
+      "purpose": "The random bot's run from seed bot-5, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+      "seed": "bot-5",
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "answer-by-number",
+      "milestone": "A",
+      "purpose": "Answers by number, the place on screen counted from 1, through a check to an ending.",
+      "seed": "1",
+      "commands": [
+        1,
+        1
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "answer-by-id",
+      "milestone": "A",
+      "purpose": "Answers by option id, with a bare string and with choose.",
+      "seed": "1",
+      "commands": [
+        {
+          "choose": "0"
+        },
+        "0"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "answer-by-label",
+      "milestone": "A",
+      "purpose": "Answers by label, in another case than the screen's.",
+      "seed": "1",
+      "commands": [
+        "Check the treeline",
+        "DRIVE THEM OFF"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "not-a-choice",
+      "milestone": "A",
+      "purpose": "Commands that are no choice on screen are refused and change nothing: numbers past either end, an id-like string that is no id, a label nobody shows, an act of an unknown id; then a real answer ends the story and nothing more is taken.",
+      "seed": "1",
+      "commands": [
+        3,
+        0,
+        "2",
+        "Run away",
+        {
+          "choose": "Nonsense"
+        },
+        {
+          "act": [
+            "7"
+          ]
+        },
+        2,
+        1,
+        "0"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "act",
+      "milestone": "A",
+      "purpose": "One act answers decisions in turn, as a map's click and drag does.",
+      "seed": "1",
+      "commands": [
+        {
+          "act": [
+            "0",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "act-partly-refused",
+      "milestone": "A",
+      "purpose": "An act whose second id is not on screen keeps the first answer and refuses the rest; play goes on from there.",
+      "seed": "1",
+      "commands": [
+        {
+          "act": [
+            "0",
+            "9"
+          ]
+        },
+        "0"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "save-load",
+      "milestone": "A",
+      "purpose": "Saved while d6 waits on its cost decision, played on, loaded and played on again: the screens after the load repeat the ones after the save. Loading a save that does not exist is refused.",
+      "seed": "bot-4",
+      "commands": [
+        "0",
+        {
+          "save": "cost"
+        },
+        "takeTime",
+        "spendLuck",
+        "0",
+        {
+          "load": "cost"
+        },
+        "takeTime",
+        "spendLuck",
+        "0",
+        {
+          "load": "nothing"
+        }
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "haunted-house",
+      "name": "answer-by-label",
+      "milestone": "A",
+      "purpose": "Answers by label through the caretaker, a clue and a hard check.",
+      "seed": "1",
+      "commands": [
+        "Talk to the caretaker",
+        "Force the lock"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "haunted-house",
+      "name": "save-load",
+      "milestone": "A",
+      "purpose": "Saved in the hallway before any clock moves, played to an ending, loaded and played on another way.",
+      "seed": "bot-3",
+      "commands": [
+        {
+          "save": "hallway"
+        },
+        "0",
+        "0",
+        "0",
+        {
+          "load": "hallway"
+        },
+        "1",
+        "0"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "restart",
+      "milestone": "gate",
+      "purpose": "Restart with a new seed mid-run starts the adventure afresh under that seed.",
+      "seed": "1",
+      "commands": [
+        2,
+        {
+          "restart": "bot-4"
+        },
+        "0",
+        "takeTime"
+      ]
+    },
+    {
+      "pack": "d6",
+      "adventure": "goblin-ambush",
+      "name": "saves-listing",
+      "milestone": "gate",
+      "purpose": "The save list, without paths or times, through two saves, a delete and loading each.",
+      "seed": "1",
+      "commands": [
+        {
+          "save": "first"
+        },
+        1,
+        {
+          "save": "second"
+        },
+        {
+          "saves": true
+        },
+        {
+          "delete": "first"
+        },
+        {
+          "saves": true
+        },
+        {
+          "load": "first"
+        },
+        {
+          "load": "second"
+        },
+        "0"
+      ]
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "smart-story-bot-0",
+      "milestone": "B",
+      "purpose": "A run of the smart bot, which builds and fights with the system's tactics, at story difficulty from seed bot-0.",
+      "seed": "bot-0",
+      "settings": {
+        "difficulty": "story"
+      },
+      "bot": {
+        "smart": true
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "smart-normal-bot-0",
+      "milestone": "B",
+      "purpose": "A run of the smart bot, which builds and fights with the system's tactics, at normal difficulty from seed bot-0.",
+      "seed": "bot-0",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "bot": {
+        "smart": true
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "smart-hard-bot-0",
+      "milestone": "B",
+      "purpose": "A run of the smart bot, which builds and fights with the system's tactics, at hard difficulty from seed bot-0.",
+      "seed": "bot-0",
+      "settings": {
+        "difficulty": "hard"
+      },
+      "bot": {
+        "smart": true
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "smart-normal-bot-1",
+      "milestone": "B",
+      "purpose": "A run of the smart bot, which builds and fights with the system's tactics, at normal difficulty from seed bot-1.",
+      "seed": "bot-1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "bot": {
+        "smart": true
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "random-story-bot-1",
+      "milestone": "B",
+      "purpose": "A run of the random bot at story difficulty from seed bot-1. It ends early, back at the village.",
+      "seed": "bot-1",
+      "settings": {
+        "difficulty": "story"
+      },
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "random-normal-bot-2",
+      "milestone": "B",
+      "purpose": "A run of the random bot at normal difficulty from seed bot-2.",
+      "seed": "bot-2",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "random-hard-bot-45",
+      "milestone": "B",
+      "purpose": "A run of the random bot at hard difficulty from seed bot-45. The party is defeated.",
+      "seed": "bot-45",
+      "settings": {
+        "difficulty": "hard"
+      },
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "random-normal-bot-21",
+      "milestone": "B",
+      "purpose": "A run of the random bot at normal difficulty from seed bot-21. The party is defeated.",
+      "seed": "bot-21",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "answer-forms",
+      "milestone": "B",
+      "purpose": "Answers by number at the character choice, by label in another case at a check, by id with choose at the treasure card.",
+      "seed": "edge-1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "commands": [
+        2,
+        "[perception] check the treeline",
+        {
+          "choose": "done"
+        },
+        "Drive them off"
+      ]
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "not-a-choice",
+      "milestone": "B",
+      "purpose": "Refusals at the character choice and in a scene: a number past the end, a label nobody shows, an act of a map move before any fight, a rest nobody offers; then an act whose second id is no choice keeps its first answer.",
+      "seed": "edge-1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "commands": [
+        99,
+        "Human Bard",
+        {
+          "act": [
+            "move",
+            "5,3"
+          ]
+        },
+        "srd52:pregen/fighter",
+        "rest:medium",
+        {
+          "act": [
+            "0",
+            "nowhere"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "map-move",
+      "milestone": "B",
+      "purpose": "A move on the battle map as one act (Move, then a square), then the turn ends.",
+      "seed": "edge-1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "commands": [
+        "srd52:pregen/fighter",
+        "0",
+        "done",
+        "0",
+        "decline",
+        {
+          "act": [
+            "move",
+            "5,3"
+          ]
+        },
+        "pass"
+      ]
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "save-load-in-combat",
+      "milestone": "B",
+      "purpose": "Saved on the player's turn in a fight, played on, loaded and played the same way: the screens after the load repeat those after the save.",
+      "seed": "edge-1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "commands": [
+        "srd52:pregen/fighter",
+        "0",
+        "done",
+        "0",
+        "decline",
+        {
+          "save": "fight"
+        },
+        "move",
+        "5,3",
+        "pass",
+        {
+          "load": "fight"
+        },
+        "move",
+        "5,3",
+        "pass"
+      ]
+    },
+    {
+      "pack": "dnd",
+      "adventure": "goblin-ambush",
+      "name": "rest-and-sheet",
+      "milestone": "gate",
+      "purpose": "A short rest from the campfire and a sheet action (stowing the shield) in a scene, which the bot never takes.",
+      "seed": "edge-1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "commands": [
+        "srd52:pregen/fighter",
+        "rest:short",
+        "stow:srd52:item/shield",
+        "0"
+      ]
+    },
+    {
+      "pack": "dnd",
+      "adventure": "haunted-house",
+      "name": "smart-normal-bot-0",
+      "milestone": "gate",
+      "purpose": "A run of the smart bot at normal difficulty from seed bot-0: the clock, the beat and the caretaker's variants.",
+      "seed": "bot-0",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "bot": {
+        "smart": true
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "haunted-house",
+      "name": "random-story-bot-1",
+      "milestone": "gate",
+      "purpose": "A run of the random bot at story difficulty from seed bot-1: the clock, the beat and the caretaker's variants.",
+      "seed": "bot-1",
+      "settings": {
+        "difficulty": "story"
+      },
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "haunted-house",
+      "name": "random-hard-bot-2",
+      "milestone": "gate",
+      "purpose": "A run of the random bot at hard difficulty from seed bot-2: the clock, the beat and the caretaker's variants.",
+      "seed": "bot-2",
+      "settings": {
+        "difficulty": "hard"
+      },
+      "bot": {
+        "smart": false
+      }
+    },
+    {
+      "pack": "dnd",
+      "adventure": "haunted-house",
+      "name": "restart",
+      "milestone": "gate",
+      "purpose": "Restart with a new seed after choosing a hero: back to the character choice under the new seed.",
+      "seed": "1",
+      "settings": {
+        "difficulty": "normal"
+      },
+      "commands": [
+        1,
+        "1",
+        {
+          "restart": "2"
+        },
+        3
+      ]
+    }
+  ]
+}

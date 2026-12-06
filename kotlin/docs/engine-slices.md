@@ -2563,6 +2563,9 @@ player's; `runFrame`'s state is pinned here, not in 20; `DiceRolled` refuses no 
 - Tests: the bot plays d6 `goblin-ambush` and `haunted-house` from the fixture packs to an ending, N seeds each;
   every `DiceRolled` equals the TS `diceRolled` for the same seed and inputs; a run saved in the middle, loaded and
   played on ends in the same session as the run that never stopped.
+- **Acceptance test: the d6 black-box corpus** (`kotlin/docs/blackbox.md`): every case under
+  `kotlin/testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
+  core screens and refusals. Needs the adapter and the runner (14.4), so slices 22 to 27 first.
 - The fixture packs are read from the repository's `tests/fixtures` (open question 4).
 - `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
 
@@ -2711,6 +2714,8 @@ player's; `runFrame`'s state is pinned here, not in 20; `DiceRolled` refuses no 
 | the test driver `answered` (`run/fixtures/Answering.kt`) pushes the answered decision's frame, over a wait taken off, as the old engine's `answerEvents` does (25) | 19: `step` is that in main code; the driver then calls it or goes |
 | `Turn` has no equality; its tests compare its parts (25) | 21, 22: whoever first compares a turn whole |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 22 to 27 (it needs `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun` and content read from the packs); by 31 |
+| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 
 Could not place, because each waits on something no slice here brings:
 
