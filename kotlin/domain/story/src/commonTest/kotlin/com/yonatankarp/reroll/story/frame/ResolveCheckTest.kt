@@ -5,10 +5,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
-import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
-import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
@@ -23,7 +21,6 @@ import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Frame
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import com.yonatankarp.reroll.testing.d6.Risk
@@ -297,20 +294,18 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // "a check as scripted" rows, "0 frames" and "2 frames": `events: [...result.events, checkResolved]` and
-    // `frames: [...result.frames, effectsFrame(...)]`, the system's two events and its two frames in the order it
-    // gave them. The story rolls nothing itself.
+    // "a check as scripted" rows of scratchpad slice11/oracle-ford-next.ts, "0 next" and "3 next":
+    // `events: [...result.events, checkResolved]` and `frames: [...result.frames, effectsFrame(...)]`, the system's
+    // two events and what it asked for (a round, a wait on its cost decision, another round) in the order it gave
+    // them. The story rolls nothing itself.
     @Test
     fun whatTheRuleSystemMakesOfACheckComesBeforeTheStorysOwn() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
-        val systems = listOf<List<Frame>>(
-            emptyList(),
-            listOf(D6Frame.Round(Encounter.Id("x"), emptyList()), D6Frame.Round(Encounter.Id("y"), emptyList())),
-        )
+        val systems = listOf(emptyList(), ROUND_ASK_ROUND)
         val expected = SCRIPTED.associate { row ->
-            row.name to systems.map { frames ->
+            row.name to listOf(emptyList(), ROUND_ASK_ROUND_CAME).map { frames ->
                 Came(
                     listOf(GM_OPPORTUNITY, luckChanged(-1), checkResolved(row.outcome)),
                     frames,
@@ -321,8 +316,8 @@ class ResolveCheckTest {
 
         // When
         val actual = SCRIPTED.associate { row ->
-            row.name to systems.map { frames ->
-                came(ford.run(onTheBank(row.answer), story, ScriptedRules(row.outcome, frames = frames), LoadedDice()))
+            row.name to systems.map { next ->
+                came(ford.run(onTheBank(row.answer), story, ScriptedRules(row.outcome, next = next), LoadedDice()))
             }
         }
 

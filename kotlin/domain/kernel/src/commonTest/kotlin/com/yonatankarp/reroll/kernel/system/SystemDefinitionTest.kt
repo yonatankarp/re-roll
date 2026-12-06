@@ -8,10 +8,6 @@ import com.yonatankarp.reroll.kernel.version.CaretRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private object Round
-private object OtherRound
-private object Luck
-
 private val FOES = "foes" to ContentKind("foe")
 private val TRICKS = "tricks" to ContentKind("trick")
 private val ASSETS = "assets" to ContentKind("asset")
@@ -21,11 +17,10 @@ private fun refusal(
     id: String = "rules",
     sdk: String = "^1",
     contentKinds: Map<String, ContentKind> = mapOf(FOES),
-    kinds: List<Kind> = emptyList(),
     settings: List<SystemSetting> = emptyList(),
 ): String? = try {
     SystemDefinition(
-        PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, kinds, settings,
+        PluginId.of(id), CaretRange.of(sdk), Outcomes(listOf(Outcomes.Key("hit"))), contentKinds, settings,
     )
     null
 } catch (refused: IllegalArgumentException) {
@@ -96,72 +91,6 @@ class SystemDefinitionTest {
         assertEquals(expected, actual)
     }
 
-    // The part after the colon follows NAMESPACED_KIND in engine/kernel/events.ts: [A-Za-z][A-Za-z0-9-]*
-    // (oracle.ts "event" rows). The part before it is the system's own id (assertNamespaced in system.ts).
-    @Test
-    fun aKindIsNamedSystemColonName() {
-        // Given
-        val accepted = mapOf(
-            "rules:a" to true, "rules:z" to true, "rules:A" to true, "rules:Z" to true, "rules:m" to true,
-            "rules:M" to true, "rules:luckChanged" to true, "rules:pay-cost" to true, "rules:x9" to true,
-            "rules:x-" to true,
-            "rules:1x" to false, "rules:-x" to false, "rules:x:y" to false, "rules:luck_changed" to false,
-            "rules:" to false, "rules:x y" to false, "rules:é" to false, "luckChanged" to false,
-            "other:thing" to false, "rulesluck" to false, "Rules:luck" to false, "rules0:luck" to false,
-            " rules:luck" to false,
-        )
-        val expected = accepted.mapValues { (name, ok) ->
-            if (ok) null else "System rules: \"$name\" must be namespaced as rules:name"
-        }
-
-        // When
-        val actual = accepted.keys.associateWith { refusal(kinds = listOf(Kind(it, Luck::class))) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun everyKindIsCheckedWhereverItIsListed() {
-        // Given
-        val good = listOf(Kind("rules:round", Round::class), Kind("rules:luckChanged", Luck::class))
-        val lists = everyPosition(Kind("gainLuck", OtherRound::class), good) + listOf(good)
-        val unnamed = "System rules: \"gainLuck\" must be namespaced as rules:name"
-        val expected = listOf(unnamed, unnamed, unnamed, null)
-
-        // When
-        val actual = lists.map { refusal(kinds = it) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // Rule: a name must lead back to one class, or a save could not tell which one it holds. One class may be
-    // listed twice under one name, as a frame that is its own resume would be.
-    @Test
-    fun twoClassesCannotShareAName() {
-        // Given
-        val round = Kind("rules:round", Round::class)
-        val otherRound = Kind("rules:round", OtherRound::class)
-        val luck = Kind("rules:luck", Luck::class)
-        val lists = listOf(
-            listOf(round, otherRound, luck),
-            listOf(round, luck, otherRound),
-            listOf(luck, round, otherRound),
-            listOf(round, round, otherRound),
-            listOf(otherRound, round, round),
-            listOf(round, luck, round),
-        )
-        val shared = "System rules: two classes are named \"rules:round\""
-        val expected = listOf(shared, shared, shared, shared, shared, null)
-
-        // When
-        val actual = lists.map { refusal(kinds = it) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     // A rule the Kotlin design adds: a run keeps one option for each setting, by the setting's id, so two settings
     // with one id would leave one of them unanswered. TypeScript's resolveSettings lets the later one win. The id
     // may be taken twice or three times; labels may repeat.
@@ -191,28 +120,21 @@ class SystemDefinitionTest {
     fun keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange() {
         // Given
         val contentKinds = mutableMapOf(FOES)
-        val kinds = mutableListOf(Kind("rules:round", Round::class))
         val settings = mutableListOf(setting("difficulty"), setting("flanking"))
         val definition = SystemDefinition(
             PluginId.of("rules"),
             CaretRange.of("^1"),
             Outcomes(listOf(Outcomes.Key("hit"))),
             contentKinds,
-            kinds,
             settings,
         )
-        val expected = Triple(setOf("foes"), listOf("rules:round"), listOf("difficulty", "flanking"))
+        val expected = setOf("foes") to listOf("difficulty", "flanking")
 
         // When
         contentKinds += ASSETS
-        kinds += Kind("bad", Luck::class)
         settings += setting("difficulty")
         settings.removeFirst()
-        val actual = Triple(
-            definition.contentKinds.keys,
-            definition.kinds.map { it.name },
-            definition.settings.map { it.id.value },
-        )
+        val actual = definition.contentKinds.keys to definition.settings.map { it.id.value }
 
         // Then
         assertEquals(expected, actual)

@@ -2,27 +2,40 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.GameEvent
-import com.yonatankarp.reroll.kernel.frame.Frame
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.fixtures.afterAll
 import com.yonatankarp.reroll.story.scene.Rules
 import com.yonatankarp.reroll.story.state.StoryState
+import com.yonatankarp.reroll.testing.d6.ChooseCost
+import com.yonatankarp.reroll.testing.d6.Cost
+import com.yonatankarp.reroll.testing.d6.D6Frame
 
 /**
- * What running a frame came to, as a test can compare it: a frame of effects by its effects, an entry by its scene,
- * the wait for an encounter by the encounter and what was still to happen, the director's turn as itself.
+ * What running a frame came to, as a test can compare it: what the rule system asked for, a frame of its own as
+ * itself and a decision of its own as [Waiting]; then a frame of effects by its effects, an entry by its scene, the
+ * wait for an encounter by the encounter and what was still to happen, the director's turn as itself.
  */
-internal data class Came(val events: List<GameEvent>, val systemFrames: List<Frame>, val storyFrames: List<Any>)
+internal data class Came(val events: List<GameEvent>, val systemFrames: List<Any>, val storyFrames: List<Any>)
 
 internal fun came(result: StoryResult<*>) = Came(
     result.events,
-    result.systemFrames,
+    result.systemFrames.map { next ->
+        when (next) {
+            is Next.Run -> next.frame
+            is Next.Ask -> Waiting(offered(next.decision), next.decision.resume)
+        }
+    },
     result.storyFrames.map { frame ->
         when (frame) {
             is StoryFrame.ApplyEffects -> frame.effects.all
@@ -42,13 +55,52 @@ internal data class Offered(
     val options: List<Pair<String, String>>,
 )
 
+internal fun offered(asked: Decision<*, *>) =
+    Offered(asked.id, asked.actor, asked.prompt, asked.options.map { it.id.value to it.label })
+
 /** What a scene offers, as a test can compare it: the decision by what it holds, an end as itself. */
 internal fun offered(decision: StoryDecision): Any = when (decision) {
-    is StoryDecision.Asked -> decision.decision.let { asked ->
-        Offered(asked.id, asked.actor, asked.prompt, asked.options.map { it.id.value to it.label })
-    }
+    is StoryDecision.Asked -> offered(decision.decision)
     StoryDecision.Ending, StoryDecision.DeadEnd -> decision
 }
+
+/** A decision the rule system stops the run on, as a test can compare it: what it asks, and how it resumes. */
+internal data class Waiting(val asked: Offered, val resume: Resume<SystemFrame>)
+
+private val FOE_W = requireNotNull(ContentId.parse("a:foe/w"))
+
+/**
+ * What a scripted rule system asks for beside its events (scratchpad slice11/oracle-ford-next.ts): a round of the
+ * d6 system's, then the d6 system's own cost decision for an encounter "w" with one foe left, then another round.
+ */
+internal val ROUND_ASK_ROUND: List<Next<D6Frame, ChooseCost>> = listOf(
+    Next.Run(D6Frame.Round(Encounter.Id("x"), emptyList())),
+    Next.Ask(
+        Decision(
+            "d6:cost:w:a:foe/w",
+            ActorId.PLAYER,
+            "You win through, but at what cost?",
+            listOf(Option(Cost.SpendLuck.option, "Spend your luck"), Option(Cost.TakeTime.option, "Take your time")),
+            ChooseCost(Encounter.Id("w"), listOf(FOE_W)),
+        ),
+    ),
+    Next.Run(D6Frame.Round(Encounter.Id("y"), emptyList())),
+)
+
+/** [ROUND_ASK_ROUND] as a story's result lists it once it has passed it on, as [came] spells it. */
+internal val ROUND_ASK_ROUND_CAME: List<Any> = listOf(
+    D6Frame.Round(Encounter.Id("x"), emptyList()),
+    Waiting(
+        Offered(
+            "d6:cost:w:a:foe/w",
+            ActorId.PLAYER,
+            "You win through, but at what cost?",
+            listOf("spendLuck" to "Spend your luck", "takeTime" to "Take your time"),
+        ),
+        ChooseCost(Encounter.Id("w"), listOf(FOE_W)),
+    ),
+    D6Frame.Round(Encounter.Id("y"), emptyList()),
+)
 
 /** After one answer: what happened, and what the scene the story then stands in offers. */
 internal data class Turn(val events: List<GameEvent>, val then: Any)
@@ -66,11 +118,8 @@ internal class Playthrough<E : SystemEffect, P : SystemPredicate, C : Check, N :
             is StoryDecision.Asked -> decision.decision
             StoryDecision.Ending, StoryDecision.DeadEnd -> error("Nothing to answer \"$answer\" to: $decision")
         }
-        // The kernel's decision gives back the kernel's frame. The run's loop (slice 10) is to keep the type.
-        return when (val resumed = asked.answered(Option.Id(answer))) {
-            is StoryFrame.ResolveChoice -> turn(resumed)
-            else -> error("Not the story's frame: $resumed")
-        }
+        // The scene's decision gives back the story's own frame.
+        return turn(asked.answered(Option.Id(answer)))
     }
 
     /** What running [first] and all that comes of it came to, and what the story offers then. */

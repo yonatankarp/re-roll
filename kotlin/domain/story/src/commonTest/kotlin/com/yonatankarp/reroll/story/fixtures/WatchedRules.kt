@@ -5,8 +5,10 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.scene.Rules
+import com.yonatankarp.reroll.testing.d6.ChooseCost
 import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.D6Encounter
+import com.yonatankarp.reroll.testing.d6.D6Frame
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
@@ -18,12 +20,15 @@ internal class WatchedRules(private val rules: D6Rules) : Rules<GainLuck, HasLuc
     val checks: List<D6Check> get() = resolved
     val started: List<Pair<D6Encounter, Encounter.Options>> get() = begun
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged> {
+    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged, D6Frame, ChooseCost> {
         resolved += check
         return rules.resolve(check, dice)
     }
 
-    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<LuckChanged> {
+    override fun start(
+        encounter: D6Encounter,
+        options: Encounter.Options,
+    ): SystemResult<LuckChanged, D6Frame, ChooseCost> {
         begun += encounter to options
         return rules.start(encounter, options)
     }

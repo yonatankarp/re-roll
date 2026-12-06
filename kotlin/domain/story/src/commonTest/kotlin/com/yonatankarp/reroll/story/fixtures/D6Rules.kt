@@ -6,8 +6,10 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.scene.Rules
+import com.yonatankarp.reroll.testing.d6.ChooseCost
 import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.D6Encounter
+import com.yonatankarp.reroll.testing.d6.D6Frame
 import com.yonatankarp.reroll.testing.d6.D6State
 import com.yonatankarp.reroll.testing.d6.D6System
 import com.yonatankarp.reroll.testing.d6.GainLuck
@@ -24,12 +26,16 @@ internal class D6Rules(private val state: D6State) : Rules<GainLuck, HasLuck, D6
 
     override fun holds(predicate: HasLuck): Boolean = D6System.holds(predicate, state)
 
-    override fun apply(effect: GainLuck): SystemResult<LuckChanged> = D6System.applyEffect(effect, state, unrolled)
+    override fun apply(effect: GainLuck): SystemResult<LuckChanged, D6Frame, ChooseCost> =
+        D6System.applyEffect(effect, state, unrolled)
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged> =
+    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged, D6Frame, ChooseCost> =
         D6System.resolveCheck(check, state, dice)
 
-    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<LuckChanged> =
+    override fun start(
+        encounter: D6Encounter,
+        options: Encounter.Options,
+    ): SystemResult<LuckChanged, D6Frame, ChooseCost> =
         D6System.startEncounter(encounter, options, state, unrolled)
 }
 

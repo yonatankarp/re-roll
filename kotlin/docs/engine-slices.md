@@ -2011,7 +2011,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
-(section 15) and slice 10 (section 16).
+(section 15), slice 10 (section 16) and slice 11 (section 17).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2071,7 +2071,7 @@ methods touch typed values. What it costs:
 | S3 | encounter outcomes: built in slice 8. `PartyDefeated`: added with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first (it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | D14 or 20 | yes (`PartyDefeated`) |
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
-| S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` | 11 | yes: its shape is fixed here, before D14 defines `DndResume` |
+| S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
 | S7 | `Decision.policy` | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them) | yes (D13) |
@@ -2168,6 +2168,10 @@ an event of its own; `PartyDefeated` is not built: it arrives with its first emi
   slice 11" is not settled here: it goes with the event, to D14 or slice 20.
 
 #### 11. kernel: typed decisions and typed next steps (S6)
+
+**Built: section 17, which says where it differs from the lines below** (`Next` is in `decision`, not `frame`; the
+results' list is `next`; `SystemResult` and `CheckResult` bound their frame by `SystemFrame`; `Next.Ask` is not a
+data class until slice 16; the scene's resume stays a lambda and refuses a choice that was not on offer).
 
 - Module `domain/kernel`, packages `decision`, `frame`, `system`, `check`.
 - `fun interface Resume<out F : Frame> { fun answered(answer: Option.Id): F }`.
@@ -2503,6 +2507,7 @@ an event of its own; `PartyDefeated` is not built: it arrives with its first emi
 | `Encounter.references`, `SystemEffect.references` (2, 8) | 13; collected in 15; checked in 26 |
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; kept or deleted by 14 |
+| `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29 |
 | `PartyDefeated` (2, 13) | D14 or 20, whichever lands first: it arrives with its first emitter or reader (16, fix round) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
@@ -2542,15 +2547,15 @@ an event of its own; `PartyDefeated` is not built: it arrives with its first emi
 | first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | 20: the loop's test system reads them, and the test compares the rolls |
 | the adventure's `setting` handed to the system (15) | D&D plan: joins `RunSetup` in the slice that first plays a feat with a `campaign` prerequisite (`meetsPrerequisite`, D44 today) |
 | D&D reading a variant setting's "on" option (15) | D13: by its own option ids, not by position |
-| two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11, 14, 16 |
+| two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14, 16 |
 | `tests/scene.test.ts` (9) | D&D plan |
 | `Secret.truth`, `spoilerTerms`; `Npc.name`, `pronouns`, `motive` (9, 13) | Later (UI) |
 | un-nest the ids or cut `state` (10, fix round) | settled by the package pass (12) |
 | `Ending`/`DeadEnd` to `AdventureEnded`; not asking once ended (11) | 18 |
-| the story's frame typed through a decision (11) | 11, 14 |
+| the story's frame typed through a decision (11) | 11 (built: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>` and the test driver's type test is gone) |
 | enter the start scene before asking (11, validator) | 17, 18 |
-| `systemFrames` also takes a `StoryFrame` (11, validator) | 14 |
-| a lambda resume refused in a wait (11, validator) | 11, 16 |
+| `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field itself goes in 14 |
+| a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (the stack holds only that) |
 | `Adventure.of` takes the `Party` (13) | 15 |
 | the loop folds `EncounterEnded` into the story (13) | 16 |
 | `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 |
@@ -2562,12 +2567,18 @@ an event of its own; `PartyDefeated` is not built: it arrives with its first emi
 | `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test |
 | D&D's settle passes (`settleForms`, `settleSummons`, `settleSides`) run on every event in TS, narrative included, and `settleSides` is not idempotent (16, fix round) | D13: decides and records, as a deliberate difference, whether each own event settles to a fixed point or settles once and lags until the next own event |
 | the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 |
-| the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 |
+| the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 (built: `stoppedOn` opens a `Next` by an exhaustive `when`) |
 | first behaviour pin of what `applyEvent` is handed (16) | 16: the fold hands `Own` to `system.applyEvent` and keeps `Told` from it |
 | `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14: the system's answer leaves `StoryResult.events`, `GameEvent` goes and the supertype with it |
 | the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (test half), 16 |
 | `Happened.Told`, `Happened.Own` of slice 16 repeat `Occurrence.Told`, `Occurrence.Own` (16) | 16: `Happened` holds an `Occurrence<V>` |
 | a saved occurrence says which family it is of (16) | 28, 29 |
+| `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16: `Stacked.Waiting` must compare by value; `Decision` gets its equality there and `Next.Ask` with it |
+| answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 16, 19 |
+| first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20: the loop's test system asks through both and its policy reads `decision.resume` |
+| a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 |
+| a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28, 29 |
+| the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -3220,3 +3231,299 @@ Mutants, one at a time in the worktree, `gtimeout 10m` each. All eight killed:
 | `resolveCheck` reverses the frames | the same |
 
 Tests after the round: kernel 58 (was 55), story 110, d6 19.
+
+## 17. Slice 11 in detail
+
+Typed decisions and typed next steps: seam change S6. `domain/kernel` only, with `testing/system-d6`, the story's
+port `Rules`, its `StoryResult`, `StoryDecision` and `offer`, and the story's test fixtures edited so they still
+compile. One behaviour of the story is new (the resume of a scene's decision refuses what was not on offer, below);
+every oracle row of sections 6 to 16 stays. Oracles, in
+`/private/tmp/claude-501/s/881077021664/scratchpad/slice11/`:
+
+- `oracle-coin-next.ts` (output `oracle-coin-next.out`, 8 lines). The kernel tests' `CoinSystem` over the TS seam's
+  shapes and the TS dice: its check asks for a spin, then a wait on a decision of its own (`awaitDecision`,
+  `engine/kernel/system.ts`), then another spin. The decision is parsed by `DecisionSchema`
+  (`engine/kernel/events.ts`), and each row prints the frame TS pushes for each option: the resume frame with the
+  answer added (`answerEvents`, `engine/run/turn.ts`). Four coins by two seeds, the rows of
+  `GameSystemTest.aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt`.
+- `oracle-ford-next.ts` (`oracle-ford-next.out`, 38 lines: 12 "a check as scripted" rows and 24 "starting an
+  encounter as scripted, with a blow" rows). The preamble of slice 8's `oracle-story8.ts`, then `runStoryFrame` over
+  the ford with a rule system whose check and whose encounter ask for a round, a wait on the d6 fixture's own cost
+  decision and another round. Its "0 next" rows are slice 8's and slice 10's "0 frames" rows, word for word.
+- `oracle-toll.ts` (`oracle-toll.out`, 276 lines, of which the four "toll 3" rows are read): slice 10's script with
+  the toll effect asking for a frame, a wait on a decision and another frame. Every other row is what slice 10's
+  output has (`diff`: only those four lines differ).
+- `oracle-d6.ts`, `oracle-d6-more.ts`, `oracle-d6-rolls.ts` (25, 24 and 10 lines), slice 10's scripts run again:
+  byte for byte what slice 10 kept, so every expected value of `D6SystemTest` stands. The `round 0` and `round 9`
+  rows are the cost decision with its resume (`d6:payCost` holding the encounter and the foes still standing),
+  which `aRoundOfThreeOrFourAsksThePlayerForACost` now compares as `ChooseCost(encounter, remaining)`.
+- The story's other oracles were not run again: the three lines of the story's frames that pass a system's answer
+  on changed by one word (`frames` to `next`), and the tests over them expect what they expected.
+
+### The seam as it is
+
+```kotlin
+// kernel.decision
+fun interface Resume<out F : Frame> { fun answered(answer: Option.Id): F }
+class Decision<out F : Frame, out R : Resume<F>>(val id: String, val actor: ActorId, val prompt: String, options: List<Option>, val resume: R) {
+    val options: List<Option>                      // a copy
+    fun accepts(answer: Option.Id): Boolean
+    fun answered(answer: Option.Id): F             // refuses an answer that is no option, then asks the resume
+}
+sealed interface Next<out F : Frame, out R : Resume<F>> {               // new
+    data class Run<out F : Frame>(val frame: F) : Next<F, Nothing>
+    class Ask<out F : Frame, out R : Resume<F>>(val decision: Decision<F, R>) : Next<F, R>
+}
+// AwaitDecision: deleted
+
+// kernel.check
+class CheckResult<out V : SystemEvent, out F : SystemFrame, out R : Resume<F>>(val outcome: Outcomes.Key, events: List<Occurrence<V>> = emptyList(), next: List<Next<F, R>> = emptyList())
+
+// kernel.system
+class SystemResult<out V : SystemEvent, out F : SystemFrame, out R : Resume<F>>(events: List<Occurrence<V>> = emptyList(), next: List<Next<F, R>> = emptyList())
+
+abstract class GameSystem<State, AnyCheck, AnyEncounter, OwnFrame : SystemFrame, Effect, Predicate, OwnEvent : SystemEvent, OwnResume : Resume<OwnFrame>>(val definition: SystemDefinition) {
+    fun resolveCheck(asked, state, dice): CheckResult<OwnEvent, OwnFrame, OwnResume>
+    protected abstract fun decideCheck(asked, state, dice): CheckResult<OwnEvent, OwnFrame, OwnResume>
+    abstract fun startEncounter(encounter, options, state, dice): SystemResult<OwnEvent, OwnFrame, OwnResume>
+    abstract fun runFrame(frame, state, dice): SystemResult<OwnEvent, OwnFrame, OwnResume>
+    abstract fun applyEffect(effect, state, dice): SystemResult<OwnEvent, OwnFrame, OwnResume>
+    abstract fun decidePolicy(decision: Decision<OwnFrame, OwnResume>, state: State, dice: Dice): Option.Id
+    open fun nextDecision(state: State): Decision<OwnFrame, OwnResume>? = null
+    // createRun, holds, applyEvent: unchanged
+}
+class SystemDefinition(id, sdk, outcomes, contentKinds, settings = emptyList())   // `kinds` and `Kind`: deleted
+
+// story.scene
+interface Rules<in E, in P, in C, in N> {
+    fun apply(effect: E): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>
+    fun resolve(check: C, dice: Dice): CheckResult<SystemEvent, SystemFrame, Resume<SystemFrame>>
+    fun start(encounter: N, options: Encounter.Options): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>
+}
+
+// story.frame
+class StoryResult<out E>(events: List<GameEvent>, systemFrames: List<Next<SystemFrame, Resume<SystemFrame>>>, storyFrames: List<StoryFrame<E>>)
+sealed interface StoryDecision { class Asked(val decision: Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>); Ending; DeadEnd }
+```
+
+Files: `kernel.decision.Next` is new; `Decision`, `Resume`, `kernel.check.CheckResult`, `kernel.system.SystemResult`,
+`GameSystem`, `SystemDefinition` and the comment of `kernel.frame.SystemFrame` changed;
+`kernel.decision.AwaitDecision` and `kernel.system.Kind` are deleted. `Run` and `Ask` belong to `Next` alone and are
+nested in it (rule 10). A system that asks nothing passes `Nothing` for `OwnResume`, as for a frame or an effect,
+and can then build no `Next.Ask` and is handed no decision.
+
+What the typing buys, each by the compiler and with no cast: a system can ask only with a decision whose resume is
+its own class and gives its own frame; the scene's decision (`Decision<StoryFrame.ResolveChoice, …>`) cannot be put
+in a system's result or handed to a system's policy; `Decision.answered` gives the asker's frame, so the story's
+test driver and d6's tests need no type test to carry on; a policy reads what was asked from `decision.resume` with
+an exhaustive `when` over the system's sealed resume (S6).
+
+The kernel's packages, derived from the imports after the change. `Next` sits in `decision`, beside the `Decision`
+it holds; `check` now reads `decision` (for `Next` and `Resume`), which reads neither `check` nor `system`, so there
+is no cycle:
+
+```
+actor, encounter, frame, dice, version -> (nothing)
+event    -> actor, encounter
+decision -> actor, frame
+check    -> decision, event, frame
+plugin   -> version
+content  -> plugin
+system   -> actor, check, content, decision, dice, encounter, event, frame, plugin, version
+```
+
+The story's, unchanged (`scene` and `frame` read `kernel.decision` and `kernel.frame` of the kernel, no new edge
+inside the module):
+
+```
+scene, party -> (nothing)
+state     -> scene
+finding   -> scene
+adventure -> finding, scene, state
+frame     -> adventure, scene, state
+```
+
+### Callers changed
+
+| Caller | Change |
+|---|---|
+| `testing.d6.D6System` | `GameSystem<…, LuckChanged, ChooseCost>`; every frame it asks for is `Next.Run(frame)` and the cost decision is `Next.Ask(Decision(…, resume = ChooseCost(encounter, remaining)))`; `decidePolicy` takes a `Decision<D6Frame, ChooseCost>`; its definition lists no `kinds` |
+| `testing.d6.ChooseCost` | `Resume<D6Frame>`; `answered` gives a `D6Frame` |
+| `D6SystemTest` | 19 tests. The cast at line 222 is gone: `stoppedOn` opens the one thing a round asks for by an exhaustive `when` and fails the test when the round ran on. `aRoundOfThreeOrFourAsksThePlayerForACost` also compares the decision's resume. Expected frames are wrapped in `Next.Run`. `saysWhatTheTypeScriptFixtureSaysItIs` loses its `kinds` |
+| `story.scene.Rules` | the three results are `…<SystemEvent, SystemFrame, Resume<SystemFrame>>`: any system's, by covariance |
+| `story.frame.StoryResult` | `systemFrames` is a `List<Next<SystemFrame, Resume<SystemFrame>>>`: a story frame can no longer be put there, nor a frame that is no system's |
+| `story.frame.StoryDecision.Asked`, `offer` | the decision is a `Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>`; its resume refuses a choice that was not on offer (below) |
+| `story.frame` `resolve`, `start`, `applyFirst` | `result.frames` is `result.next`; nothing else |
+| `D6Rules`, `WatchedRules`, `ScriptedRules` (test fixtures) | return `…<LuckChanged, D6Frame, ChooseCost>`; `ScriptedRules` takes `next` where it took `frames` |
+| `TollRules` (test fixture) | returns `…<TollPaid, Gate, Winch>`; paying the toll has the gate raised, asks which way to work the winch (a decision of its own, resume `Winch`) and has the gate lowered |
+| the story's `Playing.kt` | `Came.systemFrames` is spelt for comparison: a `Next.Run` as its frame, a `Next.Ask` as `Waiting(what it asks, its resume)`. `ROUND_ASK_ROUND` is what the scripted rules ask for and `ROUND_ASK_ROUND_CAME` the same as `came` spells it. `Playthrough.answer` hands `asked.answered(…)` straight to `turn`: the type test and its `else` are gone |
+| `ResolveCheckTest`, `StartEncounterTest`, `RunFrameTest`, `OfferTest` | the three pass-through tests expect a frame, a wait and a frame; `OfferTest` expects `StoryFrame.ResolveChoice` by type and has one new test |
+| kernel `CoinSystem`, `GameSystemTest`, `DecisionTest`, `SystemResultTest`, `CheckResultTest`, `SystemDefinitionTest` | below |
+
+### Where the plan and the TS disagreed or the plan was open, and what was decided
+
+1. **`Next` is in `kernel.decision`.** The plan lists `frame` among the packages; `Next.Ask` holds a `Decision` and
+   `decision` already reads `frame`, so `Next` in `frame` would close a cycle.
+2. **The results' list is called `next`**, not `frames`: it holds waits as well as frames. The story's
+   `StoryResult.systemFrames` keeps its name for now; slice 14 replaces it with the system's whole answer.
+3. **`SystemResult` and `CheckResult` bound their frame by `SystemFrame`** (the plan writes `Next<F, R>` unbounded).
+   Only a system makes one, `OwnFrame` has the bound, and it settles early the 7b validator's "`systemFrames` also
+   takes a `StoryFrame`": it no longer can. `Decision`, `Resume` and `Next` stay bounded by `Frame`, because the
+   scene's decision resumes into a story frame.
+4. **The story's `Rules` returns `…<SystemEvent, SystemFrame, Resume<SystemFrame>>`**, not a result typed by new
+   parameters: slice 14 replaces the three return types with its `X`.
+5. **The scene's resume stays a lambda** (`Resume<StoryFrame.ResolveChoice>`). The plan writes
+   `Decision<StoryFrame.ResolveChoice, …>` and leaves the second parameter open. A named class would have no reader:
+   the story's decision is never stacked or saved (it is asked again from the story's state) and never handed to a
+   policy. The 7b validator's "a lambda resume must be refused in a wait" is settled by the types: `Next.Ask` of a
+   system takes a `Decision<OwnFrame, OwnResume>`.
+6. **`Next.Run` is a data class and `Next.Ask` is not.** A `Decision` has no equality of its own, so an `Ask` that
+   claimed value equality would compare by identity underneath. Slice 16, which stacks a waiting decision in a
+   state that must compare by value (14.1), gives `Decision` its equality and `Ask` with it.
+7. **`decidePolicy` keeps its dice** (section 15); only its decision changed.
+8. **`CoinSystem` gained a resume (`Again`) and a decision**, and the story's `TollRules` a resume (`Winch`) and a
+   decision, and `ScriptedRules` is handed a wait between two frames. Without them every list on the three story
+   paths and through the kernel's `resolveCheck` held only frames, and a pass-through that lost every `Ask`, or
+   every `Run`, would have passed.
+9. **TS hands a policy any decision whose actor is not the player** (`settle`, `engine/run/turn.ts`): one waiting
+   in a `kernel:await` frame or the system's `nextDecision`. Both are the system's own, so
+   `decidePolicy(decision: Decision<OwnFrame, OwnResume>, …)` loses nothing. The scene's decision is always the
+   player's and never reaches a policy.
+10. **A TS resume is any frame** (`resume: FrameSchema`); here a system's resume gives only that system's frame.
+    Every resume under `plugins/systems/dnd5.5e/core` is built by the system's own `frame("…")`, and d6's is
+    `d6:payCost`, so nothing shipped is refused. The one resume in TS that is not the asker's own is the kernel's
+    replay frame for a question asked in the middle of a step (`asking`, `engine/run/turn.ts`): Later, with S11.
+
+### Deliberate differences from the TS
+
+- **A decision is typed by who asked it.** TS has one `Decision` whose `resume` is a frame of any kind; a policy
+  finds out what is asked by parsing the decision's id and its option ids (S6).
+- **The answer is handed to the resume, which makes the frame** (slice 2's, kept): TS copies the resume frame and
+  writes `answer` into its payload (`answerEvents`).
+- **No `kernel:await` frame.** A handler asks with `Next.Ask(decision)` in the list where TS puts
+  `awaitDecision(decision)`, at the same place among the frames; how the run keeps the wait is slice 16's
+  (`Stacked.Waiting`).
+- **The resume of a scene's decision refuses a choice that was not on offer** (`Scene gate does not offer "pray"`).
+  A rule the Kotlin design adds. `Decision.resume` is readable now, so `resume.answered(…)` can be called without
+  `Decision.answered`'s check; `StoryFrame.ResolveChoice` promises that "no answer reaches a choice that was not on
+  offer", and its constructor is internal for that reason, so the resume keeps the promise itself. In TS the resume
+  is a frame anyone may push and `step()` is what refuses an answer (`Unknown option`). It refuses nothing a run
+  produces: the loop answers through `Decision.answered`, which has already refused the same answers. d6's
+  `ChooseCost` refuses an answer that is no cost in the same way (slice 2), and S6 has D&D's resumes find the
+  choice by the id they generated themselves.
+- **A system does not list names for its classes.** `Kind` and `SystemDefinition.kinds` are deleted with the two
+  rules about them (a name is `system:name`; two classes cannot share one) and their three tests. TS needs the
+  names because a frame, an event and an effect are a `kind` string and a payload; here they are classes, and each
+  file adapter names a system's classes in its own typed seam (0.2; `SystemFiles`, `SystemJson`, slices 25 to 29).
+  `assertOwnEvents` (TS, "an event of another system") cannot be written: a handler's events are typed.
+- Not in this slice and not differences yet: `Decision.text`, `revisable`, `policy` and `Option.hidden` (Later: S8,
+  the session layer, S7, the UI).
+
+### Rule 5: what is pinned by the compiler only
+
+Under the exception recorded in section 15 (a seam member whose only main-code reader is the D&D plugin).
+
+| Member | Reader to come | Pinned in slice 11 by | First behaviour pin |
+|---|---|---|---|
+| `GameSystem.decidePolicy`'s typed `decision` | D20 (the policies read `decision.resume`) | the compiler: no kernel code hands a policy anything. `D6SystemTest.anActorWithoutAPlayerTakesTheFirstOption` pins d6's own policy over the decision its round asks | slice 20: the loop hands a system's waiting decision to its policy |
+| `GameSystem.nextDecision`'s typed result | D14 | the compiler; `GameSystemTest.aSystemWaitsOnNoDecisionUnlessItSaysSo` pins the default | slice 20 |
+| `Decision.resume` readable | D20; slice 16 (the stack), slice 29 (`D6Json` writes `ChooseCost`) | `Decision.answered` reads it (`DecisionTest`); d6's round is seen to ask with `ChooseCost(encounter, remaining)` (`aRoundOfThreeOrFourAsksThePlayerForACost`); the scene's resume is called directly in `OfferTest.theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer` | slice 11 |
+| `Next.Run`, `Next.Ask` | slice 16 (stacked), slice 18 (`Rules` over a system), slice 20 | every d6 test that compares what a handler asks for; `GameSystemTest.aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt` through the kernel's `resolveCheck`; the story's three pass-through tests | slice 11 |
+| the type parameter `OwnResume` | D14 (`DndResume`) | the compiler; `GameSystemTest` reads a check's decision's resume as `Again` and its answers as `Spin` with no type test | slice 11 |
+
+No fake-only test was written: every test above runs main code between the test and the fake (`resolveCheck`,
+`Decision.answered`, d6's handlers, the story's frames).
+
+### Tests
+
+Kernel 55 (was 58), story 111 (was 110), d6 19.
+
+- `SystemDefinitionTest` (5, was 8): `aKindIsNamedSystemColonName`, `everyKindIsCheckedWhereverItIsListed` and
+  `twoClassesCannotShareAName` are deleted with `Kind`; `keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange`
+  no longer lists kinds.
+- `GameSystemTest` (6): `aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt` replaces
+  `aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem`: the eight rows of `oracle-coin-next.out`, each a spin
+  of one turn, the decision (its id, which carries the face landed on, its actor, prompt and options, its resume,
+  and the frame each option answers into) and a spin of two.
+- `DecisionTest` (6): `anAcceptedAnswerBecomesTheResumesFrame` expects a `List<Picked>`, the resume's own frame.
+- `SystemResultTest`, `CheckResultTest` (1 each): `keepsItsEventsAndWhatComesNextWhenTheCallersCollectionsChange`
+  (was `…EventsAndFrames…`).
+- `D6SystemTest` (19): as in the callers table.
+- Story: `OfferTest.theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer` is new: at the gate with all its
+  oil and with one flask, and in the yard with gold and with light, each open choice gives its frame (the rows of
+  `aSceneOffersEachChoiceWhoseConditionHoldsInTheOrderWritten`), and a closed choice by its id or by its place
+  (first, between and last among the scene's choices), a place past the last, another case and a stranger are
+  refused. `ResolveCheckTest.whatTheRuleSystemMakesOfACheckComesBeforeTheStorysOwn`,
+  `StartEncounterTest.whatTheRuleSystemAsksForComesBeforeTheStorysWait` and
+  `RunFrameTest.theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn` expect a frame, a wait and a frame
+  (`oracle-ford-next.out`, `oracle-toll.out`).
+- No `StoryState` field was added.
+
+### Mutation pass
+
+One mutant at a time in the worktree, each file restored after its build, one build at a time, `gtimeout 10m` each.
+Lists and runner `mut11.py`; output `mut11-new.out` (this slice's list), `mut11-carried.out` (the lists carried from
+slices 7b and 8) and `mut11-rerun.out` (two that did not compile as first spelt).
+
+**This slice's list: 61 mutants, all killed** (60 at first; one did not compile as spelt and is killed respelt).
+
+- **Kernel, 14**: `Decision.answered` without its check and answering with the first option whatever was said; the
+  options not copied; `Next.Run` as a plain class; each copy of `SystemResult` and `CheckResult` dropped (events and
+  `next`); `resolveCheck` dropping `next`, reversing it, losing its asks, losing its runs, sorting the ask first,
+  and reversing the events.
+- **d6, 23**: the cost decision resuming with a foe fewer and with another encounter, its id's parts swapped, its
+  actor, its prompt, its options swapped and one dropped, a frame listed before the wait; the encounter's start
+  asking for nothing and for a round with a foe fewer; a won round fought again and asking for nothing; a stalled
+  round asking for nothing; taking time dropping a foe and asking for nothing; paying with luck keeping the foe;
+  the policy taking the last option and rolling; `ChooseCost` always the first cost, the other cost, taking time for
+  an answer that is no cost, a foe fewer, and as a plain class.
+- **Story, 24**: the scene's resume without its check, accepting anything while something is on offer, only the
+  first and the last option, everything but what is on offer, any choice of the scene open or shut, an id in
+  another case, another message, a resume that checks nothing (respelt), the decision offering only its first
+  option; and for each of the three lines that pass a system's `next` on (a check, an encounter's start, a system
+  effect): dropped, reversed, its asks lost, its runs lost, the ask sorted first.
+
+**The carried lists for `offer`, `resolve` and `StoryFrame.ResolveChoice`: 58 mutants** (every entry for `Offer.kt`
+and `ResolveChoice.kt`, and those for `ResolveChoice` in `StoryFrame.kt`, of `slice8/mut-7b-carried.json` and
+`slice8/mut8.json`, with `result.frames` respelt `result.next` and the decision's argument list as it is now).
+57 killed (56 at first; `ResolveChoice` as a plain class did not compile under `@ConsistentCopyVisibility` and is
+killed with the annotation removed too), **1 equivalent**:
+
+- `StoryFrame.ResolveChoice(scene.id, Option.Id(answer.value.lowercase()))` in the scene's resume. The resume now
+  makes a frame only for an option on offer, and an option's id is a choice's own id, a `Slug` of
+  `[a-z0-9][a-z0-9-]*`, or its place in digits: lowercasing either gives the same text.
+
+No survivor was a gap. Not mutated: the signatures of `GameSystem`, `SystemResult`, `CheckResult`, `Resume`,
+`Decision` and `Next`, where a dropped bound or a swapped parameter does not compile or changes nothing a test in
+this branch can run (the bounds are the slice's point and are the compiler's to hold); `SystemDefinition`, which
+only lost lines. The other lists carried from earlier slices were not run again: no line they mutate changed.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 14 | `StoryResult.systemFrames` goes with the system's whole answer (`made: X?`); `offer` already gives the typed decision. The carried mutation lists for `offer` and `resolve` are in `slice11/mut11.py`, respelt. |
+| 16 | `Stacked.Waiting(decision: Decision<F, R>)` must compare by value (14.1): `Decision` gets its equality there (its id, actor, prompt, options and resume), and `Next.Ask` becomes a data class with it. A system's resume is then a data class or object, as `ChooseCost` is. |
+| 16, 19 | Answering goes through `Decision.answered`, never `decision.resume.answered`: the first refuses an answer that is no option for every asker. |
+| 18 | `Rules` over a `GameSystem` hands on `next` as it came (pinned in the kernel by `aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt`); the loop pushes it last first, so the first listed runs first, and a `Next.Ask` on top stops the step. |
+| 20 | First behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`: the loop's test system asks through `nextDecision` and through a `Next.Ask`, for the player and for another actor, and its policy reads `decision.resume`. |
+| 28, 29 | A saved wait holds the decision's id, actor, prompt and options and the system's resume, written by that system's seam (`SystemJson`); no class of a system has a name in the kernel. |
+| Later (S11) | The replay frame's resume is the kernel's, not the asker's: asking in the middle of a step needs a resume that is neither `OwnResume` nor the story's. |
+
+### For the D&D track, when it merges this
+
+- `plugins/dnd` names nothing of the seam yet, so the merge changes nothing under it.
+- S6 is built with two parameters where the D&D plan proposed one: `Decision<out F : Frame, out R : Resume<F>>`, so
+  `answered` gives the system's own frame. `GameSystem` has an eighth parameter, `OwnResume : Resume<OwnFrame>`.
+- D13 implements `GameSystem<DndState, …, DndFrame, …, DndEvent, DndResume>`. Until D14 defines `DndResume` it can
+  pass `Nothing` for the eighth parameter: such a system can build no `Next.Ask`, and its `decidePolicy` cannot be
+  called.
+- D14 defines `sealed interface DndResume : Resume<DndFrame>`, each member a data class or object holding the typed
+  choices; `answered(answer)` finds the choice by the id the resume itself generated and refuses any other.
+- A handler returns `SystemResult<DndEvent, DndFrame, DndResume>(events, next)`: `next` lists `Next.Run(frame)` and
+  `Next.Ask(Decision(id, actor, prompt, options, resume))` in the order TS lists frames and `awaitDecision(…)`.
+  There is no `AwaitDecision` frame.
+- `decidePolicy(decision: Decision<DndFrame, DndResume>, state, dice)` is a `when (val asked = decision.resume)`
+  with no `else`; `nextDecision(state): Decision<DndFrame, DndResume>?`.
+- `SystemDefinition` takes no `kinds`: a system lists no names for its classes.
+- `Decision` has no equality yet (slice 16 adds it); a D&D test compares a decision by its parts, as d6's do.

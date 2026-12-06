@@ -11,11 +11,8 @@ class SystemDefinition(
     sdk: CaretRange,
     val outcomes: Outcomes,
     contentKinds: Map<String, ContentKind>,
-    kinds: List<Kind> = emptyList(),
     settings: List<SystemSetting> = emptyList(),
 ) {
-    val kinds: List<Kind> = kinds.toList()
-
     /** What the player chooses as a game starts, in the order the system asks. */
     val settings: List<SystemSetting> = settings.toList()
 
@@ -29,14 +26,6 @@ class SystemDefinition(
         for (folder in this.contentKinds.keys) {
             require(folder != "assets") { "System $id: content folder \"$folder\" is reserved" }
         }
-        for (kind in this.kinds) {
-            require(kind.name.startsWith("$id:") && LOCAL_NAME.matches(kind.name.removePrefix("$id:"))) {
-                "System $id: \"${kind.name}\" must be namespaced as $id:name"
-            }
-        }
-        for ((name, sameName) in this.kinds.groupBy { it.name }) {
-            require(sameName.map { it.type }.toSet().size == 1) { "System $id: two classes are named \"$name\"" }
-        }
         for ((setting, sameId) in this.settings.groupBy { it.id }) {
             require(sameId.size == 1) { "System $id: two settings are called \"$setting\"" }
         }
@@ -44,6 +33,5 @@ class SystemDefinition(
 
     private companion object {
         val RESERVED_IDS = setOf("kernel", "story")
-        val LOCAL_NAME = Regex("[A-Za-z][A-Za-z0-9-]*")
     }
 }
