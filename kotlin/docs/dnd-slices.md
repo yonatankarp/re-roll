@@ -512,6 +512,10 @@ Owed by later slices (from the D4b review):
 
 D1 to D4b are built on `claude/kotlin-dnd`. D5 onward is another session's, on a branch cut from it.
 
+Owed (D5 to D8): the survey, oracle, generator and mutant scripts their deviations and tests name (`survey-dnd-d*`,
+`oracle-dnd-d*`, `gen-dnd-d6*`, `mutate-dnd-d*`) were run from a scratchpad on the other machine and are not
+committed, so the expected values in those tests cannot be regenerated from this repository as it stands.
+
 **D5. Formulas and amounts.** Size M.
 Scope: the content's arithmetic: a formula (base + terms, with a minimum) evaluated against a creature's numbers,
 and an amount (dice + formula bonus, reroll-ones, half dice, highest) rolled.
@@ -665,8 +669,10 @@ more from the table (full / half rounded up / third rounded down); fewer than tw
 
 Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d7.ts`/`.out`, run with
 `RE_ROLL_ROOTS=plugins` from the worktree; mutants `mutate-dnd-d7.py`):
-- Packages: `character` (`CharacterClass`, `Background`, `CharacterBuild`) reads `ability`, `progression` and
-  `spellcasting`; `spellcasting` (`SpellSlots`) reads `progression` only.
+- Packages: `character` (`CharacterClass`, `Background`, `CharacterBuild`) reads `ability`, `dice`, `progression` and
+  `spellcasting`; `spellcasting` (`SpellSlots`) reads `progression` only. `CharacterClass.HitDie` is the closed set
+  of four (TS `z.enum(["d6","d8","d10","d12"])`), each carrying its `Die` rather than a number of sides (rule 12);
+  `dice` reads only the kernel, so there is no cycle.
 - Only what a build reads is modelled. `CharacterClass` is `Id` (over the kernel's `ContentId`), `HitDie`, saving
   throws, its `levels` (each level it has data for, with the slots it gives there) and `pactMagic`. Not here: primary abilities (no reader), weapon and
   armour training (owed to D9a, which feeds D6's `WeaponTraining`/`ArmorTraining` from the classes), spellcasting
@@ -750,7 +756,7 @@ Note: passives (`packTactics` etc.) are NOT modelled here; each arrives with the
 
 Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8.mjs`/`.out`, oracle
 `oracle-dnd-d8.ts`/`.out`, mutants `mutate-dnd-d8.py`/`.out`):
-- Packages: `action` (`Attack`, `KnownAction`), `creature` (`Stats`), `monster` (`Monster`, `Monster.Id`). `action`
+- Packages: `action` (`Attack`, `KnownAction`), `creature` (`Stats`), `monster` (`Monster`). `action`
   reads `damage`; `creature` reads `ability`, `action` and `formula`; `monster` reads `ability`, `action` and
   `creature`. Nothing reads `monster`.
 - What D8 computes, and so models: a stat block's numbers (`Monster.stats()`), the Armor Class as TS `bestAc` gives a
@@ -758,13 +764,16 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   action known by its place (TS `monster:<index>`, here `KnownAction.Id.Printed(index)`), the attack bonus, and the
   damage rolled with the stat block's numbers (`Stats` implements D5's `Numbers`: 8 plus proficiency as the spell
   save DC, since a monster casts with no ability; no class levels; no scaling).
-- `Monster(id, armorClass, hp, abilities, proficiency, actions)`. Every other stat block field has no reader in D8
+- `Monster(armorClass, hp, abilities, proficiency, actions)`. Every other stat block field has no reader in D8
   and is on the burn-down with the slice that reads it: speed and speeds, initiative (D14; 110 of the 333 shipped
   stat blocks print an initiative that is not their Dexterity modifier), saves (D13), size, creature type, passives
   and features (their slices), shapes, legendary and lair actions, `perDay`/`recharge`/`rolled`, and the text.
-  `Monster.Id` wraps the kernel's `ContentId`, as D7's `CharacterClass.Id`, without checking its kind (TS doesn't).
+  No `id` and no `Monster.Id`: nothing in D8 reads either (rule 5). They arrive with the first reader, D9a's
+  `Rulebook.monster(id)` or D10's `Actor.Source.Monster(Monster.Id)`, wrapping the kernel's `ContentId` as D7's
+  `CharacterClass.Id` does, without checking its kind (TS doesn't).
 - Hit Points are at least 1 (the schema's `min(1)`). The printed AC and the proficiency bonus take any whole number,
-  as TS (a printed AC of `Int.MIN_VALUE` gives 10 plus Dexterity, pinned).
+  as TS (a printed AC of `Int.MIN_VALUE` gives 10 plus Dexterity, pinned; a proficiency bonus of -1 is kept and gives
+  a save DC of 7, pinned). Hit Points are the printed ones whatever the Constitution (1 at Constitution 30, pinned).
 - An action is an `Attack(bonus, damage)`: the flat bonus to hit and at least one `Damage`. All 460 shipped monster
   attacks print a `flatBonus` (1 to 30), so TS `attackBonus`'s computed branch (proficiency plus an ability, item
   bonuses, a spell's ability) has no monster user; it arrives with D9a's weapon attacks. Exhaustion and ordeal

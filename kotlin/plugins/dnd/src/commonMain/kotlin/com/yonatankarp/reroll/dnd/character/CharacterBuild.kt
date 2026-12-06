@@ -70,7 +70,7 @@ class CharacterBuild private constructor(
     /** The class's die maximum at character level 1, its fixed value after, and the Constitution modifier at each. */
     val maxHp: Int = levels.withIndex().sumOf { (index, entry) ->
         val hitDie = entry.characterClass.hitDie
-        (if (index == 0) hitDie.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
+        (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
     }
 
     /** The levels taken in each class. */

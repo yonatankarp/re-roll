@@ -19,11 +19,16 @@ class MonsterTest {
     private val fighter = requireNotNull(ContentId.parse("srd52:class/fighter"))
     private val secondWind = ScalingKey.of("secondWind")
 
-    private fun made(armorClass: Int, hp: Int, dexterity: Int, proficiency: Int, actions: List<Attack> = emptyList()) =
-        Monster(
-            monsterId("test:monster/made-up"), armorClass, hp, abilityScores(dexterity = dexterity), proficiency,
-            actions,
-        )
+    private fun made(
+        armorClass: Int,
+        hp: Int,
+        dexterity: Int,
+        proficiency: Int,
+        actions: List<Attack> = emptyList(),
+        constitution: Int = 10,
+    ) = Monster(
+        armorClass, hp, abilityScores(dexterity = dexterity, constitution = constitution), proficiency, actions,
+    )
 
     private val extremes = made(
         12, Int.MAX_VALUE, 30, 9,
@@ -57,7 +62,8 @@ class MonsterTest {
     @Test
     fun aStatBlocksNumbersAreTheTypeScriptGames() {
         // Given: the Armor Class is the better of the printed one and 10 plus Dexterity; a monster casts with no
-        // ability, so its save DC is 8 plus its proficiency bonus, and it has no class levels nor scaling
+        // ability, so its save DC is 8 plus its proficiency bonus, and it has no class levels nor scaling. The
+        // proficiency bonus is kept even below 0, and the Hit Points even below the Constitution modifier
         val table = listOf(
             SrdMonsters.goblinWarrior to "ac 15 maxHp 10 prof 2 dc 10 classLevel 0 scaling none",
             SrdMonsters.goblinChief to "ac 15 maxHp 15 prof 2 dc 10 classLevel 0 scaling none",
@@ -70,6 +76,9 @@ class MonsterTest {
             made(15, 7, 20, 2) to "ac 15 maxHp 7 prof 2 dc 10 classLevel 0 scaling none",
             made(Int.MIN_VALUE, 1, 1, 0) to "ac 5 maxHp 1 prof 0 dc 8 classLevel 0 scaling none",
             made(12, 1, 10, 9) to "ac 12 maxHp 1 prof 9 dc 17 classLevel 0 scaling none",
+            made(12, 7, 10, -1) to "ac 12 maxHp 7 prof -1 dc 7 classLevel 0 scaling none",
+            made(12, 1, 10, 2, constitution = 30) to "ac 12 maxHp 1 prof 2 dc 10 classLevel 0 scaling none",
+            made(12, 3, 10, 2, constitution = 20) to "ac 12 maxHp 3 prof 2 dc 10 classLevel 0 scaling none",
             extremes to "ac 20 maxHp 2147483647 prof 9 dc 17 classLevel 0 scaling none",
         )
         val expected = table.map { (_, stats) -> stats }
@@ -141,19 +150,6 @@ class MonsterTest {
 
         // When
         val actual = monster.stats().actions.map { it.id }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun aMonsterIsNamedByItsContentId() {
-        // Given
-        val table = listOf("srd52:monster/goblin-warrior", "goblin-ambush:monster/chief")
-        val expected = table
-
-        // When
-        val actual = table.map { monsterId(it).toString() }
 
         // Then
         assertEquals(expected, actual)

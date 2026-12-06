@@ -881,6 +881,24 @@ class WeaponTest {
     }
 
     @Test
+    fun aWeaponThrownWithoutProficiencyIsTheSameAttackMadeWithoutIt() {
+        // Given: TS thrownActivation over weaponActivation(dagger, scores, proficient = false)
+        val table = listOf(
+            str16dex12 to "Strength | false | 60 | 20 | Piercing | 8:d4,d4 | 4:d4",
+            str10dex16 to "Dexterity | false | 60 | 20 | Piercing | 8:d4,d4 | 4:d4",
+        )
+        val expected = table.map { (_, attack) -> attack }
+
+        // When
+        val actual = table.map { (abilities, _) ->
+            described(SrdEquipment.weapons.getValue("dagger").thrown(abilities, proficient = false), abilities)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun aWeaponThatIsNotThrownCannotBeThrown() {
         // Given: every SRD weapon without the Thrown property
         val weapons = SrdEquipment.weapons.filterValues { Weapon.Property.Thrown !in it.properties }

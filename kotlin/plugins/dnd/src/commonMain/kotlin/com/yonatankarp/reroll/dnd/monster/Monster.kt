@@ -5,15 +5,12 @@ import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.Stats
-import com.yonatankarp.reroll.kernel.content.ContentId
-import kotlin.jvm.JvmInline
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, and its actions, each an
  * attack, in the order printed.
  */
 class Monster(
-    val id: Id,
     private val armorClass: Int,
     private val hp: Int,
     private val abilities: AbilityScores,
@@ -37,11 +34,6 @@ class Monster(
         armorClass = maxOf(armorClass, UNARMORED + abilities[Ability.Dexterity].modifier),
         actions = actions.mapIndexed { index, attack -> KnownAction(KnownAction.Id.Printed(index), attack) },
     )
-
-    @JvmInline
-    value class Id(private val id: ContentId) {
-        override fun toString(): String = id.toString()
-    }
 }
 
 private const val UNARMORED = 10

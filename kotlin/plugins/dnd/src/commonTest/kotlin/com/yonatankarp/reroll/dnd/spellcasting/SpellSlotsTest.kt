@@ -112,18 +112,18 @@ class SpellSlotsTest {
         // Given
         val counts = mutableListOf(4, 2)
         val expected = SpellSlots.of(listOf(4, 2))
-        val expectedHash = expected.hashCode()
         val expectedText = "[4, 2]"
+        val expectedSetSize = 1
 
         // When
         val actual = SpellSlots.of(counts)
         counts += 1
-        val actualHash = actual.hashCode()
         val actualText = actual.toString()
+        val actualSetSize = hashSetOf(expected, actual).size
 
-        // Then
+        // Then: equal slots are one member of a hash set, so their hashes agree
         assertEquals(expected, actual)
-        assertEquals(expectedHash, actualHash)
         assertEquals(expectedText, actualText)
+        assertEquals(expectedSetSize, actualSetSize)
     }
 }

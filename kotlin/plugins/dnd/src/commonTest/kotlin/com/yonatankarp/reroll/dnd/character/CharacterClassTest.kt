@@ -22,7 +22,7 @@ class CharacterClassTest {
         val expected = table.map { (die, gains) -> die to gains }
 
         // When
-        val actual = table.map { (die, _) -> die to (die.sides to die.fixedValue) }
+        val actual = table.map { (die, _) -> die to (die.die.sides to die.fixedValue) }
 
         // Then
         assertEquals(expected, actual)
