@@ -13,9 +13,8 @@ import com.yonatankarp.reroll.kernel.selection.id
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Every table below is printed by scratchpad slice13/oracle-library.ts (its "KT" blocks, put here by
-// gen-tests13.py): scanPlugins and loadRun of engine/run/loader.ts over plugins in memory, each issue spelt as the
-// finding that stands for it and each entry named for its plugin and its place in it.
+// Every table below is plugins in memory and what loading the run finds of them, each issue spelt as the finding
+// that stands for it and each entry named for its plugin and its place in it.
 
 // <own>
 private val OWN = listOf(
@@ -2248,10 +2247,10 @@ class LibraryTest {
         assertEquals(expected, actual)
     }
 
-    // registry.content: an id finds the entry declared under it, or what replaced that one, however far the chain
+    // An id finds the entry declared under it, or what replaced that one, however far the chain
     // goes; a replaced entry's references are not followed; and entries that replace each other in a ring load, as
-    // long as nothing leads into them, and are found under no id. The last two rows have the shape of the packs
-    // under tests/fixtures.
+    // long as nothing leads into them, and are found under no id. The last two rows have the shape of the fixture
+    // packs.
     @Test
     fun `an id finds the entry that replaced its own`() {
         // Given
@@ -2323,7 +2322,7 @@ class LibraryTest {
     // Declaring comes first, for every plugin; then replacing, for every entry; then each entry's ring and its
     // references; then what is named.
     @Test
-    fun `everything in the way is found in the order typescript finds it`() {
+    fun `everything in the way is found in the order it is looked for`() {
         // Given
         val expected = expected(SEVERAL)
 

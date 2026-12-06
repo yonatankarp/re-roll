@@ -36,7 +36,7 @@ private fun <T> everyPosition(odd: T, others: List<T>) =
     (0..others.size).map { others.take(it) + odd + others.drop(it) }
 
 class SystemDefinitionTest {
-    // RESERVED_IDS in engine/kernel/system.ts.
+    // The ids the engine keeps for itself.
     @Test
     fun `refuses the engines own ids`() {
         // Given
@@ -53,7 +53,7 @@ class SystemDefinitionTest {
         assertEquals(expected, actual)
     }
 
-    // tests/system.test.ts "an incompatible SDK"; the SDK is 1.0.0, and a caret range is npm's.
+    // The SDK is 1.0.0, and a caret range is npm's.
     @Test
     fun `refuses a system written for another sdk`() {
         // Given
@@ -75,8 +75,7 @@ class SystemDefinitionTest {
         assertEquals(expected, actual)
     }
 
-    // tests/system.test.ts "a reserved content folder", with the folder first, between and last. A folder called
-    // "asset" is not the reserved one.
+    // The reserved content folder, first, between and last. A folder called "asset" is not the reserved one.
     @Test
     fun `refuses the assets folder as a content folder`() {
         // Given
@@ -92,9 +91,8 @@ class SystemDefinitionTest {
         assertEquals(expected, actual)
     }
 
-    // A rule the Kotlin design adds: a run keeps one option for each setting, by the setting's id, so two settings
-    // with one id would leave one of them unanswered. TypeScript's resolveSettings lets the later one win. The id
-    // may be taken twice or three times; labels may repeat.
+    // A run keeps one option for each setting, by the setting's id, so two settings with one id would leave one of
+    // them unanswered. The id may be taken twice or three times; labels may repeat.
     @Test
     fun `two settings cannot share an id`() {
         // Given

@@ -49,12 +49,11 @@ private val WIDE = Outcomes(
 private fun asked(outcomes: Outcomes, names: List<String>) =
     findings(adventure(scenes = hallWith(checkOf(*names.toTypedArray())), outcomes = outcomes))
 
-// Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, sections
-// "OutcomeCoverageTest"): `scene "hall": outcome "mixed" is not covered` is uncovered("mixed") here, `is covered
-// twice` is twice(…) and `undeclared outcome "nope"` is undeclared("nope").
+// What is found of each adventure: in the hall an outcome "mixed" that is not covered is uncovered("mixed") here, one
+// covered twice is twice(…) and an undeclared outcome "nope" is undeclared("nope").
 class OutcomeCoverageTest {
-    // "d6 …" rows, four of them the cases of tests/loader.test.ts (an undeclared, an uncovered and a twice-covered
-    // outcome, and outcomes covered through a group). Undeclared names come first, as written, then each outcome
+    // The d6 system's outcomes: an undeclared, an uncovered and a twice-covered outcome, outcomes covered through a
+    // group, and more. Undeclared names come first, as written, then each outcome
     // in the system's order, whatever order the results are in.
     @Test
     fun `a check needs one result for each outcome of the system`() {
@@ -132,8 +131,8 @@ class OutcomeCoverageTest {
         assertEquals(expected, actual)
     }
 
-    // "d6 miss,9,x,1" row, where Kotlin differs on purpose. TypeScript reports 1, 9, x: a JavaScript object lists
-    // keys that look like numbers first, in number order. Kotlin keeps the results as the adventure wrote them.
+    // The results are kept as the adventure wrote them: 9, x, 1, a name that looks like a number no sooner than
+    // another.
     @Test
     fun `undeclared results are found in the order written`() {
         // Given
@@ -147,8 +146,8 @@ class OutcomeCoverageTest {
         assertEquals(expected, actual)
     }
 
-    // "keys x, 2, 1" row, where Kotlin differs on purpose for the same reason: TypeScript looks through the
-    // results as 1, 2, x and so reports xc, xb, xa. Kotlin goes through them as written.
+    // For the same reason the results x, 2, 1 are gone through as written, and what each names is reported in that
+    // order.
     @Test
     fun `a checks results are looked through in the order written`() {
         // Given

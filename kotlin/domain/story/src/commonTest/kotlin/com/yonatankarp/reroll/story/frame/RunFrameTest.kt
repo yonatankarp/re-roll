@@ -74,8 +74,8 @@ private val PAGE = "A page under the bed"
 private val ASH = "Ash in the grate"
 private val SCRATCHES = "Scratches on the door"
 
-// "one effect, alone and with one after it" rows of oracle-story7.ts: runApplyEffects in engine/story/runtime.ts
-// over the manor of Manor.kt. Dread stops at 5, tide at 3, dusk at 1; the busy story has dread at 2, crow at 5,
+// One effect, alone and with one after it, in the manor of Manor.kt.
+// Dread stops at 5, tide at 3, dusk at 1; the busy story has dread at 2, crow at 5,
 // oil at 1 and stands in the hall.
 private val ROWS = listOf(
     // A flag is set to what the effect says, whatever it was. Nothing about an effect asks whether the story is
@@ -120,7 +120,7 @@ private val ROWS = listOf(
     row(adjustAttitude("finch", -1), "fresh", attitudeAdjusted("finch", -2)),
     row(adjustAttitude("hale", 0), "fresh", attitudeAdjusted("hale", 2)),
     row(adjustAttitude("stranger", 1), "fresh", attitudeAdjusted("stranger", 1)),
-    // A resource to just above 0, to 0 and past it (tests/engine.test.ts "party resources": can't go below zero).
+    // A resource to just above 0, to 0 and past it: it can't go below zero.
     row(adjustResource("oil", -1), "fresh", resourceAdjusted("oil", 2)),
     row(adjustResource("oil", -1), "busy", resourceAdjusted("oil", 0)),
     row(adjustResource("oil", -1), "ended", resourceAdjusted("oil", 0)),
@@ -132,8 +132,7 @@ private val ROWS = listOf(
     row(adjustResource("gold", 7), "fresh", resourceAdjusted("gold", 7)),
     row(adjustResource("favor", 1), "fresh", resourceAdjusted("favor", 1)),
     row(adjustResource("favor", -1), "fresh", resourceAdjusted("favor", 0)),
-    // The clue is the first one in the scene the story stands in, or the secret's first (tests/engine.test.ts
-    // "showing secrets").
+    // The clue is the first one in the scene the story stands in, or the secret's first.
     row(reveal("letter"), "fresh", secretRevealed("letter"), clueRevealed("letter", PAGE)),
     row(reveal("letter"), "busy", secretRevealed("letter"), clueRevealed("letter", ASH)),
     row(reveal("letter"), "ended", secretRevealed("letter"), clueRevealed("letter", ASH)),
@@ -142,7 +141,7 @@ private val ROWS = listOf(
     row(reveal("knock"), "busy", secretRevealed("knock"), clueRevealed("knock", SCRATCHES)),
     row(reveal("knock"), "in attic", secretRevealed("knock"), clueRevealed("knock", "A loose board")),
     row(reveal("knock"), "in cellar", secretRevealed("knock"), clueRevealed("knock", SCRATCHES)),
-    // The rule system's own effect: d6:gainLuck of tests/fixtures/system-d6.
+    // The rule system's own effect: the d6 system's GainLuck.
     made(gainLuck(2), "fresh", luckChanged(2)),
     made(gainLuck(2), "busy", luckChanged(2)),
     made(gainLuck(2), "ended", luckChanged(2)),
@@ -168,8 +167,8 @@ private val FIRST = setFlag("first")
 private val SECOND = setFlag("second")
 private val FLAGGED = arrayOf<StoryEvent>(flagSet("first", true), flagSet("second", true), entered("attic"))
 
-// "trails" rows of oracle-story7.ts: effectsFrame, then runStoryFrame until the stack is empty, folding each event
-// with applyEvent of engine/run/turn.ts before the next frame runs.
+// Trails: a frame of effects, then every frame it sets off until none waits, each event folded into the story before
+// the next frame runs.
 private val TRAILS = listOf(
     trail("goto first", "fresh", listOf(goto("attic"), FIRST, SECOND), *FLAGGED),
     trail("goto middle", "busy", listOf(FIRST, goto("attic"), SECOND), *FLAGGED),
@@ -180,8 +179,8 @@ private val TRAILS = listOf(
         "no goto", "busy", listOf(FIRST, adjustResource("oil", -1), SECOND),
         flagSet("first", true), resourceAdjusted("oil", 0), flagSet("second", true),
     ),
-    // tests/engine.test.ts "fires a clock's threshold once, and its goto beats the choice's own" and "doesn't
-    // pass through the choice's scene when a threshold overrules it": the cellar is never entered.
+    // A clock's threshold fires once, and its goto beats the choice's own; the story doesn't pass through the
+    // choice's scene when a threshold overrules it: the cellar is never entered.
     trail(
         "threshold goto beats the choice's", "fresh", listOf(advance("dread", 2), goto("cellar")),
         clockAdvanced("dread", 2), flagSet("two", true), resourceAdjusted("oil", 2), entered("attic"),
@@ -204,7 +203,7 @@ private val TRAILS = listOf(
         clockAdvanced("dread", 4), flagSet("first", true), resourceAdjusted("oil", 0), resourceAdjusted("oil", 1),
         flagSet("late", true),
     ),
-    // tests/engine.test.ts "applies a threshold's effects when the choice has nothing left to do".
+    // A threshold's effects are applied when the choice has nothing left to do.
     trail(
         "threshold with nothing after", "fresh", listOf(advance("dread", 2)),
         clockAdvanced("dread", 2), flagSet("two", true), resourceAdjusted("oil", 2), entered("attic"),
@@ -320,8 +319,7 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // "enter attic", "enter hall" rows, and "entering a scene" of oracle-story8.ts: the director has its turn after
-    // every entry, whatever the scene, even one the adventure lacks.
+    // The director has its turn after every entry, whatever the scene, even one the adventure lacks.
     @Test
     fun `entering a scene says so and gives the director its turn`() {
         // Given
@@ -343,8 +341,8 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // "toll 3" rows of scratchpad slice12/job1/oracle-toll.ts: `frames: [...(result.frames ?? []), ...remaining]` in
-    // runApplyEffects, and the events the effect lists in the order it lists them. The effect has the gate raised,
+    // The frames a system's effect asks for come before what was still to happen, and its events come in the order
+    // the effect lists them. The effect has the gate raised,
     // waits on a decision of its own and has the gate lowered, and the story hands all three on as they came.
     @Test
     fun `the frames the rule system asks for come before the storys own`() {
@@ -386,8 +384,8 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // "unknown" rows: runApplyEffects throws `Unknown clock storm` and `Unknown secret well`. Adventure.of refuses
-    // an adventure that names what it lacks, so only a frame from elsewhere can.
+    // "unknown" rows: a clock or a secret the adventure lacks is refused by name. Adventure.of refuses an adventure
+    // that names what it lacks, so only a frame from elsewhere can.
     @Test
     fun `an effect can only move a clock or reveal a secret the adventure has`() {
         // Given

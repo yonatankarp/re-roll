@@ -114,8 +114,8 @@ private fun kept(story: StoryState) = Kept(
 // The ford's story on the far bank: there, by way of the bank, with the rope it began with.
 private val ON_THE_FAR_BANK = listOf(sceneId("far"), 1, 1, false, 0, 0, 1, 0, null)
 
-// Every expected value is what TypeScript answers for the same story (oracle-story5.ts): initialStory for the
-// opening, applyEvent in engine/run/turn.ts for each event, read the way evaluateLeaf reads (`?? 0`, `?? false`).
+// Every expected value is the story as its events leave it: the opening, then each event folded in. What was never
+// written reads as 0 or as false.
 class StoryStateTest {
     // "opening" rows.
     @Test
@@ -132,8 +132,7 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // "busy" row, and the "busier" row of oracle-story8b.mts: the eight events and then the toll beat fired and the
-    // mob fled, each folded on top of the last.
+    // The eight events and then the toll beat fired and the mob fled, each folded on top of the last.
     @Test
     fun `the busy story is what its events made it`() {
         // Given
@@ -149,14 +148,13 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // "one event on busy" rows: the change TypeScript's fold makes, and no other. It never refuses: a clock set
+    // One event on busy: the change the fold makes, and no other. It never refuses: a clock set
     // back and a clock, NPC, resource or secret the adventure never declared are written as they come. An ending
-    // changes nothing about that ("ended then …" rows; applyEvent has no branch on `ended`): every event folds
+    // changes nothing about that ("ended then …" rows): every event folds
     // onto the ended story as it does onto the busy one and leaves the ending be, and a second ending replaces the
-    // first. The four rows before the ending are "folding the reveal events" of oracle-story7.ts: a secret revealed
+    // first. The four rows before the ending fold the reveal events: a secret revealed
     // is out, one that was out already stays so, and a clue is told to the player without the story keeping
-    // anything of it. The busy story has fired a beat and fled an encounter, and every row is a row of "one event on
-    // the busy story that has fired toll and fled the mob" (oracle-story8b.mts): no event but a beat fired touches
+    // anything of it. The busy story has fired a beat and fled an encounter: no event but a beat fired touches
     // the beats fired, and none here how the last encounter ended.
     @Test
     fun `each event changes its own part and nothing else`() {
@@ -211,12 +209,11 @@ class StoryStateTest {
         assertEquals(expectedOverAfterwards, actualOverAfterwards)
     }
 
-    // "folding the new events" rows of oracle-story8.ts, each folded onto the ford's story on the far bank: a beat
-    // that fired has fired, whichever fired before it, and firing again changes nothing (TypeScript's list holds
-    // it twice; nothing reads it but to ask whether a beat has fired). The story keeps how the last encounter to
+    // Each event folded onto the ford's story on the far bank: a beat
+    // that fired has fired, whichever fired before it, and firing again changes nothing (nothing reads the beats
+    // fired but to ask whether a beat has fired). The story keeps how the last encounter to
     // end ended, whichever encounter that was, and whatever fires or is resolved after it. How a check came out is
-    // told to the player and kept nowhere. The oracle's "the rest unchanged": none of them touches anything else.
-    // TypeScript also takes an end with no outcome for a win; here an end always says how.
+    // told to the player and kept nowhere. None of them touches anything else. An end always says how it ended.
     @Test
     fun `a beat fired and an encounter ended are kept and a check resolved is not`() {
         // Given
@@ -265,7 +262,7 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // The encounterEnded rows of oracle-story8b.mts: the end of an encounter changes how the last one ended and
+    // The end of an encounter changes how the last one ended and
     // nothing else, the beats fired included, in a story that goes on or one that is over. The busy story fled its
     // last one, so fleeing again changes nothing.
     @Test
@@ -288,9 +285,8 @@ class StoryStateTest {
         assertEquals(expected, actual)
     }
 
-    // "letter twice" and "well then letter" rows of oracle-story7.ts, on the busy story, whose knock is out.
-    // TypeScript keeps a list, which holds the letter twice; nothing reads it but to ask whether a secret is out,
-    // which is all the story answers here.
+    // The letter revealed twice, and the well and then the letter, on the busy story, whose knock is out. Nothing
+    // reads the secrets revealed but to ask whether a secret is out, which is all the story answers.
     @Test
     fun `a secret once out stays out whatever is revealed next`() {
         // Given

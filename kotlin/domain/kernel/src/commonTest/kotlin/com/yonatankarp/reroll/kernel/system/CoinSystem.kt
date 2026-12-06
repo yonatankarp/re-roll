@@ -41,8 +41,6 @@ private typealias Result = SystemResult<Landed, Spin, Again>
  * tosses the coin of the state it was given with the dice it was given, and says the face it landed on before it
  * tells of a GM opportunity, and asks for a spin of one turn, then the player whether to spin again, then a spin of
  * two. It has no encounters, effects or predicates, so those are Nothing and the compiler lets nobody hand it one.
- * scratchpad oracle-coin.ts, slice10/oracle-coin-events.ts and slice11/oracle-coin-next.ts are the same system over
- * the TypeScript seam and dice.
  */
 internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Spin, Nothing, Nothing, Landed, Again>(
     SystemDefinition(

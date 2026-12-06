@@ -74,7 +74,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     /** The encounter of that id with what the story has planned for its end, or null when the adventure has none. */
     internal fun encounter(id: Encounter.Id): EncounterOutcomes<E, N>? = encounters.find { it.encounter.id == id }
 
-    // One function for each check, put together in the order TypeScript's validateAdventure reports them.
+    // One function for each check, put together in the order their findings are reported.
     private fun findings(): List<Finding> {
         val reached = reachable(entries(), exits())
         return duplicateIds() +
@@ -146,7 +146,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     private fun entries(): List<Scene.Id> =
         listOf(startScene) + beats.map { it.scene } + offstage().flatMap { (_, effects) -> destinations(effects) }
 
-    // A scene listed twice leads where its last listing does, as in TypeScript.
+    // A scene listed twice leads where its last listing does.
     private fun exits(): Map<Scene.Id, List<Scene.Id>> =
         scenes.associate { scene -> scene.id to scene.choices.flatMap { it.branches }.flatMap(::destinations) }
 

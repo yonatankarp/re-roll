@@ -13,9 +13,8 @@ private fun threshold(value: Int) = Clock.Threshold(value, effects(goto("hall"))
 
 private fun clock(max: Int, vararg thresholds: Int) = Clock(clockId("dread"), max, thresholds.map(::threshold))
 
-// Verdicts from the "clock" rows of oracle-story.ts.
 class ClockTest {
-    // ClockSchema: max is min(1).
+    // A clock's max is 1 or more.
     @Test
     fun `a clock has at least one step`() {
         // Given
@@ -33,8 +32,7 @@ class ClockTest {
         assertEquals(expected, actual)
     }
 
-    // ClockSchema: a threshold's value is min(1). validateAdventure: "4 is above its max", which TypeScript reports
-    // as an issue and Kotlin refuses to build.
+    // A threshold's value is 1 or more, and a clock with one above its max can't be built.
     @Test
     fun `a threshold is a step the clock can reach`() {
         // Given

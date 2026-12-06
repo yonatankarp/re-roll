@@ -28,7 +28,7 @@ private class Asked(
 private fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
 
 class ConditionTest {
-    // ConditionSchema's visited leaf: atLeast is min(1) ("visited" rows of oracle-story.ts).
+    // A visited leaf's atLeast is 1 or more.
     @Test
     fun `a scene is visited at least once`() {
         // Given
@@ -46,7 +46,7 @@ class ConditionTest {
         assertEquals(expected, actual)
     }
 
-    // ConditionSchema: all and any are min(1) ("all/any" rows of oracle-story.ts).
+    // All and any hold at least one condition each.
     @Test
     fun `all and any need a leaf`() {
         // Given
@@ -87,8 +87,8 @@ class ConditionTest {
         assertSame(expected, actualInAny)
     }
 
-    // evaluateLeaf in engine/story/runtime.ts, asked of the two stories of Fixtures.kt ("leaves on opening and
-    // busy" rows of oracle-story5.ts). Nothing has set barred or seen, advanced tide, or entered the cellar, and
+    // Each leaf asked of the two stories of Fixtures.kt, the opening and the busy one.
+    // Nothing has set barred or seen, advanced tide, or entered the cellar, and
     // the adventure declares no storm, favor or stranger: each reads as down or as 0.
     @Test
     fun `a leaf asks its own part of the story`() {
@@ -158,9 +158,8 @@ class ConditionTest {
         assertEquals(expected, actual)
     }
 
-    // evaluateLeaf's `case "system"`: the rule system answers, from its own state ("system predicate" rows of
-    // oracle-story7.ts; tests/engine.test.ts "runs a system's story effect and predicate"). The predicate is
-    // d6:hasLuck of tests/fixtures/system-d6, asked in runs whose player has no luck on record, then 0, 1, 2 and 3.
+    // A leaf of the rule system's: the rule system answers, from its own state. The predicate is the d6 system's
+    // HasLuck, asked in runs whose player has no luck on record, then 0, 1, 2 and 3.
     // T and f are the story leaves of the test above.
     @Test
     fun `what only the rule system knows is asked of it`() {

@@ -66,7 +66,7 @@ private val WAYS = listOf(
     "by-beat", "by-last-beat",
 )
 
-/** everyWayIn of oracle-story6.ts: the adventure with every way in but [without]. */
+/** The adventure with every way in but [without]. */
 private fun everyWayIn(without: String?): List<Finding>? {
     fun way(name: String, effects: Effects<Nothing> = effects(goto(name))): Effects<Nothing>? =
         effects.takeIf { name != without }
@@ -128,12 +128,11 @@ private fun everyWayIn(without: String?): List<Finding>? {
     return everyWay()
 }
 
-// Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, section
-// "ReachabilityTest", the row named beside each): `scene "island" is unreachable` is unreachable("island") here,
-// and `no reachable ending: …` is NoReachableEnding.
+// What is found of each adventure: a scene "island" nothing leads to is unreachable("island") here, and an adventure
+// with no ending that can be come to is NoReachableEnding.
 class ReachabilityTest {
-    // The first four rows are the cases of tests/loader.test.ts (an unreachable scene, beats as ways to reach a
-    // scene, a reachable ending, and its ENDING_SCENES, a start that is the ending).
+    // The first four rows: an unreachable scene, beats as ways to reach a scene, a reachable ending, and a start
+    // that is the ending.
     @Test
     fun `every scene can be come to and the story can end`() {
         // Given
@@ -237,8 +236,7 @@ class ReachabilityTest {
     }
 
     // "a scene listed twice …" rows: such an adventure is refused for the duplicate, and what else is found is
-    // what TypeScript finds: the scene leads where its last listing does, and ends the story if either listing
-    // has no choices.
+    // found as if the scene led where its last listing does, and ended the story if either listing has no choices.
     @Test
     fun `a scene listed twice leads where its last listing does`() {
         // Given

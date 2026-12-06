@@ -26,7 +26,7 @@ private fun direct(
 
 private fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
 
-// The gatehouse of oracle-story7b.ts. At the gate, choices with and without an id alternate, so a choice's place
+// The gatehouse. At the gate, choices with and without an id alternate, so a choice's place
 // among all of them and its place among the open ones differ as soon as one is closed; each kind of condition
 // closes one, and the first and the last have none. Its other texts are in an order no story's facts follow, and
 // two can hold at once. Prying puts its goto first. Every choice in the yard has a condition, and the first two read
@@ -88,7 +88,7 @@ internal fun gatehouse(): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = b
     ),
 )
 
-/** The stories the rows of oracle-story7b.ts start from, by the names it gives them. */
+/** The stories the tests of the gatehouse start from, by name. */
 internal fun gatehouseStories(): Map<String, StoryState> {
     val nowhere = gatehouse().begin()
     val gate = entered("gate")

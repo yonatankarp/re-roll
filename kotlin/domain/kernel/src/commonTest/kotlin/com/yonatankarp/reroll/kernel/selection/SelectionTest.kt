@@ -11,9 +11,8 @@ import com.yonatankarp.reroll.kernel.selection.Selection.Finding.UnknownSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Every table below is printed by scratchpad slice12/oracle-selection.ts (its "KT" blocks, put here by
-// gen-tests12.py): scanPlugins and loadRun of engine/run/loader.ts over manifests in memory, each issue spelt as the
-// finding that stands for it.
+// Every table below is manifests in memory and what choosing the run's plugins finds of them, each issue spelt as
+// the finding that stands for it.
 
 // <order>
 private val ORDER = listOf(
@@ -1188,8 +1187,7 @@ private val SEVERAL = listOf(
 )
 // </several>
 
-// Printed by scratchpad slice13/job1/oracle-duplicates.ts: scanPlugins over three roots and loadRun. A row's plugins
-// are in the order the scan met them.
+// Plugins installed in three places, some of them twice. A row's plugins are in the order the scan met them.
 // <twice>
 private val TWICE = listOf(
     Case(
@@ -1628,7 +1626,7 @@ private val TWICE = listOf(
 class SelectionTest {
     // resolveOrder: the plugin asked for and whatever it requires, at any depth, each once and after what it
     // requires; a plugin's requirements are taken in order of their ids, by code unit, however they were written.
-    // Plugins nobody asked for stay out. The last two rows have the shape of the packs under tests/fixtures.
+    // Plugins nobody asked for stay out. The last two rows have the shape of the fixture packs.
     @Test
     fun `a plugin loads after all it requires which load in order of their ids`() {
         // Given
@@ -1716,7 +1714,7 @@ class SelectionTest {
 
     // What the load order finds comes first, as it is met; then the SDK, plugin by plugin; then the system.
     @Test
-    fun `everything in the way is found in the order typescript finds it`() {
+    fun `everything in the way is found in the order it is looked for`() {
         // Given
         val expected = expected(SEVERAL)
 
@@ -1727,8 +1725,8 @@ class SelectionTest {
         assertEquals(expected, actual)
     }
 
-    // The scan keeps the first plugin it meets of an id and reports each later one under that id, and loadRun adds
-    // a selected plugin's scan issues after what the load order found and before the SDK's: so a plugin installed
+    // The scan keeps the first plugin it meets of an id and reports each later one under that id, and a selected
+    // plugin's scan issues come after what the load order found and before the SDK's: so a plugin installed
     // twice stops a run that needs it, once for each copy past the first, in the order the copies are met, and
     // stops no other run. Only the first copy is read.
     @Test

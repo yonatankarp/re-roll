@@ -10,8 +10,8 @@ private fun groups(vararg groups: Pair<String, List<Outcomes.Key>>) =
     groups.associate { (name, members) -> Outcomes.Name(name) to members }
 
 class OutcomesTest {
-    // Rows 4 to 7 of tests/system.test.ts, with the message each must carry, and each fault tried first, in the
-    // middle and last, so no position goes unchecked.
+    // Each bad set of outcomes with the message it must carry, and each fault tried first, in the middle and last,
+    // so no position goes unchecked.
     @Test
     fun `refuses bad outcome sets`() {
         // Given
@@ -69,8 +69,8 @@ class OutcomesTest {
         assertEquals(expectedNamed, actualNamed)
     }
 
-    // checkResults in engine/story/adventure.ts: `keys.includes(name) ? [name] : own(groups, name)`. A key stands
-    // for itself, wherever it was declared; a group for its members, as listed; a name must match exactly.
+    // A name that is a key is read as the key before any group is looked for. A key stands for itself, wherever it
+    // was declared; a group for its members, as listed; a name must match exactly.
     @Test
     fun `a name is a key or a group of them`() {
         // Given

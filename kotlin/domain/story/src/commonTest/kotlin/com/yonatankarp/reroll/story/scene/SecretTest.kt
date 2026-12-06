@@ -8,9 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SecretTest {
-    // SecretSchema: clues is min(2), counted as written, so two clues in one scene are two, and so is one clue
-    // written twice ("secret clues" rows of oracle-story.ts; tests/loader.test.ts "requires secrets to have at least
-    // two clues").
+    // A secret has at least two clues, counted as written, so two clues in one scene are two, and so is one clue
+    // written twice.
     @Test
     fun `needs two clues`() {
         // Given

@@ -12,8 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 class SceneTest {
-    // validateAdventure reports `scene "hall": duplicate choice id "a"`; here the scene can't be built, and says the
-    // same of the first id it meets again ("choices" rows of oracle-story.ts, whose first message this is). Choices
+    // A scene with a choice id taken twice can't be built, and says so of the first id it meets again. Choices
     // without an id are known by their place, so any number of them is fine.
     @Test
     fun `two choices cannot share an id`() {
@@ -40,8 +39,8 @@ class SceneTest {
         assertEquals(expected, actual)
     }
 
-    // "ids …" rows of oracle-story6.ts: a check choice's id is taken like a direct choice's, whichever of the two
-    // comes first, and two choices of either kind with different ids are fine.
+    // A check choice's id is taken like a direct choice's, whichever of the two comes first, and two choices of
+    // either kind with different ids are fine.
     @Test
     fun `a check choice shares its scenes ids with every other choice`() {
         // Given
@@ -81,7 +80,7 @@ class SceneTest {
         assertSame(expected, actual)
     }
 
-    // SceneSchema's text: min(1) ("scene text" rows of oracle-story7b.ts).
+    // A scene's text has at least one character.
     @Test
     fun `a scene says something`() {
         // Given
@@ -96,8 +95,7 @@ class SceneTest {
         assertEquals(expected, actual)
     }
 
-    // SceneSchema's textVariants, each text min(1) ("other text" rows). Its condition is not optional in
-    // TypeScript ("other text without a condition" row), and here it has no way to be left out.
+    // Each of a scene's other texts has at least one character. Its condition has no way to be left out.
     @Test
     fun `what a scene reads as instead says something`() {
         // Given

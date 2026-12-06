@@ -14,7 +14,7 @@ internal fun range(text: String) = CaretRange.of(text)
 
 internal fun version(text: String) = Version.of(text)
 
-/** A plugin's manifest as the oracle's `p` writes one: version 1.0.0 for SDK ^1 and the system coins@^1 unless said. */
+/** A plugin's manifest as a row writes one: version 1.0.0 for SDK ^1 and the system coins@^1 unless said. */
 internal fun plugin(
     id: String,
     version: String = "1.0.0",
@@ -49,7 +49,7 @@ internal fun seen(selection: Selection) = when (selection) {
     is Selection.Refused -> Seen(emptyList(), null, selection.findings)
 }
 
-/** One row of the oracle: the plugins and systems installed, the plugin asked for, and what TypeScript made of it. */
+/** One row of a table: the plugins and systems installed, the plugin asked for, and what is to be made of it. */
 internal class Case(
     val name: String,
     val installed: List<PluginManifest>,

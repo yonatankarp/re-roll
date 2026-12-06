@@ -55,9 +55,8 @@ private fun checked(
     answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(result)), rolls,
 )
 
-// "a check resolved by the d6 system" rows of oracle-story8.ts, as it prints them for Kotlin. The leap from the
-// road is answered by its id (scratchpad slice12/job1/oracle-leap-road.ts): a choice with an id has no place. Each
-// row has what the rule system told, then the outcome the story names in its own event after it.
+// Checks resolved by the d6 system. The leap from the road is answered by its id: a choice with an id has no place.
+// Each row has what the rule system told, then the outcome the story names in its own event after it.
 private val CHECKED = listOf(
     // <checked>
     checked(
@@ -242,8 +241,7 @@ private val SCRIPTED = listOf(
     Scripted("leap", "miss", LEAP, setFlag("soaked")),
 )
 
-// Every expected value is what runResolveChoice in engine/story/runtime.ts gives for the ford of Ford.kt
-// (oracle-story8.ts, the section named in each comment).
+// Every expected value is what resolving a choice that is a check gives for the ford of Ford.kt.
 class ResolveCheckTest {
     // The d6 system rolls one die for a check and takes one off for a high risk: 5 and up hits, 3 and 4 are mixed,
     // less misses and gives the GM an opportunity. Its events come before the story's own word on how the check
@@ -267,8 +265,7 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // "a check as scripted" rows of scratchpad slice11/oracle-ford-next.ts, "0 next" and "3 next":
-    // `events: [...result.events, checkResolved]` and `frames: [...result.frames, effectsFrame(...)]`, the system's
+    // What the system made of the check comes first, then the story's own event and its own frame: the system's
     // two events and what it asked for (a round, a wait on its cost decision, another round) in the order it gave
     // them. The story rolls nothing itself.
     @Test

@@ -25,9 +25,8 @@ private fun refusal(build: () -> SystemSetting): String? = try {
 }
 
 class SystemSettingTest {
-    // resolveSettings in engine/run/turn.ts (scratchpad oracle-coin.ts, "resolve" rows), with the default first,
-    // in the middle and last among the options, and a setting of one option. Null is no choice made. The oracle's
-    // empty choice is not a row: an option id can't be blank here.
+    // The option a setting plays with, with the default first, in the middle and last among the options, and a
+    // setting of one option. Null is no choice made. An empty choice is not a row: an option id can't be blank.
     @Test
     fun `plays with the chosen option when it is one of its own and its default otherwise`() {
         // Given
@@ -55,8 +54,8 @@ class SystemSettingTest {
         assertEquals(expected, actual)
     }
 
-    // Rules the Kotlin design adds; TypeScript trusts the plugin. A default that is no option would start a run on
-    // a setting nobody could have chosen, which is also what a setting with no options comes to.
+    // A default that is no option would start a run on a setting nobody could have chosen, which is also what a
+    // setting with no options comes to.
     @Test
     fun `refuses a default that is not one of its options`() {
         // Given

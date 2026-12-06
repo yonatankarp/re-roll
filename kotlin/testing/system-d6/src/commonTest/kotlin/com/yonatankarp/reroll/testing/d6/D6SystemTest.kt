@@ -18,11 +18,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Every expected value here is what the TypeScript fixture (tests/fixtures/system-d6/index.ts) says or gives for the
-// same seed (scratchpad oracle-d6.ts). The Kotlin dice are the same generator, so the numbers must match. The
-// oracle hands every handler a player with one luck, as these tests do; the fixture reads the state only to answer
-// d6:hasLuck, and never what the adventure has planned for an encounter's end. Only a check, a round with a foe and
-// the start of a run roll: every other handler leaves the dice it is handed alone (scratchpad oracle-d6-rolls.ts).
+// Every expected value here is what the d6 system says or gives for the seed named. Every handler is handed a player
+// with one luck; the system reads the state only to answer HasLuck, and never what the adventure has planned for an
+// encounter's end. Only a check, a round with a foe and the start of a run roll: every other handler leaves the dice
+// it is handed alone.
 
 private val X = requireNotNull(ContentId.parse("a:foe/x"))
 private val Y = requireNotNull(ContentId.parse("a:foe/y"))
@@ -82,11 +81,10 @@ private data class Defined(
 )
 
 class D6SystemTest {
-    // d6System's id, version, outcomes and contentKinds (oracle-d6-definition.ts; the version is slice12's
-    // oracle-d6-version.ts). Its frames, events, effects and predicates
+    // The d6 system's id, version, outcomes and content kinds. Its frames, events, effects and predicates
     // are classes here and need no names: the adapter that saves them names them (slice 29).
     @Test
-    fun `says what the typescript fixture says it is`() {
+    fun `says its id version outcomes and content kinds`() {
         // Given
         val expected = Defined(
             id = "d6",
@@ -111,7 +109,7 @@ class D6SystemTest {
     }
 
     // The fixture keys luck by each actor's id and reads neither a name, a role nor a setting: one roll below 3 for
-    // each member, whatever was chosen ("createRun" rows of oracle-d6-rolls.ts).
+    // each member, whatever was chosen.
     @Test
     fun `starts each party member with luck from the dice`() {
         // Given
@@ -206,7 +204,7 @@ class D6SystemTest {
         assertEquals(expected, actual)
     }
 
-    // Seeds 0 and 9 roll 3. Seed 23 rolls 4 (scratchpad oracle-d6-more.ts), the edge below a defeat. The round stops on
+    // Seeds 0 and 9 roll 3. Seed 23 rolls 4, the edge below a defeat. The round stops on
     // the decision and asks for nothing else; the decision resumes with the encounter and the foes still standing.
     @Test
     fun `a round of three or four asks the player for a cost`() {
@@ -251,7 +249,7 @@ class D6SystemTest {
         assertEquals(expected, actual)
     }
 
-    // TypeScript emits encounterEnded with no outcome, which meant won.
+    // An encounter with nobody left to fight is won.
     @Test
     fun `a round with no foes ends the encounter`() {
         // Given
@@ -323,7 +321,7 @@ class D6SystemTest {
         assertEquals(expectedRolls, actualNobodyLeftRolls)
     }
 
-    // The TypeScript resume frame is d6:payCost with the answer added.
+    // The resume makes the frame that pays the cost answered, for the encounter and the foes it was asked about.
     @Test
     fun `the cost decision resumes into paying it`() {
         // Given
@@ -339,7 +337,7 @@ class D6SystemTest {
         assertEquals(expectedTake, actualTake)
     }
 
-    // CostSchema in the fixture allows only these two answers.
+    // Only the two answers on offer are a cost.
     @Test
     fun `a cost is one of the two on offer`() {
         // Given
@@ -357,10 +355,9 @@ class D6SystemTest {
         assertEquals(expected, actual)
     }
 
-    // "own" rows of scratchpad slice10/oracle-events.ts: the fixture's reducer over its own event. An actor nobody
-    // has heard of starts from no luck, and one actor's luck leaves the others' alone. The system is handed only its
-    // own event; the TypeScript fixture is handed the shared ones too and gives back the state it was given for each
-    // (the "narrative" rows), which cannot be written here.
+    // The system's fold of its own event. An actor nobody has heard of starts from no luck, and one actor's luck
+    // leaves the others' alone. The system is handed only its own event, so an event every system shares cannot be
+    // handed to it.
     @Test
     fun `a luck change changes that actors luck and no other actors`() {
         // Given
@@ -424,7 +421,7 @@ class D6SystemTest {
         assertEquals(expected, actual)
     }
 
-    // The fixture's decidePolicy: decision.options[0].id, with no roll.
+    // An actor without a player answers with the decision's first option, with no roll.
     @Test
     fun `an actor without a player takes the first option`() {
         // Given

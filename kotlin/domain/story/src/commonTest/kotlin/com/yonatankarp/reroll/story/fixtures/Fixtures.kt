@@ -110,7 +110,7 @@ internal fun checkOf(vararg names: String) = check(*names.map { it to effects(go
 internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing, D6Check>) =
     Scene(sceneId(id), "A room", emptyList(), choices.toList())
 
-/** Why the value could not be built, or null when it could: TypeScript's verdict, with Kotlin's own words for it. */
+/** Why the value could not be built, or null when it could. */
 internal fun refusal(build: () -> Unit): String? = try {
     build()
     null
@@ -158,15 +158,16 @@ internal fun encounter(
 /** No encounters, for an adventure of the d6 system's that has none. */
 internal val NO_ENCOUNTERS: List<EncounterOutcomes<Nothing, D6Encounter>> = emptyList()
 
-/** The outcomes of the d6 fixture system (tests/fixtures/system-d6). */
+/** The outcomes of the d6 fixture system. */
 internal val D6: Outcomes = D6System.definition.outcomes
 
 /** The hall, with these choices and then one to the attic and one to the cellar, which both end the story. */
 internal fun hallWith(vararg choices: Choice<Nothing, Nothing, D6Check>) =
     listOf(scene("hall", *choices, choice(goto("attic")), choice(goto("cellar"))), scene("attic"), scene("cellar"))
 
-// The world of oracle-story6.ts. The names each kind knows are disjoint, so looking a name up among the wrong
-// kind's never finds it. Gold starts at 0: a resource the party has none of is still one the adventure declares.
+// The world the adventures of these tests are built in. The names each kind knows are disjoint, so looking a name up
+// among the wrong kind's never finds it. Gold starts at 0: a resource the party has none of is still one the
+// adventure declares.
 internal fun adventure(
     startScene: String = "hall",
     resources: Map<String, Int> = mapOf("gold" to 0, "food" to 2, "oil" to 3),
@@ -283,9 +284,8 @@ internal fun StoryState.afterAll(events: List<Logged>): StoryState = events.fold
 internal fun StoryState.after(vararg events: StoryEvent): StoryState =
     events.fold(this) { story, event -> story.apply(event) }
 
-// The two stories of oracle-story5.ts, the busy one with a secret out as well (oracle-story7.ts), a beat fired and
-// an encounter fled (oracle-story8b.mts). No name of the opening is in sorted order, and busy has every part of the
-// story away from where it began.
+// Two stories, an opening and a busy one, the busy one with a secret out, a beat fired and an encounter fled. No
+// name of the opening is in sorted order, and busy has every part of the story away from where it began.
 internal fun opening(): StoryState =
     storyOf(listOf(npcAt("hale", 2), npcAt("finch", -1), npcAt("crow", 0)), mapOf("gold" to 0, "food" to 2, "oil" to 3))
 

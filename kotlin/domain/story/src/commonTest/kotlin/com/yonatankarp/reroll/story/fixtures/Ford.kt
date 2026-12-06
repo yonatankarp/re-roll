@@ -67,7 +67,7 @@ internal fun fordEncounters(): List<EncounterOutcomes<GainLuck, D6Encounter>> = 
     ),
 )
 
-// The ford of oracle-story8.ts. Every choice on the bank has a condition, so a story can close them all, and one of
+// The ford. Every choice on the bank has a condition, so a story can close them all, and one of
 // them is open only by the player's luck. Wading names each outcome; leaping has its own id, names a group, and writes
 // its miss first and a goto first. Fighting the keeper closes its own choice before the fight starts. On the far bank a
 // choice starts each kind of encounter: one the story plans nothing for (the rats), one with only a victory (the
@@ -122,7 +122,7 @@ internal fun ford(
     ),
 )
 
-/** The stories the rows of oracle-story8.ts start from, by the names it gives them. */
+/** The stories the tests of the ford start from, by name. */
 internal fun fordStories(): Map<String, StoryState> {
     val nowhere = ford().begin()
     val onTheBank = nowhere.after(entered("bank"))

@@ -13,10 +13,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Every expected value here is what scratchpad oracle-coin.ts prints: the coin system written over the TypeScript
-// seam (RunSetup, SystemContext of engine/kernel/system.ts) and rolled with the TypeScript dice. The oracle's
-// "start", "flip", "windfall" and "policy" rows have no test here: the kernel has no code that hands those handlers
-// anything, so slices 18 and 20 pin them.
+// Every expected value here is what the coin system gives for the seed named. A system's handlers of frames, effects
+// and predicates have no test here: the kernel has no code that hands those handlers anything, so slices 18 and 20
+// pin them.
 
 private val FAIR = listOf("heads", "tails")
 private val FLIPPED = listOf("tails", "heads")
@@ -122,7 +121,7 @@ class GameSystemTest {
         assertEquals(expected, actual)
     }
 
-    // The rows of scratchpad slice10/oracle-coin-events.ts: a check lists what happened in the order it happened, an
+    // A check lists what happened in the order it happened, an
     // event of the system's own before one every system shares, and the kernel hands the list on as it came.
     @Test
     fun `a check hands on what happened in the order it happened`() {
@@ -159,7 +158,7 @@ class GameSystemTest {
         assertEquals(expected, actual)
     }
 
-    // The rows of scratchpad slice11/oracle-coin-next.ts: a check lists what it wants next, the first to happen
+    // A check lists what it wants next, the first to happen
     // first: a frame to run, a decision to wait on, another frame. The kernel hands the list on as it came, and the
     // decision still knows its resume as the system's own class, so each answer gives the system's own frame.
     @Test
@@ -201,7 +200,7 @@ class GameSystemTest {
         assertEquals(expected, actual)
     }
 
-    // "createRun" rows, without the oracle's purse, which is the sum of the rolls beside it. A setting chosen picks
+    // The start of a run, row by row. A setting chosen picks
     // the coin, one for some other setting does not; each companion costs one roll, in the party's order, and a
     // player none; the holder is whoever has the player's role, by name, wherever in the party they stand.
     @Test
@@ -247,7 +246,7 @@ class GameSystemTest {
         assertEquals(expected, actual)
     }
 
-    // TypeScript nextDecision returns null when the system waits on nothing; a system with no turns need not say so.
+    // A system that waits on nothing has no decision to give; a system with no turns need not say so.
     @Test
     fun `a system waits on no decision unless it says so`() {
         // Given

@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.story.scene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Verdicts are SlugSchema's (engine/story/adventure.ts), from the "slug" rows of oracle-story.ts.
 class SlugTest {
     @Test
     fun `reads lowercase words with dashes`() {

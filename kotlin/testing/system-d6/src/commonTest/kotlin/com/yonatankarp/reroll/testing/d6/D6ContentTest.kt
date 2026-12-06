@@ -9,7 +9,7 @@ import kotlin.test.assertFailsWith
 private fun id(text: String) = requireNotNull(ContentId.parse(text))
 
 class D6ContentTest {
-    // EncounterSchema in tests/fixtures/system-d6/index.ts: foes is min(1).
+    // An encounter has at least one foe.
     @Test
     fun `an encounter needs a foe`() {
         // Given
@@ -39,7 +39,7 @@ class D6ContentTest {
         assertEquals(expected, actual)
     }
 
-    // The fixture's schemas: gainLuck's amount and hasLuck's atLeast are both min(1).
+    // GainLuck's amount and HasLuck's atLeast are both 1 or more.
     @Test
     fun `luck is counted from one`() {
         // Given

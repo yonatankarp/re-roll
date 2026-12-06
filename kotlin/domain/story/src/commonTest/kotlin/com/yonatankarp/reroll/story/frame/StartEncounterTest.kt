@@ -54,7 +54,7 @@ private fun started(
     waits: Boolean,
 ) = Started(encounter, story, luck, Encounter.Options(canFlee, standOffWins, defeatContinues), waits)
 
-// "starting an encounter" rows of oracle-story8.ts, as it prints them for Kotlin. The rats have nothing planned,
+// Starting each encounter of the ford. The rats have nothing planned,
 // the keeper a victory, the wolves a defeat, the ghost a flight, the mob all three.
 private val STARTED = listOf(
     // <started>
@@ -108,8 +108,7 @@ private val STARTED = listOf(
     // </started>
 )
 
-// Every expected value is what runApplyEffects' `case "startEncounter"` in engine/story/runtime.ts gives for the
-// ford of Ford.kt (oracle-story8.ts, "starting an encounter").
+// Every expected value is what an effect that starts an encounter gives for the ford of Ford.kt.
 class StartEncounterTest {
     // The first column of each row. The party can flee where the adventure wrote what fleeing leads to, and
     // otherwise only back into a scene that still offers a choice: not from nowhere, not from an ending, and not
@@ -178,8 +177,8 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // "starting an encounter as scripted, with a blow" rows of scratchpad slice11/oracle-ford-next.ts:
-    // `frames: [...(result.frames ?? []), afterEncounter]`. The rats and the mob, each won and fled, on the far bank,
+    // What the system asks for comes before the story's wait for the encounter's end.
+    // The rats and the mob, each won and fled, on the far bank,
     // with no blow and with the player's luck changed between the start and the end: the system's events, its own
     // among those every system shares, and what it asked for as it gave it (a round, a wait on its cost decision,
     // another round), then the story's wait.
@@ -238,8 +237,8 @@ class StartEncounterTest {
     }
 
     // "an encounter is known by its exact id", the `start` rows: part of an id, an id with more after it, and an id in
-    // capitals name no encounter. TypeScript refuses the last one sooner, the effect's encounter being no slug;
-    // Kotlin's effect takes any id (section 6 of the plan), so here it is unknown like the others.
+    // capitals name no encounter. The effect takes any id, a slug or not (section 6 of the plan), so the last one
+    // is unknown like the others.
     @Test
     fun `an encounter is started by its exact id`() {
         // Given

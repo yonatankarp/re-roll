@@ -7,8 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EffectsTest {
-    // Every list of effects in the TypeScript schemas is min(1): a choice's, a threshold's, a variant option's and
-    // an encounter outcome's ("… []" and "no effects" rows of oracle-story.ts, all refused).
+    // Every list of effects holds at least one: a choice's, a threshold's, a variant option's and an encounter
+    // outcome's.
     @Test
     fun `needs an effect`() {
         // Given

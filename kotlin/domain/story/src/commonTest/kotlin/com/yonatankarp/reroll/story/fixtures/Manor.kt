@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.testing.d6.D6Encounter
 
 private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = Clock.Threshold(value, effects(*effects))
 
-// The manor of oracle-story7.ts. Dread's thresholds are written out of order and two share a value, so sorting
+// The manor. Dread's thresholds are written out of order and two share a value, so sorting
 // them, or keeping one for each value, changes what an advance sets off; its last one moves another clock. Dusk's
 // one threshold does the same thing twice and then another, so neither reversing nor deduplicating what it sets
 // off goes unseen. The letter's first clue is not the hall's, and the hall holds two; the knock's first two clues
@@ -65,7 +65,7 @@ internal fun manor(
     ),
 )
 
-/** The stories the rows of oracle-story7.ts start from, by the names it gives them. */
+/** The stories the tests of the manor start from, by name. */
 internal fun manorStories(): Map<String, StoryState> {
     val fresh = manor().begin()
     val busy = fresh.after(*becomingBusy())

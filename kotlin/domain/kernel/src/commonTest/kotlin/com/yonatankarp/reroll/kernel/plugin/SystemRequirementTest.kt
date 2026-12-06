@@ -5,8 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SystemRequirementTest {
-    // The id and range the TypeScript SystemRequirementSchema reads from each text (oracle-2b.ts "sysreq" rows), and
-    // what satisfiesCaret says of that range (its "caret" rows, and tests/semver.test.ts for ^1 and ^0).
+    // The id and range read from each text, and which versions that range accepts.
     @Test
     fun `reads the system before the at sign and the range after it`() {
         // Given
@@ -30,9 +29,9 @@ class SystemRequirementTest {
         assertEquals(expected, actual)
     }
 
-    // Every text the TypeScript SystemRequirementSchema rejects in oracle-2b.ts: a part missing, a part malformed,
-    // a second at sign before, between and after, and space at either end. The last one the TypeScript schema
-    // accepts; a range part that does not fit an Int is refused on purpose (CaretRange).
+    // A part missing, a part malformed, a second at sign before, between and after, and space at either end. The
+    // last one is well formed but for its size: a range part that does not fit an Int is refused on purpose
+    // (CaretRange).
     @Test
     fun `rejects text that is not system at range`() {
         // Given

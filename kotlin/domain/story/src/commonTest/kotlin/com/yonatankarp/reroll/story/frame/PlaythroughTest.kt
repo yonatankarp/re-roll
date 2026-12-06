@@ -53,7 +53,7 @@ private fun at(scene: String, vararg open: String): Offered {
 }
 
 /**
- * One trail of oracle-story8.ts: where it starts, the player's luck, how every check comes out and every fight
+ * One trail through the ford: where it starts, the player's luck, how every check comes out and every fight
  * ends, what the die answers each time it is rolled, and the answers given. A trail that starts nowhere first
  * enters the adventure's start scene, as a run does.
  */
@@ -311,12 +311,10 @@ private val CHECKS = mapOf(
     // </checks>
 )
 
-// Every expected value is a "trails" row of oracle-story8.ts: what the run's loop does with the story of the ford of
-// Ford.kt, from a decision through the frame it resumes into and every frame after, each event folded before the next
-// frame runs, to the next decision. The rule system there is scripted as ScriptedRules is: every check comes out one
-// way, with a GM opportunity and a point of luck lost, and every encounter is over as it starts. TypeScript says a
-// fight was won by leaving the outcome out ("a won fight") or by naming it ("... said to be won"): here both are a
-// victory.
+// Every expected value is what a run's loop does with the story of the ford of Ford.kt, from a decision through the
+// frame it resumes into and every frame after, each event folded before the next frame runs, to the next decision.
+// The rule system is ScriptedRules: every check comes out one way, with a GM opportunity and a point of luck lost,
+// and every encounter is over as it starts. "A won fight" and "... said to be won" are both a victory.
 class PlaythroughTest {
     // A beat fires once: with the toll and the storm passed, entering the squall rolls nothing. A won fight carries
     // on with what its choice planned and then the adventure's victory, whose goto replaces the choice's. A defeat

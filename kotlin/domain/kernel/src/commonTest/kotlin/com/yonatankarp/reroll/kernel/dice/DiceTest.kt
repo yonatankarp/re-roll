@@ -11,8 +11,8 @@ class DiceTest {
 
     private val counts = listOf(20, 20, 6, 100, 2, 1500000000, 1500000000, 1500000000, 1500000000, 2147483647, 1, 7, 12)
 
-    // Produced by the TypeScript engine (engine/kernel/dice.ts) rolling `counts` in order. Every seed's end counter
-    // is more than 13 past its start, so each vector also passes through the rejected tail at least once.
+    // The sequence each seed must give, rolling `counts` in order. Every seed's end counter is more than 13 past its
+    // start, so each vector also passes through the rejected tail at least once.
     private val vectors = listOf(
         Vector(
             "",
@@ -41,7 +41,7 @@ class DiceTest {
     )
 
     @Test
-    fun `a seed gives the sequence the typescript engine gives`() {
+    fun `a seed gives the sequence written down for it`() {
         // Given
         val expected = vectors.associate { it.seed to Triple(it.start, it.rolls, it.end) }
 
@@ -78,7 +78,7 @@ class DiceTest {
     fun `records each roll in order with the range it was rolled in`() {
         // Given
         val dice = SeededDice(RngState.fromSeed("re-roll"))
-        // From the "re-roll" vector (oracle-dice-equal.ts): 14, 18, then below(6) is 5, which a d6 shows as 6, then
+        // From the "re-roll" vector: 14, 18, then below(6) is 5, which a d6 shows as 6, then
         // 1, 0 and 5 again: a roll that comes up as an earlier one did is recorded as often as it was rolled.
         val expectedD6 = 6
         val expectedRolls = listOf(

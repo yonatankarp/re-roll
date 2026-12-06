@@ -28,7 +28,7 @@ class VersionTest {
         assertEquals(expectedRefusals, actualRefusals)
     }
 
-    // The same table the TypeScript engine is held to (tests/semver.test.ts), which follows npm's caret rules.
+    // npm's caret rules.
     @Test
     fun `caret range accepts what npm would`() {
         // Given
@@ -62,8 +62,8 @@ class VersionTest {
         assertEquals(expected, actual)
     }
 
-    // VERSION_PATTERN of engine/kernel/semver.ts, /^\d+\.\d+\.\d+$/, and two recorded differences: a number is
-    // read, so zeros before it are gone, and one too large for an Int is refused. Nothing else builds a version.
+    // A version is /^\d+\.\d+\.\d+$/ with ASCII digits. Each number is read, so zeros before it are gone, and one
+    // too large for an Int is refused. Nothing else builds a version.
     @Test
     fun `a version is exactly three whole numbers`() {
         // Given
@@ -126,8 +126,8 @@ class VersionTest {
     }
 
     // A range is equal to another written the same way, which is what lets a finding that holds one be compared.
-    // In TypeScript a range is its text: "^1.2" is not "^1.2.0" nor "^1", though all three accept 1.2.0. Zeros
-    // before a number are not kept (slice 1), so "^01" is "^1" here and another text there.
+    // "^1.2" is not "^1.2.0" nor "^1", though all three accept 1.2.0. Zeros before a number are not kept (slice 1),
+    // so "^01" is "^1".
     @Test
     fun `ranges are equal when written with the same numbers`() {
         // Given

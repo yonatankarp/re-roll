@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /**
  * The d6 fixture system and the state it keeps for one run, as a story is handed them. The system rolls only for a
- * check, as its TypeScript original does, so an effect and the start of an encounter are handed dice with nothing
+ * check, so an effect and the start of an encounter are handed dice with nothing
  * loaded, which refuse a roll. What the system made of each is its own result, as it gave it.
  */
 internal class D6Rules(private val state: D6State) : Rules<GainLuck, HasLuck, D6Check, D6Encounter, D6Made> {

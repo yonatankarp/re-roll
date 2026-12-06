@@ -501,7 +501,7 @@ What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped.
 
 New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
 `Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.ranges are equal when written with the same numbers`. Every
-`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says what the typescript fixture says it is` also
+`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says its id version outcomes and content kinds` also
 compares the version. The story's `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` is
 `an answer names a choice by its id or else by its place`, and `TollRules` names its decision `toll:winch`.
 In the validator round `SelectionTest.noTwoInstalledPluginsShareAnId` and

@@ -31,7 +31,7 @@ private class Directed(
 private fun directed(story: String, luck: Int?, die: Int, fires: Pair<String, String>?, asked: List<Int>) =
     Directed(story, luck, die, fires, asked)
 
-// "the director" rows of oracle-story8.ts, as it prints them for Kotlin: for each story, every answer the die can
+// For each story, every answer the die can
 // give. The storm weighs 2, the toll 1 (while nobody has fought), luck 3 (with luck of 2 or more), late 1 (once the
 // flood is at 2).
 private val DIRECTED = listOf(
@@ -85,7 +85,7 @@ private val DIRECTED = listOf(
     // </directed>
 )
 
-// Every expected value is what runDirector in engine/story/runtime.ts gives for the ford of Ford.kt.
+// Every expected value is what the director does in the ford of Ford.kt.
 class DirectorTest {
     // Of the beats that have not fired and whose condition holds, in the order written, the die picks one by
     // weight: it is rolled once, below the sum of their weights, and each beat takes as many of its answers as it
