@@ -1487,7 +1487,7 @@ and reworked largest first. Test sources only: no main code changed.
 
 ### The audit
 
-The first three rows are the files as they stood before their rework; the rest as they stand. Lines and tests are
+The rows marked done are the files as they stood before their rework; the rest as they stand. Lines and tests are
 of the file named.
 
 | File | Lines | Tests | Verdict | Reason |
@@ -1495,20 +1495,20 @@ of the file named.
 | `grid/AreaTest.kt` | 2142 | 2 | needs rework: done | One function over 288 generated grids on anonymous rows of shape, origin and aim. |
 | `equipment/WeaponTest.kt` | 1282 | 13 | needs rework: done | Tables of 152, 28 and 19 rows, each attack one piped string read through a helper. |
 | `grid/BattlemapTest.kt` | 690 | 5 | needs rework: done | One function over 52 maps and every kind of finding; 13 placements and three maps behind two more. |
-| `character/CharacterBuildTest.kt` | 485 | 6 | needs rework | Six functions hold many behaviours each: every pregen at three levels, multiclass counts, saves and slots, every kind of refusal. Rows are labelled by strings ("wizard 3 with CON 3") where fixtures should carry the names. Over a few hundred lines. |
-| `dice/DiceExpressionTest.kt` | 414 | 12 | needs rework (split only) | Each test is one behaviour and well named; the tables are a seed's totals and the seven dice. The file is over a few hundred lines: reading and rolling are two files. |
-| `grid/ReachTest.kt` | 404 | 1 | needs rework | One function over 92 maps: walls, difficult terrain, occupied squares, squeezing, the budget and the order found are separate behaviours. Eight map codes are explained in one comment. |
-| `damage/DamageResponseTest.kt` | 344 | 2 | needs rework | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
-| `formula/AmountTest.kt` | 340 | 5 | needs rework | The seeded table holds unrelated amounts (Second Wind, Sneak Attack, Divine Spark) labelled by strings; each is a scenario. The seed columns themselves are justified. |
-| `grid/PlacementOnMapTest.kt` | 306 | 2 | needs rework | Two functions over 37 placements, each a different behaviour (a taken start, a start off the grid, the nearest open square). The same shape BattlemapPlaceTest had. |
+| `character/CharacterBuildTest.kt` | 485 | 6 | needs rework: done | Six functions hold many behaviours each: every pregen at three levels, multiclass counts, saves and slots, every kind of refusal. Rows are labelled by strings ("wizard 3 with CON 3") where fixtures should carry the names. Over a few hundred lines. |
+| `dice/DiceExpressionTest.kt` | 414 | 12 | needs rework (split only): done | Each test is one behaviour and well named; the tables are a seed's totals and the seven dice. The file is over a few hundred lines: reading and rolling are two files. |
+| `grid/ReachTest.kt` | 404 | 1 | needs rework: done | One function over 92 maps: walls, difficult terrain, occupied squares, squeezing, the budget and the order found are separate behaviours. Eight map codes are explained in one comment. |
+| `damage/DamageResponseTest.kt` | 344 | 2 | needs rework: done | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
+| `formula/AmountTest.kt` | 340 | 5 | needs rework: done | The seeded table holds unrelated amounts (Second Wind, Sneak Attack, Divine Spark) labelled by strings; each is a scenario. The seed columns themselves are justified. |
+| `grid/PlacementOnMapTest.kt` | 306 | 2 | needs rework: done | Two functions over 37 placements, each a different behaviour (a taken start, a start off the grid, the nearest open square). The same shape BattlemapPlaceTest had. |
 | `formula/FormulaTest.kt` | 246 | 9 | fine | One behaviour a test, named for the term. The shipped formulas by pregen are a table of one behaviour. |
-| `grid/CoverTest.kt` | 240 | 2 | needs rework | One function over 42 maps: walls, half and three-quarters cover, creatures and corners are separate behaviours. |
-| `equipment/ArmorClassTest.kt` | 219 | 3 | needs rework | One table mixes no armour, light, medium and heavy armour, the shield with and without training and untrained armour; its header comment lists what the rows are instead of the tests naming them. |
-| `dice/D20RollTest.kt` | 199 | 2 | needs rework | The first table's rows are four unnamed booleans (advantage, disadvantage, rerolling ones, a third die): four behaviours behind one function. The seeded table is justified. |
+| `grid/CoverTest.kt` | 240 | 2 | needs rework: done | One function over 42 maps: walls, half and three-quarters cover, creatures and corners are separate behaviours. |
+| `equipment/ArmorClassTest.kt` | 219 | 3 | needs rework: done | One table mixes no armour, light, medium and heavy armour, the shield with and without training and untrained armour; its header comment lists what the rows are instead of the tests naming them. |
+| `dice/D20RollTest.kt` | 199 | 2 | needs rework: done | The first table's rows are four unnamed booleans (advantage, disadvantage, rerolling ones, a third die): four behaviours behind one function. The seeded table is justified. |
 | `monster/MonsterTest.kt` | 155 | 4 | fine | Judged from its names and structure, not line by line: four tests, one behaviour each, on the shipped stat blocks. |
 | `grid/PlacementTest.kt` | 146 | 1 | table justified | One behaviour, the two sides facing each other, over the range of party and enemy counts. |
 | `grid/AimsTest.kt` | 133 | 2 | table justified | Judged from its names and structure, not line by line: where an area may be aimed, by range. |
-| `grid/WallsTest.kt` | 132 | 5 | needs rework (first test) | Judged from its names and its head, not line by line: the first test is 27 maps behind one function, the shape BattlemapWalkTest had. The other four are fine. |
+| `grid/WallsTest.kt` | 132 | 5 | needs rework (first test): done | Judged from its names and its head, not line by line: the first test is 27 maps behind one function, the shape BattlemapWalkTest had. The other four are fine. |
 | `spellcasting/SpellSlotsTest.kt` | 128 | 5 | table justified | The multiclass table by caster level; the rest one behaviour a test. |
 | `equipment/WeaponTrainingTest.kt` | 114 | 5 | table justified | Each class's training over the SRD weapons; the rest one behaviour a test. |
 | `character/BackgroundTest.kt` | 77 | 4 | fine | One behaviour a test. |
@@ -1537,10 +1537,8 @@ of the file named.
 | `damage/DamageTypeTest.kt` | 21 | 1 | fine | One behaviour a test. |
 | `dice/DieTest.kt` | 19 | 1 | fine | One behaviour a test. |
 
-Still to rework, in this order: `CharacterBuildTest`, `ReachTest`, `DamageResponseTest`, `AmountTest`,
-`PlacementOnMapTest`, `CoverTest`, `ArmorClassTest`, `D20RollTest`, the first test of `WallsTest`, and the split of
-`DiceExpressionTest`. The fixture comments that name the shipped `plugins/rules/srd52` YAML stay: that content ships
-with the Kotlin game.
+Nothing is left to rework. The fixture comments that name the shipped `plugins/rules/srd52` YAML stay: that content
+ships with the Kotlin game.
 
 ### What was reworked
 
@@ -1553,6 +1551,18 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `grid/AreaTest.kt` | 2142, 2 | `AreaConeTest.kt` 246/7, `AreaCubeTest.kt` 376/7, `AreaEmanationTest.kt` 76/3, `AreaLineTest.kt` 340/9, `AreaRingTest.kt` 96/4, `AreaSphereTest.kt` 99/4, `AreaTest.kt` 31/1, `AreaWallTest.kt` 314/9 | 1578, 44 | 23 of 24 (`Area.kt`) | the same 23 |
 | `equipment/WeaponTest.kt` | 1282, 13 | `PregenAttacksTest.kt` 191/11, `SrdWeaponsTest.kt` 107/1, `UnarmedStrikeTest.kt` 34/1, `WeaponFiredTest.kt` 130/8, `WeaponMeleeTest.kt` 142/10, `WeaponTest.kt` 101/4, `WeaponThrownTest.kt` 242/14, `WeaponVersatileTest.kt` 76/4, and the fixture `Attacks.kt` (71 lines) | 1023, 53 | 27 of 28 (`Weapon.kt`) | the same 27 |
 | `grid/BattlemapTest.kt` | 690, 5 | `BattlemapPlaceTest.kt` 251/14, `BattlemapSizeTest.kt` 108/5, `BattlemapStartsTest.kt` 270/14, `BattlemapTerrainTest.kt` 124/3, `BattlemapTest.kt` 68/3, `BattlemapWalkTest.kt` 250/13, `BattlemapWrittenRowsTest.kt` 236/12 | 1307, 64 | 22 of 26, and 2 that crash the test run (`Battlemap.kt`) | the same 22 and 2 |
+| `character/CharacterBuildTest.kt` | 485, 6 | `PregenBuildTest.kt` 180/8, `CharacterBuildAbilitiesTest.kt` 218/14, `CharacterBuildClassesTest.kt` 142/10, `CharacterBuildHitPointsTest.kt` 111/7, `CharacterBuildRefusedTest.kt` 252/16, `CharacterBuildSpellSlotsTest.kt` 212/17, `CharacterBuildTest.kt` 58/3 | 1173, 75 | 19 of 20 (`CharacterBuild.kt`) | the same 19, and the twentieth by a new scenario |
+| `grid/ReachTest.kt` | 404, 1 | `ReachBlockedTest.kt` 338/20, `ReachDifficultTerrainTest.kt` 223/11, `ReachFromOffTheMapTest.kt` 123/7, `ReachOnTheRoadTest.kt` 209/8, `ReachOpenedCornersTest.kt` 239/11, `ReachTest.kt` 312/14, `ReachWallCornersTest.kt` 224/11, `Move.kt` (62 lines) | 1730, 82 | 14 of 14 (`Terrain.reachable`) | the same 14 |
+| `damage/DamageResponseTest.kt` | 344, 2 | `DamageAbsorbTest.kt` 112/6, `DamageAdjustmentTest.kt` 194/11, `DamageImmunityTest.kt` 102/6, `DamageResistanceTest.kt` 104/7, `DamageResponseTest.kt` 79/4, `DamageVulnerabilityTest.kt` 91/6 | 682, 40 | 14 of 14 (`DamageResponse.kt`) | the same 14 |
+| `formula/AmountTest.kt` | 340, 5 | `AmountBonusTest.kt` 103/6, `AmountDiceTest.kt` 154/8, `AmountScaledDiceTest.kt` 263/15, `AmountTest.kt` 121/8, `AmountRolls.kt` (54 lines) | 695, 37 | 14 of 14 (`Amount.kt`) | the same 14 |
+| `grid/PlacementOnMapTest.kt` | 306, 2 | `PlacementOnMapStartsTest.kt` 307/20, `PlacementOnMapTest.kt` 312/19 | 619, 39 | 14 of 14 (`Placement.onMap`, `GridSize.nearestOpen`, one in `Battlemap.place`) | the same 14 |
+| `grid/CoverTest.kt` | 240, 2 | `CoverOnTheRoadTest.kt` 159/6, `CoverTest.kt` 265/12, `CoverWallCornersTest.kt` 114/5, `CoverWallsTest.kt` 334/14 | 872, 37 | 15 of 16 (`Terrain.cover`, `Cover.kt`) | the same 15 |
+| `equipment/ArmorClassTest.kt` | 219, 3 | `ArmorClassShieldTest.kt` 154/9, `ArmorClassTest.kt` 247/15, `ArmorTrainingTest.kt` 103/5 | 504, 29 | 15 of 15 (`ArmorClass.kt`, `Armor.kt`) | the same 15 |
+| `dice/D20RollTest.kt` | 199, 2 | `D20RollSeededTest.kt` 147/1, `D20RollTest.kt` 291/21, `D20Read.kt` (6 lines) | 444, 22 | 14 of 15 (`D20Roll.kt`) | the same 14 |
+| `grid/WallsTest.kt` | 132, 5 | `OpeningCornersRoundsTest.kt` 237/13, `OpeningCornersTest.kt` 191/11, `WallsTest.kt` 71/4 | 499, 28 | 15 of 16 (`Terrain.opening`); 16 of 17 and 1 that does not compile (`Walls.kt`) | the same 15; the same 16 |
+| `dice/DiceExpressionTest.kt` | 414, 12 | `DiceExpressionRollTest.kt` 310/6, `DiceExpressionTest.kt` 111/6 | 421, 12 | 13 of 14 (`DiceExpression.kt`) | the same 13 |
+| `grid/BattlemapTerrainTest.kt` (again) | 124, 3 | `BattlemapTerrainTest.kt` 163/6 | 163, 6 | 22 of 26 and 2 that crash (`Battlemap.kt`) | the same 22 and 2 |
+| `grid/BattlemapStartsTest.kt` (two gaps) | 270, 14 | `BattlemapStartsTest.kt` 313/16 | 313, 16 | 22 of 26 and 2 that crash (`Battlemap.kt`) | 24 and the same 2 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1579,3 +1589,74 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   ends), before and after. The two alive in both runs report only the first bad monster start, or each bad party
   start once; no row has two bad monster starts or the same bad party start twice. They are gaps of the old tests
   too, left for the validator: a row for either needs the old engine's answer.
+- **The character build.** Each pregen, and each character made of first options, is one test over its levels: a
+  range, since level 1 takes the die's maximum, the later ones its fixed value, and a caster's slots grow. The 17
+  multiclass rows are told apart by what each shows: 17 scenarios on spell slots, one table of hit points over 16
+  mixes of classes (one behaviour over a range) beside six scenarios on the Constitution modifier, and ten scenarios
+  on class levels, saving throws and skills. Their class levels, saving throws and skills are no longer compared on
+  every row. The 14 rows of increases and the 15 of refusals are a scenario each. Fixtures: `anAcolyte(levels)` and
+  `levelsIn(CLERIC to 1, WIZARD to 2)` in `BuildFixture.kt`. Every expected value is a row of the old tables,
+  unchanged. The copying test is three, one a collection. The mutant alive before reports too many levels after the
+  background's increase instead of before it; a new scenario (21 levels and an increase of 3) kills it. Its expected
+  order is this plan's (the list under `CharacterBuild.of` above), not the old engine's: refusing more than 20 levels
+  is a deliberate difference, so the old engine has no answer to give.
+- **Reach.** A scenario draws its map with four codes (`@` the mover, `#` a wall, `~` difficult terrain, `o` another
+  creature) and asks `aMoveOn(map, feet = …)` in `Move.kt` for one of three drawings over that map: `spent()`, the
+  5-foot steps spent to end on each square; `found()`, a letter on each square in the order found; `pathTo(square)`,
+  the steps of one path numbered. The old row's other four codes are arguments named for what they mean
+  (`entersWalls`, `alsoBlocked`, `alsoDifficult`, `from` for a start off the map). All 92 old rows are kept, and every
+  drawing was made by script from the old row's "square/feet/path" strings: 92 as steps spent, four again as the order
+  found and six again as one path. The order and the paths of the other rows are no longer compared. Seven tables
+  stay, each one behaviour over a range: a move's feet on open ground and across difficult terrain, a wall corner
+  facing each of four ways (closed, then opened), four corners that are not the walls' own, three pairs of walls with
+  their own corner opened and with the far one.
+- **Damage taken.** One file a defence: resistance, vulnerability (and both together), immunity, absorbing,
+  adjustments and the order they apply in. All 130 old rows are kept with their values, as scenarios or as rows of a
+  table that is one behaviour over a range: an amount from 0 to 8, the 13 damage types, a type standing first, in
+  the middle or last of several, the six lists of adjustments. The copying test is two, the list of adjustments and
+  the four sets of types.
+- **Amounts.** Each of the 28 seeded rows is a scenario named for the amount it is (Second Wind, a goblin's
+  scimitar, Divine Spark by its scaling number, Sneak Attack, a bonus alone), in three files: dice, scaled dice, a
+  bonus alone. A row's 20 seeds stay a table, read as `OnSeeds(dice, totals)` in place of 20 "total/dice" strings;
+  the six scripted rows are a scenario each, read as `WithFaces(total, facesLeft)`. Fixtures in `AmountRolls.kt`:
+  `sneakAttack`, `strengthDamage`, `feebleCreature`, `aClericWithSparkDice(n)`, `aRogueWithSneakAttackDice(n)`. The
+  test of the order of draws asserts the draws alone: its total is seed 3 of the row beside it. Every expected value
+  is the old table's. The table of refused times stays.
+- **Placement on a map.** A scenario each, in two files: creatures placed on a drawn map (`startsOn`, `takenOn` in
+  `MapFixture.kt`; `o` is a creature placed before, so the monsters' half of an old row is a scenario of its own with
+  the party drawn in), and starts that are taken, listed twice or off the grid, given as squares. Every expected
+  value is a row's of the old tables. Not repeated: the monsters' halves of the six roadside rows, which
+  `BattlemapPlaceTest` holds through `Battlemap.place`, and the party's halves of two rows that say what another
+  scenario says (one creature on its start; two on two).
+- **Cover.** All 42 old maps are kept with their drawings of cover unchanged, a scenario each but for two tables of
+  four (two walls meeting beside the attacker, facing each way, closed and opened). `coverOn(map)` in `MapFixture.kt`
+  draws the cover from the attacker on `@`. Four files: cover squares and creatures, walls, wall corners, the road.
+  The mutant alive in both runs drops the early return for a line that only touches a square; the test of the
+  line's middle after it gives the same answer.
+- **Armor Class.** One test a rule, each a table of Dexterity scores and the Armor Class at each (one behaviour
+  over a range): no armour, light armour's whole modifier, medium armour's cap of 2 and its penalty in full, heavy
+  armour's none, armour worn untrained; then, in a file of its own, the shield with and without training and over
+  each kind of armour. All 132 old Armor Classes are kept. The old rows' "untrained" column is `ArmorTrainingTest`,
+  each class's training over the armours the old rows put on it.
+- **The d20.** Each of the 23 rows of four booleans is a scenario with scripted dice, named for its rule and read as
+  `D20Read(natural, rolls, facesLeft)` (`D20Read.kt`): Advantage and Disadvantage cancelling, the higher or lower of
+  two, a 1 rolled again at once, a third die. One table stays, the highest of three dice falling first, in the
+  middle and last. The seeded table is unchanged, in a file of its own. The mutant alive in both runs keeps the higher
+  of a 1 and its new roll, which is always the new roll.
+- **Opening corners.** The first test's 27 maps are a scenario each in two files, a single corner and corners
+  opened round by round, but for two tables: a corner facing each of four ways, and a corner far along a corridor at
+  two lengths. Every expected set of corners is the old row's. `WallsTest` keeps its other four tests as they were.
+  The mutant of `Terrain.opening` alive in both runs looks for corners one row past the map's bottom, where no wall
+  is.
+- **Dice expressions.** Split in two with no test changed: reading (`DiceExpressionTest`) and rolling
+  (`DiceExpressionRollTest`). The mutant alive in both runs refuses exactly 2,147,483,647 dice instead of rolling
+  them; a test of it would roll two thousand million dice, so the gap is left.
+- **The battle map's ground, again.** `BattlemapTerrainTest` still compared a pair of cover and encoded reach
+  strings under four lines of `// When`. Each of its three maps is now two tests of one step: the cover drawn
+  (`Terrain.coverFrom`) and the walk drawn over the written map as steps spent (`Terrain.walkedFrom`, both in
+  `MapFixture.kt`). The cover is unchanged and the steps are the old strings' feet; their paths are `Reach`'s tests'
+  business and are no longer compared here.
+- **The battle map's two gaps.** Two scenarios close the gaps left above, each with the old engine's answer
+  (`BattlemapSchema`): of five monster starts, the first, a middle one and the last not open are all three found,
+  in order; a party start in a wall listed twice is found twice. Both mutants now die. No mutant of `Battlemap.kt`
+  is left alive.

@@ -107,3 +107,35 @@ val ROADSIDE = ROAD
 fun List<String>.marked(code: Char, vararg marks: Square): List<String> = mapIndexed { y, row ->
     row.mapIndexed { x, cell -> if (Square(x, y) in marks) code else cell }.joinToString("")
 }
+
+/** The start squares drawn 1 to 9 on a map, in that order. */
+fun startsOn(rows: List<String>): List<Square> = squaresOf(rows, "123456789")
+
+/** The squares of a drawn map that nobody can be placed on: # a wall and o a creature placed before. */
+fun takenOn(rows: List<String>): Set<Square> = squaresOf(rows, "#o").toSet()
+
+/**
+ * The cover every square of a drawn map has from the attacker on @ (or on W, an attacker standing in a wall), with a
+ * creature on each c: 0 none, 2 half, 5 three-quarters, T total.
+ */
+fun coverOn(rows: List<String>, openCorners: Set<Walls.Corner> = emptySet()): List<String> {
+    val terrain = terrainOf(rows, walls = "#W", openCorners = openCorners)
+    val attacker = squaresOf(rows, "@W").single()
+    val creatures = squaresOf(rows, "c").toSet()
+    return drawn(gridOf(rows)) { square -> terrain.cover(attacker, square, creatures).code() }
+}
+
+/** Every square's cover from [from] with no creature in the way: 0 none, 2 half, 5 three-quarters, T total. */
+fun Terrain.coverFrom(from: Square): List<String> =
+    drawn(grid) { square -> cover(from, square, emptySet()).code() }
+
+/**
+ * The [written] map with @ on a walker at [start] and, on each square it can end a move of [feet] on, the 5-foot
+ * steps spent to get there: 1 for 5 feet. The walker can't enter the squares written #.
+ */
+fun Terrain.walkedFrom(start: Square, feet: Int, written: List<String>): List<String> {
+    val walls = squaresOf(written, "#").toSet()
+    val steps = reachable(start, feet, blocked = walls, occupied = emptySet(), squeeze = false)
+        .associate { it.square to (it.feet / 5).digitToChar() }
+    return drawn(grid) { square -> if (square == start) '@' else steps[square] ?: written[square.y][square.x] }
+}

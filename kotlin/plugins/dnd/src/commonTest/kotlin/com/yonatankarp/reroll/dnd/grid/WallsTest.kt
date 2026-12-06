@@ -5,69 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// The corners are opened by Terrain.opening, on walls: tested here with the walls they change.
 class WallsTest {
-    private class Row(val rows: List<String>, val expected: Set<Corner>)
-
-    @Test
-    fun `corners are opened round by round until the party can walk to a foe`() {
-        // Given: # walls, P the party's start squares, F the foes'
-        val table = listOf(
-            Row(listOf("P..#.", "..#..", ".#...", "#...F"), expected = setOf(Corner(3, 1), Corner(2, 2), Corner(1, 3))),
-            Row(listOf("P#", "#F"), expected = setOf(Corner(1, 1))),
-            Row(listOf("P#.", "#.#", ".#F"), expected = setOf(Corner(1, 1), Corner(2, 1), Corner(1, 2), Corner(2, 2))),
-            Row(
-                listOf("P#..", "#.#.", ".#.#", "..#F"),
-                expected = setOf(Corner(1, 1), Corner(2, 1), Corner(1, 2), Corner(2, 2), Corner(3, 3)),
-            ),
-            Row(listOf("P.", ".F"), expected = emptySet()),
-            Row(listOf("P#F"), expected = emptySet()),
-            Row(listOf("P#", "#."), expected = emptySet()),
-            Row(listOf("P#.", "##.", "..F"), expected = emptySet()),
-            Row(listOf("P#F", "#.."), expected = setOf(Corner(1, 1))),
-            Row(listOf("F#.", "#P#", ".#F"), expected = setOf(Corner(1, 1), Corner(2, 1), Corner(1, 2), Corner(2, 2))),
-            Row(listOf("P#.", "#F#", ".#P"), expected = setOf(Corner(1, 1), Corner(2, 2))),
-            Row(
-                listOf("P#.#.", "#.#.#", ".#.#F"),
-                expected = setOf(
-                    Corner(1, 1), Corner(2, 1), Corner(1, 2), Corner(2, 2), Corner(3, 1), Corner(3, 2), Corner(4, 1),
-                    Corner(4, 2),
-                ),
-            ),
-            Row(
-                listOf("P.#..", ".#.#.", "#...#", ".#.#.", "..#F."),
-                expected = setOf(
-                    Corner(2, 1), Corner(1, 2), Corner(3, 1), Corner(4, 2), Corner(1, 3), Corner(4, 3), Corner(2, 4),
-                    Corner(3, 4),
-                ),
-            ),
-            Row(listOf("P#.", "#..", "..F", "#..", "P#."), expected = setOf(Corner(1, 1), Corner(1, 4))),
-            Row(listOf(".#P", "#..", "F.."), expected = emptySet()),
-            Row(listOf("F..", "#..", "P#."), expected = setOf(Corner(1, 2))),
-            Row(listOf("..F", "..#", ".#P"), expected = setOf(Corner(2, 2))),
-            Row(listOf("P#F#", "#.#."), expected = setOf(Corner(1, 1), Corner(2, 1))),
-            Row(listOf("#P", "F#"), expected = setOf(Corner(1, 1))),
-            Row(listOf("P#", "#F", "P#"), expected = setOf(Corner(1, 1), Corner(1, 2))),
-            Row(listOf("PP#", "##F"), expected = setOf(Corner(2, 1))),
-            Row(listOf("P.......#F", ".......#.."), expected = setOf(Corner(8, 1))),
-            Row(listOf("P.F", "..#", ".#F"), expected = emptySet()),
-            Row(listOf("##.#F", "#P.#."), expected = emptySet()),
-            Row(listOf("P.#F", "###.", "F#.."), expected = emptySet()),
-            Row(listOf("P......#F", "......#.."), expected = setOf(Corner(7, 1))),
-            Row(ROAD.marked('P', Square(2, 5)).marked('F', Square(9, 5)), expected = emptySet()),
-        )
-        val expected = table.map { it.expected }
-
-        // When
-        val actual = table.map { row ->
-            terrainOf(row.rows).opening(squaresOf(row.rows, "P"), squaresOf(row.rows, "F")).walls.openCorners
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // "P#F/#.." opens the corner at 1,1 (the table above). A corner opened before, here one no wall is at, is not
+    // "P#F/#.." opens the corner at 1,1 (OpeningCornersTest). A corner opened before, here one no wall is at, is not
     // carried over: a fight opens corners on the map's walls as they were drawn.
     @Test
     fun `corners are opened on the walls alone whatever was opened before`() {

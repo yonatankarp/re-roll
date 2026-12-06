@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TerrainTest {
-    // On open ground a square two away has no cover and the next square costs 5 feet: the "F..." and "s...." rows of
-    // CoverTest and ReachTest. Difficult terrain or cover on the square between would change both.
+    // On open ground a square two away has no cover and the next square costs 5 feet: the open rows of CoverTest and
+    // ReachTest. Difficult terrain or cover on the square between would change both.
     @Test
     fun `what is added to the sets it was built from later changes nothing`() {
         // Given
@@ -27,8 +27,8 @@ class TerrainTest {
     }
 
     // The ground the corners are opened on is the same ground otherwise: its difficult terrain still costs double
-    // (ReachTest's "s~~." at 10 feet) and its cover squares still cover (CoverTest's "F.h.." and
-    // "F.t.." maps, at the fourth square of the top row).
+    // (ReachDifficultTerrainTest's "@~~." at 10 feet) and its cover squares still cover (CoverTest's "@.h.." and
+    // "@.t.." maps, at the fourth square of the top row).
     @Test
     fun `opening corners keeps the difficult terrain and the cover`() {
         // Given
