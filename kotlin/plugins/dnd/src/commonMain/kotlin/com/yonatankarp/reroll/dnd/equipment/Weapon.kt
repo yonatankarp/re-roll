@@ -2,14 +2,20 @@ package com.yonatankarp.reroll.dnd.equipment
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
-import com.yonatankarp.reroll.dnd.damage.Damage as AttackDamage
 
 /** A weapon as the rules describe it: whether it is simple or martial, its damage, its properties and its range. */
-class Weapon(val category: Category, private val damage: Damage, properties: Set<Property>, private val range: Range?) {
+class Weapon(
+    val category: Category,
+    private val baseDamage: BaseDamage,
+    properties: Set<Property>,
+    private val range: Range?,
+) {
     val properties: Set<Property> = properties.toSet()
 
     init {
@@ -18,31 +24,24 @@ class Weapon(val category: Category, private val damage: Damage, properties: Set
     }
 
     /**
-     * The attack it makes. Ammunition is fired with Dexterity; a Finesse weapon uses Dexterity when that modifier is
-     * the greater, else Strength. [twoHanded]: a Versatile weapon held in both hands rolls a larger die.
+     * The attack it makes. Ammunition is fired with Dexterity, out to the long range; a Finesse weapon uses Dexterity
+     * when that modifier is the greater, else Strength. [twoHanded]: a Versatile weapon held in both hands rolls a
+     * die one size larger.
      */
     fun attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean): Attack {
         val ability = abilityFor(abilities)
-        val range = when {
-            Property.Ammunition in properties -> requireNotNull(range)
-            else -> null
-        }
+        val damage = baseDamage.dealt(ability, larger = twoHanded && Property.Versatile in properties)
+        val fired = range.takeIf { Property.Ammunition in properties }
+        if (fired != null) return Attack(ability, proficient, fired.long, fired.disadvantagePast, damage)
         val reach = if (Property.Reach in properties) REACH else MELEE
-        return Attack(
-            ability = ability,
-            proficient = proficient,
-            range = range?.long ?: reach,
-            normalRange = range?.disadvantagePast,
-            damage = damage.dealt(ability, twoHanded && Property.Versatile in properties),
-        )
+        return Attack(ability, proficient, reach, normalRange = null, damage = damage)
     }
 
     /** The attack it makes thrown, held in one hand, out to its long range; null for a weapon that is not thrown. */
     fun thrown(abilities: AbilityScores, proficient: Boolean): Attack? {
-        if (Property.Thrown !in properties) return null
-        val range = requireNotNull(range)
+        val thrown = range.takeIf { Property.Thrown in properties } ?: return null
         val ability = abilityFor(abilities)
-        return Attack(ability, proficient, range.long, range.disadvantagePast, damage.dealt(ability, larger = false))
+        return Attack(ability, proficient, thrown.long, thrown.disadvantagePast, baseDamage.dealt(ability, larger = false))
     }
 
     private fun abilityFor(abilities: AbilityScores): Ability {
@@ -57,25 +56,25 @@ class Weapon(val category: Category, private val damage: Damage, properties: Set
     enum class Property { Ammunition, Finesse, Light, Reach, Thrown, Versatile }
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
-    sealed interface Damage {
-        class Rolled(private val dice: DiceExpression, private val type: DamageType) : Damage {
-            override fun dealt(ability: Ability, larger: Boolean): AttackDamage {
-                val rolled = if (larger) DiceExpression(dice.count, dice.die.larger) else dice
-                return AttackDamage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = 0)), type)
+    sealed interface BaseDamage {
+        /** The damage of an attack made with [ability]; [larger] rolls a die one size larger. */
+        fun dealt(ability: Ability, larger: Boolean): Damage
+
+        class Rolled(private val dice: DiceExpression, private val type: DamageType) : BaseDamage {
+            override fun dealt(ability: Ability, larger: Boolean): Damage {
+                val rolled = if (larger) DiceExpression(dice.count, oneSizeLarger(dice.die)) else dice
+                return Damage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = 0)), type)
             }
         }
 
-        class Flat(private val points: Int, private val type: DamageType) : Damage {
+        class Flat(private val points: Int, private val type: DamageType) : BaseDamage {
             init {
                 require(points >= 1) { "Flat damage is at least 1, not $points" }
             }
 
-            override fun dealt(ability: Ability, larger: Boolean): AttackDamage =
-                AttackDamage(Amount(null, modifierOf(ability, base = points)), type)
+            override fun dealt(ability: Ability, larger: Boolean): Damage =
+                Damage(Amount(null, modifierOf(ability, base = points)), type)
         }
-
-        /** The damage of an attack made with [ability]; [larger] rolls a die one size larger. */
-        fun dealt(ability: Ability, larger: Boolean): AttackDamage
     }
 
     /** How far a fired or thrown weapon reaches: [normal] feet, and out to [long] feet with Disadvantage. */
@@ -95,17 +94,29 @@ class Weapon(val category: Category, private val damage: Damage, properties: Set
         val proficient: Boolean,
         val range: Int,
         val normalRange: Int?,
-        val damage: AttackDamage,
+        val damage: Damage,
     )
 
     companion object {
         private const val MELEE = 5
         private const val REACH = 10
-        private val UNARMED = Weapon(Category.Simple, Damage.Flat(1, DamageType.Bludgeoning), emptySet(), null)
+        private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null)
 
         /** The Unarmed Strike every creature can make: 1 plus its Strength modifier in Bludgeoning damage. */
-        fun unarmedStrike(abilities: AbilityScores): Attack = UNARMED.attack(abilities, proficient = true, twoHanded = false)
+        fun unarmedStrike(abilities: AbilityScores): Attack =
+            UNARMED.attack(abilities, proficient = true, twoHanded = false)
     }
 }
 
 private fun modifierOf(ability: Ability, base: Int) = Formula(base, listOf(Formula.Term.AbilityMod(ability)), null)
+
+/** A Versatile weapon's die in both hands: the next size up to the d12, which stays, as do the d20 and the d100. */
+private fun oneSizeLarger(die: Die): Die = when (die) {
+    Die.D4 -> Die.D6
+    Die.D6 -> Die.D8
+    Die.D8 -> Die.D10
+    Die.D10 -> Die.D12
+    Die.D12 -> Die.D12
+    Die.D20 -> Die.D20
+    Die.D100 -> Die.D100
+}

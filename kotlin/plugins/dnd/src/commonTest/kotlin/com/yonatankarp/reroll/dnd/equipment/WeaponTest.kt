@@ -20,13 +20,10 @@ class WeaponTest {
     private val str10dex16 = abilityScores(strength = 10, dexterity = 16)
     private val str14dex15 = abilityScores(strength = 14, dexterity = 15)
     private val str8dex8 = abilityScores(strength = 8, dexterity = 8)
-    private val fighter = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null)
-    private val rogue = WeaponTraining(
-        setOf(Weapon.Category.Simple, Weapon.Category.Martial),
-        setOf(Weapon.Property.Finesse, Weapon.Property.Light),
-    )
-    private val cleric = WeaponTraining(setOf(Weapon.Category.Simple), null)
-    private val wizard = WeaponTraining(setOf(Weapon.Category.Simple), null)
+    private val fighter = SrdTraining.fighterWeapons
+    private val rogue = SrdTraining.rogueWeapons
+    private val cleric = SrdTraining.clericWeapons
+    private val wizard = SrdTraining.wizardWeapons
 
     private class Row(val weapon: String, val abilities: AbilityScores, val expected: List<String>)
 
@@ -901,13 +898,13 @@ class WeaponTest {
         // Given: a shortbow and a dart made up with a normal range as long as their long one
         val bow = Weapon(
             Weapon.Category.Simple,
-            Weapon.Damage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
+            Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
             setOf(Weapon.Property.Ammunition),
             Weapon.Range(80, 80),
         )
         val dart = Weapon(
             Weapon.Category.Simple,
-            Weapon.Damage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
+            Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
             setOf(Weapon.Property.Finesse, Weapon.Property.Thrown),
             Weapon.Range(60, 60),
         )
@@ -1076,22 +1073,128 @@ class WeaponTest {
     @Test
     fun aWeaponHasARangeExactlyWhenItIsFiredOrThrown() {
         // Given
-        val dice = Weapon.Damage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing)
+        val dice = Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing)
         val range = Weapon.Range(80, 320)
+        val refusal = "A weapon has a range exactly when it fires ammunition or is thrown"
         val table = listOf(
-            setOf(Weapon.Property.Ammunition) to null,
-            setOf(Weapon.Property.Thrown) to null,
-            setOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown) to null,
-            emptySet<Weapon.Property>() to range,
-            setOf(Weapon.Property.Reach, Weapon.Property.Versatile) to range,
+            Triple(setOf(Weapon.Property.Ammunition), null, refusal),
+            Triple(setOf(Weapon.Property.Thrown), null, refusal),
+            Triple(setOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown), null, refusal),
+            Triple(emptySet(), range, refusal),
+            Triple(setOf(Weapon.Property.Reach, Weapon.Property.Versatile), range, refusal),
         )
-        val expected = table.map { "A weapon has a range exactly when it fires ammunition or is thrown" }
+        val expected = table.map { (_, _, message) -> message }
 
         // When
-        val actual = table.map { (properties, given) ->
+        val actual = table.map { (properties, given, _) ->
             assertFailsWith<IllegalArgumentException> {
                 Weapon(Weapon.Category.Simple, dice, properties, given)
             }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun theShortestRangesReachAsTheTypeScriptGameSays() {
+        // Given: a made-up bow and thrown knife reaching 5 feet, and 5 out to 20; with Dexterity 16, as fired, then the
+        // knife swung and thrown
+        fun bow(range: Weapon.Range) = Weapon(
+            Weapon.Category.Simple,
+            Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
+            setOf(Weapon.Property.Ammunition),
+            range,
+        )
+        fun knife(range: Weapon.Range) = Weapon(
+            Weapon.Category.Simple,
+            Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
+            setOf(Weapon.Property.Finesse, Weapon.Property.Thrown),
+            range,
+        )
+        val table = listOf(
+            Weapon.Range(5, 5) to listOf(
+                "Dexterity | true | 5 | null | Piercing | 8:d6,d6 | 6:d6",
+                "Dexterity | true | 5 | null | Piercing | 8:d4,d4 | 4:d4",
+                "Dexterity | true | 5 | null | Piercing | 8:d4,d4 | 4:d4",
+            ),
+            Weapon.Range(5, 20) to listOf(
+                "Dexterity | true | 20 | 5 | Piercing | 8:d6,d6 | 6:d6",
+                "Dexterity | true | 5 | null | Piercing | 8:d4,d4 | 4:d4",
+                "Dexterity | true | 20 | 5 | Piercing | 8:d4,d4 | 4:d4",
+            ),
+        )
+        val expected = table.map { (_, attacks) -> attacks }
+
+        // When
+        val actual = table.map { (range, _) ->
+            listOf(
+                described(bow(range).attack(str10dex16, proficient = true, twoHanded = false), str10dex16),
+                described(knife(range).attack(str10dex16, proficient = true, twoHanded = false), str10dex16),
+                described(knife(range).thrown(str10dex16, proficient = true), str10dex16),
+            )
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun aVersatileWeaponInBothHandsRollsEachOfItsDiceOneSizeLarger() {
+        // Given: a made-up Versatile weapon with each die, and with 2d6 and 3d10; with Strength 16, in both hands, then
+        // in one
+        fun versatile(dice: String) = Weapon(
+            Weapon.Category.Martial,
+            Weapon.BaseDamage.Rolled(DiceExpression.of(dice), DamageType.Slashing),
+            setOf(Weapon.Property.Versatile),
+            null,
+        )
+        val table = listOf(
+            "1d4" to listOf(
+                "Strength | true | 5 | null | Slashing | 8:d6,d6 | 6:d6",
+                "Strength | true | 5 | null | Slashing | 8:d4,d4 | 4:d4",
+            ),
+            "1d6" to listOf(
+                "Strength | true | 5 | null | Slashing | 16:d8,d8 | 8:d8",
+                "Strength | true | 5 | null | Slashing | 8:d6,d6 | 6:d6",
+            ),
+            "1d8" to listOf(
+                "Strength | true | 5 | null | Slashing | 6:d10,d10 | 4:d10",
+                "Strength | true | 5 | null | Slashing | 16:d8,d8 | 8:d8",
+            ),
+            "1d10" to listOf(
+                "Strength | true | 5 | null | Slashing | 8:d12,d12 | 12:d12",
+                "Strength | true | 5 | null | Slashing | 6:d10,d10 | 4:d10",
+            ),
+            "1d12" to listOf(
+                "Strength | true | 5 | null | Slashing | 8:d12,d12 | 12:d12",
+                "Strength | true | 5 | null | Slashing | 8:d12,d12 | 12:d12",
+            ),
+            "1d20" to listOf(
+                "Strength | true | 5 | null | Slashing | 16:d20,d20 | 4:d20",
+                "Strength | true | 5 | null | Slashing | 16:d20,d20 | 4:d20",
+            ),
+            "1d100" to listOf(
+                "Strength | true | 5 | null | Slashing | 176:d100,d100 | 84:d100",
+                "Strength | true | 5 | null | Slashing | 176:d100,d100 | 84:d100",
+            ),
+            "2d6" to listOf(
+                "Strength | true | 5 | null | Slashing | 23:d8,d8,d8,d8 | 14:d8,d8",
+                "Strength | true | 5 | null | Slashing | 15:d6,d6,d6,d6 | 12:d6,d6",
+            ),
+            "3d10" to listOf(
+                "Strength | true | 5 | null | Slashing | 21:d12,d12,d12,d12,d12,d12 | 27:d12,d12,d12",
+                "Strength | true | 5 | null | Slashing | 15:d10,d10,d10,d10,d10,d10 | 11:d10,d10,d10",
+            ),
+        )
+        val expected = table.map { (_, attacks) -> attacks }
+
+        // When
+        val actual = table.map { (dice, _) ->
+            listOf(
+                described(versatile(dice).attack(str16dex12, proficient = true, twoHanded = true), str16dex12),
+                described(versatile(dice).attack(str16dex12, proficient = true, twoHanded = false), str16dex12),
+            )
         }
 
         // Then
@@ -1133,7 +1236,7 @@ class WeaponTest {
 
         // When
         val actual = table.map { (points, _) ->
-            assertFailsWith<IllegalArgumentException> { Weapon.Damage.Flat(points, DamageType.Piercing) }.message
+            assertFailsWith<IllegalArgumentException> { Weapon.BaseDamage.Flat(points, DamageType.Piercing) }.message
         }
 
         // Then
@@ -1146,7 +1249,7 @@ class WeaponTest {
         val properties = mutableSetOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown)
         val dagger = Weapon(
             Weapon.Category.Simple,
-            Weapon.Damage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
+            Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
             properties,
             Weapon.Range(20, 60),
         )
