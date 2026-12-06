@@ -1842,6 +1842,21 @@ Owed by later slices (from D15):
   slices). Zones' costs and barriers (`Terrain.reachable`'s `cost`, D21 with the zones). The fog of war's ordering of
   squares by the foes the party sees (the sight slice).
 
+After review (D15, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d15.json`):
+- Exhaustion now lowers speed, as TS's `deriveStats`: 5 feet a level, for characters and monsters, never below 0.
+  `walkingSpeed` takes it off, so moving, Dash and standing up (half of it) all follow, and Slowed comes off after.
+  The first build left it out: the fighter at Exhaustion 2 was offered 30 feet to move and to dash, the old engine 20.
+  D18a's and D18b's tests set no Exhaustion on a creature that moves, so none of their numbers changed.
+- Where to move: the foes are those in the Initiative order (TS `enemies`), and one with no square stands 0 feet from
+  every square (TS `distanceFeet` of a missing square), so then the squares come by cost alone. The first build
+  measured every creature with a square, in the order or not, and skipped one with none.
+- `LongJump`'s guard on each of its three distances is tested.
+- Tests: `ExhaustedMovingTest` (7), `MoveOrderTest` (3), `LongJumpTest` (4).
+- Mutation, against D15's test classes (`MovingTurnTest`, `MoveSquaresTest`, `MoveOrderTest`, `LongJumpTest`,
+  `ExhaustedMovingTest`, `FinishMoveTest`, `StandUpTest`): 12 and a control, all 12 killed, the review's two among
+  them (no Exhaustion on speed; the running jump unchecked).
+
 **D16. The attack roll.** Size M.
 Scope: an attack choice against a target in reach or range, paying its cost, the d20 with the Advantage and
 Disadvantage sources that conditions, cover and range give, the hit test (natural 20, natural 1, AC + cover),

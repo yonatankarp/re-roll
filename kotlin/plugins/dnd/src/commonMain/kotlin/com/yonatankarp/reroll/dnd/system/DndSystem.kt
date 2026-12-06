@@ -370,13 +370,16 @@ class DndSystem(private val rulebook: Rulebook) :
         return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
     }
 
-    /** Where [actor] moves: the squares beside its nearest standing foe first, then the cheapest, or nowhere. */
+    /**
+     * Where [actor] moves: the squares beside its nearest standing foe in the Initiative order first, then the
+     * cheapest, or nowhere. A foe with no square stands 0 feet from every square, so then the cheapest come first.
+     */
     private fun whereTo(state: DndState, actor: ActorId): Decision<DndFrame, DndResume> {
         val mover = state.actors.getValue(actor)
         val combat = checkNotNull(state.combat) { "Moving outside a fight" }
-        val foes = state.actors.values.filter { it.side != mover.side && !it.isDown }
-            .mapNotNull { combat.placement.positions[it.id] }
-        val nearest = { square: Square -> foes.minOfOrNull { square.feetTo(it) } ?: Int.MAX_VALUE }
+        val foes = combat.order.map { state.actors.getValue(it) }.filter { it.side != mover.side && !it.isDown }
+            .map { combat.placement.positions[it.id] }
+        val nearest = { square: Square -> foes.minOfOrNull { foe -> foe?.let { square.feetTo(it) } ?: 0 } ?: Int.MAX_VALUE }
         val reaches = mover.squaresToMove(state, rulebook).sortedWith(compareBy({ nearest(it.square) }, { it.feet }))
         val choice = MoveTo(actor, reaches)
         return Decision(
