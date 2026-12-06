@@ -2063,9 +2063,10 @@ Owed by later slices (from D17a):
   `makeJudge(...).pressure`), written into `CombatStarted.partyShare` where Kotlin's fight start now writes null. D17b: `afterAction`, multiattack. D24b: Sneak Attack. D19: mastery. D21: riders,
   Concentration.
 
-Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17b.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants
-`mutate-dnd-d17b.py`, outputs `mutate-dnd-d17b-*.out`). The fight's own share of the party's damage, first placed
-here, landed with D17a's follow-up, so D17b reads it as it is:
+Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17b.py`, outputs `mutate-dnd-d17b-*.out`). The fight's own
+share of the party's damage is not D17b's work: it was carried from D17a's follow-up (`11c30fbf`, recorded under D17a),
+and D17b's replays read it as it is:
 - What the oracle shows (TS `takeAction` with one attack chosen for the Xorn, the Guard Captain, the Apparatus of the
   Crab, a goblin and the fighter; `afterAction` on fights set up by hand; and both shipped encounters played to their
   end by a fixed script):
