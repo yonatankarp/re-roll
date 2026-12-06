@@ -926,6 +926,49 @@ Edge cases: the same condition from two sources ends only when both end; exhaust
 immunity to a condition means the event is never produced (so the test is on the producer, D21); `ends` for each
 duration shape.
 
+Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd-d11.ts`/`.out`, mutants
+`mutate-dnd-d11.py`):
+- Packages: `condition` (`Condition`, reading nothing) and `state` (`ActiveEffect`, `Modifier`, the new events, and
+  `Actor.Exhaustion`), which now reads `condition` too. Tests follow the sharpened rules 7 and 9: sentences in
+  backticks, scenarios from named fixtures (`conditionFrom`, `noHealingFrom`), no table but the two over the fourteen
+  conditions. D10's state tests lost their references to the TypeScript; their rule 9 rework (camelCase names, the
+  generated scenario table) is still owed.
+- `Condition` is the fourteen, with `incapacitates` (TS `INCAPACITATING`) and `holdsInPlace` (Grappled, Restrained or
+  incapacitating: the conditions TS `speedsLeft` stops movement for; its daze and no-square parts are the movement
+  slice's). `Actor` answers `has(condition)`, `isIncapacitated`, `isHeldInPlace`, `isUnconscious` (TS `unconscious`,
+  owed since D10: the condition or 0 Hit Points), `cannotHeal` (TS `cannotHeal`) and, in `isDead`, six levels of
+  Exhaustion whatever the Hit Points.
+- Only what this slice reads is modelled (rule 5 over the plan's "D13 to D21 readers"):
+  - `ActiveEffect(source, caster, what)` with `What.Has(condition)` and `What.Changes(modifier)`. `Source` is a
+    non-blank name (TS `sourceId`); no reader here needs it typed.
+  - `Modifier` has one variant, `NoHealing`, which `cannotHeal` reads and Chill Touch ships with
+    (`plugins/rules/srd52/spells/core.yaml`). `Bonus`, `Advantage`/`Disadvantage`, `Resistance` and the rest arrive
+    with the slices that read them (D13 to D21).
+  - No `ends`, `lasts`, `lingers`, `repeatSave` or any other ending field, and no `effectEnds` or `lingersFor`:
+    nothing here reads an effect's ending. `ends` is read as turns start (`state.ts` `turnStarts`), when
+    Concentration ends (`removeConcentration`) and by Dispel Magic (`combat/dispel.ts`); `lingers` as a fight ends
+    (`state.ts` `outlasting`, `combat/turn.ts`) and by rests (`lingerLess`). Both functions also need D9b's
+    `Duration`. They come with the turn and Concentration slices and with rests.
+  - No `exhaustionOf`: its `exhausted` modifier (levels that last while an effect does) ships in no srd52 content,
+    and its readers are `stats/character.ts` and `stats/monsters.ts` (D9a, D8's follow-up). No
+    `immuneToCondition`: it reads a stat block's passives and its producers are D21's (as the plan says).
+  - No `suppressed` (an Antimagic Field's held-off effects): its slice brings it to `EffectEnded`.
+- Events: `EffectAdded` appends (the same effect twice is there twice), `EffectEnded(source, caster?)` ends every
+  effect of the source, only that caster's when one is named, `ConditionRemoved` ends the condition whatever gave it,
+  `ExhaustionChanged(levels)` keeps 0 to 6, and `ExhaustedToDeath` sets 0 Hit Points, no Temporary Hit Points, and
+  three failures with no success (an enemy too). `Actor.exhaustionEvents(levels)` is TS `exhaustionEvents` without
+  its `from` (the level already reached by earlier events of the same frame, which only the environment's repeated
+  saves pass, `environment.ts`; it comes with that slice): the change,
+  then death and the kernel's `NarrativeEvent.ActorDefeated` when it reaches the sixth level while alive. TS's "not
+  already at six" clause is left out: a creature at six is dead, so "alive" already says it.
+- Deliberate difference: `Actor.Exhaustion` is 0 to 6 by type, so a change by any `Int` is worked out in a `Long`
+  and kept within it (TS: a JavaScript number, the same clamp).
+- `Actor` is no longer a data class: its effects are stored as a copy, so it has its own `equals`, `hashCode`,
+  `toString` and an internal `copy`.
+- Mutation: 30 mutants. 26 were killed at first; three more after new tests (an unconscious creature has no other
+  condition; two creatures differing only in effects, or only in exhaustion, are not the same). The fourth was the
+  redundant "not already at six" clause, now removed.
+
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
 once-per-turn marks, what it carries, wears and has stowed, and the party's gold.

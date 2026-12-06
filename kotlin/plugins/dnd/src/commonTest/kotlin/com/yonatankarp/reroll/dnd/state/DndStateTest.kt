@@ -6,9 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d10.ts (applyDndEvent on hand-built states, the
-// actor printed after each event with isDown, isDead and isStable), turned into this table by gen-dnd-d10.py.
-// Death save counts past three are kept at three here; the rows where TS goes past are marked.
+// Death save counts stop at three: the marked rows go past it without the cap.
 class DndStateTest {
     private class Scenario(
         val label: String,
@@ -18,7 +16,7 @@ class DndStateTest {
     )
 
     @Test
-    fun eachEventChangesItsActorAsTheTypeScriptGameDoes() {
+    fun `each event changes its creature's hit points and death saves`() {
         // Given
         val table = listOf(
             Scenario(
@@ -56,9 +54,9 @@ class DndStateTest {
                     damaged(HERO, 10) to seen(0, 0, 0, 0, true, false, false),
                     damaged(HERO, 1) to seen(0, 0, 0, 1, true, false, false),
                     damaged(HERO, 1, critical = true) to seen(0, 0, 0, 3, true, true, false),
-                    // TS: 0 successes and 4 failures, kept at three
+                    // uncapped: 0 successes and 4 failures
                     damaged(HERO, 5) to seen(0, 0, 0, 3, true, true, false),
-                    // TS: 0 successes and 6 failures, kept at three
+                    // uncapped: 0 successes and 6 failures
                     damaged(HERO, 5, critical = true) to seen(0, 0, 0, 3, true, true, false),
                 ),
             ),
@@ -145,7 +143,7 @@ class DndStateTest {
                 "stable with failures: damage keeps its successes",
                 listOf(hero(hp = 0, successes = 3, failures = 3)),
                 listOf(
-                    // TS: 3 successes and 4 failures, kept at three
+                    // uncapped: 3 successes and 4 failures
                     damaged(HERO, 1) to seen(0, 0, 3, 3, true, true, false),
                 ),
             ),
@@ -172,7 +170,7 @@ class DndStateTest {
                 listOf(hero(hp = 0, successes = 1)),
                 listOf(
                     DndEvent.DeathSaveRolled(HERO, 1, 25) to seen(0, 0, 1, 2, true, false, false),
-                    // TS: 1 successes and 4 failures, kept at three
+                    // uncapped: 1 successes and 4 failures
                     DndEvent.DeathSaveRolled(HERO, 1, 1) to seen(0, 0, 1, 3, true, true, false),
                 ),
             ),
@@ -180,9 +178,9 @@ class DndStateTest {
                 "failures past three",
                 listOf(hero(hp = 0, failures = 2)),
                 listOf(
-                    // TS: 0 successes and 4 failures, kept at three
+                    // uncapped: 0 successes and 4 failures
                     DndEvent.DeathSaveRolled(HERO, 1, 1) to seen(0, 0, 0, 3, true, true, false),
-                    // TS: 0 successes and 6 failures, kept at three
+                    // uncapped: 0 successes and 6 failures
                     damaged(HERO, 3, critical = true) to seen(0, 0, 0, 3, true, true, false),
                 ),
             ),
@@ -190,7 +188,7 @@ class DndStateTest {
                 "successes past three",
                 listOf(hero(hp = 0, successes = 3)),
                 listOf(
-                    // TS: 4 successes and 0 failures, kept at three
+                    // uncapped: 4 successes and 0 failures
                     DndEvent.DeathSaveRolled(HERO, 15, 15) to seen(0, 0, 3, 0, true, false, true),
                 ),
             ),

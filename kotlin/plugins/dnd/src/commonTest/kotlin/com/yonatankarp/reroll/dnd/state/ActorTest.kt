@@ -4,8 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d10.ts (isDown, isDead and isStable over side,
-// Hit Points 0 and 1, and 0, 2 and 3 successes and failures).
 class ActorTest {
     private class Status(
         val side: Actor.Side,

@@ -22,6 +22,17 @@ class DndState(actors: List<Actor>) : SystemState {
             is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
+            is DndEvent.EffectAdded -> actor.copy(effects = actor.effects + event.effect)
+            is DndEvent.EffectEnded -> actor.copy(
+                effects = actor.effects.filterNot {
+                    it.source == event.source && (event.caster == null || it.caster == event.caster)
+                },
+            )
+            is DndEvent.ConditionRemoved ->
+                actor.copy(effects = actor.effects.filterNot { it.what == ActiveEffect.What.Has(event.condition) })
+            is DndEvent.ExhaustionChanged -> actor.copy(exhaustion = actor.exhaustion + event.levels)
+            is DndEvent.ExhaustedToDeath ->
+                actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
         }
         return DndState(actors.values.map { if (it.id == actor.id) changed else it })
     }

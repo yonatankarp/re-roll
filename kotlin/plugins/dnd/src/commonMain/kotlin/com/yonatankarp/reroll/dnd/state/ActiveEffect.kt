@@ -1,0 +1,30 @@
+package com.yonatankarp.reroll.dnd.state
+
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.kernel.system.ActorId
+import kotlin.jvm.JvmInline
+
+/**
+ * An effect on a creature: what gave it ([source]), who did ([caster]), and [what] it does. A source may leave several
+ * effects, and two casters may leave effects from the same source; they end together by their source.
+ */
+data class ActiveEffect(val source: Source, val caster: ActorId, val what: What) {
+    /** What an effect came from, as a spell, a feature or an action. */
+    @JvmInline
+    value class Source private constructor(private val name: String) {
+        override fun toString(): String = name
+
+        companion object {
+            fun parse(name: String): Source? = if (name.isNotBlank()) Source(name) else null
+
+            fun of(name: String): Source = requireNotNull(parse(name)) { "An effect's source has a name" }
+        }
+    }
+
+    sealed interface What {
+        /** The creature has [condition] while the effect lasts. */
+        data class Has(val condition: Condition) : What
+
+        data class Changes(val modifier: Modifier) : What
+    }
+}

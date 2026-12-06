@@ -13,19 +13,33 @@ fun actor(
     tempHp: Int = 0,
     successes: Int = 0,
     failures: Int = 0,
-) = Actor(id, side, hp, tempHp, Actor.DeathSaves(successes, failures))
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+) = Actor(id, side, hp, tempHp, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion))
 
-fun hero(hp: Int = 10, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    actor(HERO, Actor.Side.Party, hp, tempHp, successes, failures)
+fun hero(
+    hp: Int = 10,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+) = actor(HERO, Actor.Side.Party, hp, tempHp, successes, failures, effects, exhaustion)
 
 /** An enemy at 7 Hit Points, as a goblin, unless the test says otherwise. */
-fun foe(hp: Int = 7, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    actor(FOE, Actor.Side.Enemy, hp, tempHp, successes, failures)
+fun foe(
+    hp: Int = 7,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+) = actor(FOE, Actor.Side.Enemy, hp, tempHp, successes, failures, effects, exhaustion)
 
 fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
     DndEvent.Damaged(actor, amount, critical, massive)
 
-/** What the TypeScript oracle prints of an actor after each event. */
+/** What a test reads of a creature after each event: its numbers and whether it is down, dead or stable. */
 data class Seen(
     val hp: Int,
     val tempHp: Int,
