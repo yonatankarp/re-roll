@@ -4915,7 +4915,7 @@ first, with the verdict each got. Files not listed are under 150 lines of scenar
 | story `AdventureTest` | 727, now four files of 132 to 255 | reworked (split) | Thirteen scenario tests that read well, in one file twice too long, and `finds everything wrong at once in the order it looks` is 120 lines. Split by behaviour: unknown names, flags and what only the rule system knows, the order of listing, what is kept from the caller. |
 | story `RunFrameTest` | 443, now four files of 113 to 304 | reworked | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
 | story `PlaythroughTest` | 366, now two files of 146 and 249 | reworked | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
-| story `ResolveCheckTest` | 366 | needs rework | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
+| story `ResolveCheckTest` | 366, now 256 | reworked | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
 | story `StartEncounterTest` | 284 | needs rework | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
 | story `PartyTest` | 235 | table justified, to trim | `DRAWN` is one behaviour over seeds and party sizes, and a seed's rolls can only be pinned by rows. 110 lines of it is more than the defects need. |
 | story `ResolveChoiceTest` | 154 | table justified | An answer by id or by place over the gatehouse's choices, with named results, but each is tried in three stories, which could be one. |
@@ -5016,3 +5016,19 @@ amounts an attitude or a resource moves by, the steps of a clock, the scene a cl
   answers), `played(trail)`, and `Played`, which a test compares whole.
 
 Every turn, count, option and check is the one the maps held for the trail, carried over; nothing was left out.
+
+#### `ResolveCheckTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `ResolveCheckTest.kt` 366 lines | `ResolveCheckTest.kt` 256 |
+| Tests | 5, one of them over 41 generated rows (`CHECKED`: answer by story by seed) | 8: the one is four, each a table of three or four rows; the other four as they were |
+| | The 45 mutants of `ResolveChoice.kt` | 45 killed; 27 by a test of `ResolveCheckTest`, none by it alone | the 22 killed only by tests of the five files: 22 killed | |
+
+The four: `a check is rolled by the rule system and the result named for its outcome waits` (the wade hit, mixed
+and missed), `a result named for a group waits for every outcome in the group with its goto last` (the leap),
+`the same roll comes out by the risk of the check each choice holds` and
+`where the story stands changes nothing of how a check is resolved`. Each expected value is a row of `CHECKED`,
+carried over: 11 of the 40 rows are kept (the audit counted 41), two of them in two tests. The 29 left out are the
+seeds that roll what a kept seed rolls (`ford-1`, `ford-2`, `ford-5` and `ford-7`, which miss or come out mixed as
+`ford-0` and `ford-3` do) and every seed but one from each story that is not the bank.
