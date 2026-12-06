@@ -27,13 +27,16 @@ import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
 import com.yonatankarp.reroll.story.fixtures.unreachable
 import com.yonatankarp.reroll.story.fixtures.variant
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.EncounterOutcomes
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.party.Party
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -43,16 +46,17 @@ private val FILLER = effects(adjustResource("gold"))
 /** An adventure of these parts, yet to be put together: calling it gives what is found against it. */
 private fun story(
     startScene: String,
-    scenes: List<Scene<Nothing, Nothing>>,
+    scenes: List<Scene<Nothing, Nothing, D6Check>>,
     factions: List<Faction<Nothing>> = emptyList(),
     variants: List<Variant<Nothing>> = emptyList(),
     beats: List<Beat<Nothing>> = emptyList(),
-    encounters: List<EncounterOutcomes<Nothing>> = emptyList(),
+    encounters: List<EncounterOutcomes<Nothing, D6Encounter>> = emptyList(),
 ): () -> List<Finding>? = {
     findings(
         Adventure.of(
             D6, sceneId(startScene), mapOf(resourceId("gold") to 1), scenes, emptyList(), factions, emptyList(),
             variants, beats, encounters,
+            Party(),
         ),
     )
 }
@@ -64,7 +68,7 @@ private val WAYS = listOf(
     "by-beat", "by-last-beat",
 )
 
-/** everyWayIn of oracle-story6.ts: the adventure with every way in but [without]. */
+/** The adventure with every way in but [without]. */
 private fun everyWayIn(without: String?): List<Finding>? {
     fun way(name: String, effects: Effects<Nothing> = effects(goto(name))): Effects<Nothing>? =
         effects.takeIf { name != without }
@@ -73,14 +77,14 @@ private fun everyWayIn(without: String?): List<Finding>? {
     val hall = scene(
         "hall",
         *listOfNotNull(
-            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
             way("by-first-goto", effects(goto("by-first-goto"), goto("hall")))
-                ?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+                ?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
             way(
                 "by-second-goto",
                 effects(adjustResource("gold"), goto("hall"), goto("by-second-goto"), adjustResource("gold")),
-            )?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
-            way("by-condition")?.let { Choice.Direct(null, flagIs("never"), it) },
+            )?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
+            way("by-condition")?.let { Choice.Direct(null, "Go on", flagIs("never"), it) },
             check(
                 result("hit", "by-hit"), result("mixed", "by-mixed"),
                 result("miss", "by-miss", effects(adjustResource("gold"), goto("by-miss"))),
@@ -126,14 +130,13 @@ private fun everyWayIn(without: String?): List<Finding>? {
     return everyWay()
 }
 
-// Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, section
-// "ReachabilityTest", the row named beside each): `scene "island" is unreachable` is unreachable("island") here,
-// and `no reachable ending: …` is NoReachableEnding.
+// What is found of each adventure: a scene "island" nothing leads to is unreachable("island") here, and an adventure
+// with no ending that can be come to is NoReachableEnding.
 class ReachabilityTest {
-    // The first four rows are the cases of tests/loader.test.ts (an unreachable scene, beats as ways to reach a
-    // scene, a reachable ending, and its ENDING_SCENES, a start that is the ending).
+    // The first four rows: an unreachable scene, beats as ways to reach a scene, a reachable ending, and a start
+    // that is the ending.
     @Test
-    fun everySceneCanBeComeToAndTheStoryCanEnd() {
+    fun `every scene can be come to and the story can end`() {
         // Given
         val toHall = choice(goto("hall"))
         val toAttic = choice(goto("attic"))
@@ -217,7 +220,7 @@ class ReachabilityTest {
     // "unknown start" and "unknown start, beat" rows: a start scene the adventure doesn't have leads nowhere, and
     // whatever else the story can turn up in still counts.
     @Test
-    fun aStartSceneThatIsUnknownLeadsNowhere() {
+    fun `a start scene that is unknown leads nowhere`() {
         // Given
         val scenes = listOf(scene("hall", choice(goto("attic"))), scene("attic"))
         val unknownStart = UnknownReference(Reference.Scene(sceneId("nope")), ReferenceOrigin.StartScene)
@@ -235,10 +238,9 @@ class ReachabilityTest {
     }
 
     // "a scene listed twice …" rows: such an adventure is refused for the duplicate, and what else is found is
-    // what TypeScript finds: the scene leads where its last listing does, and ends the story if either listing
-    // has no choices.
+    // found as if the scene led where its last listing does, and ended the story if either listing has no choices.
     @Test
-    fun aSceneListedTwiceLeadsWhereItsLastListingDoes() {
+    fun `a scene listed twice leads where its last listing does`() {
         // Given
         val twice = Duplicate.Scene(sceneId("hall"))
         val stories = listOf(
@@ -267,7 +269,7 @@ class ReachabilityTest {
     // the first and the last of each. With all of them the adventure is built. Without one, its scene is stranded,
     // and with the beat's scene, the two that are reached only through it.
     @Test
-    fun everyWayIntoASceneCounts() {
+    fun `every way into a scene counts`() {
         // Given
         val nothing: String? = null
         val expectedWithoutOne = WAYS.associateWith { listOf(unreachable(it)) } +
@@ -285,7 +287,7 @@ class ReachabilityTest {
     // "a result the system never declared …" and "without that result" rows: the shed is reached, though the
     // result that leads to it is one the check can never come to.
     @Test
-    fun aResultTheSystemNeverDeclaredStillLeadsSomewhere() {
+    fun `a result the system never declared still leads somewhere`() {
         // Given
         val declared = arrayOf("hit", "mixed", "miss").map { it to effects(goto("attic")) }.toTypedArray()
         val withIt = hallWith(check(*declared, "nope" to effects(goto("shed")))) + scene("shed")

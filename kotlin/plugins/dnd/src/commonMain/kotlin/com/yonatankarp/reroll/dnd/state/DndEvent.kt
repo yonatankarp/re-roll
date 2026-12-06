@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
-import com.yonatankarp.reroll.kernel.system.ActorId
-import com.yonatankarp.reroll.kernel.system.SystemEvent
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.SystemEvent
 
 /** What happened to the D&D state. Each carries the outcome, never what the rules would work it out from. */
 sealed interface DndEvent : SystemEvent {

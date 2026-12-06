@@ -2,6 +2,8 @@
 
 A single-player D&D 5.5e game: an event-sourced TypeScript engine (`engine/`), a D&D system plugin (`plugins/systems/dnd5.5e/`), adventure and rules plugins (`plugins/`), and a Vite UI that also ships as a cross-platform Tauri app (`app/desktop`). The design is in `docs/technical-design.md`.
 
+A Kotlin Multiplatform rewrite is under way in `kotlin/`, meant to replace the TypeScript engine, plugins and Tauri app when complete. Its rules are in `kotlin/CLAUDE.md`; follow them for any work there.
+
 ## Running things
 
 - Node 26 comes from nvm and isn't on the default PATH. Prefix commands with `PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"`.

@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 
 class ContentIdTest {
     @Test
-    fun splitsAnIdIntoPluginKindAndName() {
+    fun `splits an id into plugin kind and name`() {
         // Given
         val expected = Triple("phb.2024", "monster-family", "goblin-warrior-2")
 
@@ -20,7 +20,7 @@ class ContentIdTest {
     }
 
     @Test
-    fun printsBackTheTextItWasParsedFrom() {
+    fun `prints back the text it was parsed from`() {
         // Given
         val texts = listOf("srd52:spell/fire-bolt", "0a.b-c:x/9")
         val expected = texts.associateWith { it }
@@ -33,7 +33,7 @@ class ContentIdTest {
     }
 
     @Test
-    fun rejectsTextThatIsNotPluginKindName() {
+    fun `rejects text that is not plugin kind name`() {
         // Given
         val malformed = listOf(
             "", "srd52", "srd52:monster", "srd52:monster/", "srd52:/goblin", ":monster/goblin",
@@ -52,7 +52,7 @@ class ContentIdTest {
     }
 
     @Test
-    fun cannotBeBuiltAroundTheParserWithABadKindOrName() {
+    fun `cannot be built around the parser with a bad kind or name`() {
         // Given
         val plugin = PluginId.of("srd52")
         val expected = mapOf(

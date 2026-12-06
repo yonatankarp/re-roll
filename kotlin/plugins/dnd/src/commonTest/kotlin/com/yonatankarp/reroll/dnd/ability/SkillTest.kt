@@ -3,10 +3,9 @@ package com.yonatankarp.reroll.dnd.ability
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d1.ts (SKILL_ABILITIES).
 class SkillTest {
     @Test
-    fun eachOfTheEighteenSkillsUsesItsAbility() {
+    fun `each of the eighteen skills uses its ability`() {
         // Given
         val expected = listOf(
             "Acrobatics" to Ability.Dexterity,

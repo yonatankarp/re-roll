@@ -1,4 +1,4 @@
-// The Kotlin rewrite of Re-roll. Self-contained: when it replaces the TypeScript game, this folder becomes the repo root.
+// Re-roll in Kotlin. Self-contained: this folder is to become the repo root.
 //
 // Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only).
 // domain/ is a folder that groups the domain's modules, not a module itself:
@@ -7,7 +7,7 @@
 //   domain/story      Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
 //                     variants and beats, and what each may hold.
 //                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
-//                     every finding against it, as typed values, in the order the TypeScript validator reports them.
+//                     every finding against it, as typed values, each check's in a fixed order.
 //                     The findings: an id taken twice, a name used but never declared, a check whose results miss,
 //                     repeat or invent one of the system's outcomes, a scene nothing leads to, no ending to come to.
 //                     StoryState is where a run's story stands: Adventure.begin gives the first one, and it changes
@@ -15,9 +15,12 @@
 //                     what was asked for. A Condition answers whether it holds in a StoryState.
 //                     Running a StoryFrame (the effects still to happen, a scene to enter) gives the events and the
 //                     frames that come next and changes nothing. The story asks the run's rule system through its own
-//                     port, Rules, typed by that system's classes of effect and predicate, and names no system.
-//                     To come: the scene's decision, dead ends and endings; then checks, encounters, the director's
-//                     beats and companions.
+//                     port, Rules, typed by that system's classes of effect, predicate, check and encounter, and
+//                     names no system.
+//                     Adventure.offer gives the decision the story's scene puts to the player, or the story's end.
+//                     A choice may ask the rule system for a check, an effect may start an encounter whose end the
+//                     story waits for, and after every scene entered the director may cut to a beat, each once.
+//                     Party draws the companions who set out with the player's character.
 //                     Depends on domain/kernel only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.

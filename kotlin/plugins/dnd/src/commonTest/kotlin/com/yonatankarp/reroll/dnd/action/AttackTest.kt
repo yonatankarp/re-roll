@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 
 class AttackTest {
     @Test
-    fun anAttackDealingNoDamageCannotBeBuilt() {
+    fun `an attack dealing no damage cannot be built`() {
         // Given
         val expected = "An attack deals at least one kind of damage"
 
@@ -20,7 +20,7 @@ class AttackTest {
     }
 
     @Test
-    fun theAttackKeepsTheDamageItWasGiven() {
+    fun `the attack keeps the damage it was given`() {
         // Given: an Avatar of Death's two kinds of damage, a third added to the list after the attack is made
         val damage = mutableListOf(printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic))
         val attack = Attack(30, damage)

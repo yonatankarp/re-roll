@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 val HERO = ActorId("hero")
 val FOE = ActorId("foe")

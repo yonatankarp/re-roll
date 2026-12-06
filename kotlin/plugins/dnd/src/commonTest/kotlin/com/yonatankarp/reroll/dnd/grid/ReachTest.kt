@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.grid.Walls.Corner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (reachableSquares), which printed the table.
 class ReachTest {
     private class Row(
         val rows: List<String>,
@@ -16,7 +15,7 @@ class ReachTest {
     )
 
     @Test
-    fun aMoverReachesEachSquareAtItsCheapestInTheOrderTheTypeScriptGameFindsThem() {
+    fun `a mover reaches each square at its cheapest in the order they are found`() {
         // Given: s is the start (S a start that can't be entered, `start` one that is not drawn), # a wall that can't
         // be entered, W a wall that can, B a square that can't be entered and is no wall, ~ difficult, o occupied,
         // O occupied and difficult. Each reach is "square/feet/path".

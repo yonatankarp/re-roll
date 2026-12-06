@@ -4,12 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d3.ts (deathSaveOutcome).
 class DeathSaveTest {
     private class Row(val natural: Int, val total: Int, val expected: DeathSave)
 
     @Test
-    fun aTwentyRevivesAOneFailsTwiceAndOtherwiseTenOrMoreSucceeds() {
+    fun `a twenty revives a one fails twice and otherwise ten or more succeeds`() {
         // Given
         val table = listOf(
             Row(natural = 20, total = 20, expected = DeathSave.Revived),
@@ -44,7 +43,7 @@ class DeathSaveTest {
     }
 
     @Test
-    fun aSaveFailsOnceOrTwiceAndNoOtherNumberOfTimes() {
+    fun `a save fails once or twice and no other number of times`() {
         // Given
         val refused = listOf(0, 3, -1)
         val expected = refused.map { "A Death Saving Throw fails once or twice, not $it times" }

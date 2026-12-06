@@ -134,5 +134,5 @@ class Area private constructor(
 
 private fun requireSize(feet: Int) = require(feet >= SQUARE_FEET) { "An area is at least 5 feet each way, not $feet" }
 
-/** To the nearest whole number, a half going up, as the TypeScript game rounds. */
+/** To the nearest whole number, a half going up. */
 private fun rounded(value: Double): Int = floor(value + 0.5).toInt()

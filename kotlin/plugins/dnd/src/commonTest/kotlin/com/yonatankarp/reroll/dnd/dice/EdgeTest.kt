@@ -3,10 +3,9 @@ package com.yonatankarp.reroll.dnd.dice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d2.ts (rollD20's two flags).
 class EdgeTest {
     @Test
-    fun advantageAndDisadvantageTogetherCancelOut() {
+    fun `advantage and disadvantage together cancel out`() {
         // Given
         class Row(val advantage: Boolean, val disadvantage: Boolean, val expected: Edge)
         val table = listOf(

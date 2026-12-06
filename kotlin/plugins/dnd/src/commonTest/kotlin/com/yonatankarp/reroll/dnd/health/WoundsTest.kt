@@ -7,12 +7,11 @@ import com.yonatankarp.reroll.dnd.health.Wounds.Wounded
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d3.ts (wounds).
 class WoundsTest {
     private class Row(val maxHp: Int, val expected: List<Wounds>)
 
     @Test
-    fun aCreatureLooksWoundedAboveHalfItsHitPointsAndBloodiedAtHalfOrLess() {
+    fun `a creature looks wounded above half its hit points and bloodied at half or less`() {
         // Given: for each Hit Point maximum, how it looks at every Hit Point from -1 to one past the maximum
         val table = listOf(
             Row(maxHp = 0, expected = listOf(Down, Down, Unhurt)),

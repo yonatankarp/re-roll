@@ -4,10 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d1.ts (ABILITIES, abilityModifier).
 class AbilityTest {
     @Test
-    fun theSixAbilitiesComeInTheOrderTheRulesListThem() {
+    fun `the six abilities come in the order the rules list them`() {
         // Given
         val expected = listOf("Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma")
 
@@ -19,7 +18,7 @@ class AbilityTest {
     }
 
     @Test
-    fun aScoreAddsOneForEveryTwoPointsAboveTenRoundedDown() {
+    fun `a score adds one for every two points above ten rounded down`() {
         // Given
         val table = listOf(
             1 to -5, 2 to -4, 3 to -4, 4 to -3, 5 to -3, 6 to -2, 7 to -2, 8 to -1, 9 to -1, 10 to 0,
@@ -36,7 +35,7 @@ class AbilityTest {
     }
 
     @Test
-    fun aScoreBelowOneOrAboveThirtyIsNotRead() {
+    fun `a score below one or above thirty is not read`() {
         // Given
         val refused = listOf(0, 31, -1, Int.MIN_VALUE, Int.MAX_VALUE)
         val expected = refused.map<Int, Ability.Score?> { null }
@@ -49,7 +48,7 @@ class AbilityTest {
     }
 
     @Test
-    fun theLowestAndHighestScoresAreRead() {
+    fun `the lowest and highest scores are read`() {
         // Given
         val read = listOf(1, 30)
         val expected = read
@@ -62,7 +61,7 @@ class AbilityTest {
     }
 
     @Test
-    fun askingOutrightForAScoreThatCannotBeFails() {
+    fun `asking outright for a score that cannot be fails`() {
         // Given
         val expected = "An ability score is 1 to 30, not 31"
 

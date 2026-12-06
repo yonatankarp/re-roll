@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.grid
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** Where a fight begins: its grid and each creature's square on it. */
 class Placement internal constructor(val grid: GridSize, val positions: Map<ActorId, Square>) {

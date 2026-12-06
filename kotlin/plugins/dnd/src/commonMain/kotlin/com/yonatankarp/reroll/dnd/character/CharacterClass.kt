@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -32,14 +33,15 @@ class CharacterClass(
         override fun toString(): String = id.toString()
     }
 
-    enum class HitDie(val sides: Int) {
-        D6(6),
-        D8(8),
-        D10(10),
-        D12(12),
+    /** The four dice a class's Hit Points are rolled on. */
+    enum class HitDie(val die: Die) {
+        D6(Die.D6),
+        D8(Die.D8),
+        D10(Die.D10),
+        D12(Die.D12),
         ;
 
         /** The hit points a level after the character's first gives: half the die plus one. */
-        val fixedValue: Int get() = sides / 2 + 1
+        val fixedValue: Int get() = die.sides / 2 + 1
     }
 }

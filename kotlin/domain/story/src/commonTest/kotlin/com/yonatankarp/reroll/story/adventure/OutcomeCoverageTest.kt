@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Outcomes
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.Reference
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin
@@ -23,7 +23,9 @@ import com.yonatankarp.reroll.story.fixtures.secretId
 import com.yonatankarp.reroll.story.fixtures.twice
 import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
-import com.yonatankarp.reroll.story.plot.Choice
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -47,15 +49,14 @@ private val WIDE = Outcomes(
 private fun asked(outcomes: Outcomes, names: List<String>) =
     findings(adventure(scenes = hallWith(checkOf(*names.toTypedArray())), outcomes = outcomes))
 
-// Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, sections
-// "OutcomeCoverageTest"): `scene "hall": outcome "mixed" is not covered` is uncovered("mixed") here, `is covered
-// twice` is twice(…) and `undeclared outcome "nope"` is undeclared("nope").
+// What is found of each adventure: in the hall an outcome "mixed" that is not covered is uncovered("mixed") here, one
+// covered twice is twice(…) and an undeclared outcome "nope" is undeclared("nope").
 class OutcomeCoverageTest {
-    // "d6 …" rows, four of them the cases of tests/loader.test.ts (an undeclared, an uncovered and a twice-covered
-    // outcome, and outcomes covered through a group). Undeclared names come first, as written, then each outcome
+    // The d6 system's outcomes: an undeclared, an uncovered and a twice-covered outcome, outcomes covered through a
+    // group, and more. Undeclared names come first, as written, then each outcome
     // in the system's order, whatever order the results are in.
     @Test
-    fun aCheckNeedsOneResultForEachOutcomeOfTheSystem() {
+    fun `a check needs one result for each outcome of the system`() {
         // Given
         val expected = mapOf<List<String>, List<Finding>?>(
             listOf("hit", "mixed", "miss") to null,
@@ -88,7 +89,7 @@ class OutcomeCoverageTest {
     // found once); a group that names an outcome twice covers it twice by itself; a group of none is declared
     // and covers nothing; and d6's "mixed" is no outcome of this system.
     @Test
-    fun aGroupCoversEachOutcomeItNames() {
+    fun `a group covers each outcome it names`() {
         // Given
         val expected = mapOf<List<String>, List<Finding>?>(
             listOf("good", "bad") to null,
@@ -114,7 +115,7 @@ class OutcomeCoverageTest {
 
     // "cased …" rows: outcomes whose keys differ only by case are two outcomes, each with its own result.
     @Test
-    fun outcomesAreToldApartByCase() {
+    fun `outcomes are told apart by case`() {
         // Given
         val cased = Outcomes(keys("hit", "Hit", "miss"))
         val expected = mapOf<List<String>, List<Finding>?>(
@@ -130,10 +131,10 @@ class OutcomeCoverageTest {
         assertEquals(expected, actual)
     }
 
-    // "d6 miss,9,x,1" row, where Kotlin differs on purpose. TypeScript reports 1, 9, x: a JavaScript object lists
-    // keys that look like numbers first, in number order. Kotlin keeps the results as the adventure wrote them.
+    // The results are kept as the adventure wrote them: 9, x, 1, a name that looks like a number no sooner than
+    // another.
     @Test
-    fun undeclaredResultsAreFoundInTheOrderWritten() {
+    fun `undeclared results are found in the order written`() {
         // Given
         val results = listOf("miss", "9", "x", "1")
         val expected = listOf(undeclared("9"), undeclared("x"), undeclared("1"), uncovered("hit"), uncovered("mixed"))
@@ -145,10 +146,10 @@ class OutcomeCoverageTest {
         assertEquals(expected, actual)
     }
 
-    // "keys x, 2, 1" row, where Kotlin differs on purpose for the same reason: TypeScript looks through the
-    // results as 1, 2, x and so reports xc, xb, xa. Kotlin goes through them as written.
+    // For the same reason the results x, 2, 1 are gone through as written, and what each names is reported in that
+    // order.
     @Test
-    fun aChecksResultsAreLookedThroughInTheOrderWritten() {
+    fun `a checks results are looked through in the order written`() {
         // Given
         val hall = ReferenceOrigin.InScene(sceneId("hall"))
         val scenes = hallWith(
@@ -168,7 +169,7 @@ class OutcomeCoverageTest {
     // "every check of every scene" row: a faulty check first, last and alone among a scene's choices, in the first,
     // a middle and the last scene, each finding naming its own scene; the attic's check is sound.
     @Test
-    fun everyCheckOfEverySceneIsAsked() {
+    fun `every check of every scene is asked`() {
         // Given
         val scenes = listOf(
             scene("hall", checkOf("hit", "mixed"), choice(goto("attic")), checkOf("hit", "mixed", "miss", "nope")),
@@ -189,7 +190,7 @@ class OutcomeCoverageTest {
     // (its condition, then each result's effects, a result the system never declared included), with what is
     // wrong with the cover in between.
     @Test
-    fun aChecksResultsNameThingsLikeAnyEffects() {
+    fun `a checks results name things like any effects`() {
         // Given
         val hall = ReferenceOrigin.InScene(sceneId("hall"))
         val scenes = hallWith(
@@ -215,11 +216,11 @@ class OutcomeCoverageTest {
 
     // Without its "miss" the caller's map is one outcome short, and with "nope" it has one too many.
     @Test
-    fun aCheckKeepsItsResultsWhenTheCallersMapChanges() {
+    fun `a check keeps its results when the callers map changes`() {
         // Given
         val results =
             listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { Outcomes.Name(it) to effects(goto("attic")) }
-        val check = Choice.Check<Nothing, Nothing>(null, null, results)
+        val check = Choice.Check<Nothing, Nothing, D6Check>(null, "Try it", null, D6Check(Risk.Low), results)
         val expected = null
 
         // When

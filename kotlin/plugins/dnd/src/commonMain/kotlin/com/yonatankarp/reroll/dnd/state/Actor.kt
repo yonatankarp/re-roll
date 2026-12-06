@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * A creature in the run, as far as its Hit Points and dying go: its side, its Hit Points (never below 0; the maximum

@@ -5,13 +5,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d7.ts (multiclassSlots over the Cleric's and the
-// Paladin's slots from plugins/rules/srd52/classes, and rows that are not on the table).
+// Multiclass slots over the Cleric's and the Paladin's own slots, and rows that are not on the table.
 class SpellSlotsTest {
     private class Row(val label: String, val casters: List<Pair<SpellSlots, Int>>, val expected: SpellSlots?)
 
     @Test
-    fun twoOrMoreCastersAddTheirCasterLevelsOnTheMulticlassTable() {
+    fun `two or more casters add their caster levels on the multiclass table`() {
         // Given
         fun cleric(level: Int) = FULL_CASTER[level - 1] to level
         fun paladin(level: Int) = HALF_CASTER[level - 1] to level
@@ -57,7 +56,7 @@ class SpellSlotsTest {
     }
 
     @Test
-    fun slotsAreAtMostNineLevelsAndNeverNegative() {
+    fun `slots are at most nine levels and never negative`() {
         // Given
         val table = listOf(
             emptyList<Int>() to true,
@@ -78,7 +77,7 @@ class SpellSlotsTest {
     }
 
     @Test
-    fun askingOutrightForSlotsThatCannotBeFails() {
+    fun `asking outright for slots that cannot be fails`() {
         // Given
         val expected = "Not spell slots: [2, -1]"
 
@@ -90,7 +89,7 @@ class SpellSlotsTest {
     }
 
     @Test
-    fun noSlotsIsEmptyAndAnySlotsAreNot() {
+    fun `no slots is empty and any slots are not`() {
         // Given
         val table = listOf(
             SpellSlots.None to true,
@@ -108,22 +107,22 @@ class SpellSlotsTest {
     }
 
     @Test
-    fun slotsAreKeptAsTheyWereGivenAndEqualWhenTheirCountsAre() {
+    fun `slots are kept as they were given and equal when their counts are`() {
         // Given
         val counts = mutableListOf(4, 2)
         val expected = SpellSlots.of(listOf(4, 2))
-        val expectedHash = expected.hashCode()
         val expectedText = "[4, 2]"
+        val expectedSetSize = 1
 
         // When
         val actual = SpellSlots.of(counts)
         counts += 1
-        val actualHash = actual.hashCode()
         val actualText = actual.toString()
+        val actualSetSize = hashSetOf(expected, actual).size
 
-        // Then
+        // Then: equal slots are one member of a hash set, so their hashes agree
         assertEquals(expected, actual)
-        assertEquals(expectedHash, actualHash)
         assertEquals(expectedText, actualText)
+        assertEquals(expectedSetSize, actualSetSize)
     }
 }

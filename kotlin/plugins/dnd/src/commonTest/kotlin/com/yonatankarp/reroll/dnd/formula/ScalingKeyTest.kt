@@ -6,9 +6,9 @@ import kotlin.test.assertFailsWith
 
 class ScalingKeyTest {
     @Test
-    fun readsEveryKeyTheShippedContentWritesButTheAbilityModifiers() {
+    fun `reads every key the shipped content writes but the ability modifiers`() {
         // Given: every key of a class's or subclass's scaling table in plugins/rules/srd52, and the keys its
-        // companions read that no table holds (scratchpad keys-dnd-d5.mjs)
+        // companions read that no table holds
         val keys = listOf(
             "actionSurge", "bardicDie", "cantrips", "channelDivinity", "divineSpark", "eldritchInvocations",
             "favoredEnemy", "focusPoints", "indomitable", "martialArtsDie", "preparedSpells", "pullOfDeathDie",
@@ -24,10 +24,10 @@ class ScalingKeyTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game takes any text as a key; one that no class writes reads as missing there. Sear Undead's
-    // "mod:wis" (TS fills a "mod:<ability>" key for each ability) is refused until the slice that reads it.
+    // A key is one a class writes. Sear Undead's "mod:wis", an ability modifier written as a key, is refused until
+    // the slice that reads it.
     @Test
-    fun refusesWhatNoClassWritesAsAKey() {
+    fun `refuses what no class writes as a key`() {
         // Given
         val refused = listOf(
             "", "SecondWind", "second-wind", "second_wind", "1d6", "6sneak", " rages", "rages ", "rages\n",
@@ -43,7 +43,7 @@ class ScalingKeyTest {
     }
 
     @Test
-    fun askingOutrightForAKeyThatCannotBeReadFails() {
+    fun `asking outright for a key that cannot be read fails`() {
         // Given
         val expected = "Not a scaling key: \"second-wind\""
 

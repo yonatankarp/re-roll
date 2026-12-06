@@ -3,13 +3,11 @@ package com.yonatankarp.reroll.dnd.difficulty
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d3.ts (DIFFICULTIES, damageToParty and the rounding
-// of scaledForParty, which combat/effects/damage.ts keeps to itself: the oracle repeats that one line).
 class DifficultyTest {
     private class Row(val difficulty: Difficulty, val expected: List<Int>)
 
     @Test
-    fun theThreeDifficultiesFromEasiestToHardest() {
+    fun `the three difficulties from easiest to hardest`() {
         // Given
         val expected = listOf("Story", "Normal", "Hard")
 
@@ -21,7 +19,7 @@ class DifficultyTest {
     }
 
     @Test
-    fun thePartyTakesAThirdOnStoryAndHalfAgainOnHardRoundedAndNeverLessThanOne() {
+    fun `the party takes a third on story and half again on hard rounded and never less than one`() {
         // Given: the share of each amount of damage, in the order of `amounts`
         val amounts = (1..40) + listOf(0, -1, 99, 100, 101, 1000, 1001)
         val table = listOf(
