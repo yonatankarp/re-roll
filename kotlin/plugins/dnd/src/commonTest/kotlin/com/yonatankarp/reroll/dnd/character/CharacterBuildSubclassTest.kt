@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.rest.Rest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,8 +15,8 @@ class CharacterBuildSubclassTest {
     fun `the champion at level 3 gains improved critical after what its feats give`() {
         // Given
         val expected = listOf(
-            Passive.SavageAttacker, Passive.ArmorClassInArmor(1), Passive.ProficiencyToInitiative,
-            Passive.CriticalRange(face(19)),
+            Passive.InspirationAfterRest(Rest.Long), Passive.SavageAttacker, Passive.ArmorClassInArmor(1),
+            Passive.ProficiencyToInitiative, Passive.CriticalRange(face(19)),
         )
 
         // When

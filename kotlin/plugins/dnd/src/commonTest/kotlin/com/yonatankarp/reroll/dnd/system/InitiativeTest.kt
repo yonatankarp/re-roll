@@ -51,7 +51,7 @@ private val SLOW_FIGHT = encounterOf(
 private val WITH_SLOWPOKES = DndSystem(
     when (
         val result =
-            Rulebook.of(listOf(SRD_ROGUE), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + (Monster.Id(SLOWPOKE_ID) to SLOWPOKE))
+            Rulebook.of(listOf(SRD_ROGUE), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + (Monster.Id(SLOWPOKE_ID) to SLOWPOKE), items = emptyMap())
     ) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")

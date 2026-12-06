@@ -27,6 +27,7 @@ val MASTERY_RULES = DndSystem(
                 "greataxe" to SrdEquipment.greataxe, "halberd" to SrdEquipment.halberd,
             ).mapKeys { (name, _) -> srdItem(name) },
             SRD_SHIELDS, SRD_MONSTERS + TACTIC_GOBLINS,
+            items = emptyMap(),
         )
     ) {
         is Rulebook.Result.Built -> result.rulebook

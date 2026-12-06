@@ -1,0 +1,166 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private val PLAYER = ActorId.PLAYER
+
+private fun healedByHitDie(amount: Int) = listOf(
+    Occurrence.Own(DndEvent.ResourceSpent(PLAYER, Actor.Resource.HitDice, 1)),
+    Occurrence.Own(DndEvent.Healed(PLAYER, amount)),
+)
+
+private fun DndState.spendingOn(vararg faces: Int) = running(DndFrame.SpendHitDie, ScriptedDice(faces.toList()))
+
+class HitDieTest {
+    @Test
+    fun `a hit die heals its roll and the Constitution modifier`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
+        val expected = healedByHitDie(5)
+
+        // When
+        val actual = run.spendingOn(3).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `healing past the maximum is lost`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
+        val expected = healedByHitDie(7)
+
+        // When
+        val actual = run.spendingOn(10).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit die one short of the maximum heals 1`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 11)
+        val expected = healedByHitDie(1)
+
+        // When
+        val actual = run.spendingOn(1).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard's d6 heals with its Constitution too`() {
+        // Given
+        val run = aRunAs(SRD_WIZARD).withPlayerAt(hp = 2)
+        val expected = healedByHitDie(3)
+
+        // When
+        val actual = run.spendingOn(1).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit die heals at least 1 whatever the Constitution`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(2, build = A_FRAIL_FIGHTER)
+        val expected = healedByHitDie(1)
+
+        // When
+        val actual = run.spendingOn(1).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a poor Constitution takes from what a hit die heals`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(2, build = A_FRAIL_FIGHTER)
+        val expected = healedByHitDie(3)
+
+        // When
+        val actual = run.spendingOn(6).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the next hit die is the next level's`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1), A_FIGHTER_TURNED_ROGUE)
+        val expected = healedByHitDie(10)
+
+        // When
+        val actual = run.spendingOn(8).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dying character that spends a hit die is up again with its death saving throws cleared`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 0, deathSaves = Actor.DeathSaves(1, 1)) }
+        val expected = Pair(6, Actor.DeathSaves.None)
+
+        // When
+        val player = run.after(run.spendingOn(4).events).player
+        val actual = Pair(player.hp, player.deathSaves)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit die rolls on seeded dice`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
+        val expected = healedByHitDie(5)
+
+        // When
+        val actual = run.running(DndFrame.SpendHitDie, seeded("rest-1")).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `after spending a hit die the rest goes on`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
+        val expected = listOf(DndFrame.ShortRestStep)
+
+        // When
+        val actual = run.spendingOn(3).framesRun()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the next level's hit die is the one rolled`() {
+        // Given: seeds, and what the second level's d8 heals on each
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1), A_FIGHTER_TURNED_ROGUE)
+        val table = listOf("rest-2" to 6, "rest-3" to 9, "rest-4" to 6)
+        val expected = table.map { (_, amount) -> healedByHitDie(amount) }
+
+        // When
+        val actual = table.map { (seed, _) -> run.running(DndFrame.SpendHitDie, seeded(seed)).events }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

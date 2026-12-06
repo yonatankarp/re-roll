@@ -5,9 +5,11 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /** A minute of fighting with no one hurt, after which a fight ends as a stand-off. */
 internal const val STAND_OFF_ROUNDS = 10
@@ -15,22 +17,25 @@ internal const val STAND_OFF_ROUNDS = 10
 /**
  * Whether the fight in [state] is over, and how. The player's character dead, or the whole party down with a foe
  * standing, defeats the party; the adventure may carry on from the second as a lost fight if the player is alive. A
- * party with no foe standing wins, and finds the loot.
+ * party with no foe standing wins, and finds the loot, then chooses what of it to put on.
  */
-internal fun fightOver(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
-    val combat = state.combat ?: return emptyList()
+internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
+    val combat = state.combat ?: return SystemResult()
     val fighters = combat.order.map { state.actors.getValue(it) }
     val enemyStanding = fighters.any { it.side == Actor.Side.Enemy && !it.isDown }
     val partyStanding = fighters.any { it.side == Actor.Side.Party && !it.isDown }
     val playerDead = state.actors.getValue(ActorId.PLAYER).isDead
     if (playerDead || (!partyStanding && enemyStanding)) {
-        if (!playerDead && combat.options.defeatContinues) return ended(combat, Encounter.Outcome.Defeat)
-        return listOf(Occurrence.Told(NarrativeEvent.PartyDefeated))
+        if (!playerDead && combat.options.defeatContinues) return SystemResult(ended(combat, Encounter.Outcome.Defeat))
+        return SystemResult(listOf(Occurrence.Told(NarrativeEvent.PartyDefeated)))
     }
-    if (enemyStanding) return emptyList()
-    val loot = combat.loot ?: return ended(combat, Encounter.Outcome.Victory)
+    if (enemyStanding) return SystemResult()
+    val loot = combat.loot ?: return SystemResult(ended(combat, Encounter.Outcome.Victory))
     val found = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.items.filter(rulebook::isGear))
-    return ended(combat, Encounter.Outcome.Victory) + Occurrence.Own(found)
+    return SystemResult(
+        events = ended(combat, Encounter.Outcome.Victory) + Occurrence.Own(found),
+        next = listOf(Next.Run(DndFrame.GearStep(0, loot.gold, loot.items))),
+    )
 }
 
 /**

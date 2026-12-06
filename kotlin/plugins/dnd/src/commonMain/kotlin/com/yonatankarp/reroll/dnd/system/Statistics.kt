@@ -59,6 +59,7 @@ internal val Actor.criticalFrom: D20Face
             is Passive.CriticalRange -> passive.from
             is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             Passive.TwoWeaponFighting,
+            is Passive.InspirationAfterRest,
             -> null
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }

@@ -6,11 +6,13 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
@@ -34,8 +36,8 @@ private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 
 /**
  * The D&D 5.5e rules, built for one run from that run's [rulebook]. So far a run is the player choosing a character,
- * that character making the scenes' checks, and fights whose turns pass until something ends them, with attack
- * rolls between creatures.
+ * that character making the scenes' checks, fights whose turns pass until something ends them, with attack rolls
+ * between creatures, and between them treasure found, gold paid, potions drunk and shops visited.
  */
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
@@ -153,6 +155,10 @@ class DndSystem(private val rulebook: Rulebook) :
                         Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(frame.actor)),
                 )
             }
+            is TurnChoice.Drink -> SystemResult(
+                events = drunkInFight(frame.choice, state, rulebook, dice),
+                next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
+            )
             is TurnChoice.Use -> {
                 val attacker = state.actors.getValue(frame.actor)
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
@@ -243,17 +249,44 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         DndFrame.EndTurn -> endTurn(state)
         // Grapples that no longer hold end first, as the fight is looked at.
-        DndFrame.CheckCombatEnd ->
-            SystemResult(events = state.releasedGrapples().map { Occurrence.Own(it) } + fightOver(state, rulebook))
+        DndFrame.CheckCombatEnd -> {
+            val over = fightOver(state, rulebook)
+            SystemResult(events = state.releasedGrapples().map { Occurrence.Own(it) } + over.events, next = over.next)
+        }
+        is DndFrame.ChoosingGear -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
+        is DndFrame.Equip -> equipped(frame, state, rulebook)
+        is DndFrame.Stow -> stowed(frame, state)
+        DndFrame.CarryOn -> SystemResult()
+        is DndFrame.ShopStep -> SystemResult(next = listOf(Next.Ask(shopStep(frame, state, rulebook))))
+        is DndFrame.Buy -> bought(frame, state, rulebook)
+        is DndFrame.Sell -> sold(frame, state, rulebook)
+        DndFrame.LeaveShop -> SystemResult()
+        DndFrame.ShortRestStep -> shortRestStep(state, rulebook)
+        DndFrame.SpendHitDie -> hitDieSpent(state, rulebook, dice)
+        DndFrame.GearWhileResting ->
+            SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
+        DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
+        is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
         DndEffect.GrantInspiration ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InspirationGranted(ActorId.PLAYER))))
+        is DndEffect.Treasure -> found(effect, state, rulebook)
+        is DndEffect.SpendGold -> {
+            val paid = minOf(effect.gold, state.gold)
+            val spent = if (paid > Coins.None) listOf(Occurrence.Own(DndEvent.GoldSpent(paid))) else emptyList()
+            SystemResult(events = spent)
+        }
+        is DndEffect.VisitShop -> SystemResult(next = listOf(Next.Run(DndFrame.ShopStep(0, effect.shop))))
+        is DndEffect.Drink -> SystemResult(events = drunk(effect.potion, state, rulebook, dice))
+        DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
+        DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
     }
 
     override fun holds(predicate: DndPredicate, state: DndState): Boolean = when (predicate) {
         DndPredicate.HasInspiration -> state.actors[ActorId.PLAYER]?.heroicInspiration ?: false
+        is DndPredicate.HasGold -> state.gold >= predicate.atLeast
     }
 
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
@@ -261,7 +294,9 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * The choice of character is never the policy's: only the player chooses one. A creature the player doesn't control
      * ends its turn where it may, and otherwise does the first thing it can; where to move is the tactics' to choose,
-     * so until then it takes the first square offered.
+     * so until then it takes the first square offered. After a find it puts on what makes its character better, and at
+     * a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes gear when that makes its character
+     * better.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id =
         when (val asked = decision.resume) {
@@ -269,13 +304,16 @@ class DndSystem(private val rulebook: Rulebook) :
             is TurnOf -> (asked.choices.find { it == TurnChoice.Pass } ?: asked.choices.first()).option.id
             is MoveTo -> asked.options.first().id
             is MissedAttack -> asked.options.first().id
+            is GearChoice -> gearPolicy(asked, state, rulebook)
+            is ShopChoice -> ShopChoice.LEAVE.id
+            is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
         }
 
     /**
      * Until the player has a character, choosing one is all there is to do. In a fight, whoever's turn it is acts: a
-     * dying creature rolls its Death Saving Throw, and any other may attack, move while it has somewhere to go, stand
-     * up or take a tactic, run from a fight the story lets the party run from (the player alone, and not while
-     * Incapacitated), or end its turn.
+     * dying creature rolls its Death Saving Throw, and any other may attack, drink a potion it has at hand while hurt,
+     * move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
+     * (the player alone, and not while Incapacitated), or end its turn.
      */
     override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
         val player = state.actors[ActorId.PLAYER] ?: return null
@@ -304,7 +342,8 @@ class DndSystem(private val rulebook: Rulebook) :
         val choices = if (actor.isIncapacitated) {
             emptyList()
         } else {
-            actor.attacks(state, rulebook) + actor.pickingUp(state) + moving + actor.tactics(state, rulebook) + fleeing
+            actor.withDrinks(actor.attacks(state, rulebook), rulebook) + actor.pickingUp(state) + moving +
+                actor.tactics(state, rulebook) + fleeing
         }
         val turn = TurnOf(actor.id, choices + TurnChoice.Pass)
         // What is left of the turn tells one decision from the next.
@@ -323,12 +362,12 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
-     * left with something that costs one, its Bonus Action left with a tactic it may take with it, an off-hand attack to
-     * make, or somewhere to move.
+     * left with something that costs one, its Bonus Action left with a tactic it may take with it or a potion at hand, an
+     * off-hand attack to make, or somewhere to move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
         val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
-        val canTakeTactic = budget.bonusAction && bonusTactics(rulebook).isNotEmpty()
+        val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
         val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
         return (canAct || canTakeTactic || canAttackAgain || squaresToMove(state, rulebook).isNotEmpty()) &&
             !isDown && !isIncapacitated

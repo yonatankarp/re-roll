@@ -59,6 +59,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                 is Passive.ArmorClassInArmor -> passive.bonus
                 Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
                 Passive.TwoWeaponFighting,
+                is Passive.InspirationAfterRest,
                 -> 0
             }
         }

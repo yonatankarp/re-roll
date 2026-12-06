@@ -38,7 +38,6 @@ classDiagram
     }
     class `Actor` {
         value Exhaustion(levels: Int)
-        value Resource(name: String)
         value TurnMark(name: String)
         +budget: Actor.Budget
         +build: CharacterBuild?
@@ -91,6 +90,19 @@ classDiagram
         +items: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
+    class `Actor.Resource` {
+        <<sealed interface>>
+        +of(name: String)$ Actor.Resource
+        +parse(name: String)$ Actor.Resource?
+    }
+    class `Actor.Resource.HitDice` {
+        <<data object>>
+    }
+    class `Actor.Resource.Pool`
+    class `Actor.Resource.SpellSlot` {
+        <<data>>
+        +level: Int
+    }
     class `Actor.Side` {
         <<enum>>
         Party
@@ -98,6 +110,7 @@ classDiagram
     }
     class `Actor.Spent` {
         +Nothing: Actor.Spent$
+        ~afterRest(rest: Rest) Actor.Spent
         +get(resource: Actor.Resource) Int
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
@@ -234,6 +247,11 @@ classDiagram
         +actor: ActorId
         +place: Int
     }
+    class `DndEvent.ItemUsed` {
+        <<data>>
+        +actor: ActorId
+        +item: ContentId
+    }
     class `DndEvent.Moved` {
         <<data>>
         +actor: ActorId
@@ -270,6 +288,18 @@ classDiagram
         +actor: ActorId
         +amount: Int
         +resource: Actor.Resource
+    }
+    class `DndEvent.RestFinished` {
+        <<data>>
+        +hours: Int
+        +rest: Rest
+    }
+    class `DndEvent.Rested` {
+        <<data>>
+        +actor: ActorId
+        +maxHp: Int
+        +rest: Rest
+        +spent: Actor.Spent
     }
     class `DndEvent.RollReported` {
         <<data>>
@@ -310,6 +340,15 @@ classDiagram
         <<sealed interface>>
         +actor: ActorId
     }
+    class `DndEvent.Traded` {
+        <<data>>
+        +actor: ActorId
+        +bought: Boolean
+        +item: ContentId
+        +merchant: Merchant
+        +price: Coins
+        +stowed: Boolean
+    }
     class `DndEvent.TreasureFound` {
         +actor: ActorId
         +gold: Coins
@@ -331,6 +370,8 @@ classDiagram
         +combat: Combat?
         +difficulty: Difficulty
         +gold: Coins
+        +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
+        +sinceLongRest: Int?
     }
     class `Modifier` {
         <<sealed interface>>
@@ -356,6 +397,9 @@ classDiagram
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
+    `Actor.Resource` <|.. `Actor.Resource.HitDice`
+    `Actor.Resource` <|.. `Actor.Resource.Pool`
+    `Actor.Resource` <|.. `Actor.Resource.SpellSlot`
     `AttackOutcome` <|.. `AttackOutcome.Hit`
     `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
@@ -377,18 +421,22 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.Rested`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
+    `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.Moved`
+    `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
@@ -404,7 +452,7 @@ classDiagram
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
     `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
     `ActiveEffect` *-- `ActiveEffect.What` : what
-    `Actor.Spent` ..> `Actor` : counts
+    `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget
     `Actor` *-- `Actor.DeathSaves` : deathSaves
     `Actor` *-- `Actor.Inventory` : inventory
@@ -418,8 +466,9 @@ classDiagram
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.OncePerTurnUsed` ..> `Actor` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
-    `DndEvent.ResourceRestored` ..> `Actor` : resource
-    `DndEvent.ResourceSpent` ..> `Actor` : resource
+    `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
+    `DndEvent.ResourceSpent` --> `Actor.Resource` : resource
+    `DndEvent.Rested` --> `Actor.Spent` : spent
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndState` --> `Actor` : actors

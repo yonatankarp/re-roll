@@ -25,6 +25,10 @@ classDiagram
         <<data>>
         +from: D20Face
     }
+    class `Passive.InspirationAfterRest` {
+        <<data>>
+        +rest: Rest
+    }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
     }
@@ -36,6 +40,7 @@ classDiagram
     }
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.CriticalRange`
+    `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.SavageAttacker`
     `Passive` <|.. `Passive.TwoWeaponFighting`
