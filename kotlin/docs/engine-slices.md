@@ -5089,7 +5089,8 @@ Not done: `PartyTest`'s seed table is not trimmed and `D6SystemTest` is not spli
 
 The game, its state, its events and the fold: a new module, `domain/run`, package `run.state`, with value equality
 for `Decision`, `Next.Ask`, `StoryState` and the scene's resume, so a run's state compares by value (14.1). One
-oracle, `slice16/oracle-fold.ts` (output `oracle-fold.out`, 22 cases), which runs the old engine's `applyEvent` with
+oracle, `slice16/oracle-fold.ts` (output `oracle-fold.out`, 21 cases; the first commit said 22, which was wrong: it
+had 18), which runs the old engine's `applyEvent` with
 the d6 fixture system, one event or a sequence at a time, from a run on the ferry, and prints the state after and
 every state and event the fold hands the system's `applyEvent`. Scratchpad:
 `/private/tmp/claude-501/s/054136619899/scratchpad/slice16/`.
@@ -5133,7 +5134,8 @@ internal data class StoryDecision.Asked.OnOffer(scene: Scene.Id, options: List<O
   resume (already data classes).
 - **The scene's resume** is `StoryDecision.Asked.OnOffer(scene, options)`, an internal data class, where it was a
   lambda: the story is asked again from where it stands, and slices 19 and 22 compare the decision pending, which is
-  most often the scene's. Its refusal is the lambda's, word for word.
+  most often the scene's. Its refusal is the lambda's, word for word. It keeps the list it is handed without a copy:
+  it is internal and `offer` is its only maker, which hands it a list made for it there.
 
 Packages: `run.state` reads the kernel's `check`, `decision`, `dice`, `encounter`, `event`, `frame` and `system`, and
 the story's `frame` and `state`. It is the module's only package.
@@ -5187,10 +5189,16 @@ the story's `frame` and `state`. It is the module's only package.
 
 `oracle-fold.ts` builds a run on the ferry the way the old engine holds one (the play dice at `crossing:play`, the
 ferry's entry under a round against two rats, the story at the ferry with the ferryman at 1 and two coins, the
-player's luck 1) and folds into it: a start, a roll, two pushes, a pop of three and of none, a scene entered, a flag
-set, the player's luck and a companion's, each end of an encounter (and one after another), each other telling, the
-interleaved result, and the tellings of a system with no events of its own. Each expected value of the run's tests is
-a row of it, in the Kotlin crossing's words.
+player's luck 1) and folds into it: a start, a roll, two pushes onto one frame and onto two (one pushed the same as
+the round already waiting), a pop of four where the ferry's entry and the round each wait twice, of three and of
+none, a scene entered and the ferry entered again, a flag set, the player's luck and a companion's from none, each
+end of an encounter (and one after another), each other telling, the interleaved result, and the tellings of a system
+with no events of its own. Each expected value of the run's tests is a row of it, in the Kotlin crossing's words.
+Rows no test reads: the first push and the pop of three (their stacks hold no frame twice), the shore entered, the
+flag set, luck from none, an end after another. The expected stories are built with `StoryState.apply`, the call the
+fold hands a story's event and an encounter's end to: a story can be built no other way, its `apply` is held to the
+old engine by the story's own tests, and what the run's tests pin is that the fold hands each event on, once, and
+keeps the rest of the run as it was.
 
 ### Tests
 
@@ -5198,7 +5206,7 @@ Kernel 217 (was 214), story 201 (was 198), run 14 (new), d6 21.
 
 | File (lines) | Tests |
 |---|---|
-| run `state/GameRunEventsTest.kt` (115) | `a run that starts stands where it started`; `rolled dice leave the play dice where the roll stopped and nothing else changed`; `frames pushed wait on top of what was waiting in the order they were pushed`; `a frame popped takes off only what was waiting on top`; `a frame popped when nothing waits leaves nothing waiting`; `a run waiting on a decision is the same as one waiting on the same question` |
+| run `state/GameRunEventsTest.kt` (120) | `a run that starts stands where it started`; `rolled dice leave the play dice where the roll stopped and nothing else changed`; `frames pushed wait on top of what was waiting in the order they were pushed`; `a frame popped takes off only what was waiting on top`; `a frame popped when nothing waits leaves nothing waiting`; `a run waiting on a decision is the same as one waiting on the same question` |
 | run `state/GameStoryEventsTest.kt` (40) | `what happens to the story moves the story on and nothing else`; `what happens to the story is not handed to the rule system` |
 | run `state/GameSystemEventsTest.kt` (143) | `the rule systems own event is folded by the rule system into its own state`; `the story keeps how an encounter ended` (each of the three ends); `nothing else the rule system tells of changes the run`; `what the rule system tells of and its own events are each folded where they come`; `a rule system with no events of its own is never handed one to fold` |
 | run `state/GameStateTest.kt` (26) | `a run keeps what it waits on when the callers list changes` |
@@ -5219,14 +5227,16 @@ at a time, `nice -n 15 gtimeout 10m` each, the tests of the mutated module and o
 `slice16/mut.py`, list `muts.py` (`muts.json`), verdicts with the tests that kill each as the JUnit XML names them in
 `mut.out` and `mut-rerun.out`.
 
-**41 mutants, 41 killed, none equivalent, none that do not compile.**
+**46 mutants, 46 killed, none equivalent, none that do not compile.** 34 are of the new module, 12 of the kernel's
+and the story's code this slice changed.
 
-- `Game.apply`, 22: a start that keeps the old state; a roll ignored, or one that also pops; a push at the bottom,
+- `Game.apply`, 27: a start that keeps the old state; a roll ignored, or one that also pops; a push at the bottom,
   twice, or not at all; a pop of the first, of all, of none, of two, and one that throws on an empty stack; the
   story's event dropped, folded twice, or clearing the stack; the system's own event dropped, folded twice, or
   clearing the stack; an encounter's end ignored, always a victory, or clearing the stack; another telling that
-  clears the stack or moves the story. Each is killed by the test of its family (`GameRunEventsTest`,
-  `GameStoryEventsTest`, `GameSystemEventsTest`).
+  clears the stack or moves the story; a push that keeps each frame once, or drops what equals the frame pushed; a
+  pop that keeps each frame once, after or before, or takes every frame equal to the top. Each is killed by the test
+  of its family (`GameRunEventsTest`, `GameStoryEventsTest`, `GameSystemEventsTest`).
 - `GameState`, 4: the stack not copied, reversed, each once; not a data class. `Stacked`, 3: each case not a data
   class (`Waiting` only by `a run waiting on a decision is the same as one waiting on the same question`).
 - `Decision`, 5 and `Next`, 1: not a data class; the options not copied, reversed; the duplicate check gone; any
@@ -5235,9 +5245,14 @@ at a time, `nice -n 15 gtimeout 10m` each, the tests of the mutated module and o
 - The scene's resume, 4: not a data class (killed only by `OfferAgainTest`); refusing nothing; holding one choice
   fewer; holding every choice of the scene.
 
-**One gap, found by the first run and closed:** "the stack kept each once" lived, since no stack in a test held a
-frame twice. `GameStateTest` now hands over two rounds against a rat between the ferry's entry and the shore's;
-the three mutants of the copy were run again and are killed (`mut-rerun.out`).
+**Two gaps, found and closed.** "The stack kept each once" lived, since no stack in a test held a frame twice.
+`GameStateTest` now hands over two rounds against a rat between the ferry's entry and the shore's; the three
+mutants of the copy were run again and are killed (`mut-rerun.out`). The same held for the fold (found in a review
+probe before hand-back): the push test now pushes a round the same as the one waiting, and the pop test pops from
+four where the ferry's entry and the round each wait twice, the round on top (both new oracle rows). The five
+mutants of `muts2.json` and the eight earlier ones of push and pop were run on that tree and are killed
+(`mut2.out`, `mut-rerun2.out`, `mut-rerun3.out`; "takes every frame equal to the top" lived on the first try, with
+the shore's entry on top, and dies with the round on top).
 
 Not mutated: the declarations of `RunEvent` and `Happened` (classes with no behaviour, compared by nobody yet, 14.4);
 `FramePopped` as a `data object` (an object is equal only to itself either way).

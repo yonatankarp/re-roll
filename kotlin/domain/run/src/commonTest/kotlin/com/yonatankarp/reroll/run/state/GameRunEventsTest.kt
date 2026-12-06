@@ -54,12 +54,15 @@ class GameRunEventsTest {
         assertEquals(expected, actual)
     }
 
-    // A round against one rat goes on the ferry's entry, and the shore's entry on that: the shore's is on top.
+    // A second round against the rat goes on the first, and the shore's entry on that: the shore's is on top, and
+    // the two rounds both wait.
     @Test
     fun `frames pushed wait on top of what was waiting in the order they were pushed`() {
         // Given
-        val onTheFerry = aRunOnTheFerry(stack = listOf(enterScene("ferry")))
-        val expected = aRunOnTheFerry(stack = listOf(enterScene("ferry"), round("rats", "rat"), enterScene("shore")))
+        val onTheFerry = aRunOnTheFerry(stack = listOf(enterScene("ferry"), round("rats", "rat")))
+        val expected = aRunOnTheFerry(
+            stack = listOf(enterScene("ferry"), round("rats", "rat"), round("rats", "rat"), enterScene("shore")),
+        )
 
         // When
         val actual = onTheFerry.after(
@@ -71,15 +74,17 @@ class GameRunEventsTest {
         assertEquals(expected, actual)
     }
 
+    // The ferry's entry and a round against the rat each wait twice, the round on top: only that one goes.
     @Test
     fun `a frame popped takes off only what was waiting on top`() {
         // Given
-        val waitingOnThree =
-            aRunOnTheFerry(stack = listOf(enterScene("ferry"), round("rats", "rat"), enterScene("shore")))
-        val expected = aRunOnTheFerry(stack = listOf(enterScene("ferry"), round("rats", "rat")))
+        val waitingOnFour = aRunOnTheFerry(
+            stack = listOf(enterScene("ferry"), round("rats", "rat"), enterScene("ferry"), round("rats", "rat")),
+        )
+        val expected = aRunOnTheFerry(stack = listOf(enterScene("ferry"), round("rats", "rat"), enterScene("ferry")))
 
         // When
-        val actual = waitingOnThree.after(RunEvent.FramePopped)
+        val actual = waitingOnFour.after(RunEvent.FramePopped)
 
         // Then
         assertEquals(expected, actual)
