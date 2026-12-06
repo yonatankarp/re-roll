@@ -113,7 +113,12 @@ fun aFreshGoblin(id: ActorId) = fighter(id, Actor.Side.Enemy, hp = 10)
 fun aFreshChief(id: ActorId) = fighter(id, Actor.Side.Enemy, hp = 15, statBlock = GOBLIN_CHIEF)
 
 fun conditioned(condition: Condition) =
-    ActiveEffect(ActiveEffect.Source.of("test:effect"), ActorId.PLAYER, ActiveEffect.What.Has(condition))
+    ActiveEffect(
+        ActiveEffect.Source.of("test:effect"),
+        ActorId.PLAYER,
+        ActiveEffect.What.Has(condition),
+        ActiveEffect.Lasts.UntilEnded,
+    )
 
 val A_FIGHT = Encounter.Id("test")
 

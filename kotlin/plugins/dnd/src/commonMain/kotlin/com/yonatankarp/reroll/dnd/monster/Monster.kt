@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -14,8 +15,9 @@ import kotlin.jvm.JvmInline
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its
  * Multiattack makes, its actions in the order printed, each an attack, its [text] as printed, which its
  * Multiattack sentence is read from, its printed [initiative], which need not be its Dexterity modifier, its
- * walking [speed] in feet, how it takes damage ([damageResponse]), and the dice its hits deal besides when the attack
- * roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4.
+ * walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when the attack
+ * roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, and the tactics it can take with its Bonus Action
+ * ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage.
  */
 class Monster(
     private val armorClass: Int,
@@ -29,8 +31,11 @@ class Monster(
     val speed: Int,
     val damageResponse: DamageResponse,
     val advantageDamage: DiceExpression?,
+    bonusTactics: Set<Tactic>,
 ) {
     private val actions: List<Action> = actions.toList()
+
+    val bonusTactics: Set<Tactic> = bonusTactics.toSet()
 
     init {
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }

@@ -48,6 +48,12 @@ classDiagram
         <<data>>
         +weapon: ContentId
     }
+    class `Tactic` {
+        <<enum>>
+        Dash
+        Disengage
+        Dodge
+    }
     `KnownAction.Id` <|.. `KnownAction.Id.Cast`
     `KnownAction.Id` <|.. `KnownAction.Id.Printed`
     `KnownAction.Id` <|.. `KnownAction.Id.Thrown`

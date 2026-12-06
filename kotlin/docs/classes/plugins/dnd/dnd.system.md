@@ -52,6 +52,16 @@ classDiagram
     class `DndFrame.EndTurn` {
         <<data object>>
     }
+    class `DndFrame.Escape` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndFrame.FinishMove` {
+        <<data>>
+        +actor: ActorId
+        +feet: Int
+        +to: Square
+    }
     class `DndFrame.KeepTheMiss` {
         <<data>>
         +attacker: ActorId
@@ -109,6 +119,10 @@ classDiagram
         +options: List#lt;Option#gt;
         +reaches: List#lt;Terrain.Reach#gt;
     }
+    class `OpportunityAttack` {
+        +action: KnownAction.Id
+        +foe: Actor
+    }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         +isGear(item: ContentId) Boolean
@@ -141,8 +155,29 @@ classDiagram
         <<sealed interface>>
         +option: Option
     }
+    class `TurnChoice.Dash` {
+        <<data>>
+        +feet: Int
+        +option: Option
+        +spending: TurnChoice.Spending
+    }
     class `TurnChoice.DeathSave` {
         <<data object>>
+        +option: Option
+    }
+    class `TurnChoice.Disengage` {
+        <<data>>
+        +option: Option
+        +spending: TurnChoice.Spending
+    }
+    class `TurnChoice.Dodge` {
+        <<data>>
+        +option: Option
+        +spending: TurnChoice.Spending
+    }
+    class `TurnChoice.Flee` {
+        <<data>>
+        +attacks: Int
         +option: Option
     }
     class `TurnChoice.Move` {
@@ -152,6 +187,19 @@ classDiagram
     }
     class `TurnChoice.Pass` {
         <<data object>>
+        +option: Option
+    }
+    class `TurnChoice.Spending` {
+        <<enum>>
+        Action
+        BonusAction
+        ~id(tactic: Tactic) Option.Id
+        ~label(tactic: Tactic, what: String) String
+        +part: Actor.Budget.Part
+    }
+    class `TurnChoice.StandUp` {
+        <<data>>
+        +feet: Int
         +option: Option
     }
     class `TurnChoice.Use` {
@@ -187,6 +235,8 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.EndTurn`
+    `DndFrame` <|.. `DndFrame.Escape`
+    `DndFrame` <|.. `DndFrame.FinishMove`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.Reroll`
@@ -208,14 +258,22 @@ classDiagram
     `SystemPredicate` <|.. `DndPredicate`
     `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.HitPoints`
     `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.Hurt`
+    `TurnChoice` <|.. `TurnChoice.Dash`
     `TurnChoice` <|.. `TurnChoice.DeathSave`
+    `TurnChoice` <|.. `TurnChoice.Disengage`
+    `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Flee`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.Pass`
+    `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `TurnChoice.Dash` --> `TurnChoice.Spending` : spending
+    `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
+    `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
 ```

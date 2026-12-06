@@ -23,7 +23,6 @@ private val PASS = TurnChoice.Pass.option
 
 private fun DndState.turn() = requireNotNull(THE_RULES.nextDecision(this))
 
-private fun moveOption(feet: Int) = Option(Option.Id("move"), "Move ($feet ft left)")
 
 /** Where the fighter is asked to move, once it chooses to. */
 private fun DndState.whereTo(): Decision<DndFrame, DndResume> {
@@ -47,11 +46,11 @@ private fun DndState.movedTo(to: Square): DndState {
 
 class MovingTurnTest {
     @Test
-    fun `a turn with somewhere to go offers its attacks, to move the whole speed, then to end it`() {
+    fun `a turn with somewhere to go offers its attacks, to move the whole speed, its tactics, then to end it`() {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).",
-            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(30) + PASS,
+            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS + PASS,
         )
 
         // When
@@ -65,7 +64,7 @@ class MovingTurnTest {
     fun `a creature held in place is offered no move`() {
         // Given
         val grappled = aRoadsideFight().withPlayer { it.copy(effects = listOf(conditioned(Condition.Grappled))) }
-        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + PASS
+        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + THE_PLAYERS_TACTICS_HELD + PASS
 
         // When
         val actual = grappled.turn().options
@@ -107,10 +106,10 @@ class MovingTurnTest {
     }
 
     @Test
-    fun `a move takes the creature there for what the way costs, then asks whether the fight is over`() {
+    fun `a move out of every foe's reach finishes there for what the way costs, then asks whether the fight is over`() {
         // Given
-        val expected = listOf(Occurrence.Own(DndEvent.Moved(PLAYER, Square(5, 5), 15))) to
-            listOf(Next.Run(DndFrame.CheckCombatEnd))
+        val expected = emptyList<Occurrence<DndEvent>>() to
+            listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 5), 15)), Next.Run(DndFrame.CheckCombatEnd))
 
         // When
         val actual = THE_RULES.runFrame(DndFrame.Move(PLAYER, Square(5, 5)), aRoadsideFight(), noDice())
@@ -125,7 +124,7 @@ class MovingTurnTest {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:ab15", PLAYER, "Round 1: player's turn (12 HP).",
-            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(15) + PASS,
+            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(15) + THE_PLAYERS_TACTICS + PASS,
         )
 
         // When
@@ -148,12 +147,12 @@ class MovingTurnTest {
     }
 
     @Test
-    fun `after moving its whole speed beside both goblins the turn offers no move, only attacks and the end`() {
+    fun `after moving its whole speed beside both goblins the turn offers no move, only attacks, tactics and the end`() {
         // Given
         val goblins = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)
         val attacks = listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike")
             .flatMap { key -> goblins.map { attackOption(key, it, "unhurt") } }
-        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + PASS
+        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = aRoadsideFight().movedTo(Square(5, 5)).movedTo(Square(8, 5)).turn().let { it.id to it.options }
@@ -220,7 +219,7 @@ class MovingTurnTest {
         val weighedDown = aRunAs(SRD_WIZARD).fighting(ROADSIDE_FIGHT, "start-0").withPlayer {
             it.copy(inventory = Actor.Inventory(listOf(srdItem("chain-mail")), emptyList()))
         }
-        val expected = listOf(moveOption(20), PASS)
+        val expected = listOf(moveOption(20), dashOption(20), DODGE_OPTION, DISENGAGE_OPTION, PASS)
 
         // When
         val actual = weighedDown.turn().options

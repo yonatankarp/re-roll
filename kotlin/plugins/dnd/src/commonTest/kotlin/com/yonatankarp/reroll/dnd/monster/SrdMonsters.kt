@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -21,8 +22,8 @@ fun action(name: String, bonus: Int, range: Int, vararg damage: Damage) =
 
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage responses (none of these
-// prints any) and the goblin warrior's 1d4 more with Advantage (other passives, speeds, size, type and the rest arrive
-// with the slices that read them).
+// prints any), the goblin warrior's 1d4 more with Advantage and its Nimble Escape's Disengage (other passives, speeds,
+// size, type and the rest arrive with the slices that read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -37,6 +38,7 @@ object SrdMonsters {
         speed = 30,
         damageResponse = DamageResponse.None,
         advantageDamage = DiceExpression.of("1d4"),
+        bonusTactics = setOf(Tactic.Disengage),
     )
     val goblinChief = Monster(
         15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,
@@ -46,6 +48,7 @@ object SrdMonsters {
         speed = 30,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
+        bonusTactics = emptySet(),
     )
     val commoner = Monster(
         10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2, 1,
@@ -55,9 +58,10 @@ object SrdMonsters {
         speed = 30,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
+        bonusTactics = emptySet(),
     )
     val giantFly =
-        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null,)
+        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet())
     val apparatusOfTheCrab = Monster(
         20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
         listOf(action("Claw", 8, 5, printed("2d6", null, DamageType.Bludgeoning))),
@@ -66,6 +70,7 @@ object SrdMonsters {
         speed = 30,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
+        bonusTactics = emptySet(),
     )
     val avatarOfDeath = Monster(
         20, 50, abilityScores(16, 16, 16, 16, 16, 16), 3, 2,
@@ -79,6 +84,7 @@ object SrdMonsters {
         speed = 60,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
+        bonusTactics = emptySet(),
     )
     val xorn = Monster(
         19, 84, abilityScores(17, 10, 22, 11, 10, 11), 3, 4,
@@ -94,6 +100,7 @@ object SrdMonsters {
         speed = 20,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
+        bonusTactics = emptySet(),
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
@@ -109,5 +116,6 @@ object SrdMonsters {
         speed = 30,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
+        bonusTactics = emptySet(),
     )
 }

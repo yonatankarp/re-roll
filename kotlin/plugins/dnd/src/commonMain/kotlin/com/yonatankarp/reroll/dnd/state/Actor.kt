@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -213,6 +214,9 @@ class Actor(
     /** It has the Unconscious condition, or is at 0 Hit Points, which leaves it Unconscious too. */
     val isUnconscious: Boolean get() = has(Condition.Unconscious) || isDown
 
+    /** How many effects on it mark it as having taken [tactic]: each Dash adds its speed again. */
+    fun took(tactic: Tactic): Int = effects.count { it.what == ActiveEffect.What.Took(tactic) }
+
     /** An effect on it stops it regaining Hit Points. */
     val cannotHeal: Boolean get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.NoHealing) }
 
@@ -220,7 +224,7 @@ class Actor(
         get() = effects.mapNotNull { effect ->
             when (val what = effect.what) {
                 is ActiveEffect.What.Has -> what.condition
-                is ActiveEffect.What.Changes -> null
+                is ActiveEffect.What.Changes, is ActiveEffect.What.Took -> null
             }
         }
 

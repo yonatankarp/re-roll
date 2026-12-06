@@ -40,6 +40,7 @@ private fun theWizardExhausted(levels: Int) =
 private val SLOWPOKE = Monster(
     15, 4, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, emptyList(), null, initiative = -1, speed = 30,
     damageResponse = DamageResponse.None, advantageDamage = null,
+    bonusTactics = emptySet(),
 )
 private val SLOWPOKE_ID = requireNotNull(ContentId.parse("test:monster/slowpoke"))
 

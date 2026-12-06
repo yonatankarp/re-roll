@@ -54,7 +54,8 @@ class DndState(
     ) = DndState(actors, gold, difficulty, combat)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
-    // has its whole turn to spend.
+    // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, and when the
+    // caster's turn was passed over or, as a round begins, when the caster has no place in the order.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
@@ -69,9 +70,17 @@ class DndState(
             if (next != null && !next.isDead && !next.isStable) break
         }
         val turn = combat.at(index, round)
+        val steps = (round - combat.round) * count + index - combat.index
+        val passed = List(minOf(maxOf(steps - 1, 0), count)) { combat.order[(combat.index + 1 + it) % count] }.toSet()
+        val missed = { caster: ActorId -> caster in passed || (round > combat.round && caster !in combat.order) }
+        val ends = { effect: ActiveEffect ->
+            effect.lasts == ActiveEffect.Lasts.UntilCastersNextTurn &&
+                (effect.caster == turn.current || missed(effect.caster))
+        }
         return copy(
             actors = actors.values.map {
-                if (it.id == turn.current) it.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else it
+                val kept = it.copy(effects = it.effects.filterNot(ends))
+                if (it.id == turn.current) kept.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else kept
             },
             combat = turn,
         )

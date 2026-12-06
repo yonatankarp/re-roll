@@ -77,6 +77,7 @@ val IRONCLAD = Monster(
     speed = 30,
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
+    bonusTactics = emptySet(),
 )
 
 /**
@@ -95,6 +96,7 @@ private fun aGoblinWarriorWith(
     speed = 30,
     damageResponse = response,
     advantageDamage = DiceExpression.of("1d4"),
+    bonusTactics = emptySet(),
 )
 
 fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
@@ -170,7 +172,12 @@ fun anAlly(id: ActorId = ALLY, hp: Int = 12, failures: Int = 0) = fighter(id, hp
 
 /** [condition] on a creature, given [by] a creature. */
 fun given(condition: Condition, by: ActorId) =
-    ActiveEffect(ActiveEffect.Source.of("test:effect"), by, ActiveEffect.What.Has(condition))
+    ActiveEffect(
+        ActiveEffect.Source.of("test:effect"),
+        by,
+        ActiveEffect.What.Has(condition),
+        ActiveEffect.Lasts.UntilEnded,
+    )
 
 /**
  * A fight between the creatures [standing], each on its square, the first one's turn, on [terrain] (open ground of 30

@@ -42,6 +42,9 @@ internal fun standOff(combat: Combat): List<Occurrence<DndEvent>> {
     return ended(combat, if (withdraws) Encounter.Outcome.Flee else Encounter.Outcome.Victory)
 }
 
+/** The fight ending as the party runs from it. */
+internal fun fled(combat: Combat): List<Occurrence<DndEvent>> = ended(combat, Encounter.Outcome.Flee)
+
 private fun ended(combat: Combat, outcome: Encounter.Outcome): List<Occurrence<DndEvent>> = listOf(
     Occurrence.Told(NarrativeEvent.EncounterEnded(combat.encounter, outcome)),
     Occurrence.Own(DndEvent.CombatEnded),

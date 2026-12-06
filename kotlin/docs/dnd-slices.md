@@ -2131,6 +2131,88 @@ Edge cases: Disengage stops provoking; a reaction already spent; monsters get th
 attackers Disadvantage only while the dodger can see them and is not incapacitated; fleeing provokes from each foe
 in reach, then ends the encounter as fled.
 
+Deviations (D18a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d18a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d18a.py`, outputs `mutate-dnd-d18a-a.out` to `-d.out`):
+- Split: D18a is leaving a foe's reach (Opportunity Attacks on a walk), the tactics that roll nothing (Dash, Disengage,
+  Dodge, with the action and as a stat block's Bonus Action), standing up, effects lasting until the caster's next
+  turn, and the Flee choice with its escape. D18b is Help (and Stabilise), Hide (DC 15, Nimble Escape's Bonus Action
+  Hide, the reveal on attacking, no Opportunity Attack against the hidden), and throws landing on the ground with
+  picking them up (owed by D16b).
+- What the oracle shows (TS `nextDecision` with `withTactics` on fights set up by hand, `takeAction` with each tactic,
+  `move`, `finishMove`, `escape`, `afterAction`, `attackRoll` at a dodger, the fold of `turnAdvanced`, `moveSquares`'
+  paths, and flees and walks played out on scripted dice):
+  - The turn lists its attacks, Move, the tactics, Flee, then the end of the turn. The tactics: Stand up while Prone
+    with half its speed (rounded up to the square) left, or with no square; then each tactic its Bonus Action allows,
+    in the order Dash, Disengage, Dodge whatever order the stat block names them in (Dash while it can move and is not
+    Grappled or Restrained, Disengage and Dodge unless already marked); then with its action, Dash (as above) and
+    Dodge; and for the player alone Disengage (TS's `full` gate: every other creature is played by the tactics, which
+    never take it). Nothing for a creature down or Incapacitated. Flee is the player's alone, where the story lets the
+    party run, counting the foes that have it in reach ("Flee the fight (1 opportunity attack)").
+  - A tactic spends its part of the turn and marks the creature (`tactic`, until the caster's next turn) under the
+    option's id; a Dodge with the action then queues `checkCombatEnd` and `afterAction`, the others nothing. Standing
+    up removes Prone and spends half the speed where it stands (nothing with no square). Each Dash adds the speed again.
+  - Attacks at a creature marked Dodge have Disadvantage while it is neither Grappled, Restrained nor Incapacitated
+    and has a speed; there is no check of whether it sees the attacker.
+  - A walk provokes each foe, in the order, whose reach some step of the walk's path leaves (the path is the cheapest
+    one `moveSquares` finds, which may keep out of a reach): the foe spends its Reaction and attacks with the first
+    action it knows that is not a spell and reaches 10 feet or less, of those whose reach is left. None once the mover
+    is marked Disengage or is Invisible, and none from a foe down, Incapacitated, Blinded, with no Reaction or with no
+    square. Then `finishMove` moves it unless it is down or dead (also dead of Exhaustion), the fight is over, or it has
+    no movement left for a walk that costs some; then `checkCombatEnd`.
+  - Fleeing spends the Reaction of each foe with the player in reach (one with no square: every foe with a square) and
+    queues their attacks, `checkCombatEnd`, then `escape`: the fight ends as fled, or with the player down its turn
+    ends; after the fight, nothing.
+  - After an action the turn also goes on while the creature has its Bonus Action and a stat block's Bonus Action
+    tactic, whether or not one is on offer (the goblins' Nimble Escape).
+  - As a turn starts, an effect lasting until its caster's next turn ends when the caster is the one whose turn it is,
+    or its place in the order was passed over (dead or Stable), or, as a round begins, it has no place in the order.
+- Built: `action.Tactic` (`Dash`, `Disengage`, `Dodge`); `ActiveEffect.lasts` (`UntilCastersNextTurn`, `UntilEnded`)
+  and `What.Took(tactic)`, the fold ending them (`DndState.advanced`); `Actor.took`; `Monster.bonusTactics` (the
+  goblin warrior's Nimble Escape gives `Disengage`; Hide is D18b's); `TurnChoice` `StandUp`, `Dash`, `Disengage`,
+  `Dodge` (each with a `Spending`), `Flee`; frames `FinishMove` and `Escape`; `system/Tactics.kt` (the offer, standing
+  up, taking a tactic, `dodging`), `system/OpportunityAttacks.kt` (provokers on a walk and on fleeing), `fled`;
+  `Move` now queues the attacks, `FinishMove` and `checkCombatEnd`; the attack roll reads `dodging`; `keepsActing`
+  reads the Bonus Action tactics; `feetLeft` adds each Dash.
+- Deliberate differences and choices:
+  - No S11 `ask`: every Opportunity Attack is made unasked, the player's too, as TS makes them; a player's miss with
+    Heroic Inspiration still asks its reroll in the middle of the walk.
+  - Not offered yet, though TS offers them (filtered from the oracle's lists in every test): the player's Study of each
+    foe, Grapple and Shove of a foe beside it, Ready of each melee action, and Second Wind; Help and Hide where they
+    apply (D18b); escaping a grapple (D19).
+  - A character's Bonus Action tactics (Cunning Action, rogue 2) are not read: every pregen is level 1, and
+    `bonusTactics` reads only a stat block until D24 brings class features. Dash's extra feet (`dashBonus`, a half
+    Bonus Action Dash) come with the content that has them.
+  - Not played on a walk, each with its slice: Sentinel, War Caster's spell, Vigilant Defender, Polearm Master's
+    entering reach, Fancy Footwork, Hold the Line, mounts and dragging, height, light and Blindsight (a Blinded foe
+    never sees the mover; no light is modelled, so `seeing` never says none), `noOpportunityAttacks` and `unprovoking`,
+    the hidden mover (D18b), and the wizard's Shield sparing its Unarmed Strike (D18b, once its dagger can be thrown
+    away). TS's `afterMove` frame (nothing on the plain path) and `tacticEnds` (nothing modelled ends as a creature
+    acts) are not queued. Dodge's Advantage on Dexterity saves waits for saves (D21).
+  - The plan's edge case "Dodge only while the dodger can see them" is not TS's rule: TS's `dodging` checks no sight,
+    and Kotlin follows TS.
+  - The turn's id is TS's, so standing up with no square leaves it unchanged, as in TS.
+- Earlier slices' tests changed: the turn's options now hold the tactics in D14's `TurnDecisionTest` (2), D16b's
+  `AttackChoiceTest` (22, one renamed) and D15's `MovingTurnTest` (6, three renamed; the move now queues
+  `FinishMove`); `ChooseCharacterTest` names the two new frames; stat blocks made in tests name their Bonus Action
+  tactics and effects their duration; D17b's `AfterActionTest` shares `ACTION_SPENT`.
+- Tests: 127 new in `TacticChoiceTest` (12), `BonusTacticChoiceTest` (4), `StandUpTest` (10), `TacticTakenTest` (8),
+  `DodgingTest` (11), `OpportunityAttackTest` (17), `OpportunityAttackerTest` (7), `FinishMoveTest` (8),
+  `FleeChoiceTest` (14), `FleeTest` (9), `OpportunityAttackPlayedTest` (8), `AfterTacticsTest` (9) and
+  `EffectsLastingTest` (10).
+- Mutation: 79 mutants against D18a's own test classes, the control (D15's run-up) surviving; 76 killed and two
+  equivalent: letting a spell be an Opportunity Attack (no modelled spell attack reaches 10 feet or less) and counting
+  one place more as passed over (the extra place is the one whose turn starts, whose marks end anyway). Every new test
+  kills at least one; a goblin dashing (as the fighter's Dash) and a goblin at 0 finishing no walk (as the fighter
+  down) went, and the shortbow goblin's walk now leaves the shortbow's range.
+
+Owed by later slices (from D18a):
+- D18b: Help and Stabilise, Hide (with Nimble Escape's Bonus Action Hide, the reveal and no Opportunity Attack against
+  the hidden), throws and picking up, the wizard's Shield sparing its Unarmed Strike. D19: Grapple, Shove, escaping a
+  grapple, Bonus Action attacks keeping a turn open. D20: the policy taking tactics (standing up first, a Dash toward a
+  foe, Dodge, fleeing). D21: Dodge's Advantage on Dexterity saves. D24: characters' Bonus Action tactics (Cunning
+  Action). D27: Study and Search. The reactions slice: Ready, asking the player before its Opportunity Attack (S11),
+  Sentinel, War Caster, Polearm Master and the other reactions to movement.
+
 **D19. Grapple, Shove and weapon mastery.** Size M.
 Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon
 masteries on a hit or miss.

@@ -103,7 +103,12 @@ class HitDefencesTest {
     @Test
     fun `damage absorbed by a goblin that cannot heal does nothing`() {
         // Given
-        val held = ActiveEffect(ActiveEffect.Source.of("test:effect"), PLAYER, ActiveEffect.What.Changes(Modifier.NoHealing))
+        val held = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"),
+            PLAYER,
+            ActiveEffect.What.Changes(Modifier.NoHealing),
+            ActiveEffect.Lasts.UntilEnded,
+        )
         val goblin = aDefendedGoblin("slash-absorbing").copy(effects = listOf(held))
         val expected = emptyList<Any>()
 

@@ -9,6 +9,7 @@ classDiagram
     class `Monster` {
         value Id(id: ContentId)
         +advantageDamage: DiceExpression?
+        +bonusTactics: Set#lt;Tactic#gt;
         +damageResponse: DamageResponse
         +initiative: Int
         +speed: Int

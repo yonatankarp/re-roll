@@ -22,7 +22,12 @@ fun DndState.standing(actor: ActorId, square: Square, moved: Int = 0): DndState 
 
 /** Fear of [caster] on a creature. */
 fun fearOf(caster: ActorId) =
-    ActiveEffect(ActiveEffect.Source.of("test:fear"), caster, ActiveEffect.What.Has(Condition.Frightened))
+    ActiveEffect(
+        ActiveEffect.Source.of("test:fear"),
+        caster,
+        ActiveEffect.What.Has(Condition.Frightened),
+        ActiveEffect.Lasts.UntilEnded,
+    )
 
 /**
  * The fighter's turn on open ground of 10 by 9: the fighter on 4,7, a goblin in each far corner (0,0 and 9,0), and

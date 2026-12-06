@@ -15,7 +15,6 @@ import kotlin.test.assertEquals
 // goblin warrior beside it on 5,4, the wizard's turn first unless the test says otherwise.
 
 private val PLAYER = ActorId.PLAYER
-private val ACTION_SPENT = Actor.Budget(action = false, bonusAction = true, reaction = true)
 private val BOTH_SPENT = Actor.Budget(action = false, bonusAction = false, reaction = true)
 
 private fun theWizard(budget: Actor.Budget = Actor.Budget.Whole, vararg conditions: Condition, hp: Int? = null) =

@@ -12,6 +12,7 @@ class MonsterRefusalTest {
         Monster(
             12, hp, abilityScores(), 2, multiattack, emptyList(), null, initiative = 0, speed = 30,
             damageResponse = DamageResponse.None, advantageDamage = null,
+            bonusTactics = emptySet(),
         )
 
     @Test

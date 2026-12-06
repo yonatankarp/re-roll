@@ -19,11 +19,14 @@ private fun DndState.question() = THE_RULES.nextDecision(this)?.question()
 
 class TurnDecisionTest {
     @Test
-    fun `on the player's turn it may strike the goblin or end its turn`() {
+    fun `on the player's turn it may strike the goblin, take a tactic or end its turn`() {
         // Given: neither has a square, so they stand 0 feet apart, and the fighter here carries nothing
         val fight = aFight(fighter(PLAYER), goblin())
         val strike = attackOption("unarmed-strike", GOBLIN, "unhurt")
-        val expected = Question("dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).", listOf(strike) + PASS)
+        val expected = Question(
+            "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).",
+            listOf(strike) + THE_PLAYERS_TACTICS + PASS,
+        )
 
         // When
         val actual = fight.question()
@@ -33,13 +36,15 @@ class TurnDecisionTest {
     }
 
     @Test
-    fun `on a goblin's turn in round 2 it may attack the player or end its turn`() {
+    fun `on a goblin's turn in round 2 it may attack the player, take a tactic or end its turn`() {
         // Given
         val fight = aFight(fighter(PLAYER), goblin(), index = 1, round = 2)
         val scimitar = attackOption("monster:0", PLAYER, "12 HP")
         val shortbow = attackOption("monster:1", PLAYER, "12 HP")
-        val expected =
-            Question("dnd5.5e:turn:goblin:2:ab0", GOBLIN, "Round 2: goblin's turn (10 HP).", listOf(scimitar, shortbow) + PASS)
+        val expected = Question(
+            "dnd5.5e:turn:goblin:2:ab0", GOBLIN, "Round 2: goblin's turn (10 HP).",
+            listOf(scimitar, shortbow) + A_GOBLINS_TACTICS + PASS,
+        )
 
         // When
         val actual = fight.question()

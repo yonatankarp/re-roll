@@ -1,0 +1,92 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
+
+// The actions anyone can take in a fight besides attacking: standing up, and the tactics.
+
+/**
+ * What this creature can do on its turn besides attacking and moving, in the order offered: standing up from Prone
+ * when it has half its speed left to spend (or no square to spend it on), the tactics its Bonus Action allows, and
+ * with its action still to spend, Dash and Dodge. The player alone may also Disengage with its action: every other
+ * creature is played by the rules' policy, which never takes it. A creature down or Incapacitated can do none of it.
+ */
+internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice> {
+    val combat = state.combat ?: return emptyList()
+    if (isDown || isIncapacitated) return emptyList()
+    val speed = walkingSpeed(rulebook)
+    val half = (speed + HALF_ROUNDING) / TEN_FEET * SQUARE
+    val canStand = has(Condition.Prone) && half > 0 &&
+        (combat.placement.positions[id] == null || feetLeft(state, rulebook) >= half)
+    val canDash = speed > 0 && !has(Condition.Grappled) && !has(Condition.Restrained)
+    val choices = mutableListOf<TurnChoice>()
+    if (canStand) choices += TurnChoice.StandUp(half)
+    if (budget.bonusAction) {
+        val bonus = TurnChoice.Spending.BonusAction
+        val allowed = bonusTactics(rulebook)
+        // Each tactic its Bonus Action allows, in the order the rules list them.
+        Tactic.entries.filter { it in allowed }.forEach { tactic ->
+            when (tactic) {
+                Tactic.Dash -> if (canDash) choices += TurnChoice.Dash(speed, bonus)
+                Tactic.Disengage -> if (took(Tactic.Disengage) == 0) choices += TurnChoice.Disengage(bonus)
+                Tactic.Dodge -> if (took(Tactic.Dodge) == 0) choices += TurnChoice.Dodge(bonus)
+            }
+        }
+    }
+    if (!budget.action) return choices
+    val action = TurnChoice.Spending.Action
+    if (canDash) choices += TurnChoice.Dash(speed, action)
+    choices += TurnChoice.Dodge(action)
+    if (id == ActorId.PLAYER) choices += TurnChoice.Disengage(action)
+    return choices
+}
+
+/**
+ * [actor] stands up from Prone: no longer Prone, having spent half its speed, rounded up to the square, on the square it
+ * stands on (with no square, nothing is spent).
+ */
+internal fun DndState.standUp(actor: ActorId, feet: Int): List<Occurrence<DndEvent>> {
+    val stood = Occurrence.Own(DndEvent.ConditionRemoved(actor, Condition.Prone))
+    val square = combat?.placement?.positions?.get(actor) ?: return listOf(stood)
+    return listOf(stood, Occurrence.Own(DndEvent.Moved(actor, square, feet)))
+}
+
+/** [actor] takes [tactic] with [spending]: the part of its turn is spent and the tactic marks it until its next turn. */
+internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending) = listOf(
+    Occurrence.Own(DndEvent.BudgetSpent(actor, spending.part)),
+    Occurrence.Own(
+        DndEvent.EffectAdded(
+            actor,
+            ActiveEffect(
+                ActiveEffect.Source.of(spending.id(tactic).value),
+                actor,
+                ActiveEffect.What.Took(tactic),
+                ActiveEffect.Lasts.UntilCastersNextTurn,
+            ),
+        ),
+    ),
+)
+
+/**
+ * Whether [this] creature is Dodging: it took the Dodge and is neither Grappled, Restrained nor Incapacitated, and has a
+ * speed to move with.
+ */
+internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0 && !has(Condition.Grappled) &&
+    !has(Condition.Restrained) && !isIncapacitated && walkingSpeed(rulebook) > 0
+
+/** The tactics this creature can take with its Bonus Action: its stat block's, none for a character so far. */
+internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> =
+    if (build != null) emptySet() else statBlock(rulebook).bonusTactics
+
+private const val SQUARE = 5
+
+private const val TEN_FEET = 10
+
+/** Added before dividing by ten feet, so that half a speed rounds up to the square. */
+private const val HALF_ROUNDING = 9

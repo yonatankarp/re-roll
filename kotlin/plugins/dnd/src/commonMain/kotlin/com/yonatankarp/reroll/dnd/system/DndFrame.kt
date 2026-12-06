@@ -18,6 +18,15 @@ sealed interface DndFrame : SystemFrame {
     /** [actor] moves to [to], along the cheapest way there. */
     data class Move(val actor: ActorId, val to: Square) : DndFrame
 
+    /**
+     * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
+     * made: not when they left it down, nor with no movement left to spend.
+     */
+    data class FinishMove(val actor: ActorId, val to: Square, val feet: Int) : DndFrame
+
+    /** [actor] has run from the fight: the party gets away unless it is down. */
+    data class Escape(val actor: ActorId) : DndFrame
+
     /** [actor] chose not to move after all. */
     data class Stay(val actor: ActorId) : DndFrame
 

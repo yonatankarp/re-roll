@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.health.Wounds
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
@@ -22,6 +24,63 @@ sealed interface TurnChoice {
     /** Move, with [feetLeft] of this turn's movement still to spend. */
     data class Move(val feetLeft: Int) : TurnChoice {
         override val option get() = Option(Option.Id("move"), "Move ($feetLeft ft left)")
+    }
+
+    /** Stand up from Prone, spending [feet] of movement. */
+    data class StandUp(val feet: Int) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:stand"), "Stand up ($feet ft of movement)")
+    }
+
+    /** Dash with [spending], for [feet] more movement this turn. */
+    data class Dash(val feet: Int, val spending: Spending) : TurnChoice {
+        override val option
+            get() = Option(spending.id(Tactic.Dash), spending.label(Tactic.Dash, "$feet ft more this turn"))
+    }
+
+    /** Disengage with [spending]: leaving a foe's reach provokes no Opportunity Attack until the next turn. */
+    data class Disengage(val spending: Spending) : TurnChoice {
+        override val option
+            get() = Option(spending.id(Tactic.Disengage), spending.label(Tactic.Disengage, "no Opportunity Attacks this turn"))
+    }
+
+    /** Dodge with [spending]: attacks against it have Disadvantage until its next turn. */
+    data class Dodge(val spending: Spending) : TurnChoice {
+        override val option
+            get() = Option(spending.id(Tactic.Dodge), spending.label(Tactic.Dodge, "attacks against you have Disadvantage"))
+    }
+
+    /** Run from the fight, giving the [attacks] Opportunity Attacks of the foes it leaves the reach of. */
+    data class Flee(val attacks: Int) : TurnChoice {
+        override val option: Option
+            get() {
+                val label = when (attacks) {
+                    0 -> "Flee the fight"
+                    1 -> "Flee the fight (1 opportunity attack)"
+                    else -> "Flee the fight ($attacks opportunity attacks)"
+                }
+                return Option(Option.Id("flee"), label)
+            }
+    }
+
+    /** What taking a tactic spends: the turn's action, or its Bonus Action where a feature allows. */
+    enum class Spending(val part: Actor.Budget.Part) {
+        Action(Actor.Budget.Part.Action),
+        BonusAction(Actor.Budget.Part.BonusAction),
+        ;
+
+        /** How an option names [tactic] taken with this: also the source of the mark it leaves. */
+        internal fun id(tactic: Tactic): Option.Id {
+            val name = tactic.name.lowercase()
+            return when (this) {
+                Action -> Option.Id("tactic:$name")
+                BonusAction -> Option.Id("tactic:bonus-$name")
+            }
+        }
+
+        internal fun label(tactic: Tactic, what: String) = when (this) {
+            Action -> "${tactic.name} ($what)"
+            BonusAction -> "${tactic.name} as a Bonus Action ($what)"
+        }
     }
 
     /** Make the attack [action] at [target], which [looks] as it does to the one choosing. */

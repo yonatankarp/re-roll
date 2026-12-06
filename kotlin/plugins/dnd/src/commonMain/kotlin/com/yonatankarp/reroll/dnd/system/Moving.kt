@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.LongJump
 import com.yonatankarp.reroll.dnd.grid.Terrain
@@ -9,13 +10,14 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 
 /**
- * The feet this creature can still move this turn: its speed less what it has moved, none while it is held in place
- * or has no square.
+ * The feet this creature can still move this turn: its speed, and that again for each Dash it took, less what it has
+ * moved, none while it is held in place or has no square.
  */
 internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
     val combat = state.combat ?: return 0
     if (isHeldInPlace || combat.placement.positions[id] == null) return 0
-    return maxOf(0, speed(rulebook) - combat.moved(id))
+    val speed = walkingSpeed(rulebook)
+    return maxOf(0, speed + took(Tactic.Dash) * speed - combat.moved(id))
 }
 
 /**
@@ -45,7 +47,8 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Terr
 }
 
 /** Its walking speed: its character's in the armour it wears, or its stat block's. */
-private fun Actor.speed(rulebook: Rulebook): Int = build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed
+internal fun Actor.walkingSpeed(rulebook: Rulebook): Int =
+    build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed
 
 /** Its Long Jump: its Strength score in feet after a 10-foot run-up, half that from standing. */
 private fun Actor.longJump(rulebook: Rulebook): LongJump {

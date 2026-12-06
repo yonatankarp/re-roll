@@ -177,7 +177,7 @@ in `domain/story`'s and `domain/run`'s build files, not edges of main code, and 
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D17a; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
+| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D18a; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
@@ -328,6 +328,7 @@ flowchart BT
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
             package_dnd_spellcasting --> package_dnd_progression
+            package_dnd_state --> package_dnd_action
             package_dnd_state --> package_dnd_character
             package_dnd_state --> package_dnd_check
             package_dnd_state --> package_dnd_condition
@@ -639,8 +640,9 @@ dnd.grid -> kernel.actor
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kernel.content
 dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
-dnd.state -> dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter, dnd.grid, dnd.health,
-             dnd.monster, dnd.treasure, kernel.actor, kernel.content, kernel.encounter, kernel.event, kernel.system
+dnd.state -> dnd.action, dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter, dnd.grid,
+             dnd.health, dnd.monster, dnd.treasure, kernel.actor, kernel.content, kernel.encounter, kernel.event,
+             kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
               dnd.encounter, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.monster, dnd.state,
               kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,

@@ -1,0 +1,128 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// What each character strikes at a goblin leaving its reach with: the first weapon it knows that reaches 10 feet or
+// less, else its Unarmed Strike. A goblin warrior on 5,4 beside the player on 5,5 walks to 5,2, its turn.
+
+private val PLAYER = ActorId.PLAYER
+
+private fun DndState.walking(actor: ActorId, to: Square) =
+    TACTIC_RULES.runFrame(DndFrame.Move(actor, to), this, noDice()).let { it.events to it.next }
+
+/** What the goblin's walk to 5,2 gives once [attacks], each a foe and its action, are provoked from it. */
+private fun theGoblinProvoking(
+    vararg attacks: Pair<ActorId, KnownAction.Id>,
+    feet: Int = 10,
+    to: Square = Square(5, 2),
+) =
+    attacks.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
+        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, GOBLIN)) } +
+        Next.Run(DndFrame.FinishMove(GOBLIN, to, feet)) + Next.Run(DndFrame.CheckCombatEnd)
+
+private fun aGoblinBeside(pregen: Pregen) = anArena(aGoblin() to Square(5, 4), thePlayer(pregen) to Square(5, 5))
+
+class OpportunityAttackerTest {
+    @Test
+    fun `the fighter strikes with its longsword`() {
+        // Given
+        val expected = theGoblinProvoking(PLAYER to LONGSWORD)
+
+        // When
+        val actual = aGoblinBeside(SRD_FIGHTER).walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard strikes with its dagger`() {
+        // Given
+        val expected = theGoblinProvoking(PLAYER to DAGGER)
+
+        // When
+        val actual = aGoblinBeside(SRD_WIZARD).walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the cleric strikes with its mace`() {
+        // Given
+        val expected = theGoblinProvoking(PLAYER to MACE)
+
+        // When
+        val actual = aGoblinBeside(SRD_CLERIC).walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rogue strikes with its shortsword`() {
+        // Given
+        val expected = theGoblinProvoking(PLAYER to SHORTSWORD)
+
+        // When
+        val actual = aGoblinBeside(SRD_ROGUE).walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally with nothing to hand strikes with its unarmed strike`() {
+        // Given
+        val fight = anArena(
+            aGoblin() to Square(5, 4), anAlly() to Square(5, 5), thePlayer(SRD_FIGHTER) to Square(20, 20),
+        )
+        val expected = theGoblinProvoking(ALLY to UNARMED_STRIKE)
+
+        // When
+        val actual = fight.walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter and an ally both beside the goblin strike in the initiative order`() {
+        // Given
+        val fight = anArena(
+            aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(4, 4),
+        )
+        val expected = theGoblinProvoking(PLAYER to LONGSWORD, ALLY to UNARMED_STRIKE, feet = 15, to = Square(8, 4))
+
+        // When
+        val actual = fight.walking(GOBLIN, Square(8, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin that disengaged is struck at by no one`() {
+        // Given
+        val disengaged = aGoblin(effects = listOf(tookThe(Tactic.Disengage, by = GOBLIN)))
+        val fight = anArena(disengaged to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
+        val expected = theGoblinProvoking()
+
+        // When
+        val actual = fight.walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

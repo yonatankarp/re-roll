@@ -10,8 +10,14 @@ classDiagram
         <<data>>
         value Source(name: String)
         +caster: ActorId
+        +lasts: ActiveEffect.Lasts
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
+    }
+    class `ActiveEffect.Lasts` {
+        <<enum>>
+        UntilCastersNextTurn
+        UntilEnded
     }
     class `ActiveEffect.What` {
         <<sealed interface>>
@@ -23,6 +29,10 @@ classDiagram
     class `ActiveEffect.What.Has` {
         <<data>>
         +condition: Condition
+    }
+    class `ActiveEffect.What.Took` {
+        <<data>>
+        +tactic: Tactic
     }
     class `Actor` {
         value Exhaustion(levels: Int)
@@ -49,6 +59,7 @@ classDiagram
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
+        +took(tactic: Tactic) Int
         +usedThisTurn: List#lt;Actor.TurnMark#gt;
     }
     class `Actor.Budget` {
@@ -301,6 +312,7 @@ classDiagram
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
     `AttackOutcome` <|.. `AttackOutcome.Hit`
     `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
@@ -339,6 +351,7 @@ classDiagram
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
+    `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
     `ActiveEffect` *-- `ActiveEffect.What` : what
     `Actor.Spent` ..> `Actor` : counts
     `Actor` *-- `Actor.Budget` : budget

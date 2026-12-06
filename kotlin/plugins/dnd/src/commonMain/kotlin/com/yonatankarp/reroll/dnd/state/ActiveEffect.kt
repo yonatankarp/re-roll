@@ -1,14 +1,16 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.jvm.JvmInline
 
 /**
- * An effect on a creature: what gave it ([source]), who did ([caster]), and [what] it does. A source may leave several
- * effects, and two casters may leave effects from the same source; they end together by their source.
+ * An effect on a creature: what gave it ([source]), who did ([caster]), [what] it does, and how long it [lasts]. A
+ * source may leave several effects, and two casters may leave effects from the same source; they end together by their
+ * source.
  */
-data class ActiveEffect(val source: Source, val caster: ActorId, val what: What) {
+data class ActiveEffect(val source: Source, val caster: ActorId, val what: What, val lasts: Lasts) {
     /** What an effect came from, as a spell, a feature or an action. */
     @JvmInline
     value class Source private constructor(private val name: String) {
@@ -27,5 +29,14 @@ data class ActiveEffect(val source: Source, val caster: ActorId, val what: What)
 
         /** The effect changes the creature as [modifier] says while it lasts. */
         data class Changes(val modifier: Modifier) : What
+
+        /** The creature took the [tactic], which marks it while the effect lasts. */
+        data class Took(val tactic: Tactic) : What
     }
+
+    /**
+     * How long an effect lasts: until its caster's next turn starts (or the caster's place in the order is passed over,
+     * as a dead creature's is), or until something ends it or the fight does.
+     */
+    enum class Lasts { UntilCastersNextTurn, UntilEnded }
 }

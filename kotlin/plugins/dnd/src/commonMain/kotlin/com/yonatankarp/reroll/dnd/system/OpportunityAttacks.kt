@@ -1,0 +1,58 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+
+/** An Opportunity Attack a creature leaving [foe]'s reach gives it, made with its [action]. */
+internal class OpportunityAttack(val foe: Actor, val action: KnownAction.Id)
+
+/**
+ * The Opportunity Attacks [mover] provokes walking [path] from where it stands: from each foe, in the Initiative order,
+ * whose reach some step of the walk leaves.
+ */
+internal fun DndState.provokedByWalking(mover: Actor, path: List<Square>, rulebook: Rulebook): List<OpportunityAttack> {
+    val start = combat?.placement?.positions?.get(mover.id) ?: return emptyList()
+    val steps = listOf(start) + path
+    return provoked(mover, rulebook) { reach, foe ->
+        steps.zipWithNext().any { (from, to) -> from.feetTo(foe) <= reach && to.feetTo(foe) > reach }
+    }
+}
+
+/**
+ * The Opportunity Attacks [mover] provokes running from the fight: from each foe, in the Initiative order, that has it
+ * in reach. One with no square is in reach of every foe that has one.
+ */
+internal fun DndState.provokedByFleeing(mover: Actor, rulebook: Rulebook): List<OpportunityAttack> {
+    val start = combat?.placement?.positions?.get(mover.id)
+    return provoked(mover, rulebook) { reach, foe -> (start?.feetTo(foe) ?: 0) <= reach }
+}
+
+/**
+ * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of: none once it took the Disengage or
+ * while it is Invisible. A foe makes one with its Reaction, and not while it is down, Incapacitated or Blinded, nor
+ * when it has no square. It attacks with the first action it knows that is not a spell and reaches 10 feet or less,
+ * of those whose reach the mover leaves.
+ */
+private fun DndState.provoked(
+    mover: Actor,
+    rulebook: Rulebook,
+    leaves: (reach: Int, foe: Square) -> Boolean,
+): List<OpportunityAttack> {
+    val combat = combat ?: return emptyList()
+    if (mover.took(Tactic.Disengage) > 0 || mover.has(Condition.Invisible)) return emptyList()
+    return combat.order.map(actors::getValue).filter { it.side != mover.side }.mapNotNull { foe ->
+        val at = combat.placement.positions[foe.id]
+        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || foe.has(Condition.Blinded)) {
+            return@mapNotNull null
+        }
+        foe.knownActions(rulebook)
+            .firstOrNull {
+                it.id !is KnownAction.Id.Cast && it.attack.range.isMelee && leaves(it.attack.range.feet, at)
+            }
+            ?.let { OpportunityAttack(foe, it.id) }
+    }
+}
