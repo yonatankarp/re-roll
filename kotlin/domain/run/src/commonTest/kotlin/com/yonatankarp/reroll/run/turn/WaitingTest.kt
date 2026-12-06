@@ -133,6 +133,21 @@ class WaitingTest {
         assertEquals(expected, actual)
     }
 
+    // Two marks open the back room.
+    @Test
+    fun `the scene asks the rule system about its choices with the run as it stands`() {
+        // Given
+        val croupier = Croupier()
+        val run = aRunInTheCasino(tally = Tally(2))
+        val expected = "scene scene:floor options bet,dice,brawl,vip" to listOf(Asked(HasLuck(2), Tally(2)))
+
+        // When
+        val actual = Game(croupier, casino).pending(run).shown() to croupier.asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The street has no choices, and the vault's one choice needs three marks. Neither has ended the story yet.
     @Test
     fun `a run in a scene that offers nothing waits on nothing`() {
