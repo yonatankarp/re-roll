@@ -330,7 +330,7 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // "toll 3" rows of scratchpad slice11/oracle-toll.ts: `frames: [...(result.frames ?? []), ...remaining]` in
+    // "toll 3" rows of scratchpad slice12/job1/oracle-toll.ts: `frames: [...(result.frames ?? []), ...remaining]` in
     // runApplyEffects, and the events the effect lists in the order it lists them. The effect has the gate raised,
     // waits on a decision of its own and has the gate lowered, and the story hands all three on as they came.
     @Test
@@ -342,7 +342,7 @@ class RunFrameTest {
             listOf(effects(system(Toll(3))), effects(system(Toll(3)), AFTER)).map { StoryFrame.ApplyEffects(it) }
         val paid = listOf(Occurrence.Own(TollPaid(3)), GM_OPPORTUNITY)
         val winch = Offered(
-            "d6:winch", ActorId.PLAYER, "The gate sticks. Which way?", listOf("raise" to "Up", "lower" to "Down"),
+            "toll:winch", ActorId.PLAYER, "The gate sticks. Which way?", listOf("raise" to "Up", "lower" to "Down"),
         )
         val gate = listOf(Gate.Raise, Waiting(winch, Winch), Gate.Lower)
         val expected = List(2) { listOf(Came(paid, gate, emptyList()), Came(paid, gate, listOf(listOf(AFTER)))) }

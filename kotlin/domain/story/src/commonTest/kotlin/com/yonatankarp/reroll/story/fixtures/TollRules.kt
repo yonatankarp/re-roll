@@ -49,7 +49,7 @@ internal object TollRules : Rules<Toll, Nothing, D6Check, D6Encounter> {
             Next.Run(Gate.Raise),
             Next.Ask(
                 Decision(
-                    "d6:winch",
+                    "toll:winch",
                     ActorId.PLAYER,
                     "The gate sticks. Which way?",
                     listOf(Option(Option.Id("raise"), "Up"), Option(Option.Id("lower"), "Down")),

@@ -19,9 +19,10 @@ internal fun <E : SystemEffect, C : Check> Adventure<E, *, C, *>.resolve(
 ): StoryResult<E> {
     val answer = frame.answer.value
     val choices = scene(frame.scene).choices
-    // By id first. A place is how a choice without an id is answered, and an id is never a number.
+    // By id first. A place is how a choice without an id is answered, and only such a choice: an id is never a number.
     val choice = choices.find { it.id?.toString() == answer }
         ?: answer.takeIf { it.all { digit -> digit in '0'..'9' } }?.toIntOrNull()?.let(choices::getOrNull)
+            ?.takeIf { it.id == null }
     return when (val made = requireNotNull(choice) { "Unknown choice $answer" }) {
         is Choice.Direct -> StoryResult(storyFrames = listOf(StoryFrame.ApplyEffects(made.effects)))
         is Choice.Check -> {

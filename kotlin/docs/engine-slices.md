@@ -2507,7 +2507,7 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
 | `Encounter.references`, `SystemEffect.references` (2, 8) | 13; collected in 15; checked in 26 |
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; kept or deleted by 14 |
-| `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29 |
+| `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
 | `PartyDefeated` (2, 13) | D14 or 20, whichever lands first: it arrives with its first emitter or reader (16, fix round) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
@@ -2520,7 +2520,7 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
 | "only an adventure can set precedence" (2) | Later, with precedence |
 | `Issue` a data class (2) | 24 |
 | manifest oracle rows (5) | 24 |
-| `Asked`, `ask`, the replay frame (2) | Later (S11) |
+| `Asked`, `ask`, the replay frame (2) | Later (S11), with the policy's answer to such a question (below) |
 | `Decision.revisable`, `SystemSetting.undo`/`variant` (2) | Later (session layer) |
 | `Decision.policy` (2) | Later (S7) |
 | `tactical` (2) | Later (the smart bot) |
@@ -2579,6 +2579,14 @@ data class until slice 16; the scene's resume stays a lambda and refuses a choic
 | a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 |
 | a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28, 29 |
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
+| the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
+| "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
+| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16: make the scene's resume a data class, or state that scene decisions are never compared |
+| a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 |
+| TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18, 20 |
+| a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
+| whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
+| the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -2596,7 +2604,8 @@ Could not place, because each waits on something no slice here brings:
 - **Content hash**: a plugin's hash, the save header's plugin list, "this save needs the plugin", "the plugin has
   changed since this save".
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
-- **Asking in the middle of a step** (S11, old slice 17). D31.
+- **Asking in the middle of a step** (S11, old slice 17). D31. With it, the policy's answer to such a question: a
+  typed question and a seam member of its own (section 17, validator round).
 - **Rests, scene actions, `sceneEntered`** (S10, old slice 18). D22, D23.
 - **`Decision.policy`** (S7). D41. **Typed text answers** (S8). D26.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
@@ -3386,9 +3395,11 @@ frame     -> adventure, scene, state
    paths and through the kernel's `resolveCheck` held only frames, and a pass-through that lost every `Ask`, or
    every `Run`, would have passed.
 9. **TS hands a policy any decision whose actor is not the player** (`settle`, `engine/run/turn.ts`): one waiting
-   in a `kernel:await` frame or the system's `nextDecision`. Both are the system's own, so
-   `decidePolicy(decision: Decision<OwnFrame, OwnResume>, …)` loses nothing. The scene's decision is always the
-   player's and never reaches a policy.
+   in a `kernel:await` frame or the system's `nextDecision`. The scene's decision is always the player's and never
+   reaches a policy. Not every waiting decision has the system's own resume, though (corrected in the validator
+   round, below): a question asked in the middle of a step (`asking`, `engine/run/turn.ts` 212-231) waits in a
+   `kernel:await` frame whose resume is the engine's `kernel:replay`, and the smart bot hands it to `decidePolicy`.
+   So `decidePolicy(decision: Decision<OwnFrame, OwnResume>, …)` loses that one path, which is Later with S11.
 10. **A TS resume is any frame** (`resume: FrameSchema`); here a system's resume gives only that system's frame.
     Every resume under `plugins/systems/dnd5.5e/core` is built by the system's own `frame("…")`, and d6's is
     `d6:payCost`, so nothing shipped is refused. The one resume in TS that is not the asker's own is the kernel's
@@ -3508,7 +3519,7 @@ only lost lines. The other lists carried from earlier slices were not run again:
 | 18 | `Rules` over a `GameSystem` hands on `next` as it came (pinned in the kernel by `aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt`); the loop pushes it last first, so the first listed runs first, and a `Next.Ask` on top stops the step. |
 | 20 | First behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`: the loop's test system asks through `nextDecision` and through a `Next.Ask`, for the player and for another actor, and its policy reads `decision.resume`. |
 | 28, 29 | A saved wait holds the decision's id, actor, prompt and options and the system's resume, written by that system's seam (`SystemJson`); no class of a system has a name in the kernel. |
-| Later (S11) | The replay frame's resume is the kernel's, not the asker's: asking in the middle of a step needs a resume that is neither `OwnResume` nor the story's. |
+| Later (S11) | The replay frame's resume is the kernel's, not the asker's: asking in the middle of a step needs a resume that is neither `OwnResume` nor the story's. The policy must also be able to answer a question asked in the middle of a step, through a typed question and a member of its own (validator round, below). |
 
 ### For the D&D track, when it merges this
 
@@ -3527,3 +3538,44 @@ only lost lines. The other lists carried from earlier slices were not run again:
   with no `else`; `nextDecision(state): Decision<DndFrame, DndResume>?`.
 - `SystemDefinition` takes no `kinds`: a system lists no names for its classes.
 - `Decision` has no equality yet (slice 16 adds it); a D&D test compares a decision by its parts, as d6's do.
+
+### Slice 11, validator round
+
+The validator passed slice 11 with nothing that had to be fixed. What it found, and what was done:
+
+1. **Point 9 above was wrong** and is corrected in place. TS does hand a policy a decision the engine built:
+   `asking` (`engine/run/turn.ts` 212-231) wraps a question asked in the middle of a step in a `kernel:await` frame
+   whose resume is `kernel:replay`; `plugins/systems/dnd5.5e/core/combat/reactions.ts` 556-575 asks with the id
+   `dnd5.5e:reaction:player:<key>`; `tactical` (`core/index.ts` 757-760) matches `reaction`, so the smart bot
+   (`engine/tools/bot.ts` 79, 103-105) passes it to `decidePolicy`, which answers it at `core/policy.ts` 631, and
+   `policy.ts` 635 (`choose:`) answers an id only an `ask` site produces. Owed with S11 (Later): the policy must
+   also be able to answer a question asked in the middle of a step, through a typed question and a member of its
+   own. The row is in 14.4 and in the owed table above.
+2. **The two rules deleted with `Kind` were owed to no one**: "a name is `system:name`" (TS `assertNamespaced`,
+   `engine/kernel/system.ts` 455-504) and "two classes cannot share a name". Both are now owed checks of slice 28's
+   `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270).
+3. **Notes placed against their slices** (14.4): slice 16, the scene's lambda resume under `Decision`'s value
+   equality; slice 19, a test that answering goes through `Decision.answered`; slices 18 and 20, `nextDecision` is
+   asked while a story frame is on top of the stack and only a system frame on top suppresses it; the D&D track, a
+   decision's options derived from its resume's typed choices in one place, and D14 checking whether D&D ever
+   emits duplicate option ids.
+4. **The place of a choice that has an id no longer names it** (`story/frame/ResolveChoice.kt`): a deliberate
+   difference. TS finds a choice by its id and else by its place whether or not it has an id, and its comment says
+   why: "how saves from before ids name them" (`engine/story/runtime.ts` 333). No live run gives such an answer:
+   `storyDecision` offers `choice.id ?? String(index)` (`runtime.ts` 257), `step` refuses an answer that is no
+   option (`Unknown option`, `turn.ts` 522), and nothing else in `engine/`, `plugins/` or `app/` builds a
+   `story:resolveChoice` frame. Kotlin saves are a clean break, and here only the scene's resume makes a
+   `ResolveChoice`, for an option on offer. The place still names a choice without an id. Tests:
+   `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrElseByItsPlace` (was `…ByItsIdOrItsPlace`) lost its eight rows
+   that named a choice with an id by its place, and `anAnswerThatNamesNoChoiceOfTheSceneIsRefused` gained them as
+   refusals (the first, a middle and the last choice with an id at the gate, with and without zeros before, and the
+   yard's); those eight expected values are the rule's own, not the oracle's. `ResolveCheckTest`'s eight rows
+   `"1" @ on the bank` repeated `"leap" @ on the bank` and are gone, and its eight `"1" @ on the road` are answered
+   `"leap"` (`slice12/job1/oracle-leap-road.ts`, 33 lines: TS gives the same for both). Three mutants, all killed
+   (`slice12/job1/mut-job1.out`): the new condition dropped (1 test fails), inverted, and the lookup by id dropped
+   (9 fail). Story stays at 111 tests.
+5. **Nits.** `TollRules` names its decision `toll:winch` (was `d6:winch`; `slice12/job1/oracle-toll.ts` is slice
+   11's script with that id, 276 lines, the four "toll 3" rows differing only by it). `Came.systemFrames` in the
+   story's `Playing.kt` stays a `List<Any>`: it lists a system's frame as itself and a wait as the test's own
+   `Waiting`, which share no supertype, so a precise type would be a sealed wrapper repeating `Next` in every
+   expected table; the field it spells, `StoryResult.systemFrames`, goes in slice 14.

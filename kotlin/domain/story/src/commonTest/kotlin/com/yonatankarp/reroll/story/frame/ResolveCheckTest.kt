@@ -52,7 +52,8 @@ private fun checked(
     rolls: List<Dice.Roll>,
 ) = Checked(answer, story, seed, Came(events, emptyList(), listOf(result)), rolls)
 
-// "a check resolved by the d6 system" rows of oracle-story8.ts, as it prints them for Kotlin.
+// "a check resolved by the d6 system" rows of oracle-story8.ts, as it prints them for Kotlin. The leap from the
+// road is answered by its id (scratchpad slice12/job1/oracle-leap-road.ts): a choice with an id has no place.
 private val CHECKED = listOf(
     // <checked>
     checked(
@@ -146,38 +147,6 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "1", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "1", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "1", "on the bank", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "1", "on the bank", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 5)),
-    ),
-    checked(
-        "1", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "1", "on the bank", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "1", "on the bank", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
         "leap", "soaked", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
@@ -210,35 +179,35 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the road", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "1", "on the road", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the road", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the road", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the road", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "1", "on the road", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the road", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "1", "on the road", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     // </checked>
@@ -275,7 +244,7 @@ class ResolveCheckTest {
     // The d6 system rolls one die for a check and takes one off for a high risk: 5 and up hits, 3 and 4 are mixed,
     // less misses and gives the GM an opportunity. Its events come before the story's own word on how the check
     // came out, and the result named for the outcome, or for a group it is in, waits in one frame, its goto last.
-    // The leap is found by its id and by its place alike, and where the story stands changes nothing.
+    // Wading is found by its place and the leap by its id, and where the story stands changes nothing.
     @Test
     fun aCheckIsRolledByTheRuleSystemAndTheResultNamedForItsOutcomeWaits() {
         // Given
