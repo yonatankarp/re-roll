@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.StoryEffect
+import com.yonatankarp.reroll.story.scene.destination
 
 /** A step of the story a run is waiting on. Running one changes nothing: it says what happened and what is next. */
 sealed interface StoryFrame<out E : SystemEffect> : Frame {
@@ -15,8 +16,8 @@ sealed interface StoryFrame<out E : SystemEffect> : Frame {
         // A goto lands only after everything else has happened, and only the last one lands, so the party never
         // passes through a scene that something later overruled.
         val effects: Effects<E> = Effects(
-            effects.all.filterNot { it is StoryEffect.Goto } +
-                effects.all.filterIsInstance<StoryEffect.Goto>().takeLast(1),
+            effects.all.filter { it.destination == null } +
+                effects.all.filter { it.destination != null }.takeLast(1),
         )
     }
 

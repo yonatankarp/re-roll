@@ -265,11 +265,12 @@ class ResolveCheckTest {
         assertEquals(expected, actual)
     }
 
-    // What the system made of the check comes first, then the story's own event and its own frame: the system's
-    // two events and what it asked for (a round, a wait on its cost decision, another round) in the order it gave
-    // them. The story rolls nothing itself.
+    // What the system made of the check is handed on as it came: its two events and what it asked for (a round, a
+    // wait on its cost decision, another round), each in the order it gave them. Beside it stand only the story's own
+    // event, the outcome, and its own frame, the result named for it. Which of the two goes first is not the story's
+    // to say and is not seen here. The story rolls nothing itself.
     @Test
-    fun `what the rule system makes of a check comes before the storys own`() {
+    fun `what the rule system makes of a check is handed on whole beside the storys own event and frame`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")

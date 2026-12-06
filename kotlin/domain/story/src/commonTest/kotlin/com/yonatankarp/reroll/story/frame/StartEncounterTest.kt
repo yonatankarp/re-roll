@@ -177,13 +177,13 @@ class StartEncounterTest {
         assertEquals(expected, actual)
     }
 
-    // What the system asks for comes before the story's wait for the encounter's end.
-    // The rats and the mob, each won and fled, on the far bank,
-    // with no blow and with the player's luck changed between the start and the end: the system's events, its own
-    // among those every system shares, and what it asked for as it gave it (a round, a wait on its cost decision,
-    // another round), then the story's wait.
+    // The rats and the mob, each won and fled, on the far bank, with no blow and with the player's luck changed
+    // between the start and the end. What the system made of the start is handed on as it came: its events, its own
+    // among those every system shares, and what it asked for (a round, a wait on its cost decision, another round),
+    // each in the order it gave them. Beside it stands only the story's wait for the encounter's end. Which of the
+    // two goes first is not the story's to say and is not seen here.
     @Test
-    fun `what the rule system asks for comes before the storys wait`() {
+    fun `what the rule system makes of the start of an encounter is handed on whole beside the storys wait`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the far bank")

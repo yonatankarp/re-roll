@@ -1070,7 +1070,7 @@ script prints `ROLLED` if one draws: none does.
 |---|---|---|---|---|
 | `Condition.System`, reshaped `holds` (4, 5, 6) | `runtime.ts` 150-154 | **built** | `Condition.System(predicate)`; `holds(story, rules)` on every condition | `ConditionTest.what only the rule system knows is asked of it` |
 | "Unknown predicate" (TS throw) | 151-152 | cannot be written: the predicate is the system's own class | types | |
-| `StoryEffect.System` (4, 6) | 499-507 | **built** | `StoryEffect.System(effect)`; `applyFirst` hands it to `Rules.apply`, events as given, the system's frames before the story's | `RunFrameTest` rows "gain luck", `the frames the rule system asks for come before the storys own` |
+| `StoryEffect.System` (4, 6) | 499-507 | **built** | `StoryEffect.System(effect)`; `applyFirst` hands it to `Rules.apply`, events as given, the system's frames before the story's | `RunFrameTest` rows "gain luck", `what the rule system makes of its own effect is handed on whole beside what was still to happen` |
 | "Unknown effect"; `assertOwnEvents` | 500, 502 | cannot be written (typed effect; a system's events are its own classes, 0.1) | types | |
 | `SetFlag` (4, 5) | 386-390 | **built** | `StoryEffect.SetFlag(flag, value)` gives `FlagSet` | rows "raise/lower" |
 | `by` of the adjust effects (4, 5) | 411-421, 460-474 | **built** | `AdjustAttitude(npc, by)`, `AdjustResource(resource, by)` | rows |
@@ -1169,7 +1169,7 @@ revealed), ended, in attic, in cellar, dread 4, dread 5, tide 1, tide 2, dusk 1.
 | `RunFrameTest.an effect says what came of it and what it sets off` | 61 rows, each effect from two or more stories (the ended one among them for every kind of effect): events and the effects set off | "one effect …" first lines |
 | `RunFrameTest.what was still to happen waits in a frame behind the first effect` | the same rows with one effect after: it comes before what was set off, a goto still last | "then after" lines |
 | `RunFrameTest.a goto only asks for the scene to be entered`, `enteringASceneSaysSoAndAsksForNothingMore` | no event from a goto; one event and no frame from an entry | "goto" |
-| `RunFrameTest.the frames the rule system asks for come before the storys own` | the system's two frames, in its order, then the story's | "toll 3" |
+| `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` | the system's two frames, in its order, then the story's | "toll 3" |
 | `RunFrameTest.effects happen in order each seeing what the ones before it did and the goto last` | 22 trails run to the end, every event in order | "trails" |
 | `RunFrameTest.an effect can only move a clock or reveal a secret the adventure has` | the two refusals | "unknown" |
 | `ConditionTest.what only the rule system knows is asked of it` | `hasLuck` 1, 2, 3 alone, inside `all` and `any`, in five runs (no luck on record, 0 to 3) | "system predicate" |
@@ -1893,12 +1893,12 @@ folds the end of an encounter into the story as well as the story's own events.
 | Test | Pins down | Oracle rows |
 |---|---|---|
 | `ResolveCheckTest.a check is rolled by the rule system and the result named for its outcome waits` | 48 rows: both checks of the bank, the leap by id and by place, from four stories, eight seeds each: events, the result's effects (goto last), and the one roll below 6 | "a check resolved by the d6 system" |
-| `ResolveCheckTest.what the rule system makes of a check comes before the storys own` | 6 answers and outcomes: the system's two events in its order, then the story's; with no system frame and with two different ones | "a check as scripted" |
+| `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame` | 6 answers and outcomes: the system's two events in its order, then the story's; with no system frame and with two different ones | "a check as scripted" |
 | `ResolveCheckTest.the rule system is handed the choices own check` | high risk for wading, low for leaping | the same rows' `asked` |
 | `ResolveCheckTest.a check that comes out as nothing the system declares has no result` | the throw, whole message, for both checks | "=> fumble" |
 | `StartEncounterTest.the rule system is told what the adventure has planned for the encounters end` | 37 rows: five encounters (nothing planned, a victory, a defeat, a flight, all three) from eight stories (nowhere, choices open, every choice closed with luck absent, 0 and 1, an ending, a scene the adventure lacks) | "starting an encounter" |
 | `StartEncounterTest.the story waits for the end of an encounter it has a say in`, `what was still to happen waits for the end too` | the same rows, with nothing and with two effects still to happen: the system's event and frame first, then the wait or the rest, in the order written | each row's two lines |
-| `StartEncounterTest.what the rule system asks for comes before the storys wait` | the rats and the mob, won and fled: two events and two different frames of the system's, in its order | "starting an encounter as scripted" |
+| `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` | the rats and the mob, won and fled: two events and two different frames of the system's, in its order | "starting an encounter as scripted" |
 | `StartEncounterTest.an effect can only start an encounter the adventure has`, `aStoryThatStandsInASceneTheAdventureLacks…` | the two throws | "bandits @", "@ lost" |
 | `AfterEncounterTest.how the encounter ended decides what the story does next` | 240 rows: six encounters (one the adventure lacks; each end the adventure wrote does two things beside its goto, written first, in the middle or last) by five lists still to happen (none, one, two, one twice, a goto first) by eight stories (no encounter ended, won, beaten, fled, fled then won, fled from nowhere, fled in a scene the adventure lacks, nowhere) | "after an encounter" |
 | `AfterEncounterTest.what the adventure planned is found by the encounters exact id`, `StartEncounterTest.an encounter is started by its exact id` | an id in capitals, with a space or a dash after it, or cut short names no encounter | "an encounter is known by its exact id" |
@@ -1950,7 +1950,7 @@ survivor (below); a test added can only kill more, and the mutants they aim at w
 - The first run of that list (247 mutants) left nine real survivors, each closed: a beat fired or a check resolved
   wiping how the last encounter ended (three folds one after another in `StoryStateTest`); the rest reversed on its
   way into the wait, and where there is no wait (two effects still to happen in `StartEncounterTest`); the system's
-  frames reversed at an encounter's start (`what the rule system asks for comes before the storys wait`, with a scripted start
+  frames reversed at an encounter's start (`what the rule system makes of the start of an encounter is handed on whole beside the storys wait`, with a scripted start
   that asks for two frames); an outcome's effects reversed, and the choice's (each end the ford writes now does two
   things beside its goto, and `AfterEncounterTest` gained the lists "two" and "one twice"); the system's events
   reversed at a check (`ScriptedRules` gives two); the wait's effects deduplicated (the copy test writes one twice);
@@ -2252,8 +2252,10 @@ became `made` and `events`; the order "the system's first" is the type's contrac
   `resolve(check, dice): Rules.Resolved<X>` (`outcome`, `made: X`). `X` is what the system made of it; the story
   never looks inside.
 - `StoryResult<E, X>(made: X?, events: List<StoryEvent>, frames: List<StoryFrame<E>>)`. One frame asks the system at
-  most once, and what the system made always comes before the story's own events and frames (sections 9 and 13), so
-  one optional `X` keeps the order.
+  most once, and what the system made of an effect, a check or the start of an encounter comes before the story's
+  own events and frames (sections 9 and 13), so one optional `X` keeps the order. Not "always": on entering a scene
+  TS gives the story's `sceneEntered` first and the system's events after it (section 20, validator round), which
+  `made` cannot say; S10 owns that path.
 - `offer` gives the typed decision of slice 11.
 - The fakes (`D6Rules`, `TollRules`, `ScriptedRules`, `WatchedRules`) and `Playthrough` lose every
   `filterIsInstance` and type test.
@@ -2651,6 +2653,12 @@ became `made` and `events`; the order "the system's first" is the type's contrac
 | `StoryResult.made` has no reader in main code (20) | 18: `SystemRules` is the `Rules` whose `X` is the system's `SystemResult<V, F, R>`; a check's is built from the `CheckResult`'s events and `next` beside its outcome (`Rules.Resolved`) |
 | the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 |
 | the tests' `Logged` (the story's event or a system's occurrence, in one stream) repeats slice 16's `Happened` (20) | stays in the story's test sources: `domain/run` is above `domain/story` |
+| on entering a scene TS gives the story's `sceneEntered` first and then the system's events from its `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook (`plugins/systems/dnd5.5e/core/index.ts`). `StoryResult.made` with "whatever it holds comes first" cannot express that path (20, validator round) | Later (S10; D22, D23): either the hook stays out of `StoryResult.made` (`settle` asks the system once it has the entry) or the contract of `StoryResult` is amended. TS calls the hook with the system's state as it is before the frame's events are folded |
+| `settle` keeps "the system's first" on each path, with a test that fails when the two are swapped (20, validator round) | 18: `settle` folds `made.events` before the result's events and pushes `made.next` above the result's frames. Three tests, one a path: a check (a system event and `CheckResolved`; a system frame and the result's frame), an effect (a system frame and what was still to happen), the start of an encounter (a system frame and the story's wait) |
+| the director's frame after a GM opportunity (20, validator round) | 18: read off `made.events` and pushed under the result's frames, with a test that sees it above them |
+| the `Rules` adapter hands the step's dice (20, validator round) | 18: a test where a system effect rolls and exactly one roll is logged |
+| `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15: real types once the story's frames have equality |
+| `filterIsInstance<StoryEffect.Goto>` and `it is StoryEffect.Goto` in `StoryFrame.kt` and `Reachability.kt`: a type test over a sealed type (20, validator round) | built in the validator round of 14: `StoryEffect.destination`, one exhaustive `when` |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -2678,7 +2686,9 @@ Could not place, because each waits on something no slice here brings:
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
 - **Asking in the middle of a step** (S11, old slice 17). D31. With it, the policy's answer to such a question: a
   typed question and a seam member of its own (section 17, validator round).
-- **Rests, scene actions, `sceneEntered`** (S10, old slice 18). D22, D23.
+- **Rests, scene actions, `sceneEntered`** (S10, old slice 18). D22, D23. The hook's events follow the story's own
+  `sceneEntered` in TS, the reverse of `StoryResult.made`'s order: S10 keeps the hook out of `made` or amends the
+  contract (14.4; section 20, validator round).
 - **`Decision.policy`** (S7). D41. **Typed text answers** (S8). D26.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
@@ -3123,7 +3133,7 @@ frame     -> adventure, scene, state
 | `D6Rules`, `WatchedRules`, `ScriptedRules` (test fixtures) | return `…<LuckChanged>`; `ScriptedRules` wraps what it scripts |
 | `TollRules` (test fixture) | returns `…<TollPaid>`; paying the toll lists `Own(TollPaid)` and then a GM opportunity (it listed the one event), so the order of an effect's events is seen |
 | the story's `Fixtures` | `GM_OPPORTUNITY`, `encounterStarted(…)` and the new `toldEnded(…)` are occurrences, for expected lists; `encounterEnded(…)` stays the bare narrative event that `StoryState.apply` takes. `afterAll` opens a `Told` and matches the narrative event inside with an exhaustive `when` |
-| `ResolveCheckTest`, `PlaythroughTest`, `RunFrameTest`, `StartEncounterTest`, `StoryStateTest` | expected events wrapped, 110 tests. One expected value changed: `RunFrameTest.the frames the rule system asks for come before the storys own` expects the toll's two events (`oracle-toll.out`) |
+| `ResolveCheckTest`, `PlaythroughTest`, `RunFrameTest`, `StartEncounterTest`, `StoryStateTest` | expected events wrapped, 110 tests. One expected value changed: `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` expects the toll's two events (`oracle-toll.out`) |
 | kernel `CoinSystem`, `GameSystemTest` | `CoinSystem` has an event of its own (`Landed`); one test added (below) |
 
 ### Where the plan and the TS disagreed or the plan was open, and what was decided
@@ -3190,7 +3200,7 @@ Kernel 55 (was 54), story 110, d6 19.
 - `D6SystemTest` (19): `a luck change changes that actors luck and no other actors` replaces `onlyLuckChangesChangeState`
   (the "own" rows: the player's luck spent, a newcomer, a second actor beside the player, one of two changed to
   nothing, luck from nothing). Every other test expects what it expected, wrapped.
-- Story (110): no test added or removed. `RunFrameTest.the frames the rule system asks for come before the storys own` expects
+- Story (110): no test added or removed. `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` expects
   the toll's own event and then the GM opportunity ("toll 3" rows of `oracle-toll.out`). The owed note stays: `afterAll` still tells a `StoryEvent` from an
   `Occurrence` by a type test, because `StoryResult.events` is still one list of `GameEvent`; inside a `Told` the
   match is now exhaustive. Slices 14 and 16 remove the type test.
@@ -3274,7 +3284,7 @@ folder: `oracle-start-own.ts` (`.out`, 24 rows), `oracle-coin-frames.ts` (`.out`
 1. **A system's own event through an encounter's start was unpinned.** Every fixture that starts an encounter
    listed only `Told`, so `StartEncounter` could drop every `Own` or sort them first and no test failed. The
    story's `ScriptedRules` takes a `blow`: the player's luck changed between the encounter's start and its end,
-   an `Own(LuckChanged)` between the two `Told`. `StartEncounterTest.what the rule system asks for comes before the storys wait`
+   an `Own(LuckChanged)` between the two `Told`. `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait`
    runs the rats and the mob, won and fled, with no blow, a blow of -1 and one of 2, each with no frames and with
    two: the 24 rows of `oracle-start-own.out`, which is `runStoryFrame` over slice 8's ford with a rule system
    whose `startEncounter` lists the same three events. `PlaythroughTest` keeps its rows: its scripted rules have
@@ -3313,7 +3323,7 @@ Mutants, one at a time in the worktree, `gtimeout 10m` each. All eight killed:
 
 | Mutant | Killed by |
 |---|---|
-| `StartEncounter`: `result.events.filterNot { it is Occurrence.Own }` | `StartEncounterTest.what the rule system asks for comes before the storys wait` |
+| `StartEncounter`: `result.events.filterNot { it is Occurrence.Own }` | `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` |
 | `StartEncounter`: `result.events.sortedBy { it is Occurrence.Told }` | the same |
 | `SystemResult.events` not copied | `SystemResultTest.keepsItsEventsAndFramesWhenTheCallersCollectionsChange` |
 | `SystemResult.frames` not copied | the same |
@@ -3547,9 +3557,9 @@ Kernel 55 (was 58), story 111 (was 110), d6 19.
   oil and with one flask, and in the yard with gold and with light, each open choice gives its frame (the rows of
   `a scene offers each choice whose condition holds in the order written`), and a closed choice by its id or by its place
   (first, between and last among the scene's choices), a place past the last, another case and a stranger are
-  refused. `ResolveCheckTest.what the rule system makes of a check comes before the storys own`,
-  `StartEncounterTest.what the rule system asks for comes before the storys wait` and
-  `RunFrameTest.the frames the rule system asks for come before the storys own` expect a frame, a wait and a frame
+  refused. `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame`,
+  `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` and
+  `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` expect a frame, a wait and a frame
   (`oracle-ford-next.out`, `oracle-toll.out`).
 - No `StoryState` field was added.
 
@@ -4234,8 +4244,9 @@ fun <P> Adventure<*, P, *, *>.offer(story, rules: Rules<*, P, *, *, *>): StoryDe
 
 `X` is what the system made of an effect, a check or the start of an encounter. The story hands it on and has no
 way to look inside: `X` has no member the story could call. A frame asks the system at most once (`resolve` for a
-check; `apply` or `start` for the first effect of a frame), so one optional `made` holds all of it. What the system
-made comes first: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Until this
+check; `apply` or `start` for the first effect of a frame), so one optional `made` holds all of it. On those three
+paths, and they are the only ones that fill `made`, what the system made comes first (entering a scene is the
+other way round in TS and is not a `made`: validator round below): its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Until this
 slice three lines of the story put them in that order (`result.events + CheckResolved`, `StoryResult(it.events,
 it.next, following(rest))`, `StoryResult(result.events, result.next, after)`); now it is what the type says and
 what its reader does (slice 18).
@@ -4352,10 +4363,10 @@ Kernel 75, story 113 (was 112), d6 19.
 - `ResolveChoiceTest.an answer that names no choice of the scene is refused` gained 22 rows (`oracle-places.ts`, the gap of
   the mutation pass below).
 - Every other test is the one it was. Where the system's answer is compared it is now seen whole and apart from
-  the story's: `RunFrameTest.the frames the rule system asks for come before the storys own` (an effect: two events, one the
+  the story's: `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` (an effect: two events, one the
   system's own, and a frame, a wait and a frame),
-  `ResolveCheckTest.what the rule system makes of a check comes before the storys own` (a check: two events and a round, a
-  wait, a round) and `StartEncounterTest.what the rule system asks for comes before the storys wait` (the start of an encounter: two or three events and the same three). So each path has at least two distinct
+  `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame` (a check: two events and a round, a
+  wait, a round) and `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` (the start of an encounter: two or three events and the same three). So each path has at least two distinct
   items of each kind. The story cannot drop, reverse or reorder them any more, only drop the whole answer, which
   each of the three sees.
 - A frame that asks the system nothing gives `made == null`, which `Came` keeps apart from a system that answered
@@ -4438,3 +4449,38 @@ which are the compiler's; `Occurrence` and `StoryEvent`, which only lost a super
   nothing under it.
 - The seam (`GameSystem`, `SystemResult`, `CheckResult`, `Next`, `Decision`, `Resume`) did not change.
 - A system never implements the story's `Rules`: slice 18's `SystemRules` does, over any `GameSystem`.
+
+### Slice 14, validator round
+
+FAIL, one must-fix, two findings and notes; all taken.
+
+1. **A system effect applied twice lived.** `{ rules.apply(effect.effect); StoryResult(rules.apply(effect.effect), …) }`
+   passed every test: no fake recorded what `apply` was handed (point 7 above was wrong to leave it). `WatchedRules`
+   now remembers each effect it is handed (`applied`), as it does checks and encounters.
+   `RunFrameTest.the rule system is handed its own effect once wherever it stands among the others` plays a frame of
+   effects to its end with the system's effect alone, first, in the middle, last, and first and last, and expects
+   the system to have been handed exactly those, once each. Applied twice: killed by that test alone. Never
+   applied: killed by it and by five others (`slice15/job1/mut.out`).
+2. **Three test names claimed an order no assertion sees.** Each compares the system's answer whole and apart from
+   the story's events and frames. Renamed, with the comment above each rewritten:
+   - `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen`
+   - `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame`
+   - `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait`
+
+   This document names them so throughout, also where an older section describes what they pinned when the story
+   still concatenated.
+3. **"Always" was wrong.** On entering a scene TS gives the story's `sceneEntered` and then the events of the
+   system's `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook. A
+   `made` that "comes first" cannot hold them. Nothing is built for it: 14.3 (slice 14), the text above and the
+   KDoc of `StoryResult` now say the order is that of an effect, a check and the start of an encounter, and that an
+   entry asks the system nothing; S10 decides (14.4, 14.5).
+4. **Owed tests made concrete** for slice 18 and the `Any`-typed members of `Playing.kt` for slice 15 (14.4).
+5. **`filterIsInstance<StoryEffect.Goto>`** (`StoryFrame.kt`, `Reachability.kt`) was a type test over a sealed type.
+   Replaced: `StoryEffect.destination` (internal, `scene`) is one exhaustive `when` giving the scene a goto leads to
+   and null for the other seven; a frame of effects keeps those without one and the last with one, and
+   `destinations` is `mapNotNull { it.destination }`. No behaviour changed. Nine mutants over the three files, all
+   killed by carried tests (`StoryFrameTest`, `ReachabilityTest`, `RunFrameTest`, `PlaythroughTest` and others): a
+   goto leading nowhere; the first goto kept, every goto kept, the goto dropped, put first, left where written; no
+   destinations, the first only, the last only.
+
+Story 114 tests (was 113); kernel 75, d6 19.
