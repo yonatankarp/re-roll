@@ -1,10 +1,10 @@
 // The Kotlin rewrite of Re-roll. Self-contained: when it replaces the TypeScript game, this folder becomes the repo root.
 //
-// Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only):
-//   kernel            Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
+// Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only).
+// domain/ is a folder that groups the domain's modules, not a module itself:
+//   domain/kernel     Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
 //                     seam a rule system implements. Depends on nothing.
-//   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on kernel only, as a plugin would.
-//   story             Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
+//   domain/story      Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
 //                     variants and beats, and what each may hold.
 //                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
 //                     every finding against it, as typed values, in the order the TypeScript validator reports them.
@@ -18,14 +18,18 @@
 //                     port, Rules, typed by that system's classes of effect and predicate, and names no system.
 //                     To come: the scene's decision, dead ends and endings; then checks, encounters, the director's
 //                     beats and companions.
-//                     Depends on kernel only; its tests also use testing/system-d6.
+//                     Depends on domain/kernel only; its tests also use testing/system-d6.
+//   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
+//                     would.
 //   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
 //                     part of the rules: ability, progression, dice, damage, difficulty, health, grid. No package
-//                     reads another. Depends on kernel only.
+//                     reads another. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
-//   run               Application: plugin registry, turn loop, saves, and the ports (PluginSource, SaveStore) they need.
+//   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
+//   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
-//   adapters/*        Driven adapters for run's ports: YAML content, JSON saves. The only place a file format appears.
+//   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format
+//                     appears.
 //                     The YAML manifest adapter reports "only an adventure can set precedence": the manifest model
 //                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
@@ -40,7 +44,7 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = "re-roll"
-include(":kernel")
+include(":domain:kernel")
+include(":domain:story")
 include(":testing:system-d6")
-include(":story")
 include(":plugins:dnd")

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.dice
 
-import com.yonatankarp.reroll.kernel.Dice
+import com.yonatankarp.reroll.kernel.dice.Dice
 
 /** Dice that show the faces a test lists, in order, and fail when asked for one more. */
 class ScriptedDice(faces: List<Int>) : Dice {

@@ -7,7 +7,7 @@ kotlin {
     jvm()
     sourceSets {
         // The plugin's one dependency: the seam it implements.
-        commonMain.dependencies { api(project(":kernel")) }
+        commonMain.dependencies { api(project(":domain:kernel")) }
         commonTest.dependencies { implementation(kotlin("test")) }
     }
 }

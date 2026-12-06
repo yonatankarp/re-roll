@@ -1,0 +1,91 @@
+package com.yonatankarp.reroll.kernel.version
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class VersionTest {
+    // CaretRange.of is for ranges written in code: the same rule as parse, but a bad range is an error, not a null.
+    @Test
+    fun aRangeWrittenInCodeMustBeValid() {
+        // Given
+        val expected = "^1.2"
+        val refused = listOf("", "1", "^", "^1.2.3.4")
+        val expectedRefusals = refused.associateWith { "Not a caret range: $it" }
+
+        // When
+        val actual = CaretRange.of("^1.2").toString()
+        val actualRefusals = refused.associateWith { text ->
+            assertFailsWith<IllegalArgumentException> { CaretRange.of(text) }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedRefusals, actualRefusals)
+    }
+
+    // The same table the TypeScript engine is held to (tests/semver.test.ts), which follows npm's caret rules.
+    @Test
+    fun caretRangeAcceptsWhatNpmWould() {
+        // Given
+        val cases = listOf(
+            Triple("1.0.0", "^1", true),
+            Triple("1.9.3", "^1", true),
+            Triple("2.0.0", "^1", false),
+            Triple("1.2.0", "^1.2", true),
+            Triple("1.1.9", "^1.2", false),
+            Triple("1.3.0", "^1.2.5", true),
+            Triple("1.2.4", "^1.2.5", false),
+            Triple("1.2.5", "^1.2.5", true),
+            Triple("0.2.5", "^0.2", true),
+            Triple("0.3.0", "^0.2", false),
+            Triple("0.3.0", "^0", true),
+            Triple("0.0.3", "^0.0.3", true),
+            Triple("0.0.4", "^0.0.3", false),
+            Triple("0.0.2", "^0.0.3", false),
+            Triple("0.0.9", "^0.0", true),
+            Triple("0.1.0", "^0.0", false),
+        )
+        val expected: Map<String, Boolean?> =
+            cases.associate { (version, range, accepted) -> "$version against $range" to accepted }
+
+        // When
+        val actual = cases.associate { (version, range, _) ->
+            "$version against $range" to Version.parse(version)?.let { CaretRange.parse(range)?.accepts(it) }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun aVersionIsExactlyThreeWholeNumbers() {
+        // Given
+        val expected = Version(10, 0, 27)
+        val malformed = listOf(
+            "", "1", "1.0", "1.0.0.0", "1.0.x", "1..0", "v1.0.0", "1.0.0-beta", "-1.0.0", " 1.0.0", "1.0.99999999999",
+        )
+        val expectedMalformed = malformed.associateWith<String, Version?> { null }
+
+        // When
+        val actual = Version.parse("10.0.27")
+        val actualMalformed = malformed.associateWith(Version::parse)
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedMalformed, actualMalformed)
+    }
+
+    @Test
+    fun aRangeIsACaretAndOneToThreeWholeNumbers() {
+        // Given
+        val malformed = listOf("", "^", "1", ">=1", "~1.2", "^1.2.3.4", "^1.x", "^1.", "^^1", "^99999999999")
+        val expected = malformed.associateWith<String, CaretRange?> { null }
+
+        // When
+        val actual = malformed.associateWith(CaretRange::parse)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

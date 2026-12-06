@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.dice
 
-import com.yonatankarp.reroll.kernel.Dice
+import com.yonatankarp.reroll.kernel.dice.Dice
 
 /** Dice to roll and add up, as the rules write them: 2d6 is two six-sided dice. */
 data class DiceExpression(val count: Int, val sides: Int) {

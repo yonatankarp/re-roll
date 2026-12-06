@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.dice
 
-import com.yonatankarp.reroll.kernel.Dice
+import com.yonatankarp.reroll.kernel.dice.Dice
 
 /** A d20 as it was rolled: every die in the order it fell, and the one that counts. */
 class D20Roll internal constructor(val natural: Int, val rolls: List<Int>)

@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.dice
 
-import com.yonatankarp.reroll.kernel.RngState
-import com.yonatankarp.reroll.kernel.SeededDice
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -1,0 +1,46 @@
+package com.yonatankarp.reroll.kernel.system
+
+import com.yonatankarp.reroll.kernel.dice.Dice
+
+/**
+ * A rule system: the one seam between the engine and a game's rules. Each type parameter is the system's own class
+ * for that part of the game, so a system is only ever handed what it made. A system with no frames, effects or
+ * predicates passes `Nothing` there.
+ */
+abstract class GameSystem<
+    State : SystemState,
+    AnyCheck : Check,
+    AnyEncounter : Encounter,
+    OwnFrame : SystemFrame,
+    Effect : SystemEffect,
+    Predicate : SystemPredicate,
+    >(val definition: SystemDefinition) {
+    abstract fun createRun(setup: RunSetup): State
+
+    fun resolveCheck(asked: AnyCheck, dice: Dice): CheckResult {
+        val result = decideCheck(asked, dice)
+        check(result.outcome in definition.outcomes.keys) {
+            "System ${definition.id}: \"${result.outcome}\" is not one of its outcomes"
+        }
+        return result
+    }
+
+    protected abstract fun decideCheck(asked: AnyCheck, dice: Dice): CheckResult
+
+    abstract fun startEncounter(encounter: AnyEncounter): SystemResult
+
+    abstract fun runFrame(frame: OwnFrame, dice: Dice): SystemResult
+
+    abstract fun applyEffect(effect: Effect): SystemResult
+
+    abstract fun holds(predicate: Predicate, state: State): Boolean
+
+    /** The only place system state changes. */
+    abstract fun applyEvent(state: State, event: SystemEvent): State
+
+    /** The answer the system gives for an actor the player doesn't control. */
+    abstract fun decidePolicy(decision: Decision): Option.Id
+
+    /** The decision the system is waiting on by its own rules, like whose turn it is. Null when it waits on none. */
+    open fun nextDecision(state: State): Decision? = null
+}
