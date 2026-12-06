@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
+import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.rolled
 import com.yonatankarp.reroll.run.fixtures.setFlag
 import com.yonatankarp.reroll.run.fixtures.shown
@@ -52,6 +53,7 @@ class SettleGoblinAmbushTest {
         // Given
         val road = game.started("road")
         val expected = listOf(
+            pushed(resolveChoice("road", "0")),
             popped,
             rolled(RngState(172426263, 743151077, -1435675972, -752903485), 6 to 0),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
@@ -108,6 +110,7 @@ class SettleGoblinAmbushTest {
         // Given
         val fight = game.answered(game.started("road"), "0")
         val expected = listOf(
+            pushed(resolveChoice("fight", "0")),
             popped,
             pushed(toDo(gainLuck(1), goto("safe-road"))),
             popped,
@@ -135,6 +138,7 @@ class SettleGoblinAmbushTest {
         // Given
         val road = game.started("ambush")
         val expected = listOf(
+            pushed(resolveChoice("road", "0")),
             popped,
             rolled(RngState(-1163878911, 1669554948, -1515914510, -606676517), 6 to 0),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
@@ -163,6 +167,8 @@ class SettleGoblinAmbushTest {
         // Given
         val firstCost = game.answered(game.started("ambush"), "0")
         val expected = listOf(
+            popped,
+            pushed(Stacked.System(D6Frame.PayCost(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief"), Cost.SpendLuck))),
             popped,
             system(Occurrence.Own(luckChanged("player", -1))),
             system(Occurrence.Told(NarrativeEvent.ActorDefeated(ActorId("d6-base:foe/goblin")))),
@@ -196,6 +202,8 @@ class SettleGoblinAmbushTest {
         val secondCost = game.answering(game.started("ambush"), "0", "spendLuck").last()
         val expected = listOf(
             popped,
+            pushed(Stacked.System(D6Frame.PayCost(Encounter.Id("roadside"), foes("goblin-ambush:foe/chief"), Cost.TakeTime))),
+            popped,
             pushed(Stacked.System(D6Frame.Round(Encounter.Id("roadside"), foes("goblin-ambush:foe/chief")))),
             popped,
             rolled(RngState(940831296, 441363984, 1513611009, -606676512), 6 to 5),
@@ -228,6 +236,7 @@ class SettleGoblinAmbushTest {
         // Given
         val road = game.started("crows")
         val expected = listOf(
+            pushed(resolveChoice("road", "0")),
             popped,
             rolled(RngState(-587792069, 477721392, -1393611050, -1337972961), 6 to 4),
             story(checkResolved("hit")),
@@ -255,6 +264,7 @@ class SettleGoblinAmbushTest {
         // Given
         val road = game.started("home")
         val expected = listOf(
+            pushed(resolveChoice("road", "1")),
             popped,
             pushed(toDo(goto("village"))),
             popped,

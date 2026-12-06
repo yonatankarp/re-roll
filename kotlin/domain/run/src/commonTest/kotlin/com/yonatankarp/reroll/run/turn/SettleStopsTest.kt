@@ -13,13 +13,14 @@ import com.yonatankarp.reroll.run.fixtures.Tally
 import com.yonatankarp.reroll.run.fixtures.adventureEnded
 import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.answering
-import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.cashIn
+import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.entered
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
+import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.shown
 import com.yonatankarp.reroll.run.fixtures.started
 import com.yonatankarp.reroll.run.fixtures.story
@@ -51,6 +52,7 @@ class SettleStopsTest {
         // Given
         val bar = game.answered(game.started("chips"), "bet")
         val expected = listOf(
+            pushed(resolveChoice("bar", "1")),
             popped,
             pushed(toDo(goto("street"))),
             popped,
@@ -76,6 +78,7 @@ class SettleStopsTest {
         // Given
         val bar = game.answered(game.started("chips"), "bet")
         val expected = listOf(
+            pushed(resolveChoice("bar", "2")),
             popped,
             pushed(toDo(goto("vault"))),
             popped,
@@ -113,11 +116,12 @@ class SettleStopsTest {
     }
 
     // The deal is one piece of work, a count down from 9,997 is 9,998 more and asking the floor what it offers is the
-    // last: ten thousand pieces, the most one step may do. Each count is taken off and asks for the next.
+    // last: ten thousand pieces, the most one step may do. Each count is taken off and asks for the next, after the
+    // answer took the cash-in off and put the deal on.
     @Test
     fun `a run settles in as many pieces of work as the limit allows`() {
         // Given
-        val expected = 19_997 to "scene scene:floor options bet,dice,brawl"
+        val expected = 19_999 to "scene scene:floor options bet,dice,brawl"
 
         // When
         val actual = game.answered(cashingInOnTheFloor(9_997), "cash-in").let { it.events.size to it.pending.shown() }

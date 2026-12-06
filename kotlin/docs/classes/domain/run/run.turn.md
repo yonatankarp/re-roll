@@ -6,6 +6,19 @@ The classes of `com.yonatankarp.reroll.run.turn`, in `domain/run`. Generated fro
 
 ```mermaid
 classDiagram
+    class `Input` {
+        <<sealed interface>>
+    }
+    class `Input.Answer` {
+        <<data>>
+        +decision: String
+        +option: Option.Id
+    }
+    class `Input.Start` {
+        <<data>>
+        +invoke(settings: Map#lt;SystemSetting.Id, Option.Id#gt;)$ Input.Start
+        +settings: Map#lt;SystemSetting.Id, Option.Id#gt;
+    }
     class `Pending`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
         <<sealed interface>>
     }
@@ -16,6 +29,27 @@ classDiagram
     class `Pending.OfSystem`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
         <<data>>
         +decision: Decision#lt;F, R#gt;
+    }
+    class `Step`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `Step.Refused` {
+        <<sealed interface>>
+    }
+    class `Step.Refused.AnotherWaiting` {
+        <<data>>
+        +answered: String
+        +waiting: String
+    }
+    class `Step.Refused.NotOffered` {
+        <<data>>
+        +option: Option.Id
+    }
+    class `Step.Refused.NothingWaiting` {
+        <<data object>>
+    }
+    class `Step.Taken`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        +turn: Turn#lt;S, F, R, E, V#gt;
     }
     class `SystemRules`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +apply(effect: E) SystemResult#lt;V, F, R#gt;
@@ -28,8 +62,16 @@ classDiagram
         +pending: Pending#lt;F, R#gt;?
         +state: GameState#lt;S, F, R, E#gt;
     }
+    `Input` <|.. `Input.Answer`
+    `Input` <|.. `Input.Start`
     `Pending` <|.. `Pending.OfStory` : Pending#lt;Nothing, Nothing#gt;
     `Pending` <|.. `Pending.OfSystem` : Pending#lt;F, R#gt;
     `Rules` <|.. `SystemRules` : Rules#lt;E, P, C, N, SystemResult#lt;V, F, R#gt;#gt;
+    `Step.Refused` <|.. `Step.Refused.AnotherWaiting`
+    `Step.Refused` <|.. `Step.Refused.NotOffered`
+    `Step.Refused` <|.. `Step.Refused.NothingWaiting`
+    `Step` <|.. `Step.Refused` : Step#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `Step` <|.. `Step.Taken` : Step#lt;S, F, R, E, V#gt;
+    `Step.Taken` --> `Turn` : turn
     `Turn` --> `Pending` : pending
 ```

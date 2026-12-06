@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.run.fixtures.Marked
 import com.yonatankarp.reroll.run.fixtures.Resolved
 import com.yonatankarp.reroll.run.fixtures.Started
 import com.yonatankarp.reroll.run.fixtures.Tally
+import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.answering
 import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.enterScene
@@ -22,11 +23,11 @@ import com.yonatankarp.reroll.run.fixtures.gainLuck
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
+import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.rolled
 import com.yonatankarp.reroll.run.fixtures.shown
 import com.yonatankarp.reroll.run.fixtures.started
 import com.yonatankarp.reroll.run.fixtures.story
-import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.toDo
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.testing.d6.D6Check
@@ -77,6 +78,7 @@ class SystemRulesTest {
         val game = Game(Croupier(), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "bet")),
             popped,
             pushed(toDo(gainLuck(1), gainLuck(2), goto("bar"))),
             popped,
@@ -147,15 +149,15 @@ class SystemRulesTest {
         assertEquals(expected, actual)
     }
 
-    // The floor asks for two marks once as the run opens and once more back from the bar, with the marks as they then
-    // stand. The old engine asks once more before each answer, for the decision waiting, which answering here does not.
+    // The floor asks for two marks as the run opens, again when the bet is checked against what it offers, and once
+    // more back from the bar, with the marks as they then stand. The bar asks for none.
     @Test
-    fun `the scene asks the rule system each condition once with the run as it stands`() {
+    fun `the scene asks the rule system each condition once each time it is asked what it offers`() {
         // Given
         val croupier = Croupier(onEffect = Call(listOf(Occurrence.Own(Marked))))
         val game = Game(croupier, casino)
         val floor = game.started("chips")
-        val expected = listOf(Asked(HasLuck(2), Tally(0)), Asked(HasLuck(2), Tally(2)))
+        val expected = listOf(Asked(HasLuck(2), Tally(0)), Asked(HasLuck(2), Tally(0)), Asked(HasLuck(2), Tally(2)))
 
         // When
         val actual = game.answering(floor, "bet", "0").let { croupier.asked }

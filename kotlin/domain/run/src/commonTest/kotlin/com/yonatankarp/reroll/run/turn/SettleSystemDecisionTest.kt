@@ -11,14 +11,15 @@ import com.yonatankarp.reroll.run.fixtures.Tally
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.caravan
-import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.cashIn
+import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.entered
 import com.yonatankarp.reroll.run.fixtures.gainLuck
 import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
+import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.rolled
 import com.yonatankarp.reroll.run.fixtures.shown
 import com.yonatankarp.reroll.run.fixtures.started
@@ -47,6 +48,7 @@ class SettleSystemDecisionTest {
         val game = Game(Croupier(onEffect = Call(listOf(MARKED)), asksFrom = 1), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "bet")),
             popped,
             pushed(toDo(gainLuck(1), gainLuck(2), goto("bar"))),
             popped,
@@ -73,6 +75,7 @@ class SettleSystemDecisionTest {
         )
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "bet")),
             popped,
             pushed(toDo(gainLuck(1), gainLuck(2), goto("bar"))),
             popped,
@@ -116,7 +119,12 @@ class SettleSystemDecisionTest {
         val onTheFloor = GameState(
             RngState.fromSeed("chips:play"), listOf(waiting), casino.begin().apply(entered("floor")), Tally(0),
         )
-        val expected = listOf(popped) to "system croupier:cash-in options cash-in"
+        val expected = listOf(
+            popped,
+            pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(), listOf())))),
+            popped,
+        ) to
+            "system croupier:cash-in options cash-in"
 
         // When
         val actual = game.answered(Turn(onTheFloor, emptyList(), Pending.OfSystem(waiting.decision)), "cash-in")
@@ -141,14 +149,15 @@ class SettleSystemDecisionTest {
         assertEquals(expected, actual)
     }
 
-    // The missed look at the treeline runs the story's frames and the d6 system's rounds, then asks the fight what it
-    // offers: the system is asked before each of the story's frames and before the offer, never with a round on top.
+    // The answer to the road is checked against the decision the run waits on, which asks the system once. The missed
+    // look at the treeline then runs the story's frames and the d6 system's rounds, and asks the fight what it offers:
+    // the system is asked before each of the story's frames and before the offer, never with a round on top.
     @Test
     fun `the rule system is never asked for a decision of its own while its own frame is on top`() {
         // Given
         val road = Game(D6System, goblinAmbush).started("road")
         val system = WatchedSystem()
-        val expected = 10
+        val expected = 11
 
         // When
         val actual = Game(system, goblinAmbush).answered(road, "0").let { system.decisionsAsked }

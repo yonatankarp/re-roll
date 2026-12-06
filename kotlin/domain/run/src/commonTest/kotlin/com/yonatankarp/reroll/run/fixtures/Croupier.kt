@@ -134,8 +134,15 @@ internal class Croupier(
 
     override fun applyEvent(state: Tally, event: Marked) = Tally(state.marks + 1)
 
-    override fun nextDecision(state: Tally): Decision<CroupierFrame, Raise>? =
-        cashIn(Call()).takeIf { asksFrom != null && state.marks >= asksFrom }
+    private val decidingFor = mutableListOf<Tally>()
+
+    /** The run's marks each time the croupier was asked for a decision of its own, in turn. */
+    val decided: List<Tally> get() = decidingFor.toList()
+
+    override fun nextDecision(state: Tally): Decision<CroupierFrame, Raise>? {
+        decidingFor += state
+        return cashIn(Call()).takeIf { asksFrom != null && state.marks >= asksFrom }
+    }
 
     override fun decidePolicy(decision: Decision<CroupierFrame, Raise>, state: Tally, dice: Dice): Option.Id =
         decision.options.first().id

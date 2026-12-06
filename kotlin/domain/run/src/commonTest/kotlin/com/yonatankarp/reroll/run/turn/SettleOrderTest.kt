@@ -1,11 +1,11 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
-import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.run.fixtures.Call
 import com.yonatankarp.reroll.run.fixtures.Croupier
 import com.yonatankarp.reroll.run.fixtures.CroupierFrame
@@ -14,8 +14,8 @@ import com.yonatankarp.reroll.run.fixtures.Marked
 import com.yonatankarp.reroll.run.fixtures.afterEncounter
 import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.beatFired
-import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.cashIn
+import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.checkResolved
 import com.yonatankarp.reroll.run.fixtures.ended
 import com.yonatankarp.reroll.run.fixtures.enterScene
@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.run.fixtures.gainLuck
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
+import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.rolled
 import com.yonatankarp.reroll.run.fixtures.setFlag
 import com.yonatankarp.reroll.run.fixtures.startEncounter
@@ -55,6 +56,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onCheck = Call(listOf(MARKED), counts)), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "dice")),
             popped,
             rolled(RngState(-1617719112, -1277427874, -1602140214, -1750840187), 6 to 1, 6 to 3),
             system(Occurrence.Own(Marked)),
@@ -91,6 +93,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onEffect = Call(next = listOf(A_COUNT, A_COUNT))), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "bet")),
             popped,
             pushed(toDo(gainLuck(1), gainLuck(2), goto("bar"))),
             popped,
@@ -130,6 +133,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onStart = Call(listOf(STARTED_BRAWL), listOf(deal))), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "brawl")),
             popped,
             pushed(toDo(startEncounter("brawl"), setFlag("brawled"), goto("bar"))),
             popped,
@@ -169,6 +173,7 @@ class SettleOrderTest {
         val game = Game(croupier, casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "dice")),
             popped,
             rolled(RngState(-1617719112, -1277427874, -1602140214, -1750840187), 6 to 1, 6 to 3),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
@@ -212,6 +217,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onStart = Call(listOf(STARTED_BRAWL), listOf(deal))), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "brawl")),
             popped,
             pushed(toDo(startEncounter("brawl"), setFlag("brawled"), goto("bar"))),
             popped,
@@ -239,6 +245,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onStart = Call(listOf(STARTED_BRAWL), listOf(deal))), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "brawl")),
             popped,
             pushed(toDo(startEncounter("brawl"), setFlag("brawled"), goto("bar"))),
             popped,
@@ -272,6 +279,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onEffect = Call(next = listOf(CASH_IN, A_COUNT))), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "bet")),
             popped,
             pushed(toDo(gainLuck(1), gainLuck(2), goto("bar"))),
             popped,
@@ -294,6 +302,7 @@ class SettleOrderTest {
         val game = Game(Croupier(onEffect = Call(next = listOf(A_COUNT, CASH_IN))), casino)
         val floor = game.started("chips")
         val expected = listOf(
+            pushed(resolveChoice("floor", "bet")),
             popped,
             pushed(toDo(gainLuck(1), gainLuck(2), goto("bar"))),
             popped,

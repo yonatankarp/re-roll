@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
+import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.reveal
 import com.yonatankarp.reroll.run.fixtures.rolled
 import com.yonatankarp.reroll.run.fixtures.secretRevealed
@@ -65,6 +66,7 @@ class SettleHauntedHouseTest {
         // Given
         val hallway = game.started("hallway")
         val expected = listOf(
+            pushed(resolveChoice("hallway", "0")),
             popped,
             pushed(toDo(advance("rising-dread", 1), goto("cellar-door"))),
             popped,
@@ -98,6 +100,7 @@ class SettleHauntedHouseTest {
         // Given
         val hallway = game.started("dread")
         val expected = listOf(
+            pushed(resolveChoice("hallway", "0")),
             popped,
             pushed(toDo(advance("rising-dread", 1), goto("cellar-door"))),
             popped,
@@ -123,6 +126,7 @@ class SettleHauntedHouseTest {
         // Given
         val hallway = game.started("letter")
         val expected = listOf(
+            pushed(resolveChoice("hallway", "1")),
             popped,
             pushed(toDo(adjustAttitude("caretaker", 1), reveal("buried-letter"), goto("cellar-door"))),
             popped,
@@ -152,6 +156,7 @@ class SettleHauntedHouseTest {
         // Given
         val door = game.answering(game.started("ash"), "0", "0").last()
         val expected = listOf(
+            pushed(resolveChoice("cellar-door", "0")),
             popped,
             rolled(RngState(-911459252, -2122913704, -821932614, -1022915631), 6 to 5),
             story(checkResolved("hit")),
@@ -177,6 +182,7 @@ class SettleHauntedHouseTest {
         // Given
         val door = game.answering(game.started("hallway"), "0", "0").last()
         val expected = listOf(
+            pushed(resolveChoice("cellar-door", "0")),
             popped,
             rolled(RngState(1336395566, 1078487082, 978758474, 28093768), 6 to 3),
             story(checkResolved("mixed")),
@@ -206,6 +212,7 @@ class SettleHauntedHouseTest {
         // Given
         val door = game.answered(game.started("dread"), "0")
         val expected = listOf(
+            pushed(resolveChoice("cellar-door", "0")),
             popped,
             rolled(RngState(-395964026, 734176613, -550911219, -1826273792), 6 to 0),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),

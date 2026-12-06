@@ -23,7 +23,9 @@ import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
 import com.yonatankarp.reroll.run.state.Stacked
+import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Pending
+import com.yonatankarp.reroll.run.turn.Step
 import com.yonatankarp.reroll.run.turn.Turn
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryDecision
@@ -92,7 +94,7 @@ val architectureSettings = Settings(
             "game state",
             listOf(
                 Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class, Turn::class,
-                Pending::class,
+                Pending::class, Input::class, Step::class,
             ),
         ),
     ),

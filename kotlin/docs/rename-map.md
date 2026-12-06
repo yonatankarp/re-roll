@@ -753,3 +753,35 @@ the answered decision's frame and settles), `fixtures/Shown.kt` (a pending decis
 `fixtures/Caravan.kt` (the riders and their beat, behind `riders`; its effects from `Story.kt`),
 `fixtures/WatchedSystem.kt` (counts the decisions it is asked for), `state/GameRunEventsTest.kt` (`DiceRolled` with a
 roll).
+
+## Slice 19
+
+What slice 19 (answering; start) added. Apply it after everything above. No main code of slice 18 changed.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Input` (`engine/kernel/events.ts`): `{ kind: "start", settings? }`, `{ kind: "answer", decisionId, optionId }` | `run.turn.Input` (sealed): `Start(settings: Map<SystemSetting.Id, Option.Id>)`, a data class whose companion's `invoke` copies the map; `Answer(decision: String, option: Option.Id)`, a data class refusing a blank decision id |
+| `pendingDecision(run, state)` | `fun Game<…>.pending(state: GameState<S, F, R, E>): Pending<F, R>?` (`run.turn`, an extension) |
+| `waitingDecision(run, state)` in `pendingDecision` | inside `pending`: a `Stacked.Waiting` on top is the decision; a `Stacked.System` on top is none; a `Stacked.Story` or nothing on top asks `system.nextDecision(state)` |
+| `storyDecision(run, state)` in `pendingDecision` | `adventure.offer(state.story, SystemRules(system, state.system, SeededDice(state.dice)))`: `Asked` is `Pending.OfStory`, `Ending` and `DeadEnd` none |
+| `step(run, state, input)` | `fun Game<…>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V>` (`run.turn`, an extension) |
+| `StepOutcome`: `{ ok: true, …StepResult }`, `{ ok: false, error }` | `run.turn.Step<S, F, R, E, V>` (sealed): `Taken(turn: Turn<S, F, R, E, V>)`; `Refused` (sealed): `NothingWaiting`, a data object; `AnotherWaiting(waiting: String, answered: String)`, `NotOffered(option: Option.Id)`, data classes |
+| `"No decision is waiting"` | `Step.Refused.NothingWaiting` |
+| `` `Expected an answer to ${decision.id}, not ${input.decisionId}` `` | `Step.Refused.AnotherWaiting(waiting = decision.id, answered = input.decisionId)` |
+| `` `Unknown option "${input.optionId}"` `` | `Step.Refused.NotOffered(option)` |
+| `answerEvents(state, decision, optionId)` | inside `step`: `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of `Stacked.Story(decision.answered(option))` for the scene's decision or `Stacked.System(decision.answered(option))` for the system's |
+| `startRun(run, seed, settings)`, the opening and its settle | `fun Game<…>.start(seed: Seed, start: Input.Start): Turn<S, F, R, E, V>` (`run.turn`, an extension): `settle(opening.state, [RunStarted])` |
+| `typedAnswer` | not ported (S8) |
+| `wouldEnd` | not ported (milestone B, with the smart bot) |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Choices.kt` (`resolveChoice(scene, answer)`: the frame a one-scene adventure's own
+decision gives for the answer, since only a scene's decision makes a `ResolveChoice`), the tests `turn/WaitingTest.kt`,
+`turn/StepTest.kt`, `turn/StepRefusedTest.kt`, `turn/StepRefusedEqualityTest.kt`, `turn/StartTest.kt`,
+`turn/InputTest.kt`. Changed: `fixtures/Answering.kt` (`started` calls `start`, `answered` calls `step` and fails on
+a refusal; `answerTo`, `decisionId`), `fixtures/Croupier.kt` (`decided`: the marks it was asked for a decision of its
+own with), `fixtures/Casino.kt` (`aRunInTheCasino`, `inTheCasino`), and the answered traces of every settle test gain
+the answer's own events first.
