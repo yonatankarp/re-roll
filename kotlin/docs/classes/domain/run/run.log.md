@@ -1,0 +1,72 @@
+# `run.log`
+
+The classes of `com.yonatankarp.reroll.run.log`, in `domain/run`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `LogEntry`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<data>>
+        +events: List#lt;Happened#lt;S, F, R, E, V#gt;#gt;
+        +input: Input
+        +invoke(input: Input, events: List#lt;Happened#lt;S, F, R, E, V#gt;#gt;)$ LogEntry#lt;S, F, R, E, V#gt;
+    }
+    class `Replayed`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<data>>
+        +invoke(state: GameState#lt;S, F, R, E#gt;, log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;)$ Replayed#lt;S, F, R, E, V#gt;
+        +log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;
+        +state: GameState#lt;S, F, R, E#gt;
+    }
+    class `Resumption`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<sealed interface>>
+    }
+    class `Resumption.Finding` {
+        <<sealed interface>>
+    }
+    class `Resumption.Finding.AnotherSystem` {
+        <<data>>
+        +playing: PluginId
+        +saved: PluginId
+    }
+    class `Resumption.Finding.NoRunStart` {
+        <<data object>>
+    }
+    class `Resumption.Finding.StartedTwice` {
+        <<data object>>
+    }
+    class `Resumption.Finding.Unsettled` {
+        <<data object>>
+    }
+    class `Resumption.Refused` {
+        <<data>>
+        +findings: List#lt;Resumption.Finding#gt;
+        +invoke(findings: List#lt;Resumption.Finding#gt;)$ Resumption.Refused
+    }
+    class `Resumption.Resumed`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
+        +state: GameState#lt;S, F, R, E#gt;
+    }
+    class `Save`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<data>>
+        +header: Save.Header
+        +invoke(header: Save.Header, log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;)$ Save#lt;S, F, R, E, V#gt;
+        +log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;
+    }
+    class `Save.Header` {
+        <<data>>
+        +adventure: PluginId
+        +seed: Seed
+        +system: PluginId
+    }
+    `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`
+    `Resumption.Finding` <|.. `Resumption.Finding.NoRunStart`
+    `Resumption.Finding` <|.. `Resumption.Finding.StartedTwice`
+    `Resumption.Finding` <|.. `Resumption.Finding.Unsettled`
+    `Resumption` <|.. `Resumption.Refused` : Resumption#lt;Nothing, Nothing, Nothing, Nothing#gt;
+    `Resumption` <|.. `Resumption.Resumed` : Resumption#lt;S, F, R, E#gt;
+    `Replayed` --> `LogEntry` : log
+    `Resumption.Refused` --> `Resumption.Finding` : findings
+    `Save` *-- `Save.Header` : header
+    `Save` --> `LogEntry` : log
+```

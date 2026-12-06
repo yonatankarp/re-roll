@@ -17,6 +17,10 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed
+import com.yonatankarp.reroll.run.log.Resumption
+import com.yonatankarp.reroll.run.log.Save
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
@@ -94,7 +98,8 @@ val architectureSettings = Settings(
             "game state",
             listOf(
                 Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class,
-                Turn::class, Pending::class, Input::class, Step::class,
+                Turn::class, Pending::class, Input::class, Step::class, LogEntry::class, Save::class, Replayed::class,
+                Resumption::class,
             ),
         ),
     ),

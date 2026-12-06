@@ -822,3 +822,38 @@ New in `domain/run`: `fixtures/Skirmish.kt` (the skirmish, a turn-based rule sys
 `turn/PolicyNothingStackedTest.kt`, `turn/PolicyRefusedTest.kt`, `turn/PartyDefeatedTest.kt`,
 `turn/PartyDefeatedCasinoTest.kt`; by slice 19's validator round, `turn/StepNearMissTest.kt` and
 `turn/AnotherWaitingTest.kt`, and `turn/InputTest.kt`'s `an answer naming no decision cannot be made` (renamed).
+
+### Test sources changed by slice 20's validator round
+
+`fixtures/Skirmish.kt`: `Bout.companions` (drawn from `RunSetup.party`), a companion's turn policy that rolls;
+`fixtures/Arena.kt`: `anArena(onDefeat, party)` with the player alone unless given, `anArenaFightWithACompanion`; new
+`turn/PolicyCompanionTest.kt`; `StepNearMissTest`'s tables gain an expected column; two tests renamed (section 27).
+
+## Slice 21
+
+What slice 21 (the log, its fold, replay, what a save holds, resume) added. Apply it after everything above. No main
+code of slices 16 to 20 changed.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `LogEntry` (`engine/run/save.ts`): `{ input, events }` | `run.log.LogEntry<S, F, R, E, V>(input: Input, events: List<Happened<S, F, R, E, V>>)`, a data class whose companion's `invoke` copies the events |
+| `SaveFile` (`formatVersion`, `system: { id, version }`, `plugins`, `adventure`, `seed`, `log`) and `createSave` | `run.log.Save<S, F, R, E, V>(header: Save.Header, log: List<LogEntry<…>>)`, a data class whose `invoke` copies the log; `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)`. The format version, the system's version and the plugins' hashes are not in the domain (28 or Later) |
+| `foldEvents(run, log)` | `fun Game<…>.fold(log: List<LogEntry<S, F, R, E, V>>): GameState<S, F, R, E>?` (`run.log`, an extension): none when the first event is not `RunStarted` |
+| `replayInputs(run, seed, inputs)`, `ReplayResult` | `fun Game<…>.replay(seed: Seed, inputs: List<Input>): Replayed<S, F, R, E, V>`; `run.log.Replayed(state, log)`, a data class whose `invoke` copies the log |
+| `"A replay must begin with start"`, `"A run can only start once"`, a refused step's `outcome.error` | the same words, thrown as `IllegalArgumentException`s; a `Step.Refused` is said as the old engine says it |
+| `loadSave(text, registry, run)`'s system check and `checkLog`, `LoadedSave` | `fun Game<…>.resume(save: Save<…>): Resumption<S, F, R, E>`; `run.log.Resumption` (sealed): `Resumed(state)`, `Refused(findings)`, a data class refusing no findings and copying them |
+| `` `This save uses the "${save.system.id}" system, not "${run.system.id}"` `` | `Resumption.Finding.AnotherSystem(saved: PluginId, playing: PluginId)`, refusing the two equal |
+| `"The save has no run start"` | `Resumption.Finding.NoRunStart` |
+| `"The save starts its run more than once"` | `Resumption.Finding.StartedTwice` |
+| (none) | `Resumption.Finding.Unsettled`: the log leaves the run where settling it would still do something |
+| `checkFrame`, `checkResume`, `checkResumable`, the schema checks, `"The save is damaged"`, plugin hashes and warnings, `migrate` | not ported: no JSON in the domain (0.1, 28), and a load never asks the rules to read a frame |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Logged.kt` (`NOTHING_CHOSEN`, `turnsOf`, `logOf`, `D6`, `aSaveOf`, `taken`,
+`playedOn`), `fixtures/Archivist.kt` (a d6 system that only folds, and fails a test asked anything else), and the
+tests `log/FoldTest.kt`, `log/ResumeTest.kt`, `log/ResumeRefusedTest.kt`, `log/ResumeUnsettledTest.kt`,
+`log/ResumePlayOnTest.kt`, `log/ResumeDefeatTest.kt`, `log/ReplayTest.kt`, `log/ReplayRefusedTest.kt`,
+`log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt`.
