@@ -711,3 +711,45 @@ omens), `fixtures/WatchedDice.kt`, `start/SeedTest.kt`, `start/OpeningTest.kt`, 
 `fixtures/Crossing.kt` (the crossing is an `Adventure<Nothing, Nothing, Nothing, Nothing>`; `slug` and `sceneId`
 internal), `fixtures/WatchedSystem.kt` (remembers the rolls of each setup), and every `Game(system)` in the fold's
 tests is `Game(system, crossing)`.
+
+## Slice 18
+
+What slice 18 (settling) reshaped or added. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `run.state.RunEvent.DiceRolled(dice)`, a class | `DiceRolled(rolls: List<Dice.Roll>, dice: RngState)`, a data class with a private constructor; its companion's `invoke` copies the rolls; refuses no rolls |
+| `RunEvent.RunStarted`, `RunEvent.FramePushed`, `Happened.OfRun`, `Happened.OfStory`, `Happened.OfSystem`, classes compared by identity | data classes |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `settle(run, start, startEvents)` (`engine/run/turn.ts`) | `fun Game<…>.settle(state: GameState<S, F, R, E>, events: List<Happened<S, F, R, E, V>>): Turn<S, F, R, E, V>` (`run.turn`, an extension) |
+| `StepResult { state, events, pending }` | `run.turn.Turn<S, F, R, E, V>(state, events, pending: Pending<F, R>?)`, its constructor internal; copies its events |
+| `pending: Decision \| null`, any decision | `run.turn.Pending<F, R>` (sealed): `OfStory(decision: Decision<StoryFrame.ResolveChoice, Resume<…>>)`, `OfSystem(decision: Decision<F, R>)`, data classes |
+| `handle(popFrame, work)` | the private `worked(dice, result)`: popped, `DiceRolled` when it rolled, the system's occurrences, the story's events, the director when told of a `GmOpportunity`, then `made.next` and the story's frames pushed last first |
+| `systemContext(dice, current, ask)` handed to a story effect, `resolveCheck`, `startEncounter`, a predicate | `run.turn.SystemRules<S, C, N, F, E, P, V, R>(system, state, dice)`, internal, a `story.scene.Rules<E, P, C, N, SystemResult<V, F, R>>`; a check's `made` is `SystemResult(result.events, result.next)` |
+| `waitingDecision(run, state)` in the loop | inside `settle`: a `Stacked.Waiting` on top stops the run on its decision; with a story frame or nothing on top, `system.nextDecision(state)` is asked first and any decision it gives stops the run (the policy is slice 20) |
+| `storyDecision(run, state)` `{ kind: "ended", reason }` | `StoryDecision.Ending` or `DeadEnd` recorded as `StoryEvent.AdventureEnded(EndReason.Ending or DeadEnd)` |
+| `MAX_WORK_PER_STEP = 10_000` and its message | `WORK_LIMIT` (private), the same message, thrown as an `IllegalStateException` |
+| `opensDirector`: any produced event of kind `gmOpportunity` | `made.events` holding `Occurrence.Told(NarrativeEvent.GmOpportunity)`; the director is pushed under all that comes next |
+
+### Test sources
+
+New in `domain/run`: `fixtures/Story.kt` (effects, frames and story events by slug: `setFlag`, `goto`, `adjust`,
+`advance`, `adjustAttitude`, `reveal`, `startEncounter`, `gainLuck`, `effects`, `toDo(vararg)`, `afterEncounter`,
+`DIRECTOR`, `flagSet` and the rest), `fixtures/Trace.kt` (`popped`, `rolled`, `pushed`, `story`, `system`),
+`fixtures/Fights.kt` (`foes`, `cost`), `fixtures/Croupier.kt` (the croupier, a scripted rule system: `Tally`, `Marked`,
+`Call`, `CroupierFrame`, `Raise`, `cashIn`, and the records `Applied`, `Resolved`, `Started`, `Asked`),
+`fixtures/Casino.kt` (the casino, `GOBLIN`), `fixtures/GoblinAmbush.kt` and `fixtures/HauntedHouse.kt` (the two d6
+fixture adventures, by hand), `fixtures/Answering.kt` (`started`, `answered`, `answering`: a test driver that pushes
+the answered decision's frame and settles), `fixtures/Shown.kt` (a pending decision as a line), and the tests
+`turn/SettleOpeningTest.kt`, `turn/SettleGoblinAmbushTest.kt`, `turn/SettleHauntedHouseTest.kt`,
+`turn/SystemRulesTest.kt`, `turn/SettleOrderTest.kt`, `turn/SettleSystemDecisionTest.kt`, `turn/SettleStopsTest.kt`,
+`turn/TurnTest.kt`, `turn/PendingTest.kt`, `state/RunEventEqualityTest.kt`, `state/HappenedEqualityTest.kt`. Changed:
+`fixtures/Caravan.kt` (the riders and their beat, behind `riders`; its effects from `Story.kt`),
+`fixtures/WatchedSystem.kt` (counts the decisions it is asked for), `state/GameRunEventsTest.kt` (`DiceRolled` with a
+roll).

@@ -23,6 +23,8 @@ import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
 import com.yonatankarp.reroll.run.state.Stacked
+import com.yonatankarp.reroll.run.turn.Pending
+import com.yonatankarp.reroll.run.turn.Turn
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryDecision
 import com.yonatankarp.reroll.story.frame.StoryFrame
@@ -88,7 +90,10 @@ val architectureSettings = Settings(
         ),
         View(
             "game state",
-            listOf(Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class),
+            listOf(
+                Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class, Turn::class,
+                Pending::class,
+            ),
         ),
     ),
 )

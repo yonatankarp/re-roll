@@ -98,7 +98,7 @@ flowchart TB
 |---|---|---|
 | Desktop app | planned, not yet sliced | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
-| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; `domain/run` built in part (a run's state, the fold and the opening); the rest planned | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` built; `domain/run` built in part (a run's state, the fold, the opening and settling); the rest planned | section 3 |
 | Content folders | the folders exist; reading them is planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
@@ -113,7 +113,7 @@ flowchart BT
     subgraph layer_domain["Domain"]
         kernel["domain/kernel<br/>module · built<br/>the rule-system seam and the shared vocabulary: ids, versions, dice, plugins, content"]
         story["domain/story<br/>module · built<br/>adventures and scenes: the adventure, story state and events, story frames"]
-        run["domain/run<br/>module · built in part<br/>a run of the game: its state and its opening built; the turn and the log planned"]
+        run["domain/run<br/>module · built in part<br/>a run of the game: its state, its opening and settling built; answering, the system's own turns and the log planned"]
     end
     subgraph layer_application["Application"]
         app["application<br/>module · planned<br/>use cases and the ports they need"]
@@ -171,7 +171,7 @@ in `domain/story`'s and `domain/run`'s build files, not edges of main code, and 
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
 | `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
-| `domain/run` | built in part at `d04d708`: `run.state` (slice 16) and `run.start` (slice 17); the turn and the log, slices 18 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17]; [18][p18] to [21][p21] |
+| `domain/run` | built in part: `run.state` (slice 16), `run.start` (slice 17) and settling in `run.turn` (slice 18); answering, the system's own turns and the log, slices 19 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17], [18][p18]; [19][p19] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
 | `adapters/save-json` | planned, slice 28; depends on `application` | [28][p28] |
@@ -238,7 +238,9 @@ flowchart BT
         subgraph module_domain_run["A run of the game — domain/run"]
             package_run_start["start"]
             package_run_state["state"]
+            package_run_turn["turn"]
             package_run_start --> package_run_state
+            package_run_turn --> package_run_state
         end
         subgraph module_domain_story["Adventures and scenes — domain/story"]
             package_story_adventure["adventure"]
@@ -437,29 +439,32 @@ What each D&D package imports from the kernel (built, `9070256`); packages not l
 `character`, `creature`, `state`, `combat`, `system`) is a target: `content`, `combat` and `system` do not exist yet,
 and eleven packages that it does not list do.
 
-### 3.6 `domain/run`: packages (built, `d04d708`), and the planned packages
+### 3.6 `domain/run`: packages (built, slice 18), and the planned packages
 
 ```mermaid
 flowchart BT
     run_state["run.state<br/>package · built<br/>the game, its state, its events, the fold: Game, GameState, Stacked, RunEvent, Happened"]
     run_start["run.start<br/>package · built<br/>the opening of a run: Seed, Game.opening"]
+    run_turn["run.turn<br/>package · built in part<br/>settling: Game.settle, Turn, Pending, SystemRules; answering and the system's own turns planned"]
 
     run_start --> run_state
+    run_turn --> run_state
 ```
 
-What each run package imports from the story and the kernel (built, `d04d708`):
+What each run package imports from the story and the kernel (built, slice 18):
 
 | Package | Story packages | Kernel packages |
 |---|---|---|
 | `run.start` | `story.frame` | `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
 | `run.state` | `story.adventure`, `story.frame`, `story.state` | `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
+| `run.turn` | `story.frame`, `story.scene`, `story.state` | `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
 
 The plan names the packages below. It does not say how they depend on each other, so no edge is drawn: the slice
 that builds a package records its edges here.
 
 | Module | Package | Holds | Plan |
 |---|---|---|---|
-| `domain/run` | `run.turn` | settling, `SystemRules`, `Input`, `step`, `pending`, the system's own turns | [18][p18], [19][p19], [20][p20] |
+| `domain/run` | `run.turn` (settling built, slice 18) | `Input`, `step`, `pending`, `start`, the system's own turns | [19][p19], [20][p20] |
 | `domain/run` | `run.log` | `LogEntry`, fold and replay, `Save`, resume | [21][p21] |
 | `application` | `play` | `Table`, `Session`, `BoundTable`, `BoundSession`, `SeedSource`, the play use cases | [22][p22] |
 | `application` | `content` | `ContentSource` | [22][p22] |
@@ -494,6 +499,8 @@ run.start -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.en
              kernel.system, run.state, story.frame
 run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
              story.adventure, story.frame, story.state
+run.turn -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.system,
+            run.state, story.frame, story.scene, story.state
 story.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.system, story.finding, story.party,
                    story.scene, story.state
 story.finding -> kernel.check, kernel.encounter, story.scene
@@ -554,9 +561,9 @@ flowchart LR
         st["SaveStore<br/>driven port · planned"]
     end
     subgraph dom["domain"]
-        game["Game<br/>domain/run · built in part<br/>one system with one adventure: the fold and the opening built; step and settle planned"]
+        game["Game<br/>domain/run · built in part<br/>one system with one adventure: the fold, the opening and settle built; step planned"]
         rules["Rules<br/>story port · built<br/>what the story asks of the rule system"]
-        sysrules["SystemRules<br/>domain/run · planned<br/>Rules over a GameSystem, a state and the dice"]
+        sysrules["SystemRules<br/>domain/run · built<br/>Rules over a GameSystem, a state and the dice"]
         seam["GameSystem<br/>kernel seam · built<br/>the plugin port a rule system implements"]
     end
     subgraph driven["Driven adapters and rule systems"]
@@ -582,8 +589,8 @@ flowchart LR
     bound -.-> game
     bound -.-> sf
     game --> seam
-    sysrules -.->|"implements"| rules
-    sysrules -.-> seam
+    sysrules -->|"implements"| rules
+    sysrules --> seam
     d6 -->|"implements"| seam
     dndsys -.->|"implements"| seam
     yaml -.->|"implements"| cs
@@ -597,7 +604,7 @@ flowchart LR
     root -.->|"binds"| bound
 
     classDef planned stroke-dasharray: 5 5
-    class botd,uid,uc,tbl,bound,cs,ss,sf,st,sysrules,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
+    class botd,uid,uc,tbl,bound,cs,ss,sf,st,yaml,sysfiles,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
 ```
 
 | Port or seam | Kind | Implemented by | Status | Plan |
@@ -609,7 +616,7 @@ flowchart LR
 | `SaveFormat` (typed) | driven port, held by the `BoundTable` | `JsonSaveFormat` with a system's `SystemJson` | planned | [23][p23], [28][p28] |
 | `SaveStore` | driven port | `FileSaveStore` | planned | [23][p23], [28][p28] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
-| `Rules` | the story's port to the rule system | `SystemRules` | port built, adapter planned | [18][p18] |
+| `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
 | `SystemFiles` | typed seam of the YAML adapter | `D6Files`; D&D's file adapter | planned | [25][p25], [27][p27], [D&D 5.2][dyaml] |
 | `SystemJson` | typed seam of the JSON adapter | `D6Json`; D&D's is not planned | planned | [28][p28], [29][p29] |
 
@@ -627,7 +634,7 @@ them:
 |---|---|---|
 | `GameSystem` (kernel) | the seam, generic in all eight | built |
 | `Adventure` (story) | generic in effect, predicate, check and encounter | built |
-| `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start` | built, [16][p16], [17][p17] |
+| `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start`, settling an extension in `run.turn` | built, [16][p16], [17][p17], [18][p18] |
 | `BoundTable`, `BoundSession` (`application`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter | planned, [22][p22] |
 | `SystemFiles`, `SystemJson` (adapters) | one typed seam in each file adapter, implemented once per system | planned, [25][p25], [28][p28] |
 | the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight | planned, [31][p31] |
@@ -660,7 +667,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | Module | Packages |
 |---|---|
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
-| `domain/run` | [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md) |
+| `domain/run` | [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `testing/system-d6` | [`testing.d6`](classes/testing/system-d6/testing.d6.md) |
 <!-- end generated: index -->
@@ -1055,8 +1062,10 @@ classDiagram
 
 `domain/run`'s game state, built: `Game`, which holds the system and the adventure and folds what happens; `GameState`;
 what waits on its stack (`Stacked`); the run's own events (`RunEvent`); the three families the fold takes
-(`Happened`); and the `Seed` a run is opened from (slices [16][p16] and [17][p17]). The opening itself,
-`Game.opening(seed, chosen)`, is an extension function in `run.start`, not a class, so it has no box.
+(`Happened`); the `Seed` a run is opened from; and where a run stands once settled (`Turn`) with the decision it
+stopped on (`Pending`) (slices [16][p16], [17][p17] and [18][p18]). The opening, `Game.opening(seed, chosen)`, and
+settling, `Game.settle(state, events)`, are extension functions in `run.start` and `run.turn`, not classes, so they have
+no box; `SystemRules` is internal to `run.turn` and is drawn on its package's page.
 
 <!-- generated: game state -->
 ```mermaid
@@ -1078,27 +1087,46 @@ classDiagram
         <<sealed interface>>
     }
     class `Happened.OfRun`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
         +event: RunEvent#lt;S, F, R, E#gt;
     }
     class `Happened.OfStory` {
+        <<data>>
         +event: StoryEvent
     }
     class `Happened.OfSystem`~out V : SystemEvent~ {
+        <<data>>
         +occurrence: Occurrence#lt;V#gt;
+    }
+    class `Pending`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
+        <<sealed interface>>
+    }
+    class `Pending.OfStory` {
+        <<data>>
+        +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
+    }
+    class `Pending.OfSystem`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
+        <<data>>
+        +decision: Decision#lt;F, R#gt;
     }
     class `RunEvent`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
         <<sealed interface>>
     }
     class `RunEvent.DiceRolled` {
+        <<data>>
         +dice: RngState
+        +invoke(rolls: List#lt;Dice.Roll#gt;, dice: RngState)$ RunEvent.DiceRolled
+        +rolls: List#lt;Dice.Roll#gt;
     }
     class `RunEvent.FramePopped` {
         <<data object>>
     }
     class `RunEvent.FramePushed`~out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
         +frame: Stacked#lt;F, R, E#gt;
     }
     class `RunEvent.RunStarted`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
         +state: GameState#lt;S, F, R, E#gt;
     }
     class `Seed` {
@@ -1119,9 +1147,16 @@ classDiagram
         <<data>>
         +decision: Decision#lt;F, R#gt;
     }
+    class `Turn`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        +events: List#lt;Happened#lt;S, F, R, E, V#gt;#gt;
+        +pending: Pending#lt;F, R#gt;?
+        +state: GameState#lt;S, F, R, E#gt;
+    }
     `Happened` <|.. `Happened.OfRun` : Happened#lt;S, F, R, E, Nothing#gt;
     `Happened` <|.. `Happened.OfStory` : Happened#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Happened` <|.. `Happened.OfSystem` : Happened#lt;Nothing, Nothing, Nothing, Nothing, V#gt;
+    `Pending` <|.. `Pending.OfStory` : Pending#lt;Nothing, Nothing#gt;
+    `Pending` <|.. `Pending.OfSystem` : Pending#lt;F, R#gt;
     `RunEvent` <|.. `RunEvent.DiceRolled` : RunEvent#lt;Nothing, Nothing, Nothing, Nothing#gt;
     `RunEvent` <|.. `RunEvent.FramePopped` : RunEvent#lt;Nothing, Nothing, Nothing, Nothing#gt;
     `RunEvent` <|.. `RunEvent.FramePushed` : RunEvent#lt;Nothing, F, R, E#gt;
@@ -1133,14 +1168,17 @@ classDiagram
     `Happened.OfRun` --> `RunEvent` : event
     `RunEvent.FramePushed` --> `Stacked` : frame
     `RunEvent.RunStarted` --> `GameState` : state
+    `Turn` --> `GameState` : state
+    `Turn` --> `Happened` : events
+    `Turn` --> `Pending` : pending
 ```
 <!-- end generated: game state -->
 
 ## 6. One turn
 
 From the player's answer to the next decision, as the plan's slices 16 to 23 describe it and as far as the built
-story, seam and run fix it. In `domain/run` the fold (16) and the opening (17) are built; the rest of it and all of
-`application` are planned. Notes marked **open** are where the
+story, seam and run fix it. In `domain/run` the fold (16), the opening (17) and settling (18) are built; answering,
+the policy's answers and the log, and all of `application`, are planned. Notes marked **open** are where the
 plan does not say; they are left for the slice named, not decided here.
 
 ```mermaid
@@ -1150,7 +1188,7 @@ sequenceDiagram
     participant UC as AnswerDecision use case (planned, 22)
     participant Sess as Session, BoundSession (planned, 22)
     participant Game as Game.step (planned, 19)
-    participant Settle as Game.settle (planned, 18 and 20)
+    participant Settle as Game.settle (built, 18; the policy planned, 20)
     participant Sys as GameSystem seam (built)
     participant Story as Adventure.run and offer (built)
     participant Fold as Game.apply, the fold (built, 16)
@@ -1168,34 +1206,32 @@ sequenceDiagram
         Game->>Game: the decision's answered(option) gives the frame its resume names
         Note over Game: open (19): which run events the answer itself records
         Game->>Settle: settle(state, events so far)
-        loop one piece of work at a time, until a decision waits for the player or the story has ended, at most 10,000
+        loop one piece of work at a time, each folded before the next, until a decision stops it or the story has ended, at most 10,000
             alt a system frame on top
                 Settle->>Sys: runFrame(frame, state, dice)
                 Sys-->>Settle: SystemResult: occurrences, then what comes next
-            else no system frame on top
-                Settle->>Sys: nextDecision(state), the system's own turns (20)
-                alt a decision for an actor who is not the player
-                    Settle->>Sys: decidePolicy(decision, state, dice)
-                    Sys-->>Settle: an option, the step's dice recorded
-                else a decision for the player
-                    Note over Settle,Sys: open (20): where it is put to wait, and that the step stops there
+            else a system's decision waiting on top
+                Note over Settle: the run stops on it: Pending.OfSystem
+            else a story frame on top, or nothing
+                Settle->>Sys: nextDecision(state), the system's own turns
+                alt a decision
+                    Note over Settle,Sys: the run stops on it: Pending.OfSystem (18). A decision for an actor who is not the player is answered by decidePolicy(decision, state, dice) instead (planned, 20)
                 else no decision, a story frame on top
                     Settle->>Story: run(frame, story state, SystemRules, dice)
-                    Story->>Sys: through SystemRules (18): applyEffect, resolveCheck, startEncounter, holds
+                    Story->>Sys: through SystemRules (18): applyEffect, resolveCheck, startEncounter, holds, with the state and the piece's dice
                     Sys-->>Story: SystemResult, kept whole as what the system made
                     Story-->>Settle: StoryResult: what the system made, the story's events, its frames
                 else no decision, the stack empty
-                    Settle->>Story: offer(story state, rules)
-                    Story-->>Settle: a decision for the player, or Ending or DeadEnd, which becomes AdventureEnded
+                    Settle->>Story: offer(story state, SystemRules)
+                    Story-->>Settle: a decision for the player, which stops the run (Pending.OfStory), or Ending or DeadEnd, which becomes AdventureEnded
                 end
             end
-            Settle->>Fold: in order: FramePopped, DiceRolled if it rolled, the system's events before the story's, the director after a GmOpportunity, frames pushed last first
+            Settle->>Fold: in order: FramePopped, DiceRolled(rolls, dice) if it rolled, the system's events before the story's, the director after a GmOpportunity, then the system's next above the story's frames, pushed last first
             Fold->>Fold: OfRun to the run's state, OfStory and Told EncounterEnded to StoryState, Own to applyEvent
             opt Told PartyDefeated (20)
                 Settle->>Fold: AdventureEnded(Defeat)
             end
         end
-        Note over Settle,Fold: open (18): folding each piece before the next follows from one piece at a time, not stated in words
         Settle-->>Game: Turn(state, events, pending)
         Game-->>Sess: Stepped(turn)
         Sess->>Sess: keeps the input, the log gains LogEntry(input, events) (21)
@@ -1220,11 +1256,12 @@ What the steps rest on:
   the system and the adventure, `GameState`, `Stacked` (`Story`, `System`, `Waiting`), `RunEvent`, `Happened` and
   the fold, `Game.apply` ([16][p16]); `Seed` and the opening,
   `Game.opening`, which gives `RunStarted` with the start scene's entry at the bottom of the stack and each variant's
-  frame above it, and settles nothing ([17][p17]).
-- **Planned:** `settle`, `SystemRules`, the
-  order of what a piece of work records, the work limit ([18][p18]); `Input`, `pending`, `step`, `start`
-  ([19][p19]); `nextDecision`, the policy and the loop's reaction to `PartyDefeated` ([20][p20]); `LogEntry`, replay
-  and `Save` ([21][p21]); `Session` and `AnswerDecision` ([22][p22]); `SaveRun` ([23][p23]).
+  frame above it, and settles nothing ([17][p17]); `Game.settle`, `Turn`, `Pending` and `SystemRules`: one piece of
+  work at a time, each folded before the next, the order of what a piece records, a decision of the system's asked
+  for whenever its own frame is not on top, the endings and the work limit ([18][p18]).
+- **Planned:** `Input`, `pending`, `step`, `start` ([19][p19]); the policy's answer for an actor who is not the
+  player and the loop's reaction to `PartyDefeated` ([20][p20]); `LogEntry`, replay and `Save` ([21][p21]);
+  `Session` and `AnswerDecision` ([22][p22]); `SaveRun` ([23][p23]).
 - **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
   whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
   [Later][s145]).
@@ -1310,4 +1347,6 @@ Gaps in the plans, with no issue yet:
   (slice 31).
 - How the planned packages of `domain/run`, `application` and the adapters depend on each other.
 - In one turn: how an option becomes an `Input` and what `BoundSession` holds (22); what an answer records (19);
-  where a player's decision from `nextDecision` waits and whether the step stops there (20); folding piece by piece, stated only by implication (18).
+  where a decision from `nextDecision` for an actor who is not the player is answered (20). Settled by slice 18: a
+  player's decision from `nextDecision` stops the run without waiting on the stack, and each piece is folded before
+  the next.
