@@ -938,3 +938,41 @@ seed. New in `application`: the fakes `fixtures/KeptSaves.kt` (a `SaveFormat`) a
 `SaveStore`), `fixtures/Saving.kt` (`Keeping`, `Restored.session`, `refusal`, `unplayable`), and the tests
 `save/SaveRunTest.kt`, `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`,
 `save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt`.
+
+Slice 23's validator round added `Resumption.Finding.Damaged` (`run.log`): the old engine's "The save is damaged",
+given by `Game.resume` for a log the rules or the adventure refuse to take up. New in `domain/run`'s tests:
+`log/ResumeDamagedTest.kt`; in `application`'s: `save/LoadRunSeedTest.kt`.
+
+## Slice 24
+
+What slice 24 (the first adapter: plugin manifests read from YAML, and the scan of plugin roots) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `class Issue(plugin, file, message)` (`kernel.content`) | `data class Issue(…)`: the scan's issues are compared as lists |
+
+### New in main code
+
+New module `adapters/content-yaml`, package `com.yonatankarp.reroll.yaml.plugin`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `scanPlugins(storage, roots)` (`engine/run/loader.ts`) over a `Storage` | `fun scanPlugins(storage: Path, roots: List<String>): Catalog` (JVM): files are named relative to `storage` |
+| `Catalog { plugins, issues }` | `Catalog`: `installed` (every manifest read, a later copy of an id too, in scan order: what `Selection.of` takes), `adventures` (the ids whose first copy is in `adventures/`), `findings` |
+| the scan's issues, each `{ plugin, file, message }` | `Catalog.Finding`, sealed, each with its `issue: Issue`: `Symlink`, `StrayFile`, `FileTypeNotAllowed`, `NoManifest`, `Unreadable(reason)`, `Malformed(flaw)`, `IdNotFolder(id)`, `KindNotFolder(kind, folder)`, `InstalledTwice(alsoAt)` |
+| `KIND_FOLDERS` | `enum KindFolder(word, kind)`: `Rules`, `Adventures`; `worlds/` is not scanned (Later) |
+| a manifest's `kind` | `enum Kind(word)`: `Rules`, `Adventure`, `World` (read only to be refused: no folder holds one) |
+| `PluginManifestSchema.safeParse` and `zodIssues` | internal `ManifestRead.of(yaml)`: `Written(kind, manifest)`, `World(id)` or `Refused(flaws)`, each a `Flaw(at, problem)` |
+| zod's issue messages for a manifest | `Problem`, sealed: `WrongShape(expected, received)` over `enum Shape`, `NotPluginId`, `NotVersion`, `NotCaretRange`, `NotSystemRequirement`, `NotDistribution`, `NoSuchKind`, `UnknownKeys(keys)` |
+| `parse` of the `yaml` package | internal `YamlDocument.of(text)`: `Read(yaml)` or `Unreadable(reason)`, over the internal tree `Yaml` (`Mapping`, `Sequence`, `Text`, `Number`, `TrueOrFalse`, `Nothing`) |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `Manifests.kt` (`TOME`, `tomeWith`, `tomeWithout`, `manifestOf`,
+`flawsOf`, `keptOf`), `ManifestShapeTest.kt`, `ManifestPatternTest.kt`, `ManifestKindTest.kt`, `ManifestKeysTest.kt`,
+`ManifestKeptTest.kt`, `ManifestVersionTest.kt`, `YamlDocumentTest.kt`; `jvmTest`: `Storage.kt` (`aStorage`, a folder
+of roots written for one test; `Catalog.issues()`, `installedSeen()`), `MainAndExtra.kt`, `ScanOrderTest.kt`,
+`ScanSelectionTest.kt`, `ScanFilesTest.kt`, `ScanManifestTest.kt`, `ScanCopiesTest.kt`, `ShippedPluginsTest.kt`.

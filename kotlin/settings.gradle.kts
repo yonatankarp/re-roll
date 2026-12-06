@@ -50,12 +50,20 @@
 //                     adventure and a name; a table loads the text, taking the run up where it stood, or refuses it.
 //                     The use cases: SaveRun and LoadRun.
 //                     Depends on domain/run (and so the domain) only; its tests also use testing/system-d6.
+//   adapters/content-yaml
+//                     Driven adapter: plugins read from YAML files, the only place YAML appears.
+//                     plugin: scanPlugins scans the roots of a storage, root by root, rules/ before adventures/, each
+//                     folder in the order of its files' paths, for plugins, and reads each plugin.yaml into a Catalog:
+//                     every manifest read, a later copy of an id too, which is what choosing a run's plugins takes;
+//                     the adventures there are; and a typed finding, in the old engine's words, for each file a plugin
+//                     may not hold and each manifest that is not one of its folder. The file scan is JVM code.
+//                     Depends on domain/kernel only for now; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
-//   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format
-//                     appears.
+//   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
+//                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
 //                     The YAML manifest adapter reports "only an adventure can set precedence": the manifest model
 //                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
@@ -77,5 +85,6 @@ include(":domain:kernel")
 include(":domain:story")
 include(":domain:run")
 include(":application")
+include(":adapters:content-yaml")
 include(":testing:system-d6")
 include(":tools:architecture")

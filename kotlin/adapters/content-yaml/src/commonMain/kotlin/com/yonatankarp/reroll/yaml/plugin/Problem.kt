@@ -1,0 +1,41 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+/** What is wrong with one value of a manifest, in the words its author is told. */
+sealed interface Problem {
+    val message: String
+
+    data class WrongShape(val expected: Shape, val received: Shape) : Problem {
+        override val message: String get() = "Invalid input: expected ${expected.word}, received ${received.word}"
+    }
+
+    data object NotPluginId : Problem {
+        override val message: String get() = "Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/"
+    }
+
+    data object NotVersion : Problem {
+        override val message: String get() = "must be x.y.z"
+    }
+
+    data object NotCaretRange : Problem {
+        override val message: String get() = "must be a caret range such as ^1"
+    }
+
+    data object NotSystemRequirement : Problem {
+        override val message: String get() = "must look like system-id@^1"
+    }
+
+    data object NotDistribution : Problem {
+        override val message: String get() = "Invalid option: expected one of \"shipped\"|\"private\""
+    }
+
+    data object NoSuchKind : Problem {
+        override val message: String
+            get() = "Invalid discriminator value. Expected ${Kind.entries.joinToString(" | ") { "'${it.word}'" }}"
+    }
+
+    /** Keys a map may not have, in the order written. */
+    class UnknownKeys internal constructor(val keys: List<String>) : Problem {
+        override val message: String
+            get() = "Unrecognized key${if (keys.size > 1) "s" else ""}: ${keys.joinToString(", ") { "\"$it\"" }}"
+    }
+}

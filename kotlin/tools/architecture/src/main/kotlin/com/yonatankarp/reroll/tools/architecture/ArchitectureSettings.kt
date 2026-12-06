@@ -82,6 +82,7 @@ val architectureSettings = Settings(
         "domain/story" to "Adventures and scenes",
         "domain/run" to "A run of the game",
         "application" to "Use cases and their ports",
+        "adapters/content-yaml" to "Plugins read from YAML files",
         "testing/system-d6" to "The d6 rule system for tests",
     ),
     hiddenMembers = listOf(

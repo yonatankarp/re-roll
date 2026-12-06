@@ -2013,7 +2013,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
-slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29) and slice 23 (section 30).
+slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30)
+and slice 24 (section 31).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2475,6 +2476,11 @@ said in the words a player is told).
 
 #### 24. adapters/content-yaml: manifests and scanning
 
+**Built: section 31, which says where it differs from the lines below** (the YAML library is snakeyaml-engine-kmp;
+the module depends on `domain/kernel` only until 26 implements `ContentSource`; `kind` stays in the adapter, read by
+the scan's folder check and `Catalog.adventures`, and the manifest model does not gain it; `ContentSource.adventures()`
+is 26's, since `open` is, and it hands on `Catalog.adventures`; `Issue` is a data class).
+
 - Module `adapters/content-yaml` (new; depends on `application`), package `yaml.plugin`. JVM file access.
   The YAML library is chosen here and enters `libs.versions.toml`.
 - Roots, the kind folders (`rules/`, `adventures/`), folder equals id, kind equals folder, `plugin.yaml` to
@@ -2526,7 +2532,8 @@ said in the words a player is told).
   two choices with one id, a blank result name, a party that cannot be filled), and each story `Finding`.
 - Keys only the UI reads (`title`, `blurb`, `levels`, `art`, `ambience`, `rest`, an NPC's name, a clock's label) are
   read against the TS schema and dropped.
-- Implements `ContentSource.open`: scan, select, load the library with the adventure's references, build the
+- Implements `ContentSource`: `adventures()` hands on the scan's `Catalog.adventures` (slice 24, section 31), and
+  the module then depends on `application`. `open`: scan, select, load the library with the adventure's references, build the
   adventure, hand the `Game` to the binder the composition root gave for that system (14.1), return the `Table`.
 - Owed by slice 12 (section 18): each `Selection.Finding` rendered as the TS issue (the table in section 18 has the
   words, the plugin each is reported under, `file` null, and `SdkNotMet`'s "found" as `SDK_VERSION`); a
@@ -2619,10 +2626,10 @@ said in the words a player is told).
 | `SystemSetting`, `RunSetup.settings`, `RunSetup.Member` (was `PartyMember`) (2) | 9, 17 (built, 24: the opening resolves the settings and fills the party) |
 | a system's `version` (2) | 12 (built: `SystemDefinition.version`, read by `Selection.of`) |
 | `ActorId.toString` (2) | with the first message that prints an actor; none planned |
-| the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (`kind`, the YAML and its defaults) |
+| the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (built, 31: the YAML and its defaults, `requires: []`; `kind` read by the scan and kept in the adapter) |
 | "only an adventure can set precedence" (2) | Later, with precedence |
-| `Issue` a data class (2) | 24 |
-| manifest oracle rows (5) | 24 |
+| `Issue` a data class (2) | 24 (built, 31: the scan's issues are compared as lists) |
+| manifest oracle rows (5) | 24 (built, 31: every row of section 5, and more, from `slice24/oracle-manifest.ts`; the precedence row is Later) |
 | `Asked`, `ask`, the replay frame (2) | Later (S11), with the policy's answer to such a question (below) |
 | `Decision.revisable`, `SystemSetting.undo`/`variant` (2) | Later (session layer) |
 | `Decision.policy` (2) | Later (S7) |
@@ -2632,7 +2639,7 @@ said in the words a player is told).
 | `precedence`, `edition` hooks (2) | Later (S12) |
 | `world.ts` (2) | Later |
 | blocking ports (0.3, 4) | stays: `shortcut`, Later |
-| data-plugin YAML keeps its shape (0.3) | 24 to 27 |
+| data-plugin YAML keeps its shape (0.3) | 24 to 27 (24 built, 31: `plugin.yaml` as the old engine reads it) |
 | zod defaults supplied by the adapter (6) | 26 |
 | failed constructions and `Int` as issues (6) | 26 |
 | scene `art`, `AssetPath`, "missing asset" (6, 8) | Later (UI) |
@@ -2690,9 +2697,9 @@ said in the words a player is told).
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
-| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24: the scan's "kind … does not belong in …/" is its first reader; 26 reads which plugin is the adventure |
-| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24: the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included. 26: renders the finding with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, and does not add the scan's own issue for it a second time |
-| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`, where TS keeps the text `01.0.0`), and a number too large for an `Int` is refused where the TS pattern accepts it (18, validator round) | 24: checks that no manifest it reads is printed differently from the TS or refused, or keeps the text. No manifest under `plugins/` or `tests/fixtures` has either |
+| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24 (built, 31: the scan's "kind … does not belong in …/" and `Catalog.adventures` read it; `world` too, read only to be refused); 26 reads which plugin is the adventure |
+| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24 (built, 31): the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included, and keeps its own `InstalledTwice` finding with the folder of the first copy (`ScanOrderTest`, `ScanSelectionTest`). 26: renders the finding with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, and does not add the scan's own issue for it a second time |
+| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`, where TS keeps the text `01.0.0`), and a number too large for an `Int` is refused where the TS pattern accepts it (18, validator round) | 24 (settled, 31): the text is not kept; zeros before a number are dropped (`ManifestVersionTest`), a number past `Int` is refused with the old words for a bad value (`version: must be x.y.z`, and the range's and the system's), each a recorded difference; `ShippedPluginsTest` checks that every manifest under `plugins/` and `tests/fixtures` prints as written |
 | TS puts a plugin's scan issues in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26 |
 | the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26 |
 | each `Selection.Finding` as an `Issue` with the TS words (18) | 26 |
@@ -2705,9 +2712,9 @@ said in the words a player is told).
 | derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
 | `Registry.contentIds`: the ids that play, by precedence then id (19) | Later, with precedence |
 | `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
-| a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24: checks no manifest it reads is printed differently from the TS, or keeps the text |
+| a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24 (settled, 31, as the row above: `^01` reads as `^1`, a range number past `Int` is refused; the shipped manifests print as written) |
 | the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
-| the order `Selection.of` is handed the installed plugins in (18, 19, validator round) | 24: every copy, in scan order: root by root as the roots are given, in each root `rules` before `adventures`, in each of those the folders as the storage lists them |
+| the order `Selection.of` is handed the installed plugins in (18, 19, validator round) | 24 (built, 31): every copy, in scan order: root by root as the roots are given, in each root `rules` before `adventures`, in each of those the folders in the order of their files' paths, code unit by code unit (`a-b/` and `a.b/` before `a/`), as the storage lists them (`ScanOrderTest`) |
 | a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25: the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration in that plugin, which gives the file; a `NotOwn` is matched the same way, by its place among the plugin's entries of that id. Entries are handed over in listing order, never sorted |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
@@ -7163,3 +7170,245 @@ Run 243 (was 242: one added), application 111 (was 110: two added, one removed).
 - Loading asks `nextDecision` (and `holds`) twice, once to see the run settled and once for the decision the session
   waits on: a D&D system must answer both from the state alone.
 - Nothing of the seam changed.
+
+## 31. Slice 24 in detail
+
+The first adapter: `adapters/content-yaml`, package `yaml.plugin`. It scans the roots of a storage for plugins and
+reads each plugin's `plugin.yaml` into the kernel's `PluginManifest`, with a typed finding, in the old engine's words,
+for every file a plugin may not hold and every manifest that is not one of its folder. What it gives is what
+`Selection.of` takes. Content entries (25) and adventures (26) are later. Oracles, in
+`/private/tmp/claude-501/s/881077021664/scratchpad/slice24/`, each run with Node 26 over the old engine's source:
+
+- `oracle-scan.ts` over `cases-scan.json` (output `oracle-scan.out`): `scanPlugins` and `loadRun`
+  (`engine/run/loader.ts`) through `createNodeStorage` (`engine/platform/node/storage.ts`) over real folders the
+  script writes in a temporary directory, the same layouts the Kotlin tests write: six cases (the order across two
+  roots and back, a cluttered kind folder, manifests broken every way, copies across three roots, a root with no kind
+  folders). The storage's `read` is wrapped to log the order manifests are met in, so the copies the old catalog
+  drops can be placed. With `repo` (`oracle-shipped.out`) it scans the repository's `plugins` and `tests/fixtures`,
+  apart and together.
+- `oracle-manifest.ts` and `oracle-more.ts` (`oracle-manifest.out`, `oracle-more.out`): `parse` of the `yaml`
+  package and `PluginManifestSchema.safeParse` over 89 manifests, each issue as `path: message`.
+- `probe-zod.ts`, `probe-yaml.ts`: the first look at zod's messages and the `yaml` package's edges.
+
+### The YAML library
+
+**snakeyaml-engine-kmp** (`it.krzeminski:snakeyaml-engine-kmp` 5.0.0, Maven Central, October 2026), in
+`libs.versions.toml`. A Kotlin Multiplatform port of snakeyaml-engine (JVM, JS, Wasm and native), kept up by its
+author and used under kaml. It reads YAML 1.2 with its core schema, as the old engine's `yaml` package does, so
+`yes` and `2001-12-14` are text, `~`, `null`, `True`, `0x1F`, `.inf` and `.NaN` are not, and it gives the composed
+tree with each scalar's resolved tag, so a quoted `"123"` is text and a plain `123` a number: what "expected string,
+received number" needs. The reading of text is common code; only the file scan is JVM code (`java.nio.file`: symlinks
+are reported, never followed, which no multiplatform file API tells apart today).
+
+Considered: **kaml** (`com.charleskorn.kaml`), multiplatform and with a sealed tree, but its scalars are text with no
+tag or style, so a number cannot be told from text; it also brings kotlinx.serialization, which nothing here needs.
+**snakeyaml-engine** for Java (3.2), JVM-only and the same reader; the multiplatform port costs nothing more.
+**SnakeYAML** 2.x reads YAML 1.1 (`yes` is true, `2001-12-14` a date), and Jackson's YAML module sits on it.
+
+Three things the library does differently are undone in the adapter (`YamlDocument`): it merges `<<` keys, which YAML
+1.2's core schema has not, so `<<` resolves as text; composing does not refuse a key written twice in one map, which
+the old reader refuses, so the adapter does ("the key "…" is written twice in one map"); and a byte order mark before
+the text is dropped, as the old reader drops it. A list or map met again inside itself through an alias is read there
+as an empty one of its kind, which is all a manifest's check looks at (its shape).
+
+### What was built
+
+```kotlin
+// yaml.plugin (common)
+class Catalog internal constructor(…) {
+    val installed: List<PluginManifest>       // every manifest read, a later copy of an id too, in scan order
+    val adventures: List<PluginId>            // each id once, whose first copy is in an adventures/ folder
+    val findings: List<Finding>
+    sealed interface Finding {                // each with plugin (its folder's name, any text), file, issue: Issue
+        Symlink, StrayFile, FileTypeNotAllowed, NoManifest, Unreadable(reason), Malformed(flaw: Flaw),
+        IdNotFolder(id: PluginId), KindNotFolder(kind: Kind, folder: KindFolder), InstalledTwice(alsoAt: String)
+    }
+}
+enum class Kind(val word: String) { Rules, Adventure, World }
+enum class KindFolder(val word: String, val kind: Kind) { Rules, Adventures }
+data class Flaw(val at: String, val problem: Problem)       // message: "at: problem" or the problem alone
+sealed interface Problem { val message: String
+    WrongShape(expected: Shape, received: Shape), NotPluginId, NotVersion, NotCaretRange, NotSystemRequirement,
+    NotDistribution, NoSuchKind, UnknownKeys(keys)
+}
+enum class Shape(val word: String) { Text, Number, NotANumber, Infinity, MinusInfinity, TrueOrFalse, Nothing, List, Map, Absent }
+internal sealed interface Yaml { Mapping(entries), Sequence(items), Text(text), Number(value), TrueOrFalse, Nothing }
+internal sealed interface YamlDocument { Read(yaml), Unreadable(reason); companion fun of(text) }    // the library's one place
+internal sealed interface ManifestRead { Written(kind, manifest), World(id), Refused(flaws); companion fun of(yaml) }
+
+// yaml.plugin (JVM)
+fun scanPlugins(storage: Path, roots: List<String>): Catalog
+
+// kernel.content
+data class Issue(val plugin: String, val file: String?, val message: String)          // was a plain class
+```
+
+- **The scan**, `scanPlugins`: for each root as given, `rules/` then `adventures/`, every file under the kind folder,
+  a symlink reported and not followed, `.DS_Store` never listed, ordered by path code unit by code unit. A file in
+  the kind folder itself is a stray file (or a symlink); one inside a plugin's folder that is a symlink, or of a type
+  outside the allowlist (`.yaml`, `.md`, `.txt`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.mp3`, `.ogg`, `.wav`, `.json`,
+  matched without case; a name with no dot after its first character has none), is told, and the plugin is still
+  read. A kind folder that is a symlink is one finding under the plugin "". A folder with no file but `.DS_Store`
+  is no plugin. Then each plugin folder in the order first met: its `plugin.yaml` missing; not readable (a folder, a
+  symlink that leads out of the storage: "path escapes storage root: <path>", or not one YAML document), which is
+  `Unreadable` and then `Malformed` "Invalid input: expected object, received undefined", as the old engine gives
+  both; each flaw of the manifest; its id not its folder's name; its kind not its folder's; and a later copy of an id
+  read before, `InstalledTwice` with the folder of the first copy, which is handed on too.
+- **The manifest**, `ManifestRead.of`: zod's `PluginManifestSchema` written out. Not a map: "expected object". The
+  kind first, and nothing else without one ("Invalid discriminator value…"). Then `id`, `version`, `sdk`, `requires`
+  (absent is none; each requirement a map of `plugin` and `version`, each told by its place, its unknown keys after
+  its two), `distribution` (`shipped` or `private`), `edition`, `attribution`, and for rules and adventures `system`
+  and `precedence` (a list of ids); last the keys a manifest of that kind may not have, in the order written. A
+  value of the wrong shape is told what was expected and what it is, in zod's words (`number`, `NaN`, `Infinity`,
+  `-Infinity`, `boolean`, `null`, `array`, `object`, `undefined`). `distribution`, `edition`, `attribution` and
+  `precedence` are checked and dropped (Later). A world manifest is read only to its id: no folder holds one.
+
+### Architecture changes
+
+New module `adapters/content-yaml` (Kotlin Multiplatform, JVM target), the first in the Adapters layer, with package
+`yaml.plugin`, which reads `kernel.content`, `kernel.plugin` and `kernel.version`. Generated: the module's box and its
+edge to `domain/kernel` in the component view, the baseline's lines, `yaml.plugin`'s class page and the index's row,
+and `kernel.content`'s page (`Issue` a data class). `ArchitectureSettings.kt` names the module ("Plugins read from YAML
+files"); no view of its own. In `architecture.md`: section 1's arrow and rows, section 2's content container, section
+3's module box built in part with a solid edge to `domain/kernel` and a planned one to `application` (26), its row,
+3.6's paragraph and import table for `yaml.plugin` and the planned table without it, section 4's adapter box built in
+part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle.kts`'s header name the module.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **The module depends on `domain/kernel` only**, where the plan has `application`: nothing of the application is
+   read in 24. Slice 26, which implements `ContentSource`, moves it.
+2. **`ContentSource.adventures()` is not implemented here**: the port has `open` too, which is 26's, and half an
+   interface cannot be built. The list it is to give is built and tested, `Catalog.adventures` (the first copy of each
+   id that is in an `adventures/` folder, as the old `listAdventures` reads the catalog), for 26 to hand on.
+3. **`kind` stays in the adapter.** Its readers are the scan's folder check and `Catalog.adventures`; nothing in the
+   domain reads it, so `PluginManifest` does not gain it (rule 5). `Kind` has `World`, read only so that a world
+   manifest in `rules/` or `adventures/` is told what the old engine tells it (an unknown key `system`, or "kind
+   "world" does not belong in rules/").
+4. **The scan keeps its own `InstalledTwice`**, in the old catalog's place and words, and also hands every copy on,
+   so `Selection.of` gives its `InstalledTwice` where the old `loadRun` reports the scan's issue
+   (`ScanSelectionTest`); 26 renders the selection's with the scan's and does not add it twice (14.4).
+5. **Each `Selection.Finding` rendered as an issue is left to 26**, as 14.4 has it, though the brief for 24 listed it:
+   two of the eight are rendered as the scan's own findings (a plugin the scan refused, in place of `Missing`; a
+   copy, by the scan's `InstalledTwice`, which knows the first copy's folder), so rendering is putting the two lists
+   together, which needs the run's selection and is 26's; the six others have no reader before then.
+6. **Findings are typed**, each giving its `issue`. The file of every issue is the storage's path, as the old
+   engine's are, so the tests compare them with the oracle's directly; `Issue` is a data class for it.
+7. **A scan reads files given relative to a storage**, `scanPlugins(storage, roots)`, as the old `Storage` does, so
+   findings name `plugins/rules/a/plugin.yaml` and the copy's "also at plugins/rules/a", never a machine's path.
+8. **A manifest read through a symlink**: as the old storage does, the symlink is told and the file it leads to is
+   read when it is inside the storage, and "path escapes storage root" when it is not.
+
+### Deliberate differences from the old engine
+
+- **The words after "cannot read: "** are snakeyaml-engine's, or Java's for a file that is not one (a folder): the
+  old engine prints the `yaml` package's or Node's. The tests compare such a finding as "cannot read" alone, but for
+  the storage's own "path escapes storage root". A key written twice in one map is the adapter's own words.
+- **A number past the largest `Int` is no version**: `version: 2147483648.0.0` is "version: must be x.y.z", and a
+  range's, a system's or a requirement's number the same, each in the old words for a bad value, where the old
+  engine accepts any run of digits. **Zeros before a number are dropped**: `01.002.0003` is 1.2.3, `^01` is `^1`.
+  Both since slice 12 (section 18); no manifest under `plugins/` or `tests/fixtures` has either, and
+  `ShippedPluginsTest` sees each print as written.
+- **A key is kept as written.** The old engine reads a manifest into a JavaScript object, so a key `1.0` is `1`, `0x10`
+  is `16`, `~` is the empty text, and keys that read as whole numbers are listed first, smallest first: only the
+  words of an "Unrecognized key" differ (`YamlDocumentTest`).
+- **A key that is not a scalar** (`? [a]`) cannot be read; the old engine makes text of it and reports it as an
+  unknown key.
+- **Explicit tags**: `!!binary` and `!!set` give the old engine its own types ("received Buffer", "received Set");
+  here a tagged scalar is text and a tagged map a map. An unknown tag is text in both.
+- **A number in hex or octal** is a finite number however long (`shortcut` in `YamlDocument`); the old engine reads
+  one of hundreds of digits as `Infinity`. Only the word "received" could differ.
+- **`worlds/` is not scanned**: world plugins are Later (14.5). A root's `worlds/` is neither read nor checked.
+- **"only an adventure can set precedence"** is not reported: `precedence` is read and dropped (Later, with
+  precedence), as the old scan accepts it and only its loader reports it.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `scanPlugins` | none before 26 (the content source) | every `Scan…Test`, `ShippedPluginsTest` |
+| `Catalog.installed` | none before 26 (`Selection.of`) | `ScanOrderTest`, `ScanSelectionTest`, `ScanCopiesTest`, `ShippedPluginsTest` |
+| `Catalog.adventures` | none before 26 (`ContentSource.adventures`) | `ScanOrderTest`, `ShippedPluginsTest` |
+| `Catalog.findings`, `Finding.issue` | none before 26 (a refused selection's issues) | every scan test |
+| `Kind`, `KindFolder` | the scan's checks, `Catalog.adventures` | `ManifestKindTest`, `ScanManifestTest`, `ScanCopiesTest` |
+| `Flaw`, `Problem`, `Shape` | `Finding.Malformed` | every `Manifest…Test` |
+| `Issue`'s equality | none (compared by the tests) | every scan test |
+
+### Tests
+
+Kernel 217, story 201, run 243, application 111, adapters/content-yaml 44 (new), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `ManifestShapeTest` | `an id that is not text is told what it is` (22 rows); `an id written as text in any way reads`; `each key is told the shape it must have`; `a value met again inside itself is told what it is`; `a key that must be written is told it is missing`; `a manifest that is not a map is told what it is` |
+| `ManifestPatternTest` | `text of the wrong form is told the form it must have`; `a requirement is told what is wrong with its plugin and its range`; `a bad requirement is found wherever it is listed` (first, middle, last) |
+| `ManifestKindTest` | `a manifest of no known kind is told only that`; `a manifest of each kind reads as that kind`; `a world names no rule system` |
+| `ManifestKeysTest` | `a key no manifest has is refused` (one, two in the order written, in a requirement, `<<`); `a requirement with neither key is told of both`; `every flaw is told in the order the keys are checked` |
+| `ManifestKeptTest` | no requirements; requirements in the order written with one named twice; one named again by an alias; edition, attribution and precedence accepted and not kept |
+| `ManifestVersionTest` | zeros before a number; the largest `Int`; a number past it refused in each of the five places (differences) |
+| `YamlDocumentTest` | text that is not one document cannot be read (unclosed, two documents, a key twice, a key twice in a nested map, a key that is a list); a key written twice is named; a byte order mark; a key kept as written (difference) |
+| `ScanOrderTest` | every plugin handed on in the order met; the roots in the order given; each later copy found where it is met; the adventures, both ways round |
+| `ScanSelectionTest` | a run refused for each copy it needs in the order the copies were met (not the order they load in); the first copy met is the one a run reads (version 2 first: `RequirementNotMet` then the copies); a run that needs no copy is chosen |
+| `ScanFilesTest` | every file a plugin may not hold, in path order, before the manifests' (16 findings); a plugin with such files still handed on; a root with no kind folders |
+| `ScanManifestTest` | every manifest that cannot be a plugin of its folder (22 findings); only a manifest of its folder handed on; a manifest that leads out of the storage |
+| `ScanCopiesTest` | a copy is only of a plugin that was read; every copy that was read handed on |
+| `ShippedPluginsTest` | `plugins` and `tests/fixtures` scan clean, each manifest printed as written, and together hold two adventures twice |
+
+Every expected issue, order and message is the oracle's, but for the recorded differences, which are the decision.
+The shipped folders are read from the repository (`reroll.repository`, set by the module's build, which also makes
+them the test task's inputs), as section 14.7's open question 4 recommends. Test files are under 130 lines.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
+(`slice24/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:adapters:content-yaml:jvmTest`.
+Runner `mut.py`; list `muts24.json`, verdicts with the killing tests in `muts24.out`, the rerun in `rerun24.out`.
+
+**100 mutants, 98 killed, 2 survivors explained.**
+
+- `Issue`, 1: a plain class. `Shape` and `Yaml`, 7: three words; NaN, the two infinities. `YamlDocument`, 18: the
+  byte order mark kept; `<<` merged (two ways); the JSON schema; a key twice allowed, its reason without the key;
+  what is met again inside itself read as a list, as a map; a node left open (an alias used twice); null, true, a
+  whole number and a decimal read as text; hex as NaN; the sign and the case of `.inf` and `.nan`. `Kind`,
+  `Problem`, `Flaw`, 4: the kinds reordered; one unknown key told in the plural; the keys joined without a space; a
+  path written for the whole.
+- `ManifestReader`, 28: an unknown kind read as rules, a kind matched ignoring case; the version read before the id,
+  the system before the requirements; `distribution` unchecked or allowed absent; `edition`, `attribution`,
+  `precedence` and its items unchecked, a place counted from 1; a world allowed a system; a manifest with flaws
+  read (world and rules); every key known; an adventure read as rules; the requirements reversed (survived at first:
+  the test's list read the same both ways, `zeta, alpha, zeta`; it is now four with two ranges of zeta, and the
+  mutant dies), once each, without the last, sorted; a requirement not a map told it should be a list; its keys
+  unchecked; its range told as a version; absent told as null; not a map told it should be a list; the unknown keys
+  reversed, sorted, told first.
+- `Catalog`, 13: `installed` reversed, once each, without the last, sorted; `adventures` of every copy, made distinct
+  after the folder check, of the rules, sorted; five findings' words.
+- The scan, 29: the roots reversed; `adventures/` first; a stray symlink told stray; stray files grouped; symlinks
+  inside unchecked, checked after the file type, not grouped; file types unchecked; `.json` refused; the case of an
+  extension kept; a leading dot taken for one; the extension of the whole path (survived at first: no file with a
+  leading dot sat in a subfolder; `sub/.yaml` added from the oracle, and it dies); the first copy's folder
+  overwritten; copies not handed on, not found; an unreadable manifest without "received undefined"; flaws reversed;
+  the kind checked before the id; the kind or the id unchecked; the listing unsorted, by folder name, in reverse; a
+  kind folder's symlink followed; a missing kind folder walked; `.DS_Store` listed; the escape unchecked, its words;
+  a folder read as no manifest.
+
+Survivors: **`Yaml.Mapping.get` taking the last of a key** is equivalent: a map with a key twice is unreadable before
+anything looks a key up. **The reason of an unreadable document emptied** is not compared, by decision: its words are
+the YAML library's (a difference above); the adapter's own reason, a key written twice, is (`YamlDocumentTest`).
+
+The validator round of slice 23 (section 30) changed `Resume.kt`, mutated here too (`mutsResume.json`,
+`mutsResume.out`), `:domain:run:jvmTest`: an `IllegalArgumentException` let through, and `Damaged` given as
+`Unsettled`, are killed by `ResumeDamagedTest`. **`AnotherSystem` dropped from a damaged refusal survives**: with
+another system the run is not seen settled, so only a fold that refuses an argument reaches it, and neither d6's nor
+any test system's fold refuses one; a D&D fold may.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files, which the old catalog keeps beside the manifest, arrives with its reader. |
+| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). |
+| Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence"; a key's text read as the old engine's object would print it, if a message ever matters. |
+
+### For the D&D track, when it merges this
+
+- Nothing of the seam changed. `Issue` is a data class.
