@@ -59,6 +59,8 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 
+    internal fun scene(id: Scene.Id): Scene<E, P> = requireNotNull(scenes.find { it.id == id }) { "Unknown scene $id" }
+
     internal fun clock(id: Clock.Id): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
 
     internal fun secret(id: Secret.Id): Secret =
@@ -69,7 +71,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
         val reached = reachable(entries(), exits())
         return duplicateIds() +
             unknownOutsideScenes() +
-            scenes.flatMap { scene -> scene.choices.flatMap { inChoice(scene.id, it, outcomes) } } +
+            scenes.flatMap { scene -> inTexts(scene) + scene.choices.flatMap { inChoice(scene.id, it, outcomes) } } +
             unknown(ReferenceOrigin.StartScene, listOf(Reference.Scene(startScene))) +
             scenes.filterNot { it.id in reached }.map { UnreachableScene(it.id) } +
             listOfNotNull(NoReachableEnding.takeIf { scenes.none { it.isEnding && it.id in reached } })
@@ -105,6 +107,9 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate> private construct
             beats.flatMap {
                 unknown(ReferenceOrigin.InBeat(it.id), listOf(Reference.Scene(it.scene)) + namedBy(it.condition))
             }
+
+    private fun inTexts(scene: Scene<E, P>): List<UnknownReference> =
+        unknown(ReferenceOrigin.InScene(scene.id), scene.textVariants.flatMap { namedBy(it.condition) })
 
     /** What is wrong with one choice: the names its condition uses, a check's cover, then each branch's names. */
     private fun inChoice(scene: Scene.Id, choice: Choice<E, P>, outcomes: Outcomes): List<Finding> {

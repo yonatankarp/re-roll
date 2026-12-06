@@ -83,22 +83,25 @@ internal fun resourceAt(resource: String, bounds: Bounds = Bounds.AtLeast(1)) =
 internal fun <E : SystemEffect> choice(
     vararg effects: StoryEffect<E>,
     id: String? = null,
+    label: String = "Go on",
     condition: Condition<Nothing>? = null,
-) = Choice.Direct(id?.let(::choiceId), condition, Effects(effects.toList()))
+) = Choice.Direct(id?.let(::choiceId), label, condition, Effects(effects.toList()))
 
 internal fun check(
     vararg results: Pair<String, Effects<Nothing>>,
     id: String? = null,
+    label: String = "Try it",
     condition: Condition<Nothing>? = null,
 ) =
     Choice.Check(
-        id?.let(::choiceId), condition, results.associate { (name, effects) -> Outcomes.Name(name) to effects },
+        id?.let(::choiceId), label, condition, results.associate { (name, effects) -> Outcomes.Name(name) to effects },
     )
 
 /** A check whose every result leads to the attic. */
 internal fun checkOf(vararg names: String) = check(*names.map { it to effects(goto("attic")) }.toTypedArray())
 
-internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing>) = Scene(sceneId(id), choices.toList())
+internal fun scene(id: String, vararg choices: Choice<Nothing, Nothing>) =
+    Scene(sceneId(id), "A room", emptyList(), choices.toList())
 
 /** Why the value could not be built, or null when it could: TypeScript's verdict, with Kotlin's own words for it. */
 internal fun refusal(build: () -> Unit): String? = try {

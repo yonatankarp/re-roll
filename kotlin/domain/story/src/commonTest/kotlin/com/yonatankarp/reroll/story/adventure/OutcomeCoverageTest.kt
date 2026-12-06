@@ -219,7 +219,7 @@ class OutcomeCoverageTest {
         // Given
         val results =
             listOf("hit", "mixed", "miss").associateTo(mutableMapOf()) { Outcomes.Name(it) to effects(goto("attic")) }
-        val check = Choice.Check<Nothing, Nothing>(null, null, results)
+        val check = Choice.Check<Nothing, Nothing>(null, "Try it", null, results)
         val expected = null
 
         // When

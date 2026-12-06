@@ -26,7 +26,7 @@ sealed interface ReferenceOrigin {
     /** The beat's scene or its condition. */
     data class InBeat(val beat: Beat.Id) : ReferenceOrigin
 
-    /** One of the scene's choices. */
+    /** One of the scene's other texts or its choices. */
     data class InScene(val scene: Scene.Id) : ReferenceOrigin
 
     data object StartScene : ReferenceOrigin

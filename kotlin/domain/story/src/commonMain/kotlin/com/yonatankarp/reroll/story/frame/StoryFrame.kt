@@ -1,12 +1,14 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.kernel.system.Frame
+import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.plot.Effects
 import com.yonatankarp.reroll.story.plot.Scene
 import com.yonatankarp.reroll.story.plot.StoryEffect
 
 /** A step of the story a run is waiting on. Running one changes nothing: it says what happened and what is next. */
-sealed interface StoryFrame<out E : SystemEffect> {
+sealed interface StoryFrame<out E : SystemEffect> : Frame {
     /** What is still to happen, the first of [effects] next. */
     class ApplyEffects<out E : SystemEffect>(effects: Effects<E>) : StoryFrame<E> {
         // A goto lands only after everything else has happened, and only the last one lands, so the party never
@@ -18,4 +20,7 @@ sealed interface StoryFrame<out E : SystemEffect> {
     }
 
     data class EnterScene(val scene: Scene.Id) : StoryFrame<Nothing>
+
+    /** The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices. */
+    data class ResolveChoice(val scene: Scene.Id, val answer: Option.Id) : StoryFrame<Nothing>
 }

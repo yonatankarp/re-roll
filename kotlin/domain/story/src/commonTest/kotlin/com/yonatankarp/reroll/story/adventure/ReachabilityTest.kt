@@ -73,14 +73,14 @@ private fun everyWayIn(without: String?): List<Finding>? {
     val hall = scene(
         "hall",
         *listOfNotNull(
-            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+            way("by-choice")?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
             way("by-first-goto", effects(goto("by-first-goto"), goto("hall")))
-                ?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
+                ?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
             way(
                 "by-second-goto",
                 effects(adjustResource("gold"), goto("hall"), goto("by-second-goto"), adjustResource("gold")),
-            )?.let { Choice.Direct<Nothing, Nothing>(null, null, it) },
-            way("by-condition")?.let { Choice.Direct(null, flagIs("never"), it) },
+            )?.let { Choice.Direct<Nothing, Nothing>(null, "Go on", null, it) },
+            way("by-condition")?.let { Choice.Direct(null, "Go on", flagIs("never"), it) },
             check(
                 result("hit", "by-hit"), result("mixed", "by-mixed"),
                 result("miss", "by-miss", effects(adjustResource("gold"), goto("by-miss"))),
