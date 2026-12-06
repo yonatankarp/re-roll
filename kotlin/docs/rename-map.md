@@ -175,3 +175,109 @@ Kernel tests follow their subjects' packages (`ContentIdTest`, `IssueTest` to `k
 
 After the pass (fix round): the kernel test classes `OutcomeKeyTest` and `OutcomeNameTest` are `OutcomesKeyTest` and
 `OutcomesNameTest`, so a nested type's test class is named `<Owner><Nested>Test` throughout.
+
+## Package pass
+
+Every name as it was at `025a666` and as it is after the package pass (`e599571`, `4187ce1`, `d2b89d6`). Apply it after everything
+above. Only packages changed: no simple name, member, rule or message did. A nested type follows its owner
+(`com.yonatankarp.reroll.kernel.system.Option.Id` is `com.yonatankarp.reroll.kernel.decision.Option.Id`), so replace by prefix.
+
+### Packages
+
+| Old | New |
+|---|---|
+| `com.yonatankarp.reroll.story.plot` | `com.yonatankarp.reroll.story.scene`, less `StoryState`, `StoryEvent` and `EndReason`, which are in the new `com.yonatankarp.reroll.story.state` |
+| `com.yonatankarp.reroll.kernel.system` | split into `kernel.actor`, `kernel.encounter`, `kernel.frame`, `kernel.event`, `kernel.decision`, `kernel.check`; `kernel.system` keeps the seam |
+| `com.yonatankarp.reroll.story.adventure`, `story.finding`, `story.frame`, `kernel.dice`, `kernel.version`, `kernel.plugin`, `kernel.content`, `testing.d6` | unchanged |
+
+### Main code: every name that moved
+
+| Old fully-qualified name | New fully-qualified name |
+|---|---|
+| `com.yonatankarp.reroll.kernel.system.ActorId` | `com.yonatankarp.reroll.kernel.actor.ActorId` |
+| `com.yonatankarp.reroll.kernel.system.AwaitDecision` | `com.yonatankarp.reroll.kernel.decision.AwaitDecision` |
+| `com.yonatankarp.reroll.kernel.system.Check` | `com.yonatankarp.reroll.kernel.check.Check` |
+| `com.yonatankarp.reroll.kernel.system.CheckResult` | `com.yonatankarp.reroll.kernel.check.CheckResult` |
+| `com.yonatankarp.reroll.kernel.system.Decision` | `com.yonatankarp.reroll.kernel.decision.Decision` |
+| `com.yonatankarp.reroll.kernel.system.Encounter` | `com.yonatankarp.reroll.kernel.encounter.Encounter` |
+| `com.yonatankarp.reroll.kernel.system.Frame` | `com.yonatankarp.reroll.kernel.frame.Frame` |
+| `com.yonatankarp.reroll.kernel.system.GameEvent` | `com.yonatankarp.reroll.kernel.event.GameEvent` |
+| `com.yonatankarp.reroll.kernel.system.NarrativeEvent` | `com.yonatankarp.reroll.kernel.event.NarrativeEvent` |
+| `com.yonatankarp.reroll.kernel.system.Option` | `com.yonatankarp.reroll.kernel.decision.Option` |
+| `com.yonatankarp.reroll.kernel.system.Outcomes` | `com.yonatankarp.reroll.kernel.check.Outcomes` |
+| `com.yonatankarp.reroll.kernel.system.Resume` | `com.yonatankarp.reroll.kernel.decision.Resume` |
+| `com.yonatankarp.reroll.kernel.system.SystemEvent` | `com.yonatankarp.reroll.kernel.event.SystemEvent` |
+| `com.yonatankarp.reroll.kernel.system.SystemFrame` | `com.yonatankarp.reroll.kernel.frame.SystemFrame` |
+| `com.yonatankarp.reroll.story.plot.Beat` | `com.yonatankarp.reroll.story.scene.Beat` |
+| `com.yonatankarp.reroll.story.plot.Bounds` | `com.yonatankarp.reroll.story.scene.Bounds` |
+| `com.yonatankarp.reroll.story.plot.Choice` | `com.yonatankarp.reroll.story.scene.Choice` |
+| `com.yonatankarp.reroll.story.plot.Clock` | `com.yonatankarp.reroll.story.scene.Clock` |
+| `com.yonatankarp.reroll.story.plot.Clue` | `com.yonatankarp.reroll.story.scene.Clue` |
+| `com.yonatankarp.reroll.story.plot.Condition` | `com.yonatankarp.reroll.story.scene.Condition` |
+| `com.yonatankarp.reroll.story.plot.Effects` | `com.yonatankarp.reroll.story.scene.Effects` |
+| `com.yonatankarp.reroll.story.plot.EncounterOutcomes` | `com.yonatankarp.reroll.story.scene.EncounterOutcomes` |
+| `com.yonatankarp.reroll.story.plot.EndReason` | `com.yonatankarp.reroll.story.state.EndReason` |
+| `com.yonatankarp.reroll.story.plot.Faction` | `com.yonatankarp.reroll.story.scene.Faction` |
+| `com.yonatankarp.reroll.story.plot.FlagId` | `com.yonatankarp.reroll.story.scene.FlagId` |
+| `com.yonatankarp.reroll.story.plot.Npc` | `com.yonatankarp.reroll.story.scene.Npc` |
+| `com.yonatankarp.reroll.story.plot.ResourceId` | `com.yonatankarp.reroll.story.scene.ResourceId` |
+| `com.yonatankarp.reroll.story.plot.Rules` | `com.yonatankarp.reroll.story.scene.Rules` |
+| `com.yonatankarp.reroll.story.plot.Scene` | `com.yonatankarp.reroll.story.scene.Scene` |
+| `com.yonatankarp.reroll.story.plot.Secret` | `com.yonatankarp.reroll.story.scene.Secret` |
+| `com.yonatankarp.reroll.story.plot.Slug` | `com.yonatankarp.reroll.story.scene.Slug` |
+| `com.yonatankarp.reroll.story.plot.StoryEffect` | `com.yonatankarp.reroll.story.scene.StoryEffect` |
+| `com.yonatankarp.reroll.story.plot.StoryEvent` | `com.yonatankarp.reroll.story.state.StoryEvent` |
+| `com.yonatankarp.reroll.story.plot.StoryState` | `com.yonatankarp.reroll.story.state.StoryState` |
+| `com.yonatankarp.reroll.story.plot.Variant` | `com.yonatankarp.reroll.story.scene.Variant` |
+
+Staying in `com.yonatankarp.reroll.kernel.system`: `GameSystem`, `SystemDefinition`, `Kind`, `SDK_VERSION`, `RunSetup`, `SystemResult`,
+`SystemState`, `SystemEffect`, `SystemPredicate`.
+
+### New and changed in main code
+
+| What | Where |
+|---|---|
+| `com.yonatankarp.reroll.story.scene.Story` (new interface: `visits`, `flag`, `clock`, `attitude`, `resource`) | `StoryState` implements it |
+| `Condition.holds(story: StoryState, rules)` | `Condition.holds(story: Story, rules)`; a `StoryState` is still what callers pass |
+| `Scene.text(story: StoryState, rules)` | `Scene.text(story: Story, rules)` |
+
+### Test sources
+
+| Old fully-qualified name | New fully-qualified name |
+|---|---|
+| `com.yonatankarp.reroll.kernel.system.ActorIdTest` | `com.yonatankarp.reroll.kernel.actor.ActorIdTest` |
+| `com.yonatankarp.reroll.kernel.system.DecisionTest` | `com.yonatankarp.reroll.kernel.decision.DecisionTest` |
+| `com.yonatankarp.reroll.kernel.system.EncounterIdTest` | `com.yonatankarp.reroll.kernel.encounter.EncounterIdTest` |
+| `com.yonatankarp.reroll.kernel.system.OptionIdTest` | `com.yonatankarp.reroll.kernel.decision.OptionIdTest` |
+| `com.yonatankarp.reroll.kernel.system.OptionTest` | `com.yonatankarp.reroll.kernel.decision.OptionTest` |
+| `com.yonatankarp.reroll.kernel.system.OutcomesKeyTest` | `com.yonatankarp.reroll.kernel.check.OutcomesKeyTest` |
+| `com.yonatankarp.reroll.kernel.system.OutcomesNameTest` | `com.yonatankarp.reroll.kernel.check.OutcomesNameTest` |
+| `com.yonatankarp.reroll.kernel.system.OutcomesTest` | `com.yonatankarp.reroll.kernel.check.OutcomesTest` |
+| `com.yonatankarp.reroll.kernel.system.Picked` | `com.yonatankarp.reroll.kernel.decision.Picked` |
+| `com.yonatankarp.reroll.story.fixtures.Came` | `com.yonatankarp.reroll.story.frame.Came` |
+| `com.yonatankarp.reroll.story.fixtures.Offered` | `com.yonatankarp.reroll.story.frame.Offered` |
+| `com.yonatankarp.reroll.story.fixtures.Turn` | `com.yonatankarp.reroll.story.frame.Turn` |
+| `com.yonatankarp.reroll.story.fixtures.answering` | `com.yonatankarp.reroll.story.frame.answering` |
+| `com.yonatankarp.reroll.story.fixtures.came` | `com.yonatankarp.reroll.story.frame.came` |
+| `com.yonatankarp.reroll.story.fixtures.offered` | `com.yonatankarp.reroll.story.frame.offered` |
+| `com.yonatankarp.reroll.story.fixtures.play` | `com.yonatankarp.reroll.story.frame.play` |
+| `com.yonatankarp.reroll.story.plot.BeatTest` | `com.yonatankarp.reroll.story.scene.BeatTest` |
+| `com.yonatankarp.reroll.story.plot.BoundsTest` | `com.yonatankarp.reroll.story.scene.BoundsTest` |
+| `com.yonatankarp.reroll.story.plot.ChoiceIdTest` | `com.yonatankarp.reroll.story.scene.ChoiceIdTest` |
+| `com.yonatankarp.reroll.story.plot.ChoiceTest` | `com.yonatankarp.reroll.story.scene.ChoiceTest` |
+| `com.yonatankarp.reroll.story.plot.ClockTest` | `com.yonatankarp.reroll.story.scene.ClockTest` |
+| `com.yonatankarp.reroll.story.plot.ClueTest` | `com.yonatankarp.reroll.story.scene.ClueTest` |
+| `com.yonatankarp.reroll.story.plot.ConditionTest` | `com.yonatankarp.reroll.story.scene.ConditionTest` |
+| `com.yonatankarp.reroll.story.plot.EffectsTest` | `com.yonatankarp.reroll.story.scene.EffectsTest` |
+| `com.yonatankarp.reroll.story.plot.FactionTest` | `com.yonatankarp.reroll.story.scene.FactionTest` |
+| `com.yonatankarp.reroll.story.plot.NpcTest` | `com.yonatankarp.reroll.story.scene.NpcTest` |
+| `com.yonatankarp.reroll.story.plot.SceneTest` | `com.yonatankarp.reroll.story.scene.SceneTest` |
+| `com.yonatankarp.reroll.story.plot.SecretTest` | `com.yonatankarp.reroll.story.scene.SecretTest` |
+| `com.yonatankarp.reroll.story.plot.SlugTest` | `com.yonatankarp.reroll.story.scene.SlugTest` |
+| `com.yonatankarp.reroll.story.plot.StoryEffectTest` | `com.yonatankarp.reroll.story.scene.StoryEffectTest` |
+| `com.yonatankarp.reroll.story.plot.StoryEventTest` | `com.yonatankarp.reroll.story.state.StoryEventTest` |
+| `com.yonatankarp.reroll.story.plot.StoryStateTest` | `com.yonatankarp.reroll.story.state.StoryStateTest` |
+| `com.yonatankarp.reroll.story.plot.VariantTest` | `com.yonatankarp.reroll.story.scene.VariantTest` |
+
+The story's other fixtures (`Fixtures.kt`, `Manor.kt`, `Gatehouse.kt`, `D6Rules.kt`, `TollRules.kt`) stay in
+`com.yonatankarp.reroll.story.fixtures`; `CoinSystem` (with `Toss`, `Tossed`) stays in the `kernel.system` tests.

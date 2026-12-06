@@ -1293,6 +1293,8 @@ for the D&D branch.
 
 ### Packages and what depends on what
 
+As they were after this pass. Section 12 (the package pass) has the packages as they are now.
+
 Kernel (`com.yonatankarp.reroll.kernel`), no root-package file left:
 
 | Package | Holds |
@@ -1644,3 +1646,118 @@ Owed to later slices:
 | 10 | `begin()` then `offer` throws "The run has no current scene", and a story that entered an undeclared scene throws "Unknown scene …": the loop must enter the start scene before it asks, or `offer` must return a sealed result. |
 | 10 | `StoryResult.systemFrames: List<Frame>` also takes a `StoryFrame` now that `StoryFrame : Frame`: the loop's types must keep the two lists apart. |
 | save | A `Decision` whose resume is a lambda (the scene's) must be refused when it is wrapped in `AwaitDecision`: it cannot be written to a save. |
+
+## 12. Package pass
+
+A behaviour-preserving pass over the packages, after slice 7b's validator round (`025a666`). No rule, message,
+factory, event or simple name changed, and no test was added, dropped or rewritten: a test file changed only in its
+`package` and `import` lines. `rename-map.md` has every old fully-qualified name and its new one.
+
+| Step | Commit | What |
+|---|---|---|
+| 1 | `e599571` | Run state in a package of its own, behind a read interface |
+| 2 | `4187ce1` | `story.plot` is `story.scene` |
+| 3 | `d2b89d6` | `kernel.system` cut by what depends on what |
+
+### Story (`com.yonatankarp.reroll.story`)
+
+| Package | Holds |
+|---|---|
+| `scene` | What an adventure is written in: `Scene` (+ `Id`, `TextVariant`), `Choice`, `Condition`, `Bounds`, `StoryEffect`, `Effects`, `Clock`, `Faction`, `Npc`, `Secret`, `Clue`, `Variant`, `Beat`, `EncounterOutcomes`, `Slug`, `FlagId`, `ResourceId`, and the two things it asks of a run: `Rules` (the rule system) and `Story` (where the story stands) |
+| `state` | `StoryState`, `StoryEvent`, `EndReason` |
+| `finding` | `Finding` and its family, `Reference`, `ReferenceOrigin` |
+| `adventure` | `Adventure`, `AdventureResult`, and the checks `Adventure.of` runs |
+| `frame` | `StoryFrame`, `StoryResult`, `StoryDecision`, `run`, `applyFirst`, `offer`, `resolve` |
+
+```
+scene     -> kernel
+state     -> scene, kernel
+finding   -> scene, kernel
+adventure -> scene, finding, state, kernel
+frame     -> scene, state, adventure, kernel
+```
+
+**The read interface.** `scene.Story` has the five questions a `Condition` asks and nothing else: `visits(scene)`,
+`flag(flag)`, `clock(clock)`, `attitude(npc)`, `resource(resource)`. `Condition.holds` and `Scene.text` take a
+`Story`; `StoryState` implements it. `revealed`, `scene` and `ended` are not on it: no condition reads them. This
+was the one edge from the adventure's parts into the state, so `scene` now looks at the kernel only.
+
+**Why `scene`, and why it does not join `adventure`.** "Plot" is in neither `docs/technical-design.md` nor the
+TypeScript engine. The design names this bounded context "Adventures and scenes" and says an adventure is written
+as a "scene graph"; its language for the context is the list of what this package holds (scene, choice, flag,
+clock, attitude, resource, secret, clue, beat, variant, NPC). So the root and its factory are `adventure`, and what
+it is made of is `scene`: the scenes, and everything their choices, conditions and effects name by id. Merging the
+two would be a cycle twice over: `finding` names the parts' ids and `Adventure.of` returns findings
+(`adventure -> finding -> scene`), and `Adventure.begin` gives a `StoryState`, which is keyed by the parts' ids
+(`adventure -> state -> scene`). Taking `finding` and `state` in as well would put 37 files of four subdomains in
+one package, which is what step 3 undoes in the kernel.
+
+### Kernel (`com.yonatankarp.reroll.kernel`)
+
+`kernel.system` held 23 of the kernel's 33 files. Nothing in it was `internal`, so no cut widened anything.
+
+| Package | Holds |
+|---|---|
+| `actor` | `ActorId` |
+| `encounter` | `Encounter` (+ `Id`) |
+| `frame` | `Frame`, `SystemFrame` |
+| `event` | `GameEvent`, `SystemEvent`, `NarrativeEvent` |
+| `decision` | `Decision`, `Option` (+ `Id`), `Resume`, `AwaitDecision` |
+| `check` | `Check`, `CheckResult`, `Outcomes` (+ `Key`, `Name`) |
+| `system` | The seam itself: `GameSystem`, `SystemDefinition`, `Kind`, `SDK_VERSION`, `RunSetup`, `SystemResult`, and the state, effect and predicate a system brings (`SystemState`, `SystemEffect`, `SystemPredicate`) |
+| `dice`, `version`, `plugin`, `content` | as before |
+
+```
+actor, encounter, frame, dice, version -> (nothing)
+event    -> actor, encounter
+decision -> actor, frame
+check    -> event, frame
+plugin   -> version
+content  -> plugin
+system   -> actor, encounter, frame, event, decision, check, dice, version, plugin, content
+```
+
+How the cut was found: `GameSystem` names nearly everything, so whatever it names had to leave or stay as a
+whole. `SystemEvent` and `SystemFrame` could not stay with the seam: a `CheckResult` and a `NarrativeEvent` are
+made of them, and the seam names `CheckResult`, so they sit with `GameEvent` and `Frame`. `SystemResult` is what a
+system's handler gives back and nothing below the seam reads it, so it stays. `actor` and `encounter` are one file
+each: three packages read each of them (`event`, `decision`, `system`; `event`, `system`, the story), and putting
+either in one of its readers would point the other readers at that package for an id.
+
+### Tests
+
+Test sources mirror the main packages, and the per-module counts are as before the pass: kernel 42, system-d6 19,
+story 86.
+
+- Kernel: `ActorIdTest` in `actor`; `EncounterIdTest` in `encounter`; `DecisionTest`, `OptionTest`, `OptionIdTest`
+  and the fake `Picked` in `decision`; the three `Outcomes*Test` in `check`; `GameSystemTest`,
+  `SystemDefinitionTest` and the fake `CoinSystem` in `system`.
+- Story: `StoryStateTest` and `StoryEventTest` in `state`; the rest of `plot` in `scene`. `Playing.kt` (the driver
+  that asks, answers, runs frames and folds events) left `fixtures` for the `frame` tests, whose subject it drives.
+- What test code declares depends one way: every test package reads `fixtures`, the `adventure` tests read the
+  `frame` tests' `offered`, and `fixtures` reads no test package. `fixtures` reads main `scene`, `state`, `finding`
+  and `adventure`, and no longer `frame`.
+- Two tests still read main code above their subject's package, as they did before: `FactionTest` (`scene`) pins a
+  faction's clocks by the findings of `Adventure.of`, and `AdventureTest.keepsItsPartsWhenTheCallersCollectionsChange`
+  reads the adventure's scenes through `frame.offer`. Each needs that reader to see what it pins. A later slice
+  that gives either a nearer reader should move it.
+
+### Mutation pass
+
+Run on a clone of `d2b89d6`, one build at a time, with the lists and scripts of the earlier passes. The scripts
+find a mutant's file by its name wherever it now lies, so they needed three changes: `story: StoryState` in a
+target is respelt `story: Story`; a mutant that spells a name out in full spells it by its new package
+(`rs/fqn-package-pass.json`); and 7b's list has the reversing mutant of the validator round as its 73rd.
+
+| List | Before the pass | After | Output |
+|---|---|---|---|
+| Story (`mutate-restructured.py story`, 1199) | 1184 killed, 14 equivalent, 1 does not compile | 1183 killed, the same 14, 2 do not compile | `mutate-pp-story.out` |
+| Kernel (`mutate-restructured.py kernel`, 47) | 46 killed, 1 equivalent | the same | `mutate-pp-kernel.out` |
+| Old kernel and d6 (`mutate-restructured.py old`, 202) | 200 killed, 2 do not compile | the same | `mutate-pp-old.out` |
+| Slice 7b's own (`mut-7b-all.json`, 72, now 73) | 70 killed, 2 equivalent | 71 killed, the same 2: the new one is the reversing mutant | `mut-pp-7b-all.out` |
+
+The one story mutant that moved from killed to not compiling is 265, `Condition.Visited` asking
+`story.scene == scene` instead of counting visits: `Story` has no `scene` to ask, so the compiler now refuses what
+a test used to catch. Mutant 926 names `Outcomes.Key` in full, did not compile under its old package in the first
+run (that run's output shows it as invalid), and is killed once respelt. No test was touched to get these figures.
+
