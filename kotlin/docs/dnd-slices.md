@@ -250,6 +250,9 @@ Owed by later slices (from the D1 to D3 review):
 - The slice that consumes `DamageTaken.Healed` (D17) must emit nothing for `Healed(0)`: TS yields no events for `-0`.
 - The slice that ports `worth.ts`/`fog.ts` needs a per-fight share type that rounds as JavaScript does (a half goes
   up): `Difficulty.partyShare`'s `(a + 1) / 3` and `(3a + 1) / 2` hold only for a third and for half again.
+- `Die` holds the seven sizes the shipped rules data uses. The private books could not be checked for other sizes
+  (d2 and d3 exist in some D&D material): the slice that loads book content finds out, through the adapter's finding
+  for a die `parse` refuses.
 
 **D2. Dice expressions and the d20 test.** Size S.
 Scope: `NdM` notation, rolling it (with the critical-hit multiplier on the dice count), and the d20 with
@@ -279,6 +282,24 @@ After review: `roll` refuses more dice than an `Int` holds (`count * times`, che
 overflowing to no dice at all; TS would roll every one. A deliberate difference, on the smaller surface (`parse`
 still reads `2147483647d1`). The mutant `<` for `<=` on that bound survives: killing it means rolling 2,147,483,647
 dice. The dice are summed with `sumOf` over `1..n`, which draws in the same order as the loop did.
+
+Closed die sizes (owner's decision; oracle `oracle-dnd-d2-die.ts`/`.out`, mutants `mutate-dnd-d2-die.py`):
+- `enum class Die(val sides: Int) { D4, D6, D8, D10, D12, D20, D100 }`, top-level in `dice`, and
+  `DiceExpression(count, die: Die)`. `Dice.d20` rolls `Die.D20`. Draw order and every oracle row for the seven sizes
+  are unchanged.
+- Deliberate difference from TS, whose `DiceSchema` takes any positive size: a die of another size (a d7, a d377)
+  cannot be built. The seven are exactly the sizes the shipped rules data names (counted over
+  `plugins/**/*.yaml|yml|json`: d4, d6, d8, d10, d12, d20, d100 and no other). `parse` gives null for any other size
+  (`1d1`, `1d2`, `1d3`, `1d7`, `1d377`) as it does for text it cannot read, and `of` throws.
+- For later slices: content naming another die size must reach the domain through `parse` and become a typed
+  finding in the YAML adapter (the `NotPlayedYet` route), never an exception. Adding a size is one enum entry plus
+  its oracle rows.
+- Test rows replaced, since their size is no longer a die: parse rows `1d1`, `9d9`, `2147483647d1` (now `3d8`,
+  `12d12`, `2147483647d4`, plus one row for each of the seven) and `1d2147483647` (now in the refused table); the
+  seeded `1d1` rows, times 1 to 3 (now `1d8` and `2d12`, times 1 to 3). "A die with no sides cannot be built" is
+  gone with the `Int` it guarded.
+- Mutation: 31 mutants, 30 killed. The survivor is equivalent: `findLast` for `find` over the entries (no two dice
+  share a size).
 
 **D3. Damage and what a creature does with it.** Size S.
 Scope: damage types, Resistance/Vulnerability/Immunity/absorption/flat adjustments in SRD order, halving,
