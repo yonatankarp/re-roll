@@ -2463,6 +2463,59 @@ Owed from D17a: the fight's own share of the party's damage, weighed as it start
 from `makeJudge(...).pressure`), written into `CombatStarted.partyShare`, where Kotlin's fight start writes null (the
 difficulty's base share) until then. TS lowers it in every shipped fight.
 
+Deviations (D20a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20a.py`, output `mutate-dnd-d20a-final.out`):
+- Split: D20a is the monsters' policy: their turns and where they move. Only the player is never asked the policy
+  (`run.turn.Policy`), and every party member besides it is a companion played by the party's judge, so the party's
+  path (`partyChoice`, `approach`, picking up, stabilising a dying friend, the off-hand attack, Cunning Action) goes to
+  D20b with `worth.ts`. Until then a party member the rules play ends its turn where it may, as before. Fleeing is
+  offered to the player alone, which the policy never plays, so it waits for whatever plays the player (a bot).
+  An enemy at 0 Hit Points is dead and its turns are passed over, so a monster is never asked for a Death Saving
+  Throw.
+- What the oracle shows (TS `decidePolicy` through `tacticalPolicy` and `choosePolicy`'s monster path, and `stepToward`,
+  on fights set up by hand and on the shipped fights played with the player scripted and the monsters on the policy):
+  - A monster stands up first when Prone. Then it attacks: the foe not behind three-quarters cover (`coverFor` of 5)
+    first, then the fewest Hit Points, then the longest Multiattack routine, the first offered among equals (a stable
+    sort over the options as listed).
+  - With nothing to attack and its action left, it moves when `stepToward` finds a square, and takes its Bonus Action
+    Dash instead when, from that square, no attack would reach a foe (`reachesFrom`). Otherwise: a Bonus Action Hide,
+    then walking on after a Dash, then the first escape, then a Dash with the action when it has no movement left and a
+    foe stands, then a Dodge with a foe within 5 feet, then the end of the turn.
+  - `stepToward`: the reach is its farthest attack's; a square's gap to a foe is 0 in reach with a line, the walk less
+    the reach out of reach, and the whole walk in reach but behind Total Cover; the walk goes round walls and through
+    difficult terrain ignoring creatures, and is the straight distance on ground with no walls. Of the squares that
+    beat where it stands, the closest, then (reach over 10 feet) the most cover from all foes summed, then off
+    difficult terrain, then the fewest feet, in the order the squares are found. A move asked of a monster answers that
+    square or stays.
+  - The policy draws no dice: every policy test runs on dice that fail the test if drawn.
+- Built: `system/MonsterPolicy.kt` (`monsterTurn`, `monsterMove`), `system/StepToward.kt` (`stepToward`,
+  `reachesFrom`), `coverBetween` in `Sight.kt` (which `coverAgainst` now uses), `Terrain.isDifficult` and
+  `Terrain.walksFrom`, `MoveTo.toward`; `decidePolicy` sends a monster's turn and move to them.
+- Not played, as no modelled content reaches it (every Kotlin action is an attack costing the action): healing under
+  half, area attacks and breath weapons, slot spells, Concentration, the judge's `weighed` attacks (saves on a hit),
+  raising corpses, shape shifts, Bonus Action primers and other self-targeted extras, Multiattack extras such as
+  Constrict, teleports and leaps, traded attacks, legendary and lair actions, zones' harm, heights, Search, the escape
+  from a grapple that does more than hold, familiars, and moving through walls or squeezing (the walk to a foe always
+  goes round walls).
+- Earlier tests changed: `FightFixture.played` now has everyone end its turn where it may (the stand-off, turn and
+  Death Saving Throw tests it serves only end turns); `TurnDecisionTest`'s policy test is an ally's turn; D14's
+  `MovingTurnTest` lost the monster that passed rather than move. The shipped replays' helpers moved to
+  `ReplayFixture.kt`, where `replayed` also plays the monsters on the policy.
+- Tests: 57 new in `MonsterTargetTest` (12), `MonsterMovingTurnTest` (15), `StepTowardTest` (17), `MonsterTacticTest`
+  (7) and `PolicyFightReplayTest` (6), the last comparing every answer and move of six shipped fights with the oracle's.
+  Each choice of the best or the first is tested with the deciding element first, in the middle and last where it can
+  be: the target, the nearest foe, the foe beside a dodger, the grapple escaped.
+- Mutation: 43 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; 41 killed and
+  one equivalent: the gap without subtracting the reach, which shifts every out-of-reach gap by the same reach and so
+  never changes the square chosen. Nine survived the first runs and were killed by eight new tests (a target only the
+  shorter routine reaches, no foe standing, a dying foe beside, a charmer 10 feet off, a glaive's reach, cover from a
+  half-cover square, difficult ground in reach, and the square the thrower leaves).
+
+Owed by later slices (from D20a):
+- D20b: the party's policy and judge (above), with `damageToPartyFor` written into `CombatStarted.partyShare` and the
+  replays' injected share becoming the computed one. A bot playing the player: fleeing when the foes outlast the party. The slices that model heals, areas, slot spells, reactions and the
+  rest above: their branches of the monster policy.
+
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
  - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,
    who an area catches (cover, walls). TS: `combat/effects/costs.ts`, `combat/effects/targets.ts`,

@@ -157,6 +157,17 @@ class Terrain(
         return maxOf(fromWalls, fromSquares)
     }
 
+    /** Whether [square] is difficult terrain. */
+    fun isDifficult(square: Square): Boolean = square in difficult
+
+    /**
+     * The feet a walk from [start] takes to each square it can reach, round the walls and through difficult terrain,
+     * paying no heed to creatures; [start] itself is not among them.
+     */
+    fun walksFrom(start: Square): Map<Square, Int> =
+        reachable(start, Int.MAX_VALUE, walls.squares, emptySet(), squeeze = false, jump = null)
+            .associate { it.square to it.feet }
+
     /** This ground with [more] squares of difficult terrain, as the squares of creatures that hamper a mover. */
     fun withDifficult(more: Set<Square>): Terrain = Terrain(grid, walls, difficult + more, half, threeQuarters)
 

@@ -109,6 +109,21 @@ private val SCIMITAR_AND_SHORTBOW = listOf(
     action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
 )
 
+/** A goblin warrior made up with a Spit reaching [spit] feet and a Bite, whose Multiattack makes two Bite attacks. */
+private fun aBiter(spit: Int = 5) = Monster(
+    15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 2,
+    listOf(
+        action("Spit", 4, spit, printed("1d6", 2, DamageType.Slashing)),
+        action("Bite", 4, 5, printed("1d6", 2, DamageType.Slashing)),
+    ),
+    "Actions Multiattack. The biter makes two Bite attacks. ",
+    initiative = 2,
+    speed = 30,
+    damageResponse = DamageResponse.None,
+    advantageDamage = null,
+    bonusTactics = emptySet(),
+)
+
 /** Goblin warriors made up to take other tactics, move slower, or fight otherwise, under their test ids. */
 val TACTIC_GOBLINS = mapOf(
     "swift" to aGoblinWarriorWho(bonusTactics = setOf(Tactic.Dodge, Tactic.Dash)),
@@ -122,6 +137,10 @@ val TACTIC_GOBLINS = mapOf(
     "glaive" to aGoblinWarriorWho(
         actions = SCIMITAR_AND_SHORTBOW.take(1) + action("Glaive", 4, 10, printed("1d6", 2, DamageType.Slashing)),
     ),
+    "biter" to aBiter(),
+    "spitter" to aBiter(spit = 30),
+    "unarmed" to aGoblinWarriorWho(actions = emptyList()),
+    "thrower" to aGoblinWarriorWho(actions = listOf(action("Javelin", 4, 30, printed("1d6", 2, DamageType.Piercing)))),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
 
 /** The rules of a run with the SRD's pregens, monsters and gear and the goblins made up for tactics. */

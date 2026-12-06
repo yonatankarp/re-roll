@@ -193,21 +193,16 @@ fun Decision<DndFrame, DndResume>.question() = Question(id, actor, prompt, optio
 data class Taken(val actor: ActorId, val answer: Option.Id, val events: List<Occurrence<DndEvent>>)
 
 /**
- * The fight played from [state] as the engine plays it for [turns] decisions: the player ends its turn where it may and
- * otherwise takes the first option, as a dying player rolls its Death Saving Throw, and everyone else answers as the
- * rules' policy says. Each answer's
- * frames run in order and their events fold in. Stops early when nothing is asked.
+ * The fight played from [state] for [turns] decisions with everyone ending its turn where it may and otherwise taking
+ * the first option, as a dying creature rolls its Death Saving Throw. Each answer's frames run in order and their
+ * events fold in. Stops early when nothing is asked.
  */
 fun played(state: DndState, turns: Int, dice: Dice): Pair<List<Taken>, DndState> {
     var now = state
     val taken = mutableListOf<Taken>()
     repeat(turns) {
         val decision = THE_RULES.nextDecision(now) ?: return taken to now
-        val answer = if (decision.actor == ActorId.PLAYER) {
-            decision.options.find { it == TurnChoice.Pass.option }?.id ?: decision.options.first().id
-        } else {
-            THE_RULES.decidePolicy(decision, now, dice)
-        }
+        val answer = decision.options.find { it == TurnChoice.Pass.option }?.id ?: decision.options.first().id
         val events = mutableListOf<Occurrence<DndEvent>>()
         val frames = ArrayDeque(listOf(decision.answered(answer)))
         while (frames.isNotEmpty()) {

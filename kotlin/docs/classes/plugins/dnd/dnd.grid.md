@@ -155,9 +155,11 @@ classDiagram
     class `Terrain` {
         +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
         +grid: GridSize
+        +isDifficult(square: Square) Boolean
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
         +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;
+        +walksFrom(start: Square) Map#lt;Square, Int#gt;
         +walls: Walls
         +withDifficult(more: Set#lt;Square#gt;) Terrain
     }

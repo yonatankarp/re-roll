@@ -262,17 +262,24 @@ class DndSystem(private val rulebook: Rulebook) :
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
 
     /**
-     * The choice of character is never the policy's: only the player chooses one. A creature the player doesn't control
-     * ends its turn where it may, and otherwise does the first thing it can; where to move is the tactics' to choose,
-     * so until then it takes the first square offered.
+     * The choice of character is never the policy's: only the player chooses one. A monster plays its turn and its moves
+     * by the monsters' rules ([monsterTurn], [monsterMove]). Any other creature the player doesn't control ends its turn
+     * where it may and otherwise does the first thing it can, and moves to the first square offered. A miss is kept or
+     * rerolled as first offered. The policy draws no dice.
      */
-    override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id =
-        when (val asked = decision.resume) {
+    override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id {
+        val monster = state.actors[decision.actor]?.side == Actor.Side.Enemy
+        return when (val asked = decision.resume) {
             is ChooseCharacter -> error("The player chooses their own character")
-            is TurnOf -> (asked.choices.find { it == TurnChoice.Pass } ?: asked.choices.first()).option.id
-            is MoveTo -> asked.options.first().id
+            is TurnOf -> if (monster) {
+                state.monsterTurn(asked, rulebook).option.id
+            } else {
+                (asked.choices.find { it == TurnChoice.Pass } ?: asked.choices.first()).option.id
+            }
+            is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else asked.options.first().id
             is MissedAttack -> asked.options.first().id
         }
+    }
 
     /**
      * Until the player has a character, choosing one is all there is to do. In a fight, whoever's turn it is acts: a

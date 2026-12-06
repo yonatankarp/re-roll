@@ -19,6 +19,9 @@ class MoveTo(val actor: ActorId, reaches: List<Terrain.Reach>) : DndResume {
         return DndFrame.Move(actor, reach.square)
     }
 
+    /** The answer that moves to [square], or stays put with none. */
+    internal fun toward(square: Square?): Option.Id = square?.option ?: STAY.id
+
     private companion object {
         val STAY = Option(Option.Id("stay"), "Stay where you are")
     }

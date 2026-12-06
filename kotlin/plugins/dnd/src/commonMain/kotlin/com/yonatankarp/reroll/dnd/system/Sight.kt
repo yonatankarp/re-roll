@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // What stands between creatures in a fight, and what a creature can see of another.
 
@@ -28,10 +30,18 @@ internal fun DndState.coverAgainst(from: Actor, target: Actor): Cover {
     val positions = combat.placement.positions
     val start = positions[from.id] ?: return Cover.None
     val end = positions[target.id] ?: return Cover.None
-    val between = actors.values.filter { it.id != from.id && it.id != target.id && !it.isDead }
-        .mapNotNull { positions[it.id] }
-        .toSet()
-    return combat.terrain.cover(start, end, between)
+    return coverBetween(start, end, setOf(from.id, target.id))
+}
+
+/**
+ * The cover something on [to] has against what comes from [from]: the ground's, and half from each living creature
+ * standing between them other than those [leaving] the count, as the two the line runs between.
+ */
+internal fun DndState.coverBetween(from: Square, to: Square, leaving: Set<ActorId>): Cover {
+    val combat = combat ?: return Cover.None
+    val positions = combat.placement.positions
+    val between = actors.values.filter { it.id !in leaving && !it.isDead }.mapNotNull { positions[it.id] }.toSet()
+    return combat.terrain.cover(from, to, between)
 }
 
 /**

@@ -1,0 +1,66 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+
+// Where a creature the rules play steps to: nearer the foes it can hurt.
+
+/**
+ * Where [actor] should step to: within its farthest attack's reach of the nearest foe still standing, by the shortest
+ * walk; null when no square it can move to gets it any closer than it is.
+ *
+ * How far a square is from a foe: nothing when the foe is in reach with a line to it, else the walk still to go, round
+ * the walls and through difficult terrain, less the reach; a foe in reach but behind Total Cover counts the whole walk,
+ * so the creature goes round the wall until it has a line. Of the squares that get it closest, it takes the one off
+ * difficult terrain and nearest, in the order the squares are found; one that fights from farther than 10 feet first
+ * wants the most cover from its foes.
+ */
+internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook): Square? {
+    val combat = combat ?: return null
+    val positions = combat.placement.positions
+    val here = positions[actor.id] ?: return null
+    val reach = actor.knownActions(rulebook).maxOfOrNull { it.attack.range.feet } ?: return null
+    val foes = combat.order.map(actors::getValue)
+        .filter { it.side != actor.side && !it.isDown }
+        .mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
+    if (foes.isEmpty()) return null
+    val terrain = combat.terrain
+    val walks = foes.associate { (foe, at) -> foe.id to lazy { terrain.walksFrom(at) } }
+    fun walk(from: Square, foe: Actor, at: Square): Int =
+        if (terrain.walls.squares.isEmpty()) from.feetTo(at) else walks.getValue(foe.id).value[from] ?: UNREACHABLE
+    fun gap(from: Square): Int = foes.minOf { (foe, at) ->
+        when {
+            from.feetTo(at) > reach -> maxOf(0, walk(from, foe, at) - reach)
+            coverBetween(from, at, setOf(actor.id, foe.id)) == Cover.Total -> walk(from, foe, at)
+            else -> 0
+        }
+    }
+    val now = gap(here)
+    val gaps = actor.squaresToMove(this, rulebook).map { it to gap(it.square) }
+    val closest = gaps.minOfOrNull { (_, gap) -> gap } ?: return null
+    if (closest >= now) return null
+    val ranged = reach > MELEE_REACH
+    fun coverFromFoes(square: Square) =
+        foes.sumOf { (foe, at) -> coverBetween(at, square, setOf(actor.id, foe.id)).acBonus }
+    return gaps.filter { (_, gap) -> gap == closest }.map { (reached, _) -> reached }
+        .sortedWith(
+            compareByDescending<Terrain.Reach> { if (ranged) coverFromFoes(it.square) else 0 }
+                .thenBy { if (terrain.isDifficult(it.square)) 1 else 0 }
+                .thenBy { it.feet },
+        )
+        .first().square
+}
+
+/** Whether, standing on [square], [actor] would have a foe in reach of an attack it can make with its action. */
+internal fun DndState.reachesFrom(actor: Actor, square: Square, rulebook: Rulebook): Boolean =
+    actor.attacks(apply(DndEvent.Moved(actor.id, square, 0)), rulebook).isNotEmpty()
+
+/** A walk that never gets there. */
+private const val UNREACHABLE = Int.MAX_VALUE
+
+/** The farthest a melee attack reaches: a creature that attacks from farther fights from range. */
+private const val MELEE_REACH = 10

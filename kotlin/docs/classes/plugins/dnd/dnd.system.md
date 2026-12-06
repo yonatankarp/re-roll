@@ -151,6 +151,7 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +options: List#lt;Option#gt;
         +reaches: List#lt;Terrain.Reach#gt;
+        ~toward(square: Square?) Option.Id
     }
     class `OpportunityAttack` {
         +action: KnownAction.Id

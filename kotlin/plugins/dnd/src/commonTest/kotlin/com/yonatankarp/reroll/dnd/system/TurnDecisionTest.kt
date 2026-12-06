@@ -119,9 +119,9 @@ class TurnDecisionTest {
     }
 
     @Test
-    fun `the policy ends a goblin's turn`() {
+    fun `the policy ends an ally's turn`() {
         // Given
-        val fight = aFight(fighter(PLAYER), goblin(), index = 1)
+        val fight = aFight(fighter(PLAYER), fighter(ALLY), goblin(), index = 1)
         val turn = requireNotNull(THE_RULES.nextDecision(fight))
         val expected = TurnChoice.Pass.option.id
 

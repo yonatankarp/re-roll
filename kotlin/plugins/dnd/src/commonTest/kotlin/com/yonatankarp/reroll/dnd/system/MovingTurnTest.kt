@@ -202,19 +202,6 @@ class MovingTurnTest {
     }
 
     @Test
-    fun `the policy ends a monster's turn rather than move`() {
-        // Given
-        val fight = aRunAs(SRD_FIGHTER).fighting(ROADSIDE_FIGHT, "start-1")
-        val expected = PASS.id
-
-        // When
-        val actual = THE_RULES.decidePolicy(fight.turn(), fight, noDice())
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a wizard too weak for the chain mail it wears moves 10 feet less`() {
         // Given
         val weighedDown = aRunAs(SRD_WIZARD).fighting(ROADSIDE_FIGHT, "start-0").withPlayer {
