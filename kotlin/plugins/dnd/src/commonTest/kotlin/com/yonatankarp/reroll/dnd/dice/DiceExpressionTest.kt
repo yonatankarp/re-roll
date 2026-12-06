@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d2.ts (DiceSchema, rollDiceNotation).
+// Expected values are the TypeScript game's: scratchpad oracle-dnd-d2.ts and oracle-dnd-d2-die.ts (DiceSchema, rollDiceNotation).
 class DiceExpressionTest {
     private class Rolled(val text: String, val times: Int, val expected: List<String>)
 
@@ -14,14 +14,19 @@ class DiceExpressionTest {
     fun readsACountOfDiceAndTheirSides() {
         // Given
         val table = listOf(
-            "1d6" to DiceExpression(1, 6),
-            "2d6" to DiceExpression(2, 6),
-            "10d10" to DiceExpression(10, 10),
-            "100d100" to DiceExpression(100, 100),
-            "1d1" to DiceExpression(1, 1),
-            "9d9" to DiceExpression(9, 9),
-            "2147483647d1" to DiceExpression(2147483647, 1),
-            "1d2147483647" to DiceExpression(1, 2147483647),
+            "1d4" to DiceExpression(1, Die.D4),
+            "1d6" to DiceExpression(1, Die.D6),
+            "1d8" to DiceExpression(1, Die.D8),
+            "1d10" to DiceExpression(1, Die.D10),
+            "1d12" to DiceExpression(1, Die.D12),
+            "1d20" to DiceExpression(1, Die.D20),
+            "1d100" to DiceExpression(1, Die.D100),
+            "2d6" to DiceExpression(2, Die.D6),
+            "10d10" to DiceExpression(10, Die.D10),
+            "100d100" to DiceExpression(100, Die.D100),
+            "3d8" to DiceExpression(3, Die.D8),
+            "12d12" to DiceExpression(12, Die.D12),
+            "2147483647d4" to DiceExpression(2147483647, Die.D4),
         )
         val expected = table.map { (_, expression) -> expression }
 
@@ -62,16 +67,39 @@ class DiceExpressionTest {
         assertEquals(expected, actual)
     }
 
+    // The TypeScript game takes every one of these (oracle-dnd-d2-die.ts). Here a die is one of the seven the rules roll.
     @Test
-    fun askingOutrightForDiceThatCannotBeReadFails() {
-        // Given
-        val expected = "\"d6\" must look like 2d6"
+    fun refusesADieTheRulesDoNotRoll() {
+        // Given: below the smallest die, between two, above the largest
+        val refused = listOf(
+            "1d1", "1d2", "1d3", "1d5", "1d7", "1d9", "1d11", "1d13", "1d19", "1d21", "1d40", "1d60", "1d99", "1d101",
+            "1d377", "1d1000", "1d2147483647",
+        )
+        val expected = refused.map<String, DiceExpression?> { null }
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression.of("d6") }.message
+        val actual = refused.map(DiceExpression::parse)
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun askingOutrightForDiceThatCannotBeReadOrRolledFails() {
+        // Given
+        val texts = listOf("1d3", "d6", "1d7", "1d377")
+        val expected = listOf(
+            "\"1d3\" must look like 2d6, with a die the rules roll",
+            "\"d6\" must look like 2d6, with a die the rules roll",
+            "\"1d7\" must look like 2d6, with a die the rules roll",
+            "\"1d377\" must look like 2d6, with a die the rules roll",
+        )
+
+        // When
+        val actual = texts.map { text -> assertFailsWith<IllegalArgumentException> { DiceExpression.of(text) }.message }
+
+        // Then
+        assertEquals<List<String?>>(expected, actual)
     }
 
     @Test
@@ -80,19 +108,7 @@ class DiceExpressionTest {
         val expected = "Dice come at least one at a time, not 0"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(0, 6) }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun aDieWithNoSidesCannotBeBuilt() {
-        // Given
-        val expected = "A die has at least one side, not 0"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, 0) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(0, Die.D6) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -229,24 +245,45 @@ class DiceExpressionTest {
                 ),
             ),
             Rolled(
-                "1d1", times = 1,
+                "1d8", times = 1,
                 expected = listOf(
-                    "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1",
-                    "1/1", "1/1", "1/1", "1/1", "1/1", "1/1",
+                    "5/1", "5/1", "4/1", "7/1", "4/1", "7/1", "8/1", "1/1", "3/1", "7/1", "1/1", "3/1", "7/1", "5/1",
+                    "5/1", "2/1", "3/1", "4/1", "5/1", "2/1",
                 ),
             ),
             Rolled(
-                "1d1", times = 2,
+                "1d8", times = 2,
                 expected = listOf(
-                    "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2",
-                    "2/2", "2/2", "2/2", "2/2", "2/2", "2/2",
+                    "13/2", "11/2", "9/2", "11/2", "12/2", "9/2", "10/2", "5/2", "11/2", "12/2", "9/2", "7/2", "15/2",
+                    "10/2", "6/2", "8/2", "4/2", "6/2", "6/2", "7/2",
                 ),
             ),
             Rolled(
-                "1d1", times = 3,
+                "1d8", times = 3,
                 expected = listOf(
-                    "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3", "3/3",
-                    "3/3", "3/3", "3/3", "3/3", "3/3", "3/3",
+                    "18/3", "12/3", "12/3", "19/3", "14/3", "13/3", "15/3", "7/3", "15/3", "19/3", "17/3", "9/3",
+                    "23/3", "11/3", "11/3", "10/3", "7/3", "14/3", "8/3", "8/3",
+                ),
+            ),
+            Rolled(
+                "2d12", times = 1,
+                expected = listOf(
+                    "5/2", "15/2", "13/2", "19/2", "12/2", "5/2", "10/2", "21/2", "15/2", "4/2", "17/2", "23/2", "15/2",
+                    "18/2", "18/2", "12/2", "8/2", "6/2", "14/2", "15/2",
+                ),
+            ),
+            Rolled(
+                "2d12", times = 2,
+                expected = listOf(
+                    "12/4", "36/4", "21/4", "29/4", "24/4", "21/4", "21/4", "42/4", "29/4", "19/4", "34/4", "40/4",
+                    "24/4", "29/4", "33/4", "32/4", "26/4", "12/4", "28/4", "24/4",
+                ),
+            ),
+            Rolled(
+                "2d12", times = 3,
+                expected = listOf(
+                    "18/6", "45/6", "37/6", "38/6", "45/6", "25/6", "35/6", "48/6", "45/6", "39/6", "54/6", "55/6",
+                    "40/6", "43/6", "40/6", "43/6", "34/6", "31/6", "45/6", "31/6",
                 ),
             ),
             Rolled(
@@ -294,12 +331,36 @@ class DiceExpressionTest {
         val expectedDraws = listOf(6 to 3, 6 to 5, 6 to 3, 6 to 3, 6 to 4, 6 to 4)
 
         // When
-        val actualTotal = DiceExpression(3, 6).roll(dice, times = 2)
+        val actualTotal = DiceExpression(3, Die.D6).roll(dice, times = 2)
         val actualDraws = dice.rolls.map { it.below to it.value + 1 }
 
         // Then
         assertEquals(expectedTotal, actualTotal)
         assertEquals(expectedDraws, actualDraws)
+    }
+
+    @Test
+    fun eachDieHasItsOwnSides() {
+        // Given: two of each die on the seed "draws", as the total then each draw as sides to face
+        val table = listOf(
+            Die.D4 to (4 to listOf(4 to 3, 4 to 1)),
+            Die.D6 to (8 to listOf(6 to 3, 6 to 5)),
+            Die.D8 to (8 to listOf(8 to 7, 8 to 1)),
+            Die.D10 to (10 to listOf(10 to 1, 10 to 9)),
+            Die.D12 to (8 to listOf(12 to 3, 12 to 5)),
+            Die.D20 to (20 to listOf(20 to 11, 20 to 9)),
+            Die.D100 to (140 to listOf(100 to 51, 100 to 89)),
+        )
+        val expected = table.map { (_, result) -> result }
+
+        // When
+        val actual = table.map { (die, _) ->
+            val dice = SeededDice(RngState.fromSeed("draws"))
+            DiceExpression(2, die).roll(dice, times = 1) to dice.rolls.map { it.below to it.value + 1 }
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -315,7 +376,7 @@ class DiceExpressionTest {
         // When
         val actual = table.map { (times, _) ->
             val dice = ScriptedDice(faces)
-            DiceExpression(2, 6).roll(dice, times) to dice.left
+            DiceExpression(2, Die.D6).roll(dice, times) to dice.left
         }
 
         // Then
@@ -331,7 +392,7 @@ class DiceExpressionTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            DiceExpression(Int.MAX_VALUE, 1).roll(dice, times = 2)
+            DiceExpression(Int.MAX_VALUE, Die.D4).roll(dice, times = 2)
         }.message
 
         // Then
@@ -346,7 +407,7 @@ class DiceExpressionTest {
         val expected = "Dice are rolled at least once over, not 0 times"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, 6).roll(dice, times = 0) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { DiceExpression(1, Die.D6).roll(dice, times = 0) }.message
 
         // Then
         assertEquals(expected, actual)

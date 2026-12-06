@@ -17,8 +17,8 @@ fun Dice.d20(edge: Edge, rerollOnes: Boolean, thirdDie: Boolean): D20Roll {
         Edge.Disadvantage -> 2
     }
     val rolls = List(count) {
-        val face = roll(20)
-        if (face == 1 && rerollOnes) roll(20) else face
+        val face = roll(Die.D20.sides)
+        if (face == 1 && rerollOnes) roll(Die.D20.sides) else face
     }
     val natural = when (edge) {
         Edge.None, Edge.Advantage -> rolls.max()
