@@ -748,6 +748,48 @@ Edge cases: a flat attack bonus vs a computed one; initiative printed vs DEX; mu
 Y"; a monster with no actions.
 Note: passives (`packTactics` etc.) are NOT modelled here; each arrives with the slice that reads it.
 
+Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8.mjs`/`.out`, oracle
+`oracle-dnd-d8.ts`/`.out`, mutants `mutate-dnd-d8.py`/`.out`):
+- Packages: `action` (`Attack`, `KnownAction`), `creature` (`Stats`), `monster` (`Monster`, `Monster.Id`). `action`
+  reads `damage`; `creature` reads `ability`, `action` and `formula`; `monster` reads `ability`, `action` and
+  `creature`. Nothing reads `monster`.
+- What D8 computes, and so models: a stat block's numbers (`Monster.stats()`), the Armor Class as TS `bestAc` gives a
+  monster (the better of the printed AC and 10 plus Dexterity, since a monster has no armour types), each printed
+  action known by its place (TS `monster:<index>`, here `KnownAction.Id.Printed(index)`), the attack bonus, and the
+  damage rolled with the stat block's numbers (`Stats` implements D5's `Numbers`: 8 plus proficiency as the spell
+  save DC, since a monster casts with no ability; no class levels; no scaling).
+- `Monster(id, armorClass, hp, abilities, proficiency, actions)`. Every other stat block field has no reader in D8
+  and is on the burn-down with the slice that reads it: speed and speeds, initiative (D14; 110 of the 333 shipped
+  stat blocks print an initiative that is not their Dexterity modifier), saves (D13), size, creature type, passives
+  and features (their slices), shapes, legendary and lair actions, `perDay`/`recharge`/`rolled`, and the text.
+  `Monster.Id` wraps the kernel's `ContentId`, as D7's `CharacterClass.Id`, without checking its kind (TS doesn't).
+- Hit Points are at least 1 (the schema's `min(1)`). The printed AC and the proficiency bonus take any whole number,
+  as TS (a printed AC of `Int.MIN_VALUE` gives 10 plus Dexterity, pinned).
+- An action is an `Attack(bonus, damage)`: the flat bonus to hit and at least one `Damage`. All 460 shipped monster
+  attacks print a `flatBonus` (1 to 30), so TS `attackBonus`'s computed branch (proficiency plus an ability, item
+  bonuses, a spell's ability) has no monster user; it arrives with D9a's weapon attacks. Exhaustion and ordeal
+  (which `attackBonus` takes off) are an actor's and arrive with the actor slices; `Stats` here comes from the stat
+  block alone. Monster damage bonuses are a bare base (no shipped attack adds a term).
+- No `Activation` yet: the plan's cost, targeting (count, range, side) and resolution kinds (weapon/spell type,
+  `onHit`) have no reader until the attack slice (D13), which brings them; `rangeFeet` waits with targeting. A stat
+  block whose actions are not all plain attacks (a save, a reaction, a self-targeted action) cannot be built yet; the
+  YAML adapter reports it as not played yet.
+- `multiattack`, TS `multiattackRoutines` (which reads a printed Multiattack sentence) and `multiattackUses` are not
+  ported: no shipped stat block whose actions are all plain attacks prints a Multiattack sentence (`survey-dnd-d8.out`),
+  and Apparatus of the Crab and Avatar of Death, the only such stat blocks with `multiattack` above 1, have no
+  text, so their routine is TS's "none". Reading the sentence is prose parsing: it belongs with the adapter or the combat slice that picks
+  a routine, which also owes the count.
+- `KnownAction(id, attack)` has no name (nothing reads one; the UI's). The adapter must keep every printed action in
+  order, since the ids are their places.
+- `ArmorClass` (deferred from D6): it stays an `Int`. D8 computes one inside `Monster.stats()` and nothing compares it
+  with anything; there is no floor to guard (shipped ACs run 5 to 25, a made-up one of `Int.MIN_VALUE` is accepted by
+  TS, and D6's made-up armour gave 0). D13, where an attack roll meets it, decides whether a type earns its place.
+- Oracle: TS `deriveStats` of monster actors for the goblin warrior, the goblin-ambush chief (the two monsters its
+  encounters field), the commoner, Apparatus of the Crab, Avatar of Death and Giant Fly (no actions), and six
+  made-up stat blocks fed through TS content (printed AC beaten by Dexterity, a tie, the lowest AC, 1 Hit Point,
+  proficiency 0 and 9, the largest Hit Points, flat bonuses 1, 30 and -3, a bonus-only damage, two kinds of damage).
+- Mutation: 24 mutants, all killed. None equivalent.
+
 **D9a. A character's statistics: martial level 1 to 3.** Size M.
 Scope: `Stats` for a character: abilities, proficiency, AC from worn gear, speed, saves, skills, weapon actions
 with proficiency, for the SRD fighter and rogue pregens through level 3, with the features those levels grant
