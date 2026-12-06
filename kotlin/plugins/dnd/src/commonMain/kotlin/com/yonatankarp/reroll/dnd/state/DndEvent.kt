@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -244,9 +245,10 @@ sealed interface DndEvent : SystemEvent {
      * [against] what it was rolled against. It changes nothing.
      */
     data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
-        /** A check reaches its DC; an attack roll succeeds when it hits. */
+        /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value
+            is Against.Save -> total >= against.dc.value
             is Against.Attack -> when (against.outcome) {
                 AttackOutcome.Miss -> false
                 is AttackOutcome.Hit -> true
@@ -257,6 +259,9 @@ sealed interface DndEvent : SystemEvent {
         sealed interface Against {
             /** A check, and the DC it had to reach. */
             data class Check(val dc: Dc) : Against
+
+            /** A saving throw of [ability], and the DC it had to reach. */
+            data class Save(val ability: Ability, val dc: Dc) : Against
 
             /**
              * An attack roll at [target], whose Armor Class with its cover was [armorClass], and what came of it: a

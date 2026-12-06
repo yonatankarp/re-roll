@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
     if (isDown || isIncapacitated) return emptyList()
-    val speed = walkingSpeed(rulebook)
-    val half = (speed + HALF_ROUNDING) / TEN_FEET * SQUARE
+    val half = (walkingSpeed(rulebook) + HALF_ROUNDING) / TEN_FEET * SQUARE
+    val speed = walkSpeed(rulebook)
     val canStand = has(Condition.Prone) && half > 0 &&
         (combat.placement.positions[id] == null || feetLeft(state, rulebook) >= half)
     val canDash = speed > 0 && !has(Condition.Grappled) && !has(Condition.Restrained)
@@ -83,7 +83,7 @@ internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending)
  * a speed to move with.
  */
 internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0 && !has(Condition.Grappled) &&
-    !has(Condition.Restrained) && !isIncapacitated && walkingSpeed(rulebook) > 0
+    !has(Condition.Restrained) && !isIncapacitated && walkSpeed(rulebook) > 0
 
 /** The tactics this creature can take with its Bonus Action: its stat block's, none for a character so far. */
 internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> =

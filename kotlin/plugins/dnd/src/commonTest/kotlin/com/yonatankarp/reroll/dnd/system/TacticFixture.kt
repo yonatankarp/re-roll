@@ -111,7 +111,7 @@ private val SCIMITAR_AND_SHORTBOW = listOf(
 )
 
 /** Goblin warriors made up to take other tactics, move slower, or fight otherwise, under their test ids. */
-private val TACTICAL_GOBLINS = mapOf(
+val TACTIC_GOBLINS = mapOf(
     "swift" to aGoblinWarriorWho(bonusTactics = setOf(Tactic.Dodge, Tactic.Dash)),
     "slow" to aGoblinWarriorWho(bonusTactics = setOf(Tactic.Disengage), speed = 5),
     "archer" to aGoblinWarriorWho(actions = SCIMITAR_AND_SHORTBOW.drop(1)),
@@ -129,7 +129,7 @@ val TACTIC_RULES = DndSystem(
     when (
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
-            SRD_MONSTERS + TACTICAL_GOBLINS,
+            SRD_MONSTERS + TACTIC_GOBLINS,
         )
     ) {
         is Rulebook.Result.Built -> result.rulebook

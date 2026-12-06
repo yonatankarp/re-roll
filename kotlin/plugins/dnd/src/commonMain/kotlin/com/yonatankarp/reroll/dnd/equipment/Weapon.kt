@@ -48,7 +48,8 @@ class Weapon(
         return Attack(ability, proficient, thrown.long, thrown.disadvantagePast, baseDamage.dealt(ability, larger = false))
     }
 
-    private fun abilityFor(abilities: AbilityScores): Ability {
+    /** The ability its attacks use: Dexterity for ammunition, the better of the two for Finesse, else Strength. */
+    fun abilityFor(abilities: AbilityScores): Ability {
         val finesse = Property.Finesse in properties &&
             abilities[Ability.Dexterity].modifier > abilities[Ability.Strength].modifier
         return if (Property.Ammunition in properties || finesse) Ability.Dexterity else Ability.Strength
@@ -57,11 +58,12 @@ class Weapon(
     enum class Category { Simple, Martial }
 
     /**
-     * A mastery property: Nick (its use is the off-hand attack's), Sap (a hit gives the target Disadvantage on its next
-     * attack) and Vex (a hit that deals damage gives Advantage on the attacker's next attack). The others arrive with the
-     * rules that play them.
+     * A mastery property. On a hit: Cleave (an attack at another foe beside the target, once a turn), Push (the target
+     * pushed 10 feet away), Sap (the target's next attack has Disadvantage), Slow (the target's speed 10 feet less),
+     * Topple (a Constitution save or the target falls Prone) and Vex (the attacker's next attack has Advantage). Graze
+     * deals the ability's modifier on a miss; Nick's use is the off-hand attack's.
      */
-    enum class Mastery { Nick, Sap, Vex }
+    enum class Mastery { Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex }
 
     /** The properties the rules read so far; the others arrive with the rules that read them. */
     enum class Property { Ammunition, Finesse, Light, Reach, Thrown, Versatile }

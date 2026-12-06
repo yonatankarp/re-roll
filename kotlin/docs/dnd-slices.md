@@ -2344,6 +2344,53 @@ Owed by later slices (from D19a):
 - D19b: saving throws, Topple, Slow, Graze (with `masteryMiss`), Push and Cleave. D19c: Grapple, Shove, escaping,
   dragging, the Light and Nick off-hand attack.
 
+Deviations (D19b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d19b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19b.py`, outputs `mutate-dnd-d19b-a.out` to `-c.out`):
+- What the oracle shows (TS `rollSave`, `masteryHit` and `masteryMiss` with the fighter made to master other SRD weapons,
+  `attackRoll` and `applyHit` with `noModifier`, and turns of Slowed goblins):
+  - A saving throw is one d20 plus the ability's modifier, the proficiency bonus with a save the character's first class
+    gives (a monster's stat block prints none here), and 2 less a level of Exhaustion, saved at the DC. A Strength or
+    Dexterity save fails without a roll while Paralyzed, Petrified, Stunned or Unconscious (at 0 Hit Points too, not
+    while only Incapacitated). A Dexterity save has Advantage while Dodging and Disadvantage while Restrained; Poisoned,
+    Frightened, armour and Help for checks change nothing.
+  - Topple: a target still up and not Prone saves Constitution against 8 plus the weapon's ability modifier and the
+    proficiency bonus (the fighter's Strength: DC 13), or falls Prone until something ends it (`mastery:topple`).
+  - Slow: a hit that dealt damage gives a target still up and not Slowed already (by anyone) `slowed` until the
+    attacker's next turn. A Slowed creature walks 10 feet slower, however often, never below 0: it moves and dashes that
+    much less and dodges only while it can still walk; standing up still costs half its own speed.
+  - Graze: every miss with a mastered weapon is followed by `masteryMiss`; Graze deals a target still up the weapon's
+    ability modifier, when above 0, as damage of its type, then `checkCombatEnd`.
+  - Push: a target still up goes 10 feet straight away from the attacker (each axis by its sign), stopping before the
+    grid's edge, a wall, a living creature's square or a slip between two walls; `moved` with 0 feet.
+  - Cleave: once a turn (`mastery:cleave`), a melee hit is followed by an attack without the modifier at the foe still
+    standing with the fewest Hit Points (the first in the order among equals) within 5 feet of the target and in the
+    weapon's reach; the target itself may have dropped. An attack without the modifier deals none of the ability
+    modifier above 0 with its first damage, its dice still doubled on a Critical Hit.
+- Built: `system/SavingThrow.kt` (`rollSave` and `SavingThrow`, a piece of its own for D21's saves to reuse);
+  `RollReported.Against.Save(ability, dc)`; the other five `Weapon.Mastery` entries; `Modifier.Slowed` and
+  `walkSpeed`; `Terrain.pushed`; `Weapon.abilityFor` made public; frame `MasteryMiss`; `withoutModifier` on
+  `AttackRoll`, `ApplyHit`, `Reroll` and `MissedAttack`; `MasteryPlayed`, `masteryMiss` and `weaponModifier`.
+- Deliberate differences and choices:
+  - TS logs a save twice (`saveRolled`, then `saveReported` naming what it was against); Kotlin keeps one
+    `RollReported`. A save failed without a roll leaves no event, where TS's `saveReported` says it failed.
+  - Push applies to every target: sizes are not modelled (TS pushes only a target Large or smaller; every modelled stat
+    block is). Braced and held-in-place targets (`braced`, `heldInPlace`) wait for the effects that make them.
+  - A monster's save proficiencies, Legendary Resistance, Bless and the other save bonuses, and rerolls of saves wait
+    for D21 and the stat blocks that print them.
+- Earlier slices' tests changed: D16b's `InspirationRerollTest` expects the longsword's mastery after a second miss;
+  `ChooseCharacterTest` and `ShippedFightReplayTest` name the new frame and the save; every SRD weapon in the
+  fixtures names its mastery; `TacticFixture`'s made-up goblins are shared.
+- Tests: 77 new in `SavingThrowTest` (10), `SavingThrowFailedOutrightTest` (13), `ToppleAndSlowTest` (11),
+  `SlowedTest` (8), `GrazeTest` (7), `PushTest` (14) and `CleaveTest` (14).
+- Mutation: 73 mutants against D19b's own test classes, the control (D15's run-up) surviving; 70 killed and two
+  equivalent: a slowed speed going below 0 (every reader treats a speed of 0 or less alike) and leaving the modifier out
+  of every damage part (no weapon has more than one). One survived the first run (pushed off the far edge of the grid)
+  and was killed by a new test.
+
+Owed by later slices (from D19b):
+- D19c: Grapple, Shove, escaping, dragging, the Light and Nick off-hand attack. D21: the rest of saving throws (monster
+  proficiencies, bonuses, Legendary Resistance, rerolls). Sizes: Push's Large-or-smaller limit.
+
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
    lowest-hp target not behind three-quarters cover; stepping toward a target; first-option rules for simple

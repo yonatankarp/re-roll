@@ -16,4 +16,7 @@ sealed interface Modifier {
 
     /** Its next attack roll has Disadvantage, and ends the effect. */
     data object DisadvantageOnItsNextAttack : Modifier
+
+    /** Its speed is 10 feet less, however many such effects are on it. */
+    data object Slowed : Modifier
 }

@@ -191,7 +191,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.AttackRoll -> attackRolled(state, frame, dice)
         is DndFrame.Reroll -> SystemResult(
             events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
-            next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target))),
+            next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier))),
         )
         // Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
         // openings, though not the attacker's hiding.
@@ -200,13 +200,20 @@ class DndSystem(private val rulebook: Rulebook) :
                 state.actors[frame.target]?.openingsSpent().orEmpty()
             SystemResult(events = spent.map { Occurrence.Own(it) })
         }
-        is DndFrame.MasteryHit -> SystemResult(
-            events = state.masteryHit(frame.attacker, frame.action, frame.target, frame.dealt, rulebook)
-                .map { Occurrence.Own(it) },
-        )
+        is DndFrame.MasteryHit -> {
+            val played = state.masteryHit(frame.attacker, frame.action, frame.target, frame.dealt, rulebook, dice)
+            SystemResult(events = played.events.map { Occurrence.Own(it) }, next = played.next.map { Next.Run(it) })
+        }
+        is DndFrame.MasteryMiss -> {
+            val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook)
+            if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+        }
         is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state)
         is DndFrame.ApplyHit -> {
-            val dealt = state.hit(frame.attacker, frame.action, frame.target, frame.critical, frame.edge, rulebook, dice)
+            val dealt = state.hit(
+                frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, rulebook,
+                dice,
+            )
             val damage = dealt.damageTo(frame.target)
             val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null
             val mastery = if (mastered) {
@@ -327,21 +334,32 @@ class DndSystem(private val rulebook: Rulebook) :
         val reported = listOf(Occurrence.Own(report))
         val outcome = when (val against = report.against) {
             is DndEvent.RollReported.Against.Attack -> against.outcome
-            is DndEvent.RollReported.Against.Check -> error("An attack roll is reported against its target")
+            is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
+                error("An attack roll is reported against its target")
         }
         val spent = reported + rolled.spent.map { Occurrence.Own(it) }
         when (outcome) {
             is AttackOutcome.Hit -> {
-                val hit = DndFrame.ApplyHit(frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge)
+                val hit = DndFrame.ApplyHit(
+                    frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
+                )
                 return SystemResult(events = spent, next = listOf(Next.Run(hit)))
             }
             AttackOutcome.Miss -> Unit
         }
         val attacker = state.actors.getValue(frame.attacker)
-        if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) return SystemResult(events = spent)
+        if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
+            // A miss with a mastered weapon is followed by its mastery, as Graze's.
+            val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
+                listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, rolled.target)))
+            } else {
+                emptyList()
+            }
+            return SystemResult(events = spent, next = mastery)
+        }
         // Asked whether to reroll, nothing the roll would spend is spent yet.
         // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
-        val missed = MissedAttack(frame.attacker, frame.action, rolled.target)
+        val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier)
         val asked = Decision(
             "dnd5.5e:inspiration:${attacker.id.value}",
             attacker.id,

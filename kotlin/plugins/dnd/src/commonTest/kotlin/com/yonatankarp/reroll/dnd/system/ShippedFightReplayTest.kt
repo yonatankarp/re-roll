@@ -93,7 +93,7 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.RollReported -> when (val against = event.against) {
             is DndEvent.RollReported.Against.Attack -> "roll ${event.actor.value}->${against.target.value} " +
                 "${event.natural} ${event.total} vs ${against.armorClass} ${if (event.success) "hit" else "miss"}"
-            is DndEvent.RollReported.Against.Check -> null
+            is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save -> null
         }
         is DndEvent.Damaged -> "damaged ${event.actor.value} ${event.amount}" +
             (if (event.critical) " critical" else "") + (if (event.massive) " massive" else "")

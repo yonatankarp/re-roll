@@ -292,6 +292,11 @@ classDiagram
         <<data>>
         +dc: Dc
     }
+    class `DndEvent.RollReported.Against.Save` {
+        <<data>>
+        +ability: Ability
+        +dc: Dc
+    }
     class `DndEvent.Stabilized` {
         <<data>>
         +actor: ActorId
@@ -345,6 +350,9 @@ classDiagram
     class `Modifier.OpenToTheNextAttack` {
         <<data object>>
     }
+    class `Modifier.Slowed` {
+        <<data object>>
+    }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
@@ -354,6 +362,7 @@ classDiagram
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
@@ -389,6 +398,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
+    `Modifier` <|.. `Modifier.Slowed`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier

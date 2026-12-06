@@ -31,8 +31,16 @@ sealed interface DndFrame : SystemFrame {
     /** [actor] chose not to move after all. */
     data class Stay(val actor: ActorId) : DndFrame
 
-    /** [attacker] makes an attack roll with its [action] at [target]. */
-    data class AttackRoll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+    /**
+     * [attacker] makes an attack roll with its [action] at [target]; one [withoutModifier], as Cleave's, deals no
+     * damage from the ability's modifier when it is above 0.
+     */
+    data class AttackRoll(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val withoutModifier: Boolean = false,
+    ) : DndFrame
 
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
@@ -44,16 +52,25 @@ sealed interface DndFrame : SystemFrame {
         val target: ActorId,
         val critical: Boolean,
         val edge: Edge,
+        val withoutModifier: Boolean = false,
     ) : DndFrame
 
     /** [thrower]'s [weapon], thrown at [target], leaves its hand and lands on the ground, hit or miss. */
     data class ThrowWeapon(val thrower: ActorId, val weapon: ContentId, val target: ActorId) : DndFrame
 
     /** [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again. */
-    data class Reroll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+    data class Reroll(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val withoutModifier: Boolean = false,
+    ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */
     data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
+
+    /** What [attacker]'s miss with its [action] at [target] does by its mastery. */
+    data class MasteryMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
     /** What [attacker]'s hit with its [action] on [target], having [dealt] that much damage, adds by its mastery. */
     data class MasteryHit(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val dealt: Int) :

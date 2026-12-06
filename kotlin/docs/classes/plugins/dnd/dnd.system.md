@@ -41,12 +41,14 @@ classDiagram
         +critical: Boolean
         +edge: Edge
         +target: ActorId
+        +withoutModifier: Boolean
     }
     class `DndFrame.AttackRoll` {
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
         +target: ActorId
+        +withoutModifier: Boolean
     }
     class `DndFrame.CharacterChosen` {
         +pregen: Pregen
@@ -79,6 +81,12 @@ classDiagram
         +dealt: Int
         +target: ActorId
     }
+    class `DndFrame.MasteryMiss` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
+    }
     class `DndFrame.Move` {
         <<data>>
         +actor: ActorId
@@ -89,6 +97,7 @@ classDiagram
         +action: KnownAction.Id
         +attacker: ActorId
         +target: ActorId
+        +withoutModifier: Boolean
     }
     class `DndFrame.Stay` {
         <<data>>
@@ -125,12 +134,17 @@ classDiagram
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
     }
+    class `MasteryPlayed` {
+        +events: List#lt;DndEvent#gt;
+        +next: List#lt;DndFrame#gt;
+    }
     class `MissedAttack` {
         +action: KnownAction.Id
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
         +options: List#lt;Option#gt;
         +target: ActorId
+        +withoutModifier: Boolean
     }
     class `MoveTo` {
         +actor: ActorId
@@ -169,6 +183,10 @@ classDiagram
     }
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
+    }
+    class `SavingThrow` {
+        +rolled: DndEvent.RollReported?
+        +saved: Boolean
     }
     class `TurnChoice` {
         <<sealed interface>>
@@ -284,6 +302,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishMove`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.MasteryHit`
+    `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Stay`
@@ -321,6 +340,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
+    `MasteryPlayed` --> `DndFrame` : next
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending

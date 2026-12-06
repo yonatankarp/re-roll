@@ -42,6 +42,7 @@ classDiagram
         +bonus: Int
     }
     class `Weapon` {
+        +abilityFor(abilities: AbilityScores) Ability
         +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
         +category: Weapon.Category
         +mastery: Weapon.Mastery?
@@ -73,8 +74,13 @@ classDiagram
     }
     class `Weapon.Mastery` {
         <<enum>>
+        Cleave
+        Graze
         Nick
+        Push
         Sap
+        Slow
+        Topple
         Vex
     }
     class `Weapon.Property` {

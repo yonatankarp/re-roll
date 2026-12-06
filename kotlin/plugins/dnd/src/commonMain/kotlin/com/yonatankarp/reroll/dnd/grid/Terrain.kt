@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.grid
 
+import kotlin.math.sign
+
 /**
  * The ground a fight is on: its grid, its [walls], the squares of difficult terrain, and the squares that give half
  * or three-quarters cover to whatever is aimed across them.
@@ -165,6 +167,26 @@ class Terrain(
 
     override fun toString(): String =
         "Terrain(grid=$grid, walls=$walls, difficult=$difficult, half=$half, threeQuarters=$threeQuarters)"
+
+    /**
+     * Where a creature on [start] ends up pushed [feet] straight away from [from], 5 feet at a step, stopping before
+     * leaving the grid, entering a wall or [blocked] square, or slipping diagonally between two walls; null when it can't
+     * move at all, or stands on [from].
+     */
+    fun pushed(from: Square, start: Square, feet: Int, blocked: Set<Square>): Square? {
+        if (start == from) return null
+        val dx = (start.x - from.x).sign
+        val dy = (start.y - from.y).sign
+        var at = start
+        repeat(feet / SQUARE_FEET) {
+            val next = at.step(dx, dy) ?: return at.takeUnless { it == start }
+            if (next !in grid || next in walls.squares || next in blocked || walls.cutsCorner(at, next)) {
+                return at.takeUnless { it == start }
+            }
+            at = next
+        }
+        return at.takeUnless { it == start }
+    }
 }
 
 /** The four points where a square meets its neighbours. */

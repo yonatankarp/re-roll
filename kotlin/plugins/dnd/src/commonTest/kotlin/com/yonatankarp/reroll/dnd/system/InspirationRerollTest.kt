@@ -74,11 +74,12 @@ class InspirationRerollTest {
     }
 
     @Test
-    fun `the inspiration spent, a second miss asks nothing more`() {
+    fun `the inspiration spent, a second miss asks nothing more and is followed by the longsword's mastery`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
             .after(listOf(Occurrence.Own(DndEvent.InspirationSpent(PLAYER))))
-        val expected = nothingNext(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS))
+        val expected = listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)) to
+            listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)))
 
         // When
         val actual = fight.swingAt(GOBLIN, 3).shown()

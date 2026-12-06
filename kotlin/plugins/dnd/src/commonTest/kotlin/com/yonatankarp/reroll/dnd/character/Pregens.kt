@@ -47,6 +47,14 @@ private val FIGHTER_LEVEL_1 = level(
     skills(Insight), feats(ALERT),
 )
 
+/** The fighter pregen at level 1, mastering the SRD weapons named [items] in place of its own. */
+fun fighterPregenMastering(vararg items: String) = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+    listOf(
+        level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), weaponMastery(*items), skills(Insight), feats(ALERT)),
+    ),
+)
+
 fun fighterPregen(count: Int) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
     upTo(count, listOf(FIGHTER_LEVEL_1, level(FIGHTER), level(FIGHTER, subclass(CHAMPION)))),

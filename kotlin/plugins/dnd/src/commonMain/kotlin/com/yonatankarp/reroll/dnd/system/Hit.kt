@@ -16,8 +16,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
  * block's dice for a roll with Advantage are rolled first and added to the first damage. Once a turn, Savage Attacker
- * rolls a weapon's first damage twice and keeps the higher. The damage of each type, at least 0, is then dealt type by
- * type in the order the attack lists them, as [dealt] does.
+ * rolls a weapon's first damage twice and keeps the higher. An attack [withoutModifier] deals none of the weapon's
+ * ability modifier above 0 with its first damage. The damage of each type, at least 0, is then dealt type by type in the
+ * order the attack lists them, as [dealt] does.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -25,6 +26,7 @@ internal fun DndState.hit(
     target: ActorId,
     critical: Boolean,
     edge: Edge,
+    withoutModifier: Boolean,
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
@@ -39,10 +41,13 @@ internal fun DndState.hit(
         SAVAGE_ATTACKER !in hitting.usedThisTurn
     val events = mutableListOf<Occurrence<DndEvent>>()
     if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
+    // An attack without its modifier deals none of the weapon's ability modifier above 0.
+    val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0
     val byType = linkedMapOf<DamageType, Int>()
     attack.damage.forEachIndexed { index, damage ->
         val roll = { damage.amount.roll(numbers, dice, times) }
-        val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + if (index == 0) extra else 0
+        val first = if (index == 0) extra - unmodified else 0
+        val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
     return events + after(events).dealt(target, byType, critical, rulebook)

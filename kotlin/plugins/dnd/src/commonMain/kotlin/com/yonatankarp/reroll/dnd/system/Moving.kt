@@ -8,15 +8,16 @@ import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 
 /**
- * The feet this creature can still move this turn: its speed, and that again for each Dash it took, less what it has
- * moved, none while it is held in place or has no square.
+ * The feet this creature can still move this turn: the speed it walks at, and that again for each Dash it took, less
+ * what it has moved, none while it is held in place or has no square.
  */
 internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
     val combat = state.combat ?: return 0
     if (isHeldInPlace || combat.placement.positions[id] == null) return 0
-    val speed = walkingSpeed(rulebook)
+    val speed = walkSpeed(rulebook)
     return maxOf(0, speed + took(Tactic.Dash) * speed - combat.moved(id))
 }
 
@@ -50,6 +51,12 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Terr
 internal fun Actor.walkingSpeed(rulebook: Rulebook): Int =
     build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed
 
+/** The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0. */
+internal fun Actor.walkSpeed(rulebook: Rulebook): Int {
+    val slowed = effects.any { it.what == ActiveEffect.What.Changes(Modifier.Slowed) }
+    return maxOf(0, walkingSpeed(rulebook) - if (slowed) SLOWED_BY else 0)
+}
+
 /** Its Long Jump: its Strength score in feet after a 10-foot run-up, half that from standing. */
 private fun Actor.longJump(rulebook: Rulebook): LongJump {
     val strength = (build?.abilities ?: statBlock(rulebook).stats().abilities)[Ability.Strength].value
@@ -64,6 +71,8 @@ private fun Actor.fearSources(state: DndState) = effects
     .map { it.id }
 
 private const val SQUARE = 5
+
+private const val SLOWED_BY = 10
 
 private const val CRAWLING = 2
 
