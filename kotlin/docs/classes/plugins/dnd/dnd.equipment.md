@@ -44,6 +44,7 @@ classDiagram
     class `Weapon` {
         +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
         +category: Weapon.Category
+        +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
         +thrown(abilities: AbilityScores, proficient: Boolean) Weapon.Attack?
         +unarmedStrike(abilities: AbilityScores)$ Weapon.Attack
@@ -69,6 +70,12 @@ classDiagram
         <<enum>>
         Simple
         Martial
+    }
+    class `Weapon.Mastery` {
+        <<enum>>
+        Nick
+        Sap
+        Vex
     }
     class `Weapon.Property` {
         <<enum>>
@@ -98,6 +105,7 @@ classDiagram
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage
     `Weapon` *-- `Weapon.Category` : category
+    `Weapon` *-- `Weapon.Mastery` : mastery
     `Weapon` *-- `Weapon.Property` : properties
     `Weapon` *-- `Weapon.Range` : range
 ```

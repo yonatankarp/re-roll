@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -14,15 +15,17 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The shipped fights played to their end by the script of ShippedFightReplays, with the cleric pregen.
+// The shipped fights played to their end by the script of ShippedFightReplays, with the cleric and the fighter pregens.
 
 private val FIGHTS = mapOf("roadside" to ROADSIDE_FIGHT, "rearguard" to REARGUARD_FIGHT)
 
-/** The cleric's run at [difficulty] once [encounter] has begun on start-0, at the fight's weighed [share]. */
-private fun aFightBegun(encounter: DndEncounter, difficulty: String, share: Double): DndState {
+private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER)
+
+/** [pregen]'s run at [difficulty] once [encounter] has begun on start-0, at the fight's weighed [share]. */
+private fun aFightBegun(encounter: DndEncounter, pregen: Pregen, difficulty: String, share: Double): DndState {
     val run = THE_RULES.createRun(setup(mapOf(DIFFICULTY to Option.Id(difficulty))))
     val chosen = run.after(
-        THE_RULES.runFrame(requireNotNull(THE_RULES.nextDecision(run)).answered(optionFor(SRD_CLERIC)), run, noDice()).events,
+        THE_RULES.runFrame(requireNotNull(THE_RULES.nextDecision(run)).answered(optionFor(pregen)), run, noDice()).events,
     )
     val begun = chosen.fighting(encounter, "start-0")
     val combat = checkNotNull(begun.combat)
@@ -51,7 +54,7 @@ private fun DndState.scripted(decision: Decision<DndFrame, DndResume>): Option.I
 
 /** [replay] played as the engine plays it, and what happened written as the log writes it. */
 private fun played(replay: Replay): List<String> {
-    var state = aFightBegun(FIGHTS.getValue(replay.encounter), replay.difficulty, replay.share)
+    var state = aFightBegun(FIGHTS.getValue(replay.encounter), PREGENS.getValue(replay.pregen), replay.difficulty, replay.share)
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
     val frames = ArrayDeque<DndFrame>()
@@ -155,6 +158,54 @@ class ShippedFightReplayTest {
 
         // When
         val actual = played(REARGUARD_ON_HARD)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the roadside fight on normal plays as it always has with the fighter`() {
+        // Given
+        val expected = FIGHTER_ROADSIDE_ON_NORMAL.log.toList()
+
+        // When
+        val actual = played(FIGHTER_ROADSIDE_ON_NORMAL)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rearguard on normal plays as it always has with the fighter`() {
+        // Given
+        val expected = FIGHTER_REARGUARD_ON_NORMAL.log.toList()
+
+        // When
+        val actual = played(FIGHTER_REARGUARD_ON_NORMAL)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the roadside fight on story plays as it always has with the fighter`() {
+        // Given
+        val expected = FIGHTER_ROADSIDE_ON_STORY.log.toList()
+
+        // When
+        val actual = played(FIGHTER_ROADSIDE_ON_STORY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rearguard on hard plays as it always has with the fighter`() {
+        // Given
+        val expected = FIGHTER_REARGUARD_ON_HARD.log.toList()
+
+        // When
+        val actual = played(FIGHTER_REARGUARD_ON_HARD)
 
         // Then
         assertEquals(expected, actual)

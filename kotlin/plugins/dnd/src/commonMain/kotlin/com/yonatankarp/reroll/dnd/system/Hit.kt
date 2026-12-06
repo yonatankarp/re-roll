@@ -103,6 +103,11 @@ private fun hurtBy(target: Actor, amount: Int, critical: Boolean, rulebook: Rule
 private fun DndState.partyShare(target: Actor, amount: Int): Int =
     if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
+/** The damage these events deal [target], all told. */
+internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int =
+    filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>()
+        .filter { it.actor == target }.sumOf { it.amount }
+
 /** The state after the rules' own [events]. */
 private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->
     when (occurrence) {

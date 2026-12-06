@@ -70,6 +70,14 @@ classDiagram
     class `DndFrame.KeepTheMiss` {
         <<data>>
         +attacker: ActorId
+        +target: ActorId
+    }
+    class `DndFrame.MasteryHit` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +dealt: Int
+        +target: ActorId
     }
     class `DndFrame.Move` {
         <<data>>
@@ -275,6 +283,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Escape`
     `DndFrame` <|.. `DndFrame.FinishMove`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
+    `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Stay`

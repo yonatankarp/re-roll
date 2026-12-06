@@ -17,6 +17,8 @@ classDiagram
     class `ActiveEffect.Lasts` {
         <<enum>>
         UntilCastersNextTurn
+        UntilCastersNextTurnEnds
+        UntilCastersTurnEnds
         UntilEnded
     }
     class `ActiveEffect.What` {
@@ -331,6 +333,12 @@ classDiagram
     class `Modifier.AdvantageOnChecks` {
         <<data object>>
     }
+    class `Modifier.AdvantageOnItsNextAttack` {
+        <<data object>>
+    }
+    class `Modifier.DisadvantageOnItsNextAttack` {
+        <<data object>>
+    }
     class `Modifier.NoHealing` {
         <<data object>>
     }
@@ -377,6 +385,8 @@ classDiagram
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
+    `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `SystemEvent` <|.. `DndEvent`

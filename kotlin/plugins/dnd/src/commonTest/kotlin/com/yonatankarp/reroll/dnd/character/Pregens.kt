@@ -30,18 +30,22 @@ import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 
-// The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the
-// level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here: skills, expertise, ability
+// The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the level
+// 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here: skills, expertise, ability
 // increases, the fighter's Defense, the one feat whose features change a number, Alert for those who take it, which
 // adds to Initiative, the rogue's Savage Attacker (its Versatile feat, as the fighter's comes from its background), the
-// spells that make a spell attack, and the fighter's Champion at level 3, whose Improved Critical lands Critical Hits
-// on a 19 (the other subclasses change nothing a build derives). The cleric's and the wizard's level 2 and 3 spells are
-// Shield of Faith, then Aid, and Comprehend Languages, then Acid Arrow; only Acid Arrow makes an attack.
+// spells that make a spell attack, the weapons the fighter and the rogue master, and the fighter's Champion at level 3,
+// whose Improved Critical lands Critical Hits on a 19 (the other subclasses change nothing a build derives). The
+// cleric's and the wizard's level 2 and 3 spells are Shield of Faith, then Aid, and Comprehend Languages, then Acid
+// Arrow; only Acid Arrow makes an attack.
 
 /** The first [count] levels of [all]. */
 private fun upTo(count: Int, all: List<LevelEntry>) = all.take(count)
 
-private val FIGHTER_LEVEL_1 = level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight), feats(ALERT))
+private val FIGHTER_LEVEL_1 = level(
+    FIGHTER, skills(Perception, Survival), feats(DEFENSE), weaponMastery("longsword", "shortbow", "dagger"),
+    skills(Insight), feats(ALERT),
+)
 
 fun fighterPregen(count: Int) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
@@ -67,6 +71,7 @@ fun roguePregen(count: Int) = buildOf(
                 ROGUE,
                 skills(Perception, Acrobatics, Deception, Investigation),
                 expertise(Stealth, Perception),
+                weaponMastery("shortsword", "shortbow"),
                 skills(Insight),
                 feats(SAVAGE_ATTACKER),
             ),

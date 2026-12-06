@@ -5,36 +5,42 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 
 // The weapons, armour and shield of the shipped srd52 equipment YAML (CC-BY).
-// Weapon properties nothing reads yet (Heavy, Loading, Two-Handed) are left out.
+// Weapon properties nothing reads yet (Heavy, Loading, Two-Handed) are left out, and so are the mastery properties not
+// played yet (Cleave, Graze, Push, Slow, Topple).
 object SrdEquipment {
     val longsword = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Slashing),
         setOf(Weapon.Property.Versatile),
         null,
+        Weapon.Mastery.Sap,
     )
     val shortsword = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
         setOf(Weapon.Property.Finesse, Weapon.Property.Light),
         null,
+        Weapon.Mastery.Vex,
     )
     val shortbow = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(80, 320),
+        Weapon.Mastery.Vex,
     )
     val mace = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Bludgeoning),
         setOf(),
         null,
+        Weapon.Mastery.Sap,
     )
     val quarterstaff = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Bludgeoning),
         setOf(Weapon.Property.Versatile),
+        null,
         null,
     )
     val dagger = Weapon(
@@ -42,11 +48,13 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
         setOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown),
         Weapon.Range(20, 60),
+        Weapon.Mastery.Nick,
     )
     val battleaxe = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Slashing),
         setOf(Weapon.Property.Versatile),
+        null,
         null,
     )
     val blowgun = Weapon(
@@ -54,11 +62,13 @@ object SrdEquipment {
         Weapon.BaseDamage.Flat(1, DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(25, 100),
+        Weapon.Mastery.Vex,
     )
     val club = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Bludgeoning),
         setOf(Weapon.Property.Light),
+        null,
         null,
     )
     val dart = Weapon(
@@ -66,17 +76,20 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
         setOf(Weapon.Property.Finesse, Weapon.Property.Thrown),
         Weapon.Range(20, 60),
+        Weapon.Mastery.Vex,
     )
     val flail = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Bludgeoning),
         setOf(),
         null,
+        Weapon.Mastery.Sap,
     )
     val glaive = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Slashing),
         setOf(Weapon.Property.Reach),
+        null,
         null,
     )
     val greataxe = Weapon(
@@ -84,11 +97,13 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d12"), DamageType.Slashing),
         setOf(),
         null,
+        null,
     )
     val greatclub = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Bludgeoning),
         setOf(),
+        null,
         null,
     )
     val greatsword = Weapon(
@@ -96,11 +111,13 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("2d6"), DamageType.Slashing),
         setOf(),
         null,
+        null,
     )
     val halberd = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Slashing),
         setOf(Weapon.Property.Reach),
+        null,
         null,
     )
     val handCrossbow = Weapon(
@@ -108,29 +125,34 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition, Weapon.Property.Light),
         Weapon.Range(30, 120),
+        Weapon.Mastery.Vex,
     )
     val handaxe = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Slashing),
         setOf(Weapon.Property.Light, Weapon.Property.Thrown),
         Weapon.Range(20, 60),
+        Weapon.Mastery.Vex,
     )
     val heavyCrossbow = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(100, 400),
+        null,
     )
     val javelin = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
         setOf(Weapon.Property.Thrown),
         Weapon.Range(30, 120),
+        null,
     )
     val lance = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Piercing),
         setOf(Weapon.Property.Reach),
+        null,
         null,
     )
     val lightCrossbow = Weapon(
@@ -138,23 +160,27 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(80, 320),
+        null,
     )
     val lightHammer = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Bludgeoning),
         setOf(Weapon.Property.Light, Weapon.Property.Thrown),
         Weapon.Range(20, 60),
+        Weapon.Mastery.Nick,
     )
     val longbow = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(150, 600),
+        null,
     )
     val maul = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("2d6"), DamageType.Bludgeoning),
         setOf(),
+        null,
         null,
     )
     val morningstar = Weapon(
@@ -162,17 +188,20 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
         setOf(),
         null,
+        Weapon.Mastery.Sap,
     )
     val musket = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d12"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(40, 120),
+        null,
     )
     val pike = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Piercing),
         setOf(Weapon.Property.Reach),
+        null,
         null,
     )
     val pistol = Weapon(
@@ -180,59 +209,69 @@ object SrdEquipment {
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Piercing),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(30, 90),
+        Weapon.Mastery.Vex,
     )
     val rapier = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
         setOf(Weapon.Property.Finesse),
         null,
+        Weapon.Mastery.Vex,
     )
     val scimitar = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Slashing),
         setOf(Weapon.Property.Finesse, Weapon.Property.Light),
         null,
+        Weapon.Mastery.Nick,
     )
     val sickle = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Slashing),
         setOf(Weapon.Property.Light),
         null,
+        Weapon.Mastery.Nick,
     )
     val sling = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Bludgeoning),
         setOf(Weapon.Property.Ammunition),
         Weapon.Range(30, 120),
+        null,
     )
     val spear = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
         setOf(Weapon.Property.Thrown, Weapon.Property.Versatile),
         Weapon.Range(20, 60),
+        Weapon.Mastery.Sap,
     )
     val trident = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
         setOf(Weapon.Property.Thrown, Weapon.Property.Versatile),
         Weapon.Range(20, 60),
+        null,
     )
     val warPick = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
         setOf(Weapon.Property.Versatile),
         null,
+        Weapon.Mastery.Sap,
     )
     val warhammer = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Bludgeoning),
         setOf(Weapon.Property.Versatile),
         null,
+        null,
     )
     val whip = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Slashing),
         setOf(Weapon.Property.Finesse, Weapon.Property.Reach),
+        null,
         null,
     )
     val chainMail =

@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * What a player made of a character: base scores, its [species], a background and its increase, and each level taken
@@ -50,6 +51,11 @@ class CharacterBuild private constructor(
         /** Feats taken, as a Fighting Style or the human's Versatile. */
         class Feats(feats: List<Feat>) : Answer {
             val feats: List<Feat> = feats.toList()
+        }
+
+        /** Weapons whose mastery property the character can use, named by their content. */
+        class WeaponMastery(weapons: Set<ContentId>) : Answer {
+            val weapons: Set<ContentId> = weapons.toSet()
         }
 
         /** +1 or +2 to some abilities, never past [cap]. */
@@ -112,7 +118,8 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Skills -> answer.values
                 is Answer.Expertise -> answer.values
-                is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass -> emptySet()
+                is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass, is Answer.WeaponMastery,
+                -> emptySet()
             }
         }
     }
@@ -122,8 +129,21 @@ class CharacterBuild private constructor(
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Expertise -> answer.values
-                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass ->
-                    emptySet()
+                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
+                is Answer.WeaponMastery,
+                -> emptySet()
+            }
+        }
+    }.toSet()
+
+    /** The weapons whose mastery property the character can use, answered at any level. */
+    val masteredWeapons: Set<ContentId> = levels.flatMap { entry ->
+        entry.answers.flatMap { answer ->
+            when (answer) {
+                is Answer.WeaponMastery -> answer.weapons
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
+                is Answer.Subclass,
+                -> emptySet()
             }
         }
     }.toSet()
@@ -150,7 +170,9 @@ class CharacterBuild private constructor(
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Spells -> answer.spells
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass ->
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass,
+                is Answer.WeaponMastery,
+                ->
                     emptyList()
             }
         }
@@ -194,7 +216,9 @@ class CharacterBuild private constructor(
                 when (answer) {
                     is Answer.Feats -> answer.feats.mapNotNull { it.grant }
                     is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(entry.characterClass.id))
-                    is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells -> emptyList()
+                    is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells,
+                    is Answer.WeaponMastery,
+                    -> emptyList()
                 }
             }
         }).distinctBy { it.id }.flatMap { it.passives }
@@ -247,7 +271,7 @@ private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, 
         when (answer) {
             is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
             is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
-            is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass,
+            is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
             -> null
         }
     }

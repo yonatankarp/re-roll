@@ -193,12 +193,29 @@ class DndSystem(private val rulebook: Rulebook) :
             events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
             next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target))),
         )
-        is DndFrame.KeepTheMiss -> SystemResult()
-        is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state)
-        is DndFrame.ApplyHit -> SystemResult(
-            events = state.hit(frame.attacker, frame.action, frame.target, frame.critical, frame.edge, rulebook, dice),
-            next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
+        // Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
+        // openings, though not the attacker's hiding.
+        is DndFrame.KeepTheMiss -> {
+            val spent = state.actors[frame.attacker]?.nextAttackSpent().orEmpty() +
+                state.actors[frame.target]?.openingsSpent().orEmpty()
+            SystemResult(events = spent.map { Occurrence.Own(it) })
+        }
+        is DndFrame.MasteryHit -> SystemResult(
+            events = state.masteryHit(frame.attacker, frame.action, frame.target, frame.dealt, rulebook)
+                .map { Occurrence.Own(it) },
         )
+        is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state)
+        is DndFrame.ApplyHit -> {
+            val dealt = state.hit(frame.attacker, frame.action, frame.target, frame.critical, frame.edge, rulebook, dice)
+            val damage = dealt.damageTo(frame.target)
+            val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null
+            val mastery = if (mastered) {
+                listOf(Next.Run(DndFrame.MasteryHit(frame.attacker, frame.action, frame.target, damage)))
+            } else {
+                emptyList()
+            }
+            SystemResult(events = dealt, next = mastery + Next.Run(DndFrame.CheckCombatEnd))
+        }
         DndFrame.EndTurn -> endTurn(state)
         DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
     }

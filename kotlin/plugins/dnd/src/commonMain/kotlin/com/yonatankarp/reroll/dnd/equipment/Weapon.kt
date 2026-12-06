@@ -9,12 +9,16 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 
-/** A weapon as the rules describe it: whether it is simple or martial, its damage, its properties and its range. */
+/**
+ * A weapon as the rules describe it: whether it is simple or martial, its damage, its properties, its range, and the
+ * [mastery] property a character who has mastered it can use (null for one these rules do not play yet).
+ */
 class Weapon(
     val category: Category,
     private val baseDamage: BaseDamage,
     properties: Set<Property>,
     private val range: Range?,
+    val mastery: Mastery?,
 ) {
     val properties: Set<Property> = properties.toSet()
 
@@ -51,6 +55,13 @@ class Weapon(
     }
 
     enum class Category { Simple, Martial }
+
+    /**
+     * A mastery property: Nick (its use is the off-hand attack's), Sap (a hit gives the target Disadvantage on its next
+     * attack) and Vex (a hit that deals damage gives Advantage on the attacker's next attack). The others arrive with the
+     * rules that play them.
+     */
+    enum class Mastery { Nick, Sap, Vex }
 
     /** The properties the rules read so far; the others arrive with the rules that read them. */
     enum class Property { Ammunition, Finesse, Light, Reach, Thrown, Versatile }
@@ -100,7 +111,7 @@ class Weapon(
     companion object {
         private const val MELEE = 5
         private const val REACH = 10
-        private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null)
+        private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null, null)
 
         /** The Unarmed Strike every creature can make: 1 plus its Strength modifier in Bludgeoning damage. */
         fun unarmedStrike(abilities: AbilityScores): Attack =

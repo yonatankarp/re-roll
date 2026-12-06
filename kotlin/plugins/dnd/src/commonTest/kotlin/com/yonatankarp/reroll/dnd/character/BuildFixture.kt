@@ -21,6 +21,9 @@ fun spells(vararg values: Spell) = Answer.Spells(values.toList())
 
 fun subclass(value: Subclass) = Answer.Subclass(value)
 
+/** The weapons mastered, by the names of their SRD items. */
+fun weaponMastery(vararg items: String) = Answer.WeaponMastery(items.map(::srdItem).toSet())
+
 fun increase(vararg amounts: Pair<Ability, Int>, cap: Answer.Abilities.Cap = Answer.Abilities.Cap.Twenty) =
     Answer.Abilities(amounts.toMap(), cap)
 

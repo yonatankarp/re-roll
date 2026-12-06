@@ -52,8 +52,12 @@ sealed interface DndFrame : SystemFrame {
     /** [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again. */
     data class Reroll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
-    /** [attacker] keeps its miss. */
-    data class KeepTheMiss(val attacker: ActorId) : DndFrame
+    /** [attacker] keeps its miss at [target]. */
+    data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
+
+    /** What [attacker]'s hit with its [action] on [target], having [dealt] that much damage, adds by its mastery. */
+    data class MasteryHit(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val dealt: Int) :
+        DndFrame
 
     /**
      * [actor] has done what it chose: whoever's turn it is ends it when nothing is left for it to do, or when it is

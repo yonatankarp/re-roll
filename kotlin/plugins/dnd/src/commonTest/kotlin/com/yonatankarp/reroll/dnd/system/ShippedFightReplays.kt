@@ -6,11 +6,18 @@ package com.yonatankarp.reroll.dnd.system
 // with the share of the party's damage the fight was weighed at as it began, and plays on the seed named. Each line is
 // one thing that happened, in order; the play stops as the party is defeated.
 
-/** A scripted fight: where, at what difficulty, on which seed, at what share, and the log of what happened. */
-class Replay(val encounter: String, val difficulty: String, val seed: String, val share: Double, vararg val log: String)
+/** A scripted fight: where, with which pregen, at what difficulty, on which seed, at what share, and the log of what happened. */
+class Replay(
+    val encounter: String,
+    val pregen: String,
+    val difficulty: String,
+    val seed: String,
+    val share: Double,
+    vararg val log: String,
+)
 
 val ROADSIDE_ON_NORMAL = Replay(
-    "roadside", "normal", "replay-0", 0.6222222222222223,
+    "roadside", "cleric", "normal", "replay-0", 0.6222222222222223,
     "spent player action",
     "roll player->roadside:goblin-warrior-1 20 22 vs 15 hit",
     "damaged roadside:goblin-warrior-1 7 critical",
@@ -35,7 +42,7 @@ val ROADSIDE_ON_NORMAL = Replay(
 )
 
 val REARGUARD_ON_NORMAL = Replay(
-    "rearguard", "normal", "replay-1", 0.49777777777777776,
+    "rearguard", "cleric", "normal", "replay-1", 0.49777777777777776,
     "spent player action",
     "roll player->rearguard:goblin-warrior-1 17 19 vs 15 hit",
     "damaged rearguard:goblin-warrior-1 5",
@@ -184,7 +191,7 @@ val REARGUARD_ON_NORMAL = Replay(
 )
 
 val ROADSIDE_ON_STORY = Replay(
-    "roadside", "story", "replay-2", 0.15555555555555556,
+    "roadside", "cleric", "story", "replay-2", 0.15555555555555556,
     "spent player action",
     "roll player->roadside:goblin-warrior-1 18 20 vs 15 hit",
     "damaged roadside:goblin-warrior-1 6",
@@ -301,7 +308,7 @@ val ROADSIDE_ON_STORY = Replay(
 )
 
 val REARGUARD_ON_HARD = Replay(
-    "rearguard", "hard", "replay-3", 0.6222222222222221,
+    "rearguard", "cleric", "hard", "replay-3", 0.6222222222222221,
     "spent player action",
     "roll player->rearguard:goblin-warrior-1 5 7 vs 15 miss",
     "turn passes",

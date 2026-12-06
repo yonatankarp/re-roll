@@ -42,6 +42,7 @@ classDiagram
         +expertise: Set#lt;Skill#gt;
         +initiative: Int
         +level: Level
+        +masteredWeapons: Set#lt;ContentId#gt;
         +maxHp: Int
         +of(baseAbilities: AbilityScores, species: Species, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
         +passives: List#lt;Passive#gt;
@@ -81,6 +82,9 @@ classDiagram
     }
     class `CharacterBuild.Answer.Subclass` {
         +subclass: Subclass
+    }
+    class `CharacterBuild.Answer.WeaponMastery` {
+        +weapons: Set#lt;ContentId#gt;
     }
     class `CharacterBuild.Finding` {
         <<sealed interface>>
@@ -161,6 +165,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Skills`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Spells`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Subclass`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.WeaponMastery`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`

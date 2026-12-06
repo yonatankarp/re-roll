@@ -2298,6 +2298,52 @@ Oracle: each mastery through `settle` with a fighter pregen; `saveDc`; `pushTo` 
 Edge cases: Graze damage on a miss equals the ability modifier and can't be raised; Push needs Large or smaller;
 Topple's save DC; Nick once per turn; a grappled creature's speed 0 and the grappler dragging (half speed).
 
+Deviations (D19a as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d19a.ts`/`.out` and
+`oracle-dnd-d19a-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19a.py`,
+outputs `mutate-dnd-d19a-a.out` to `-c.out`):
+- Split: D19a is weapon mastery as the pregens play it (Sap, Vex, Nick), the effects on a creature's next attack and
+  their durations, and the fighter's replays D17b owed. D19b: saving throws with Topple, and Slow, Graze, Push and
+  Cleave. D19c: Grapple, Shove and escaping, dragging, and the Light and Nick off-hand attack (the Bonus Action attacks
+  D18 handed on).
+- What the oracle shows (TS `applyHit`, `masteryHit`, `attackRoll`, `inspiration` kept, the fold of `turnAdvanced`, and
+  the shipped fights scripted to their end with the fighter):
+  - A hit with a weapon the character mastered (by its `weaponMastery` answer; a throw is the weapon's too) queues
+    `masteryHit` with the damage the hit dealt, before `checkCombatEnd`; an Unarmed Strike, a monster's attack or a
+    weapon not mastered queue none.
+  - Sap: a target still up gets Disadvantage on its next attack (`mastery:sap`, until the attacker's next turn), not
+    while any creature's Sap is still on it. Vex: on a hit that dealt damage (a target dropped counts), the attacker
+    gets Advantage on its next attack, until the end of its next turn, not while its own Vex is unused. Nick adds
+    nothing to a hit.
+  - An attack roll has Advantage or Disadvantage from these and ends each of them on the attacker, in the order they
+    came, before the target's openings (D18b), hit or miss; not while the player is asked to reroll a miss. Keeping
+    that miss ends them then, and the target's openings too (D18b had kept the miss as nothing: corrected here), though
+    not the attacker's hiding.
+  - An effect lasting until the end of its caster's next turn becomes, as that turn starts, one lasting until the end of
+    the caster's turn, and ends as it ends; both also end when the caster's place is passed over.
+  - The fighter's four replays (roadside on Normal and Story, rearguard on Normal and Hard, TS's weighed share
+    injected) play line for line as TS's.
+- Built: `Weapon.Mastery` (`Nick`, `Sap`, `Vex`) and `Weapon.mastery`; `CharacterBuild.Answer.WeaponMastery` and
+  `masteredWeapons`; `Modifier` `AdvantageOnItsNextAttack` and `DisadvantageOnItsNextAttack`; `ActiveEffect.Lasts`
+  `UntilCastersNextTurnEnds` and `UntilCastersTurnEnds`, folded as above; frame `MasteryHit`; `KeepTheMiss` now names
+  its target; `system/Mastery.kt`; `FighterFightReplays.kt`, and `Replay` names its pregen.
+- Deliberate differences and choices:
+  - A miss queues no `masteryMiss`: on a miss only Graze does anything, and it is D19b's.
+  - A weapon is mastered by its content id, where TS matches names (a magic weapon's base weapon, not modelled).
+  - Tactical Master's choice of property and Battering Roots' extra mastery are not played (no pregen has them).
+  - Weapons whose mastery is not played yet (Cleave, Graze, Push, Slow, Topple) hold none in the test fixtures.
+- Earlier slices' tests changed: D17a's `HitHandedOnTest` and D16b's `AttackTurnTest` expect the longsword's mastery;
+  every weapon made in tests names its mastery; the pregen fixtures answer their weapon masteries;
+  `ChooseCharacterTest` names the new frame; `ShippedFightReplayTest` plays either pregen.
+- Tests: 44 new in `MasteryHitTest` (12), `MasteryQueuedTest` (9), `NextAttackTest` (12), `VexLastingTest` (6) and
+  four fighter replays in `ShippedFightReplayTest`; the deciding effect sits first, after or between others where a
+  question reads a creature's effects.
+- Mutation: 39 mutants against D19a's own test classes, the control (D15's run-up) surviving and all 38 others killed;
+  one keeping test that killed none went.
+
+Owed by later slices (from D19a):
+- D19b: saving throws, Topple, Slow, Graze (with `masteryMiss`), Push and Cleave. D19c: Grapple, Shove, escaping,
+  dragging, the Light and Nick off-hand attack.
+
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
    lowest-hp target not behind three-quarters cover; stepping toward a target; first-option rules for simple

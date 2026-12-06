@@ -10,7 +10,7 @@ class MissedAttack(val attacker: ActorId, val action: KnownAction.Id, val target
 
     override fun answered(answer: Option.Id): DndFrame = when (answer) {
         REROLL.id -> DndFrame.Reroll(attacker, action, target)
-        KEEP.id -> DndFrame.KeepTheMiss(attacker)
+        KEEP.id -> DndFrame.KeepTheMiss(attacker, target)
         else -> throw IllegalArgumentException("Not an answer to a reroll: $answer")
     }
 

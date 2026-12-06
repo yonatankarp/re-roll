@@ -100,10 +100,12 @@ class HitHandedOnTest {
     }
 
     @Test
-    fun `once a hit is dealt, whether the fight is over is asked`() {
+    fun `once a hit is dealt, the longsword's mastery follows with the damage dealt, then whether the fight is over`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 30) to Square(5, 4))
-        val expected = listOf(Next.Run(DndFrame.CheckCombatEnd))
+        val expected = listOf(
+            Next.Run(DndFrame.MasteryHit(PLAYER, LONGSWORD, GOBLIN, 8)), Next.Run(DndFrame.CheckCombatEnd),
+        )
 
         // When
         val actual = ARENA_RULES.runFrame(

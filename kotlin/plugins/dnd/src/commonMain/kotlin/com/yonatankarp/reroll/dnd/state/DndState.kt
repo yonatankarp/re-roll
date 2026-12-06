@@ -60,8 +60,9 @@ class DndState(
     ) = DndState(actors, gold, difficulty, combat)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
-    // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, and when
-    // the caster's turn was passed over or, as a round begins, when the caster has no place in the order.
+    // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
+    // until the end of its caster's turn as that turn ends, and either when the caster's turn was passed over or, as a
+    // round begins, when the caster has no place in the order.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
@@ -79,13 +80,23 @@ class DndState(
         val steps = (round - combat.round) * count + index - combat.index
         val passed = List(minOf(maxOf(steps - 1, 0), count)) { combat.order[(combat.index + 1 + it) % count] }.toSet()
         val missed = { caster: ActorId -> caster in passed || (round > combat.round && caster !in combat.order) }
+        val ending = combat.current
         val ends = { effect: ActiveEffect ->
-            effect.lasts == ActiveEffect.Lasts.UntilCastersNextTurn &&
-                (effect.caster == turn.current || missed(effect.caster))
+            when (effect.lasts) {
+                ActiveEffect.Lasts.UntilCastersNextTurn -> effect.caster == turn.current || missed(effect.caster)
+                ActiveEffect.Lasts.UntilCastersTurnEnds -> effect.caster == ending || missed(effect.caster)
+                ActiveEffect.Lasts.UntilCastersNextTurnEnds -> missed(effect.caster)
+                ActiveEffect.Lasts.UntilEnded -> false
+            }
+        }
+        // An effect lasting until the end of its caster's next turn lasts until the end of this one, as it starts.
+        val starting = { effect: ActiveEffect ->
+            val now = effect.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds && effect.caster == turn.current
+            if (now) effect.copy(lasts = ActiveEffect.Lasts.UntilCastersTurnEnds) else effect
         }
         return copy(
             actors = actors.values.map {
-                val kept = it.copy(effects = it.effects.filterNot(ends))
+                val kept = it.copy(effects = it.effects.filterNot(ends).map(starting))
                 if (it.id == turn.current) kept.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else kept
             },
             combat = turn,

@@ -10,4 +10,10 @@ sealed interface Modifier {
 
     /** Its checks have Advantage while the effect lasts. */
     data object AdvantageOnChecks : Modifier
+
+    /** Its next attack roll has Advantage, and ends the effect. */
+    data object AdvantageOnItsNextAttack : Modifier
+
+    /** Its next attack roll has Disadvantage, and ends the effect. */
+    data object DisadvantageOnItsNextAttack : Modifier
 }

@@ -59,6 +59,11 @@ internal fun DndState.stabilised(
     return if (rolled.success) rolled.events + Occurrence.Own(DndEvent.Stabilized(dying)) else rolled.events
 }
 
+/** What the next attack roll at [this] creature spends: each effect Help left opening it to that attack. */
+internal fun Actor.openingsSpent(): List<DndEvent> =
+    effects.filter { it.what == ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack) }
+        .map { DndEvent.EffectEnded(id, it.source, null) }
+
 /** [this] creature's allies in the fight, in the order, other than itself. */
 private fun Actor.alliesOf(state: DndState): List<Actor> =
     state.combat?.order.orEmpty().map(state.actors::getValue).filter { it.side == side && it.id != id }

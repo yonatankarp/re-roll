@@ -3,9 +3,11 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.Wounds
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -75,12 +77,17 @@ class AttackTurnTest {
     }
 
     @Test
-    fun `an attack played through is the action spent, the roll reported and the hit dealt`() {
+    fun `an attack played through is the action spent, the roll reported, the hit dealt and the goblin sapped`() {
         // Given: Savage Attacker rolls the longsword's d8 twice, 3 and 5, and keeps the 5, plus 3
+        val sapped = ActiveEffect(
+            ActiveEffect.Source.of("mastery:sap"), PLAYER, ActiveEffect.What.Changes(Modifier.DisadvantageOnItsNextAttack),
+            ActiveEffect.Lasts.UntilCastersNextTurn,
+        )
         val expected = listOf(
             SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT),
             Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("savage-attacker"))),
             Occurrence.Own(DndEvent.Damaged(GOBLIN, 8, critical = false, massive = false)),
+            Occurrence.Own(DndEvent.EffectAdded(GOBLIN, sapped)),
         )
 
         // When
