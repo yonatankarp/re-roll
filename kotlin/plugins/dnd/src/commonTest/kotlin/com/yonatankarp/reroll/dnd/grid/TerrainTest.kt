@@ -4,10 +4,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TerrainTest {
-    // On open ground a square two away has no cover and the next square costs 5 feet: the oracles' "F..." and
-    // "s...." rows. Difficult terrain or cover on the square between would change both.
+    // On open ground a square two away has no cover and the next square costs 5 feet: the "F..." and "s...." rows of
+    // CoverTest and ReachTest. Difficult terrain or cover on the square between would change both.
     @Test
-    fun whatIsAddedToTheSetsItWasBuiltFromLaterChangesNothing() {
+    fun `what is added to the sets it was built from later changes nothing`() {
         // Given
         val difficult = mutableSetOf<Square>()
         val half = mutableSetOf<Square>()
@@ -27,10 +27,10 @@ class TerrainTest {
     }
 
     // The ground the corners are opened on is the same ground otherwise: its difficult terrain still costs double
-    // (the reach oracle's "s~~." at 10 feet) and its cover squares still cover (the cover oracle's "F.h.." and
+    // (ReachTest's "s~~." at 10 feet) and its cover squares still cover (CoverTest's "F.h.." and
     // "F.t.." maps, at the fourth square of the top row).
     @Test
-    fun openingCornersKeepsTheDifficultTerrainAndTheCover() {
+    fun `opening corners keeps the difficult terrain and the cover`() {
         // Given
         val rough = terrainOf(listOf("s~~."))
         val half = terrainOf(listOf("F.h..", ".....", "..h..", "....."))
@@ -52,9 +52,9 @@ class TerrainTest {
     }
 
     // The same answers as on bare ground, above: nothing on a square that is not on the grid is ever asked about.
-    // Kept as the TypeScript game has it, which holds whatever squares it is given.
+    // The terrain holds whatever squares it is given.
     @Test
-    fun squaresOffTheGridAreHeldAndChangeNothing() {
+    fun `squares off the grid are held and change nothing`() {
         // Given
         val off = setOf(Square(9, 9))
         val terrain = Terrain(GridSize(3, 1), Walls(off, emptySet()), difficult = off, half = off, threeQuarters = off)

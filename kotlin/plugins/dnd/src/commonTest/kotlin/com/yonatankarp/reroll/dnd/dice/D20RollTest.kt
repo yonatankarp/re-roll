@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d2.ts (rollD20), which printed both tables.
 class D20RollTest {
     private class Row(
         val advantage: Boolean,
@@ -21,7 +20,7 @@ class D20RollTest {
     private class Seeded(val edge: Edge, val rerollOnes: Boolean, val thirdDie: Boolean, val expected: List<String>)
 
     @Test
-    fun theDiceFallInOrderAndTheOneThatCountsIsTheHighestOrLowestOrOnly() {
+    fun `the dice fall in order and the one that counts is the highest or lowest or only`() {
         // Given: the flags, the faces the dice will show, then the die that counts, the dice rolled, the faces unrolled
         val table = listOf(
             Row(false, false, false, false, listOf(7, 20), 7, listOf(7), listOf(20)),
@@ -62,7 +61,7 @@ class D20RollTest {
     }
 
     @Test
-    fun aSeedGivesTheRollsTheTypeScriptGameGives() {
+    fun `a seed gives the rolls written down for it`() {
         // Given: for seeds d20-0 to d20-19, "the die that counts/the dice rolled/every draw as sides:face"
         val table = listOf(
             Seeded(

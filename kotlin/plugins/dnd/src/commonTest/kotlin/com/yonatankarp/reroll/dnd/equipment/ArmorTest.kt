@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 class ArmorTest {
     @Test
-    fun armourGivingNoArmorClassCannotBeBuilt() {
+    fun `armour giving no armor class cannot be built`() {
         // Given
         val table = listOf(
             0 to "Armour gives an Armor Class of at least 1, not 0",
@@ -25,7 +25,7 @@ class ArmorTest {
     }
 
     @Test
-    fun aDexterityCapBelowZeroCannotBeBuilt() {
+    fun `a dexterity cap below zero cannot be built`() {
         // Given
         val table = listOf(
             -1 to "Armour lets in a Dexterity modifier of at least 0, not -1",
@@ -43,7 +43,7 @@ class ArmorTest {
     }
 
     @Test
-    fun aShieldAddingNothingCannotBeBuilt() {
+    fun `a shield adding nothing cannot be built`() {
         // Given
         val table = listOf(
             0 to "A shield adds at least 1 to Armor Class, not 0",

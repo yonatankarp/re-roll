@@ -3,14 +3,13 @@ package com.yonatankarp.reroll.dnd.grid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4b.ts (aimSquares).
 class AimsTest {
     private class Around(val grid: GridSize, val origin: Square, val expected: List<Square>)
 
     private class Within(val grid: GridSize, val origin: Square, val feet: Int, val expected: List<Square>)
 
     @Test
-    fun anAreaFromItsCasterIsAimedAtANeighbourOnTheGridClockwiseFromNorth() {
+    fun `an area from its caster is aimed at a neighbour on the grid clockwise from north`() {
         // Given
         val table = listOf(
             Around(
@@ -67,7 +66,7 @@ class AimsTest {
     }
 
     @Test
-    fun anAreaCastAtRangeIsAimedAtAnySquareThatCloseRowByRow() {
+    fun `an area cast at range is aimed at any square that close row by row`() {
         // Given
         val table = listOf(
             Within(

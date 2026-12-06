@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.equipment
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 
-// The weapons, armour and shield of the shipped srd52 equipment YAML (CC-BY), written by scratchpad gen-dnd-d6.mjs.
+// The weapons, armour and shield of the shipped srd52 equipment YAML (CC-BY).
 // Weapon properties nothing reads yet (Heavy, Loading, Two-Handed) are left out.
 object SrdEquipment {
     val longsword = Weapon(

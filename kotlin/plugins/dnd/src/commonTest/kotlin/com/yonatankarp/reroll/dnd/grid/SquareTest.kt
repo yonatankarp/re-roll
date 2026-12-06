@@ -4,12 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (distanceFeet).
 class SquareTest {
     private class Row(val from: Square, val to: Square, val expected: Int)
 
     @Test
-    fun squaresAreFiveFeetApartDiagonallyToo() {
+    fun `squares are five feet apart diagonally too`() {
         // Given
         val table = listOf(
             Row(Square(0, 0), Square(0, 0), expected = 0),
@@ -37,7 +36,7 @@ class SquareTest {
     }
 
     @Test
-    fun aSquareLeftOfOrAboveTheGridCannotBeBuilt() {
+    fun `a square left of or above the grid cannot be built`() {
         // Given
         val refused = listOf(-1 to 0, 0 to -1, -1 to -1)
         val expected = listOf("A square can't be at -1, 0", "A square can't be at 0, -1", "A square can't be at -1, -1")

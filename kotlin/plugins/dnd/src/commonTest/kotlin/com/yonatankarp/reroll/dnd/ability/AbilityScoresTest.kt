@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 class AbilityScoresTest {
     @Test
-    fun eachAbilityGivesItsOwnScore() {
+    fun `each ability gives its own score`() {
         // Given
         val scores = abilityScores(
             strength = 8, dexterity = 9, constitution = 11, intelligence = 12, wisdom = 13, charisma = 14,
@@ -26,10 +26,9 @@ class AbilityScoresTest {
         assertEquals(expected, actual)
     }
 
-    // Expected values are the TypeScript game's: scratchpad oracle-dnd-d1.ts (bestMentalAbility), where the other
-    // three abilities are 30 as here, so a best that looked at them would name one of them.
+    // The other three abilities are 30, so a best that looked at them would name one of them.
     @Test
-    fun theBestMentalAbilityIsTheHighestAndOfEqualsTheFirstListed() {
+    fun `the best mental ability is the highest and of equals the first listed`() {
         // Given
         class Row(val intelligence: Int, val wisdom: Int, val charisma: Int, val expected: Ability)
         val table = listOf(

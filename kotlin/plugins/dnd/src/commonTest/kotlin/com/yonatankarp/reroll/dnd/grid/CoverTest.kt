@@ -4,13 +4,11 @@ import com.yonatankarp.reroll.dnd.grid.Walls.Corner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4b.ts (coverBonus, coverBetween), which printed the
-// tables.
 class CoverTest {
     private class Row(val rows: List<String>, val expected: List<String>, val openCorners: Set<Corner> = emptySet())
 
     @Test
-    fun coverGoesFromNoneToTotalAndAddsToArmorClassUnlessItIsTotal() {
+    fun `cover goes from none to total and adds to armor class unless it is total`() {
         // Given
         val expected = listOf("None" to 0, "Half" to 2, "ThreeQuarters" to 5, "Total" to 0)
 
@@ -22,7 +20,7 @@ class CoverTest {
     }
 
     @Test
-    fun everySquareHasTheCoverTheTypeScriptGameGivesIt() {
+    fun `every square has the cover of what stands before it`() {
         // Given: F is where the cover is counted from (G the same, standing in a wall), # a wall, h half cover,
         // t three-quarters cover, c a creature. Expected is every square's cover from there: 0 none, 2 half,
         // 5 three-quarters, T total.

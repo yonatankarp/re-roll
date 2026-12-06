@@ -18,12 +18,11 @@ import com.yonatankarp.reroll.dnd.damage.DamageType.Thunder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d3.ts (finalDamage), which printed the table.
 class DamageResponseTest {
     private class Row(val amount: Int, val type: DamageType, val response: DamageResponse, val expected: DamageTaken)
 
     @Test
-    fun adjustmentsThenResistanceThenVulnerabilityAndImmunityOrAbsorbingInsteadOfThemAll() {
+    fun `adjustments then resistance then vulnerability and immunity or absorbing instead of them all`() {
         // Given
         val table = listOf(
             Row(7, Fire, damageResponse(), Hurt(7)),
@@ -321,7 +320,7 @@ class DamageResponseTest {
 
     // 7 fire damage against no defences is 7, the table's first row. Each defence added below would alone change that.
     @Test
-    fun whatIsAddedToTheListsItWasBuiltFromLaterChangesNothing() {
+    fun `what is added to the lists it was built from later changes nothing`() {
         // Given
         val adjustments = mutableListOf<Int>()
         val resistances = mutableSetOf<DamageType>()

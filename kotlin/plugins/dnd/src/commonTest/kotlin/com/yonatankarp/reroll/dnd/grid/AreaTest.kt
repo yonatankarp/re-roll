@@ -12,8 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4b.ts (covers, and inArea through it),
-// which printed the table.
 class AreaTest {
     private class Row(
         val shape: Shape,
@@ -25,7 +23,7 @@ class AreaTest {
     )
 
     @Test
-    fun anAreaCoversTheSquaresTheTypeScriptGameSaysItDoes() {
+    fun `an area covers the squares of its shape`() {
         // Given: `self` for an area that starts at its caster, on `origin`, and is aimed by the neighbour `aim`.
         // Expected is the grid with # on every square the area covers.
         val table = listOf(
@@ -2127,7 +2125,7 @@ class AreaTest {
     }
 
     @Test
-    fun anAreaSmallerThanASquareCannotBeBuilt() {
+    fun `an area smaller than a square cannot be built`() {
         // Given
         val shapes = listOf<() -> Shape>(
             { Sphere(4) }, { Cube(0) }, { Emanation(-5) }, { Ring(4) }, { Cone(4) },

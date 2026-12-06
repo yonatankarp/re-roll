@@ -19,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d5.ts (rollAmount over AmountSchema).
 class AmountTest {
     private class Rolled(
         val label: String,
@@ -42,7 +41,7 @@ class AmountTest {
         FakeNumbers(abilities = abilityScores(wisdom = 17), scaling = mapOf(ScalingKey.of("divineSpark") to dice))
 
     @Test
-    fun aSeedGivesTheTotalsTheTypeScriptGameGives() {
+    fun `a seed gives the totals written down for it`() {
         // Given: for seeds roll-0 to roll-19, "the total/how many dice were drawn"
         val table = listOf(
             Rolled(
@@ -258,7 +257,7 @@ class AmountTest {
     }
 
     @Test
-    fun aScaledCountRollsThatManyOfTheDiceSidesOneAfterAnother() {
+    fun `a scaled count rolls that many of the dice sides one after another`() {
         // Given: Divine Spark with three dice, twice over, on the seed roll-3, each draw as sides to face
         val dice = SeededDice(RngState.fromSeed("roll-3"))
         val expectedTotal = 33
@@ -274,7 +273,7 @@ class AmountTest {
     }
 
     @Test
-    fun scriptedFacesGiveTheTotalsTheTypeScriptGameGives() {
+    fun `scripted faces give the totals they add up to`() {
         // Given: the total, then the faces not rolled
         val table = listOf(
             Scripted(goblinScimitar, fighter3, listOf(3, 4), times = 2, expected = 9 to emptyList()),
@@ -296,9 +295,9 @@ class AmountTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game rolls no dice and adds the bonus alone. Nothing in it asks for that, as for D2's roll.
+    // Nothing in the game rolls an amount no times over, as for D2's roll.
     @Test
-    fun rollingNoTimesOverOrFewerIsRefused() {
+    fun `rolling no times over or fewer is refused`() {
         // Given: a bonus alone and dice with a bonus
         val table = listOf(
             Triple(preserveLife, 0, "Dice are rolled at least once over, not 0 times"),
@@ -318,9 +317,9 @@ class AmountTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game reads an empty amount as 0.
+    // An amount with neither dice nor a bonus says nothing.
     @Test
-    fun anAmountOfNothingCannotBeBuilt() {
+    fun `an amount of nothing cannot be built`() {
         // Given
         val expected = "An amount rolls dice, adds a bonus, or both"
 

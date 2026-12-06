@@ -6,12 +6,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d2.ts and oracle-dnd-d2-die.ts (DiceSchema, rollDiceNotation).
 class DiceExpressionTest {
     private class Rolled(val text: String, val times: Int, val expected: List<String>)
 
     @Test
-    fun readsACountOfDiceAndWhichDieTheyAre() {
+    fun `reads a count of dice and which die they are`() {
         // Given
         val table = listOf(
             "1d4" to DiceExpression(1, Die.D4),
@@ -38,7 +37,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun refusesAnythingElse() {
+    fun `refuses anything else`() {
         // Given
         val refused = listOf(
             "0d6", "1d0", "d6", "1d", "01d6", "1d06", "1d6+1", "1D6", " 1d6", "1d6 ", "1d6\n", "", "d", "1d6d6",
@@ -53,9 +52,9 @@ class DiceExpressionTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game takes these, having no largest number. Here a count or sides is an Int.
+    // A count or sides is an Int.
     @Test
-    fun refusesMoreDiceOrSidesThanAnIntHolds() {
+    fun `refuses more dice or sides than an int holds`() {
         // Given
         val refused = listOf("2147483648d6", "1d2147483648")
         val expected = refused.map<String, DiceExpression?> { null }
@@ -67,9 +66,9 @@ class DiceExpressionTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game takes every one of these (oracle-dnd-d2-die.ts). Here a die is one of the seven the rules roll.
+    // A die is one of the seven the rules roll.
     @Test
-    fun refusesADieTheRulesDoNotRoll() {
+    fun `refuses a die the rules do not roll`() {
         // Given: below the smallest die, between two, above the largest
         val refused = listOf(
             "1d1", "1d2", "1d3", "1d5", "1d7", "1d9", "1d11", "1d13", "1d19", "1d21", "1d40", "1d60", "1d99", "1d101",
@@ -85,7 +84,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun askingOutrightForDiceThatCannotBeReadOrRolledFails() {
+    fun `asking outright for dice that cannot be read or rolled fails`() {
         // Given
         val texts = listOf("1d3", "d6", "1d7", "1d377")
         val expected = listOf(
@@ -103,7 +102,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun noDiceAtAllCannotBeBuilt() {
+    fun `no dice at all cannot be built`() {
         // Given
         val expected = "Dice come at least one at a time, not 0"
 
@@ -115,7 +114,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun aSeedGivesTheTotalsTheTypeScriptGameGives() {
+    fun `a seed gives the totals written down for it`() {
         // Given: for seeds roll-0 to roll-19, "the total/how many dice were drawn"
         val table = listOf(
             Rolled(
@@ -324,7 +323,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun rollingDrawsOneDieAfterAnotherAndAddsThemUp() {
+    fun `rolling draws one die after another and adds them up`() {
         // Given: 3d6 twice over on the seed "draws", each draw as sides to face
         val dice = SeededDice(RngState.fromSeed("draws"))
         val expectedTotal = 22
@@ -340,7 +339,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun eachOfTheSevenDiceIsDrawnWithItsOwnNumberOfSides() {
+    fun `each of the seven dice is drawn with its own number of sides`() {
         // Given: two of each die on the seed "draws", as the total then each draw as sides to face
         val table = listOf(
             Die.D4 to (4 to listOf(4 to 3, 4 to 1)),
@@ -364,7 +363,7 @@ class DiceExpressionTest {
     }
 
     @Test
-    fun rollingTwiceOverDoublesTheDiceNotTheTotal() {
+    fun `rolling twice over doubles the dice not the total`() {
         // Given: 2d6 over the faces 3, 4, 5, 6, 1, as the total then the faces unrolled
         val faces = listOf(3, 4, 5, 6, 1)
         val table = listOf(
@@ -383,9 +382,9 @@ class DiceExpressionTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game would roll every one of them. Here the number of dice rolled is an Int.
+    // The number of dice rolled is an Int.
     @Test
-    fun rollingMoreDiceThanAnIntHoldsIsRefused() {
+    fun `rolling more dice than an int holds is refused`() {
         // Given
         val dice = ScriptedDice(listOf(1))
         val expected = "4294967294 dice are too many to roll"
@@ -399,9 +398,9 @@ class DiceExpressionTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game rolls nothing and gives 0. Nothing in it asks for that.
+    // Nothing in the game rolls dice no times over.
     @Test
-    fun rollingNoTimesOverIsRefused() {
+    fun `rolling no times over is refused`() {
         // Given
         val dice = ScriptedDice(listOf(3))
         val expected = "Dice are rolled at least once over, not 0 times"

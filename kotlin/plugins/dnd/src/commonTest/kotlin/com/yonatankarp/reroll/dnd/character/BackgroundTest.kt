@@ -13,7 +13,7 @@ import kotlin.test.assertFailsWith
 
 class BackgroundTest {
     @Test
-    fun aBackgroundListsThreeAbilities() {
+    fun `a background lists three abilities`() {
         // Given
         val table = listOf(
             setOf(Strength, Dexterity) to "A background lists three abilities, not 2",
@@ -31,7 +31,7 @@ class BackgroundTest {
     }
 
     @Test
-    fun aBackgroundGivesAtMostTwoSkills() {
+    fun `a background gives at most two skills`() {
         // Given
         val expected = "A background gives at most two skills, not 3"
 
@@ -45,7 +45,7 @@ class BackgroundTest {
     }
 
     @Test
-    fun aBackgroundMayGiveNoSkillOrTwo() {
+    fun `a background may give no skill or two`() {
         // Given
         val abilities = setOf(Strength, Dexterity, Constitution)
         val table = listOf(emptySet(), setOf(Athletics), setOf(Athletics, Arcana))
@@ -59,7 +59,7 @@ class BackgroundTest {
     }
 
     @Test
-    fun aBackgroundKeepsItsAbilitiesAndSkillsAsTheyWereGiven() {
+    fun `a background keeps its abilities and skills as they were given`() {
         // Given
         val abilities = mutableSetOf(Strength, Dexterity, Constitution)
         val skills = mutableSetOf(Athletics)

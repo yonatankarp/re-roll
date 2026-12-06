@@ -13,9 +13,8 @@ import com.yonatankarp.reroll.dnd.grid.Battlemap.Side
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4b.ts (BattlemapSchema's issues;
-// placeOnMap as combat/start.ts calls it; coverBetween and reachableSquares over the sets terrainOf and wallKeys take
-// from a map).
+// What is found wrong with a map; where creatures are placed on one; and the cover and the reach its walls and
+// terrain give.
 class BattlemapTest {
     private class Row(
         val columns: Int,
@@ -37,7 +36,7 @@ class BattlemapTest {
     )
 
     @Test
-    fun aMapIsReadOrEverythingWrongWithItIsFoundInTheOrderTheTypeScriptGameReportsIt() {
+    fun `a map is read or everything wrong with it is found in order`() {
         // Given
         val table = listOf(
             Row(
@@ -434,10 +433,10 @@ class BattlemapTest {
         assertEquals(expected, actual)
     }
 
-    // A deliberate difference: the TypeScript game walks a map of the wrong size too, and for the second and third
-    // maps here reports that the party can't walk to any monster's start as well.
+    // A map of the wrong size is not walked, so the second and third maps here are not also found to keep the party
+    // from every monster's start.
     @Test
-    fun aMapOfTheWrongSizeIsRefusedWithoutBeingWalked() {
+    fun `a map of the wrong size is refused without being walked`() {
         // Given
         val table = listOf(
             Row(
@@ -481,7 +480,7 @@ class BattlemapTest {
     // Two party members and one monster on "2.1/.ab": the placing table's row for that map. With either list of
     // starts emptied, its creatures would be put by the top left corner instead.
     @Test
-    fun whatIsDoneToTheListsOfStartsItWasBuiltFromLaterChangesNothing() {
+    fun `what is done to the lists of starts it was built from later changes nothing`() {
         // Given
         val party = mutableListOf(Square(2, 0), Square(0, 0))
         val monsters = mutableListOf(Square(1, 1), Square(2, 1))
@@ -498,7 +497,7 @@ class BattlemapTest {
     }
 
     @Test
-    fun thePartyThenTheMonstersArePlacedOnTheirStartSquares() {
+    fun `the party then the monsters are placed on their start squares`() {
         // Given: 1 to 9 are the party's start squares in order, a to i the monsters'; so many of each are placed
         val table = listOf(
             Placed(
@@ -604,7 +603,7 @@ class BattlemapTest {
     }
 
     @Test
-    fun aMapsCodesBecomeItsWallsDifficultTerrainAndCoverAndTheRestIsOpenGround() {
+    fun `a maps codes become its walls difficult terrain and cover and the rest is open ground`() {
         // Given: for the party's first start square, every square's cover from it (0 none, 2 half, 5 three-quarters,
         // T total) and where it can walk in 30 feet, each reach as "square/feet/path"
         val table = listOf(

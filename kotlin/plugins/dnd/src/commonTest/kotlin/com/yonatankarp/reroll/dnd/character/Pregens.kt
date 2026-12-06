@@ -23,10 +23,9 @@ import com.yonatankarp.reroll.dnd.ability.Skill.Survival
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 
-// The four pregens of plugins/rules/srd52/pregens/core.yaml, and the characters the TypeScript game makes by taking
-// the first option everywhere. Each is the level 1 build with the later levels spliced on that tests/class-features.ts
-// levelTo gives at 2 and 3. Only the answers a build reads are here (skills and ability increases); the subclass
-// answer at level 3 changes nothing a build derives.
+// The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the
+// level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here (skills and ability
+// increases); the subclass answer at level 3 changes nothing a build derives.
 
 /** The first [count] levels of [all]. */
 private fun upTo(count: Int, all: List<LevelEntry>) = all.take(count)

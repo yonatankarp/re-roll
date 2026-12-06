@@ -11,8 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d6.ts (weaponActivation, thrownActivation,
-// unarmedStrike, rollAmount, and deriveStats for the pregens). An attack is written as "ability | proficient | range |
+// An attack is written as "ability | proficient | range |
 // normal range | damage type | its damage rolled twice over on the seed roll-0, as the total:the dice drawn | rolled
 // once on roll-1".
 class WeaponTest {
@@ -54,7 +53,7 @@ class WeaponTest {
     }
 
     @Test
-    fun everySrdWeaponAttacksAsTheTypeScriptGameSays() {
+    fun `every srd weapon attacks with its own ability range and damage`() {
         // Given: for each weapon and scores, proficient in one hand, proficient in both, not proficient in one hand
         val table = listOf(
             Row("battleaxe", str16dex12, listOf(
@@ -836,7 +835,7 @@ class WeaponTest {
     }
 
     @Test
-    fun aThrownWeaponIsThrownInOneHandOutToItsLongRange() {
+    fun `a thrown weapon is thrown in one hand out to its long range`() {
         // Given
         val table = listOf(
             Triple("dagger", str16dex12, "Strength | true | 60 | 20 | Piercing | 8:d4,d4 | 4:d4"),
@@ -881,8 +880,8 @@ class WeaponTest {
     }
 
     @Test
-    fun aWeaponThrownWithoutProficiencyIsTheSameAttackMadeWithoutIt() {
-        // Given: TS thrownActivation over weaponActivation(dagger, scores, proficient = false)
+    fun `a weapon thrown without proficiency is the same attack made without it`() {
+        // Given: a dagger thrown without proficiency
         val table = listOf(
             str16dex12 to "Strength | false | 60 | 20 | Piercing | 8:d4,d4 | 4:d4",
             str10dex16 to "Dexterity | false | 60 | 20 | Piercing | 8:d4,d4 | 4:d4",
@@ -899,7 +898,7 @@ class WeaponTest {
     }
 
     @Test
-    fun aWeaponThatIsNotThrownCannotBeThrown() {
+    fun `a weapon that is not thrown cannot be thrown`() {
         // Given: every SRD weapon without the Thrown property
         val weapons = SrdEquipment.weapons.filterValues { Weapon.Property.Thrown !in it.properties }
         val expected = weapons.keys.associateWith<String, Weapon.Attack?> { null }
@@ -912,7 +911,7 @@ class WeaponTest {
     }
 
     @Test
-    fun aRangeWithNoLongerReachHasNoDisadvantagePastIt() {
+    fun `a range with no longer reach has no disadvantage past it`() {
         // Given: a shortbow and a dart made up with a normal range as long as their long one
         val bow = Weapon(
             Weapon.Category.Simple,
@@ -942,7 +941,7 @@ class WeaponTest {
     }
 
     @Test
-    fun theUnarmedStrikeDealsOnePlusTheStrengthModifier() {
+    fun `the unarmed strike deals one plus the strength modifier`() {
         // Given: by Strength score, with Dexterity 18
         val table = listOf(
             1 to "Strength | true | 5 | null | Bludgeoning | -4: | -4:",
@@ -967,7 +966,7 @@ class WeaponTest {
     }
 
     @Test
-    fun thePregensAttackAsTheTypeScriptGameDerivesThem() {
+    fun `the pregens attack with what their classes train them in`() {
         // Given: proficient as the class's training says, in both hands unless a shield is held
         val table = listOf(
             Pregen(
@@ -1089,7 +1088,7 @@ class WeaponTest {
     }
 
     @Test
-    fun aWeaponHasARangeExactlyWhenItIsFiredOrThrown() {
+    fun `a weapon has a range exactly when it is fired or thrown`() {
         // Given
         val dice = Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing)
         val range = Weapon.Range(80, 320)
@@ -1115,7 +1114,7 @@ class WeaponTest {
     }
 
     @Test
-    fun theShortestRangesReachAsTheTypeScriptGameSays() {
+    fun `the shortest ranges can be fired and thrown`() {
         // Given: a made-up bow and thrown knife reaching 5 feet, and 5 out to 20; with Dexterity 16, as fired, then the
         // knife swung and thrown
         fun bow(range: Weapon.Range) = Weapon(
@@ -1158,7 +1157,7 @@ class WeaponTest {
     }
 
     @Test
-    fun aVersatileWeaponInBothHandsRollsEachOfItsDiceOneSizeLarger() {
+    fun `a versatile weapon in both hands rolls each of its dice one size larger`() {
         // Given: a made-up Versatile weapon with each die, and with 2d6 and 3d10; with Strength 16, in both hands, then
         // in one
         fun versatile(dice: String) = Weapon(
@@ -1220,7 +1219,7 @@ class WeaponTest {
     }
 
     @Test
-    fun aRangeShorterThanFiveFeetOrALongRangeUnderTheNormalCannotBeBuilt() {
+    fun `a range shorter than five feet or a long range under the normal cannot be built`() {
         // Given
         val table = listOf(
             (0 to 60) to "A weapon reaches at least 5 feet, not 0",
@@ -1243,7 +1242,7 @@ class WeaponTest {
     }
 
     @Test
-    fun flatDamageBelowOneCannotBeBuilt() {
+    fun `flat damage below one cannot be built`() {
         // Given
         val table = listOf(
             0 to "Flat damage is at least 1, not 0",
@@ -1262,7 +1261,7 @@ class WeaponTest {
     }
 
     @Test
-    fun theWeaponKeepsThePropertiesItWasGiven() {
+    fun `the weapon keeps the properties it was given`() {
         // Given: a dagger's properties, changed after it is made
         val properties = mutableSetOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown)
         val dagger = Weapon(

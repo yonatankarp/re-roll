@@ -4,10 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d1.ts (levelForXp).
 class XpTest {
     @Test
-    fun pointsReachALevelExactlyAtItsThresholdAndNotOneBelow() {
+    fun `points reach a level exactly at its threshold and not one below`() {
         // Given
         val table = listOf(
             0 to 1, 1 to 1, 299 to 1, 300 to 2, 301 to 2, 899 to 2, 900 to 3, 2_699 to 3, 2_700 to 4, 6_499 to 4,
@@ -27,7 +26,7 @@ class XpTest {
     }
 
     @Test
-    fun fewerThanNoPointsAreNotRead() {
+    fun `fewer than no points are not read`() {
         // Given
         val refused = listOf(-1, Int.MIN_VALUE)
         val expected = refused.map<Int, Xp?> { null }
@@ -40,7 +39,7 @@ class XpTest {
     }
 
     @Test
-    fun askingOutrightForPointsThatCannotBeFails() {
+    fun `asking outright for points that cannot be fails`() {
         // Given
         val expected = "Experience Points can't be -1"
 

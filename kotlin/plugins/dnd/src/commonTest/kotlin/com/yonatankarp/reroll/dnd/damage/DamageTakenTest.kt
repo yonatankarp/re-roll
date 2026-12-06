@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 class DamageTakenTest {
     @Test
-    fun beingHurtByLessThanNothingCannotBeBuilt() {
+    fun `being hurt by less than nothing cannot be built`() {
         // Given
         val expected = "A creature can't be hurt by -1"
 
@@ -18,7 +18,7 @@ class DamageTakenTest {
     }
 
     @Test
-    fun beingHealedByLessThanNothingCannotBeBuilt() {
+    fun `being healed by less than nothing cannot be built`() {
         // Given
         val expected = "A creature can't be healed by -1"
 

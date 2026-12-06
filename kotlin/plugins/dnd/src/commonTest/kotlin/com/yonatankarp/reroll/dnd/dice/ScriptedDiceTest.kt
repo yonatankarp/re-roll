@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 // The fake is trusted by every scripted test, so what it refuses is pinned too.
 class ScriptedDiceTest {
     @Test
-    fun showsTheLowestAndHighestFaceOfADie() {
+    fun `shows the lowest and highest face of a die`() {
         // Given
         val dice = ScriptedDice(listOf(1, 6))
         val expected = listOf(1, 6)
@@ -20,7 +20,7 @@ class ScriptedDiceTest {
     }
 
     @Test
-    fun refusesAFaceTheDieDoesNotHave() {
+    fun `refuses a face the die does not have`() {
         // Given
         val faces = listOf(0, 7, -1)
         val expected = listOf("A d6 can't show 0", "A d6 can't show 7", "A d6 can't show -1")

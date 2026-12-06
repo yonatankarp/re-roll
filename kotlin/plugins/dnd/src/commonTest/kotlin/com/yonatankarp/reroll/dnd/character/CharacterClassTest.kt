@@ -7,11 +7,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d7.ts (levelEntry's hit point gain at a first
-// level and after one).
 class CharacterClassTest {
     @Test
-    fun aHitDieGivesItsMaximumAtTheFirstLevelAndHalfPlusOneAfter() {
+    fun `a hit die gives its maximum at the first level and half plus one after`() {
         // Given
         val table = listOf(
             CharacterClass.HitDie.D6 to (6 to 4),
@@ -29,7 +27,7 @@ class CharacterClassTest {
     }
 
     @Test
-    fun aClassWithNoLevelsCannotBe() {
+    fun `a class with no levels cannot be`() {
         // Given
         val expected = "Class test:class/empty has no levels"
 
@@ -43,7 +41,7 @@ class CharacterClassTest {
     }
 
     @Test
-    fun aClassKeepsItsSavesAndLevelsAsTheyWereGiven() {
+    fun `a class keeps its saves and levels as they were given`() {
         // Given
         val saves = mutableSetOf(Ability.Strength)
         val levels = mutableMapOf(Level.of(1) to SpellSlots.None)
@@ -60,7 +58,7 @@ class CharacterClassTest {
     }
 
     @Test
-    fun anIdPrintsAsItsContentId() {
+    fun `an id prints as its content id`() {
         // Given
         val expected = "srd52:class/fighter"
 

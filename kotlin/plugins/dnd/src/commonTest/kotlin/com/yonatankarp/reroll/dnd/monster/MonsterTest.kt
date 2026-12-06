@@ -13,8 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d8.ts (deriveStats of a monster actor, spellSaveDc,
-// attackBonus, rollAmount). The made-up stat blocks are fed to TypeScript through its content.
 class MonsterTest {
     private val fighter = requireNotNull(ContentId.parse("srd52:class/fighter"))
     private val secondWind = ScalingKey.of("secondWind")
@@ -60,7 +58,7 @@ class MonsterTest {
     }
 
     @Test
-    fun aStatBlocksNumbersAreTheTypeScriptGames() {
+    fun `a monsters numbers come from its stat block`() {
         // Given: the Armor Class is the better of the printed one and 10 plus Dexterity; a monster casts with no
         // ability, so its save DC is 8 plus its proficiency bonus, and it has no class levels nor scaling. The
         // proficiency bonus is kept even below 0, and the Hit Points even below the Constitution modifier
@@ -91,7 +89,7 @@ class MonsterTest {
     }
 
     @Test
-    fun eachPrintedAttackIsKnownByItsPlaceWithItsBonusAndDamage() {
+    fun `each printed attack is known by its place with its bonus and damage`() {
         // Given: each action as "its id: its bonus | each damage's type, rolled once on roll-0 and twice over on
         // roll-1, as the total:the dice drawn", read with the monster's own numbers
         val table = listOf(
@@ -124,7 +122,7 @@ class MonsterTest {
     }
 
     @Test
-    fun aMonsterWithNoHitPointsCannotBeBuilt() {
+    fun `a monster with no hit points cannot be built`() {
         // Given
         val table = listOf(
             0 to "A monster has at least 1 Hit Point, not 0",
@@ -141,7 +139,7 @@ class MonsterTest {
     }
 
     @Test
-    fun theMonsterKeepsTheActionsItWasGiven() {
+    fun `the monster keeps the actions it was given`() {
         // Given: a commoner's club, and a second attack added to the list after the monster is made
         val actions = mutableListOf(Attack(2, listOf(printed("1d4", null, DamageType.Bludgeoning))))
         val monster = made(10, 4, 10, 2, actions)
