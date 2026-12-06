@@ -10,12 +10,16 @@ class VersionTest {
     fun aRangeWrittenInCodeMustBeValid() {
         // Given
         val expected = "^1.2"
-        val refused = listOf("", "1", "^", "^1.2.3.4")
-        val expectedRefusals = refused.associateWith { "Not a caret range: $it" }
+        val expectedRefusals = mapOf(
+            "" to "Not a caret range: ",
+            "1" to "Not a caret range: 1",
+            "^" to "Not a caret range: ^",
+            "^1.2.3.4" to "Not a caret range: ^1.2.3.4",
+        )
 
         // When
         val actual = CaretRange.of("^1.2").toString()
-        val actualRefusals = refused.associateWith { text ->
+        val actualRefusals = expectedRefusals.keys.associateWith { text ->
             assertFailsWith<IllegalArgumentException> { CaretRange.of(text) }.message
         }
 
@@ -72,6 +76,8 @@ class VersionTest {
             "" to null, "1" to null, "1.0" to null, "1.0.0.0" to null, "1.0.x" to null, "1..0" to null,
             "v1.0.0" to null, "1.0.0-beta" to null, "-1.0.0" to null, "1.-2.3" to null, "1.2.-3" to null,
             "+1.0.0" to null, " 1.0.0" to null, "1.0.0 " to null, "1.0.99999999999" to null, "2147483648.0.0" to null,
+            // Digits of other scripts and a line end after the last number, which /^\d+\.\d+\.\d+$/ refuses too.
+            "١.٢.٣" to null, "１.０.０" to null, "1.0.0\n" to null,
         )
 
         // When
@@ -88,12 +94,16 @@ class VersionTest {
     fun aVersionWrittenInCodeMustBeValid() {
         // Given
         val expected = "1.2.3"
-        val refused = listOf("", "1.2", "-1.-2.-3", "1.2.3.4")
-        val expectedRefusals = refused.associateWith { "Not a version: $it" }
+        val expectedRefusals = mapOf(
+            "" to "Not a version: ",
+            "1.2" to "Not a version: 1.2",
+            "-1.-2.-3" to "Not a version: -1.-2.-3",
+            "1.2.3.4" to "Not a version: 1.2.3.4",
+        )
 
         // When
         val actual = Version.of("1.2.3").toString()
-        val actualRefusals = refused.associateWith { text ->
+        val actualRefusals = expectedRefusals.keys.associateWith { text ->
             assertFailsWith<IllegalArgumentException> { Version.of(text) }.message
         }
 

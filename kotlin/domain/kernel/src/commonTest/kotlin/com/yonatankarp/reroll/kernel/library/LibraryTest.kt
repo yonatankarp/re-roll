@@ -2068,6 +2068,157 @@ private val SEVERAL = listOf(
 )
 // </several>
 
+// <reach>
+private val REACH = listOf(
+    Case(
+        "an entry of the second of two requirements",
+        listOf(
+            pack(
+                "z",
+                card("z:card/new", "z 0", replaces = "b:card/x"),
+                card("z:card/other", "z 1", links = listOf("b:card/y")),
+                requires = listOf("a", "b"), named = listOf("b:card/y"),
+            ),
+            pack(
+                "a",
+                card("a:card/x", "a 0"),
+            ),
+            pack(
+                "b",
+                card("b:card/x", "b 0"),
+                card("b:card/y", "b 1"),
+            ),
+        ),
+        "z",
+        built(
+            "z:card/new" to "z 0",
+            "b:card/x" to "z 0",
+            "z:card/other" to "z 1",
+            "b:card/y" to "b 1",
+            "a:card/x" to "a 0",
+            "nowhere:card/nothing" to null,
+        ),
+    ),
+    Case(
+        "an entry of what the second of two requires",
+        listOf(
+            pack(
+                "z",
+                card("z:card/new", "z 0", replaces = "c:card/x"),
+                card("z:card/other", "z 1", links = listOf("c:card/y")),
+                requires = listOf("a", "b"), named = listOf("c:card/y"),
+            ),
+            pack(
+                "a",
+                card("a:card/x", "a 0"),
+            ),
+            pack("b", requires = listOf("c")),
+            pack(
+                "c",
+                card("c:card/x", "c 0"),
+                card("c:card/y", "c 1"),
+            ),
+        ),
+        "z",
+        built(
+            "z:card/new" to "z 0",
+            "c:card/x" to "z 0",
+            "z:card/other" to "z 1",
+            "c:card/y" to "c 1",
+            "a:card/x" to "a 0",
+            "nowhere:card/nothing" to null,
+        ),
+    ),
+    Case(
+        "an entry of the third of three requirements",
+        listOf(
+            pack(
+                "z",
+                card("z:card/new", "z 0", replaces = "c:card/x"),
+                card("z:card/other", "z 1", links = listOf("c:card/y")),
+                requires = listOf("a", "b", "c"), named = listOf("c:card/y"),
+            ),
+            pack(
+                "a",
+                card("a:card/x", "a 0"),
+            ),
+            pack("b"),
+            pack(
+                "c",
+                card("c:card/x", "c 0"),
+                card("c:card/y", "c 1"),
+            ),
+        ),
+        "z",
+        built(
+            "z:card/new" to "z 0",
+            "c:card/x" to "z 0",
+            "z:card/other" to "z 1",
+            "c:card/y" to "c 1",
+            "a:card/x" to "a 0",
+            "nowhere:card/nothing" to null,
+        ),
+    ),
+    Case(
+        "an entry of what the third of three requires",
+        listOf(
+            pack(
+                "z",
+                card("z:card/new", "z 0", replaces = "d:card/x"),
+                card("z:card/other", "z 1", links = listOf("d:card/y")),
+                requires = listOf("a", "b", "c"), named = listOf("d:card/y"),
+            ),
+            pack(
+                "a",
+                card("a:card/x", "a 0"),
+            ),
+            pack("b"),
+            pack("c", requires = listOf("d")),
+            pack(
+                "d",
+                card("d:card/x", "d 0"),
+                card("d:card/y", "d 1"),
+            ),
+        ),
+        "z",
+        built(
+            "z:card/new" to "z 0",
+            "d:card/x" to "z 0",
+            "z:card/other" to "z 1",
+            "d:card/y" to "d 1",
+            "a:card/x" to "a 0",
+            "nowhere:card/nothing" to null,
+        ),
+    ),
+    Case(
+        "an entry of what the first requires, for contrast",
+        listOf(
+            pack(
+                "z",
+                card("z:card/new", "z 0", replaces = "c:card/x"),
+                card("z:card/other", "z 1", links = listOf("c:card/y")),
+                requires = listOf("a", "b"), named = listOf("c:card/y"),
+            ),
+            pack("a", requires = listOf("c")),
+            pack("b"),
+            pack(
+                "c",
+                card("c:card/x", "c 0"),
+                card("c:card/y", "c 1"),
+            ),
+        ),
+        "z",
+        built(
+            "z:card/new" to "z 0",
+            "c:card/x" to "z 0",
+            "z:card/other" to "z 1",
+            "c:card/y" to "c 1",
+            "nowhere:card/nothing" to null,
+        ),
+    ),
+)
+// </reach>
+
 class LibraryTest {
     // addEntry's first check, for each plugin of the run in the order they load and each entry as listed: an id
     // names its own plugin, or the entry is found and not read, first, in the middle and last. A plugin left out of
@@ -2178,6 +2329,20 @@ class LibraryTest {
 
         // When
         val actual = made(SEVERAL)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // requiresTransitively: what a plugin may replace, link to and name is an entry of any plugin it requires,
+    // the second and the third as much as the first, and of all that each of those requires in turn.
+    @Test
+    fun aPluginRequiresAllThatEachOfItsRequirementsRequires() {
+        // Given
+        val expected = expected(REACH)
+
+        // When
+        val actual = made(REACH)
 
         // Then
         assertEquals(expected, actual)

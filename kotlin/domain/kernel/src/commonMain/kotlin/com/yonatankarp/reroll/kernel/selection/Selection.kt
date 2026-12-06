@@ -70,8 +70,8 @@ sealed interface Selection {
             for (plugin in order) {
                 if (!plugin.sdk.accepts(SDK_VERSION)) findings += Finding.SdkNotMet(plugin.id, plugin.sdk)
             }
-            val system = systemOf(order, systems, findings) ?: return Refused(findings)
-            return if (findings.isEmpty()) Selected(order, system) else Refused(findings)
+            val system = systemOf(order, systems, findings) ?: return Refused(findings.toList())
+            return if (findings.isEmpty()) Selected(order.toList(), system) else Refused(findings.toList())
         }
     }
 }

@@ -2421,7 +2421,8 @@ own" that is the folder's kind is slice 25's).
   in …/" (a closed set of `Rules` and `Adventure`; `World` is Later); the scan hands on every manifest it reads in
   the order it meets them, the later copies of an id included, since `Selection.of` reads the first and gives
   `InstalledTwice` for the others (section 18, validator round); and the scan's issues stay with the catalog, for
-  slice 26 to put in a refused selection where the TS puts them.
+  slice 26 to put in a refused selection where the TS puts them. Scan order (validator round of 12 and 13): the
+  roots as given, in each root `rules` before `adventures`, in each of those the folders in listing order.
 - Implements `ContentSource.adventures()`.
 - TS: `scanPlugins` (`loader.ts` 122-203), `PluginManifestSchema`.
 - Oracle: section 5's manifest table; `tests/loader.test.ts` "data plugin safety" and the file cases of "plugin
@@ -2636,6 +2637,10 @@ own" that is the folder's kind is slice 25's).
 | `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
 | a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24: checks no manifest it reads is printed differently from the TS, or keeps the text |
 | the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
+| the order `Selection.of` is handed the installed plugins in (18, 19, validator round) | 24: every copy, in scan order: root by root as the roots are given, in each root `rules` before `adventures`, in each of those the folders as the storage lists them |
+| a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25: the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration in that plugin, which gives the file; a `NotOwn` is matched the same way, by its place among the plugin's entries of that id. Entries are handed over in listing order, never sorted |
+| `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
+| a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -2722,6 +2727,17 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
    the other way is a Compose UI generic in eight types, or a cast.
+6. **An entry that replaces itself, or any ring of replacements nothing leads into, loads and is then found under
+   no id.** TS reports a ring only where something names one of its entries (a reference, something an adventure
+   names, or an entry that would replace one of them). With nothing leading in, `loadRun` succeeds and
+   `registry.content(id)` gives nothing for every id of the ring, their own included: a `replaces` mistyped as the
+   entry's own id, or as an entry that replaces it back, makes content vanish with no issue. `Library.of` ports that
+   as it is today (section 19; three rows of `LibraryTest.anIdFindsTheEntryThatReplacedItsOwn`). Should Kotlin
+   report it instead? *Recommendation:* yes, as a finding: `ReplacementCycle(plugin, through = the entry,
+   from = the entry)` for each entry of a ring, whether or not anything leads in, recorded as a deliberate
+   difference. No shipped pack under `plugins/` or `tests/fixtures` can depend on the silence, since an entry that
+   plays under no id cannot be reached; the cost is three oracle rows that become hand-written expectations. Until
+   the owner decides, the port stays faithful.
 
 ## 15. Slice 9 in detail
 
@@ -4128,3 +4144,45 @@ Not mutated: the fields of the findings and of `Built` and `Refused`, plain valu
   (an entry no file lists; "unknown reference" must then ask whether what plays can be derived), `reprint`,
   `library`, `keys`, `lore`.
 - The seam did not change: `SystemDefinition`, `GameSystem` and `ContentKind` are as slice 12 left them.
+- **An entry class is immutable.** `Library` hands out the very objects it was given and copies none of them, so a
+  class that implements `ContentEntry` has only `val`s and holds its lists as copies (validator round).
+- What the D&D track adds to `Library.of`, each additive (a new parameter or a new member, no change to what a
+  call of today gives):
+  - a derive function, for an entry no file lists. From then on the two mutants called equivalent above,
+    `unknown-by-the-id-written` and `unknown-names-what-plays`, are not: "unknown reference" asks whether what
+    plays can be derived, and each needs a row that tells the id written from what plays.
+  - twins (`playsAs`) as an input of their own, read after every plugin's entries, with a typed merge of a twin
+    and the entry it plays as, and their three findings.
+  - a typed lookup by kind (the entry of an id as the class of its kind) that is not a cast: a member per kind on
+    the system's sealed entry class, or a library per kind.
+
+### Slices 12 and 13, validator round
+
+Oracles and mutants in `/private/tmp/claude-501/s/881077021664/scratchpad/validator13-fix/`; the library's rows
+are printed by `slice13/oracle-library.ts`, which gained a ninth group (115 cases, was 110).
+
+1. **A plugin's second and third requirement were read by no row** (must-fix). Group `reach`, five rows of
+   `loadRun`: an adventure that replaces an entry, links to another and names it, where both belong to the second
+   of its two requirements, to what that second one requires, to the third of three, to what the third requires,
+   and, for contrast, to what the first requires. `LibraryTest.aPluginRequiresAllThatEachOfItsRequirementsRequires`
+   holds them and kills the three mutants of the `reach` line that lived: only the first requirement read
+   (`take(1)`), a third not read (`take(2)`), and the reach of every requirement after the first not followed.
+2. **Digits of other scripts.** `Regex("\\p{Nd}+")` for `\\d+` in `Version.kt` lived. Three texts through
+   `VERSION_PATTERN` (`oracle-version2.ts`, all refused) joined
+   `VersionTest.aVersionIsExactlyThreeWholeNumbers`: Arabic-Indic digits, full-width digits, and a line end after
+   the last number. The first two kill the mutant.
+3. **`Refused.findings` (of `Selection` and of `Library.Result`) and `Selected.order` are copies** (`.toList()`
+   where each is built), no longer the list the builder appends to. No test sees it: the builder's list is local
+   to `of` and nothing else holds it, so only a cast of the result to a `MutableList` would tell the two apart.
+   Dropping a `.toList()` is an equivalent mutant today; it is there so that a later edit of `of` cannot leak.
+4. **Expected messages written out.** `aVersionWrittenInCodeMustBeValid` and `aRangeWrittenInCodeMustBeValid` no
+   longer build what they expect with the format under test.
+5. **Recorded**: open question 6 of 14.7 (a ring nothing leads into); in 14.4, the scan order (24), which entry a
+   `DeclaredTwice` or `NotOwn` names (25) and whose plugin `named` is keyed by (26); above, for the D&D track,
+   immutable entries, derive, twins and the lookup by kind.
+
+Mutants (`slice13/mut.py` with `validator13-fix/spec.py`, verdicts in `validator13-fix/verdicts.out`): **4, all
+killed**, the three of `reach` by `aPluginRequiresAllThatEachOfItsRequirementsRequires` alone and the digits by
+`aVersionIsExactlyThreeWholeNumbers` alone.
+
+`check`: kernel 75 tests (one added), story 112, d6 19, none failed.

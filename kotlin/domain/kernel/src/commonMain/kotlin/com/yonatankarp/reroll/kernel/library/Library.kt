@@ -137,7 +137,7 @@ class Library<out T : ContentEntry> private constructor(private val playing: Map
                 for (reference in named[plugin.id].orEmpty()) check(plugin.id, reference, null)
             }
 
-            if (findings.isNotEmpty()) return Result.Refused(findings)
+            if (findings.isNotEmpty()) return Result.Refused(findings.toList())
             return Result.Built(
                 Library(entries.keys.mapNotNull { id -> playing(id)?.let { id to entries.getValue(it) } }.toMap()),
             )
