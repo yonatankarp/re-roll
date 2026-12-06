@@ -41,7 +41,7 @@ class DiceTest {
     )
 
     @Test
-    fun aSeedGivesTheSequenceTheTypeScriptEngineGives() {
+    fun `a seed gives the sequence the typescript engine gives`() {
         // Given
         val expected = vectors.associate { it.seed to Triple(it.start, it.rolls, it.end) }
 
@@ -58,7 +58,7 @@ class DiceTest {
     }
 
     @Test
-    fun diceResumedFromASavedStateCarryOnTheSameSequence() {
+    fun `dice resumed from a saved state carry on the same sequence`() {
         // Given
         val whole = SeededDice(RngState.fromSeed("save me"))
         val expected = List(40) { whole.roll(20) }
@@ -75,7 +75,7 @@ class DiceTest {
     }
 
     @Test
-    fun recordsEachRollInOrderWithTheRangeItWasRolledIn() {
+    fun `records each roll in order with the range it was rolled in`() {
         // Given
         val dice = SeededDice(RngState.fromSeed("re-roll"))
         // From the "re-roll" vector (oracle-dice-equal.ts): 14, 18, then below(6) is 5, which a d6 shows as 6, then
@@ -98,7 +98,7 @@ class DiceTest {
     }
 
     @Test
-    fun aDieShowsEveryFaceAndNothingElse() {
+    fun `a die shows every face and nothing else`() {
         // Given
         val dice = SeededDice(RngState.fromSeed("faces"))
         val expected = (1..20).toSet()
@@ -111,7 +111,7 @@ class DiceTest {
     }
 
     @Test
-    fun refusesADieWithNoFacesAndDrawsNothing() {
+    fun `refuses a die with no faces and draws nothing`() {
         // Given
         val start = RngState.fromSeed("empty")
         val dice = SeededDice(start)

@@ -4,10 +4,15 @@ import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentKind
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.version.CaretRange
+import com.yonatankarp.reroll.kernel.version.Version
 
-/** What a rule system is, apart from how it plays: its id, the SDK it was written for, and the names it adds. */
+/**
+ * What a rule system is, apart from how it plays: its id, its version, which the plugins written for it ask for,
+ * the SDK it was written for, and the names it adds.
+ */
 class SystemDefinition(
     val id: PluginId,
+    val version: Version,
     sdk: CaretRange,
     val outcomes: Outcomes,
     contentKinds: Map<String, ContentKind>,

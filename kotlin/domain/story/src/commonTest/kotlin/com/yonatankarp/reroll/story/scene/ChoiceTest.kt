@@ -13,7 +13,7 @@ class ChoiceTest {
     // oracle-story7b.ts). Kotlin is stricter in one way, on purpose: TypeScript takes " ", and the kernel's Option
     // takes no blank label, so a choice that could be labelled " " could never be offered.
     @Test
-    fun aChoiceOfEitherKindNeedsALabelToBeReadBy() {
+    fun `a choice of either kind needs a label to be read by`() {
         // Given
         val labels = listOf("", " ", "Go")
         val expected = mapOf(

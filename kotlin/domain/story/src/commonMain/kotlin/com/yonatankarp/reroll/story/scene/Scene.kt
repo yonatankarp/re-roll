@@ -26,7 +26,7 @@ class Scene<out E : SystemEffect, out P : SystemPredicate, out C : Check>(
     }
 
     /** What the scene reads as where [story] stands: the first other text whose condition holds, else its own. */
-    fun text(story: Story, rules: Rules<*, P, *, *>): String =
+    fun text(story: Story, rules: Rules<*, P, *, *, *>): String =
         textVariants.find { it.condition.holds(story, rules) }?.text ?: text
 
     /** The slug of a scene, which can't be mistaken for the slug of anything else. */

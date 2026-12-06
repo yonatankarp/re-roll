@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.ford
 import com.yonatankarp.reroll.story.fixtures.fordStories
+import com.yonatankarp.reroll.story.fixtures.log
 import com.yonatankarp.reroll.story.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.toldEnded
@@ -107,177 +108,158 @@ private val TURNS = mapOf(
     // <turns>
     "two beats on the way in, a won fight, a wade" to listOf(
         Turn(
-            listOf(
+            log(
                 entered("bank"), beatFired("toll"), entered("tollgate"), beatFired("storm"), entered("squall"),
             ),
             at("squall", "0"),
         ),
-        Turn(listOf(entered("bank")), at("bank", "0", "leap", "3")),
+        Turn(log(entered("bank")), at("bank", "0", "leap", "3")),
         Turn(
-            listOf(
-                flagSet("fought", true), encounterStarted("keeper"),
-                toldEnded("keeper", Encounter.Outcome.Victory), attitudeAdjusted("keeper", -1),
-                flagSet("won", true), resourceAdjusted("gold", 1), entered("camp"),
-            ),
+            log(flagSet("fought", true)) +
+                log(encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Victory)) +
+                log(
+                    attitudeAdjusted("keeper", -1), flagSet("won", true), resourceAdjusted("gold", 1), entered("camp"),
+                ),
             at("camp", "0"),
         ),
-        Turn(listOf(entered("bank")), at("bank", "0", "leap")),
+        Turn(log(entered("bank")), at("bank", "0", "leap")),
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("mixed"), resourceAdjusted("rope", 0),
-                entered("far"),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("mixed"), resourceAdjusted("rope", 0), entered("far")),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
-        Turn(listOf(entered("road")), StoryDecision.Ending),
+        Turn(log(entered("road")), StoryDecision.Ending),
     ),
     "a won fight said to be won" to listOf(
         Turn(
-            listOf(
-                encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Victory), resourceAdjusted("gold", 1),
-                resourceAdjusted("gold", 3), flagSet("feared", true), entered("camp"), beatFired("storm"),
-                entered("squall"), beatFired("toll"), entered("tollgate"),
-            ),
+            log(encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Victory)) +
+                log(
+                    resourceAdjusted("gold", 1), resourceAdjusted("gold", 3), flagSet("feared", true), entered("camp"),
+                    beatFired("storm"), entered("squall"), beatFired("toll"), entered("tollgate"),
+                ),
             at("tollgate", "0"),
         ),
-        Turn(listOf(entered("far")), at("far", "0", "hunt", "2", "rats", "4")),
-        Turn(listOf(entered("road")), StoryDecision.Ending),
+        Turn(log(entered("far")), at("far", "0", "hunt", "2", "rats", "4")),
+        Turn(log(entered("road")), StoryDecision.Ending),
     ),
     "beaten" to listOf(
         Turn(
-            listOf(
-                encounterStarted("wolves"), toldEnded("wolves", Encounter.Outcome.Defeat), flagSet("mauled", true),
-                resourceAdjusted("rope", 0), entered("camp"), beatFired("toll"), entered("tollgate"),
-                beatFired("storm"), entered("squall"),
-            ),
+            log(encounterStarted("wolves"), toldEnded("wolves", Encounter.Outcome.Defeat)) +
+                log(
+                    flagSet("mauled", true), resourceAdjusted("rope", 0), entered("camp"), beatFired("toll"),
+                    entered("tollgate"), beatFired("storm"), entered("squall"),
+                ),
             at("squall", "0"),
         ),
-        Turn(listOf(entered("bank")), at("bank", "leap", "3")),
+        Turn(log(entered("bank")), at("bank", "leap", "3")),
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("miss"), flagSet("soaked", true)),
             at("bank", "3"),
         ),
         Turn(
-            listOf(
-                flagSet("fought", true), encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Defeat),
-            ),
+            log(flagSet("fought", true)) +
+                log(encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Defeat)),
             StoryDecision.DeadEnd,
         ),
     ),
     "beaten by the mob, the rats, the ghost and the wolves" to listOf(
         Turn(
-            listOf(
-                encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Defeat), flagSet("robbed", true),
-                flagSet("shamed", true), entered("bank"), beatFired("storm"), entered("squall"), beatFired("toll"),
-                entered("tollgate"),
-            ),
+            log(encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Defeat)) +
+                log(
+                    flagSet("robbed", true), flagSet("shamed", true), entered("bank"), beatFired("storm"),
+                    entered("squall"), beatFired("toll"), entered("tollgate"),
+                ),
             at("tollgate", "0"),
         ),
-        Turn(listOf(entered("far")), at("far", "0", "hunt", "2", "rats", "4")),
+        Turn(log(entered("far")), at("far", "0", "hunt", "2", "rats", "4")),
         Turn(
-            listOf(
+            log(
                 encounterStarted("rats"), toldEnded("rats", Encounter.Outcome.Defeat),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
-            listOf(
+            log(
                 encounterStarted("ghost"), toldEnded("ghost", Encounter.Outcome.Defeat),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
-            listOf(
-                encounterStarted("wolves"), toldEnded("wolves", Encounter.Outcome.Defeat), flagSet("mauled", true),
-                resourceAdjusted("rope", 0), entered("camp"),
-            ),
+            log(encounterStarted("wolves"), toldEnded("wolves", Encounter.Outcome.Defeat)) +
+                log(flagSet("mauled", true), resourceAdjusted("rope", 0), entered("camp")),
             at("camp", "0"),
         ),
     ),
     "fled" to listOf(
         Turn(
-            listOf(
-                encounterStarted("rats"), toldEnded("rats", Encounter.Outcome.Flee), entered("far"),
-                beatFired("luck"), entered("shrine"), beatFired("toll"), entered("tollgate"), beatFired("storm"),
-                entered("squall"),
-            ),
+            log(encounterStarted("rats"), toldEnded("rats", Encounter.Outcome.Flee)) +
+                log(
+                    entered("far"), beatFired("luck"), entered("shrine"), beatFired("toll"), entered("tollgate"),
+                    beatFired("storm"), entered("squall"),
+                ),
             at("squall", "0"),
         ),
-        Turn(listOf(entered("bank")), at("bank", "0", "leap", "pray", "3")),
+        Turn(log(entered("bank")), at("bank", "0", "leap", "pray", "3")),
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("hit"), entered("far"),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("hit"), entered("far")),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
-            listOf(
-                encounterStarted("ghost"), toldEnded("ghost", Encounter.Outcome.Flee), flagSet("fled", true),
-                flagSet("haunted", true),
-            ),
+            log(encounterStarted("ghost"), toldEnded("ghost", Encounter.Outcome.Flee)) +
+                log(flagSet("fled", true), flagSet("haunted", true)),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
-            listOf(
-                encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Flee), flagSet("ran", true),
-                attitudeAdjusted("keeper", 1), entered("camp"),
-            ),
+            log(encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Flee)) +
+                log(flagSet("ran", true), attitudeAdjusted("keeper", 1), entered("camp")),
             at("camp", "0"),
         ),
-        Turn(listOf(entered("bank")), at("bank", "0", "leap", "pray", "3")),
+        Turn(log(entered("bank")), at("bank", "0", "leap", "pray", "3")),
     ),
     "fled from the keeper" to listOf(
         Turn(
-            listOf(
-                flagSet("fought", true), encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Flee),
-                entered("bank"), beatFired("storm"), entered("squall"),
-            ),
+            log(flagSet("fought", true)) +
+                log(encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Flee)) +
+                log(entered("bank"), beatFired("storm"), entered("squall")),
             at("squall", "0"),
         ),
-        Turn(listOf(entered("bank")), at("bank", "0", "leap")),
+        Turn(log(entered("bank")), at("bank", "0", "leap")),
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("miss"), flagSet("soaked", true)),
             at("bank", "0"),
         ),
     ),
     "misses, then the late beat" to listOf(
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
-                clockAdvanced("flood", 1),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("miss"), flagSet("soaked", true), clockAdvanced("flood", 1)),
             at("bank", "0", "3"),
         ),
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
-                clockAdvanced("flood", 2),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("miss"), flagSet("soaked", true), clockAdvanced("flood", 2)),
             at("bank", "0", "3"),
         ),
         Turn(
-            listOf(
-                flagSet("fought", true), encounterStarted("keeper"),
-                toldEnded("keeper", Encounter.Outcome.Victory), attitudeAdjusted("keeper", -1),
-                flagSet("won", true), resourceAdjusted("gold", 1), entered("camp"), beatFired("late"), entered("camp"),
-                beatFired("storm"), entered("squall"),
-            ),
+            log(flagSet("fought", true)) +
+                log(encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Victory)) +
+                log(
+                    attitudeAdjusted("keeper", -1), flagSet("won", true), resourceAdjusted("gold", 1), entered("camp"),
+                    beatFired("late"), entered("camp"), beatFired("storm"), entered("squall"),
+                ),
             at("squall", "0"),
         ),
     ),
     "leaping across" to listOf(
         Turn(
-            listOf(
-                GM_OPPORTUNITY, luckChanged(-1), checkResolved("hit"), flagSet("dry", true),
-                entered("far"),
-            ),
+            log(GM_OPPORTUNITY, luckChanged(-1)) +
+                log(checkResolved("hit"), flagSet("dry", true), entered("far")),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
-        Turn(listOf(entered("road")), StoryDecision.Ending),
+        Turn(log(entered("road")), StoryDecision.Ending),
     ),
     // </turns>
 )
@@ -342,7 +324,7 @@ class PlaythroughTest {
     // flight with nothing written for it enters the same scene again, where the director has another turn. The
     // late beat cuts to the camp the story has just entered, and enters it again.
     @Test
-    fun aStoryPlaysOutThroughChecksEncountersAndBeats() {
+    fun `a story plays out through checks encounters and beats`() {
         // Given
         val expected = TURNS
 
@@ -356,7 +338,7 @@ class PlaythroughTest {
     // "the die was asked" of each trail: only the director rolls, once for each turn in which a beat can fire,
     // below the weight of those that can, in the order the story comes to them.
     @Test
-    fun theDieIsRolledOnlyForTheDirectorInTheOrderTheStoryComesToIt() {
+    fun `the die is rolled only for the director in the order the story comes to it`() {
         // Given
         val expected = ASKED
 
@@ -370,7 +352,7 @@ class PlaythroughTest {
     // "options" and "checks" of each trail: what the rule system was told of each encounter, where the story then
     // stood (the keeper's own choice is closed by the time the fight starts), and each check it was handed.
     @Test
-    fun theRuleSystemIsHandedEachEncounterAndEachCheckAsTheStoryComesToIt() {
+    fun `the rule system is handed each encounter and each check as the story comes to it`() {
         // Given
         val expectedStarted = STARTED
         val expectedChecks = CHECKS

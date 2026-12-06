@@ -327,7 +327,7 @@ New: `kernel.encounter.EncounterOptionsTest`; `story.frame.ResolveCheckTest`, `S
 `DirectorTest`, `PlaythroughTest`; `story.party.PartyTest`, `CompanionTest`; fixtures `Ford.kt` (`ford`, `fordBeats`,
 `fordEncounters`, `fordStories`), `LoadedDice`, `WatchedRules`, `ScriptedRules`. In `story.frame`'s `Playing.kt` the driver is
 the class `Playthrough` (`answer`, `turn`, `settle`), and `answering` and `play` take the dice.
-`RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `enteringASceneSaysSoAndGivesTheDirectorItsTurn`.
+`RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `entering a scene says so and gives the director its turn`.
 Deleted, as slices 7a and 7b said: `RunFrameTest.startingAnEncounterStopsTheRunRatherThanSkippingIt`,
 `ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt`.
 
@@ -367,7 +367,7 @@ is an object with a state (`Coin`) and a check (`Toss`); its state was `Tossed` 
 which is now the face of the coin handed in. (`Duel`, `Flip`, `Windfall`, `Landed` and `Won` were built with the slice
 and deleted in its fix round.)
 `SystemDefinitionTest.keepsItsContentAndKindsWhenTheCallersCollectionsChange` is
-`keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange`. The story's `D6Rules` hands the d6 system its state, the
+`keeps its content kinds and settings when the callers collections change`. The story's `D6Rules` hands the d6 system its state, the
 adventure's plans and, outside a check, dice that refuse a roll.
 
 ## Slice 10
@@ -401,9 +401,9 @@ everything above.
 
 ### Test sources
 
-`D6SystemTest.onlyLuckChangesChangeState` is `aLuckChangeChangesThatActorsLuckAndNoOtherActors`. The kernel's
+`D6SystemTest.onlyLuckChangesChangeState` is `a luck change changes that actors luck and no other actors`. The kernel's
 `CoinSystem` has an event of its own, `Landed(face)`, and `GameSystemTest` gains
-`aCheckHandsOnWhatHappenedInTheOrderItHappened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
+`a check hands on what happened in the order it happened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
 occurrences, `toldEnded(…)` is new beside `encounterEnded(…)` (still the bare narrative event), and `TollRules` lists a
 GM opportunity after `TollPaid`.
 
@@ -454,10 +454,128 @@ everything above.
 
 Deleted with `Kind`: `SystemDefinitionTest.aKindIsNamedSystemColonName`, `everyKindIsCheckedWhereverItIsListed`,
 `twoClassesCannotShareAName`. `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` is
-`aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt`; `SystemResultTest` and `CheckResultTest`'s
-`keepsItsEventsAndFramesWhenTheCallersCollectionsChange` is `keepsItsEventsAndWhatComesNextWhenTheCallersCollectionsChange`.
+`a check hands on what it wants next in the order it asked for it`; `SystemResultTest` and `CheckResultTest`'s
+`keepsItsEventsAndFramesWhenTheCallersCollectionsChange` is `keeps its events and what comes next when the callers collections change`.
 The kernel's `CoinSystem` has a resume of its own, `Again`, and its check asks with it between its two spins. New:
-`OfferTest.theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer`. The story's fixtures: `ScriptedRules` takes
+`OfferTest.the resume of a scenes decision makes a frame only for a choice on offer`. The story's fixtures: `ScriptedRules` takes
 `next` where it took `frames`; `TollRules` has a resume, `Winch`, and asks with it between raising and lowering the
 gate; `Playing.kt` gains `Waiting`, `ROUND_ASK_ROUND` and `ROUND_ASK_ROUND_CAME`, and `Came.systemFrames` is a
 `List<Any>` of frames and `Waiting`s. `D6SystemTest`'s `costDecision()` opens a `Next` with `stoppedOn`, without a cast.
+
+## Slice 12
+
+What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `SystemDefinition(id, sdk, outcomes, contentKinds, settings)` | `SystemDefinition(id, version: Version, sdk, outcomes, contentKinds, settings)`: the version is second |
+| `class CaretRange` (identity equality) | `data class CaretRange`: two ranges written with the same numbers are equal; `copy` is private |
+| `story.frame` `resolve`: a choice found by its id or by its place | by its id, or by its place when it has no id (slice 11's validator round) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `PluginManifest` (`engine/kernel/manifest.ts`): `id`, `version`, `sdk`, `system`, `requires` | `kernel.plugin.PluginManifest(id: PluginId, version: Version, sdk: CaretRange, system: SystemRequirement, requires: List<PluginManifest.Requirement>)` |
+| an element of `requires`: `{ plugin, version }` | `PluginManifest.Requirement(plugin: PluginId, range: CaretRange)` |
+| `kind`, `distribution`, `edition`, `attribution`, `precedence` of a manifest | not in the model: `kind` arrives in slice 24, the rest are Later |
+| `GameSystem.version` (`engine/kernel/system.ts`) | `SystemDefinition.version` |
+| `resolveOrder` and `resolveSystem` (`engine/run/loader.ts`), as `loadRun` calls them | `kernel.selection.Selection.of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection` |
+| `Registry.plugins` (in load order), `Registry.system` | `Selection.Selected.order`, `Selection.Selected.system` |
+| `{ ok: false, issues }` | `Selection.Refused.findings: List<Selection.Finding>` |
+| `[from] missing plugin "<id>"` | `Selection.Finding.Missing(plugin = from, missing = id)` |
+| `[id] dependency cycle through "<from>"` | `Selection.Finding.Cycle(plugin = id, through = from)` |
+| `[id] needs "<plugin>" <range>, found <version>` | `Selection.Finding.RequirementNotMet(plugin, required, range, found)` |
+| `[id] needs SDK <range>, found <SDK_VERSION>` | `Selection.Finding.SdkNotMet(plugin, range)` |
+| `[first loaded] a run uses one system, found: <ids, sorted>` | `Selection.Finding.SeveralSystems(plugin, systems)`, built only by `Selection.of` (was `SeveralSystems.of`, until the validator round) |
+| `[id] duplicate plugin id, also at <root>`, a scan issue of a selected plugin | `Selection.Finding.InstalledTwice(plugin)`, once for each copy past the first (validator round) |
+| `[id] unknown system "<system>"` | `Selection.Finding.UnknownSystem(plugin, system)` |
+| `[id] needs system <system> <range>, found <version>` | `Selection.Finding.SystemNotMet(plugin, system, range, found)` |
+| `Catalog.plugins`, a map by id, and the scan's duplicate issues | `installed: List<PluginManifest>` in the order met: the first of an id loads |
+| a version, text matching `VERSION_PATTERN` | `Version.parse(text)` or `Version.of(text)`; the constructor and `copy` are private (was `Version(major, minor, patch)`, until the validator round) |
+| `requested: readonly string[]` | `requested: PluginId`, one |
+
+### Test sources
+
+New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
+`Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.ranges are equal when written with the same numbers`. Every
+`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says what the typescript fixture says it is` also
+compares the version. The story's `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` is
+`an answer names a choice by its id or else by its place`, and `TollRules` names its decision `toll:winch`.
+In the validator round `SelectionTest.noTwoInstalledPluginsShareAnId` and
+`aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went, `a plugin installed twice stops only a run that needs it`
+and `VersionTest.a version written in code must be valid` came, and the story gained
+`ResolveCheckTest.the place of a check that has an id is refused before any die is drawn`.
+
+## Slice 13
+
+What slice 13 (content entries, replacements, the library) added. Apply it after everything above.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `ContentEntry` (`engine/kernel/system.ts`): `id`, `replaces`; the `references` closure of its kind | `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
+| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's |
+| the content half of `loadRun` (`engine/run/loader.ts`): `addEntry`, the replacement pass, `checkReference` | `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
+| `Registry.content(id)` | `Library.entry(id: ContentId): T?` |
+| `Registry.contentIds()`, `precedence`, `pluginHash` | not built: Later |
+| `{ ok: true, registry }` / `{ ok: false, issues }` | `Library.Result.Built(library)` / `Library.Result.Refused(findings: List<Library.Finding>)` |
+| `id "<id>" must start with "<plugin>:<kind>/"` | `Library.Finding.NotOwn(plugin, entry)`, the plugin half; the kind half is slice 25's |
+| `duplicate id "<id>"` | `Library.Finding.DeclaredTwice(plugin, entry)` |
+| `<id>: replaces unknown entry "<target>"` | `Library.Finding.ReplacesUnknown(plugin, entry, replaced)` |
+| `<id>: replaces "<target>" without requiring its plugin` | `Library.Finding.ReplacesUnrequired(plugin, entry, replaced)` |
+| `<id>: replaces a different kind` | `Library.Finding.ReplacesAnotherKind(plugin, entry)` |
+| `<id>: "<target>" is already replaced by "<other>"` | `Library.Finding.AlreadyReplaced(plugin, entry, replaced, by)` |
+| `replacement cycle through "<id>"` | `Library.Finding.ReplacementCycle(plugin, through, from)` |
+| `unknown reference "<id>"` | `Library.Finding.UnknownReference(plugin, reference, from)` |
+| `reference "<id>" needs its plugin in requires` | `Library.Finding.ReferenceUnrequired(plugin, reference, from)` |
+| an issue's `file`, for a reference | `from: ContentId?`, the entry the reference is of; null for what an adventure names |
+| `EncounterKind`'s and a story effect's `references` | not here: `Encounter.references` and `SystemEffect.references` arrive in slice 15 |
+
+### Test sources
+
+New: `kernel.library.LibraryTest`, with `Card` (`Card.kt`: `card`, `content`) and `Packs.kt` (`pack`, `Pack`,
+`Case`, `Seen`, `built`, `refused`, `selected`, `library`, `made`, `expected`).
+
+## Slice 14
+
+What slice 14 (the rule system's answer stays typed) reshaped. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `kernel.event.GameEvent` | deleted: nothing holds the story's events and a system's occurrences together |
+| `sealed interface Occurrence<out V : SystemEvent> : GameEvent` | `sealed interface Occurrence<out V : SystemEvent>` |
+| `sealed interface StoryEvent : GameEvent` | `sealed interface StoryEvent` |
+| `story.scene.Rules<in E, in P, in C, in N>` | `Rules<in E, in P, in C, in N, out X : Any>` |
+| `Rules.apply(effect): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `apply(effect): X` |
+| `Rules.start(encounter, options): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `start(encounter, options): X` |
+| `Rules.resolve(check, dice): CheckResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `resolve(check, dice): Rules.Resolved<X>` |
+| `Condition.holds(story, rules: Rules<*, P, *, *>)`, `Choice.isOpen`, `Scene.text`, `Adventure.offer` | `rules: Rules<*, P, *, *, *>` |
+| `story.frame.StoryResult<out E>(events: List<GameEvent>, systemFrames: List<Next<SystemFrame, Resume<SystemFrame>>>, storyFrames: List<StoryFrame<E>>)` | `StoryResult<out E : SystemEffect, out X : Any>(made: X? = null, events: List<StoryEvent>, frames: List<StoryFrame<E>>)`, the two lists kept as copies |
+| `StoryResult.systemFrames`, and a system's occurrences in `StoryResult.events` | `StoryResult.made`, as the system gave it |
+| `StoryResult.storyFrames` | `StoryResult.frames` |
+| `Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N>, dice): StoryResult<E>` | `fun <E, P, C, N, X : Any> Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N, X>, dice): StoryResult<E, X>` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `resolveCheck`'s `{ outcome, events, frames }` as the story reads it (`runResolveChoice`, `engine/story/runtime.ts`) | `story.scene.Rules.Resolved<out X : Any>(outcome: Outcomes.Key, made: X)` |
+| `events: [...result.events, …]`, `frames: [...(result.frames ?? []), …]` in `runResolveChoice` and `runApplyEffects` | `StoryResult.made`, which comes before `events` and `frames` by the type's contract |
+
+### Test sources
+
+`D6Rules.kt` gains the alias `D6Made` (the d6 system's `SystemResult`), the `X` of `D6Rules`, `ScriptedRules` and
+`WatchedRules`; `TollRules`'s is `SystemResult<TollPaid, Gate, Winch>`. `Fixtures.kt` gains `Logged` (`Story`,
+`System`) and the two `log(…)`, and `afterAll` folds a `List<Logged>`. In `Playing.kt`: `Came(events, systemFrames,
+storyFrames)` is `Came(made: Made?, events: List<StoryEvent>, frames)`, with `Made(events, next: List<Wanted>)` and
+`Wanted.Run(frame)`, `Wanted.Waiting(asked, resume)` (was the top-level `Waiting`); `Turn.events`, `settle` and
+`play` give a `List<Logged>`; `Playthrough`, `answering` and `play` take `Rules<E, P, C, N, SystemResult<*, *, *>>`.
+`RunFrameTest`'s `Row` has `made`, and its rows of the system's own effect are written `made(…)`;
+`ResolveCheckTest`'s `checked(…)` takes what the system told and the outcome apart; `StartEncounterTest`'s
+`Started.round` is `Started.made`. New: `StoryResultTest.keeps its events and frames when the callers lists change`.

@@ -7,15 +7,19 @@ import kotlin.test.assertFailsWith
 class VersionTest {
     // CaretRange.of is for ranges written in code: the same rule as parse, but a bad range is an error, not a null.
     @Test
-    fun aRangeWrittenInCodeMustBeValid() {
+    fun `a range written in code must be valid`() {
         // Given
         val expected = "^1.2"
-        val refused = listOf("", "1", "^", "^1.2.3.4")
-        val expectedRefusals = refused.associateWith { "Not a caret range: $it" }
+        val expectedRefusals = mapOf(
+            "" to "Not a caret range: ",
+            "1" to "Not a caret range: 1",
+            "^" to "Not a caret range: ^",
+            "^1.2.3.4" to "Not a caret range: ^1.2.3.4",
+        )
 
         // When
         val actual = CaretRange.of("^1.2").toString()
-        val actualRefusals = refused.associateWith { text ->
+        val actualRefusals = expectedRefusals.keys.associateWith { text ->
             assertFailsWith<IllegalArgumentException> { CaretRange.of(text) }.message
         }
 
@@ -26,7 +30,7 @@ class VersionTest {
 
     // The same table the TypeScript engine is held to (tests/semver.test.ts), which follows npm's caret rules.
     @Test
-    fun caretRangeAcceptsWhatNpmWould() {
+    fun `caret range accepts what npm would`() {
         // Given
         val cases = listOf(
             Triple("1.0.0", "^1", true),
@@ -58,32 +62,90 @@ class VersionTest {
         assertEquals(expected, actual)
     }
 
+    // VERSION_PATTERN of engine/kernel/semver.ts, /^\d+\.\d+\.\d+$/, and two recorded differences: a number is
+    // read, so zeros before it are gone, and one too large for an Int is refused. Nothing else builds a version.
     @Test
-    fun aVersionIsExactlyThreeWholeNumbers() {
+    fun `a version is exactly three whole numbers`() {
         // Given
-        val expected = Version(10, 0, 27)
-        val malformed = listOf(
-            "", "1", "1.0", "1.0.0.0", "1.0.x", "1..0", "v1.0.0", "1.0.0-beta", "-1.0.0", " 1.0.0", "1.0.99999999999",
+        val expected = mapOf(
+            "10.0.27" to "10 0 27",
+            "0.0.0" to "0 0 0",
+            "1.2.3" to "1 2 3",
+            "01.002.0003" to "1 2 3",
+            "2147483647.0.0" to "2147483647 0 0",
+            "" to null, "1" to null, "1.0" to null, "1.0.0.0" to null, "1.0.x" to null, "1..0" to null,
+            "v1.0.0" to null, "1.0.0-beta" to null, "-1.0.0" to null, "1.-2.3" to null, "1.2.-3" to null,
+            "+1.0.0" to null, " 1.0.0" to null, "1.0.0 " to null, "1.0.99999999999" to null, "2147483648.0.0" to null,
+            // Digits of other scripts and a line end after the last number, which /^\d+\.\d+\.\d+$/ refuses too.
+            "١.٢.٣" to null, "１.０.０" to null, "1.0.0\n" to null,
         )
-        val expectedMalformed = malformed.associateWith<String, Version?> { null }
 
         // When
-        val actual = Version.parse("10.0.27")
-        val actualMalformed = malformed.associateWith(Version::parse)
+        val actual = expected.keys.associateWith { text ->
+            Version.parse(text)?.let { "${it.major} ${it.minor} ${it.patch}" }
+        }
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedMalformed, actualMalformed)
+    }
+
+    // Version.of is for versions written in code: the same rule as parse, but a bad one is an error, not a null.
+    @Test
+    fun `a version written in code must be valid`() {
+        // Given
+        val expected = "1.2.3"
+        val expectedRefusals = mapOf(
+            "" to "Not a version: ",
+            "1.2" to "Not a version: 1.2",
+            "-1.-2.-3" to "Not a version: -1.-2.-3",
+            "1.2.3.4" to "Not a version: 1.2.3.4",
+        )
+
+        // When
+        val actual = Version.of("1.2.3").toString()
+        val actualRefusals = expectedRefusals.keys.associateWith { text ->
+            assertFailsWith<IllegalArgumentException> { Version.of(text) }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedRefusals, actualRefusals)
     }
 
     @Test
-    fun aRangeIsACaretAndOneToThreeWholeNumbers() {
+    fun `a range is a caret and one to three whole numbers`() {
         // Given
         val malformed = listOf("", "^", "1", ">=1", "~1.2", "^1.2.3.4", "^1.x", "^1.", "^^1", "^99999999999")
         val expected = malformed.associateWith<String, CaretRange?> { null }
 
         // When
         val actual = malformed.associateWith(CaretRange::parse)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A range is equal to another written the same way, which is what lets a finding that holds one be compared.
+    // In TypeScript a range is its text: "^1.2" is not "^1.2.0" nor "^1", though all three accept 1.2.0. Zeros
+    // before a number are not kept (slice 1), so "^01" is "^1" here and another text there.
+    @Test
+    fun `ranges are equal when written with the same numbers`() {
+        // Given
+        val expected = mapOf(
+            ("^1.2" to "^1.2") to true,
+            ("^1.2" to "^1.2.0") to false,
+            ("^1.2" to "^1") to false,
+            ("^1" to "^1.0") to false,
+            ("^1.2.3" to "^1.2.3") to true,
+            ("^1.2.3" to "^1.2.4") to false,
+            ("^1.2.3" to "^1.3.3") to false,
+            ("^1.2.3" to "^2.2.3") to false,
+            ("^0" to "^0") to true,
+            ("^01" to "^1") to true,
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (one, other) -> CaretRange.of(one) == CaretRange.of(other) }
 
         // Then
         assertEquals(expected, actual)

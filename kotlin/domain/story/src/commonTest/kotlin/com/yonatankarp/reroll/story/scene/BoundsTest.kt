@@ -7,7 +7,7 @@ class BoundsTest {
     // inBounds in engine/story/runtime.ts, asked of a clock at each value from -3 to 6 ("bounds" rows of
     // oracle-story5.ts). A most below the least is accepted there too, and lets nothing through.
     @Test
-    fun bothEndsAreLetThrough() {
+    fun `both ends are let through`() {
         // Given
         val rows = mapOf(
             "at least 2" to (Bounds.AtLeast(2) to listOf(2, 3, 4, 5, 6)),

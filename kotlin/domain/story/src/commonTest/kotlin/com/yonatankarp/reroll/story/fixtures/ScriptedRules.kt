@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
@@ -31,7 +30,7 @@ internal class ScriptedRules(
     private val next: List<Next<D6Frame, ChooseCost>> = emptyList(),
     luck: Int? = null,
     private val blow: Int? = null,
-) : Rules<GainLuck, HasLuck, D6Check, D6Encounter> {
+) : Rules<GainLuck, HasLuck, D6Check, D6Encounter, D6Made> {
     private val d6 = d6Rules(luck)
     private val resolved = mutableListOf<D6Check>()
     private val begun = mutableListOf<Pair<String, Encounter.Options>>()
@@ -40,17 +39,14 @@ internal class ScriptedRules(
 
     override fun holds(predicate: HasLuck): Boolean = d6.holds(predicate)
 
-    override fun apply(effect: GainLuck): SystemResult<LuckChanged, D6Frame, ChooseCost> = d6.apply(effect)
+    override fun apply(effect: GainLuck): D6Made = d6.apply(effect)
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged, D6Frame, ChooseCost> {
+    override fun resolve(check: D6Check, dice: Dice): Rules.Resolved<D6Made> {
         resolved += check
-        return CheckResult(Outcomes.Key(this.check), CHECK_EVENTS, next)
+        return Rules.Resolved(Outcomes.Key(this.check), SystemResult(CHECK_EVENTS, next))
     }
 
-    override fun start(
-        encounter: D6Encounter,
-        options: Encounter.Options,
-    ): SystemResult<LuckChanged, D6Frame, ChooseCost> {
+    override fun start(encounter: D6Encounter, options: Encounter.Options): D6Made {
         begun += encounter.id.value to options
         return SystemResult(
             listOfNotNull(

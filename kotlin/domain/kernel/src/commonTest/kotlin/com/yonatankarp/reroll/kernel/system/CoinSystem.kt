@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.version.CaretRange
+import com.yonatankarp.reroll.kernel.version.Version
 
 /** The coin in play and whose coin it is. */
 internal data class Coin(val faces: List<String>, val holders: List<String> = emptyList()) : SystemState
@@ -46,6 +47,7 @@ private typealias Result = SystemResult<Landed, Spin, Again>
 internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Spin, Nothing, Nothing, Landed, Again>(
     SystemDefinition(
         PluginId.of("coin"),
+        Version.of("1.0.0"),
         CaretRange.of("^1"),
         Outcomes(
             listOf(Outcomes.Key("heads"), Outcomes.Key("edge"), Outcomes.Key("tails")),

@@ -9,34 +9,57 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.kernel.event.GameEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.fixtures.Logged
 import com.yonatankarp.reroll.story.fixtures.afterAll
 import com.yonatankarp.reroll.story.scene.Rules
+import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
 import com.yonatankarp.reroll.testing.d6.ChooseCost
 import com.yonatankarp.reroll.testing.d6.Cost
 import com.yonatankarp.reroll.testing.d6.D6Frame
 
 /**
- * What running a frame came to, as a test can compare it: what the rule system asked for, a frame of its own as
- * itself and a decision of its own as [Waiting]; then a frame of effects by its effects, an entry by its scene, the
- * wait for an encounter by the encounter and what was still to happen, the director's turn as itself.
+ * What running a frame came to, as a test can compare it: what the rule system made of what it was handed, or null
+ * when it was handed nothing; the story's own events; then a frame of effects by its effects, an entry by its scene,
+ * the wait for an encounter by the encounter and what was still to happen, the director's turn as itself.
  */
-internal data class Came(val events: List<GameEvent>, val systemFrames: List<Any>, val storyFrames: List<Any>)
+internal data class Came(val made: Made?, val events: List<StoryEvent>, val frames: List<Any>)
 
-internal fun came(result: StoryResult<*>) = Came(
-    result.events,
-    result.systemFrames.map { next ->
-        when (next) {
-            is Next.Run -> next.frame
-            is Next.Ask -> Waiting(offered(next.decision), next.decision.resume)
-        }
+/** A rule system's result, as a test can compare it: what it says happened, and what it wants next. */
+internal data class Made(val events: List<Occurrence<SystemEvent>>, val next: List<Wanted>)
+
+/** One thing a rule system wants next, as a test can compare it. */
+internal sealed interface Wanted {
+    /** A frame of the system's own to run. */
+    data class Run(val frame: SystemFrame) : Wanted
+
+    /** A decision the system stops the run on: what it asks, and how it resumes. */
+    data class Waiting(val asked: Offered, val resume: Resume<SystemFrame>) : Wanted
+}
+
+internal fun <V : SystemEvent, F : SystemFrame, R : Resume<F>> came(
+    result: StoryResult<*, SystemResult<V, F, R>>,
+) = Came(
+    result.made?.let { made ->
+        Made(
+            made.events,
+            made.next.map { next ->
+                when (next) {
+                    is Next.Run -> Wanted.Run(next.frame)
+                    is Next.Ask -> Wanted.Waiting(offered(next.decision), next.decision.resume)
+                }
+            },
+        )
     },
-    result.storyFrames.map { frame ->
+    result.events,
+    result.frames.map { frame ->
         when (frame) {
             is StoryFrame.ApplyEffects -> frame.effects.all
             is StoryFrame.EnterScene -> frame.scene
@@ -64,9 +87,6 @@ internal fun offered(decision: StoryDecision): Any = when (decision) {
     StoryDecision.Ending, StoryDecision.DeadEnd -> decision
 }
 
-/** A decision the rule system stops the run on, as a test can compare it: what it asks, and how it resumes. */
-internal data class Waiting(val asked: Offered, val resume: Resume<SystemFrame>)
-
 private val FOE_W = requireNotNull(ContentId.parse("a:foe/w"))
 
 /**
@@ -88,9 +108,9 @@ internal val ROUND_ASK_ROUND: List<Next<D6Frame, ChooseCost>> = listOf(
 )
 
 /** [ROUND_ASK_ROUND] as a story's result lists it once it has passed it on, as [came] spells it. */
-internal val ROUND_ASK_ROUND_CAME: List<Any> = listOf(
-    D6Frame.Round(Encounter.Id("x"), emptyList()),
-    Waiting(
+internal val ROUND_ASK_ROUND_CAME: List<Wanted> = listOf(
+    Wanted.Run(D6Frame.Round(Encounter.Id("x"), emptyList())),
+    Wanted.Waiting(
         Offered(
             "d6:cost:w:a:foe/w",
             ActorId.PLAYER,
@@ -99,17 +119,17 @@ internal val ROUND_ASK_ROUND_CAME: List<Any> = listOf(
         ),
         ChooseCost(Encounter.Id("w"), listOf(FOE_W)),
     ),
-    D6Frame.Round(Encounter.Id("y"), emptyList()),
+    Wanted.Run(D6Frame.Round(Encounter.Id("y"), emptyList())),
 )
 
 /** After one answer: what happened, and what the scene the story then stands in offers. */
-internal data class Turn(val events: List<GameEvent>, val then: Any)
+internal data class Turn(val events: List<Logged>, val then: Any)
 
 /** A story as a trail leaves it between two answers, so the next step starts where the last one ended. */
 internal class Playthrough<E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
     private val adventure: Adventure<E, P, C, N>,
     private var story: StoryState,
-    private val rules: Rules<E, P, C, N>,
+    private val rules: Rules<E, P, C, N, SystemResult<*, *, *>>,
     private val dice: Dice,
 ) {
     /** The story is asked, [answer] is given, and everything that comes of it happens. */
@@ -127,21 +147,23 @@ internal class Playthrough<E : SystemEffect, P : SystemPredicate, C : Check, N :
 
     /**
      * Every event of running [first] and each story frame that comes of it, the last one given first, and each
-     * event applied to the story before the next frame runs. What the run's loop will do with a story frame.
+     * event applied to the story before the next frame runs, what the rule system says happened before the story's
+     * own. What the run's loop will do with a story frame.
      */
-    fun settle(first: StoryFrame<E>): List<GameEvent> {
+    fun settle(first: StoryFrame<E>): List<Logged> {
         val waiting = mutableListOf(first)
-        val events = mutableListOf<GameEvent>()
+        val events = mutableListOf<Logged>()
         var frames = 0
         while (waiting.isNotEmpty()) {
             // Far beyond any trail a test plays, so reaching it means a frame keeps asking for itself.
             check(frames++ < 1_000) { "The story did not settle" }
             val result = adventure.run(waiting.removeLast(), story, rules, dice)
-            check(result.systemFrames.isEmpty()) { "Only the rule system can run ${result.systemFrames}" }
-            // The run's fold (slice 16) is to fold each family of events without a type test.
-            story = story.afterAll(result.events)
-            events += result.events
-            waiting += result.storyFrames.reversed()
+            val made = result.made
+            check(made == null || made.next.isEmpty()) { "Only the rule system can run ${made?.next}" }
+            val happened = made?.events.orEmpty().map(Logged::System) + result.events.map(Logged::Story)
+            story = story.afterAll(happened)
+            events += happened
+            waiting += result.frames.reversed()
         }
         return events
     }
@@ -153,7 +175,7 @@ internal class Playthrough<E : SystemEffect, P : SystemPredicate, C : Check, N :
  */
 internal fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> Adventure<E, P, C, N>.answering(
     from: StoryState,
-    rules: Rules<E, P, C, N>,
+    rules: Rules<E, P, C, N, SystemResult<*, *, *>>,
     dice: Dice,
     answers: List<String>,
 ): List<Turn> = Playthrough(this, from, rules, dice).let { trail -> answers.map(trail::answer) }
@@ -162,6 +184,6 @@ internal fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> A
 internal fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> Adventure<E, P, C, N>.play(
     first: StoryFrame<E>,
     from: StoryState,
-    rules: Rules<E, P, C, N>,
+    rules: Rules<E, P, C, N, SystemResult<*, *, *>>,
     dice: Dice,
-): List<GameEvent> = Playthrough(this, from, rules, dice).settle(first)
+): List<Logged> = Playthrough(this, from, rules, dice).settle(first)

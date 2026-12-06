@@ -13,7 +13,7 @@ class StoryEventTest {
     // runApplyEffects in engine/story/runtime.ts: a clock starts at 0 and advances by 1 or more, up to a max of 1
     // or more, so it is never advanced to less than 1.
     @Test
-    fun aClockAdvancesToAtLeastOne() {
+    fun `a clock advances to at least one`() {
         // Given
         val expected = mapOf(
             -1 to "Clock dread can't have advanced to -1",
@@ -32,7 +32,7 @@ class StoryEventTest {
     // runApplyEffects: `Math.max(0, …)`, "a party can't owe" (tests/engine.test.ts "party resources": 50 gold less
     // 500 is 0).
     @Test
-    fun aResourceIsNeverOwed() {
+    fun `a resource is never owed`() {
         // Given
         val expected = mapOf(
             -2 to "The party can't owe: resource gold can't be at -2",

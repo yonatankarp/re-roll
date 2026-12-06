@@ -5,8 +5,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
-import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
@@ -47,198 +47,171 @@ private fun checked(
     answer: String,
     story: String,
     seed: String,
-    events: List<GameEvent>,
+    told: List<Occurrence<SystemEvent>>,
+    outcome: String,
     result: List<StoryEffect<GainLuck>>,
     rolls: List<Dice.Roll>,
-) = Checked(answer, story, seed, Came(events, emptyList(), listOf(result)), rolls)
+) = Checked(
+    answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(result)), rolls,
+)
 
-// "a check resolved by the d6 system" rows of oracle-story8.ts, as it prints them for Kotlin.
+// "a check resolved by the d6 system" rows of oracle-story8.ts, as it prints them for Kotlin. The leap from the
+// road is answered by its id (scratchpad slice12/job1/oracle-leap-road.ts): a choice with an id has no place. Each
+// row has what the rule system told, then the outcome the story names in its own event after it.
 private val CHECKED = listOf(
     // <checked>
     checked(
-        "0", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "on the bank", "ford-0", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "0", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "on the bank", "ford-1", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "on the bank", "ford-2", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "on the bank", "ford-3", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "on the bank", "ford-3", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
-    checked("0", "on the bank", "ford-4", listOf(checkResolved("hit")), listOf(goto("far")), listOf(Dice.Roll(6, 5))),
+    checked("0", "on the bank", "ford-4", emptyList(), "hit", listOf(goto("far")), listOf(Dice.Roll(6, 5))),
     checked(
-        "0", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "on the bank", "ford-5", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "on the bank", "ford-6", listOf(checkResolved("mixed")), listOf(adjustResource("rope", -1), goto("far")),
+        "0", "on the bank", "ford-6", emptyList(), "mixed", listOf(adjustResource("rope", -1), goto("far")),
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "0", "on the bank", "ford-7", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "on the bank", "ford-7", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "0", "nowhere", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "nowhere", "ford-0", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "0", "nowhere", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "nowhere", "ford-1", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "nowhere", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "nowhere", "ford-2", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "nowhere", "ford-3", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "nowhere", "ford-3", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
-    checked("0", "nowhere", "ford-4", listOf(checkResolved("hit")), listOf(goto("far")), listOf(Dice.Roll(6, 5))),
+    checked("0", "nowhere", "ford-4", emptyList(), "hit", listOf(goto("far")), listOf(Dice.Roll(6, 5))),
     checked(
-        "0", "nowhere", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "nowhere", "ford-5", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "nowhere", "ford-6", listOf(checkResolved("mixed")), listOf(adjustResource("rope", -1), goto("far")),
+        "0", "nowhere", "ford-6", emptyList(), "mixed", listOf(adjustResource("rope", -1), goto("far")),
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "0", "nowhere", "ford-7", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "0", "nowhere", "ford-7", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "leap", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the bank", "ford-0", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "leap", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the bank", "ford-1", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the bank", "ford-2", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "on the bank", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the bank", "ford-3", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "leap", "on the bank", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the bank", "ford-4", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "leap", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the bank", "ford-5", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "on the bank", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the bank", "ford-6", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "leap", "on the bank", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the bank", "ford-7", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "soaked", "ford-0", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "1", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "soaked", "ford-1", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "soaked", "ford-2", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the bank", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "soaked", "ford-3", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the bank", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "soaked", "ford-4", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "1", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "soaked", "ford-5", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the bank", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "soaked", "ford-6", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "1", "on the bank", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "soaked", "ford-7", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "leap", "soaked", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-0", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "leap", "soaked", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-1", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "soaked", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-2", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "soaked", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-3", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "leap", "soaked", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-4", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "leap", "soaked", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
+        "leap", "on the road", "ford-5", listOf(GM_OPPORTUNITY), "miss",
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "soaked", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-6", emptyList(), "hit", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "leap", "soaked", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "1", "on the road", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
-    ),
-    checked(
-        "1", "on the road", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "1", "on the road", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "1", "on the road", "ford-3", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 2)),
-    ),
-    checked(
-        "1", "on the road", "ford-4", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 5)),
-    ),
-    checked(
-        "1", "on the road", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
-        listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
-    ),
-    checked(
-        "1", "on the road", "ford-6", listOf(checkResolved("hit")), listOf(setFlag("dry"), goto("far")),
-        listOf(Dice.Roll(6, 4)),
-    ),
-    checked(
-        "1", "on the road", "ford-7", listOf(checkResolved("mixed")), listOf(setFlag("dry"), goto("far")),
+        "leap", "on the road", "ford-7", emptyList(), "mixed", listOf(setFlag("dry"), goto("far")),
         listOf(Dice.Roll(6, 2)),
     ),
     // </checked>
@@ -275,9 +248,9 @@ class ResolveCheckTest {
     // The d6 system rolls one die for a check and takes one off for a high risk: 5 and up hits, 3 and 4 are mixed,
     // less misses and gives the GM an opportunity. Its events come before the story's own word on how the check
     // came out, and the result named for the outcome, or for a group it is in, waits in one frame, its goto last.
-    // The leap is found by its id and by its place alike, and where the story stands changes nothing.
+    // Wading is found by its place and the leap by its id, and where the story stands changes nothing.
     @Test
-    fun aCheckIsRolledByTheRuleSystemAndTheResultNamedForItsOutcomeWaits() {
+    fun `a check is rolled by the rule system and the result named for its outcome waits`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -299,7 +272,7 @@ class ResolveCheckTest {
     // two events and what it asked for (a round, a wait on its cost decision, another round) in the order it gave
     // them. The story rolls nothing itself.
     @Test
-    fun whatTheRuleSystemMakesOfACheckComesBeforeTheStorysOwn() {
+    fun `what the rule system makes of a check comes before the storys own`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -307,8 +280,8 @@ class ResolveCheckTest {
         val expected = SCRIPTED.associate { row ->
             row.name to listOf(emptyList(), ROUND_ASK_ROUND_CAME).map { frames ->
                 Came(
-                    listOf(GM_OPPORTUNITY, luckChanged(-1), checkResolved(row.outcome)),
-                    frames,
+                    Made(listOf(GM_OPPORTUNITY, luckChanged(-1)), frames),
+                    listOf(checkResolved(row.outcome)),
                     listOf(row.result),
                 )
             }
@@ -327,7 +300,7 @@ class ResolveCheckTest {
 
     // The `asked` column of the same rows: the check handed over is the choice's own.
     @Test
-    fun theRuleSystemIsHandedTheChoicesOwnCheck() {
+    fun `the rule system is handed the choices own check`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -348,7 +321,7 @@ class ResolveCheckTest {
     // every outcome of the system's has a result, so only a rule system that answers with an outcome it never
     // declared gets here. The kernel's GameSystem refuses to; the port has no such guard.
     @Test
-    fun aCheckThatComesOutAsNothingTheSystemDeclaresHasNoResult() {
+    fun `a check that comes out as nothing the system declares has no result`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -364,5 +337,32 @@ class ResolveCheckTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // The place of a check that has an id names nothing, as for any choice with one (ResolveChoiceTest, a deliberate
+    // difference whose expected value is the rule's own): the leap is the bank's second choice. No die is drawn.
+    @Test
+    fun `the place of a check that has an id is refused before any die is drawn`() {
+        // Given
+        val ford = ford()
+        val stories = fordStories()
+        val noRolls = emptyList<Int>()
+        val expected = mapOf(
+            ("1" to "on the bank") to ("Unknown choice 1" to noRolls),
+            ("1" to "soaked") to ("Unknown choice 1" to noRolls),
+            ("01" to "on the bank") to ("Unknown choice 01" to noRolls),
+        )
+
+        // When
+        val actual = expected.keys.associateWith { (place, story) ->
+            val dice = LoadedDice()
+            val message = assertFailsWith<IllegalArgumentException> {
+                ford.run(onTheBank(place), stories.getValue(story), d6Rules(), dice)
+            }.message
+            message to dice.asked
+        }
+
+        // Then
+        assertEquals<Map<Pair<String, String>, Pair<String?, List<Int>>>>(expected, actual)
     }
 }

@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class ContentKindTest {
     // The kind part of the TypeScript ContentIdSchema: a lower-case letter, then lower-case letters and hyphens.
     @Test
-    fun takesOnlyAPrefixAContentIdCouldCarry() {
+    fun `takes only a prefix a content id could carry`() {
         // Given
         val expected = mapOf(
             "foe" to true, "monster-family" to true, "x" to true,

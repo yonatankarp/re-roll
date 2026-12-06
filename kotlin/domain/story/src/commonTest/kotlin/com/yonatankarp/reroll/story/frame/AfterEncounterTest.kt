@@ -26,7 +26,7 @@ private val RESTS: Map<String, List<StoryEffect<GainLuck>>> = mapOf(
 /** The wait for one encounter's end, run where a story of the ford stands: the effects that then wait, if any. */
 private class Ended(val encounter: String, val rest: String, val story: String, effects: List<StoryEffect<GainLuck>>) {
     val name = "$encounter, $rest @ $story"
-    val came = Came(emptyList(), emptyList(), if (effects.isEmpty()) emptyList() else listOf(effects))
+    val came = Came(null, emptyList(), if (effects.isEmpty()) emptyList() else listOf(effects))
 }
 
 private fun ended(encounter: String, rest: String, story: String, vararg effects: StoryEffect<GainLuck>) =
@@ -341,7 +341,7 @@ class AfterEncounterTest {
     // from nowhere. The last encounter to end is the one that counts. An encounter the adventure lacks has nothing
     // planned. TypeScript runs an empty frame where nothing happens; here no frame is asked for.
     @Test
-    fun howTheEncounterEndedDecidesWhatTheStoryDoesNext() {
+    fun `how the encounter ended decides what the story does next`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -361,7 +361,7 @@ class AfterEncounterTest {
     // what the adventure wrote for fleeing the mob. Any other spelling is an encounter the adventure lacks, with
     // nothing planned, so the party goes back into the scene it stands in.
     @Test
-    fun whatTheAdventurePlannedIsFoundByTheEncountersExactId() {
+    fun `what the adventure planned is found by the encounters exact id`() {
         // Given
         val ford = ford()
         val fled = fordStories().getValue("fled")
@@ -378,7 +378,7 @@ class AfterEncounterTest {
         // When
         val actual = expected.keys.associateWith { encounter ->
             val frame = StoryFrame.AfterEncounter(Encounter.Id(encounter), RESTS.getValue("one"))
-            came(ford.run(frame, fled, d6Rules(), LoadedDice())).storyFrames
+            came(ford.run(frame, fled, d6Rules(), LoadedDice())).frames
         }
 
         // Then

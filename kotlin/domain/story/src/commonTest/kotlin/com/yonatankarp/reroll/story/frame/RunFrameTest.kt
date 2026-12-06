@@ -1,11 +1,11 @@
 package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.Gate
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
+import com.yonatankarp.reroll.story.fixtures.Logged
 import com.yonatankarp.reroll.story.fixtures.Toll
 import com.yonatankarp.reroll.story.fixtures.TollPaid
 import com.yonatankarp.reroll.story.fixtures.TollRules
@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.goto
+import com.yonatankarp.reroll.story.fixtures.log
 import com.yonatankarp.reroll.story.fixtures.manor
 import com.yonatankarp.reroll.story.fixtures.manorStories
 import com.yonatankarp.reroll.story.fixtures.refusal
@@ -32,6 +33,7 @@ import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.system
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.StoryEffect
+import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
@@ -43,20 +45,28 @@ private fun luckChanged(by: Int) = Occurrence.Own(LuckChanged(ActorId.PLAYER, by
 
 private val AFTER = setFlag("after")
 
-/** One effect run where a story of [manorStories] stands: the events it gives, and the effects it sets off. */
+/**
+ * One effect run where a story of [manorStories] stands: what the rule system made of it, when it is the system's,
+ * the story's events it gives, and the effects it sets off.
+ */
 private class Row(
     val effect: StoryEffect<GainLuck>,
     val story: String,
-    val events: List<GameEvent>,
+    val made: Made?,
+    val events: List<StoryEvent>,
     val setsOff: List<StoryEffect<Nothing>>,
 ) {
     val name = "$effect @ $story"
 }
 
-private fun row(effect: StoryEffect<GainLuck>, story: String, vararg events: GameEvent) =
-    Row(effect, story, events.toList(), emptyList())
+private fun row(effect: StoryEffect<GainLuck>, story: String, vararg events: StoryEvent) =
+    Row(effect, story, null, events.toList(), emptyList())
 
-private infix fun Row.settingOff(effects: List<StoryEffect<Nothing>>) = Row(effect, story, events, effects)
+/** A row of the rule system's own effect: the system says what happened and asks for nothing. */
+private fun made(effect: StoryEffect<GainLuck>, story: String, vararg events: Occurrence<LuckChanged>) =
+    Row(effect, story, Made(events.toList(), emptyList()), emptyList(), emptyList())
+
+private infix fun Row.settingOff(effects: List<StoryEffect<Nothing>>) = Row(effect, story, made, events, effects)
 
 private val TWO = listOf(setFlag("two"), adjustResource("oil", -1), goto("attic"))
 private val DIM = listOf(setFlag("dim"), setFlag("dim"), adjustResource("food", -1))
@@ -133,11 +143,11 @@ private val ROWS = listOf(
     row(reveal("knock"), "in attic", secretRevealed("knock"), clueRevealed("knock", "A loose board")),
     row(reveal("knock"), "in cellar", secretRevealed("knock"), clueRevealed("knock", SCRATCHES)),
     // The rule system's own effect: d6:gainLuck of tests/fixtures/system-d6.
-    row(gainLuck(2), "fresh", luckChanged(2)),
-    row(gainLuck(2), "busy", luckChanged(2)),
-    row(gainLuck(2), "ended", luckChanged(2)),
-    row(gainLuck(1), "fresh", luckChanged(1)),
-    row(gainLuck(1), "busy", luckChanged(1)),
+    made(gainLuck(2), "fresh", luckChanged(2)),
+    made(gainLuck(2), "busy", luckChanged(2)),
+    made(gainLuck(2), "ended", luckChanged(2)),
+    made(gainLuck(1), "fresh", luckChanged(1)),
+    made(gainLuck(1), "busy", luckChanged(1)),
 )
 
 /** Effects run from a story of [manorStories] until nothing is left to run, and every event of that, in order. */
@@ -145,15 +155,18 @@ private class Trail(
     val name: String,
     val story: String,
     val effects: List<StoryEffect<GainLuck>>,
-    val events: List<GameEvent>,
+    val events: List<Logged>,
 )
 
-private fun trail(name: String, story: String, effects: List<StoryEffect<GainLuck>>, vararg events: GameEvent) =
-    Trail("$name @ $story", story, effects, events.toList())
+private fun trail(name: String, story: String, effects: List<StoryEffect<GainLuck>>, events: List<Logged>) =
+    Trail("$name @ $story", story, effects, events)
+
+private fun trail(name: String, story: String, effects: List<StoryEffect<GainLuck>>, vararg events: StoryEvent) =
+    trail(name, story, effects, log(*events))
 
 private val FIRST = setFlag("first")
 private val SECOND = setFlag("second")
-private val FLAGGED = arrayOf<GameEvent>(flagSet("first", true), flagSet("second", true), entered("attic"))
+private val FLAGGED = arrayOf<StoryEvent>(flagSet("first", true), flagSet("second", true), entered("attic"))
 
 // "trails" rows of oracle-story7.ts: effectsFrame, then runStoryFrame until the stack is empty, folding each event
 // with applyEvent of engine/run/turn.ts before the next frame runs.
@@ -228,7 +241,7 @@ private val TRAILS = listOf(
     ),
     trail(
         "system effects in between", "fresh", listOf(gainLuck(2), FIRST, gainLuck(1), goto("attic")),
-        luckChanged(2), flagSet("first", true), luckChanged(1), entered("attic"),
+        log(luckChanged(2)) + log(flagSet("first", true)) + log(luckChanged(1)) + log(entered("attic")),
     ),
     // Both clues are found where the story stood before the goto landed.
     trail(
@@ -252,13 +265,13 @@ private val TRAILS = listOf(
 
 class RunFrameTest {
     @Test
-    fun anEffectSaysWhatCameOfItAndWhatItSetsOff() {
+    fun `an effect says what came of it and what it sets off`() {
         // Given
         val manor = manor()
         val stories = manorStories()
         val rules = d6Rules()
         val expected =
-            ROWS.associate { it.name to Came(it.events, emptyList(), listOfNotNull(it.setsOff.ifEmpty { null })) }
+            ROWS.associate { it.name to Came(it.made, it.events, listOfNotNull(it.setsOff.ifEmpty { null })) }
 
         // When
         val actual = ROWS.associate { row ->
@@ -273,12 +286,12 @@ class RunFrameTest {
     // The "then after" line under each row: what was still to happen comes before what the effect set off, and a
     // goto among the latter still goes last.
     @Test
-    fun whatWasStillToHappenWaitsInAFrameBehindTheFirstEffect() {
+    fun `what was still to happen waits in a frame behind the first effect`() {
         // Given
         val manor = manor()
         val stories = manorStories()
         val rules = d6Rules()
-        val expected = ROWS.associate { it.name to Came(it.events, emptyList(), listOf(listOf(AFTER) + it.setsOff)) }
+        val expected = ROWS.associate { it.name to Came(it.made, it.events, listOf(listOf(AFTER) + it.setsOff)) }
 
         // When
         val actual = ROWS.associate { row ->
@@ -292,13 +305,13 @@ class RunFrameTest {
 
     // "goto" rows: a goto gives no event of its own, only the frame that enters the scene.
     @Test
-    fun aGotoOnlyAsksForTheSceneToBeEntered() {
+    fun `a goto only asks for the scene to be entered`() {
         // Given
         val manor = manor()
         val stories = manorStories()
         val frame = StoryFrame.ApplyEffects(effects(goto("attic")))
         val from = listOf("fresh", "busy", "ended")
-        val expected = List(3) { Came(emptyList(), emptyList(), listOf(sceneId("attic"))) }
+        val expected = List(3) { Came(null, emptyList(), listOf(sceneId("attic"))) }
 
         // When
         val actual = from.map { came(manor.run(frame, stories.getValue(it), d6Rules(), LoadedDice())) }
@@ -310,7 +323,7 @@ class RunFrameTest {
     // "enter attic", "enter hall" rows, and "entering a scene" of oracle-story8.ts: the director has its turn after
     // every entry, whatever the scene, even one the adventure lacks.
     @Test
-    fun enteringASceneSaysSoAndGivesTheDirectorItsTurn() {
+    fun `entering a scene says so and gives the director its turn`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -319,7 +332,7 @@ class RunFrameTest {
             "hall" to "ended", "vault" to "fresh",
         )
         val expected =
-            entries.map { (scene, _) -> Came(listOf(entered(scene)), emptyList(), listOf(StoryFrame.Director)) }
+            entries.map { (scene, _) -> Came(null, listOf(entered(scene)), listOf(StoryFrame.Director)) }
 
         // When
         val actual = entries.map { (scene, story) ->
@@ -330,11 +343,11 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // "toll 3" rows of scratchpad slice11/oracle-toll.ts: `frames: [...(result.frames ?? []), ...remaining]` in
+    // "toll 3" rows of scratchpad slice12/job1/oracle-toll.ts: `frames: [...(result.frames ?? []), ...remaining]` in
     // runApplyEffects, and the events the effect lists in the order it lists them. The effect has the gate raised,
     // waits on a decision of its own and has the gate lowered, and the story hands all three on as they came.
     @Test
-    fun theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn() {
+    fun `the frames the rule system asks for come before the storys own`() {
         // Given
         val manor = manor()
         val stories = listOf("fresh", "busy").map(manorStories()::getValue)
@@ -342,10 +355,11 @@ class RunFrameTest {
             listOf(effects(system(Toll(3))), effects(system(Toll(3)), AFTER)).map { StoryFrame.ApplyEffects(it) }
         val paid = listOf(Occurrence.Own(TollPaid(3)), GM_OPPORTUNITY)
         val winch = Offered(
-            "d6:winch", ActorId.PLAYER, "The gate sticks. Which way?", listOf("raise" to "Up", "lower" to "Down"),
+            "toll:winch", ActorId.PLAYER, "The gate sticks. Which way?", listOf("raise" to "Up", "lower" to "Down"),
         )
-        val gate = listOf(Gate.Raise, Waiting(winch, Winch), Gate.Lower)
-        val expected = List(2) { listOf(Came(paid, gate, emptyList()), Came(paid, gate, listOf(listOf(AFTER)))) }
+        val toll = Made(paid, listOf(Wanted.Run(Gate.Raise), Wanted.Waiting(winch, Winch), Wanted.Run(Gate.Lower)))
+        val expected =
+            List(2) { listOf(Came(toll, emptyList(), emptyList()), Came(toll, emptyList(), listOf(listOf(AFTER)))) }
 
         // When
         val actual = stories.map { story -> frames.map { came(manor.run(it, story, TollRules, LoadedDice())) } }
@@ -355,7 +369,7 @@ class RunFrameTest {
     }
 
     @Test
-    fun effectsHappenInOrderEachSeeingWhatTheOnesBeforeItDidAndTheGotoLast() {
+    fun `effects happen in order each seeing what the ones before it did and the goto last`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -375,7 +389,7 @@ class RunFrameTest {
     // "unknown" rows: runApplyEffects throws `Unknown clock storm` and `Unknown secret well`. Adventure.of refuses
     // an adventure that names what it lacks, so only a frame from elsewhere can.
     @Test
-    fun anEffectCanOnlyMoveAClockOrRevealASecretTheAdventureHas() {
+    fun `an effect can only move a clock or reveal a secret the adventure has`() {
         // Given
         val manor = manor()
         val story = manorStories().getValue("fresh")

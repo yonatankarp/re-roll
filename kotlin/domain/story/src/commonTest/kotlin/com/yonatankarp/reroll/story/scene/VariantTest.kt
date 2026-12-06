@@ -14,7 +14,7 @@ private fun option(weight: Int = 1) = Variant.Option(weight, effects(goto("hall"
 class VariantTest {
     // VariantSchema: options is min(2).
     @Test
-    fun needsTwoOptions() {
+    fun `needs two options`() {
         // Given
         val expected = mapOf(
             0 to "A variant needs at least two options to differ by",
@@ -34,7 +34,7 @@ class VariantTest {
 
     // VariantSchema: an option's weight is positive.
     @Test
-    fun anOptionsWeightIsPositive() {
+    fun `an options weight is positive`() {
         // Given
         val expected = mapOf(
             -1 to "A variant option needs a weight of 1 or more, not -1",
@@ -51,7 +51,7 @@ class VariantTest {
     }
 
     @Test
-    fun keepsItsOptionsWhenTheCallersListChanges() {
+    fun `keeps its options when the callers list changes`() {
         // Given
         val expectedFirst = option()
         val expectedSecond = option(2)

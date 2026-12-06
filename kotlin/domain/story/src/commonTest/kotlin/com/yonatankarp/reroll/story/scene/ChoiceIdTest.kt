@@ -7,7 +7,7 @@ class ChoiceIdTest {
     // ChoiceIdSchema, from the "choiceId" rows of oracle-story.ts: digits at one end only are fine, digits alone are
     // a choice's place.
     @Test
-    fun aChoiceIdIsASlugThatIsNotANumber() {
+    fun `a choice id is a slug that is not a number`() {
         // Given
         val expected = mapOf(
             "a1" to true, "1a" to true, "1-" to true, "0x" to true, "go-north" to true, "a9" to true,

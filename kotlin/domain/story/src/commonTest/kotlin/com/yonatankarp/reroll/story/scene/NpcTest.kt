@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 class NpcTest {
     @Test
-    fun keepsWhatItKnowsWhenTheCallersListChanges() {
+    fun `keeps what it knows when the callers list changes`() {
         // Given
         val knows = mutableListOf(secretId("letter"), secretId("knock"))
         val npc = Npc(npcId("hale"), 0, knows)

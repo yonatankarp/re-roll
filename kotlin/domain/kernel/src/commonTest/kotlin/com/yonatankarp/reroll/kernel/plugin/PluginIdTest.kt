@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 class PluginIdTest {
     // PluginId.of is for ids written in code: the same rule as parse, but a bad id is an error, not a null.
     @Test
-    fun aPluginIdWrittenInCodeMustBeValid() {
+    fun `a plugin id written in code must be valid`() {
         // Given
         val expected = PluginId.parse("phb.2024")
         val refused = listOf("", "Not Valid", "-srd52")

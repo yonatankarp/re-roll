@@ -135,7 +135,7 @@ class ReachabilityTest {
     // The first four rows are the cases of tests/loader.test.ts (an unreachable scene, beats as ways to reach a
     // scene, a reachable ending, and its ENDING_SCENES, a start that is the ending).
     @Test
-    fun everySceneCanBeComeToAndTheStoryCanEnd() {
+    fun `every scene can be come to and the story can end`() {
         // Given
         val toHall = choice(goto("hall"))
         val toAttic = choice(goto("attic"))
@@ -219,7 +219,7 @@ class ReachabilityTest {
     // "unknown start" and "unknown start, beat" rows: a start scene the adventure doesn't have leads nowhere, and
     // whatever else the story can turn up in still counts.
     @Test
-    fun aStartSceneThatIsUnknownLeadsNowhere() {
+    fun `a start scene that is unknown leads nowhere`() {
         // Given
         val scenes = listOf(scene("hall", choice(goto("attic"))), scene("attic"))
         val unknownStart = UnknownReference(Reference.Scene(sceneId("nope")), ReferenceOrigin.StartScene)
@@ -240,7 +240,7 @@ class ReachabilityTest {
     // what TypeScript finds: the scene leads where its last listing does, and ends the story if either listing
     // has no choices.
     @Test
-    fun aSceneListedTwiceLeadsWhereItsLastListingDoes() {
+    fun `a scene listed twice leads where its last listing does`() {
         // Given
         val twice = Duplicate.Scene(sceneId("hall"))
         val stories = listOf(
@@ -269,7 +269,7 @@ class ReachabilityTest {
     // the first and the last of each. With all of them the adventure is built. Without one, its scene is stranded,
     // and with the beat's scene, the two that are reached only through it.
     @Test
-    fun everyWayIntoASceneCounts() {
+    fun `every way into a scene counts`() {
         // Given
         val nothing: String? = null
         val expectedWithoutOne = WAYS.associateWith { listOf(unreachable(it)) } +
@@ -287,7 +287,7 @@ class ReachabilityTest {
     // "a result the system never declared …" and "without that result" rows: the shed is reached, though the
     // result that leads to it is one the check can never come to.
     @Test
-    fun aResultTheSystemNeverDeclaredStillLeadsSomewhere() {
+    fun `a result the system never declared still leads somewhere`() {
         // Given
         val declared = arrayOf("hit", "mixed", "miss").map { it to effects(goto("attic")) }.toTypedArray()
         val withIt = hallWith(check(*declared, "nope" to effects(goto("shed")))) + scene("shed")

@@ -30,7 +30,7 @@ private fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
 class ConditionTest {
     // ConditionSchema's visited leaf: atLeast is min(1) ("visited" rows of oracle-story.ts).
     @Test
-    fun aSceneIsVisitedAtLeastOnce() {
+    fun `a scene is visited at least once`() {
         // Given
         val expected = mapOf(
             -1 to "Visited at least -1 times is always true",
@@ -48,7 +48,7 @@ class ConditionTest {
 
     // ConditionSchema: all and any are min(1) ("all/any" rows of oracle-story.ts).
     @Test
-    fun allAndAnyNeedALeaf() {
+    fun `all and any need a leaf`() {
         // Given
         val none = emptyList<Condition.Leaf<Nothing>>()
         val one = listOf(visited("hall"))
@@ -69,7 +69,7 @@ class ConditionTest {
     }
 
     @Test
-    fun allAndAnyKeepTheirLeavesWhenTheCallersListChanges() {
+    fun `all and any keep their leaves when the callers list changes`() {
         // Given
         val expected = visited("hall")
         val leaves = mutableListOf<Condition.Leaf<Nothing>>(expected)
@@ -91,7 +91,7 @@ class ConditionTest {
     // busy" rows of oracle-story5.ts). Nothing has set barred or seen, advanced tide, or entered the cellar, and
     // the adventure declares no storm, favor or stranger: each reads as down or as 0.
     @Test
-    fun aLeafAsksItsOwnPartOfTheStory() {
+    fun `a leaf asks its own part of the story`() {
         // Given
         val rows = listOf(
             Asked("flag lit is up", flagIs("lit"), false, true),
@@ -138,7 +138,7 @@ class ConditionTest {
     // evaluateCondition: `all` is every leaf, `any` is some leaf ("all / any" rows). T is a leaf that holds in the
     // busy story (the hall was visited) and f one that does not (the cellar was not).
     @Test
-    fun allNeedsEveryLeafAndAnyNeedsOne() {
+    fun `all needs every leaf and any needs one`() {
         // Given
         val expected = mapOf(
             "T" to (true to true), "f" to (false to false),
@@ -163,7 +163,7 @@ class ConditionTest {
     // d6:hasLuck of tests/fixtures/system-d6, asked in runs whose player has no luck on record, then 0, 1, 2 and 3.
     // T and f are the story leaves of the test above.
     @Test
-    fun whatOnlyTheRuleSystemKnowsIsAskedOfIt() {
+    fun `what only the rule system knows is asked of it`() {
         // Given
         val held = visited("hall")
         val failed = visited("cellar")

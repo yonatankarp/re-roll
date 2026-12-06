@@ -152,7 +152,7 @@ class PartyTest {
     // of companions not yet drawn, so nobody comes twice; the first drawn is companion-1. A party of one rolls
     // nothing.
     @Test
-    fun aCompanionIsDrawnForEveryPlaceBesideThePlayersAndNobodyTwice() {
+    fun `a companion is drawn for every place beside the players and nobody twice`() {
         // Given
         val expected = DRAWN.associate { it.name to (it.companions to it.rolls) }
 
@@ -171,7 +171,7 @@ class PartyTest {
     // and at least one fewer than the size). TypeScript reports every issue at once and Kotlin the first, in its
     // own words; null is a party TypeScript accepts. Eight is too many for the game's own six companions.
     @Test
-    fun aPartyIsOfOneToEightAndNamesEnoughCompanionsToFillIt() {
+    fun `a party is of one to eight and names enough companions to fill it`() {
         // Given
         val few = "names fewer companions than it needs"
         val none = "A party that names its companions names at least one"
@@ -217,7 +217,7 @@ class PartyTest {
     // With Ash gone from the caller's list the party of four would be one short; with Dara first, she would be
     // drawn where Birch is ("oracle:world, own, default size" row).
     @Test
-    fun keepsItsCompanionsWhenTheCallersListChanges() {
+    fun `keeps its companions when the callers list changes`() {
         // Given
         val candidates = OWN.toMutableList()
         val party = Party(candidates = candidates)

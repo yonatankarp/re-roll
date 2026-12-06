@@ -16,7 +16,7 @@ class SceneTest {
     // same of the first id it meets again ("choices" rows of oracle-story.ts, whose first message this is). Choices
     // without an id are known by their place, so any number of them is fine.
     @Test
-    fun twoChoicesCannotShareAnId() {
+    fun `two choices cannot share an id`() {
         // Given
         val expected = mapOf(
             listOf("a", "a", "b") to "Scene hall: duplicate choice id \"a\"",
@@ -43,7 +43,7 @@ class SceneTest {
     // "ids …" rows of oracle-story6.ts: a check choice's id is taken like a direct choice's, whichever of the two
     // comes first, and two choices of either kind with different ids are fine.
     @Test
-    fun aCheckChoiceSharesItsScenesIdsWithEveryOtherChoice() {
+    fun `a check choice shares its scenes ids with every other choice`() {
         // Given
         fun direct(id: String) = choice(goto("attic"), id = id)
         fun check(id: String) = check("hit" to effects(goto("attic")), id = id)
@@ -66,7 +66,7 @@ class SceneTest {
     }
 
     @Test
-    fun keepsItsChoicesWhenTheCallersListChanges() {
+    fun `keeps its choices when the callers list changes`() {
         // Given
         val expected = choice(goto("hall"), id = "a")
         val choices = mutableListOf(expected)
@@ -83,7 +83,7 @@ class SceneTest {
 
     // SceneSchema's text: min(1) ("scene text" rows of oracle-story7b.ts).
     @Test
-    fun aSceneSaysSomething() {
+    fun `a scene says something`() {
         // Given
         val expected = mapOf("" to "Scene hall needs a text", " " to null, "Dust" to null)
 
@@ -99,7 +99,7 @@ class SceneTest {
     // SceneSchema's textVariants, each text min(1) ("other text" rows). Its condition is not optional in
     // TypeScript ("other text without a condition" row), and here it has no way to be left out.
     @Test
-    fun whatASceneReadsAsInsteadSaysSomething() {
+    fun `what a scene reads as instead says something`() {
         // Given
         val expected = mapOf("" to "A scene's other text can't be empty", " " to null, "Dust" to null)
 
@@ -111,7 +111,7 @@ class SceneTest {
     }
 
     @Test
-    fun keepsItsOtherTextsWhenTheCallersListChanges() {
+    fun `keeps its other texts when the callers list changes`() {
         // Given
         val expected = Scene.TextVariant(flagIs("lit"), "Lit")
         val texts = mutableListOf(expected)

@@ -75,19 +75,22 @@ private data class Asked(
 /** What a system says it is, as a test can compare it. */
 private data class Defined(
     val id: String,
+    val version: String,
     val outcomes: List<String>,
     val notMiss: List<String>?,
     val contentKinds: Map<String, String>,
 )
 
 class D6SystemTest {
-    // d6System's id, outcomes and contentKinds (oracle-d6-definition.ts). Its frames, events, effects and predicates
+    // d6System's id, version, outcomes and contentKinds (oracle-d6-definition.ts; the version is slice12's
+    // oracle-d6-version.ts). Its frames, events, effects and predicates
     // are classes here and need no names: the adapter that saves them names them (slice 29).
     @Test
-    fun saysWhatTheTypeScriptFixtureSaysItIs() {
+    fun `says what the typescript fixture says it is`() {
         // Given
         val expected = Defined(
             id = "d6",
+            version = "1.0.0",
             outcomes = listOf("hit", "mixed", "miss"),
             notMiss = listOf("hit", "mixed"),
             contentKinds = mapOf("tricks" to "trick", "foes" to "foe"),
@@ -97,6 +100,7 @@ class D6SystemTest {
         val definition = D6System.definition
         val actual = Defined(
             id = definition.id.value,
+            version = definition.version.toString(),
             outcomes = definition.outcomes.keys.map { it.value },
             notMiss = definition.outcomes.named(Outcomes.Name("notMiss"))?.map { it.value },
             contentKinds = definition.contentKinds.mapValues { it.value.idPrefix },
@@ -109,7 +113,7 @@ class D6SystemTest {
     // The fixture keys luck by each actor's id and reads neither a name, a role nor a setting: one roll below 3 for
     // each member, whatever was chosen ("createRun" rows of oracle-d6-rolls.ts).
     @Test
-    fun startsEachPartyMemberWithLuckFromTheDice() {
+    fun `starts each party member with luck from the dice`() {
         // Given
         val ids = listOf("player", "companion-1", "companion-2", "companion-3").map(::ActorId)
         val party = ids.zip(listOf("You", "Ana", "Bo", "Cy")) { id, name ->
@@ -137,7 +141,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun resolvesAChecksOutcomeFromOneDie() {
+    fun `resolves a checks outcome from one die`() {
         // Given
         // Seeds check-0 to check-11 roll 3 3 6 6 3 6 3 4 2 2 5 3.
         val low =
@@ -164,7 +168,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun startsAnEncounterWithARoundAgainstEveryFoe() {
+    fun `starts an encounter with a round against every foe`() {
         // Given
         val roadside = Encounter.Id("roadside")
         val expectedEvents: List<Occurrence<LuckChanged>> =
@@ -187,7 +191,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun aRoundOfFiveOrSixDefeatsTheFirstFoe() {
+    fun `a round of five or six defeats the first foe`() {
         // Given
         val seeds = listOf(1, 2, 3, 5, 7, 11)
         val defeated: List<Occurrence<LuckChanged>> =
@@ -205,7 +209,7 @@ class D6SystemTest {
     // Seeds 0 and 9 roll 3. Seed 23 rolls 4 (scratchpad oracle-d6-more.ts), the edge below a defeat. The round stops on
     // the decision and asks for nothing else; the decision resumes with the encounter and the foes still standing.
     @Test
-    fun aRoundOfThreeOrFourAsksThePlayerForACost() {
+    fun `a round of three or four asks the player for a cost`() {
         // Given
         val seeds = listOf(0, 9, 23)
         val asked = Asked(
@@ -233,7 +237,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun aRoundOfOneOrTwoStallsAndIsFoughtAgain() {
+    fun `a round of one or two stalls and is fought again`() {
         // Given
         val seeds = listOf(4, 6, 8, 10)
         val opportunity: List<Occurrence<LuckChanged>> = listOf(Occurrence.Told(NarrativeEvent.GmOpportunity))
@@ -249,7 +253,7 @@ class D6SystemTest {
 
     // TypeScript emits encounterEnded with no outcome, which meant won.
     @Test
-    fun aRoundWithNoFoesEndsTheEncounter() {
+    fun `a round with no foes ends the encounter`() {
         // Given
         val dice = dice("z")
         val expectedEvents: List<Occurrence<LuckChanged>> =
@@ -270,7 +274,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun payingWithLuckDefeatsTheFoe() {
+    fun `paying with luck defeats the foe`() {
         // Given
         val expectedEvents: List<Occurrence<LuckChanged>> =
             listOf(
@@ -293,7 +297,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun takingTimeFightsTheSameRoundAgain() {
+    fun `taking time fights the same round again`() {
         // Given
         val expectedEvents = emptyList<Occurrence<LuckChanged>>()
         val expectedWaitedNext = running(D6Frame.Round(E, listOf(X, Y)))
@@ -321,7 +325,7 @@ class D6SystemTest {
 
     // The TypeScript resume frame is d6:payCost with the answer added.
     @Test
-    fun theCostDecisionResumesIntoPayingIt() {
+    fun `the cost decision resumes into paying it`() {
         // Given
         val expectedSpend: D6Frame = D6Frame.PayCost(E, listOf(X, Y), Cost.SpendLuck)
         val expectedTake: D6Frame = D6Frame.PayCost(E, listOf(X, Y), Cost.TakeTime)
@@ -337,7 +341,7 @@ class D6SystemTest {
 
     // CostSchema in the fixture allows only these two answers.
     @Test
-    fun aCostIsOneOfTheTwoOnOffer() {
+    fun `a cost is one of the two on offer`() {
         // Given
         val answers = listOf("nonsense", "SpendLuck", "spendluck")
         val expected = answers.associateWith { "Not a cost: $it" }
@@ -358,7 +362,7 @@ class D6SystemTest {
     // own event; the TypeScript fixture is handed the shared ones too and gives back the state it was given for each
     // (the "narrative" rows), which cannot be written here.
     @Test
-    fun aLuckChangeChangesThatActorsLuckAndNoOtherActors() {
+    fun `a luck change changes that actors luck and no other actors`() {
         // Given
         val player = ActorId("player")
         val companion = ActorId("c")
@@ -379,7 +383,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun gainingLuckIsAnEventForThePlayer() {
+    fun `gaining luck is an event for the player`() {
         // Given
         val expectedEvents: List<Occurrence<LuckChanged>> = listOf(Occurrence.Own(LuckChanged(ActorId("player"), 2)))
         val expectedNext = NOTHING_NEXT
@@ -398,7 +402,7 @@ class D6SystemTest {
     }
 
     @Test
-    fun hasLuckComparesThePlayersLuck() {
+    fun `has luck compares the players luck`() {
         // Given
         val rows = mapOf(
             "at least 1, with 1" to (HasLuck(1) to PLAYER_WITH_ONE_LUCK),
@@ -422,7 +426,7 @@ class D6SystemTest {
 
     // The fixture's decidePolicy: decision.options[0].id, with no roll.
     @Test
-    fun anActorWithoutAPlayerTakesTheFirstOption() {
+    fun `an actor without a player takes the first option`() {
         // Given
         val expected = Rolled("spendLuck", NO_ROLLS)
 

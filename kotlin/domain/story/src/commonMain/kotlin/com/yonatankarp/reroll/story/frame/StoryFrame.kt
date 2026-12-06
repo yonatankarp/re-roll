@@ -35,7 +35,8 @@ sealed interface StoryFrame<out E : SystemEffect> : Frame {
     }
 
     /**
-     * The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices.
+     * The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices when
+     * it has none.
      * Only the decision a scene offers makes one, so no answer reaches a choice that was not on offer.
      */
     @ConsistentCopyVisibility

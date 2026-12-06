@@ -19,7 +19,7 @@ class FactionTest {
     // Read through the adventure, which is the only reader a faction's clocks have: the clock the caller swaps in
     // afterwards would make "dread" unknown and "tide" a duplicate.
     @Test
-    fun keepsItsClocksWhenTheCallersListChanges() {
+    fun `keeps its clocks when the callers list changes`() {
         // Given
         val clocks = mutableListOf(clock("dread"), clock("tide"))
         val house = Faction(Faction.Id(slug("house")), clocks)

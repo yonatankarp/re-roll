@@ -23,8 +23,8 @@ private class Directed(
 ) {
     val name = "$story, luck $luck, die $die"
     val came = when (fires) {
-        null -> Came(emptyList(), emptyList(), emptyList())
-        else -> Came(listOf(beatFired(fires.first)), emptyList(), listOf(sceneId(fires.second)))
+        null -> Came(null, emptyList(), emptyList())
+        else -> Came(null, listOf(beatFired(fires.first)), listOf(sceneId(fires.second)))
     }
 }
 
@@ -92,7 +92,7 @@ class DirectorTest {
     // weighs. The beat is said to have fired and its scene is entered. Nowhere, in an ending, and where no beat is
     // left that can fire, nothing happens and the die is not rolled.
     @Test
-    fun theDirectorCutsToOneOfTheBeatsThatCanFireTheHeavierTheLikelier() {
+    fun `the director cuts to one of the beats that can fire the heavier the likelier`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -111,7 +111,7 @@ class DirectorTest {
 
     // "lost" row: findScene throws `Unknown scene cave`.
     @Test
-    fun theDirectorHasNoTurnInASceneTheAdventureLacks() {
+    fun `the director has no turn in a scene the adventure lacks`() {
         // Given
         val ford = ford()
         val lost = fordStories().getValue("lost")

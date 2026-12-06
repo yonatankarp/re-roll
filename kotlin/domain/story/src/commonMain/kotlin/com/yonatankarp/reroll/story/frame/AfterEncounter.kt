@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.story.state.StoryState
 internal fun <E : SystemEffect> Adventure<E, *, *, *>.afterEncounter(
     frame: StoryFrame.AfterEncounter<E>,
     story: StoryState,
-): StoryResult<E> {
+): StoryResult<E, Nothing> {
     val planned = encounter(frame.encounter)
     val effects: List<StoryEffect<E>> = when (story.lastEncounter) {
         Encounter.Outcome.Defeat -> planned?.onDefeat?.all.orEmpty()
@@ -22,5 +22,5 @@ internal fun <E : SystemEffect> Adventure<E, *, *, *>.afterEncounter(
         Encounter.Outcome.Flee -> planned?.onFlee?.all ?: listOfNotNull(story.scene?.let { StoryEffect.Goto(it) })
         Encounter.Outcome.Victory, null -> frame.effects + planned?.onVictory?.all.orEmpty()
     }
-    return StoryResult(storyFrames = following(effects))
+    return StoryResult(frames = following(effects))
 }
