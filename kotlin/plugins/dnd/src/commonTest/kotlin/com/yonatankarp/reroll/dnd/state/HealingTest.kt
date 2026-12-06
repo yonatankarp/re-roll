@@ -81,7 +81,6 @@ class HealingTest {
 
         // Then
         assertEquals(expected, actual)
-
     }
 
     @Test
