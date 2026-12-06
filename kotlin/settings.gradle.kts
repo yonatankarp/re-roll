@@ -37,6 +37,27 @@
 //                     The log keeps each input with what it brought about. A save holds the log, so a run is taken
 //                     up again by folding it, never rolling again; a run is replayed from its seed and inputs.
 //                     Depends on domain/story (and so domain/kernel) only; its tests also use testing/system-d6.
+//   application       Use cases and the ports they need. A driver calls use cases and nothing below them.
+//                     play: a Table is one adventure set out under its rule system, and starts a Session, which is
+//                     all a driver sees of a run: the scene as it reads, the text of each scene the last input led
+//                     into, the decision waiting, how the story ended, its seed and inputs. Answering gives the next
+//                     session or a refusal in the words a player is told; a session replays itself from its seed and
+//                     inputs. BoundTable and its session are the one place the rule system's eight classes are bound;
+//                     Table and Session have no type parameter. The ports: SeedSource (play) and ContentSource
+//                     (content: the adventures there are, and opening one onto its table). The use cases:
+//                     ListAdventures and StartRun (content), AnswerDecision and ReplayRun (play).
+//                     save: a session is written as text by its table's SaveFormat and kept in a SaveStore under its
+//                     adventure and a name; a table loads the text, taking the run up where it stood, or refuses it.
+//                     The use cases: SaveRun and LoadRun.
+//                     Depends on domain/run (and so the domain) only; its tests also use testing/system-d6.
+//   adapters/content-yaml
+//                     Driven adapter: plugins read from YAML files, the only place YAML appears.
+//                     plugin: scanPlugins scans the roots of a storage, root by root, rules/ before adventures/, each
+//                     folder in the order of its files' paths, for plugins, and reads each plugin.yaml into a Catalog:
+//                     every manifest read, a later copy of an id too, which is what choosing a run's plugins takes;
+//                     the adventures there are; and a typed finding, in the old engine's words, for each file a plugin
+//                     may not hold and each manifest that is not one of its folder. The file scan is JVM code.
+//                     Depends on domain/kernel only for now; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 //   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
@@ -49,12 +70,10 @@
 //                     action and formula; monster reads ability, action and creature; state reads condition, dice,
 //                     health and treasure. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
-//   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
-//                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
-//   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format
-//                     appears.
-//                     The YAML manifest adapter reports "only an adventure can set precedence": the manifest model
-//                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
+//   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
+//                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
+//                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
+//                     manifest's precedence and drops it. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
 // Outside the hexagon:
@@ -73,6 +92,8 @@ rootProject.name = "re-roll"
 include(":domain:kernel")
 include(":domain:story")
 include(":domain:run")
+include(":application")
+include(":adapters:content-yaml")
 include(":testing:system-d6")
 include(":plugins:dnd")
 include(":tools:architecture")

@@ -29,9 +29,9 @@ import kotlin.test.assertEquals
 // Runs whose party was defeated, saved after the defeat and taken up again: the adventure stays ended in defeat,
 // with what was still to do left stacked.
 class ResumeDefeatTest {
-    // The arena from s under a skirmish that routs the party as the fight starts.
+    // The arena from s under a skirmish that routs the party as the fight starts, saved once the fight is chosen.
     private val routed = anArenaFight(Skirmish(routs = true))
-    private val afterTheRout = routed.resume(aSaveOf(routed.logOf("s", "0"), system = PluginId.of("turns"), seed = "s"))
+    private val theRout = aSaveOf(routed.logOf("s", "0"), system = PluginId.of("turns"))
 
     @Test
     fun `a run saved after its partys defeat is taken up ended in defeat with the rest of the choice stacked`() {
@@ -39,7 +39,7 @@ class ResumeDefeatTest {
         val expected = EndReason.Defeat to listOf(afterEncounter("fight", goto("end")))
 
         // When
-        val actual = afterTheRout.taken?.let { it.story.ended to it.stack }
+        val actual = routed.resume(theRout).taken?.let { it.story.ended to it.stack }
 
         // Then
         assertEquals(expected, actual)
@@ -51,7 +51,7 @@ class ResumeDefeatTest {
         val expected = null
 
         // When
-        val actual = routed.pending(checkNotNull(afterTheRout.taken))
+        val actual = routed.pending(checkNotNull(routed.resume(theRout).taken))
 
         // Then
         assertEquals(expected, actual)
@@ -60,11 +60,11 @@ class ResumeDefeatTest {
     @Test
     fun `an answer to a run taken up after its partys defeat is refused as nothing waits`() {
         // Given
-        val resumed = checkNotNull(afterTheRout.taken)
+        val answer = Input.Answer("scene:start", Option.Id("0"))
         val expected = Step.Refused.NothingWaiting
 
         // When
-        val actual = routed.step(resumed, Input.Answer("scene:start", Option.Id("0")))
+        val actual = routed.step(checkNotNull(routed.resume(theRout).taken), answer)
 
         // Then
         assertEquals(expected, actual)
@@ -75,7 +75,7 @@ class ResumeDefeatTest {
     fun `a run taken up after its party was defeated by an effect keeps the rest of the effects stacked`() {
         // Given
         val game = Game(Croupier(onEffect = Call(listOf(Occurrence.Told(NarrativeEvent.PartyDefeated)))), casino)
-        val save = aSaveOf(game.logOf("chips", "bet"), system = PluginId.of("croupier"), seed = "chips")
+        val save = aSaveOf(game.logOf("chips", "bet"), system = PluginId.of("croupier"))
         val expected = Triple(
             EndReason.Defeat,
             listOf(toDo(gainLuck(2), goto("bar"))),

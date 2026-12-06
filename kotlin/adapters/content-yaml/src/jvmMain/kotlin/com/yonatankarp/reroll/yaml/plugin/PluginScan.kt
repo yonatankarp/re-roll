@@ -1,0 +1,142 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+import com.yonatankarp.reroll.kernel.plugin.PluginManifest
+import com.yonatankarp.reroll.yaml.plugin.Catalog.Finding
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.isSymbolicLink
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.readBytes
+
+private const val MANIFEST = "plugin.yaml"
+
+// An allowlist, since a list of what is refused would miss a new kind of file that runs. JSON is data.
+private val ALLOWED_EXTENSIONS =
+    setOf(".yaml", ".md", ".txt", ".png", ".jpg", ".jpeg", ".webp", ".mp3", ".ogg", ".wav", ".json")
+
+/**
+ * Scans the [roots], folders of [storage] named relative to it, for plugins. Every file a finding names is written
+ * relative to [storage], with `/` between folders, whatever the platform.
+ */
+fun scanPlugins(storage: Path, roots: List<String>): Catalog {
+    val met = mutableListOf<Pair<KindFolder, PluginManifest>>()
+    val firstAt = mutableMapOf<String, String>()
+    val findings = mutableListOf<Finding>()
+    for (root in roots) {
+        for (folder in KindFolder.entries) {
+            val prefix = "$root/${folder.word}"
+            val plugins = linkedMapOf<String, MutableList<String>>()
+            for (entry in listed(storage, prefix)) {
+                val relative = entry.path.drop(prefix.length + 1)
+                val name = relative.substringBefore('/')
+                if (name == relative) {
+                    findings += if (entry.symlink) Finding.Symlink(name, entry.path)
+                    else Finding.StrayFile(name, entry.path)
+                    continue
+                }
+                val inside = relative.substringAfter('/')
+                if (entry.symlink) findings += Finding.Symlink(name, entry.path)
+                else if (extensionOf(inside) !in ALLOWED_EXTENSIONS) {
+                    findings += Finding.FileTypeNotAllowed(name, entry.path)
+                }
+                plugins.getOrPut(name) { mutableListOf() } += inside
+            }
+            for (name in plugins.keys) {
+                val pluginRoot = "$prefix/$name"
+                val manifest = read(storage, name, "$pluginRoot/$MANIFEST", folder, findings) ?: continue
+                val first = firstAt[name]
+                if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
+                else firstAt[name] = pluginRoot
+                met += folder to manifest
+            }
+        }
+    }
+    return Catalog(met, findings)
+}
+
+// The manifest of the plugin [name], when it is one of [folder]'s kind and its id is its folder's name.
+private fun read(
+    storage: Path,
+    name: String,
+    path: String,
+    folder: KindFolder,
+    findings: MutableList<Finding>,
+): PluginManifest? {
+    // What cannot be read gives no manifest either, which is told too.
+    fun unreadable(reason: String): PluginManifest? = null.also {
+        findings += Finding.Unreadable(name, path, reason)
+        findings += Finding.Malformed(name, path, Flaw("", Problem.WrongShape(Shape.Map, Shape.Absent)))
+    }
+    val text = when (val file = fileText(storage, path)) {
+        FileText.Missing -> return null.also { findings += Finding.NoManifest(name, path) }
+        is FileText.Failed -> return unreadable(file.reason)
+        is FileText.Read -> file.text
+    }
+    val yaml = when (val document = YamlDocument.of(text)) {
+        is YamlDocument.Read -> document.yaml
+        is YamlDocument.Unreadable -> return unreadable(document.reason)
+    }
+    val (id, kind, manifest) = when (val read = ManifestRead.of(yaml)) {
+        is ManifestRead.Refused -> return null.also { findings += read.flaws.map { Finding.Malformed(name, path, it) } }
+        is ManifestRead.World -> Triple(read.id, Kind.World, null)
+        is ManifestRead.Written -> Triple(read.manifest.id, read.kind, read.manifest)
+    }
+    return when {
+        id.value != name -> null.also { findings += Finding.IdNotFolder(name, path, id) }
+        kind != folder.kind -> null.also { findings += Finding.KindNotFolder(name, path, kind, folder) }
+        else -> manifest
+    }
+}
+
+private fun extensionOf(path: String): String {
+    val name = path.substringAfterLast('/')
+    val dot = name.lastIndexOf('.')
+    return if (dot > 0) name.substring(dot).lowercase() else ""
+}
+
+private class Listed(val path: String, val symlink: Boolean)
+
+// Every file under [prefix], a symlink reported and not followed, ordered by path code unit by code unit so what
+// is met first never depends on the machine. macOS Finder's .DS_Store files are never read, so never listed.
+private fun listed(storage: Path, prefix: String): List<Listed> {
+    val start = storage.resolve(prefix)
+    if (start.isSymbolicLink()) return listOf(Listed(prefix, symlink = true))
+    if (!start.exists(NOFOLLOW_LINKS)) return emptyList()
+    val found = mutableListOf<Listed>()
+    fun walk(folder: Path, path: String) {
+        for (item in folder.listDirectoryEntries()) {
+            val itemPath = "$path/${item.fileName}"
+            when {
+                item.isSymbolicLink() -> found += Listed(itemPath, symlink = true)
+                item.isDirectory(NOFOLLOW_LINKS) -> walk(item, itemPath)
+                item.isRegularFile(NOFOLLOW_LINKS) && item.fileName.toString() != ".DS_Store" ->
+                    found += Listed(itemPath, symlink = false)
+            }
+        }
+    }
+    walk(start, prefix)
+    return found.sortedBy { it.path }
+}
+
+private sealed interface FileText {
+    data object Missing : FileText
+    class Failed(val reason: String) : FileText
+    class Read(val text: String) : FileText
+}
+
+// A file is read through a symlink only when what it leads to is inside the storage.
+private fun fileText(storage: Path, path: String): FileText {
+    val file = storage.resolve(path)
+    if (!Files.exists(file)) return FileText.Missing
+    return try {
+        if (!file.toRealPath().startsWith(storage.toRealPath())) FileText.Failed("path escapes storage root: $path")
+        else FileText.Read(String(file.readBytes(), Charsets.UTF_8))
+    } catch (problem: IOException) {
+        FileText.Failed(problem.message.orEmpty())
+    }
+}

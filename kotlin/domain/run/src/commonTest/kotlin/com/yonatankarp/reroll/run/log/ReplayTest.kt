@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.run.fixtures.pushed
 import com.yonatankarp.reroll.run.fixtures.reactionOf
 import com.yonatankarp.reroll.run.fixtures.resolveChoice
 import com.yonatankarp.reroll.run.fixtures.rolled
+import com.yonatankarp.reroll.run.fixtures.sceneId
 import com.yonatankarp.reroll.run.fixtures.story
 import com.yonatankarp.reroll.run.fixtures.system
 import com.yonatankarp.reroll.run.fixtures.toDo
@@ -36,6 +37,7 @@ import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -144,6 +146,33 @@ class ReplayTest {
         // When
         val actual = plays.mapValues { (seed, options) ->
             goblins.replay(Seed(seed), goblins.logOf(seed, *options).map { it.input })
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The same three plays: each ends on the safe road, on the dice its seed last rolled.
+    @Test
+    fun `a replay of the goblins ends on the safe road on the dice each seed last rolled`() {
+        // Given
+        val goblins = Game(D6System, goblinAmbush)
+        val plays = mapOf(
+            "road" to arrayOf("0", "0"),
+            "ambush" to arrayOf("0", "takeTime", "spendLuck", "0"),
+            "pines" to arrayOf("0", "0"),
+        )
+        val safeRoad = sceneId("safe-road")
+        val expected = mapOf(
+            "road" to Triple(RngState(-1631386025, 769762385, 1587263080, -752903481), safeRoad, EndReason.Ending),
+            "ambush" to Triple(RngState(940831296, 441363984, 1513611009, -606676512), safeRoad, EndReason.Ending),
+            "pines" to Triple(RngState(-1404311773, -1019168674, -829343523, 1551328808), safeRoad, EndReason.Ending),
+        )
+
+        // When
+        val actual = plays.mapValues { (seed, options) ->
+            val end = goblins.replay(Seed(seed), goblins.logOf(seed, *options).map { it.input }).state
+            Triple(end.dice, end.story.scene, end.story.ended)
         }
 
         // Then

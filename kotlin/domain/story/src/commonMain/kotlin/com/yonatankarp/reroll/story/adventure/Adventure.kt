@@ -79,7 +79,8 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 
-    internal fun scene(id: Scene.Id): Scene<E, P, C> =
+    /** The scene [id] names, which must be one of the adventure's. */
+    fun scene(id: Scene.Id): Scene<E, P, C> =
         requireNotNull(scenes.find { it.id == id }) { "Unknown scene $id" }
 
     internal fun clock(id: Clock.Id): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }

@@ -24,6 +24,7 @@ classDiagram
         +idPrefix: String
     }
     class `Issue` {
+        <<data>>
         +file: String?
         +message: String
         +plugin: String

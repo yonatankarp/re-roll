@@ -59,13 +59,16 @@ internal fun <
 /** The d6 system's id. */
 internal val D6 = PluginId.of("d6")
 
-/** A save of [log], made under [system] of a run of [adventure] started from [seed]. */
+/** The haunted house's id, which a save names unless told otherwise; taking a save up again reads no adventure. */
+internal val THE_HOUSE = PluginId.of("haunted-house")
+
+/** A save of [log], made under [system], of [adventure] started from [seed]. */
 internal fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> aSaveOf(
     log: List<LogEntry<S, F, R, E, V>>,
     system: PluginId = D6,
-    adventure: String = "haunted-house",
-    seed: String = "hallway",
-) = Save(Save.Header(system, PluginId.of(adventure), Seed(seed)), log)
+    adventure: PluginId = THE_HOUSE,
+    seed: Seed = Seed("hallway"),
+) = Save(Save.Header(system, adventure, seed), log)
 
 /** Where a run taken up again stands, or none when it was refused. */
 internal val <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect> Resumption<S, F, R, E>.taken:

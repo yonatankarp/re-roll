@@ -44,6 +44,12 @@ sealed interface Resumption<out S : SystemState, out F : SystemFrame, out R : Re
         data object StartedTwice : Finding
 
         /**
+         * The log holds what cannot have happened under the rules and the adventure as they are now, such as a scene
+         * entered that the adventure no longer has: taking it up was refused on the way.
+         */
+        data object Damaged : Finding
+
+        /**
          * The log leaves the run where it had not settled: with the rule system's own work still to do, or a
          * decision waiting for an actor the player does not control.
          */

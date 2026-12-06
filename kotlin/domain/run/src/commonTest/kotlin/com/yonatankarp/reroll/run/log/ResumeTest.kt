@@ -2,16 +2,21 @@ package com.yonatankarp.reroll.run.log
 
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.fixtures.Archivist
+import com.yonatankarp.reroll.run.fixtures.Croupier
 import com.yonatankarp.reroll.run.fixtures.D6
 import com.yonatankarp.reroll.run.fixtures.NOTHING_CHOSEN
 import com.yonatankarp.reroll.run.fixtures.aSaveOf
+import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.luckChanged
+import com.yonatankarp.reroll.run.fixtures.shown
+import com.yonatankarp.reroll.run.fixtures.taken
 import com.yonatankarp.reroll.run.fixtures.turnsOf
 import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.run.turn.pending
 import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,6 +36,27 @@ class ResumeTest {
 
         // When
         val actual = (1..log.size).map { house.resume(aSaveOf(log.take(it))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The same saves: the decision each waits on, the scene's choices the run had come to.
+    @Test
+    fun `a save of the house taken up again waits on the choices of the scene the run had come to`() {
+        // Given
+        val log = house.logOf("hallway", "0", "0", "0")
+        val expected = listOf(
+            "scene scene:hallway options 0,1",
+            "scene scene:footsteps-above options 0",
+            "scene scene:cellar-door options 0",
+            "none",
+        )
+
+        // When
+        val actual = (1..log.size).map { saved ->
+            house.pending(checkNotNull(house.resume(aSaveOf(log.take(saved))).taken)).shown()
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -69,21 +95,6 @@ class ResumeTest {
         assertEquals(expected, actual)
     }
 
-    // Which adventure a run is of, and its seed, are for whoever opens the adventure and plays on: the run stands
-    // where its log left it.
-    @Test
-    fun `a save is taken up whatever adventure and seed it names`() {
-        // Given
-        val save = aSaveOf(house.logOf("hallway", "0"), adventure = "goblin-ambush", seed = "cellar")
-        val expected = Resumption.Resumed(house.turnsOf("hallway", "0").last().state)
-
-        // When
-        val actual = house.resume(save)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     // The log holds only the answers: it was made under another system and has no start either.
     @Test
     fun `a save under another rule system with no run start is refused for both`() {
@@ -110,6 +121,21 @@ class ResumeTest {
 
         // When
         val actual = house.resume(save)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The croupier asks the player to cash in from the start, before the casino's floor is entered.
+    @Test
+    fun `a save of a run the rule system stopped before its first scene is taken up where it stood`() {
+        // Given
+        val game = Game(Croupier(asksFrom = 0), casino)
+        val log = game.logOf("chips")
+        val expected = Resumption.Resumed(game.turnsOf("chips").single().state)
+
+        // When
+        val actual = game.resume(aSaveOf(log, system = PluginId.of("croupier")))
 
         // Then
         assertEquals(expected, actual)

@@ -1,5 +1,25 @@
 package com.yonatankarp.reroll.tools.architecture
 
+import com.yonatankarp.reroll.application.content.ContentSource
+import com.yonatankarp.reroll.application.content.ListAdventures
+import com.yonatankarp.reroll.application.content.Opened
+import com.yonatankarp.reroll.application.content.StartRun
+import com.yonatankarp.reroll.application.content.Started
+import com.yonatankarp.reroll.application.play.AnswerDecision
+import com.yonatankarp.reroll.application.play.Answered
+import com.yonatankarp.reroll.application.play.BoundTable
+import com.yonatankarp.reroll.application.play.Loaded
+import com.yonatankarp.reroll.application.play.ReplayRun
+import com.yonatankarp.reroll.application.play.SaveFormat
+import com.yonatankarp.reroll.application.play.SavedText
+import com.yonatankarp.reroll.application.play.SeedSource
+import com.yonatankarp.reroll.application.play.Session
+import com.yonatankarp.reroll.application.play.Table
+import com.yonatankarp.reroll.application.save.LoadRun
+import com.yonatankarp.reroll.application.save.Restored
+import com.yonatankarp.reroll.application.save.SaveName
+import com.yonatankarp.reroll.application.save.SaveRun
+import com.yonatankarp.reroll.application.save.SaveStore
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -61,6 +81,8 @@ val architectureSettings = Settings(
         "domain/kernel" to "Rule-system seam and shared vocabulary",
         "domain/story" to "Adventures and scenes",
         "domain/run" to "A run of the game",
+        "application" to "Use cases and their ports",
+        "adapters/content-yaml" to "Plugins read from YAML files",
         "testing/system-d6" to "The d6 rule system for tests",
         "plugins/dnd" to "The D&D 5.5e rule system",
     ),
@@ -101,6 +123,15 @@ val architectureSettings = Settings(
                 Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class,
                 Turn::class, Pending::class, Input::class, Step::class, LogEntry::class, Save::class, Replayed::class,
                 Resumption::class,
+            ),
+        ),
+        View(
+            "playing",
+            listOf(
+                Table::class, Session::class, Answered::class, BoundTable::class, ContentSource::class, Opened::class,
+                SeedSource::class, ListAdventures::class, StartRun::class, Started::class, AnswerDecision::class,
+                ReplayRun::class, SavedText::class, SaveFormat::class, Loaded::class, SaveName::class, SaveStore::class,
+                SaveRun::class, LoadRun::class, Restored::class,
             ),
         ),
     ),
