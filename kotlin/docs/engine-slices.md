@@ -1167,11 +1167,11 @@ revealed), ended, in attic, in cellar, dread 4, dread 5, tide 1, tide 2, dusk 1.
 |---|---|---|
 | `StoryFrameTest.a goto waits for everything else and only the last one lands` | 11 effect lists: no goto, only one, first, middle, last, two (the later kept), two already last, three, only gotos, one scene twice, back to the first | "goto goes last" |
 | `RunFrameTest.an effect says what came of it and what it sets off` | 61 rows, each effect from two or more stories (the ended one among them for every kind of effect): events and the effects set off | "one effect …" first lines |
-| `RunFrameTest.what was still to happen waits in a frame behind the first effect` | the same rows with one effect after: it comes before what was set off, a goto still last | "then after" lines |
-| `RunFrameTest.a goto only asks for the scene to be entered`, `enteringASceneSaysSoAndAsksForNothingMore` | no event from a goto; one event and no frame from an entry | "goto" |
+| `ApplyEffectsTest.what was still to happen waits in a frame behind the first effect` | the same rows with one effect after: it comes before what was set off, a goto still last | "then after" lines |
+| `ApplyEffectsTest.a goto only asks for the scene to be entered`, `enteringASceneSaysSoAndAsksForNothingMore` | no event from a goto; one event and no frame from an entry | "goto" |
 | `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` | the system's two frames, in its order, then the story's | "toll 3" |
 | `RunFrameTest.effects happen in order each seeing what the ones before it did and the goto last` | 22 trails run to the end, every event in order | "trails" |
-| `RunFrameTest.an effect can only move a clock or reveal a secret the adventure has` | the two refusals | "unknown" |
+| `ApplyEffectsTest.an effect can only move a clock or reveal a secret the adventure has` | the two refusals | "unknown" |
 | `ConditionTest.what only the rule system knows is asked of it` | `hasLuck` 1, 2, 3 alone, inside `all` and `any`, in five runs (no luck on record, 0 to 3) | "system predicate" |
 | `StoryStateTest` (revealed rows, `aSecretOnceOutStaysOut…`) | folding the two reveal events onto busy and ended | "folding the reveal events" |
 | `AdventureUnknownNamesTest.a flag set and what only the rule system knows name nothing of the adventures` | first, middle, last among unknown names, in effects, `all`, `any`, alone | "what a flag … name" |
@@ -4913,7 +4913,7 @@ first, with the verdict each got. Files not listed are under 150 lines of scenar
 |---|---|---|---|
 | story `AfterEncounterTest` | 387, now 291 | reworked | One test held 240 generated rows, every encounter by every rest by every story. Now 17 scenarios from the ford: a win, a defeat, a flight, each with and without a plan of the adventure's. |
 | story `AdventureTest` | 727, now four files of 132 to 255 | reworked (split) | Thirteen scenario tests that read well, in one file twice too long, and `finds everything wrong at once in the order it looks` is 120 lines. Split by behaviour: unknown names, flags and what only the rule system knows, the order of listing, what is kept from the caller. |
-| story `RunFrameTest` | 443 | needs rework | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
+| story `RunFrameTest` | 443, now four files of 113 to 304 | reworked | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
 | story `PlaythroughTest` | 366 | needs rework | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
 | story `ResolveCheckTest` | 366 | needs rework | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
 | story `StartEncounterTest` | 284 | needs rework | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
@@ -4968,3 +4968,32 @@ A split and nothing else: no test changed but for four comments that spoke of ro
 - `UnknownNames.kt`: `aScene("x1") from HALL`, the helpers the three files of findings share.
 
 The 14 alive before were alive before this work; they were not run again.
+
+#### `RunFrameTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `RunFrameTest.kt` 443 lines | `RunFrameTest.kt` 113, `ApplyEffectsTest.kt` 282, `ApplyEffectsClockTest.kt` 167, `ApplyEffectsInOrderTest.kt` 304, `AtTheManor.kt` 35, `fixtures/Luck.kt` 12 |
+| Tests | 8, two of them over 61 generated rows (`ROWS`) and one over 21 trails (`TRAILS`) | 47: 15 of one effect and 10 of a clock advanced, where the rows were; 19 of the trails, one each (one holds two, the same clocks moved in either order); 3 as they were |
+| | The 173 mutants of `RunFrame.kt`, `ApplyEffects.kt`, `StoryFrame.kt` and `StoryResult.kt` | 165 killed, 3 alive, 5 do not compile; 143 killed by a test of `RunFrameTest`, 50 by it alone | the 82 killed only by tests of the five files: 82 killed | |
+
+- `ApplyEffectsTest` (15): one effect at the manor, by kind: a flag, an attitude, a resource, a secret, the rule
+  system's own, a goto, and what waits behind it (`a resource cannot fall below nothing`,
+  `a secret with no clue in the scene is revealed by its first clue`, `the story being over stops no effect`).
+- `ApplyEffectsClockTest` (10): a clock advanced and the thresholds it sets off
+  (`a clock sets off only the thresholds past where it stood`,
+  `what a threshold sets off waits behind what was still to happen`).
+- `ApplyEffectsInOrderTest` (19): the 21 trails, each a test of its own
+  (`the goto of a threshold overrules the one still waiting`,
+  `a threshold that moves another clock sets off that clocks thresholds in turn`).
+- `RunFrameTest` (3): an entry, and what the story hands the rule system, as they were.
+- `AtTheManor.kt`: `atTheManor(story, effects)` for the first effect and `playedAtTheManor(story, effects)` until
+  nothing waits; `happened(…)`, `theSystemSaid(…)` and `leaving` spell an expected result. `Luck.kt`: `gainLuck`
+  and `luckChanged`, which three test files each had a copy of.
+
+Every expected value is a row of `ROWS` or `TRAILS`, carried over. Of the 61 rows 55 are kept, the 6 at the ended
+story as one table (`the story being over stops no effect`); the 6 left out repeat a kept row's effect from another
+story or by another amount, and three of them are kept with an effect after them. Of the 61 rows run again with an
+effect after them, 7 are kept: one of each kind of effect, and one whose clock sets off a threshold. All 21 trails
+are kept. The tables that remain are a range of one behaviour: the
+amounts an attitude or a resource moves by, the steps of a clock, the scene a clue is for, the kinds of effect.

@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
@@ -16,11 +15,11 @@ import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.ford
 import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.log
+import com.yonatankarp.reroll.story.fixtures.luckChanged
 import com.yonatankarp.reroll.story.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,8 +42,6 @@ private val PLACES = mapOf(
     "tollgate" to ("A gate across the path." to mapOf("0" to "Pay")),
     "shrine" to ("A shrine by the water." to mapOf("0" to "Go on")),
 )
-
-private fun luckChanged(by: Int) = Occurrence.Own(LuckChanged(ActorId.PLAYER, by))
 
 /** What [scene] offers while these of its choices are [open]. */
 private fun at(scene: String, vararg open: String): Offered {
