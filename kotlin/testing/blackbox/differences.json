@@ -94,6 +94,13 @@
       "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine; Slice 24, validator round)"
     },
     {
+      "id": "content-world-folders",
+      "what": "A folder named for a world kind in a rules or adventure plugin (places/, rulings/ and the rest) is an unknown content folder, which refuses the run; the old game tells a lore folder that it belongs in a world plugin, and reads rulings/ as entries.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no plugin under plugins/ or tests/fixtures has such a folder.",
+      "plan": "engine-slices.md#32-slice-25-in-detail (Deliberate differences from the old engine)"
+    },
+    {
       "id": "another-adventures-save-refused",
       "what": "A save kept under one adventure's name whose header names another adventure is refused as another adventure's; the old game opens the adventure the save's own header names and plays it.",
       "visible": "no",

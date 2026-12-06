@@ -23,7 +23,7 @@ class ScanReadTest {
 
     // flat holds 600 lists side by side, fifty one list fifty times, long 10,001 values: each is read. deep499's
     // edition is a list nested 499 deep in the manifest's map, and deep500's one deeper, past the most this reader
-    // takes, where the old reader took one nested some 900 deep (a difference).
+    // takes.
     @Test
     fun `a manifest too large or too deep to read is told it cannot be read and the others are read`() {
         // Given

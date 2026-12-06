@@ -7496,6 +7496,11 @@ test runs out of memory) and at 50, every node counted; a tag always kept, never
 nowhere unreadable; the reason with the machine's path; a copy in its own folder allowed; `UnknownKeys` compared by
 identity.
 
+After slice 25 merged on top, three of the validator's own survivors were run against these tests
+(`slice24fix/muts4.json`): reading as Latin-1, listing ignoring case, and an empty reason for a file that cannot be
+opened, each killed by `ScanReadTest`. Every `.yaml` file under `plugins/` and `tests/fixtures` (93) reads within the
+new limits.
+
 adapters/content-yaml 53 tests (was 45).
 
 ## 32. Slice 25 in detail
@@ -7629,7 +7634,8 @@ module box and row, 3.6's paragraph and import table with `yaml.content`, the pl
   plugin as that kind: `places/` and the other lore folders are "content folder "places" is lore, which belongs in a
   world plugin", and `rulings/` is read as rulings. World kinds are Later (14.5), so here each is "unknown content
   folder" (`a folder of world lore is no content folder`). No plugin under `plugins/` or `tests/fixtures` has such a
-  folder; staged for later, so not in `differences.json` (`blackbox.md` section 7).
+  folder. It changes which runs load, as the `worlds/` copy of slice 24 does, so it is registered the same way:
+  `content-world-folders` (`notWithShippedContent`) in `differences.json`.
 - **Twins (`playsAs`), `reprint` and `library`** are the D&D track's: an item with a `playsAs` is not put aside to be
   read after every plugin, and the test system's decoder refuses the three as unknown keys. No oracle case has one.
 - The words after "cannot read: " are the YAML library's or Java's, as in slice 24; the tests compare such an issue

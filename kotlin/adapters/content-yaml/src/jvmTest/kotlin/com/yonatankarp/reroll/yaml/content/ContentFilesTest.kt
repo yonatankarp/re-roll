@@ -101,8 +101,7 @@ class ContentFilesTest {
         assertEquals(expected, actual)
     }
 
-    // A deliberate difference: world lore is not played yet, so its folders are of no kind. The old engine tells
-    // places/ that it is lore, which belongs in a world plugin, and reads rulings/ as entries.
+    // World lore is not played yet, so a folder named for one of its kinds is of no kind of the system's.
     @Test
     fun `a folder of world lore is no content folder`() {
         // Given
