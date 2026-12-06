@@ -1900,7 +1900,7 @@ folds the end of an encounter into the story as well as the story's own events.
 | `StartEncounterTest.the story waits for the end of an encounter it has a say in`, `what was still to happen waits for the end too` | the same rows, with nothing and with two effects still to happen: the system's event and frame first, then the wait or the rest, in the order written | each row's two lines |
 | `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` | the rats and the mob, won and fled: two events and two different frames of the system's, in its order | "starting an encounter as scripted" |
 | `StartEncounterTest.an effect can only start an encounter the adventure has`, `aStoryThatStandsInASceneTheAdventureLacks…` | the two throws | "bandits @", "@ lost" |
-| `AfterEncounterTest.how the encounter ended decides what the story does next` | 240 rows: six encounters (one the adventure lacks; each end the adventure wrote does two things beside its goto, written first, in the middle or last) by five lists still to happen (none, one, two, one twice, a goto first) by eight stories (no encounter ended, won, beaten, fled, fled then won, fled from nowhere, fled in a scene the adventure lacks, nowhere) | "after an encounter" |
+| `AfterEncounterTest.how the encounter ended decides what the story does next` (since section 22, sixteen scenarios in its place) | 240 rows: six encounters (one the adventure lacks; each end the adventure wrote does two things beside its goto, written first, in the middle or last) by five lists still to happen (none, one, two, one twice, a goto first) by eight stories (no encounter ended, won, beaten, fled, fled then won, fled from nowhere, fled in a scene the adventure lacks, nowhere) | "after an encounter" |
 | `AfterEncounterTest.what the adventure planned is found by the encounters exact id`, `StartEncounterTest.an encounter is started by its exact id` | an id in capitals, with a space or a dash after it, or cut short names no encounter | "an encounter is known by its exact id" |
 | `DirectorTest.the director cuts to one of the beats that can fire the heavier the likelier` | 46 rows: 16 stories and lucks, every answer the die can give in each; what the die was asked | "the director" |
 | `DirectorTest.the director has no turn in a scene the adventure lacks` | the throw | "lost" |
@@ -4903,4 +4903,34 @@ here.
 
 A selection is no longer compared as `Seen`: a test reads `loaded()`, `ruleSystem()` or `findings()` of
 `runOf(requested, installed, systems)`.
+
+### The other test files, audited
+
+Every other test file under `domain` and `testing` was held to rule 9. One was reworked; the rest wait, largest
+first, with the verdict each got. Files not listed are under 150 lines of scenario tests with no table.
+
+| File | Lines | Verdict | Why |
+|---|---|---|---|
+| story `AfterEncounterTest` | 387, now 291 | reworked | One test held 240 generated rows, every encounter by every rest by every story. Now 17 scenarios from the ford: a win, a defeat, a flight, each with and without a plan of the adventure's. |
+| story `AdventureTest` | 727 | needs rework (split) | Thirteen scenario tests that read well, in one file twice too long, and `finds everything wrong at once in the order it looks` is 120 lines. Split by behaviour: unknown names, flags and what only the rule system knows, the order of listing, what is kept from the caller. |
+| story `RunFrameTest` | 443 | needs rework | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
+| story `PlaythroughTest` | 366 | needs rework | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
+| story `ResolveCheckTest` | 366 | needs rework | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
+| story `StartEncounterTest` | 284 | needs rework | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
+| story `PartyTest` | 235 | table justified, to trim | `DRAWN` is one behaviour over seeds and party sizes, and a seed's rolls can only be pinned by rows. 110 lines of it is more than the defects need. |
+| story `ResolveChoiceTest` | 154 | table justified | An answer by id or by place over the gatehouse's choices, with named results, but each is tried in three stories, which could be one. |
+| story `StoryStateTest` | 307 | fine | Six scenarios. One list of events folded onto two stories is one behaviour over the kinds of event. |
+| story `ReachabilityTest` | 303 | table justified | Seventeen ways into a scene is one behaviour over the kinds of way. |
+| story `OfferTest` | 294 | fine | Scenarios at the gatehouse with named options. |
+| story `OutcomeCoverageTest`, `ConditionTest`, `DuplicateIdsTest`, `StoryFrameTest`, `SceneTest`, `OpeningTest` | 124 to 234 | fine | Scenarios. (Judged from their outlines, not read line by line.) |
+| story `DirectorTest` | 126 | table justified | One behaviour over a die's faces and the beats' weights. |
+| kernel `GameSystemTest` | 261 | fine | Six scenarios on a coin. |
+| kernel `VersionTest` | 153 | table justified | A version's and a range's edges. |
+| kernel `SystemSettingTest`, `SystemDefinitionTest`, `DiceTest`, `DecisionTest`, `OutcomesTest` | 102 to 142 | fine | Scenarios; `DiceTest` holds a seed's sequence, which is a table by nature. (Outlines only.) |
+| d6 `D6SystemTest` | 436 | fine, long | Sixteen scenarios. Over a few hundred lines; split when next touched. |
+
+`AfterEncounterTest`: every expected value is a row of the table it replaces, carried over. Mutation: the 30
+recorded mutants of `AfterEncounter.kt` that still stand in the file as spelt (slice 8's and slice 14's lists) and
+the four the records show killed by this test alone, respelt in full, are all killed, 33 of the 34 by
+`AfterEncounterTest` itself.
 
