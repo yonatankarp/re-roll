@@ -1634,6 +1634,37 @@ mutants `mutate-dnd-d13.py` outputs `mutate-dnd-d13-r2*.out`; merged onto the re
   but its control (a wall bound), its three survivors (the proficiency bonus or a skill's share of it fixed at 2,
   expertise as 2 more) among them. Every one of the 112 tests kills at least one mutant.
 
+After review (D13, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d13.json`):
+- Untrained armour hampers only Strength and Dexterity checks: the wizard in chain mail makes a plain Constitution,
+  Intelligence and Charisma check on one d20 (seed check-0: 19, totals 21, 22 and 19), as TS's. The rows are one
+  table in `ArmourCheckTest`; Wisdom was already pinned by the Perception check.
+- Deliberate difference, owed to D24c: Divine Order's Thaumaturge is not played. The srd52 cleric pregen answers it,
+  and in TS it adds the Wisdom modifier (at least 1) to Arcana and Religion checks; the Kotlin cleric fixture leaves the
+  answer out and a character's check bonus reads no feature. On a natural 8 against DC 12 the old engine's cleric
+  makes Religion 12 (a success) and Arcana 10 (a failure); the Kotlin cleric makes 9 and 7, both failures. History,
+  with no bonus, is 7 in both. It shows wherever the cleric makes either check: a scene's check, and in TS a fight's
+  Study of a creature (an Arcana check for the goblin warrior), which Kotlin does not offer yet. Not played here
+  because it is not small: no class feature of a character's own class reaches its build yet (only feats and
+  subclasses do), so it needs class-level grants, a variant answer in every `when` over a build's answers, a new
+  passive in every `when` over passives, and the Thaumaturge's own cantrip choice. That is D24c's scope, which D9a
+  already handed Divine Order's other variant, Protector.
+- The settle passes (engine plan, "For the D&D track"): TS runs `settleSides(settleSummons(settleForms(...)))` after
+  every event, a narrative one included. Kotlin has none of the three yet, since nothing they settle (control of
+  another creature, summons, shapes) is modelled; `DndState.apply` settles nothing. Decision: when they come, they
+  settle once after each of the system's own events, in TS's order (forms, then summons, then sides), and not to a fixed
+  point. Where TS runs a second pass on a later narrative event, Kotlin lags until the next own event: a chained-control
+  state (A controls B, B controls C) can settle one own event later than in TS. Once per own event keeps a run of own
+  events equal to TS's step by step, which a fixed point would not; the lag never happens in shipped play (the
+  engine track's validator probed 5,772 states). The slices that bring them carry this: summons (D37), forms (D38)
+  and charm and control (D41); each adds its own pass with its test, at its place in TS's order (forms, summons,
+  sides).
+- Tests: one table test in `ArmourCheckTest` (three rows).
+- Mutation, against D13's check test classes (`ArmourCheckTest`, `CheckEdgeTest`, `SceneCheckTest`,
+  `LevelFiveCheckTest`, `CheckBeforeChoosingTest`): 6 and a control, all 6 killed (each of Constitution, Intelligence,
+  Wisdom and Charisma added to the hampered abilities, the review's Constitution among them; Strength and Dexterity
+  each taken out).
+
 
 **D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
 Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two
@@ -1729,6 +1760,21 @@ Owed by later slices (from D14a):
 - D21: effects ending as a turn starts (`ends`). D26: Alert's Initiative Swap and companions' Initiative.
 - The policy beyond the first choice (tactics, D20); surprise and the rest of the start's riders with their slices.
 
+After review (D14a, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d14a.json`):
+- An encounter fielding monsters of one name on two lines (the same monster twice, or two plugins' monsters of one
+  name) is refused with a typed `DndEncounter.Finding.NameFieldedTwice(name)`, each name once in the order first
+  fielded, after `NoMonsters` and before `TooFewStarts`. Deliberate difference: TS names a monster's creatures by the
+  last part of its id and the number on its line (`start.ts`), so the second line's creatures take the first line's
+  ids; the oracle shows the order `player, twice:goblin-warrior-1, twice:goblin-warrior-2, twice:goblin-warrior-1`
+  with 3 actors, one goblin taking two turns and the third goblin never fielded. The first Kotlin build gave both
+  creatures one id and the fold threw "Two actors share an id". Refusing it as written is the rule 2 answer; no
+  shipped encounter does it.
+- Tests: three in `DndEncounterTest`.
+- Mutation, against `DndEncounterTest`, `FightStartTest` and `InitiativeTest`: 5 distinct and a control, all killed
+  (no check, two lines not enough, by content id instead of name, names sorted, one finding per line); a sixth, the
+  check skipped, repeats the first.
+
 Deviations (D14b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14b.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mutate-dnd-d14b-*.out`):
 - Merged `origin/claude/kotlin-dnd` first (engine slices 16 and 17, and the kernel's `NarrativeEvent.PartyDefeated`,
@@ -1767,6 +1813,26 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mu
 Owed by later slices (from D14b):
 - D22: the gear step after loot is found. D36: an item's pools rolled as it is found. D23: effects that linger past
   a fight. The checks of whether a fight is over after attacks (D16, D17), where TS asks it after every action.
+
+After review (D14b, review round; the other Mac's review of D13 to D18b, mutants `mutate-dnd-review.py` with
+`mut-review-d14b.json` to `-3.json`):
+- Every `DndFrame` and `DndResume` compares by value (engine plan section 23), so a decision asked twice of one state
+  is the same decision, its resume included, and a replay of one run compares equal within one rulebook. `DndFrame.CharacterChosen` and
+  `MissedAttack` (D16's) are data classes; `TurnOf`, `ChooseCharacter` and `MoveTo` (D15's), which copy what they are
+  given, have `equals`, `hashCode` and `toString` over their properties, as `Actor` does. `Terrain.Reach`, which
+  `MoveTo` holds, compares by value too and keeps its own copy of its path.
+- A `Pregen` compares by its id alone: the rulebook holds one pregen for each id, and its `CharacterBuild` has no
+  value equality (it would need its classes, species, background, feats and spells to have it too, none of which any
+  other reader compares). A pregen built twice under one id is the same pregen.
+- Owed: `CharacterBuild` has no value equality, so `Actor` and `DndEvent.CharacterChosen` compare a build by identity
+  and two runs whose rulebooks were built separately compare unequal; it goes to whichever slice first compares
+  across two loads of the content (the YAML adapter or resuming a save).
+- Tests: `DecisionSamenessTest` (10), `PregenSamenessTest` (2), `ReachSamenessTest` (4). No oracle: TS compares
+  plain data by value throughout, which is what this round gives the Kotlin.
+- Mutation, against the sameness tests and the decisions' own (`ChooseCharacterTest`, `TurnDecisionTest`,
+  `CharacterChosenFrameTest`, `MovingTurnTest`, `InspirationRerollTest`): 20 and a control, all 20 killed (each
+  `equals` by identity, each property left out, each `hashCode` by identity, each data class made plain). Two (a move
+  ignoring its reaches, a reach ignoring its path) survived the first run and were killed by new tests.
 
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
@@ -1841,6 +1907,21 @@ Owed by later slices (from D15):
   attack they make). Dash and the other tactics (their slice). Sizes, squeezing and the other movement modes (their
   slices). Zones' costs and barriers (`Terrain.reachable`'s `cost`, D21 with the zones). The fog of war's ordering of
   squares by the foes the party sees (the sight slice).
+
+After review (D15, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d15.json`):
+- Exhaustion now lowers speed, as TS's `deriveStats`: 5 feet a level, for characters and monsters, never below 0.
+  `walkingSpeed` takes it off, so moving, Dash and standing up (half of it) all follow, and Slowed comes off after.
+  The first build left it out: the fighter at Exhaustion 2 was offered 30 feet to move and to dash, the old engine 20.
+  D18a's and D18b's tests set no Exhaustion on a creature that moves, so none of their numbers changed.
+- Where to move: the foes are those in the Initiative order (TS `enemies`), and one with no square stands 0 feet from
+  every square (TS `distanceFeet` of a missing square), so then the squares come by cost alone. The first build
+  measured every creature with a square, in the order or not, and skipped one with none.
+- `LongJump`'s guard on each of its three distances is tested.
+- Tests: `ExhaustedMovingTest` (7), `MoveOrderTest` (3), `LongJumpTest` (4).
+- Mutation, against D15's test classes (`MovingTurnTest`, `MoveSquaresTest`, `MoveOrderTest`, `LongJumpTest`,
+  `ExhaustedMovingTest`, `FinishMoveTest`, `StandUpTest`): 12 and a control, all 12 killed, the review's two among
+  them (no Exhaustion on speed; the running jump unchecked).
 
 **D16. The attack roll.** Size M.
 Scope: an attack choice against a target in reach or range, paying its cost, the d20 with the Advantage and
@@ -2285,6 +2366,42 @@ Owed by later slices (from D18b):
 - D19: the Light property's extra attack and its `light:` mark. D20: the policy picking up for the party, hiding and
   stabilising as TS's tactics do. D24: Cunning Action's Bonus Action Hide. D27: Search, the hidden mark's Stealth total,
   light and darkness for hiding. The reactions slice: Shield, sparing the wizard's Unarmed Strike.
+
+After review (D18b, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d18b.json` and `-2.json`):
+- Declining the Heroic Inspiration reroll ends the Help on the target, as TS's `inspiration` frame does on `keep`; it
+  still does not give a hider away. D19a had already made keeping the miss spend the target's openings (with the
+  attacker's next-attack effects); this round adds the review's case end to end: the helped goblin on 6,5, the inspired
+  fighter on 5,5 with the longsword, d20s 2 and 3, the player declining.
+- A thrown weapon lying where it landed stays there when a creature moves, when the turn passes and when someone is
+  hurt (TS's reducers keep `combat.dropped` through `moved`, `turnAdvanced` and `damaged`); none of the three was
+  tested.
+- Tests: one in `HelpedAttackTest`, three in `ThrownWeaponsTest`.
+- Mutation, against D18b's test classes (help, hiding, throwing, picking up, the reroll): 6 and a control, all 6
+  killed, the review's two among them (keeping the miss spending nothing; moving dropping the weapons lying about).
+  Two (the turn passing, the calm broken) survived the first run and were killed by the new tests.
+
+After review (D13 to D18b, review round: fixtures, architecture and notes; the review's items 11 and 12 and its notes,
+none of which changes what the rules do):
+- Monster fixtures as shipped: the xorn is immune to poison and dashes with its Bonus Action (its Charge, as the srd52
+  YAML's `bonusTactics: [dash]`); the Apparatus of the Crab is immune to poison and psychic damage, the Avatar of
+  Death to necrotic and poison. No expected value read them; every test still passes.
+- `docs/architecture.md`: the game core row names `claude/kotlin-dnd-rules` (D1 to D19b) beside `claude/kotlin-dnd`
+  (D1 to D12); section 3.5 is as of D19b and draws `state -> action` (`Actor` and `ActiveEffect` read `Tactic`) and
+  `state -> ability` (`DndEvent` reads `Ability`, since D19b's saves); `settings.gradle.kts` says so too. The
+  generated parts and `docs/classes` are regenerated.
+- Rule 5: `Difficulty.partyShare` had no reader in main code since the fight's own share came in (D17a); it went, and
+  `DifficultyTest` reads the difficulty's `share`.
+- Rule 3: `KnownAction.Id` answers `isSpell` and `thrownWeapon` with an exhaustive `when`, which Savage Attacker,
+  Opportunity Attacks and throwing read instead of `!is Cast` and `filterIsInstance<Thrown>`. Mutation against the
+  hit, Opportunity Attack, throw and turn tests: 4 and a control, all 4 killed.
+- `DamageResponse.taken` has its KDoc back; `DndSystem`'s Dodge result is on one line.
+- Rule 9: the two tests that tested two things are split (where to move answered with a square and with stay; edges
+  cancelling and a paralyzed target hit critically, the first row new from the oracle: 10, total 15, a hit on one d20);
+  the dash test asks for the farthest square, 60 feet, instead of a count of 322 squares (both the oracle's); the two
+  `PartyShareTest` refusals name their expected null; "DC" is spelt out in a test name. `AttackChoiceTest` gives who
+  may be attacked to a new `AttackTargetsTest` (8 tests), and `CombatTest` its sameness cases to `CombatSamenessTest`
+  (14), so each file is under 300 lines.
 
 **D19. Grapple, Shove and weapon mastery.** Size M.
 Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon

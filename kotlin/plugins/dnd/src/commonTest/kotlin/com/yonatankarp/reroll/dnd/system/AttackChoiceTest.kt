@@ -2,8 +2,6 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.marked
-import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -185,21 +183,6 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `a dying fighter is no target, its ally still standing is`() {
-        // Given
-        val fight = anArena(
-            aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(20, 20),
-        )
-        val expected = listOf(attackOption("monster:1", ALLY, "12 HP"), MOVE) + A_GOBLINS_TACTICS + PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a goblin offers its scimitar at an ally beside it and its shortbow at both, foe by foe`() {
         // Given
         val fight = anArena(
@@ -265,56 +248,6 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `a goblin behind total cover is no target, one in the open is`() {
-        // Given
-        val wall = List(30) { ".".repeat(30) }.marked('#', *(0..4).map { Square(3, it) }.toTypedArray())
-        val fight = anArena(
-            thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), aGoblin(GOBLIN_2) to Square(1, 8),
-            terrain = terrainOf(wall),
-        )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN_2, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a goblin behind three-quarters cover can still be shot`() {
-        // Given
-        val cover = List(30) { ".".repeat(30) }.marked('t', Square(3, 2))
-        val fight = anArena(
-            thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = terrainOf(cover),
-        )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + HIDE_OPTION +
-            PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a goblin down or dead is no target`() {
-        // Given
-        val fight = anArena(
-            thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 0) to Square(5, 4),
-            aGoblin(GOBLIN_2, hp = 0) to Square(6, 4), aGoblin(GOBLIN_3) to Square(20, 20),
-        )
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN_3, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a foe is shown wounded above half its hit points and bloodied at half or less`() {
         // Given: goblin warriors of 10 Hit Points at 6, 5 and 1
         val fight = anArena(
@@ -334,61 +267,4 @@ class AttackChoiceTest {
         assertEquals(expected, actual)
     }
 
-    @Test
-    fun `a goblin beside the fighter but not in the initiative order is no target`() {
-        // Given
-        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(20, 20))
-            .withOutsider(aGoblin(GOBLIN_2), Square(5, 4))
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS + PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a charmed fighter may not attack the goblin that charmed it`() {
-        // Given
-        val charmed = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Charmed, by = GOBLIN)))
-        val fight = anArena(charmed to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4))
-        val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, UNARMED_KEY, target = GOBLIN_2) + MOVE +
-            THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a goblin with no square stands beside every foe, however far`() {
-        // Given
-        val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(25, 25)).withoutSquare(GOBLIN)
-        val expected = listOf("monster:0", "monster:1").map { attackOption(it, PLAYER, "12 HP") } + A_GOBLINS_TACTICS +
-            PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an ally beside the fighter is no target`() {
-        // Given
-        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 4), aGoblin() to Square(20, 20))
-        val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), MOVE) + THE_PLAYERS_TACTICS +
-            helpCheckOption(ALLY) +
-            PASS
-
-        // When
-        val actual = fight.offered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

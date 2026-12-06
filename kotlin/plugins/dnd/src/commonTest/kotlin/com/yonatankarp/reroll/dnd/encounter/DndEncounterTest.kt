@@ -13,6 +13,7 @@ import kotlin.test.assertNotEquals
 
 private val GOBLIN = requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))
 private val CHIEF = requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))
+private val AMBUSH_GOBLIN = requireNotNull(ContentId.parse("goblin-ambush:monster/goblin-warrior"))
 private val ROADSIDE = Encounter.Id("roadside")
 
 /** The road with the party's start at 2,4 and the monsters' starts at 9,4, 9,6 and 10,5. */
@@ -68,6 +69,49 @@ class DndEncounterTest {
 
         // When
         val actual = findingsOf(emptyList())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter fielding one monster on two lines is refused`() {
+        // Given
+        val expected = listOf(DndEncounter.Finding.NameFieldedTwice("goblin-warrior"))
+
+        // When
+        val actual = findingsOf(listOf(DndEncounter.Fielded(GOBLIN, 1), DndEncounter.Fielded(GOBLIN, 2)), withMap = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter fielding two plugins' monsters of one name is refused`() {
+        // Given
+        val expected = listOf(DndEncounter.Finding.NameFieldedTwice("goblin-warrior"))
+
+        // When
+        val actual = findingsOf(
+            listOf(DndEncounter.Fielded(CHIEF, 1), DndEncounter.Fielded(GOBLIN, 1), DndEncounter.Fielded(AMBUSH_GOBLIN, 1)),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each name fielded twice is found once, in the order first fielded, before too few starts`() {
+        // Given
+        val fielded = listOf(GOBLIN, CHIEF, GOBLIN, CHIEF, GOBLIN).map { DndEncounter.Fielded(it, 1) }
+        val expected = listOf(
+            DndEncounter.Finding.NameFieldedTwice("goblin-warrior"),
+            DndEncounter.Finding.NameFieldedTwice("chief"),
+            DndEncounter.Finding.TooFewStarts(starts = 3, monsters = 5),
+        )
+
+        // When
+        val actual = findingsOf(fielded)
 
         // Then
         assertEquals(expected, actual)

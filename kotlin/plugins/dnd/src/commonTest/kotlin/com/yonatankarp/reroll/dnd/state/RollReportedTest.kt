@@ -44,7 +44,7 @@ class RollReportedTest {
     }
 
     @Test
-    fun `a check succeeds at its DC and above`() {
+    fun `a check succeeds at its difficulty class and above`() {
         // Given
         val totals = listOf(Int.MIN_VALUE, 11, 12, 13)
         val expected = listOf(false, false, true, true)

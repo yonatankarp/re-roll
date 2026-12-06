@@ -106,7 +106,7 @@ flowchart TB
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
 | Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
-| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built on `claude/kotlin-dnd` (D1 to D12), not on `main`; the rest planned | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built on `claude/kotlin-dnd` (D1 to D12) and on `claude/kotlin-dnd-rules` (D1 to D19c), not on `main`; the rest planned | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/content-yaml`); entries and adventures planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
@@ -493,7 +493,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D17a)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19b)
 
 ```mermaid
 flowchart BT
@@ -552,6 +552,8 @@ flowchart BT
     dnd_spellcasting --> dnd_dice
     dnd_spellcasting --> dnd_formula
     dnd_spellcasting --> dnd_progression
+    dnd_state --> dnd_ability
+    dnd_state --> dnd_action
     dnd_state --> dnd_character
     dnd_state --> dnd_check
     dnd_state --> dnd_condition
@@ -580,7 +582,7 @@ flowchart BT
     dnd_system --> dnd_state
 ```
 
-What each D&D package imports from the kernel (built, D17a); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built, D19b); packages not listed import nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|

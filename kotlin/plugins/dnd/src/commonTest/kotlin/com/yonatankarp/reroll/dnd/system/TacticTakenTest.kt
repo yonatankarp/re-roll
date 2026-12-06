@@ -133,17 +133,14 @@ class TacticTakenTest {
     }
 
     @Test
-    fun `after dashing the fighter may walk to 322 squares`() {
+    fun `after dashing the fighter may walk to a square 60 feet away`() {
         // Given
         val fight = theFighterBesideAGoblin()
         val dashed = fight.after(fight.taking(PLAYER, TurnChoice.Dash(30, ACTION)).first)
-        val expected = 322
+        val expected = 60
 
         // When
-        val actual = when (val asked = dashed.taking(PLAYER, TurnChoice.Move(60)).second.single()) {
-            is Next.Ask -> asked.decision.options.size - 1
-            is Next.Run -> 0
-        }
+        val actual = dashed.actors.getValue(PLAYER).squaresToMove(dashed, SRD_RULEBOOK).maxOf { it.feet }
 
         // Then
         assertEquals(expected, actual)

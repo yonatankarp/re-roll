@@ -15,4 +15,10 @@ class TurnOf(val actor: ActorId, choices: List<TurnChoice>) : DndResume {
         val choice = requireNotNull(choices.find { it.option.id == answer }) { "Not a choice this turn: $answer" }
         return DndFrame.TakeAction(actor, choice)
     }
+
+    override fun equals(other: Any?): Boolean = other is TurnOf && other.actor == actor && other.choices == choices
+
+    override fun hashCode(): Int = listOf(actor, choices).hashCode()
+
+    override fun toString(): String = "TurnOf(actor=$actor, choices=$choices)"
 }

@@ -95,10 +95,7 @@ class DndSystem(private val rulebook: Rulebook) :
                 val dodged = took(frame.actor, Tactic.Dodge, frame.choice.spending)
                 // Dodging with the action is done with it, as an attack is; with the Bonus Action the turn goes on.
                 when (frame.choice.spending) {
-                    TurnChoice.Spending.Action -> SystemResult(
-                        events = dodged,
-                            next = doneActing(frame.actor),
-                    )
+                    TurnChoice.Spending.Action -> SystemResult(events = dodged, next = doneActing(frame.actor))
                     TurnChoice.Spending.BonusAction -> SystemResult(events = dodged)
                 }
             }
@@ -161,8 +158,8 @@ class DndSystem(private val rulebook: Rulebook) :
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
                 val rolls = routine.map { Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target)) }
                 // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
-                val throws = routine.filterIsInstance<KnownAction.Id.Thrown>()
-                    .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it.weapon, frame.choice.target)) }
+                val throws = routine.mapNotNull { it.thrownWeapon }
+                    .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it, frame.choice.target)) }
                 val marked = attacker.lightAttackMarks(frame.choice.action, rulebook).map { Occurrence.Own(it) }
                 SystemResult(events = listOf(spentAction(frame.actor)) + marked, next = rolls + throws + doneActing(frame.actor))
             }
@@ -395,13 +392,16 @@ class DndSystem(private val rulebook: Rulebook) :
         return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
     }
 
-    /** Where [actor] moves: the squares beside its nearest standing foe first, then the cheapest, or nowhere. */
+    /**
+     * Where [actor] moves: the squares beside its nearest standing foe in the Initiative order first, then the
+     * cheapest, or nowhere. A foe with no square stands 0 feet from every square, so then the cheapest come first.
+     */
     private fun whereTo(state: DndState, actor: ActorId): Decision<DndFrame, DndResume> {
         val mover = state.actors.getValue(actor)
         val combat = checkNotNull(state.combat) { "Moving outside a fight" }
-        val foes = state.actors.values.filter { it.side != mover.side && !it.isDown }
-            .mapNotNull { combat.placement.positions[it.id] }
-        val nearest = { square: Square -> foes.minOfOrNull { square.feetTo(it) } ?: Int.MAX_VALUE }
+        val foes = combat.order.map { state.actors.getValue(it) }.filter { it.side != mover.side && !it.isDown }
+            .map { combat.placement.positions[it.id] }
+        val nearest = { square: Square -> foes.minOfOrNull { foe -> foe?.let { square.feetTo(it) } ?: 0 } ?: Int.MAX_VALUE }
         val reaches = mover.squaresToMove(state, rulebook).sortedWith(compareBy({ nearest(it.square) }, { it.feet }))
         val choice = MoveTo(actor, reaches)
         return Decision(

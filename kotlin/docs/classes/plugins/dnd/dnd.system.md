@@ -51,6 +51,7 @@ classDiagram
         +withoutModifier: Boolean
     }
     class `DndFrame.CharacterChosen` {
+        <<data>>
         +pregen: Pregen
     }
     class `DndFrame.CheckCombatEnd` {
@@ -139,6 +140,7 @@ classDiagram
         +next: List#lt;DndFrame#gt;
     }
     class `MissedAttack` {
+        <<data>>
         +action: KnownAction.Id
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId

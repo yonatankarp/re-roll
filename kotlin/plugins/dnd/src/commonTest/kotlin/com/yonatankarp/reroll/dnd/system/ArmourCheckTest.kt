@@ -183,6 +183,24 @@ class ArmourCheckTest {
     }
 
     @Test
+    fun `armour the wizard isn't trained with leaves its constitution, intelligence and charisma checks alone`() {
+        // Given
+        val wizard = theWizardIn("chain-mail")
+        val table = listOf(
+            Ability.Constitution to Checked(SUCCESS, listOf(rolled(natural = 19, total = 21, dc = 12)), listOf(d20(19))),
+            Ability.Intelligence to Checked(SUCCESS, listOf(rolled(natural = 19, total = 22, dc = 12)), listOf(d20(19))),
+            Ability.Charisma to Checked(SUCCESS, listOf(rolled(natural = 19, total = 19, dc = 12)), listOf(d20(19))),
+        )
+        val expected = table.map { (_, checked) -> checked }
+
+        // When
+        val actual = table.map { (ability, _) -> checked(wizard, DndCheck.OfAbility(ability, Dc.of(12)), "check-0") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `untrained in even light armour, the wizard makes a strength check with disadvantage`() {
         // Given
         val wizard = theWizardIn("leather-armor")

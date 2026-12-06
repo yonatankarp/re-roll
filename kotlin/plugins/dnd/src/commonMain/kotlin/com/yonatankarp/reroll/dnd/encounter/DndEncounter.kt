@@ -44,6 +44,12 @@ class DndEncounter private constructor(
         /** It fields no monster. */
         data object NoMonsters : Finding
 
+        /**
+         * It fields monsters named [name] on more than one line, as the same monster twice or two plugins' monsters of
+         * one name, so their creatures would be told apart by nothing.
+         */
+        data class NameFieldedTwice(val name: String) : Finding
+
         /** Its map has [starts] start squares for the [monsters] it fields. */
         data class TooFewStarts(val starts: Int, val monsters: Long) : Finding
     }
@@ -56,12 +62,17 @@ class DndEncounter private constructor(
     }
 
     companion object {
-        /** The encounter, or what is wrong with it: no monster, then a map with fewer monster starts than monsters. */
+        /**
+         * The encounter, or what is wrong with it: no monster, then each name fielded on more than one line, once, in
+         * the order first fielded, then a map with fewer monster starts than monsters.
+         */
         fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?, loot: Loot?): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
             val findings = buildList {
                 if (fielded.isEmpty()) add(Finding.NoMonsters)
+                fielded.groupBy { it.monster.name }.filterValues { it.size > 1 }.keys
+                    .forEach { add(Finding.NameFieldedTwice(it)) }
                 if (starts != null && starts < count) add(Finding.TooFewStarts(starts, count))
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
