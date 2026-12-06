@@ -13,30 +13,68 @@ fun actor(
     tempHp: Int = 0,
     successes: Int = 0,
     failures: Int = 0,
-) = Actor(id, side, hp, tempHp, Actor.DeathSaves(successes, failures))
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = Actor(
+    id, side, hp, tempHp, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion),
+    budget, usedThisTurn, spent, inventory,
+)
 
-fun hero(hp: Int = 10, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    actor(HERO, Actor.Side.Party, hp, tempHp, successes, failures)
+/** A turn with its action, Bonus Action and Reaction all still to use. */
+val FULL_TURN = Actor.Budget(action = true, bonusAction = true, reaction = true)
+
+fun hero(
+    hp: Int = 10,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = actor(
+    HERO, Actor.Side.Party, hp, tempHp, successes, failures, effects, exhaustion,
+    budget, usedThisTurn, spent, inventory,
+)
 
 /** An enemy at 7 Hit Points, as a goblin, unless the test says otherwise. */
-fun foe(hp: Int = 7, tempHp: Int = 0, successes: Int = 0, failures: Int = 0) =
-    actor(FOE, Actor.Side.Enemy, hp, tempHp, successes, failures)
+fun foe(
+    hp: Int = 7,
+    tempHp: Int = 0,
+    successes: Int = 0,
+    failures: Int = 0,
+    effects: List<ActiveEffect> = emptyList(),
+    exhaustion: Int = 0,
+    budget: Actor.Budget = FULL_TURN,
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
+    spent: Actor.Spent = Actor.Spent.Nothing,
+    inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
+) = actor(
+    FOE, Actor.Side.Enemy, hp, tempHp, successes, failures, effects, exhaustion,
+    budget, usedThisTurn, spent, inventory,
+)
 
 fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
     DndEvent.Damaged(actor, amount, critical, massive)
 
-/** What the TypeScript oracle prints of an actor after each event. */
-data class Seen(
-    val hp: Int,
-    val tempHp: Int,
-    val successes: Int,
-    val failures: Int,
-    val down: Boolean,
-    val dead: Boolean,
-    val stable: Boolean,
-)
+/** A party member at 0 Hit Points making Death Saving Throws, with no counts unless the test says otherwise. */
+fun aDyingHero(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
+    hero(hp = 0, tempHp = tempHp, successes = successes, failures = failures)
 
-fun seen(hp: Int, tempHp: Int, successes: Int, failures: Int, down: Boolean, dead: Boolean, stable: Boolean) =
-    Seen(hp, tempHp, successes, failures, down, dead, stable)
+/** A party member at 0 Hit Points dead of three failed Death Saving Throws, with no success unless the test says so. */
+fun aHeroDeadOfFailures(successes: Int = 0) = hero(hp = 0, successes = successes, failures = 3)
 
-fun Actor.seen() = Seen(hp, tempHp, deathSaves.successes, deathSaves.failures, isDown, isDead, isStable)
+/** A party member at 0 Hit Points made Stable: three successes and no failure unless the test says otherwise. */
+fun aStableHero(failures: Int = 0, tempHp: Int = 0) = hero(hp = 0, tempHp = tempHp, successes = 3, failures = failures)
+
+/** The creature after each of [events] in turn. */
+fun Actor.after(vararg events: DndEvent): Actor = DndState(listOf(this)).after(*events).actors.getValue(id)
+
+/** The same creature with these effects on it instead. */
+fun Actor.withEffects(vararg effects: ActiveEffect): Actor = copy(effects = effects.toList())

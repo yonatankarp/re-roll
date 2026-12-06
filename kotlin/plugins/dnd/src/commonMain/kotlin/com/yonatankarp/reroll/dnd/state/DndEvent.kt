@@ -1,31 +1,37 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 
 /** What happened to the D&D state. Each carries the outcome, never what the rules would work it out from. */
 sealed interface DndEvent : SystemEvent {
-    val actor: ActorId
+    /** Something that happened to one actor: found treasure also adds to the party's gold. */
+    sealed interface ToActor : DndEvent {
+        val actor: ActorId
+    }
 
     /**
      * The [actor] took [amount] damage after its defences. A [critical] hit fails two Death Saving Throws of a dying
      * party member, not one; [massive] damage kills outright, as three failures.
      */
     data class Damaged(override val actor: ActorId, val amount: Int, val critical: Boolean, val massive: Boolean) :
-        DndEvent {
+        ToActor {
         init {
             require(amount >= 0) { "Damage can't be $amount" }
         }
     }
 
     /** The [actor] regained [amount] Hit Points, already kept under its maximum. */
-    data class Healed(override val actor: ActorId, val amount: Int) : DndEvent {
+    data class Healed(override val actor: ActorId, val amount: Int) : ToActor {
         init {
             require(amount >= 0) { "Healing can't be $amount" }
         }
     }
 
-    data class TempHpGained(override val actor: ActorId, val amount: Int) : DndEvent {
+    data class TempHpGained(override val actor: ActorId, val amount: Int) : ToActor {
         init {
             require(amount >= 0) { "Temporary Hit Points can't be $amount" }
         }
@@ -35,8 +41,90 @@ sealed interface DndEvent : SystemEvent {
      * The [actor] rolled a Death Saving Throw: [counts] is the roll the d20 counts as (the natural roll, or what a
      * feature turns it into), [total] that with what is added.
      */
-    data class DeathSaveRolled(override val actor: ActorId, val counts: Int, val total: Int) : DndEvent
+    data class DeathSaveRolled(override val actor: ActorId, val counts: Int, val total: Int) : ToActor
 
     /** Someone made the dying [actor] Stable. */
-    data class Stabilized(override val actor: ActorId) : DndEvent
+    data class Stabilized(override val actor: ActorId) : ToActor
+
+    /** The [actor] came under [effect], after any it is already under. */
+    data class EffectAdded(override val actor: ActorId, val effect: ActiveEffect) : ToActor
+
+    /** Every effect [source] left on the [actor] ended: only [caster]'s when one is named. */
+    data class EffectEnded(override val actor: ActorId, val source: ActiveEffect.Source, val caster: ActorId?) :
+        ToActor
+
+    /** The [actor] no longer has [condition], whatever gave it. */
+    data class ConditionRemoved(override val actor: ActorId, val condition: Condition) : ToActor
+
+    /** The [actor] gained [levels] of Exhaustion, or lost them when below 0. */
+    data class ExhaustionChanged(override val actor: ActorId, val levels: Int) : ToActor
+
+    /** The sixth level of Exhaustion killed the [actor]. */
+    data class ExhaustedToDeath(override val actor: ActorId) : ToActor
+
+    /** The [actor] used up its turn's [part]. */
+    data class BudgetSpent(override val actor: ActorId, val part: Actor.Budget.Part) : ToActor
+
+    /** The [actor] has its action again, as Action Surge gives. */
+    data class ActionRegained(override val actor: ActorId) : ToActor
+
+    /** The [actor] has its Reaction again. */
+    data class ReactionRegained(override val actor: ActorId) : ToActor
+
+    /** The [actor] did what it may do only once a turn. */
+    data class OncePerTurnUsed(override val actor: ActorId, val mark: Actor.TurnMark) : ToActor
+
+    /** The [actor] spent [amount] of [resource]. */
+    data class ResourceSpent(override val actor: ActorId, val resource: Actor.Resource, val amount: Int) : ToActor {
+        init {
+            require(amount >= 1) { "A resource is spent at least once, not $amount times" }
+        }
+    }
+
+    /** The [actor] got back what [restoring] says of [resource]. */
+    data class ResourceRestored(override val actor: ActorId, val resource: Actor.Resource, val restoring: Restoring) :
+        ToActor {
+        sealed interface Restoring {
+            /** Everything spent of it. */
+            data object All : Restoring
+
+            /** This many uses of it, at most what was spent. */
+            data class Uses(val count: Int) : Restoring {
+                init {
+                    require(count >= 1) { "A resource comes back at least once, not $count times" }
+                }
+            }
+        }
+    }
+
+    /**
+     * The party found [gold], and the [actor] took the [items], putting the [stowed] ones in its pack and keeping the
+     * rest at hand.
+     */
+    class TreasureFound(override val actor: ActorId, val gold: Coins, items: List<ContentId>, stowed: List<ContentId>) :
+        ToActor {
+        val items: List<ContentId> = items.toList()
+        val stowed: List<ContentId> = stowed.toList()
+
+        override fun equals(other: Any?): Boolean = other is TreasureFound && other.actor == actor &&
+            other.gold == gold && other.items == items && other.stowed == stowed
+
+        override fun hashCode(): Int = listOf(actor, gold, items, stowed).hashCode()
+
+        override fun toString(): String = "TreasureFound(actor=$actor, gold=$gold, items=$items, stowed=$stowed)"
+    }
+
+    /** The [actor] now keeps [stowed] in its pack and everything else it carries at hand. */
+    class GearChanged(override val actor: ActorId, stowed: List<ContentId>) : ToActor {
+        val stowed: List<ContentId> = stowed.toList()
+
+        override fun equals(other: Any?): Boolean = other is GearChanged && other.actor == actor && other.stowed == stowed
+
+        override fun hashCode(): Int = listOf(actor, stowed).hashCode()
+
+        override fun toString(): String = "GearChanged(actor=$actor, stowed=$stowed)"
+    }
+
+    /** The party paid [gold], or all it had when that was less. */
+    data class GoldSpent(val gold: Coins) : DndEvent
 }

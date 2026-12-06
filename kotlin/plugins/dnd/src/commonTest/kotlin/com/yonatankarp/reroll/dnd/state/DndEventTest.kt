@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 class DndEventTest {
     @Test
-    fun anAmountIsNeverBelowZero() {
+    fun `an amount of damage healing or temporary hit points is never below zero`() {
         // Given
         val table = listOf<Pair<() -> DndEvent, String>>(
             { damaged(HERO, -1) } to "Damage can't be -1",
@@ -26,7 +26,7 @@ class DndEventTest {
     }
 
     @Test
-    fun noAmountAndTheLargestAreAmounts() {
+    fun `no amount and the largest are amounts`() {
         // Given
         val table = listOf(0, Int.MAX_VALUE)
         val expected = table.map { listOf(it, it, it) }
