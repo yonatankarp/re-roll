@@ -113,3 +113,14 @@ fun startsOn(rows: List<String>): List<Square> = squaresOf(rows, "123456789")
 
 /** The squares of a drawn map that nobody can be placed on: # a wall and o a creature placed before. */
 fun takenOn(rows: List<String>): Set<Square> = squaresOf(rows, "#o").toSet()
+
+/**
+ * The cover every square of a drawn map has from the attacker on @ (or on W, an attacker standing in a wall), with a
+ * creature on each c: 0 none, 2 half, 5 three-quarters, T total.
+ */
+fun coverOn(rows: List<String>, openCorners: Set<Walls.Corner> = emptySet()): List<String> {
+    val terrain = terrainOf(rows, walls = "#W", openCorners = openCorners)
+    val attacker = squaresOf(rows, "@W").single()
+    val creatures = squaresOf(rows, "c").toSet()
+    return drawn(gridOf(rows)) { square -> terrain.cover(attacker, square, creatures).code() }
+}
