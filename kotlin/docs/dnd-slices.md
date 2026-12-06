@@ -1487,8 +1487,9 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   of a 1 and its new roll, which is always the new roll.
 - **Opening corners.** The first test's 27 maps are a scenario each in two files, a single corner and corners
   opened round by round, but for two tables: a corner facing each of four ways, and a corner far along a corridor at
-  two lengths. Every expected set of corners is the old row's. `WallsTest` keeps its other four tests as they were. The mutant
-  of `Terrain.opening` alive in both runs looks for corners one row past the map's bottom, where no wall is.
+  two lengths. Every expected set of corners is the old row's. `WallsTest` keeps its other four tests as they were.
+  The mutant of `Terrain.opening` alive in both runs looks for corners one row past the map's bottom, where no wall
+  is.
 - **Dice expressions.** Split in two with no test changed: reading (`DiceExpressionTest`) and rolling
   (`DiceExpressionRollTest`). The mutant alive in both runs refuses exactly 2,147,483,647 dice instead of rolling
   them; a test of it would roll two thousand million dice, so the gap is left.
