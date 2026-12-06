@@ -35,14 +35,14 @@
       "what": "A story choice with a blank label cannot be built; the old game offers it.",
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no shipped scene has one. A book adventure with one is refused at load, a finding, not a screen.",
-      "plan": "engine-slices.md#11-slice-7b-in-detail (Deliberate differences from the TS)"
+      "plan": "engine-slices.md#11-slice-7b-in-detail (Deliberate differences from the TS); #33-slice-26a-in-detail (built: the adventure reader refuses it)"
     },
     {
       "id": "variant-weight-overflow",
       "what": "An adventure whose variant or beat weights sum past 2^31 - 1 is refused; the old game sums them as doubles.",
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no shipped adventure comes near.",
-      "plan": "engine-slices.md#144-where-each-owed-note-went (the variant weights row)"
+      "plan": "engine-slices.md#144-where-each-owed-note-went (the variant weights row); #33-slice-26a-in-detail (built: the adventure reader refuses it)"
     },
     {
       "id": "rules-data-bounds",
@@ -106,6 +106,13 @@
       "visible": "no",
       "tolerate": "Nothing: the game and the tests scan the roots plugins and tests/fixtures as written, and no kind folder there is a file.",
       "plan": "engine-slices.md#32-slice-25-in-detail (Slice 25, validator round)"
+    },
+    {
+      "id": "story-number-bounds",
+      "what": "A whole number in an adventure's story files past what an Int holds (-2147483648 to 2147483647) is refused, told \"Too big: expected int to be <=2147483647\" (or the least) at its place; the old game takes any whole number up to 9007199254740991 and tells one past that its own bound.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no adventure under plugins/ or tests/fixtures writes such a number. A book adventure with one is refused at load, a finding, not a screen.",
+      "plan": "engine-slices.md#33-slice-26a-in-detail (Deliberate differences from the old engine)"
     },
     {
       "id": "another-adventures-save-refused",

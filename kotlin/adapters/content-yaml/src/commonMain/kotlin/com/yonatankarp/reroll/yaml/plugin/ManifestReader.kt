@@ -23,12 +23,14 @@ internal class ManifestReader {
         val map = yaml.mapping()
             ?: return ManifestRead.Refused(listOf(Flaw("", Problem.WrongShape(Shape.Map, yaml.shape))))
         val kind = map["kind"]?.text()?.let { word -> Kind.entries.firstOrNull { it.word == word } }
-            ?: return ManifestRead.Refused(listOf(Flaw("kind", Problem.NoSuchKind)))
+            ?: return ManifestRead.Refused(listOf(Flaw("kind", Problem.NoSuchKind(Kind.entries.map { it.word }))))
         val id = parsed("id", map["id"], PluginId::parse, Problem.NotPluginId)
         val version = parsed("version", map["version"], Version::parse, Problem.NotVersion)
         val sdk = parsed("sdk", map["sdk"], CaretRange::parse, Problem.NotCaretRange)
         val requires = requirements(map["requires"])
-        if (map["distribution"]?.text() !in DISTRIBUTIONS) flaws += Flaw("distribution", Problem.NotDistribution)
+        if (map["distribution"]?.text() !in DISTRIBUTIONS) {
+            flaws += Flaw("distribution", Problem.NotOneOf(DISTRIBUTIONS))
+        }
         map["edition"]?.let { text("edition", it) }
         map["attribution"]?.let { text("attribution", it) }
         return when (kind) {
@@ -87,19 +89,4 @@ internal class ManifestReader {
         val unknown = map.entries.map { it.first }.filter { it !in known }
         if (unknown.isNotEmpty()) flaws += Flaw(at, Problem.UnknownKeys(unknown))
     }
-}
-
-private fun Yaml.mapping(): Yaml.Mapping? = when (this) {
-    is Yaml.Mapping -> this
-    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
-}
-
-private fun Yaml.sequence(): List<Yaml>? = when (this) {
-    is Yaml.Sequence -> items
-    is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
-}
-
-private fun Yaml.text(): String? = when (this) {
-    is Yaml.Text -> text
-    is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
 }

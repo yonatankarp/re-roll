@@ -1,0 +1,50 @@
+package com.yonatankarp.reroll.yaml.adventure
+
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.FileText
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.plugin.YamlDocument
+import com.yonatankarp.reroll.yaml.plugin.fileText
+import java.nio.file.Path
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
+
+/** An encounter of another rule system, known only by its place. */
+private class Elsewhere(override val id: Encounter.Id) : Encounter {
+    override val references: List<ContentId> get() = emptyList()
+}
+
+// The adventures the game ships are written for the D&D rule system, which these tests do not read; the story's own
+// parts of them read whole.
+class ShippedStoriesTest {
+    private fun drafted(adventure: String): StoryDrafts<Elsewhere> {
+        val documents = StoryFile.entries.mapNotNull { file ->
+            when (val text = fileText(repository, "plugins/adventures/$adventure/${file.fileName}")) {
+                FileText.Missing -> null
+                is FileText.Failed -> error(text.reason)
+                is FileText.Read -> file to when (val document = YamlDocument.of(text.text)) {
+                    is YamlDocument.Read -> document.yaml
+                    is YamlDocument.Unreadable -> error(document.reason)
+                }
+            }
+        }.toMap<StoryFile, Yaml?>()
+        var count = 0
+        return StoryDrafts.of(documents) { Decoded.Read(Elsewhere(Encounter.Id("${count++}"))) }
+    }
+
+    @Test
+    fun `the story of each shipped adventure reads whole`() {
+        // Given
+        val expected = listOf(emptyList<StoryRead.Finding>() to 5, emptyList<StoryRead.Finding>() to 5)
+
+        // When
+        val actual = listOf("goblin-ambush", "haunted-house").map { drafted(it).let { it.findings to it.scenes.size } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

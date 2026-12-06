@@ -9,6 +9,11 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.version.CaretRange
 import com.yonatankarp.reroll.kernel.version.Version
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
+import com.yonatankarp.reroll.testing.d6.GainLuck
+import com.yonatankarp.reroll.testing.d6.HasLuck
+import com.yonatankarp.reroll.yaml.adventure.D6Story
 import com.yonatankarp.reroll.yaml.plugin.Storage
 
 /** A rule system for these tests, whose plugins hold cards, in `cards/`, and tokens, in `tokens/`. */
@@ -31,20 +36,23 @@ internal fun Storage.story(root: String) {
 }
 
 /** The content of a run of [requested], one of the plugins under the root `plugins`, read through [files]. */
-internal fun Storage.content(requested: String, files: CardFiles = CardFiles()): Content<Card> {
+internal fun Storage.content(
+    requested: String,
+    files: CardFiles = CardFiles(),
+): Content<Card, GainLuck, HasLuck, D6Check, D6Encounter> {
     val catalog = scan("plugins")
     val selected = when (val selection = Selection.of(catalog.installed, PluginId.of(requested), listOf(coins))) {
         is Selection.Selected -> selection
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
-    return readContent(folder, catalog, selected, files)
+    return readContent(folder, catalog, selected, files, D6Story())
 }
 
 /**
  * What a run's author is told. Why a file could not be read is in the YAML reader's own words, so it is compared
  * only as "cannot read", but for a file that leads out of the storage.
  */
-internal fun Content<Card>.issues(): List<Issue> = when (this) {
+internal fun Content<*, *, *, *, *>.issues(): List<Issue> = when (this) {
     is Content.Read -> emptyList()
     is Content.Refused -> issues.map {
         val unread = it.message.startsWith("cannot read: ") && !it.message.contains("path escapes storage root")
@@ -53,10 +61,10 @@ internal fun Content<Card>.issues(): List<Issue> = when (this) {
 }
 
 /** The name of the card that plays for each of [ids], or null for an id no card plays for. */
-internal fun Content<Card>.plays(ids: List<String>): Map<String, String?> = cards(ids).mapValues { it.value?.name }
+internal fun Content<Card, *, *, *, *>.plays(ids: List<String>): Map<String, String?> = cards(ids).mapValues { it.value?.name }
 
 /** The card that plays for each of [ids], or null for an id no card plays for. */
-internal fun Content<Card>.cards(ids: List<String>): Map<String, Card?> = when (this) {
+internal fun Content<Card, *, *, *, *>.cards(ids: List<String>): Map<String, Card?> = when (this) {
     is Content.Read -> ids.associateWith { library.entry(requireNotNull(ContentId.parse(it))) }
     is Content.Refused -> error("Refused: $issues")
 }

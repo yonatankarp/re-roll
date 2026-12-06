@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.yaml.content
 
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.yaml.content.SystemFiles.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
@@ -35,7 +35,7 @@ internal class CardFiles : SystemFiles<Card> {
         val unknown = map.entries.map { it.first }.filter { it !in KEYS }
         if (unknown.isNotEmpty()) flaws += Flaw("", Problem.UnknownKeys(unknown))
         return if (id == null || name == null || flaws.isNotEmpty()) Decoded.Refused(flaws)
-        else Decoded.Entry(Card(id, replaces, name, links, shiny))
+        else Decoded.Read(Card(id, replaces, name, links, shiny))
     }
 
     private fun links(value: Yaml, flaws: MutableList<Flaw>): List<ContentId> = when (value) {

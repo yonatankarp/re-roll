@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.yaml.content
 
 import com.yonatankarp.reroll.kernel.content.ContentEntry
-import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
@@ -12,18 +12,4 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 interface SystemFiles<out T : ContentEntry> {
     /** The entry [item] of a file in [folder], one of the system's content folders, or each thing wrong with it. */
     fun entry(folder: String, item: Yaml): Decoded<T>
-
-    /** What a rule system makes of one item of a content file. */
-    sealed interface Decoded<out T : ContentEntry> {
-        class Entry<out T : ContentEntry>(val entry: T) : Decoded<T>
-
-        /** Each thing wrong with the item, at its place in the item, in the order the system checks them. */
-        class Refused(flaws: List<Flaw>) : Decoded<Nothing> {
-            val flaws: List<Flaw> = flaws.toList()
-
-            init {
-                require(this.flaws.isNotEmpty()) { "An entry is refused for something" }
-            }
-        }
-    }
 }

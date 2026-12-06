@@ -6,10 +6,11 @@ The classes of `com.yonatankarp.reroll.yaml.content`, in `adapters/content-yaml`
 
 ```mermaid
 classDiagram
-    class `Content`~out T : ContentEntry~ {
+    class `Content`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         <<sealed interface>>
     }
-    class `Content.Read`~out T : ContentEntry~ {
+    class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
+        +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
         +library: Library#lt;T#gt;
     }
     class `Content.Refused` {
@@ -17,16 +18,7 @@ classDiagram
     }
     class `SystemFiles`~out T : ContentEntry~ {
         <<interface>>
-        +entry(folder: String, item: Yaml)* SystemFiles.Decoded#lt;T#gt;
-    }
-    class `SystemFiles.Decoded`~out T : ContentEntry~ {
-        <<sealed interface>>
-    }
-    class `SystemFiles.Decoded.Entry`~out T : ContentEntry~ {
-        +entry: T
-    }
-    class `SystemFiles.Decoded.Refused` {
-        +flaws: List#lt;Flaw#gt;
+        +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
     }
     class `Told`~out T : ContentEntry~ {
         <<sealed interface>>
@@ -42,6 +34,13 @@ classDiagram
         +entry: T
         +file: String
         +kind: ContentKind
+        +plugin: PluginId
+    }
+    class `Told.InStory` {
+        <<data>>
+        +file: String
+        +finding: StoryRead.Finding
+        +message: String
         +plugin: PluginId
     }
     class `Told.KindNotFolder` {
@@ -72,6 +71,12 @@ classDiagram
         +message: String
         +plugin: PluginId
     }
+    class `Told.UnknownFile` {
+        <<data>>
+        +file: String
+        +message: String
+        +plugin: PluginId
+    }
     class `Told.UnknownFolder` {
         <<data>>
         +file: String
@@ -87,14 +92,14 @@ classDiagram
         +plugin: PluginId
         +reason: String
     }
-    `Content` <|.. `Content.Read` : Content#lt;T#gt;
-    `Content` <|.. `Content.Refused` : Content#lt;Nothing#gt;
-    `SystemFiles.Decoded` <|.. `SystemFiles.Decoded.Entry` : SystemFiles.Decoded#lt;T#gt;
-    `SystemFiles.Decoded` <|.. `SystemFiles.Decoded.Refused` : SystemFiles.Decoded#lt;Nothing#gt;
+    `Content` <|.. `Content.Read` : Content#lt;T, E, P, C, N#gt;
+    `Content` <|.. `Content.Refused` : Content#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `Told.Found` <|.. `Told.InStory`
     `Told.Found` <|.. `Told.KindNotFolder`
     `Told.Found` <|.. `Told.Malformed`
     `Told.Found` <|.. `Told.NotAList`
     `Told.Found` <|.. `Told.NotYaml`
+    `Told.Found` <|.. `Told.UnknownFile`
     `Told.Found` <|.. `Told.UnknownFolder`
     `Told.Found` <|.. `Told.Unreadable`
     `Told` <|.. `Told.Found` : Told#lt;Nothing#gt;

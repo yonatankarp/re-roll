@@ -1,9 +1,5 @@
-package com.yonatankarp.reroll.yaml.content
+package com.yonatankarp.reroll.yaml.plugin
 
-import com.yonatankarp.reroll.yaml.content.SystemFiles.Decoded
-import com.yonatankarp.reroll.yaml.plugin.Flaw
-import com.yonatankarp.reroll.yaml.plugin.Problem
-import com.yonatankarp.reroll.yaml.plugin.Shape
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -13,7 +9,7 @@ class DecodedTest {
     private val badId = Flaw("id", Problem.NotContentId)
 
     @Test
-    fun `a refused entry keeps its flaws when the callers list changes`() {
+    fun `a refused value keeps its flaws when the callers list changes`() {
         // Given
         val flaws = mutableListOf(noName)
         val refused = Decoded.Refused(flaws)
@@ -28,9 +24,9 @@ class DecodedTest {
     }
 
     @Test
-    fun `an entry cannot be refused for nothing`() {
+    fun `a value cannot be refused for nothing`() {
         // Given
-        val expected = "An entry is refused for something"
+        val expected = "A value is refused for something"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { Decoded.Refused(emptyList()) }.message

@@ -28,6 +28,7 @@ classDiagram
     }
     class `AdventureResult.Refused` {
         +findings: List#lt;Finding#gt;
+        +references: List#lt;ContentId#gt;
     }
     `AdventureResult` <|.. `AdventureResult.Built` : AdventureResult#lt;E, P, C, N#gt;
     `AdventureResult` <|.. `AdventureResult.Refused` : AdventureResult#lt;Nothing, Nothing, Nothing, Nothing#gt;

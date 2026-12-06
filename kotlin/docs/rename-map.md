@@ -1015,3 +1015,55 @@ it is handed), `content/Coins.kt` (`coins`, the test system's definition with `c
 `story`, `content`, `Content.issues()`, `Content.plays(ids)`), `content/ContentOrderTest.kt`,
 `content/ContentDeclaringTest.kt`, `content/ContentFilesTest.kt`, `content/ContentFindingsTest.kt`. `Storage.plugin`
 (`plugin/Storage.kt`) takes the system a plugin is written for, `d6` by default.
+
+## Slice 25, validator round
+
+| Before | After |
+|---|---|
+| `data object Yaml.TrueOrFalse` | `data class Yaml.TrueOrFalse(value: Boolean)`: a decoder reads true and false apart |
+| `require` that `Catalog.Finding.InstalledTwice` is not in its own folder | gone: a root given twice holds its own copies |
+| `scanPlugins` reads each root as written | a root is the folder its path leads to (`y/`, `./y`, `z/../y` are `y`); a root or kind folder that is a file holds no plugin |
+| `Content.Refused(issues)` | keeps a copy, never empty |
+
+## Slice 26a
+
+What slice 26a (an adventure's story files read into its parts and put together, and every issue of an adventure
+plugin) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `SystemFiles.Decoded<out T : ContentEntry>`: `Entry(entry)`, `Refused(flaws)` (`yaml.content`) | top-level `Decoded<out T>` (`yaml.plugin`): `Read(value)`, `Refused(flaws)`; a system decodes its entries and its adventure parts with it |
+| `Problem` | gains `stops` (whether a value is no value of its kind at all, which a choice between readings passes over) and the words of the story's schema: `Missing`, `NotRecord`, `NotWhole`, `AboveWhole`, `BelowWhole`, `TooSmall`, `NotPositive`, `TooBig`, `Blank`, `TooShort`, `TooFew`, `NotSlug`, `ChoicePlace`, `OutsideAssets`, `DotSegments`, `NeedsBound`, `FewerCompanions`, `InvalidInput`, `InvalidKey`; `NotDistribution` is `NotOneOf(options)`, `NoSuchKind` names its kinds |
+| private `mapping()`, `sequence()`, `text()` in `ManifestReader.kt` | internal extensions of `Yaml` beside it, with `number()` and `trueOrFalse()` |
+| `readContent(storage, catalog, selected, files): Content<T>` | `readContent(storage, catalog, selected, files, story: StoryFiles<E, P, C, N>): Content<T, E, P, C, N>`: reads each adventure plugin's story files where they are listed, tells a YAML file of a plugin's own folder that is no story file "unknown file", puts each adventure together after its plugin's files, and hands what each adventure names to `Library.of` as `named`, keyed by its plugin |
+| `Content.Read(library)` | `Content.Read(library, adventures)`: the adventure of each adventure plugin, by id |
+| `Told.Found` | gains `UnknownFile` and `InStory(finding)` |
+| `AdventureResult.Refused(findings)` (`story.adventure`) | `Refused(findings, references)`: what the parts name all the same, so a run tells what else is wrong in the same go |
+
+### New in main code
+
+Package `com.yonatankarp.reroll.yaml.adventure` in `adapters/content-yaml`; the module's `api` gains `domain/story`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `GameSystem.storyEffects[name].schema`, `storyPredicates[name].schema`, `checkSchema`, `encounters.parse` | `interface StoryFiles<out E, out P, out C, out N>`: `effect(name, args): Decoded<E>?`, `predicate(name, args): Decoded<P>?` (null: no such name), `check(check): Decoded<C>`, `encounter(encounter: Yaml.Mapping): Decoded<N>` (the item without the story's three keys) |
+| `STORY_FILES`, `StoryFile` | internal `enum StoryFile(word)` |
+| `validateAdventure` (`engine/story/adventure.ts`) | internal `readAdventure(documents, files, system, story): StoryRead` |
+| `AdventureResult { adventure, issues, contentReferences }` | internal `StoryRead`: `Built(adventure)` or `Refused(findings, references)`, each `StoryRead.Finding` with its `StoryFile` and the old words |
+| zod's `safeParse` of `AdventureInfoSchema`, `SceneSchema`, `NpcSchema`, `FactionSchema`, `SecretSchema`, `VariantSchema`, `BeatSchema`, `EncounterOutcomesSchema`, `StoryEffectSchema`, `ConditionSchema` | internal `Read` (scalars, lists, records, `either` for a union, `ofKind` for a discriminated union), `Fields` (a strict object), `Got` (a value or its flaws); the drafts `EffectDraft`, `ConditionDraft`, `ChoiceDraft`, `SceneDraft`, `FactionDraft`, `VariantDraft`, `BeatDraft`, `EncounterDraft`, `Info`, and `Cast` (NPCs, secrets); `StoryDrafts.of(documents, encounter)` |
+| the checks of `validateAdventure` past the schemas | `Adventure.of`, through internal `Assembly`: the system's parts asked once each, and what cannot be built as written standing in for itself (`ScenePart`, `ChoicePart`, `Unchecked`) |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `plugin/DecodedTest.kt` (moved from `content/`), `adventure/GotTest.kt`,
+`adventure/StoryReadTest.kt`; `jvmTest`: `adventure/D6Story.kt` (d6's `StoryFiles`, which records each part it is
+asked for), `adventure/D6Entries.kt` (d6's foes and tricks, as far as the packs need), `adventure/Adventures.kt`
+(`A`, `anAdventure`, `anAdventureWith`, `d6Plugin`, `Storage.read`, `inAdventure`), `adventure/Standing.kt` (`Standing`,
+a story's place by name; `Luck`, d6's rules as a condition asks them), `adventure/Rolls.kt`, and the tests
+`SceneShapesTest`, `EffectAndConditionShapesTest`, `AdventureInfoTest`, `StoryItemsTest`, `StoryFilesTest`,
+`NumbersTest`, `StoryFindingsTest`, `SystemPartsTest`, `AdventurePluginTest`, `ConditionsTest`, `OpeningTest`,
+`ShippedAdventuresTest`, `ShippedStoriesTest`, `DifferencesTest`. `content/Coins.kt`'s `content` reads with `D6Story`.
+`story`'s `AdventureContentTest` gains `an adventure that does not hold together names the rule systems content all
+the same`.

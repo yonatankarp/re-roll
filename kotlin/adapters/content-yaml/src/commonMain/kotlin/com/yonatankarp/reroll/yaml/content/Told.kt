@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.ContentKind
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 
 /** What one item or file of a plugin's content gives: an entry handed to the library, or a finding in a [Found]. */
@@ -33,6 +34,20 @@ internal sealed interface Told<out T : ContentEntry> {
         val system: PluginId,
     ) : Found {
         override val message: String get() = "unknown content folder \"$folder\" for system $system"
+    }
+
+    /** A YAML file in the plugin's own folder that is neither its manifest nor, in an adventure, a story file. */
+    data class UnknownFile(override val plugin: PluginId, override val file: String) : Found {
+        override val message: String get() = "unknown file"
+    }
+
+    /** What is wrong with the story of the adventure [plugin], in the [file] it is in. */
+    data class InStory(
+        override val plugin: PluginId,
+        override val file: String,
+        val finding: StoryRead.Finding,
+    ) : Found {
+        override val message: String get() = finding.message
     }
 
     data class NotYaml(override val plugin: PluginId, override val file: String) : Found {

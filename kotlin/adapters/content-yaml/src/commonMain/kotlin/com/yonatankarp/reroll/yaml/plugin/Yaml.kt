@@ -42,3 +42,33 @@ sealed interface Yaml {
         override val shape: Shape get() = Shape.Nothing
     }
 }
+
+/** The map this value is, or null when it is not one. */
+internal fun Yaml.mapping(): Yaml.Mapping? = when (this) {
+    is Yaml.Mapping -> this
+    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+/** The items of the list this value is, or null when it is not one. */
+internal fun Yaml.sequence(): List<Yaml>? = when (this) {
+    is Yaml.Sequence -> items
+    is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+/** The text this value is, or null when it is not text. */
+internal fun Yaml.text(): String? = when (this) {
+    is Yaml.Text -> text
+    is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+/** The number this value is, or null when it is not a number. */
+internal fun Yaml.number(): Double? = when (this) {
+    is Yaml.Number -> value
+    is Yaml.Mapping, is Yaml.Sequence, is Yaml.Text, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+/** Whether this value is true, or null when it is neither true nor false. */
+internal fun Yaml.trueOrFalse(): Boolean? = when (this) {
+    is Yaml.TrueOrFalse -> value
+    is Yaml.Mapping, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, Yaml.Nothing -> null
+}

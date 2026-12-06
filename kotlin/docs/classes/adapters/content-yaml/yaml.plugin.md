@@ -84,6 +84,15 @@ classDiagram
         +manifest: PluginManifest
         +root: String
     }
+    class `Decoded`~out T~ {
+        <<sealed interface>>
+    }
+    class `Decoded.Read`~out T~ {
+        +value: T
+    }
+    class `Decoded.Refused` {
+        +flaws: List#lt;Flaw#gt;
+    }
     class `FileText` {
         <<sealed interface>>
     }
@@ -136,45 +145,157 @@ classDiagram
     class `Problem` {
         <<sealed interface>>
         +message: String
+        +stops: Boolean
     }
-    class `Problem.NoSuchKind` {
+    class `Problem.AboveWhole` {
         <<data object>>
         +message: String
+        +stops: Boolean
+    }
+    class `Problem.BelowWhole` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.Blank` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.ChoicePlace` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.DotSegments` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.FewerCompanions` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.InvalidInput` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.InvalidKey` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.Missing` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.NeedsBound` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.NoSuchKind` {
+        <<data>>
+        +kinds: List#lt;String#gt;
+        +message: String
+        +stops: Boolean
     }
     class `Problem.NotCaretRange` {
         <<data object>>
         +message: String
+        +stops: Boolean
     }
     class `Problem.NotContentId` {
         <<data object>>
         +message: String
+        +stops: Boolean
     }
-    class `Problem.NotDistribution` {
-        <<data object>>
+    class `Problem.NotOneOf` {
+        <<data>>
         +message: String
+        +options: List#lt;String#gt;
+        +stops: Boolean
     }
     class `Problem.NotPluginId` {
         <<data object>>
         +message: String
+        +stops: Boolean
+    }
+    class `Problem.NotPositive` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.NotRecord` {
+        <<data>>
+        +message: String
+        +received: Shape
+        +stops: Boolean
+    }
+    class `Problem.NotSlug` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
     }
     class `Problem.NotSystemRequirement` {
         <<data object>>
         +message: String
+        +stops: Boolean
     }
     class `Problem.NotVersion` {
         <<data object>>
         +message: String
+        +stops: Boolean
+    }
+    class `Problem.NotWhole` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.OutsideAssets` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.TooBig` {
+        <<data>>
+        +message: String
+        +most: Int
+        +stops: Boolean
+    }
+    class `Problem.TooFew` {
+        <<data>>
+        +least: Int
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.TooShort` {
+        <<data>>
+        +least: Int
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.TooSmall` {
+        <<data>>
+        +least: Int
+        +message: String
+        +stops: Boolean
     }
     class `Problem.UnknownKeys` {
         <<data>>
         +keys: List#lt;String#gt;
         +message: String
+        +stops: Boolean
     }
     class `Problem.WrongShape` {
         <<data>>
         +expected: Shape
         +message: String
         +received: Shape
+        +stops: Boolean
     }
     class `Shape` {
         <<enum>>
@@ -243,19 +364,40 @@ classDiagram
     `Catalog.Finding` <|.. `Catalog.Finding.StrayFile`
     `Catalog.Finding` <|.. `Catalog.Finding.Symlink`
     `Catalog.Finding` <|.. `Catalog.Finding.Unreadable`
+    `Decoded` <|.. `Decoded.Read` : Decoded#lt;T#gt;
+    `Decoded` <|.. `Decoded.Refused` : Decoded#lt;Nothing#gt;
     `FileText` <|.. `FileText.Failed`
     `FileText` <|.. `FileText.Missing`
     `FileText` <|.. `FileText.Read`
     `ManifestRead` <|.. `ManifestRead.Refused`
     `ManifestRead` <|.. `ManifestRead.World`
     `ManifestRead` <|.. `ManifestRead.Written`
+    `Problem` <|.. `Problem.AboveWhole`
+    `Problem` <|.. `Problem.BelowWhole`
+    `Problem` <|.. `Problem.Blank`
+    `Problem` <|.. `Problem.ChoicePlace`
+    `Problem` <|.. `Problem.DotSegments`
+    `Problem` <|.. `Problem.FewerCompanions`
+    `Problem` <|.. `Problem.InvalidInput`
+    `Problem` <|.. `Problem.InvalidKey`
+    `Problem` <|.. `Problem.Missing`
+    `Problem` <|.. `Problem.NeedsBound`
     `Problem` <|.. `Problem.NoSuchKind`
     `Problem` <|.. `Problem.NotCaretRange`
     `Problem` <|.. `Problem.NotContentId`
-    `Problem` <|.. `Problem.NotDistribution`
+    `Problem` <|.. `Problem.NotOneOf`
     `Problem` <|.. `Problem.NotPluginId`
+    `Problem` <|.. `Problem.NotPositive`
+    `Problem` <|.. `Problem.NotRecord`
+    `Problem` <|.. `Problem.NotSlug`
     `Problem` <|.. `Problem.NotSystemRequirement`
     `Problem` <|.. `Problem.NotVersion`
+    `Problem` <|.. `Problem.NotWhole`
+    `Problem` <|.. `Problem.OutsideAssets`
+    `Problem` <|.. `Problem.TooBig`
+    `Problem` <|.. `Problem.TooFew`
+    `Problem` <|.. `Problem.TooShort`
+    `Problem` <|.. `Problem.TooSmall`
     `Problem` <|.. `Problem.UnknownKeys`
     `Problem` <|.. `Problem.WrongShape`
     `YamlDocument` <|.. `YamlDocument.Read`
@@ -272,11 +414,13 @@ classDiagram
     `Catalog.Plugin` --> `KindFolder` : folder
     `Catalog` *-- `Catalog.Finding` : findings
     `Catalog` *-- `Catalog.Plugin` : met
+    `Decoded.Refused` --> `Flaw` : flaws
     `Flaw` --> `Problem` : problem
     `KindFolder` --> `Kind` : kind
     `ManifestRead.Refused` --> `Flaw` : flaws
     `ManifestRead.Written` --> `Kind` : kind
     `ManifestReader` --> `Flaw` : flaws
+    `Problem.NotRecord` --> `Shape` : received
     `Problem.WrongShape` --> `Shape` : expected, received
     `Yaml.Mapping` --> `Shape` : shape
     `Yaml.Mapping` --> `Yaml` : entries

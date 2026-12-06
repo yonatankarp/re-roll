@@ -192,7 +192,8 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
                 party,
             )
             val findings = adventure.findings()
-            return if (findings.isEmpty()) AdventureResult.Built(adventure) else AdventureResult.Refused(findings)
+            return if (findings.isEmpty()) AdventureResult.Built(adventure)
+            else AdventureResult.Refused(findings, adventure.references)
         }
 
         /** Each id an earlier one already was, as often as it comes again. */
