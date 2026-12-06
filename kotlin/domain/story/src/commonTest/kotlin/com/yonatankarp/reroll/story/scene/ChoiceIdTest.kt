@@ -4,8 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ChoiceIdTest {
-    // ChoiceIdSchema, from the "choiceId" rows of oracle-story.ts: digits at one end only are fine, digits alone are
-    // a choice's place.
+    // Digits at one end only are fine, digits alone are a choice's place.
     @Test
     fun `a choice id is a slug that is not a number`() {
         // Given

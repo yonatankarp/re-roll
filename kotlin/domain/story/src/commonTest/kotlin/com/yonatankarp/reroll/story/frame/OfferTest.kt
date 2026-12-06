@@ -37,11 +37,10 @@ private fun atTheGate(prompt: String, vararg options: Pair<String, String>) =
 private fun inTheYard(vararg options: Pair<String, String>) =
     Offered("scene:yard", ActorId.PLAYER, "The yard is dark.", options.toList())
 
-// Every expected value is what storyDecision in engine/story/runtime.ts gives for the gatehouse of Gatehouse.kt
-// where the story of that name stands (oracle-story7b.ts, the section named in each comment).
+// Every expected value is the decision the gatehouse of Gatehouse.kt offers where the story of that name stands.
 class OfferTest {
-    // "the decision a scene offers" rows (tests/engine.test.ts "hides a choice whose condition fails", "reports a
-    // dead end when every choice is hidden", "scene text variants"). A choice is known by its own id or else by its
+    // A choice whose condition fails is hidden, and a scene whose every choice is hidden offers a dead end.
+    // A choice is known by its own id or else by its
     // place among all the scene's choices, open or not; the text is the first other text whose condition holds; a
     // story that has ended is asked like any other, for only the run's loop knows not to.
     @Test
@@ -138,7 +137,7 @@ class OfferTest {
         assertEquals(expected, actual)
     }
 
-    // "nowhere" row: storyDecision throws `The run has no current scene`.
+    // "nowhere" row: a story with no current scene has no decision to offer.
     @Test
     fun `a story that stands nowhere offers nothing`() {
         // Given
@@ -169,9 +168,9 @@ class OfferTest {
         assertEquals(expected, actual)
     }
 
-    // The `resolve(gate)` and `resolve(yard)` every decision row ends in: storyDecision's resume is a
-    // story:resolveChoice frame holding the scene, and the answer is written into it (engine/run/turn.ts). It comes
-    // back as the story's own frame, with no type test.
+    // The `resolve(gate)` and `resolve(yard)` every decision row ends in: the decision's resume makes a frame that
+    // resolves a choice, holding the scene and the answer. It comes back as the story's own frame, with no type
+    // test.
     @Test
     fun `an answer comes back as the scene and the option chosen`() {
         // Given
@@ -200,11 +199,10 @@ class OfferTest {
         assertEquals(expected, actual)
     }
 
-    // A rule the Kotlin design adds. A decision's resume can be read by whoever holds the decision, so the scene's
-    // resume makes a frame only for a choice that was on offer: a closed choice by its id or by its place, first,
-    // between and last among the scene's choices, and an answer that names no choice at all, are refused. In
-    // TypeScript the resume is a frame anyone may push, and step() is what refuses an answer (engine/run/turn.ts).
-    // The open choices are the "the decision a scene offers" rows.
+    // A decision's resume can be read by whoever holds the decision, so the scene's resume makes a frame only for a
+    // choice that was on offer: a closed choice by its id or by its place, first, between and last among the
+    // scene's choices, and an answer that names no choice at all, are refused. The open choices are those of the
+    // decisions a scene offers, above.
     @Test
     fun `the resume of a scenes decision makes a frame only for a choice on offer`() {
         // Given

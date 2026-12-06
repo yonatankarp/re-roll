@@ -4,10 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EncounterOptionsTest {
-    // runApplyEffects in engine/story/runtime.ts only ever says a stand-off wins where the party can flee
-    // (`...(canFlee && outcomes?.onFlee === undefined ? { standOffWins: true } : {})`), whatever a defeat does: six
-    // of the eight ways to fill the three in ("starting an encounter" rows of oracle-story8.ts). The TypeScript
-    // type would take the other two; here they can't be built. Null is one that can.
+    // A stand-off is only ever won where the party can flee, whatever a defeat does: six of the eight ways to fill
+    // the three in. The other two can't be built. Null is one that can.
     @Test
     fun `a stand off is only won where there is a way out`() {
         // Given

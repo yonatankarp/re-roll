@@ -6,8 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PluginManifestTest {
-    // PluginManifestSchema in engine/kernel/manifest.ts keeps `requires` as written, a plugin named twice and the
-    // plugin itself included (section 5 of the plan); the manifest keeps its own list of them.
+    // `requires` is kept as written, a plugin named twice and the plugin itself included (section 5 of the plan);
+    // the manifest keeps its own list of them.
     @Test
     fun `keeps its requirements as written when the callers list changes`() {
         // Given

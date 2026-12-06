@@ -979,7 +979,7 @@ forbid negatives. They stay in the mutation list as argued-equivalent.
 | `ReachabilityTest.a scene listed twice leads where its last listing does` | three duplicate-scene graphs | "a scene listed twice …" |
 | `ReachabilityTest.every way into a scene counts` | 17 scenes each with one way in (direct choice, a goto first of two, a goto in the middle of effects, a conditional choice, each check result, each encounter outcome, first and last clock threshold, variant option, beat); all present: built; each removed in turn: exactly its scene stranded (and the two behind the beat's, the last-listed scene leading to the one before it) | "every way in", "without by-…" |
 | `ReachabilityTest.a result the system never declared still leads somewhere` | with and without the undeclared result | last two rows |
-| `AdventureTest.finds everything wrong at once in the order typescript does` | 56 findings of every type, order pinned | "everything wrong at once" |
+| `AdventureTest.finds everything wrong at once in the order it looks` | 56 findings of every type, order pinned | "everything wrong at once" |
 | `AdventureTest.a part listed twice is checked twice` | now with the 8 duplicates first, and one `Effects` under three results | "repeated parts" |
 | `AdventureTest.theFixtureAdventuresAreBuilt` | goblin-ambush and haunted-house as far as the model writes them | `loader.test.ts` "loads both sample adventures" |
 | `AdventureTest` others, `FactionTest.keepsItsClocks…` | slice 4 and 5 tests on the new world (`hallWith` adds the two exits) | "AdventureTest" section |
@@ -1422,7 +1422,7 @@ Output: `mutate-restructured-story.out`, `-kernel.out`, `-old.out`.
 - **The story's tests read the d6 outcomes from the d6 system.** `fixtures.D6` is `D6System.definition.outcomes`,
   not a second spelling of them, so the outcome order, the group's name and its members are checked by every
   coverage test (three of the fifteen old survivors).
-  `D6SystemTest.says what the typescript fixture says it is` pins the rest of the definition against the TypeScript
+  `D6SystemTest.says its id version outcomes and content kinds` pins the rest of the definition against the TypeScript
   fixture (`oracle-d6-definition.ts`: id, outcome keys, the `notMiss` group, content folders and their id prefixes,
   and each kind's name with its class). `d6:chooseCost` is the one name TypeScript has no word for: its decision
   resumes into a `d6:payCost` frame.
@@ -3441,7 +3441,7 @@ frame     -> adventure, scene, state
 |---|---|
 | `testing.d6.D6System` | `GameSystem<…, LuckChanged, ChooseCost>`; every frame it asks for is `Next.Run(frame)` and the cost decision is `Next.Ask(Decision(…, resume = ChooseCost(encounter, remaining)))`; `decidePolicy` takes a `Decision<D6Frame, ChooseCost>`; its definition lists no `kinds` |
 | `testing.d6.ChooseCost` | `Resume<D6Frame>`; `answered` gives a `D6Frame` |
-| `D6SystemTest` | 19 tests. The cast at line 222 is gone: `stoppedOn` opens the one thing a round asks for by an exhaustive `when` and fails the test when the round ran on. `a round of three or four asks the player for a cost` also compares the decision's resume. Expected frames are wrapped in `Next.Run`. `says what the typescript fixture says it is` loses its `kinds` |
+| `D6SystemTest` | 19 tests. The cast at line 222 is gone: `stoppedOn` opens the one thing a round asks for by an exhaustive `when` and fails the test when the round ran on. `a round of three or four asks the player for a cost` also compares the decision's resume. Expected frames are wrapped in `Next.Run`. `says its id version outcomes and content kinds` loses its `kinds` |
 | `story.scene.Rules` | the three results are `…<SystemEvent, SystemFrame, Resume<SystemFrame>>`: any system's, by covariance |
 | `story.frame.StoryResult` | `systemFrames` is a `List<Next<SystemFrame, Resume<SystemFrame>>>`: a story frame can no longer be put there, nor a frame that is no system's |
 | `story.frame.StoryDecision.Asked`, `offer` | the decision is a `Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>`; its resume refuses a choice that was not on offer (below) |
@@ -3823,12 +3823,12 @@ Kernel 66 (was 55), story 111, d6 19.
   and with neither, before what the requirement lacks),
   `every plugin of the run must be written for this sdk` (11),
   `the plugins of a run name one installed system of a version each accepts` (22) and
-  `everything in the way is found in the order typescript finds it` (6: every kind of finding at once, three ways).
+  `everything in the way is found in the order it is looked for` (6: every kind of finding at once, three ways).
   `noTwoInstalledPluginsShareAnId` (point 6) and `aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges`.
   A selection is compared as `Seen`: the ids in load order and the system's id and version, or the findings.
 - `PluginManifestTest.keeps its requirements as written when the callers list changes` (1).
 - `VersionTest.ranges are equal when written with the same numbers` (1).
-- `D6SystemTest.says what the typescript fixture says it is` also compares the version.
+- `D6SystemTest.says its id version outcomes and content kinds` also compares the version.
 - The kernel's tests name no rule system: the systems of `SelectionTest` are `coins`, `tiles`, `cards`, `runes` and
   `zones`.
 
@@ -4083,7 +4083,7 @@ Kernel 74 (was 66), story 112, d6 19.
   references, of the first, a middle and the last entry, one twice),
   `replacements that come back on themselves are found where something leads into them` (10),
   `what a plugin names outside its entries is held to the same rules` (14) and
-  `everything in the way is found in the order typescript finds it` (4: one of every finding, and the order of plugins and of
+  `everything in the way is found in the order it is looked for` (4: one of every finding, and the order of plugins and of
   entries against their ids).
   A result is compared as `Seen`: the name of the entry that plays for every id the row mentions and for one it
   does not, or the findings.
@@ -4122,7 +4122,7 @@ with logic (`ContentEntry` is an interface).
   only what plays, finding nothing.
 
 Every one of the 78 is killed by `LibraryTest`; the test of the group the mutant belongs to is among its killers,
-and `everything in the way is found in the order typescript finds it` kills 58.
+and `everything in the way is found in the order it is looked for` kills 58.
 
 The two that live are equivalent, for one reason: only a declared entry can be replaced (`ReplacesUnknown` comes
 first), so an id nobody declared plays for itself and what plays for a declared id is declared.

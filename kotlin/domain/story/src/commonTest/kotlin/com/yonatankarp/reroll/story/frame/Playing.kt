@@ -90,7 +90,7 @@ internal fun offered(decision: StoryDecision): Any = when (decision) {
 private val FOE_W = requireNotNull(ContentId.parse("a:foe/w"))
 
 /**
- * What a scripted rule system asks for beside its events (scratchpad slice11/oracle-ford-next.ts): a round of the
+ * What a scripted rule system asks for beside its events: a round of the
  * d6 system's, then the d6 system's own cost decision for an encounter "w" with one foe left, then another round.
  */
 internal val ROUND_ASK_ROUND: List<Next<D6Frame, ChooseCost>> = listOf(

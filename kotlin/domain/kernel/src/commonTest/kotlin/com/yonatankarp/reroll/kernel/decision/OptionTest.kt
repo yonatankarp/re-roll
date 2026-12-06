@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class OptionTest {
-    // TypeScript DecisionSchema: an option's label is min(1) (oracle.ts "decision empty label false").
+    // An option's label has at least one character.
     @Test
     fun `needs a label the player can read`() {
         // Given

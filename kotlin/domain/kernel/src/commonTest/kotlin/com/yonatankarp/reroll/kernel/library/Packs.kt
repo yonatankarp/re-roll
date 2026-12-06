@@ -7,7 +7,7 @@ import com.yonatankarp.reroll.kernel.selection.id
 import com.yonatankarp.reroll.kernel.selection.plugin
 import com.yonatankarp.reroll.kernel.selection.system
 
-/** An installed plugin as the oracle's `p` and `adventure` write one: its manifest, its entries, what else it names. */
+/** An installed plugin as a row of a table writes one: its manifest, its entries, what else it names. */
 internal class Pack(val manifest: PluginManifest, val entries: List<Card>, val named: List<ContentId>)
 
 internal fun pack(
@@ -24,10 +24,10 @@ internal fun built(vararg plays: Pair<String, String?>) = Seen(plays.toMap(), em
 
 internal fun refused(vararg findings: Library.Finding) = Seen(emptyMap(), findings.toList())
 
-/** One row of the oracle: the plugins installed, the plugin asked for, and what TypeScript made of its content. */
+/** One row of a table: the plugins installed, the plugin asked for, and what is to be made of its content. */
 internal class Case(val name: String, val installed: List<Pack>, val requested: String, val expected: Seen)
 
-/** The run of [requested] out of [installed], which every row of the oracle can choose. */
+/** The run of [requested] out of [installed], which every row can choose. */
 internal fun selected(installed: List<Pack>, requested: String): Selection.Selected =
     when (val selection = Selection.of(installed.map { it.manifest }, id(requested), listOf(system("coins", "1.0.0")))) {
         is Selection.Selected -> selection

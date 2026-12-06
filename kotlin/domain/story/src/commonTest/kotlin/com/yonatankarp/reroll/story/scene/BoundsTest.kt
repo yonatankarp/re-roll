@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BoundsTest {
-    // inBounds in engine/story/runtime.ts, asked of a clock at each value from -3 to 6 ("bounds" rows of
-    // oracle-story5.ts). A most below the least is accepted there too, and lets nothing through.
+    // Bounds asked of a clock at each value from -3 to 6. A most below the least can be built, and lets nothing
+    // through.
     @Test
     fun `both ends are let through`() {
         // Given

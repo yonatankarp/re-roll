@@ -27,9 +27,7 @@ import com.yonatankarp.reroll.story.scene.Faction
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Each verdict is what validateAdventure reports for the same adventure (oracle-story6.ts, section
-// "DuplicateIdsTest", the row named in each comment): its `duplicate id "hale"` among the NPCs is
-// Duplicate.Npc(hale) here.
+// What is found of each adventure: a duplicate id "hale" among the NPCs is Duplicate.Npc(hale) here.
 class DuplicateIdsTest {
     // "npcs …" rows: the id taken first, in the middle and last; found once for each time it comes again, in the
     // order they come, so three of one id are two findings and two ids repeating by turns are found by turns.
@@ -55,8 +53,8 @@ class DuplicateIdsTest {
     }
 
     // "every kind" row: in each kind one id taken three times and then another twice, the later-sorting one first,
-    // kind after kind in TypeScript's order. The clocks tide and dusk come again in other factions than their
-    // first, in the order their factions and then each faction's clocks are listed.
+    // kind after kind in the order the kinds are checked. The clocks tide and dusk come again in other factions than
+    // their first, in the order their factions and then each faction's clocks are listed.
     @Test
     fun `every kind of thing is checked`() {
         // Given

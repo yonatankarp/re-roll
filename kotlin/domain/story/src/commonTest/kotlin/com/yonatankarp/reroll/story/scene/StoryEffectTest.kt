@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StoryEffectTest {
-    // StoryEffectSchema's advanceClock: by is min(1) ("by" rows of oracle-story.ts).
+    // A clock is advanced by 1 or more.
     @Test
     fun `a clock only runs forward`() {
         // Given

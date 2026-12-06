@@ -13,8 +13,7 @@ private val YOU = RunSetup.Member(ActorId("player"), "You", RunSetup.Member.Role
 private val ANA = RunSetup.Member(ActorId("ana"), "Ana", RunSetup.Member.Role.Companion)
 
 class RunSetupTest {
-    // A companion's name is `z.string().min(1)` in engine/story/adventure.ts, which refuses only the empty name,
-    // and startRun in engine/run/turn.ts names the player's character "You".
+    // Only the empty name is refused: a name of spaces is a name.
     @Test
     fun `a member needs a name of at least one character`() {
         // Given

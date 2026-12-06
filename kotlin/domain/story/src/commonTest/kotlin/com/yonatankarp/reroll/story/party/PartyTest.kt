@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 private val OWN = listOf(Companion("Ash", "they/them"), Companion("Birch", "she/her"), Companion("Cole", "he/him"))
 
-// The parties the oracle draws from, by the names it gives them. A party that says nothing is of four, from the
+// The parties companions are drawn from, each by a name. A party that says nothing is of four, from the
 // game's own six companions.
 private val PARTIES: Map<String, () -> Party> = mapOf(
     "default" to { Party() },
@@ -35,7 +35,7 @@ private class Drawn(
 private fun drawn(seed: String, party: String, companions: List<Pair<String, Companion>>, rolls: List<Dice.Roll>) =
     Drawn(seed, party, companions, rolls)
 
-// "the companions drawn" rows of oracle-story8.ts, as it prints them for Kotlin.
+// The companions drawn for each seed and party, and the rolls that drew them.
 private val DRAWN = listOf(
     // <drawn>
     drawn(
@@ -148,7 +148,7 @@ private val DRAWN = listOf(
 private fun named(count: Int) = List(count) { Companion("N$it", "they/them") }
 
 class PartyTest {
-    // rollCompanions in engine/story/companions.ts: one roll for each place beside the player's, below the number
+    // One roll for each place beside the player's, below the number
     // of companions not yet drawn, so nobody comes twice; the first drawn is companion-1. A party of one rolls
     // nothing.
     @Test
@@ -167,9 +167,9 @@ class PartyTest {
         assertEquals(expected, actual)
     }
 
-    // "what a party may be" rows: AdventureInfoSchema's `party` (size 1 to 8; companions, when named, at least one
-    // and at least one fewer than the size). TypeScript reports every issue at once and Kotlin the first, in its
-    // own words; null is a party TypeScript accepts. Eight is too many for the game's own six companions.
+    // What a party may be: size 1 to 8; companions, when named, at least one and at least one fewer than the size.
+    // Only the first thing wrong is said; null is a party that can be built. Eight is too many for the game's own
+    // six companions.
     @Test
     fun `a party is of one to eight and names enough companions to fill it`() {
         // Given

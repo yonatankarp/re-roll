@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.kernel.library
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** An entry as the oracle's rule system has them: a [name] of its own, and links, which are its references. */
+/** An entry as the tests' rule system has them: a [name] of its own, and links, which are its references. */
 internal data class Card(
     override val id: ContentId,
     val name: String,

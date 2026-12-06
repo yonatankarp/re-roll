@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What the choice that started the encounter still had to do, by the names the oracle gives each.
+// What the choice that started the encounter still had to do, each by a name.
 private val RESTS: Map<String, List<StoryEffect<GainLuck>>> = mapOf(
     "nothing" to emptyList(),
     "one" to listOf(setFlag("after")),
@@ -32,7 +32,7 @@ private class Ended(val encounter: String, val rest: String, val story: String, 
 private fun ended(encounter: String, rest: String, story: String, vararg effects: StoryEffect<GainLuck>) =
     Ended(encounter, rest, story, effects.toList())
 
-// "after an encounter" rows of oracle-story8.ts, as it prints them for Kotlin: every encounter of the ford's and one it
+// Every encounter of the ford's and one it
 // lacks (bandits), with nothing, one effect, two effects, one effect twice and a goto before an effect still to happen,
 // from stories whose last encounter was won, lost, fled, fled and then won, or never was.
 private val ENDED = listOf(
@@ -332,14 +332,14 @@ private val ENDED = listOf(
     // </ended>
 )
 
-// Every expected value is what runAfterEncounter in engine/story/runtime.ts gives for the ford of Ford.kt.
+// Every expected value is what the end of an encounter sets off in the ford of Ford.kt.
 class AfterEncounterTest {
     // What the choice planned next assumes a win, so only a win carries on with it, and then the adventure's own
-    // victory follows, its goto replacing the choice's. A story in which no encounter has ended reads as a win, as
-    // TypeScript's `default:` does. A defeat does what the adventure wrote for it, or nothing. A flight does what
+    // victory follows, its goto replacing the choice's. A story in which no encounter has ended reads as a win.
+    // A defeat does what the adventure wrote for it, or nothing. A flight does what
     // the adventure wrote, or else goes back into the scene the story stands in, wherever that is, and does nothing
     // from nowhere. The last encounter to end is the one that counts. An encounter the adventure lacks has nothing
-    // planned. TypeScript runs an empty frame where nothing happens; here no frame is asked for.
+    // planned. Where nothing happens no frame is asked for.
     @Test
     fun `how the encounter ended decides what the story does next`() {
         // Given

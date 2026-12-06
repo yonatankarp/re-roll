@@ -9,9 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ChoiceTest {
-    // DirectChoiceSchema's and CheckChoiceSchema's label: min(1) ("direct label", "check label" rows of
-    // oracle-story7b.ts). Kotlin is stricter in one way, on purpose: TypeScript takes " ", and the kernel's Option
-    // takes no blank label, so a choice that could be labelled " " could never be offered.
+    // A direct choice's and a check choice's label. The kernel's Option takes no blank label, so a choice that
+    // could be labelled " " could never be offered.
     @Test
     fun `a choice of either kind needs a label to be read by`() {
         // Given

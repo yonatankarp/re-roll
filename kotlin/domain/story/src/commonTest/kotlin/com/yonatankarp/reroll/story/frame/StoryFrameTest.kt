@@ -9,8 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StoryFrameTest {
-    // effectsFrame in engine/story/runtime.ts ("goto goes last" rows of oracle-story7.ts; tests/engine.test.ts
-    // "applies a goto only after the choice's other effects, and the last one wins").
+    // A goto is applied only after the choice's other effects, and the last one wins.
     @Test
     fun `a goto waits for everything else and only the last one lands`() {
         // Given

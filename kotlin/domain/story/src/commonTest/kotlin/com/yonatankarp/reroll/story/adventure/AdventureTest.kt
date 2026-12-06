@@ -112,12 +112,10 @@ private infix fun Reference.from(origin: ReferenceOrigin) = UnknownReference(thi
 
 private val HALL = InScene(sceneId("hall"))
 
-// What is found, and in what order, is what validateAdventure in engine/story/adventure.ts reports for the same
-// adventure (oracle-story6.ts, section "AdventureTest", the row named in each comment): its `unknown clock "x13"` is
-// aClock("x13") here. Where each comes from is the part the test data puts it in, which TypeScript only gives as a
-// file name.
+// What is found of each adventure, and in what order: an unknown clock "x13" is aClock("x13") here. Where each comes
+// from is the part the test data puts it in.
 class AdventureTest {
-    // AdventureInfoSchema: a resource is min(0) ("resources" rows).
+    // A resource starts at 0 or more.
     @Test
     fun `no resource starts below nothing`() {
         // Given
@@ -200,15 +198,15 @@ class AdventureTest {
         assertEquals(expectedAlone, actualAlone)
     }
 
-    // "everything wrong at once" row: every rule broken in one adventure, and every finding reported, in
-    // TypeScript's order. Ids taken twice of each kind (the second cellar, finch, dread, house, knock, ghost, omen
+    // Every rule broken in one adventure, and every finding reported, in the order the checks are made.
+    // Ids taken twice of each kind (the second cellar, finch, dread, house, knock, ghost, omen
     // and b1); an unknown name, numbered as written, in every place an adventure can name something, at the start,
     // in the middle and at the end of each list, three of them (x7, x12, x18) twice; two checks that miss, repeat
     // and invent outcomes, standing between their condition's names and their results'; a tower and a shore nothing
     // leads to, the tower pointing back at the hall; and no ending but that shore. The middle beat's scene is known
     // and its condition is not.
     @Test
-    fun `finds everything wrong at once in the order typescript does`() {
+    fun `finds everything wrong at once in the order it looks`() {
         // Given
         val dread = InClock(clockId("dread"))
         val omen = InVariant(variantId("omen"))
@@ -326,10 +324,9 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "inexact encounters" row: an encounter's id is the system's text, compared as written.
-    // Kotlin is looser than TypeScript in one way, on purpose: the effect names an encounter by the kernel's
-    // Encounter.Id, which a system may fill with any text, where StoryEffectSchema wants a slug and so could never
-    // start "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
+    // An encounter's id is the system's text, compared as written. The effect names an encounter by the kernel's
+    // Encounter.Id, which a system may fill with any text and need not be a slug, so an effect can start
+    // "Road Side".
     @Test
     fun `an encounter is known by its exact id`() {
         // Given
@@ -345,9 +342,8 @@ class AdventureTest {
     }
 
     // "repeated parts" row: a part listed twice is a duplicate, and is still checked twice, down to one effect or
-    // one leaf used twice and one list of effects under all three results of a check. The one difference:
-    // TypeScript keeps encounter outcomes by id, so it reports x3 once where Kotlin, which leaves duplicate ids to
-    // their own check, reports it for each listing.
+    // one leaf used twice and one list of effects under all three results of a check. Duplicate ids are left to
+    // their own check, so x3 is reported for each listing of its encounter.
     @Test
     fun `a part listed twice is checked twice`() {
         // Given
@@ -396,9 +392,8 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "encounters b, 1" row, where Kotlin differs on purpose. TypeScript reports x2 before x1: it keeps encounter
-    // outcomes in a JavaScript object, which lists a key that looks like a number first. Kotlin keeps the
-    // encounters as the adventure listed them.
+    // The encounters are kept as the adventure listed them, an id that looks like a number no sooner than another:
+    // x1 is reported before x2.
     @Test
     fun `encounters are checked in the order listed`() {
         // Given
@@ -416,8 +411,8 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "flag …" rows: validateAdventure asks nothing of a flag, wherever it
-    // stands among the leaves, and still reports the leaves around it.
+    // "flag …" rows: nothing is asked of a flag, wherever it
+    // stands among the leaves, and the leaves around it are still reported.
     @Test
     fun `a flag is never declared`() {
         // Given
@@ -445,8 +440,8 @@ class AdventureTest {
         assertEquals(expectedInABeat, actualInABeat)
     }
 
-    // "what a flag, a system effect and a system predicate name" rows of oracle-story7.ts: validateAdventure looks
-    // none of them up among the adventure's own things, wherever each stands, and still reports what is around it.
+    // What a flag, a system effect and a system predicate name is looked up nowhere among the adventure's own
+    // things, wherever each stands, and what is around it is still reported.
     @Test
     fun `a flag set and what only the rule system knows name nothing of the adventures`() {
         // Given
@@ -489,8 +484,8 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "what a scene's other texts name" rows of oracle-story7b.ts: validateAdventure looks up what each other
-    // text's condition asks about, like a choice's, before the scene's choices and scene by scene; a flag and a
+    // What each of a scene's other texts' conditions asks about is looked up,
+    // like a choice's, before the scene's choices and scene by scene; a flag and a
     // system predicate name nothing. The unknown name stands first, in the middle and last among known ones.
     @Test
     fun `what a scene reads as instead names only what the adventure declares`() {
@@ -560,8 +555,8 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // tests/loader.test.ts, "loads both sample adventures with the test system": goblin-ambush and haunted-house
-    // of tests/fixtures/adventures, with the d6 system's own effect and predicate where the fixtures use them.
+    // The two sample adventures, goblin-ambush and haunted-house, with the d6 system's own effect and predicate
+    // where they use them.
     @Test
     fun `each fixture adventure is built`() {
         // Given
@@ -692,7 +687,7 @@ class AdventureTest {
     }
 
     // The ford's beats and encounters, read by the director and by an encounter's start after the caller's lists
-    // have changed ("on the bank, luck null, die 2" and "mob @ on the bank" rows of oracle-story8.ts). With the
+    // have changed. With the
     // caller's beats the storm would weigh 5 and the toll would be gone, so the die would be asked below 5 and the
     // storm would fire; with the caller's encounters the mob would have nothing planned.
     @Test

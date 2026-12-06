@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CompanionTest {
-    // "companion ..." rows of oracle-story8.ts: AdventureInfoSchema's `name` and `pronouns` are `min(1)`, so a
-    // space is taken. Null is a companion TypeScript accepts.
+    // A companion's name and pronouns have at least one character each, so a space is taken. Null is a companion
+    // that can be built.
     @Test
     fun `a companion has a name and pronouns`() {
         // Given

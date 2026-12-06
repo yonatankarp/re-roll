@@ -16,8 +16,8 @@ private fun decision(
 private fun Decision<*, *>.acceptsEach(vararg answers: String) = answers.associateWith { accepts(Option.Id(it)) }
 
 class DecisionTest {
-    // No options and an empty id are refused by the TypeScript DecisionSchema (oracle.ts "decision" rows). Duplicate
-    // option ids are a rule the Kotlin design adds: an answer must name one option.
+    // A decision needs an id and at least one option. Duplicate option ids are refused too: an answer must name one
+    // option.
     @Test
     fun `refuses a decision nobody could answer`() {
         // Given
@@ -63,7 +63,7 @@ class DecisionTest {
         assertEquals(expected, actual)
     }
 
-    // step() in engine/run/turn.ts: an answer must be the id of one of the decision's options.
+    // An answer must be the id of one of the decision's options.
     @Test
     fun `accepts only the id of one of its options`() {
         // Given
@@ -77,8 +77,8 @@ class DecisionTest {
         assertEquals(expected, actual)
     }
 
-    // TypeScript adds the answer to the resume frame; here the resume is handed the answer and makes the frame,
-    // which comes back as the resume's own class of frame and not as any frame.
+    // The resume is handed the answer and makes the frame, which comes back as the resume's own class of frame and
+    // not as any frame.
     @Test
     fun `an accepted answer becomes the resumes frame`() {
         // Given

@@ -10,9 +10,8 @@ import kotlin.test.assertSame
 
 private fun option(weight: Int = 1) = Variant.Option(weight, effects(goto("hall")))
 
-// Verdicts from the "variant" rows of oracle-story.ts.
 class VariantTest {
-    // VariantSchema: options is min(2).
+    // A variant has at least two options.
     @Test
     fun `needs two options`() {
         // Given
@@ -32,7 +31,7 @@ class VariantTest {
         assertEquals(expected, actual)
     }
 
-    // VariantSchema: an option's weight is positive.
+    // An option's weight is positive.
     @Test
     fun `an options weight is positive`() {
         // Given
