@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d6.ts (weaponProficient with the srd52 classes).
 class WeaponTrainingTest {
     private val fighter = SrdTraining.fighterWeapons
     private val rogue = SrdTraining.rogueWeapons
@@ -14,7 +13,7 @@ class WeaponTrainingTest {
     private class Trained(val training: WeaponTraining, val weapons: List<String>)
 
     @Test
-    fun eachClassIsProficientWithTheWeaponsTheTypeScriptGameSays() {
+    fun `each class is proficient with the weapons its training covers`() {
         // Given: for each class, the SRD weapons it is proficient with, in the content's order of names
         val table = listOf(
             Trained(fighter, listOf(
@@ -49,9 +48,9 @@ class WeaponTrainingTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game ignores a limit on martial weapons when the class has none (oracle, made-up class).
+    // A limit on martial weapons means nothing to a made-up class trained in none.
     @Test
-    fun aLimitOnMartialWeaponsGivesNoneWithoutTheCategory() {
+    fun `a limit on martial weapons gives none without the category`() {
         // Given
         val training = WeaponTraining(setOf(Weapon.Category.Simple), setOf(Weapon.Property.Finesse))
         val table = listOf(
@@ -70,7 +69,7 @@ class WeaponTrainingTest {
     }
 
     @Test
-    fun noTrainingCoversNoWeapon() {
+    fun `no training covers no weapon`() {
         // Given
         val training = WeaponTraining(emptySet(), null)
         val expected = emptyList<String>()
@@ -83,7 +82,7 @@ class WeaponTrainingTest {
     }
 
     @Test
-    fun theTrainingKeepsWhatItWasGiven() {
+    fun `the training keeps what it was given`() {
         // Given: a Rogue's training, its sets changed after it is made
         val categories = mutableSetOf(Weapon.Category.Simple, Weapon.Category.Martial)
         val properties = mutableSetOf(Weapon.Property.Finesse)
@@ -100,7 +99,7 @@ class WeaponTrainingTest {
     }
 
     @Test
-    fun anEmptyLimitOnMartialWeaponsCannotBeBuilt() {
+    fun `an empty limit on martial weapons cannot be built`() {
         // Given
         val expected = "A limit on martial weapons names at least one property"
 

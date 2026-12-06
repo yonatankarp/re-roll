@@ -3,12 +3,11 @@ package com.yonatankarp.reroll.dnd.grid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4b.ts (directionName).
 class DirectionTest {
     private class Row(val origin: Square, val aim: Square, val expected: Direction?)
 
     @Test
-    fun aNeighbourLiesInOneOfEightDirectionsAndNoOtherSquareInAny() {
+    fun `a neighbour lies in one of eight directions and no other square in any`() {
         // Given
         val table = listOf(
             Row(Square(2, 2), Square(2, 1), expected = Direction.North),

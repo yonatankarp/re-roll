@@ -5,13 +5,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (openedCorners, cutsCorner), which printed
-// the table. The corners are opened by Terrain.opening, on walls: tested here with the walls they change.
+// The corners are opened by Terrain.opening, on walls: tested here with the walls they change.
 class WallsTest {
     private class Row(val rows: List<String>, val expected: Set<Corner>)
 
     @Test
-    fun cornersAreOpenedRoundByRoundUntilThePartyCanWalkToAFoe() {
+    fun `corners are opened round by round until the party can walk to a foe`() {
         // Given: # walls, P the party's start squares, F the foes'
         val table = listOf(
             Row(listOf("P..#.", "..#..", ".#...", "#...F"), expected = setOf(Corner(3, 1), Corner(2, 2), Corner(1, 3))),
@@ -71,7 +70,7 @@ class WallsTest {
     // "P#F/#.." opens the corner at 1,1 (the table above). A corner opened before, here one no wall is at, is not
     // carried over: a fight opens corners on the map's walls as they were drawn.
     @Test
-    fun cornersAreOpenedOnTheWallsAloneWhateverWasOpenedBefore() {
+    fun `corners are opened on the walls alone whatever was opened before`() {
         // Given
         val rows = listOf("P#F", "#..")
         val before = terrainOf(rows, openCorners = setOf(Corner(2, 1)))
@@ -85,9 +84,9 @@ class WallsTest {
     }
 
     // The step from 0,0 to 1,1 between walls at 1,0 and 0,1 cuts their corner, and does not once the corner at 1,1
-    // is opened: the oracle's "s#/#." rows.
+    // is opened.
     @Test
-    fun whatIsAddedToTheSetsItWasBuiltFromLaterChangesNothing() {
+    fun `what is added to the sets it was built from later changes nothing`() {
         // Given
         val squares = mutableSetOf(Square(1, 0), Square(0, 1))
         val openCorners = mutableSetOf<Corner>()
@@ -104,7 +103,7 @@ class WallsTest {
     }
 
     @Test
-    fun aStepThatIsNotToANeighbouringSquareIsRefused() {
+    fun `a step that is not to a neighbouring square is refused`() {
         // Given
         val walls = wallsOf(listOf("..."), "#")
         val expected = "A step goes to a neighbouring square, not from Square(x=0, y=0) to Square(x=2, y=0)"
@@ -117,7 +116,7 @@ class WallsTest {
     }
 
     @Test
-    fun aCornerOnTheGridsTopOrLeftEdgeCannotBeBuilt() {
+    fun `a corner on the grids top or left edge cannot be built`() {
         // Given
         val refused = listOf(0 to 1, 1 to 0, -1 to 3)
         val expected = listOf(

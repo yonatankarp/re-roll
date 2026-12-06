@@ -3,10 +3,9 @@ package com.yonatankarp.reroll.dnd.damage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d3.ts (concentrationDc).
 class ConcentrationTest {
     @Test
-    fun theDcIsHalfTheDamageButAtLeastTenAndAtMostThirty() {
+    fun `the dc is half the damage but at least ten and at most thirty`() {
         // Given
         val table = listOf(
             -5 to 10, -4 to 10, -3 to 10, -2 to 10, -1 to 10, 0 to 10, 1 to 10, 2 to 10, 3 to 10, 4 to 10, 5 to 10, 6 to

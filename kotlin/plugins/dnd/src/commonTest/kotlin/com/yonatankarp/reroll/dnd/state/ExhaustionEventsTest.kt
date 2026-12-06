@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
-import com.yonatankarp.reroll.kernel.system.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -9,7 +10,7 @@ class ExhaustionEventsTest {
     fun `a level of exhaustion below the sixth is only the change`() {
         // Given
         val rested = hero()
-        val expected = listOf(DndEvent.ExhaustionChanged(HERO, 1))
+        val expected = listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 1)))
 
         // When
         val actual = rested.exhaustionEvents(1)
@@ -23,9 +24,9 @@ class ExhaustionEventsTest {
         // Given
         val worn = hero(exhaustion = 5)
         val expected = listOf(
-            DndEvent.ExhaustionChanged(HERO, 1),
-            DndEvent.ExhaustedToDeath(HERO),
-            NarrativeEvent.ActorDefeated(HERO),
+            Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 1)),
+            Occurrence.Own(DndEvent.ExhaustedToDeath(HERO)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(HERO)),
         )
 
         // When
@@ -40,9 +41,9 @@ class ExhaustionEventsTest {
         // Given
         val tired = hero(exhaustion = 4)
         val expected = listOf(
-            DndEvent.ExhaustionChanged(HERO, 5),
-            DndEvent.ExhaustedToDeath(HERO),
-            NarrativeEvent.ActorDefeated(HERO),
+            Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 5)),
+            Occurrence.Own(DndEvent.ExhaustedToDeath(HERO)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(HERO)),
         )
 
         // When
@@ -56,7 +57,7 @@ class ExhaustionEventsTest {
     fun `levels that stop one short of the sixth are only the change`() {
         // Given
         val tired = hero(exhaustion = 3)
-        val expected = listOf(DndEvent.ExhaustionChanged(HERO, 2))
+        val expected = listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 2)))
 
         // When
         val actual = tired.exhaustionEvents(2)
@@ -70,8 +71,8 @@ class ExhaustionEventsTest {
         // Given
         val worn = hero(exhaustion = 5)
         val expected = listOf(
-            listOf(DndEvent.ExhaustionChanged(HERO, 0)),
-            listOf(DndEvent.ExhaustionChanged(HERO, -1)),
+            listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 0))),
+            listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, -1))),
         )
 
         // When
@@ -85,7 +86,7 @@ class ExhaustionEventsTest {
     fun `a creature already at six levels does not die of exhaustion again`() {
         // Given
         val spent = hero(exhaustion = 6)
-        val expected = listOf(DndEvent.ExhaustionChanged(HERO, 1))
+        val expected = listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 1)))
 
         // When
         val actual = spent.exhaustionEvents(1)
@@ -98,7 +99,7 @@ class ExhaustionEventsTest {
     fun `a creature already dead of its wounds does not die of exhaustion`() {
         // Given
         val dead = hero(hp = 0, failures = 3, exhaustion = 5)
-        val expected = listOf(DndEvent.ExhaustionChanged(HERO, 1))
+        val expected = listOf(Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 1)))
 
         // When
         val actual = dead.exhaustionEvents(1)
@@ -112,9 +113,9 @@ class ExhaustionEventsTest {
         // Given
         val dying = hero(hp = 0, exhaustion = 5)
         val expected = listOf(
-            DndEvent.ExhaustionChanged(HERO, 1),
-            DndEvent.ExhaustedToDeath(HERO),
-            NarrativeEvent.ActorDefeated(HERO),
+            Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 1)),
+            Occurrence.Own(DndEvent.ExhaustedToDeath(HERO)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(HERO)),
         )
 
         // When
@@ -129,9 +130,9 @@ class ExhaustionEventsTest {
         // Given
         val rested = hero()
         val expected = listOf(
-            DndEvent.ExhaustionChanged(HERO, 7),
-            DndEvent.ExhaustedToDeath(HERO),
-            NarrativeEvent.ActorDefeated(HERO),
+            Occurrence.Own(DndEvent.ExhaustionChanged(HERO, 7)),
+            Occurrence.Own(DndEvent.ExhaustedToDeath(HERO)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(HERO)),
         )
 
         // When

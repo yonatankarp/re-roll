@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.grid
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // A test draws its map as one string per row and one character per square, and says which characters it means.
 
@@ -35,6 +35,15 @@ fun terrainOf(
 fun drawn(grid: GridSize, code: (Square) -> Char): List<String> =
     (0 until grid.height).map { y -> (0 until grid.width).joinToString("") { x -> code(Square(x, y)).toString() } }
 
+/** The [field] with # on each square the area covers and @ on its [caster] where the area leaves the caster out. */
+fun Area.drawnOn(field: GridSize, caster: Square): List<String> = drawn(field) { square ->
+    when {
+        square in this -> '#'
+        square == caster -> '@'
+        else -> '.'
+    }
+}
+
 /** Cover as a map draws it: 0 none, 2 half, 5 three-quarters, T total. */
 fun Cover.code(): Char = when (this) {
     Cover.None -> '0'
@@ -61,6 +70,12 @@ fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>
         is Battlemap.Result.Built -> result.battlemap
         is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
     }
+
+/** What was found wrong with a map as written: nothing when it was built. */
+fun Battlemap.Result.findings(): List<Battlemap.Finding> = when (this) {
+    is Battlemap.Result.Built -> emptyList()
+    is Battlemap.Result.Refused -> findings
+}
 
 /** So many creatures, named [prefix]1, [prefix]2 and so on. */
 fun actors(prefix: String, count: Int): List<ActorId> = List(count) { ActorId("$prefix${it + 1}") }

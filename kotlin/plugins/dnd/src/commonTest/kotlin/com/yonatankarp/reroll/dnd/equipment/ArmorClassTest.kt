@@ -14,9 +14,9 @@ import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.studdedLeatherArmor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d6.ts (deriveStats(...).ac and .untrainedArmor for
-// the rogue, cleric and wizard pregens and the fighter with Archery for Defense, at several Dexterity scores and in
-// several kinds of armour, some giving less than 10 plus Dexterity would; and the made-up smallest armour and shield).
+// The Armor Class, and whether the armour is untrained, of the rogue, cleric and wizard pregens and the fighter with
+// Archery for Defense, at several Dexterity scores and in several kinds of armour, some giving less than 10 plus
+// Dexterity would; and of the made-up smallest armour and shield.
 class ArmorClassTest {
     private val fighter = SrdTraining.fighterArmor
     private val rogue = SrdTraining.rogueArmor
@@ -33,7 +33,7 @@ class ArmorClassTest {
     )
 
     @Test
-    fun armourShieldAndDexterityGiveTheArmorClassTheTypeScriptGameGives() {
+    fun `armour shield and dexterity give the armor class`() {
         // Given: the training, the Dexterity score, what is worn, the Armor Class, whether the armour is untrained
         val table = listOf(
             Worn(rogue, 10, null, null, ac = 10, untrained = false),
@@ -170,7 +170,7 @@ class ArmorClassTest {
     }
 
     @Test
-    fun theTrainingKeepsTheTypesItWasGiven() {
+    fun `the training keeps the types it was given`() {
         // Given: light armour only, the set changed after the training is made
         val types = mutableSetOf(Armor.Type.Light)
         val training = ArmorTraining(types, shields = false)
@@ -185,7 +185,7 @@ class ArmorClassTest {
     }
 
     @Test
-    fun theSmallestArmourDexterityCapAndShieldWork() {
+    fun `the smallest armour dexterity cap and shield work`() {
         // Given: a Cleric in made-up armour of base 1 (light), base 12 letting in no Dexterity (medium), and with a
         // shield of +1; the Dexterity score, then the Armor Class
         val thinnest = Armor(Armor.Type.Light, 1, Armor.Dexterity.Added)

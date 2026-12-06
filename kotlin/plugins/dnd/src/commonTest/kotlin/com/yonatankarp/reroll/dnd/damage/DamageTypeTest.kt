@@ -3,10 +3,9 @@ package com.yonatankarp.reroll.dnd.damage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d3.ts (DAMAGE_TYPES).
 class DamageTypeTest {
     @Test
-    fun thereAreThirteenTypesOfDamage() {
+    fun `there are thirteen types of damage`() {
         // Given
         val expected = listOf(
             "Acid", "Bludgeoning", "Cold", "Fire", "Force", "Lightning", "Necrotic", "Piercing", "Poison", "Psychic",

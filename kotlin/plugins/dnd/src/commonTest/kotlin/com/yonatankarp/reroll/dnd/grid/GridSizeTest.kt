@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (nearestOpen), which printed the table.
 class GridSizeTest {
     private class Near(
         val rows: List<String>,
@@ -14,7 +13,7 @@ class GridSizeTest {
     )
 
     @Test
-    fun aGridWithNoSquaresCannotBeBuilt() {
+    fun `a grid with no squares cannot be built`() {
         // Given
         val refused = listOf(0 to 1, 1 to 0, -1 to 5)
         val expected = listOf(
@@ -31,7 +30,7 @@ class GridSizeTest {
     }
 
     @Test
-    fun theNearestOpenSquareIsTheFirstFoundRingByRing() {
+    fun `the nearest open square is the first found ring by ring`() {
         // Given: o and O are taken squares, and the search starts from `from`
         val table = listOf(
             Near(listOf("s.."), from = Square(0, 0), expected = Square(0, 0)),

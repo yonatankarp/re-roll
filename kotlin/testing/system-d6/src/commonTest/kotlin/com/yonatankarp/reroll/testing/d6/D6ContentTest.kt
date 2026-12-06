@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.testing.d6
 
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -9,21 +9,23 @@ import kotlin.test.assertFailsWith
 private fun id(text: String) = requireNotNull(ContentId.parse(text))
 
 class D6ContentTest {
-    // EncounterSchema in tests/fixtures/system-d6/index.ts: foes is min(1).
+    // An encounter has at least one foe.
     @Test
-    fun anEncounterNeedsAFoe() {
+    fun `an encounter needs a foe`() {
         // Given
         val expected = "Encounter roadside needs a foe"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { D6Encounter(Encounter.Id("roadside"), emptyList()) }
+        val actual = assertFailsWith<IllegalArgumentException> {
+            D6Encounter(Encounter.Id("roadside"), emptyList())
+        }.message
 
         // Then
-        assertEquals(expected, actual.message)
+        assertEquals(expected, actual)
     }
 
     @Test
-    fun anEncounterKeepsItsFoesWhenTheCallersListChanges() {
+    fun `an encounter keeps its foes when the callers list changes`() {
         // Given
         val foes = mutableListOf(id("a:foe/x"))
         val encounter = D6Encounter(Encounter.Id("roadside"), foes)
@@ -37,9 +39,38 @@ class D6ContentTest {
         assertEquals(expected, actual)
     }
 
-    // The fixture's schemas: gainLuck's amount and hasLuck's atLeast are both min(1).
+    // What an encounter names is its foes, each as often and in the order it lists them.
     @Test
-    fun luckIsCountedFromOne() {
+    fun `an encounter names its foes`() {
+        // Given
+        val roadside = D6Encounter(
+            Encounter.Id("roadside"),
+            listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/bandit")),
+        )
+        val expected = listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/bandit"))
+
+        // When
+        val actual = roadside.references
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `gaining luck names no content`() {
+        // Given
+        val expected = emptyList<ContentId>()
+
+        // When
+        val actual = GainLuck(2).references
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // GainLuck's amount and HasLuck's atLeast are both 1 or more.
+    @Test
+    fun `luck is counted from one`() {
         // Given
         val expectedGains = mapOf(
             0 to "Luck is gained one or more at a time, not 0",

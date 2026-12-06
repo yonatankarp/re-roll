@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.grid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (placeOnMap), which printed the tables.
 class PlacementOnMapTest {
     private class Listed(
         val grid: GridSize,
@@ -22,7 +21,7 @@ class PlacementOnMapTest {
     )
 
     @Test
-    fun creaturesTakeTheirStartSquaresAndTheRestTheNearestOpenOneToTheLast() {
+    fun `creatures take their start squares and the rest the nearest open one to the last`() {
         // Given: # is taken, 1 to 9 are the party's start squares in order and a to i the foes', who are placed second
         val table = listOf(
             Placed(
@@ -176,7 +175,7 @@ class PlacementOnMapTest {
     }
 
     @Test
-    fun aTakenStartIsPassedOverAndAStartOffTheGridIsTakenAsListed() {
+    fun `a taken start is passed over and a start off the grid is taken as listed`() {
         // Given: the creatures p1, p2… in order, each with the start listed at its place
         val table = listOf(
             Listed(

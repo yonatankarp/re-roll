@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.grid
 
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** A fight's map: the ground, and the squares each side starts on. Built only by [Battlemap.of]. */
 class Battlemap private constructor(
@@ -53,7 +53,7 @@ class Battlemap private constructor(
         /**
          * Reads a map from one string per row and one code per square: # a wall, ~ difficult terrain, h half cover,
          * t three-quarters cover, and . d x w ground that is open as far as walking and cover go. Gives the map, or
-         * everything wrong with it in the order the TypeScript game reports it. Whether the party can walk to the
+         * everything wrong with it, in the order it is checked. Whether the party can walk to the
          * monsters is asked only of a map 2 to 60 squares each way.
          */
         fun of(columns: Int, rows: Int, codes: List<String>, party: List<Square>, monsters: List<Square>): Result {

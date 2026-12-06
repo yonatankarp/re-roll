@@ -12,12 +12,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d5.ts (evaluateFormula over FormulaSchema).
 class FormulaTest {
     private fun of(vararg terms: Term) = Formula(0, terms.toList(), null)
 
     @Test
-    fun anAbilityTermAddsThatAbilitysModifierAndNoOther() {
+    fun `an ability term adds that abilitys modifier and no other`() {
         // Given: one score changed at a time; the others are 13, 7, 16, 4, 21 and 11 in the rules' order
         val scores = listOf(1, 2, 3, 8, 9, 10, 11, 12, 15, 19, 20, 29, 30)
         val modifiers = listOf(-5, -4, -4, -1, -1, 0, 0, 1, 2, 4, 5, 9, 10)
@@ -41,7 +40,7 @@ class FormulaTest {
     }
 
     @Test
-    fun theProficiencyTermAddsTheCreaturesBonusEachTimeItIsWritten() {
+    fun `the proficiency term adds the creatures bonus each time it is written`() {
         // Given: 1 plus proficiency twice, at least 6, for proficiency +2 to +9
         val formula = Formula(1, listOf(Term.Proficiency, Term.Proficiency), 6)
         val table = listOf(2 to 6, 3 to 7, 4 to 9, 5 to 11, 6 to 13, 7 to 15, 8 to 17, 9 to 19)
@@ -55,7 +54,7 @@ class FormulaTest {
     }
 
     @Test
-    fun aClassLevelIsTakenWholeOrHalfRoundedUpThenMultiplied() {
+    fun `a class level is taken whole or half rounded up then multiplied`() {
         // Given: Fighter levels 0 to 20 beside 7 Cleric levels; whole, five times, half rounded up, half three times
         val terms = listOf(
             Term.ClassLevel(fighter, Portion.Whole, 1),
@@ -96,7 +95,7 @@ class FormulaTest {
     }
 
     @Test
-    fun aScalingTermAddsItsValueOrNothingWhenTheCreatureHasNone() {
+    fun `a scaling term adds its value or nothing when the creature has none`() {
         // Given
         val numbers = FakeNumbers(
             scaling = mapOf(
@@ -117,8 +116,8 @@ class FormulaTest {
     }
 
     @Test
-    fun theSpellSaveDcTermAddsTheCreaturesDc() {
-        // Given: -2 plus the DC, at least 10, for the DCs TypeScript's spellSaveDc gives its five creatures
+    fun `the spell save dc term adds the creatures dc`() {
+        // Given: -2 plus the DC, at least 10, for the spell save DCs of five creatures
         val formula = Formula(-2, listOf(Term.SpellSaveDc), 10)
         val table = listOf(13 to 11, 14 to 12, 9 to 10, 10 to 10, 21 to 19)
         val expected = table.map { (_, value) -> value }
@@ -131,7 +130,7 @@ class FormulaTest {
     }
 
     @Test
-    fun theBaseAndEveryTermAddUpAndTheMinimumComesLast() {
+    fun `the base and every term add up and the minimum comes last`() {
         // Given: STR 16, DEX 8, CON 14, INT 6, WIS 17, CHA 3, proficiency +3, DC 14, Fighter 3, Cleric 5, Wizard 1
         val numbers = FakeNumbers(
             abilities = abilityScores(16, 8, 14, 6, 17, 3),
@@ -186,7 +185,7 @@ class FormulaTest {
     }
 
     @Test
-    fun theShippedFormulasComeToWhatTheTypeScriptGameGivesForEachPregen() {
+    fun `the shipped formulas come to their values for each pregen`() {
         // Given: for the level 3 fighter, cleric and wizard
         val table = listOf(
             SrdFormulas.secondWindUses to listOf(2, 0, 0),
@@ -212,7 +211,7 @@ class FormulaTest {
     }
 
     @Test
-    fun theTermsAreKeptAsTheyWereGiven() {
+    fun `the terms are kept as they were given`() {
         // Given
         val terms = mutableListOf<Term>(Term.Proficiency)
         val formula = Formula(0, terms, null)
@@ -227,7 +226,7 @@ class FormulaTest {
     }
 
     @Test
-    fun aClassLevelCountedNoTimesOrFewerCannotBeBuilt() {
+    fun `a class level counted no times or fewer cannot be built`() {
         // Given
         val table = listOf(
             0 to "A class level is counted at least once, not 0 times",

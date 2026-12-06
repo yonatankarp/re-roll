@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.kernel.version
 
 // shortcut: only exact x.y.z versions and caret ranges, upgrade to a semver library if plugins need more.
-class CaretRange private constructor(private val parts: List<Int>) {
+// A range is what was written: ^1 and ^1.0 accept the same versions and are not equal.
+@ConsistentCopyVisibility
+data class CaretRange private constructor(private val parts: List<Int>) {
     fun accepts(version: Version): Boolean {
         val wantMinor = parts.getOrElse(1) { 0 }
         val wantPatch = parts.getOrElse(2) { 0 }

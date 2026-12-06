@@ -1,12 +1,12 @@
 package com.yonatankarp.reroll.story.finding
 
-import com.yonatankarp.reroll.kernel.system.Encounter
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Variant
 
 /** The part of an adventure that names something, as closely as the adventure can say. */
 sealed interface ReferenceOrigin {
@@ -26,7 +26,7 @@ sealed interface ReferenceOrigin {
     /** The beat's scene or its condition. */
     data class InBeat(val beat: Beat.Id) : ReferenceOrigin
 
-    /** One of the scene's choices. */
+    /** One of the scene's other texts or its choices. */
     data class InScene(val scene: Scene.Id) : ReferenceOrigin
 
     data object StartScene : ReferenceOrigin

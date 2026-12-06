@@ -4,10 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d1.ts (proficiencyBonus).
 class LevelTest {
     @Test
-    fun theProficiencyBonusStepsUpAtLevelsFiveNineThirteenAndSeventeen() {
+    fun `the proficiency bonus steps up at levels five nine thirteen and seventeen`() {
         // Given
         val table = listOf(
             1 to 2, 2 to 2, 3 to 2, 4 to 2, 5 to 3, 6 to 3, 7 to 3, 8 to 3, 9 to 4, 10 to 4,
@@ -23,7 +22,7 @@ class LevelTest {
     }
 
     @Test
-    fun aLevelBelowOneOrAboveTwentyIsNotRead() {
+    fun `a level below one or above twenty is not read`() {
         // Given
         val refused = listOf(0, 21, -1, Int.MIN_VALUE, Int.MAX_VALUE)
         val expected = refused.map<Int, Level?> { null }
@@ -36,7 +35,7 @@ class LevelTest {
     }
 
     @Test
-    fun askingOutrightForALevelThatCannotBeFails() {
+    fun `asking outright for a level that cannot be fails`() {
         // Given
         val expected = "A level is 1 to 20, not 0"
 

@@ -5,8 +5,6 @@ import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.Stats
-import com.yonatankarp.reroll.kernel.content.ContentId
-import kotlin.jvm.JvmInline
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its
@@ -14,7 +12,6 @@ import kotlin.jvm.JvmInline
  * Multiattack sentence is read from.
  */
 class Monster(
-    val id: Id,
     private val armorClass: Int,
     private val hp: Int,
     private val abilities: AbilityScores,
@@ -52,11 +49,6 @@ class Monster(
         init {
             require(name.isNotBlank()) { "An action has a name" }
         }
-    }
-
-    @JvmInline
-    value class Id(private val id: ContentId) {
-        override fun toString(): String = id.toString()
     }
 }
 

@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.health.DeathSave
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
-import com.yonatankarp.reroll.kernel.system.ActorId
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.system.SystemState
 
 /** What the D&D rules keep about a run: its actors, each under its own id. */

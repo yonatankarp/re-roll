@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 class KnownActionTest {
     @Test
-    fun aPrintedActionsPlaceIsNeverBelowTheFirst() {
+    fun `a printed actions place is never below the first`() {
         // Given
         val table = listOf(
             -1 to "A printed action's place is 0 or more, not -1",

@@ -41,9 +41,8 @@ import com.yonatankarp.reroll.dnd.spellcasting.slots
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d7.ts (deriveStats' abilities, maxHp, slots,
-// classLevels, savingThrows and skills; buildAbilities; CharacterBuildSchema's issues; deriveStats' throw for a level
-// a class has no data for).
+// What a build derives: its abilities, hit points, slots, class levels, saving throws and skills; and what is found of
+// a build that cannot be, a level a class has no data for among it.
 class CharacterBuildTest {
     private class Row(val label: String, val build: CharacterBuild.Result, val expected: Derived)
 
@@ -52,7 +51,7 @@ class CharacterBuildTest {
     private class Refused(val label: String, val build: CharacterBuild.Result, val expected: List<Finding>)
 
     @Test
-    fun thePregensAndTheCharactersOfFirstOptionsDeriveWhatTheTypeScriptGameDerivesAtLevelsOneToThree() {
+    fun `the pregens and the characters of first options derive their numbers at levels one to three`() {
         // Given
         val fighterSkills = setOf(Athletics, Intimidation, Perception, Survival, Insight)
         val rogueSkills = setOf(SleightOfHand, Stealth, Perception, Acrobatics, Deception, Investigation, Insight)
@@ -125,7 +124,7 @@ class CharacterBuildTest {
     }
 
     @Test
-    fun aMulticlassBuildCountsEachClassAndTakesSavesFromTheFirstAndSlotsFromTheTableOrTheLastCaster() {
+    fun `a multiclass build counts each class and takes saves from the first and slots from the table or the last caster`() {
         // Given
         val scores = listOf(13, 10, 14, 8, 17, 13)
         val wis = setOf(Wisdom, Charisma)
@@ -227,7 +226,7 @@ class CharacterBuildTest {
     }
 
     @Test
-    fun theConstitutionModifierCountsAtEveryLevelAndCanBringHitPointsBelowOne() {
+    fun `the constitution modifier counts at every level and can bring hit points below one`() {
         // Given
         fun withCon(con: Int, levels: List<LevelEntry>) =
             clericOrigin(levels, base = abilityScores(13, 10, con, 8, 15, 12))
@@ -251,7 +250,7 @@ class CharacterBuildTest {
     }
 
     @Test
-    fun increasesRaiseScoresUpToTheirCapInOrderAndNeverLowerOne() {
+    fun `increases raise scores up to their cap in order and never lower one`() {
         // Given
         val base = intArrayOf(15, 13, 14, 8, 12, 10)
         fun scores(vararg changes: Pair<Ability, Int>): AbilityScores {
@@ -348,7 +347,7 @@ class CharacterBuildTest {
     }
 
     @Test
-    fun aBuildThatCannotBeIsRefusedWithEverythingWrongInOrder() {
+    fun `a build that cannot be is refused with everything wrong in order`() {
         // Given
         val oneLevel = characterClass("test:class/one-level", levels = mapOf(Level.of(1) to SpellSlots.None))
         val firstAndThird = characterClass(
@@ -450,7 +449,7 @@ class CharacterBuildTest {
     }
 
     @Test
-    fun theAnswersOfALevelAreKeptAsTheyWereGiven() {
+    fun `the answers of a level are kept as they were given`() {
         // Given
         val answers = mutableListOf<CharacterBuild.Answer>(skills(Arcana))
         val values = mutableSetOf(Arcana)
@@ -480,7 +479,7 @@ class CharacterBuildTest {
         skills: Set<Skill>,
     ) = Derived(abilities, maxHp, slots, classLevels(characterClass to level), saves, skills)
 
-    /** A build on the cleric pregen's scores, background and increase, as the oracle swaps in its levels. */
+    /** A build on the cleric pregen's scores, background and increase, with the levels given. */
     private fun clericOrigin(levels: List<LevelEntry>, base: AbilityScores = abilityScores(13, 10, 14, 8, 15, 12)) =
         buildOf(base, ACOLYTE, mapOf(Wisdom to 2, Charisma to 1), levels)
 }

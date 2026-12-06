@@ -1,16 +1,19 @@
 package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.story.adventure.Adventure
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.EndReason
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.StoryEffect
-import com.yonatankarp.reroll.story.plot.StoryEvent
-import com.yonatankarp.reroll.story.plot.StoryState
+import com.yonatankarp.reroll.story.party.Party
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.StoryEffect
+import com.yonatankarp.reroll.story.state.EndReason
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
 
 private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = Clock.Threshold(value, effects(*effects))
 
-// The manor of oracle-story7.ts. Dread's thresholds are written out of order and two share a value, so sorting
+// The manor. Dread's thresholds are written out of order and two share a value, so sorting
 // them, or keeping one for each value, changes what an advance sets off; its last one moves another clock. Dusk's
 // one threshold does the same thing twice and then another, so neither reversing nor deduplicating what it sets
 // off goes unseen. The letter's first clue is not the hall's, and the hall holds two; the knock's first two clues
@@ -31,7 +34,7 @@ internal fun manor(
             ),
         ),
     ),
-): Adventure<Nothing, Nothing> = built(
+): Adventure<Nothing, Nothing, D6Check, D6Encounter> = built(
     Adventure.of(
         D6, sceneId("hall"),
         mapOf(resourceId("gold") to 0, resourceId("food") to 2, resourceId("oil") to 3),
@@ -60,10 +63,11 @@ internal fun manor(
             ),
         ),
         secrets, emptyList(), emptyList(), emptyList(),
+        Party(),
     ),
 )
 
-/** The stories the rows of oracle-story7.ts start from, by the names it gives them. */
+/** The stories the tests of the manor start from, by name. */
 internal fun manorStories(): Map<String, StoryState> {
     val fresh = manor().begin()
     val busy = fresh.after(*becomingBusy())

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.kernel.system.Encounter
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding
@@ -16,12 +17,17 @@ import com.yonatankarp.reroll.story.finding.ReferenceOrigin.KnownBy
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin.StartScene
 import com.yonatankarp.reroll.story.finding.UnknownReference
 import com.yonatankarp.reroll.story.fixtures.D6
+import com.yonatankarp.reroll.story.fixtures.LoadedDice
+import com.yonatankarp.reroll.story.fixtures.NO_ENCOUNTERS
+import com.yonatankarp.reroll.story.fixtures.WatchedRules
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
 import com.yonatankarp.reroll.story.fixtures.adjustResource
 import com.yonatankarp.reroll.story.fixtures.advance
 import com.yonatankarp.reroll.story.fixtures.adventure
+import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.attitude
 import com.yonatankarp.reroll.story.fixtures.beat
+import com.yonatankarp.reroll.story.fixtures.beatFired
 import com.yonatankarp.reroll.story.fixtures.beatId
 import com.yonatankarp.reroll.story.fixtures.built
 import com.yonatankarp.reroll.story.fixtures.check
@@ -31,12 +37,17 @@ import com.yonatankarp.reroll.story.fixtures.clockAt
 import com.yonatankarp.reroll.story.fixtures.clockId
 import com.yonatankarp.reroll.story.fixtures.clue
 import com.yonatankarp.reroll.story.fixtures.clueRevealed
+import com.yonatankarp.reroll.story.fixtures.d6Encounter
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.encounter
+import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.faction
 import com.yonatankarp.reroll.story.fixtures.findings
 import com.yonatankarp.reroll.story.fixtures.flagIs
+import com.yonatankarp.reroll.story.fixtures.ford
+import com.yonatankarp.reroll.story.fixtures.fordBeats
+import com.yonatankarp.reroll.story.fixtures.fordEncounters
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.hallWith
 import com.yonatankarp.reroll.story.fixtures.npc
@@ -62,18 +73,24 @@ import com.yonatankarp.reroll.story.fixtures.unreachable
 import com.yonatankarp.reroll.story.fixtures.variant
 import com.yonatankarp.reroll.story.fixtures.variantId
 import com.yonatankarp.reroll.story.fixtures.visited
+import com.yonatankarp.reroll.story.frame.Offered
 import com.yonatankarp.reroll.story.frame.StoryFrame
+import com.yonatankarp.reroll.story.frame.offer
+import com.yonatankarp.reroll.story.frame.offered
 import com.yonatankarp.reroll.story.frame.run
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Bounds
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.party.Party
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Bounds
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Condition
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
@@ -96,14 +113,12 @@ private infix fun Reference.from(origin: ReferenceOrigin) = UnknownReference(thi
 
 private val HALL = InScene(sceneId("hall"))
 
-// What is found, and in what order, is what validateAdventure in engine/story/adventure.ts reports for the same
-// adventure (oracle-story6.ts, section "AdventureTest", the row named in each comment): its `unknown clock "x13"` is
-// aClock("x13") here. Where each comes from is the part the test data puts it in, which TypeScript only gives as a
-// file name.
+// What is found of each adventure, and in what order: an unknown clock "x13" is aClock("x13") here. Where each comes
+// from is the part the test data puts it in.
 class AdventureTest {
-    // AdventureInfoSchema: a resource is min(0) ("resources" rows).
+    // A resource starts at 0 or more.
     @Test
-    fun noResourceStartsBelowNothing() {
+    fun `no resource starts below nothing`() {
         // Given
         val expected = mapOf(
             mapOf("gold" to -1) to "Resource gold can't start at -1",
@@ -124,7 +139,7 @@ class AdventureTest {
     // "world" and "every known name" rows: the first, middle and last of each kind, one of
     // them a resource that starts at 0.
     @Test
-    fun anAdventureThatNamesOnlyWhatItDeclaresIsBuilt() {
+    fun `an adventure that names only what it declares is built`() {
         // Given
         val everyEffect = listOf("hall", "attic", "cellar").map(::goto) +
             listOf("dread", "tide", "dusk").map(::advance) +
@@ -153,7 +168,7 @@ class AdventureTest {
 
     // "other kinds, …" rows: each kind is asked for a name that only another kind knows.
     @Test
-    fun aNameOfAnotherKindIsUnknown() {
+    fun `a name of another kind is unknown`() {
         // Given
         val effects = choice(
             goto("dread"), advance("hale"), adjustAttitude("letter"), adjustResource("rats"), start("gold"),
@@ -184,15 +199,15 @@ class AdventureTest {
         assertEquals(expectedAlone, actualAlone)
     }
 
-    // "everything wrong at once" row: every rule broken in one adventure, and every finding reported, in
-    // TypeScript's order. Ids taken twice of each kind (the second cellar, finch, dread, house, knock, ghost, omen
+    // Every rule broken in one adventure, and every finding reported, in the order the checks are made.
+    // Ids taken twice of each kind (the second cellar, finch, dread, house, knock, ghost, omen
     // and b1); an unknown name, numbered as written, in every place an adventure can name something, at the start,
     // in the middle and at the end of each list, three of them (x7, x12, x18) twice; two checks that miss, repeat
     // and invent outcomes, standing between their condition's names and their results'; a tower and a shore nothing
     // leads to, the tower pointing back at the hall; and no ending but that shore. The middle beat's scene is known
     // and its condition is not.
     @Test
-    fun findsEverythingWrongAtOnceInTheOrderTypeScriptDoes() {
+    fun `finds everything wrong at once in the order it looks`() {
         // Given
         val dread = InClock(clockId("dread"))
         val omen = InVariant(variantId("omen"))
@@ -310,12 +325,11 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "inexact encounters" row: an encounter's id is the system's text, compared as written.
-    // Kotlin is looser than TypeScript in one way, on purpose: the effect names an encounter by the kernel's
-    // Encounter.Id, which a system may fill with any text, where StoryEffectSchema wants a slug and so could never
-    // start "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
+    // An encounter's id is the system's text, compared as written. The effect names an encounter by the kernel's
+    // Encounter.Id, which a system may fill with any text and need not be a slug, so an effect can start
+    // "Road Side".
     @Test
-    fun anEncounterIsKnownByItsExactId() {
+    fun `an encounter is known by its exact id`() {
         // Given
         val scenes = hallWith(choice(start("rats"), start("mob"), start("Road Side"), start("ghost")))
         val encounters = listOf(encounter("Rats"), encounter("mob "), encounter("Road Side"), encounter("ghost"))
@@ -329,11 +343,10 @@ class AdventureTest {
     }
 
     // "repeated parts" row: a part listed twice is a duplicate, and is still checked twice, down to one effect or
-    // one leaf used twice and one list of effects under all three results of a check. The one difference:
-    // TypeScript keeps encounter outcomes by id, so it reports x3 once where Kotlin, which leaves duplicate ids to
-    // their own check, reports it for each listing.
+    // one leaf used twice and one list of effects under all three results of a check. Duplicate ids are left to
+    // their own check, so x3 is reported for each listing of its encounter.
     @Test
-    fun aPartListedTwiceIsCheckedTwice() {
+    fun `a part listed twice is checked twice`() {
         // Given
         val advance = advance("x1")
         val threshold = Clock.Threshold(1, effects(advance, advance))
@@ -380,11 +393,10 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "encounters b, 1" row, where Kotlin differs on purpose. TypeScript reports x2 before x1: it keeps encounter
-    // outcomes in a JavaScript object, which lists a key that looks like a number first. Kotlin keeps the
-    // encounters as the adventure listed them.
+    // The encounters are kept as the adventure listed them, an id that looks like a number no sooner than another:
+    // x1 is reported before x2.
     @Test
-    fun encountersAreCheckedInTheOrderListed() {
+    fun `encounters are checked in the order listed`() {
         // Given
         val encounters = listOf(
             encounter("b", onVictory = effects(goto("x1"))), encounter("1", onVictory = effects(goto("x2"))),
@@ -400,10 +412,10 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // "flag …" rows: validateAdventure asks nothing of a flag, wherever it
-    // stands among the leaves, and still reports the leaves around it.
+    // "flag …" rows: nothing is asked of a flag, wherever it
+    // stands among the leaves, and the leaves around it are still reported.
     @Test
-    fun aFlagIsNeverDeclared() {
+    fun `a flag is never declared`() {
         // Given
         fun asked(condition: Condition<Nothing>, beat: Condition<Nothing>? = null) = findings(
             adventure(
@@ -429,10 +441,10 @@ class AdventureTest {
         assertEquals(expectedInABeat, actualInABeat)
     }
 
-    // "what a flag, a system effect and a system predicate name" rows of oracle-story7.ts: validateAdventure looks
-    // none of them up among the adventure's own things, wherever each stands, and still reports what is around it.
+    // What a flag, a system effect and a system predicate name is looked up nowhere among the adventure's own
+    // things, wherever each stands, and what is around it is still reported.
     @Test
-    fun aFlagSetAndWhatOnlyTheRuleSystemKnowsNameNothingOfTheAdventures() {
+    fun `a flag set and what only the rule system knows name nothing of the adventures`() {
         // Given
         fun gainLuck(amount: Int) = system(GainLuck(amount))
         fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
@@ -442,11 +454,14 @@ class AdventureTest {
                 choice(setFlag("x0"), goto("x1"), gainLuck(1), reveal("x2"), setFlag("x3"), gainLuck(2)),
             "all" to Choice.Direct(
                 null,
+                "Go on",
                 Condition.AllOf(listOf(hasLuck(1), clockAt("x1"), hasLuck(2), visited("x2"), hasLuck(3))),
                 toAttic,
             ),
-            "any" to Choice.Direct(null, Condition.AnyOf(listOf(clockAt("x1"), hasLuck(2), visited("x2"))), toAttic),
-            "leaf" to Choice.Direct(null, hasLuck(1), effects(gainLuck(1), setFlag("x0"))),
+            "any" to Choice.Direct(
+                null, "Go on", Condition.AnyOf(listOf(clockAt("x1"), hasLuck(2), visited("x2"))), toAttic,
+            ),
+            "leaf" to Choice.Direct(null, "Go on", hasLuck(1), effects(gainLuck(1), setFlag("x0"))),
         )
         val expected = mapOf(
             "effects" to listOf(aScene("x1") from HALL, aSecret("x2") from HALL),
@@ -457,11 +472,12 @@ class AdventureTest {
 
         // When
         val actual = choices.mapValues { (_, choice) ->
-            val hall = Scene(sceneId("hall"), listOf(choice, choice(goto("attic"))))
+            val hall = Scene(sceneId("hall"), "A room", emptyList(), listOf(choice, choice(goto("attic"))))
             findings(
                 Adventure.of(
                     D6, sceneId("hall"), emptyMap(), listOf(hall, scene("attic")), emptyList(), emptyList(),
-                    emptyList(), emptyList(), emptyList(), emptyList(),
+                    emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
+                    Party(),
                 ),
             )
         }
@@ -470,10 +486,82 @@ class AdventureTest {
         assertEquals(expected, actual)
     }
 
-    // tests/loader.test.ts, "loads both sample adventures with the test system": goblin-ambush and haunted-house
-    // of tests/fixtures/adventures, with the d6 system's own effect and predicate where the fixtures use them.
+    // What each of a scene's other texts' conditions asks about is looked up,
+    // like a choice's, before the scene's choices and scene by scene; a flag and a
+    // system predicate name nothing. The unknown name stands first, in the middle and last among known ones.
     @Test
-    fun eachFixtureAdventureIsBuilt() {
+    fun `what a scene reads as instead names only what the adventure declares`() {
+        // Given
+        fun text(condition: Condition<HasLuck>) = Scene.TextVariant(condition, "Dust")
+        fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
+        fun hall(vararg texts: Scene.TextVariant<HasLuck>) =
+            listOf(Scene(sceneId("hall"), "A room", texts.toList(), listOf(choice(goto("attic")))), scene("attic"))
+        val attic = InScene(sceneId("attic"))
+        val cellar = InScene(sceneId("cellar"))
+        val rows = mapOf(
+            "known names" to hall(
+                text(clockAt("dread")), text(attitude("hale")), text(resourceAt("gold")), text(visited("attic")),
+                text(flagIs("x")), text(hasLuck(1)),
+            ),
+            "first unknown" to hall(text(clockAt("x1")), text(attitude("hale")), text(resourceAt("gold"))),
+            "middle unknown" to hall(text(clockAt("dread")), text(attitude("x1")), text(resourceAt("gold"))),
+            "last unknown" to hall(text(clockAt("dread")), text(attitude("hale")), text(resourceAt("x1"))),
+            "every kind, all and any" to hall(
+                text(clockAt("x1")),
+                text(Condition.AllOf(listOf(attitude("x2"), flagIs("x3"), visited("x4")))),
+                text(Condition.AnyOf(listOf(hasLuck(1), resourceAt("x5")))),
+                text(visited("x6")),
+            ),
+            "before the choices, scene by scene" to listOf(
+                Scene(
+                    sceneId("hall"), "A room", listOf(text(clockAt("x2")), text(clockAt("x3"))),
+                    listOf(choice(goto("x5"), condition = clockAt("x4")), choice(goto("attic"))),
+                ),
+                Scene(
+                    sceneId("attic"), "A room", listOf(text(attitude("x6"))),
+                    listOf(choice(goto("cellar"), condition = attitude("x7"))),
+                ),
+                Scene<Nothing, HasLuck, D6Check>(
+                    sceneId("cellar"), "A room", listOf(text(resourceAt("x8"))), emptyList(),
+                ),
+            ),
+            "one text twice" to text(clockAt("x1")).let { hall(it, it) },
+        )
+        val expected = mapOf(
+            "known names" to null,
+            "first unknown" to listOf(aClock("x1") from HALL),
+            "middle unknown" to listOf(anNpc("x1") from HALL),
+            "last unknown" to listOf(aResource("x1") from HALL),
+            "every kind, all and any" to listOf(
+                aClock("x1") from HALL, anNpc("x2") from HALL, aScene("x4") from HALL, aResource("x5") from HALL,
+                aScene("x6") from HALL,
+            ),
+            "before the choices, scene by scene" to listOf(
+                aClock("x2") from HALL, aClock("x3") from HALL, aClock("x4") from HALL, aScene("x5") from HALL,
+                anNpc("x6") from attic, anNpc("x7") from attic, aResource("x8") from cellar,
+            ),
+            "one text twice" to listOf(aClock("x1") from HALL, aClock("x1") from HALL),
+        )
+
+        // When
+        val actual = rows.mapValues { (_, scenes) ->
+            findings(
+                Adventure.of(
+                    D6, sceneId("hall"), mapOf(resourceId("gold") to 0), scenes, listOf(npc("hale")),
+                    listOf(faction("house", clock("dread"))), emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
+                    Party(),
+                ),
+            )
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The two sample adventures, goblin-ambush and haunted-house, with the d6 system's own effect and predicate
+    // where they use them.
+    @Test
+    fun `each fixture adventure is built`() {
         // Given
         val goblinAmbush = {
             Adventure.of(
@@ -487,12 +575,16 @@ class AdventureTest {
                         ),
                         choice(goto("village")),
                     ),
-                    Scene(sceneId("fight"), listOf(choice(system(GainLuck(1)), goto("safe-road")))),
+                    Scene(
+                        sceneId("fight"), "A room", emptyList(),
+                        listOf(choice(system(GainLuck(1)), goto("safe-road"))),
+                    ),
                     scene("village"),
                     scene("safe-road"),
                 ),
                 listOf(npc("elder", "goblin-pact")), emptyList(), listOf(secret("goblin-pact", "road", "village")),
                 emptyList(), emptyList<Beat<Nothing>>(), listOf(encounter("roadside")),
+                Party(),
             )
         }
         val dread = Clock(clockId("rising-dread"), 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))))
@@ -531,13 +623,14 @@ class AdventureTest {
                     scene("doors-seal"),
                     scene("escape"),
                 ),
-                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")))),
+                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")), null)),
                 listOf(faction("the-house", dread)),
                 listOf(
                     secret("buried-letter", "hallway", "cellar-door"),
                     secret("what-knocks", "cellar-door", "footsteps-above"),
                 ),
-                listOf(ghostMood), listOf(footsteps), emptyList(),
+                listOf(ghostMood), listOf(footsteps), NO_ENCOUNTERS,
+                Party(),
             )
         }
         val expected = listOf(null, null)
@@ -550,9 +643,10 @@ class AdventureTest {
     }
 
     // The adventure is checked and kept as its own copies: what the caller does to its collections afterwards
-    // reaches neither the NPCs nor the resources the story begins with, nor the clue a secret is revealed by.
+    // reaches neither the NPCs nor the resources the story begins with, nor the clue a secret is revealed by, nor
+    // what a scene offers.
     @Test
-    fun keepsItsPartsWhenTheCallersCollectionsChange() {
+    fun `keeps its parts when the callers collections change`() {
         // Given
         val npcs = mutableListOf(npcAt("hale", 2), npcAt("finch", -1))
         val resources = mutableMapOf(resourceId("gold") to 4)
@@ -562,12 +656,15 @@ class AdventureTest {
                 listOf(clue("hall", "Ash in the grate"), clue("attic", "A page under the bed")),
             ),
         )
+        val scenes = mutableListOf(scene("hall", choice(goto("attic"), label = "Climb")), scene("attic"))
         val adventure = built(
             Adventure.of(
-                D6, sceneId("hall"), resources, listOf(scene("hall", choice(goto("attic"))), scene("attic")), npcs,
-                emptyList(), secrets, emptyList(), emptyList(), emptyList(),
+                D6, sceneId("hall"), resources, scenes, npcs, emptyList(), secrets, emptyList(), emptyList(),
+                NO_ENCOUNTERS,
+                Party(),
             ),
         )
+        val expectedOffered = Offered("scene:hall", ActorId.PLAYER, "A room", listOf("0" to "Climb"))
         val expectedAttitudes = listOf(2, -1, 0)
         val expectedResources = listOf(4, 0)
         val expectedRevealed = listOf(secretRevealed("letter"), clueRevealed("letter", "Ash in the grate"))
@@ -579,14 +676,52 @@ class AdventureTest {
         resources[resourceId("gold")] = 9
         resources[resourceId("food")] = 1
         secrets[0] = Secret(secretId("letter"), listOf(clue("hall", "Swapped"), clue("attic", "Swapped too")))
+        scenes[0] = scene("hall", choice(goto("attic"), label = "Swapped"), choice(goto("attic")))
+        scenes += scene("cellar")
         val story = adventure.begin()
-        val actualRevealed = adventure.run(StoryFrame.ApplyEffects(effects(reveal("letter"))), story, d6Rules()).events
+        val actualOffered = offered(adventure.offer(story.after(entered("hall")), d6Rules()))
+        val actualRevealed =
+            adventure.run(StoryFrame.ApplyEffects(effects(reveal("letter"))), story, d6Rules(), LoadedDice()).events
         val actualAttitudes = listOf("hale", "finch", "crow").map { story.attitude(npcId(it)) }
         val actualResources = listOf("gold", "food").map { story.resource(resourceId(it)) }
 
         // Then
+        assertEquals(expectedOffered, actualOffered)
         assertEquals(expectedAttitudes, actualAttitudes)
         assertEquals(expectedResources, actualResources)
         assertEquals(expectedRevealed, actualRevealed)
+    }
+
+    // The ford's beats and encounters, read by the director and by an encounter's start after the caller's lists
+    // have changed. With the
+    // caller's beats the storm would weigh 5 and the toll would be gone, so the die would be asked below 5 and the
+    // storm would fire; with the caller's encounters the mob would have nothing planned.
+    @Test
+    fun `keeps its beats and encounters when the callers lists change`() {
+        // Given
+        val beats = fordBeats().toMutableList()
+        val encounters = fordEncounters().toMutableList()
+        val ford = ford(beats, encounters)
+        val onTheBank = ford.begin().after(entered("bank"))
+        val expectedFired = listOf(beatFired("toll"))
+        val expectedAsked = listOf(3)
+        val expectedOptions = listOf(Encounter.Options(canFlee = true, standOffWins = false, defeatContinues = true))
+
+        // When
+        beats[0] = Beat(beatId("storm"), sceneId("squall"), null, 5)
+        beats.removeAt(1)
+        encounters[4] = EncounterOutcomes(d6Encounter("mob"), null, null, null)
+        encounters.removeFirst()
+        val dice = LoadedDice(2)
+        val actualFired = ford.run(StoryFrame.Director, onTheBank, d6Rules(), dice).events
+        val actualAsked = dice.asked
+        val rules = WatchedRules(d6Rules())
+        ford.run(StoryFrame.ApplyEffects(effects(start("mob"))), onTheBank, rules, LoadedDice())
+        val actualOptions = rules.started.map { it.second }
+
+        // Then
+        assertEquals(expectedFired, actualFired)
+        assertEquals(expectedAsked, actualAsked)
+        assertEquals(expectedOptions, actualOptions)
     }
 }

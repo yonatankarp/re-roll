@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.grid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Expected values are the TypeScript game's: scratchpad oracle-dnd-d4a.ts (placeSides), which printed the table.
 class PlacementTest {
     private class Row(
         val party: Int,
@@ -13,7 +12,7 @@ class PlacementTest {
     )
 
     @Test
-    fun theTwoSidesFaceEachOtherSixToARowEachRowCentred() {
+    fun `the two sides face each other six to a row each row centred`() {
         // Given: so many party members p1, p2… and enemies e1, e2…
         val table = listOf(
             Row(party = 0, enemies = 0, expectedGrid = GridSize(10, 9), expectedPositions = emptyMap()),
