@@ -29,8 +29,9 @@ internal fun multiattackRoutines(
         val free = attacks.filter { (id, name) -> id !in fixed && named(name).containsMatchIn(clause) }.map { it.first }
         Clause(fixed, free)
     }
-    val routines = attacks.associate { (id, _) -> id to routineOf(id, clauses.find { id in it.fixed || id in it.free }, count) }
-        .toMutableMap()
+    val routines = attacks.associate { (id, _) ->
+        id to routineOf(id, clauses.find { id in it.fixed || id in it.free }, count)
+    }.toMutableMap()
     // A "Melee or Ranged" attack is printed twice, and the ranged copy repeats as the melee one does.
     for ((id, name) in attacks) {
         val melee = attacks.find { (_, other) -> "$other (ranged)" == name }?.first ?: continue

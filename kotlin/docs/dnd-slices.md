@@ -834,6 +834,14 @@ Deviations (D8 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d8
   killed nothing the others did not, and went. `Stats`'s own numbers are pinned in `creature/StatsTest`, its spell
   save DC at proficiency -1, 0 and 9. Mutation over the rewritten tests: 49 mutants, 48 killed, the one equivalent as
   above.
+- Validator round 2: five survivors of the validator's own mutants are killed by scenarios TS answers the same way
+  (`oracle-dnd-d8.ts`, rows `r2-`): an "or" between counts capitalised, an "or" with no comma before it, three
+  others filling the room in turn from the chosen one, an attack named in two routines taking the first, a tab after
+  the heading; a sixth (the sentence read greedily to the last full stop) by "the sentence ends at its first full stop
+  followed by a space". An action's name is refused only when empty, as the schema's `min(1)` (it was refused when
+  blank, which TS takes). The validator's 33 mutants (`mutate-dnd-d8-val.py`, the validator's script pointed at this
+  worktree) are all killed but one equivalent: lower-casing the names handed to the routines, since every name is
+  matched without regard to case and the ranged copy compares two names changed alike.
 
 **D9a. A character's statistics: martial level 1 to 3.** Size M.
 Scope: `Stats` for a character: abilities, proficiency, AC from worn gear, speed, saves, skills, weapon actions

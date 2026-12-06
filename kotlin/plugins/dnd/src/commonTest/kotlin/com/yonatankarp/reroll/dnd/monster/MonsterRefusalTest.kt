@@ -61,15 +61,12 @@ class MonsterRefusalTest {
     @Test
     fun `an action without a name cannot be built`() {
         // Given
-        val table = listOf("", " ", "\n\t")
-        val expected = table.map { "An action has a name" }
+        val expected = "An action has a name"
 
         // When
-        val actual = table.map { name ->
-            assertFailsWith<IllegalArgumentException> {
-                action(name, 2, printed("1d4", null, DamageType.Bludgeoning))
-            }.message
-        }
+        val actual = assertFailsWith<IllegalArgumentException> {
+            action("", 2, printed("1d4", null, DamageType.Bludgeoning))
+        }.message
 
         // Then
         assertEquals(expected, actual)

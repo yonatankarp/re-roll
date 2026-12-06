@@ -40,14 +40,16 @@ class Monster(
             armorClass = maxOf(armorClass, UNARMORED + abilities[Ability.Dexterity].modifier),
             actions = known,
             multiattack = multiattack,
-            routines = multiattackRoutines(text, multiattack, known.zip(actions) { action, printed -> action.id to printed.name }),
+            routines = multiattackRoutines(
+                text, multiattack, known.zip(actions) { action, printed -> action.id to printed.name },
+            ),
         )
     }
 
     /** One of its printed actions: what it is called, which its Multiattack sentence names, and the attack it makes. */
     class Action(val name: String, val attack: Attack) {
         init {
-            require(name.isNotBlank()) { "An action has a name" }
+            require(name.isNotEmpty()) { "An action has a name" }
         }
     }
 }

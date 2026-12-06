@@ -150,4 +150,68 @@ class MultiattackRoutinesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an or between counts offers another routine even when capitalised`() {
+        // Given
+        val beast = aBeast(2, "Bite", "Claw", text = "Multiattack. It makes two Bite attacks, Or Two Claw attacks. x")
+        val expected = mapOf(place(0) to listOf(place(0), place(0)), place(1) to listOf(place(1), place(1)))
+
+        // When
+        val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an or between counts offers another routine without a comma before it`() {
+        // Given
+        val beast = aBeast(2, "Bite", "Claw", text = "Multiattack. It makes one Bite attack or two Claw attacks. x")
+        val expected = mapOf(place(0) to listOf(place(0)), place(1) to listOf(place(1), place(1)))
+
+        // When
+        val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the other attacks named fill the room in turn from the chosen one`() {
+        // Given
+        val beast = aBeast(
+            4, "Bite", "Claw", "Sting", "Tail",
+            text = "Multiattack. It makes one Bite attack and uses Claw, Sting or Tail for the others. x",
+        )
+        val expected = mapOf(
+            place(0) to listOf(place(0), place(1), place(2), place(3)),
+            place(1) to listOf(place(0), place(1), place(2), place(3)),
+            place(2) to listOf(place(0), place(2), place(3), place(1)),
+            place(3) to listOf(place(0), place(3), place(1), place(2)),
+        )
+
+        // When
+        val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack named in two routines takes the first`() {
+        // Given
+        val beast = aBeast(
+            2, "Bite", "Claw",
+            text = "Multiattack. It makes one Bite attack and one Claw attack, or two Bite attacks. x",
+        )
+        val routine = listOf(place(0), place(1))
+        val expected = mapOf(place(0) to routine, place(1) to routine)
+
+        // When
+        val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
