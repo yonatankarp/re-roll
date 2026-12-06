@@ -8152,3 +8152,17 @@ path with its new one.
   lines taken out and the six `Service` names mapped back.
 - `git diff -M` shows every moved file as a rename, except where a use case's class became an interface and a
   `…Service`: git pairs the old file with whichever of the two holds more of it, or, for the shortest, with neither.
+
+### Mutation pass
+
+Sixteen mutants killed before the move (slices 22, 23 and 25), planted again one at a time in the moved code, each
+run against its module's tests: all sixteen killed. In `usecase`: `ListAdventuresService` listing in reverse;
+`StartRunService` taking the seed before opening and dropping the last issue; `AnswerDecisionService` answering
+another option; `ReplayRunService` handing back the session unreplayed; `SaveRunService` saving under another
+adventure; `LoadRunService` opening before reading and telling an unplayable adventure as no save; `BoundTable`
+swapping the adventures a save of another names; `BoundSession` answering another decision. In
+`adapters/output/content-yaml`: the items of a file read in reverse, the system asked twice for an item, the library's
+findings told before the reading's, a plugin's own id that is not its own counted from the wrong read
+(`ContentIssues`), the scan keeping the kind folder's path in place of the plugin's root (`PluginScan`), and the
+words of two findings changed (`Told`, `Problem`). Two slice-25 mutants no longer apply, since slice 26a
+changed the code they were written for, and were replaced by two others from the same list.
