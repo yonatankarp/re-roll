@@ -10,6 +10,20 @@ class KnownAction internal constructor(val id: Id, val attack: Attack, val cost:
 
     /** Which of a creature's actions it is. */
     sealed interface Id {
+        /** Whether it casts a spell rather than attacking with a weapon, a stat block's action or a bare hand. */
+        val isSpell: Boolean
+            get() = when (this) {
+                is Cast -> true
+                is Printed, is Wielded, is Thrown, UnarmedStrike -> false
+            }
+
+        /** The weapon it throws, if it is a throw. */
+        val thrownWeapon: ContentId?
+            get() = when (this) {
+                is Thrown -> weapon
+                is Printed, is Wielded, UnarmedStrike, is Cast -> null
+            }
+
         /** The stat block's own action, by its place among the printed ones, the first being 0. */
         data class Printed(val index: Int) : Id {
             init {

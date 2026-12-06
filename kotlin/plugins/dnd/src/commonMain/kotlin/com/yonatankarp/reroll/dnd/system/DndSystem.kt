@@ -95,10 +95,7 @@ class DndSystem(private val rulebook: Rulebook) :
                 val dodged = took(frame.actor, Tactic.Dodge, frame.choice.spending)
                 // Dodging with the action is done with it, as an attack is; with the Bonus Action the turn goes on.
                 when (frame.choice.spending) {
-                    TurnChoice.Spending.Action -> SystemResult(
-                        events = dodged,
-                            next = doneActing(frame.actor),
-                    )
+                    TurnChoice.Spending.Action -> SystemResult(events = dodged, next = doneActing(frame.actor))
                     TurnChoice.Spending.BonusAction -> SystemResult(events = dodged)
                 }
             }
@@ -141,8 +138,8 @@ class DndSystem(private val rulebook: Rulebook) :
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
                 val rolls = routine.map { Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target)) }
                 // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
-                val throws = routine.filterIsInstance<KnownAction.Id.Thrown>()
-                    .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it.weapon, frame.choice.target)) }
+                val throws = routine.mapNotNull { it.thrownWeapon }
+                    .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it, frame.choice.target)) }
                 SystemResult(events = listOf(spentAction(frame.actor)), next = rolls + throws + doneActing(frame.actor))
             }
         }

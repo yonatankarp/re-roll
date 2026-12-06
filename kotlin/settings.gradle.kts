@@ -50,10 +50,10 @@
 //                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
 //                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
 //                     action and formula; monster reads ability, action, creature, damage and dice; check reads
-//                     ability; encounter reads grid and treasure; state reads character, check, condition, dice,
-//                     difficulty, encounter, grid, health, monster and treasure; system reads ability, action,
-//                     character, check, condition, damage, dice, difficulty, encounter, equipment, feature, formula,
-//                     grid, health, monster and state.
+//                     ability; encounter reads grid and treasure; state reads ability, action, character, check,
+//                     condition, dice, difficulty, encounter, grid, health, monster and treasure; system reads
+//                     ability, action, character, check, condition, damage, dice, difficulty, encounter, equipment,
+//                     feature, formula, grid, health, monster and state.
 //                     Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.

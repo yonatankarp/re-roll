@@ -52,7 +52,7 @@ private fun DndState.provoked(
         }
         foe.knownActions(rulebook)
             .firstOrNull {
-                it.id !is KnownAction.Id.Cast && it.attack.range.isMelee && leaves(it.attack.range.feet, at)
+                !it.id.isSpell && it.attack.range.isMelee && leaves(it.attack.range.feet, at)
             }
             ?.let { OpportunityAttack(foe, it.id) }
     }

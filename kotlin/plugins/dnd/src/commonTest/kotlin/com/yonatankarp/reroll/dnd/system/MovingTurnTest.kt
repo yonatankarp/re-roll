@@ -188,13 +188,26 @@ class MovingTurnTest {
     }
 
     @Test
-    fun `answering where to move with a square runs the move there, and with stay the staying`() {
+    fun `answering where to move with a square runs the move there`() {
         // Given
         val asked = aRoadsideFight().whereTo()
-        val expected = listOf<DndFrame>(DndFrame.Move(PLAYER, Square(8, 3)), DndFrame.Stay(PLAYER))
+        val expected: DndFrame = DndFrame.Move(PLAYER, Square(8, 3))
 
         // When
-        val actual = listOf(asked.answered(Option.Id("8,3")), asked.answered(Option.Id("stay")))
+        val actual = asked.answered(Option.Id("8,3"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `answering where to move with stay runs the staying`() {
+        // Given
+        val asked = aRoadsideFight().whereTo()
+        val expected: DndFrame = DndFrame.Stay(PLAYER)
+
+        // When
+        val actual = asked.answered(Option.Id("stay"))
 
         // Then
         assertEquals(expected, actual)

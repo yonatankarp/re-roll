@@ -156,7 +156,24 @@ class AttackRollAttackerConditionsTest {
     }
 
     @Test
-    fun `one disadvantage cancels three advantages, and a paralyzed target beside is still hit critically`() {
+    fun `one disadvantage cancels three advantages, so one d20 is rolled`() {
+        // Given: an invisible, poisoned fighter at a stunned and prone goblin
+        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+
+        // When
+        val actual = theFighterWith(
+            given(Condition.Invisible, by = PLAYER),
+            given(Condition.Poisoned, by = PLAYER),
+            goblinsEffects = listOf(given(Condition.Stunned, by = GOBLIN), given(Condition.Prone, by = GOBLIN)),
+            faces = listOf(10),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a paralyzed target beside is hit critically even when the edges cancel`() {
         // Given: an invisible, poisoned fighter at a stunned, paralyzed and prone goblin
         val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_CRITICAL_HIT)), listOf(10))
 

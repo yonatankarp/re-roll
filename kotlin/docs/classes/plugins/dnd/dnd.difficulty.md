@@ -11,7 +11,6 @@ classDiagram
         Story
         Normal
         Hard
-        +partyShare(amount: Int) Int
         +share: PartyShare
     }
     class `PartyShare` {

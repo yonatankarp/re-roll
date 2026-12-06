@@ -37,7 +37,7 @@ internal fun DndState.hit(
     val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
     val extra = advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0
     // A weapon's damage, not a spell's.
-    val savage = action !is KnownAction.Id.Cast && hitting.build?.passives.orEmpty().contains(Passive.SavageAttacker) &&
+    val savage = !action.isSpell && hitting.build?.passives.orEmpty().contains(Passive.SavageAttacker) &&
         SAVAGE_ATTACKER !in hitting.usedThisTurn
     val events = mutableListOf<Occurrence<DndEvent>>()
     if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
