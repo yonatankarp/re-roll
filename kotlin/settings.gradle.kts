@@ -1,13 +1,39 @@
-// The Kotlin rewrite of Re-roll. Self-contained: when it replaces the TypeScript game, this folder becomes the repo root.
+// Re-roll in Kotlin. Self-contained: this folder is to become the repo root.
 //
-// Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only):
-//   kernel            Domain core: ids, versions, dice. Depends on nothing.
+// Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only).
+// domain/ is a folder that groups the domain's modules, not a module itself:
+//   domain/kernel     Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
+//                     seam a rule system implements. Depends on nothing.
+//   domain/story      Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
+//                     variants and beats, and what each may hold.
+//                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
+//                     every finding against it, as typed values, each check's in a fixed order.
+//                     The findings: an id taken twice, a name used but never declared, a check whose results miss,
+//                     repeat or invent one of the system's outcomes, a scene nothing leads to, no ending to come to.
+//                     StoryState is where a run's story stands: Adventure.begin gives the first one, and it changes
+//                     only by applying a StoryEvent, which holds what came of something (a clock's new value), never
+//                     what was asked for. A Condition answers whether it holds in a StoryState.
+//                     Running a StoryFrame (the effects still to happen, a scene to enter) gives the events and the
+//                     frames that come next and changes nothing. The story asks the run's rule system through its own
+//                     port, Rules, typed by that system's classes of effect, predicate, check and encounter, and
+//                     names no system.
+//                     Adventure.offer gives the decision the story's scene puts to the player, or the story's end.
+//                     A choice may ask the rule system for a check, an effect may start an encounter whose end the
+//                     story waits for, and after every scene entered the director may cut to a beat, each once.
+//                     Party draws the companions who set out with the player's character.
+//                     Depends on domain/kernel only; its tests also use testing/system-d6.
+//   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
+//                     would.
 // To come, in this order, each with the tests that prove it:
-//   story             Domain: scenes, clocks, secrets. Depends on kernel.
-//   run               Application: plugin registry, turn loop, saves, and the ports (Storage, ContentSource) they need.
-//   sdk               The only module a plugin may depend on. Re-exports kernel and story.
-//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on sdk only.
-//   adapters/*        Driven adapters for run's ports: YAML content, file storage.
+//   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
+//   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
+//                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
+//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
+//   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format
+//                     appears.
+//                     The YAML manifest adapter reports "only an adventure can set precedence": the manifest model
+//                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
+//                     foe-to-trick and encounter-to-foes references.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
 pluginManagement {
     repositories {
@@ -19,4 +45,6 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = "re-roll"
-include(":kernel")
+include(":domain:kernel")
+include(":domain:story")
+include(":testing:system-d6")

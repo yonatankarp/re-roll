@@ -1,0 +1,641 @@
+# Kotlin restructuring: rename map
+
+Every name as it was at `f27057a` and as it is after the restructuring pass (`3211125`, `62efcd3`, `3c441d2`, `874c637`).
+A branch cut before the pass is brought up to date by replacing the left column with the right one. Do the
+"Types that moved into an owner" table after the import rewrites: the old simple name becomes `Owner.Nested` in code,
+and its import becomes the owner's.
+
+## Gradle modules and folders
+
+| Old | New |
+|---|---|
+| `:kernel` (`kotlin/kernel`) | `:domain:kernel` (`kotlin/domain/kernel`) |
+| `:story` (`kotlin/story`) | `:domain:story` (`kotlin/domain/story`) |
+| `:testing:system-d6` (`kotlin/testing/system-d6`) | unchanged |
+
+`domain` is a folder, not a module: `project(":kernel")` becomes `project(":domain:kernel")`.
+
+## Packages
+
+| Old | New |
+|---|---|
+| `com.yonatankarp.reroll.kernel` (root) | split into `kernel.dice`, `kernel.version`, `kernel.plugin`, `kernel.content`, `kernel.system` |
+| `com.yonatankarp.reroll.kernel.content` | unchanged, gains `ContentId` and `Issue` |
+| `com.yonatankarp.reroll.kernel.plugin` | unchanged, gains `PluginId` |
+| `com.yonatankarp.reroll.kernel.system` | unchanged, gains `SDK_VERSION` |
+| `com.yonatankarp.reroll.story` | split into `story.plot`, `story.finding`, `story.adventure`, `story.frame` |
+| `com.yonatankarp.reroll.testing.d6` | unchanged |
+
+## Kernel: every top-level name
+
+| Old fully-qualified name | New fully-qualified name |
+|---|---|
+| `com.yonatankarp.reroll.kernel.CaretRange` | `com.yonatankarp.reroll.kernel.version.CaretRange` |
+| `com.yonatankarp.reroll.kernel.ContentId` | `com.yonatankarp.reroll.kernel.content.ContentId` |
+| `com.yonatankarp.reroll.kernel.Dice` | `com.yonatankarp.reroll.kernel.dice.Dice` |
+| `com.yonatankarp.reroll.kernel.DiceRoll` | `com.yonatankarp.reroll.kernel.dice.Dice.Roll` |
+| `com.yonatankarp.reroll.kernel.Issue` | `com.yonatankarp.reroll.kernel.content.Issue` |
+| `com.yonatankarp.reroll.kernel.PluginId` | `com.yonatankarp.reroll.kernel.plugin.PluginId` |
+| `com.yonatankarp.reroll.kernel.RngState` | `com.yonatankarp.reroll.kernel.dice.RngState` |
+| `com.yonatankarp.reroll.kernel.SDK_VERSION` | `com.yonatankarp.reroll.kernel.system.SDK_VERSION` |
+| `com.yonatankarp.reroll.kernel.SeededDice` | `com.yonatankarp.reroll.kernel.dice.SeededDice` |
+| `com.yonatankarp.reroll.kernel.Version` | `com.yonatankarp.reroll.kernel.version.Version` |
+| `com.yonatankarp.reroll.kernel.numbers` | `com.yonatankarp.reroll.kernel.version.numbers` |
+| `com.yonatankarp.reroll.kernel.content.ContentKind` | unchanged |
+| `com.yonatankarp.reroll.kernel.plugin.SystemRequirement` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.ActorId` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.AwaitDecision` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.Check` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.CheckResult` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.Decision` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.Encounter` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.EncounterId` | `com.yonatankarp.reroll.kernel.system.Encounter.Id` |
+| `com.yonatankarp.reroll.kernel.system.Frame` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.GameEvent` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.GameSystem` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.Kind` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.NarrativeEvent` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.Option` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.OptionId` | `com.yonatankarp.reroll.kernel.system.Option.Id` |
+| `com.yonatankarp.reroll.kernel.system.OutcomeKey` | `com.yonatankarp.reroll.kernel.system.Outcomes.Key` |
+| `com.yonatankarp.reroll.kernel.system.OutcomeName` | `com.yonatankarp.reroll.kernel.system.Outcomes.Name` |
+| `com.yonatankarp.reroll.kernel.system.Outcomes` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.Resume` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.RunSetup` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemDefinition` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemEffect` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemEvent` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemFrame` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemPredicate` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemResult` | unchanged |
+| `com.yonatankarp.reroll.kernel.system.SystemState` | unchanged |
+
+## Story: every top-level name
+
+| Old fully-qualified name | New fully-qualified name |
+|---|---|
+| `com.yonatankarp.reroll.story.Adventure` | `com.yonatankarp.reroll.story.adventure.Adventure` |
+| `com.yonatankarp.reroll.story.AdventureResult` | `com.yonatankarp.reroll.story.adventure.AdventureResult` |
+| `com.yonatankarp.reroll.story.Beat` | `com.yonatankarp.reroll.story.plot.Beat` |
+| `com.yonatankarp.reroll.story.BeatId` | `com.yonatankarp.reroll.story.plot.Beat.Id` |
+| `com.yonatankarp.reroll.story.Bounds` | `com.yonatankarp.reroll.story.plot.Bounds` |
+| `com.yonatankarp.reroll.story.Choice` | `com.yonatankarp.reroll.story.plot.Choice` |
+| `com.yonatankarp.reroll.story.ChoiceId` | `com.yonatankarp.reroll.story.plot.Choice.Id` |
+| `com.yonatankarp.reroll.story.Clock` | `com.yonatankarp.reroll.story.plot.Clock` |
+| `com.yonatankarp.reroll.story.ClockId` | `com.yonatankarp.reroll.story.plot.Clock.Id` |
+| `com.yonatankarp.reroll.story.ClockThreshold` | `com.yonatankarp.reroll.story.plot.Clock.Threshold` |
+| `com.yonatankarp.reroll.story.Clue` | `com.yonatankarp.reroll.story.plot.Clue` |
+| `com.yonatankarp.reroll.story.Condition` | `com.yonatankarp.reroll.story.plot.Condition` |
+| `com.yonatankarp.reroll.story.Duplicate` | `com.yonatankarp.reroll.story.finding.Duplicate` |
+| `com.yonatankarp.reroll.story.Effects` | `com.yonatankarp.reroll.story.plot.Effects` |
+| `com.yonatankarp.reroll.story.EncounterOutcomes` | `com.yonatankarp.reroll.story.plot.EncounterOutcomes` |
+| `com.yonatankarp.reroll.story.EndReason` | `com.yonatankarp.reroll.story.plot.EndReason` |
+| `com.yonatankarp.reroll.story.Faction` | `com.yonatankarp.reroll.story.plot.Faction` |
+| `com.yonatankarp.reroll.story.FactionId` | `com.yonatankarp.reroll.story.plot.Faction.Id` |
+| `com.yonatankarp.reroll.story.Finding` | `com.yonatankarp.reroll.story.finding.Finding` |
+| `com.yonatankarp.reroll.story.FlagId` | `com.yonatankarp.reroll.story.plot.FlagId` |
+| `com.yonatankarp.reroll.story.NoReachableEnding` | `com.yonatankarp.reroll.story.finding.NoReachableEnding` |
+| `com.yonatankarp.reroll.story.Npc` | `com.yonatankarp.reroll.story.plot.Npc` |
+| `com.yonatankarp.reroll.story.NpcId` | `com.yonatankarp.reroll.story.plot.Npc.Id` |
+| `com.yonatankarp.reroll.story.OutcomeCoveredTwice` | `com.yonatankarp.reroll.story.finding.OutcomeCoveredTwice` |
+| `com.yonatankarp.reroll.story.Reference` | `com.yonatankarp.reroll.story.finding.Reference` |
+| `com.yonatankarp.reroll.story.ReferenceOrigin` | `com.yonatankarp.reroll.story.finding.ReferenceOrigin` |
+| `com.yonatankarp.reroll.story.ResourceId` | `com.yonatankarp.reroll.story.plot.ResourceId` |
+| `com.yonatankarp.reroll.story.Rules` | `com.yonatankarp.reroll.story.plot.Rules` |
+| `com.yonatankarp.reroll.story.Scene` | `com.yonatankarp.reroll.story.plot.Scene` |
+| `com.yonatankarp.reroll.story.SceneId` | `com.yonatankarp.reroll.story.plot.Scene.Id` |
+| `com.yonatankarp.reroll.story.Secret` | `com.yonatankarp.reroll.story.plot.Secret` |
+| `com.yonatankarp.reroll.story.SecretId` | `com.yonatankarp.reroll.story.plot.Secret.Id` |
+| `com.yonatankarp.reroll.story.Slug` | `com.yonatankarp.reroll.story.plot.Slug` |
+| `com.yonatankarp.reroll.story.StoryEffect` | `com.yonatankarp.reroll.story.plot.StoryEffect` |
+| `com.yonatankarp.reroll.story.StoryEvent` | `com.yonatankarp.reroll.story.plot.StoryEvent` |
+| `com.yonatankarp.reroll.story.StoryFrame` | `com.yonatankarp.reroll.story.frame.StoryFrame` |
+| `com.yonatankarp.reroll.story.StoryResult` | `com.yonatankarp.reroll.story.frame.StoryResult` |
+| `com.yonatankarp.reroll.story.StoryState` | `com.yonatankarp.reroll.story.plot.StoryState` |
+| `com.yonatankarp.reroll.story.UncoveredOutcome` | `com.yonatankarp.reroll.story.finding.UncoveredOutcome` |
+| `com.yonatankarp.reroll.story.UndeclaredOutcome` | `com.yonatankarp.reroll.story.finding.UndeclaredOutcome` |
+| `com.yonatankarp.reroll.story.UnknownReference` | `com.yonatankarp.reroll.story.finding.UnknownReference` |
+| `com.yonatankarp.reroll.story.UnreachableScene` | `com.yonatankarp.reroll.story.finding.UnreachableScene` |
+| `com.yonatankarp.reroll.story.Variant` | `com.yonatankarp.reroll.story.plot.Variant` |
+| `com.yonatankarp.reroll.story.VariantId` | `com.yonatankarp.reroll.story.plot.Variant.Id` |
+| `com.yonatankarp.reroll.story.VariantOption` | `com.yonatankarp.reroll.story.plot.Variant.Option` |
+| `com.yonatankarp.reroll.story.applyFirst` | `com.yonatankarp.reroll.story.frame.applyFirst` |
+| `com.yonatankarp.reroll.story.destinations` | `com.yonatankarp.reroll.story.adventure.destinations` |
+| `com.yonatankarp.reroll.story.namedBy` | `com.yonatankarp.reroll.story.adventure.namedBy` |
+| `com.yonatankarp.reroll.story.reachable` | `com.yonatankarp.reroll.story.adventure.reachable` |
+| `com.yonatankarp.reroll.story.run` | `com.yonatankarp.reroll.story.frame.run` |
+
+New in this module: `com.yonatankarp.reroll.story.adventure.coverage` (an extension, see "Members that moved").
+
+## Types that moved into an owner (the simple name changes too)
+
+| Old simple name | New | Constructor or factory |
+|---|---|---|
+| `EncounterId` | `Encounter.Id` | `Encounter.Id(…)`, as before |
+| `OptionId` | `Option.Id` | `Option.Id(…)`, as before |
+| `OutcomeKey` | `Outcomes.Key` | `Outcomes.Key(…)`, as before |
+| `OutcomeName` | `Outcomes.Name` | `Outcomes.Name(…)`, as before |
+| `SceneId` | `Scene.Id` | `Scene.Id(…)`, as before |
+| `ChoiceId` | `Choice.Id` | `Choice.Id.parse(text)` |
+| `ClockId` | `Clock.Id` | `Clock.Id(…)`, as before |
+| `ClockThreshold` | `Clock.Threshold` | `Clock.Threshold(…)`, as before |
+| `NpcId` | `Npc.Id` | `Npc.Id(…)`, as before |
+| `SecretId` | `Secret.Id` | `Secret.Id(…)`, as before |
+| `FactionId` | `Faction.Id` | `Faction.Id(…)`, as before |
+| `VariantId` | `Variant.Id` | `Variant.Id(…)`, as before |
+| `VariantOption` | `Variant.Option` | `Variant.Option(…)`, as before |
+| `BeatId` | `Beat.Id` | `Beat.Id(…)`, as before |
+| `DiceRoll` | `Dice.Roll` | `Dice.Roll(…)`, as before |
+
+Inside the owner's own file the nested name is used bare (`Id`, `Key`, `Threshold`). Where a file's own nested classes take an
+owner's name (`Duplicate.Scene`, `Reference.Clock`, `Condition.Clock`), the id is imported under its old simple name:
+`import com.yonatankarp.reroll.story.plot.Scene.Id as SceneId`. A callable reference `::OutcomeKey` becomes `Outcomes::Key`.
+
+## Members that moved
+
+| Old | New |
+|---|---|
+| `Choice.Check.coverage(outcomes, scene)` (internal member, `story/Choice.kt`) | `internal fun Choice.Check<*, *>.coverage(outcomes, scene)` in `story.adventure` (`OutcomeCoverage.kt`), reading the new `internal val Choice.Check.resultNames` |
+| `namedBy(effects)` (internal, `story/Effects.kt`) | `story.adventure.namedBy` (`NamedBy.kt`) |
+| `namedBy(condition)` (internal, `story/Condition.kt`) | `story.adventure.namedBy` (`NamedBy.kt`) |
+| `destinations(effects)` (internal, `story/Effects.kt`) | `story.adventure.destinations` (`Reachability.kt`) |
+
+## Unchanged
+
+Every member, validation rule, message and factory (`parse`, `of`) of every type; every name in `com.yonatankarp.reroll.testing.d6`;
+`ActorId`, `PluginId`, `ContentId`, `FlagId`, `ResourceId`, `Slug`, `Clue`, `Bounds`, `EndReason` keep their simple names.
+
+## Test sources
+
+Kernel tests follow their subjects' packages (`ContentIdTest`, `IssueTest` to `kernel.content`; `DiceTest` to `kernel.dice`; `VersionTest` to
+`kernel.version`; the `PluginId.of` test left `ContentIdTest` for the new `kernel.plugin.PluginIdTest`). `CoinSystem`, `Toss`, `Tossed` and
+`Picked` are internal fakes in `kernel.system` test files of their own. Story tests follow theirs (`story.plot`, `story.adventure`,
+`story.frame`), and the shared fixtures and fakes (`Fixtures.kt`, `Manor.kt`, `Playing.kt`, `D6Rules.kt`, `TollRules.kt`) are in
+`com.yonatankarp.reroll.story.fixtures`, imported by name.
+
+After the pass (fix round): the kernel test classes `OutcomeKeyTest` and `OutcomeNameTest` are `OutcomesKeyTest` and
+`OutcomesNameTest`, so a nested type's test class is named `<Owner><Nested>Test` throughout.
+
+## Package pass
+
+Every name as it was at `025a666` and as it is after the package pass (`e599571`, `4187ce1`, `d2b89d6`). Apply it after everything
+above. Only packages changed: no simple name, member, rule or message did. A nested type follows its owner
+(`com.yonatankarp.reroll.kernel.system.Option.Id` is `com.yonatankarp.reroll.kernel.decision.Option.Id`), so replace by prefix.
+
+### Packages
+
+| Old | New |
+|---|---|
+| `com.yonatankarp.reroll.story.plot` | `com.yonatankarp.reroll.story.scene`, less `StoryState`, `StoryEvent` and `EndReason`, which are in the new `com.yonatankarp.reroll.story.state` |
+| `com.yonatankarp.reroll.kernel.system` | split into `kernel.actor`, `kernel.encounter`, `kernel.frame`, `kernel.event`, `kernel.decision`, `kernel.check`; `kernel.system` keeps the seam |
+| `com.yonatankarp.reroll.story.adventure`, `story.finding`, `story.frame`, `kernel.dice`, `kernel.version`, `kernel.plugin`, `kernel.content`, `testing.d6` | unchanged |
+
+### Main code: every name that moved
+
+| Old fully-qualified name | New fully-qualified name |
+|---|---|
+| `com.yonatankarp.reroll.kernel.system.ActorId` | `com.yonatankarp.reroll.kernel.actor.ActorId` |
+| `com.yonatankarp.reroll.kernel.system.AwaitDecision` | `com.yonatankarp.reroll.kernel.decision.AwaitDecision` |
+| `com.yonatankarp.reroll.kernel.system.Check` | `com.yonatankarp.reroll.kernel.check.Check` |
+| `com.yonatankarp.reroll.kernel.system.CheckResult` | `com.yonatankarp.reroll.kernel.check.CheckResult` |
+| `com.yonatankarp.reroll.kernel.system.Decision` | `com.yonatankarp.reroll.kernel.decision.Decision` |
+| `com.yonatankarp.reroll.kernel.system.Encounter` | `com.yonatankarp.reroll.kernel.encounter.Encounter` |
+| `com.yonatankarp.reroll.kernel.system.Frame` | `com.yonatankarp.reroll.kernel.frame.Frame` |
+| `com.yonatankarp.reroll.kernel.system.GameEvent` | `com.yonatankarp.reroll.kernel.event.GameEvent` |
+| `com.yonatankarp.reroll.kernel.system.NarrativeEvent` | `com.yonatankarp.reroll.kernel.event.NarrativeEvent` |
+| `com.yonatankarp.reroll.kernel.system.Option` | `com.yonatankarp.reroll.kernel.decision.Option` |
+| `com.yonatankarp.reroll.kernel.system.Outcomes` | `com.yonatankarp.reroll.kernel.check.Outcomes` |
+| `com.yonatankarp.reroll.kernel.system.Resume` | `com.yonatankarp.reroll.kernel.decision.Resume` |
+| `com.yonatankarp.reroll.kernel.system.SystemEvent` | `com.yonatankarp.reroll.kernel.event.SystemEvent` |
+| `com.yonatankarp.reroll.kernel.system.SystemFrame` | `com.yonatankarp.reroll.kernel.frame.SystemFrame` |
+| `com.yonatankarp.reroll.story.plot.Beat` | `com.yonatankarp.reroll.story.scene.Beat` |
+| `com.yonatankarp.reroll.story.plot.Bounds` | `com.yonatankarp.reroll.story.scene.Bounds` |
+| `com.yonatankarp.reroll.story.plot.Choice` | `com.yonatankarp.reroll.story.scene.Choice` |
+| `com.yonatankarp.reroll.story.plot.Clock` | `com.yonatankarp.reroll.story.scene.Clock` |
+| `com.yonatankarp.reroll.story.plot.Clue` | `com.yonatankarp.reroll.story.scene.Clue` |
+| `com.yonatankarp.reroll.story.plot.Condition` | `com.yonatankarp.reroll.story.scene.Condition` |
+| `com.yonatankarp.reroll.story.plot.Effects` | `com.yonatankarp.reroll.story.scene.Effects` |
+| `com.yonatankarp.reroll.story.plot.EncounterOutcomes` | `com.yonatankarp.reroll.story.scene.EncounterOutcomes` |
+| `com.yonatankarp.reroll.story.plot.EndReason` | `com.yonatankarp.reroll.story.state.EndReason` |
+| `com.yonatankarp.reroll.story.plot.Faction` | `com.yonatankarp.reroll.story.scene.Faction` |
+| `com.yonatankarp.reroll.story.plot.FlagId` | `com.yonatankarp.reroll.story.scene.FlagId` |
+| `com.yonatankarp.reroll.story.plot.Npc` | `com.yonatankarp.reroll.story.scene.Npc` |
+| `com.yonatankarp.reroll.story.plot.ResourceId` | `com.yonatankarp.reroll.story.scene.ResourceId` |
+| `com.yonatankarp.reroll.story.plot.Rules` | `com.yonatankarp.reroll.story.scene.Rules` |
+| `com.yonatankarp.reroll.story.plot.Scene` | `com.yonatankarp.reroll.story.scene.Scene` |
+| `com.yonatankarp.reroll.story.plot.Secret` | `com.yonatankarp.reroll.story.scene.Secret` |
+| `com.yonatankarp.reroll.story.plot.Slug` | `com.yonatankarp.reroll.story.scene.Slug` |
+| `com.yonatankarp.reroll.story.plot.StoryEffect` | `com.yonatankarp.reroll.story.scene.StoryEffect` |
+| `com.yonatankarp.reroll.story.plot.StoryEvent` | `com.yonatankarp.reroll.story.state.StoryEvent` |
+| `com.yonatankarp.reroll.story.plot.StoryState` | `com.yonatankarp.reroll.story.state.StoryState` |
+| `com.yonatankarp.reroll.story.plot.Variant` | `com.yonatankarp.reroll.story.scene.Variant` |
+
+Staying in `com.yonatankarp.reroll.kernel.system`: `GameSystem`, `SystemDefinition`, `Kind`, `SDK_VERSION`, `RunSetup`, `SystemResult`,
+`SystemState`, `SystemEffect`, `SystemPredicate`.
+
+### New and changed in main code
+
+| What | Where |
+|---|---|
+| `com.yonatankarp.reroll.story.scene.Story` (new interface: `visits`, `flag`, `clock`, `attitude`, `resource`) | `StoryState` implements it |
+| `Condition.holds(story: StoryState, rules)` | `Condition.holds(story: Story, rules)`; a `StoryState` is still what callers pass |
+| `Scene.text(story: StoryState, rules)` | `Scene.text(story: Story, rules)` |
+
+### Test sources
+
+| Old fully-qualified name | New fully-qualified name |
+|---|---|
+| `com.yonatankarp.reroll.kernel.system.ActorIdTest` | `com.yonatankarp.reroll.kernel.actor.ActorIdTest` |
+| `com.yonatankarp.reroll.kernel.system.DecisionTest` | `com.yonatankarp.reroll.kernel.decision.DecisionTest` |
+| `com.yonatankarp.reroll.kernel.system.EncounterIdTest` | `com.yonatankarp.reroll.kernel.encounter.EncounterIdTest` |
+| `com.yonatankarp.reroll.kernel.system.OptionIdTest` | `com.yonatankarp.reroll.kernel.decision.OptionIdTest` |
+| `com.yonatankarp.reroll.kernel.system.OptionTest` | `com.yonatankarp.reroll.kernel.decision.OptionTest` |
+| `com.yonatankarp.reroll.kernel.system.OutcomesKeyTest` | `com.yonatankarp.reroll.kernel.check.OutcomesKeyTest` |
+| `com.yonatankarp.reroll.kernel.system.OutcomesNameTest` | `com.yonatankarp.reroll.kernel.check.OutcomesNameTest` |
+| `com.yonatankarp.reroll.kernel.system.OutcomesTest` | `com.yonatankarp.reroll.kernel.check.OutcomesTest` |
+| `com.yonatankarp.reroll.kernel.system.Picked` | `com.yonatankarp.reroll.kernel.decision.Picked` |
+| `com.yonatankarp.reroll.story.fixtures.Came` | `com.yonatankarp.reroll.story.frame.Came` |
+| `com.yonatankarp.reroll.story.fixtures.Offered` | `com.yonatankarp.reroll.story.frame.Offered` |
+| `com.yonatankarp.reroll.story.fixtures.Turn` | `com.yonatankarp.reroll.story.frame.Turn` |
+| `com.yonatankarp.reroll.story.fixtures.answering` | `com.yonatankarp.reroll.story.frame.answering` |
+| `com.yonatankarp.reroll.story.fixtures.came` | `com.yonatankarp.reroll.story.frame.came` |
+| `com.yonatankarp.reroll.story.fixtures.offered` | `com.yonatankarp.reroll.story.frame.offered` |
+| `com.yonatankarp.reroll.story.fixtures.play` | `com.yonatankarp.reroll.story.frame.play` |
+| `com.yonatankarp.reroll.story.plot.BeatTest` | `com.yonatankarp.reroll.story.scene.BeatTest` |
+| `com.yonatankarp.reroll.story.plot.BoundsTest` | `com.yonatankarp.reroll.story.scene.BoundsTest` |
+| `com.yonatankarp.reroll.story.plot.ChoiceIdTest` | `com.yonatankarp.reroll.story.scene.ChoiceIdTest` |
+| `com.yonatankarp.reroll.story.plot.ChoiceTest` | `com.yonatankarp.reroll.story.scene.ChoiceTest` |
+| `com.yonatankarp.reroll.story.plot.ClockTest` | `com.yonatankarp.reroll.story.scene.ClockTest` |
+| `com.yonatankarp.reroll.story.plot.ClueTest` | `com.yonatankarp.reroll.story.scene.ClueTest` |
+| `com.yonatankarp.reroll.story.plot.ConditionTest` | `com.yonatankarp.reroll.story.scene.ConditionTest` |
+| `com.yonatankarp.reroll.story.plot.EffectsTest` | `com.yonatankarp.reroll.story.scene.EffectsTest` |
+| `com.yonatankarp.reroll.story.plot.FactionTest` | `com.yonatankarp.reroll.story.scene.FactionTest` |
+| `com.yonatankarp.reroll.story.plot.NpcTest` | `com.yonatankarp.reroll.story.scene.NpcTest` |
+| `com.yonatankarp.reroll.story.plot.SceneTest` | `com.yonatankarp.reroll.story.scene.SceneTest` |
+| `com.yonatankarp.reroll.story.plot.SecretTest` | `com.yonatankarp.reroll.story.scene.SecretTest` |
+| `com.yonatankarp.reroll.story.plot.SlugTest` | `com.yonatankarp.reroll.story.scene.SlugTest` |
+| `com.yonatankarp.reroll.story.plot.StoryEffectTest` | `com.yonatankarp.reroll.story.scene.StoryEffectTest` |
+| `com.yonatankarp.reroll.story.plot.StoryEventTest` | `com.yonatankarp.reroll.story.state.StoryEventTest` |
+| `com.yonatankarp.reroll.story.plot.StoryStateTest` | `com.yonatankarp.reroll.story.state.StoryStateTest` |
+| `com.yonatankarp.reroll.story.plot.VariantTest` | `com.yonatankarp.reroll.story.scene.VariantTest` |
+
+The story's other fixtures (`Fixtures.kt`, `Manor.kt`, `Gatehouse.kt`, `D6Rules.kt`, `TollRules.kt`) stay in
+`com.yonatankarp.reroll.story.fixtures`; `CoinSystem` (with `Toss`, `Tossed`) stays in the `kernel.system` tests.
+
+## Slice 8
+
+What slice 8 (checks, encounters, the director, companions) renamed, reshaped or added. Apply it after everything above.
+`C` is the rule system's class of check and `N` its class of encounter; a part that holds neither is typed `Nothing` there.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `story.scene.Rules<E, P>` | `Rules<E, P, C, N>`, with `resolve(check: C, dice: Dice): CheckResult` and `start(encounter: N, options: Encounter.Options): SystemResult` beside `holds` and `apply` |
+| `story.scene.Choice<E, P>`, `Choice.Check<E, P>` | `Choice<E, P, C>`, `Choice.Check<E, P, C>`; `Choice.Direct<E, P>` is a `Choice<E, P, Nothing>` |
+| `Choice.Check(id, label, condition, results)` | `Choice.Check(id, label, condition, check, results)` |
+| `story.scene.Scene<E, P>` | `Scene<E, P, C>` |
+| `story.scene.EncounterOutcomes<E>(encounter: Encounter.Id, onVictory, onDefeat, onFlee)` | `EncounterOutcomes<E, N>(encounter: N, onVictory, onDefeat, onFlee)`: it holds the system's encounter, whose `id` is the id it had |
+| `story.adventure.Adventure<E, P>`, `AdventureResult<E, P>`, `AdventureResult.Built<E, P>` | `Adventure<E, P, C, N>`, `AdventureResult<E, P, C, N>`, `AdventureResult.Built<E, P, C, N>` |
+| `Condition.holds(story, rules: Rules<*, P>)`, `Scene.text(story, rules: Rules<*, P>)` | `rules: Rules<*, P, *, *>` |
+| `internal Adventure<E, *>.run(frame, story, rules)` | `public Adventure<E, P, C, N>.run(frame, story, rules, dice)` |
+| `internal Adventure<*, P>.offer(story, rules)` | `public Adventure<*, P, *, *>.offer(story, rules)` |
+| `kernel.event.NarrativeEvent.EncounterEnded(encounter)` | `NarrativeEvent.EncounterEnded(encounter, outcome: Encounter.Outcome)` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `EncounterOutcomeSchema` (`"victory" \| "defeat" \| "flee"`) | `com.yonatankarp.reroll.kernel.encounter.Encounter.Outcome` (`Victory`, `Defeat`, `Flee`) |
+| `EncounterOptions` (`kernel/system.ts`) | `com.yonatankarp.reroll.kernel.encounter.Encounter.Options(canFlee, standOffWins, defeatContinues)` |
+| `checkResolved` event | `com.yonatankarp.reroll.story.state.StoryEvent.CheckResolved(outcome: Outcomes.Key)` |
+| `beatFired` event | `com.yonatankarp.reroll.story.state.StoryEvent.BeatFired(beat: Beat.Id)` |
+| `story.firedBeats` | `StoryState.fired(beat): Boolean` |
+| `story.encounterOutcome` | `StoryState.lastEncounter: Encounter.Outcome?`, set by `StoryState.apply(event: NarrativeEvent.EncounterEnded)` |
+| `story:director` frame, `DIRECTOR_FRAME` | `com.yonatankarp.reroll.story.frame.StoryFrame.Director` |
+| `story:afterEncounter` frame | `com.yonatankarp.reroll.story.frame.StoryFrame.AfterEncounter(encounter: Encounter.Id, effects: List<StoryEffect<E>>)` |
+| `runDirector`, `runAfterEncounter`, `runApplyEffects`' `case "startEncounter"` | internal `direct`, `afterEncounter`, `start` in `story.frame` (`Director.kt`, `AfterEncounter.kt`, `StartEncounter.kt`) |
+| `resolveResults` | internal `Choice.Check.result(outcome, outcomes)` |
+| a choice's `when` being absent or holding | `Choice.isOpen(story, rules)` |
+| `CompanionProfile`, `Companion` (`story/companions.ts`) | `com.yonatankarp.reroll.story.party.Companion(name, pronouns)`; its id is the key it is drawn under |
+| adventure `party` (`size`, `companions`), `DEFAULT_PARTY_SIZE`, `DEFAULT_COMPANIONS` | `com.yonatankarp.reroll.story.party.Party(size = 4, candidates = the six)` |
+| `rollCompanions(dice, count, candidates)` | `Party.companions(dice): Map<ActorId, Companion>` |
+
+### Test sources
+
+New: `kernel.encounter.EncounterOptionsTest`; `story.frame.ResolveCheckTest`, `StartEncounterTest`, `AfterEncounterTest`,
+`DirectorTest`, `PlaythroughTest`; `story.party.PartyTest`, `CompanionTest`; fixtures `Ford.kt` (`ford`, `fordBeats`,
+`fordEncounters`, `fordStories`), `LoadedDice`, `WatchedRules`, `ScriptedRules`. In `story.frame`'s `Playing.kt` the driver is
+the class `Playthrough` (`answer`, `turn`, `settle`), and `answering` and `play` take the dice.
+`RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `entering a scene says so and gives the director its turn`.
+Deleted, as slices 7a and 7b said: `RunFrameTest.startingAnEncounterStopsTheRunRatherThanSkippingIt`,
+`ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt`.
+
+## Slice 9
+
+What slice 9 (what a handler is handed: seam changes S1, S2 and the kernel half of S9) reshaped or added. Apply it after
+everything above. All of it is in `com.yonatankarp.reroll.kernel.system`.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `GameSystem.resolveCheck(asked, dice)`, `decideCheck(asked, dice)` | `resolveCheck(asked, state, dice)`, `decideCheck(asked, state, dice)` |
+| `GameSystem.startEncounter(encounter)` | `startEncounter(encounter, options: Encounter.Options, state, dice)` |
+| `GameSystem.runFrame(frame, dice)` | `runFrame(frame, state, dice)` |
+| `GameSystem.applyEffect(effect)` | `applyEffect(effect, state, dice)` |
+| `GameSystem.decidePolicy(decision)` | `decidePolicy(decision, state, dice)` |
+| `RunSetup(party: List<ActorId>, dice)` | `RunSetup(settings: Map<SystemSetting.Id, Option.Id>, party: List<RunSetup.Member>, dice)` |
+| `SystemDefinition(id, sdk, outcomes, contentKinds, kinds)` | gains `settings: List<SystemSetting> = emptyList()`, last |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `SystemContext<S>` (`state`, `dice`) | no type: `state` and `dice` are parameters of each handler |
+| an element of `RunSetup.actors` (`id`, `name`, `role`) | `RunSetup.Member(id: ActorId, name, role)` (first built as a top-level `PartyMember`) |
+| `"player" \| "companion"` | `RunSetup.Member.Role` (`Player`, `Companion`) |
+| `SystemSetting` (`id`, `label`, `options`, `default`) | `SystemSetting(id: SystemSetting.Id, label, options: List<Option>, default: Option.Id)` |
+| a setting's `id` | `SystemSetting.Id` |
+| one setting's step of `resolveSettings` (`engine/run/turn.ts`) | `SystemSetting.resolve(chosen: Option.Id?): Option.Id` |
+| `SystemDefinition.settings` | `SystemDefinition.settings` |
+
+### Test sources
+
+New: `kernel.system.SystemSettingTest`, `SystemSettingIdTest`, `RunSetupTest` (first `PartyMemberTest`). `CoinSystem`
+is an object with a state (`Coin`) and a check (`Toss`); its state was `Tossed` and its constructor took the outcome,
+which is now the face of the coin handed in. (`Duel`, `Flip`, `Windfall`, `Landed` and `Won` were built with the slice
+and deleted in its fix round.)
+`SystemDefinitionTest.keepsItsContentAndKindsWhenTheCallersCollectionsChange` is
+`keeps its content kinds and settings when the callers collections change`. The story's `D6Rules` hands the d6 system its state, the
+adventure's plans and, outside a check, dice that refuse a roll.
+
+## Slice 10
+
+What slice 10 (a system's own events: seam changes S5 and the kernel half of S3) reshaped or added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `GameSystem<State, AnyCheck, AnyEncounter, OwnFrame, Effect, Predicate>` | gains a seventh parameter, last: `OwnEvent : SystemEvent` (`Nothing` for a system with no event of its own) |
+| `GameSystem.applyEvent(state, event: SystemEvent)` | `applyEvent(state, event: OwnEvent)` |
+| `SystemResult(events: List<SystemEvent>, frames)` | `SystemResult<out V : SystemEvent>(events: List<Occurrence<V>>, frames)` |
+| `CheckResult(outcome, events: List<SystemEvent>, frames)` | `CheckResult<out V : SystemEvent>(outcome, events: List<Occurrence<V>>, frames)` |
+| every handler of `GameSystem` returning `SystemResult` or `CheckResult` | returns `SystemResult<OwnEvent>` or `CheckResult<OwnEvent>` |
+| `interface SystemEvent : GameEvent` (anything a handler may produce) | `interface SystemEvent` (an event of one system's own) |
+| `sealed interface NarrativeEvent : SystemEvent` | `sealed interface NarrativeEvent`, no supertype |
+| a narrative event in a result's `events` | `Occurrence.Told(event)` |
+| a system's own event in a result's `events` | `Occurrence.Own(event)` |
+| `story.scene.Rules.apply`/`start`: `SystemResult`; `resolve`: `CheckResult` | `SystemResult<SystemEvent>`, `CheckResult<SystemEvent>` |
+| `testing.d6.D6System.applyEvent(state, event: SystemEvent)` | `applyEvent(state, event: LuckChanged)` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
+| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated`: not in the kernel yet. Built in slice 10 and removed in its fix round; it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first |
+| `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
+
+### Test sources
+
+`D6SystemTest.onlyLuckChangesChangeState` is `a luck change changes that actors luck and no other actors`. The kernel's
+`CoinSystem` has an event of its own, `Landed(face)`, and `GameSystemTest` gains
+`a check hands on what happened in the order it happened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
+occurrences, `toldEnded(…)` is new beside `encounterEnded(…)` (still the bare narrative event), and `TollRules` lists a
+GM opportunity after `TollPaid`.
+
+## Slice 11
+
+What slice 11 (typed decisions and typed next steps: seam change S6) reshaped, added or deleted. Apply it after
+everything above.
+
+### Deleted from main code
+
+| Was | Now |
+|---|---|
+| `com.yonatankarp.reroll.kernel.decision.AwaitDecision(decision)` in a result's `frames` | `Next.Ask(decision)` in a result's `next`; the run keeps the wait on its own stack (slice 16) |
+| `com.yonatankarp.reroll.kernel.system.Kind(name, type)` | nothing: a system's classes have no names in the kernel. Each file adapter names them in its own typed seam (slices 25 to 29) |
+| `SystemDefinition.kinds`, and its constructor's `kinds` parameter | nothing; `SystemDefinition(id, sdk, outcomes, contentKinds, settings)` |
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `fun interface Resume { fun answered(answer): Frame }` | `fun interface Resume<out F : Frame> { fun answered(answer): F }` |
+| `Decision(id, actor, prompt, options, private val resume: Resume)` | `Decision<out F : Frame, out R : Resume<F>>(id, actor, prompt, options, val resume: R)` |
+| `Decision.answered(answer): Frame` | `Decision.answered(answer): F` |
+| `GameSystem<State, AnyCheck, AnyEncounter, OwnFrame, Effect, Predicate, OwnEvent>` | gains an eighth parameter, last: `OwnResume : Resume<OwnFrame>` (`Nothing` for a system that asks nothing) |
+| `GameSystem.decidePolicy(decision: Decision, state, dice)` | `decidePolicy(decision: Decision<OwnFrame, OwnResume>, state, dice)` |
+| `GameSystem.nextDecision(state): Decision?` | `nextDecision(state): Decision<OwnFrame, OwnResume>?` |
+| `SystemResult<out V : SystemEvent>(events, frames: List<Frame>)` | `SystemResult<out V : SystemEvent, out F : SystemFrame, out R : Resume<F>>(events, next: List<Next<F, R>>)` |
+| `CheckResult<out V : SystemEvent>(outcome, events, frames: List<Frame>)` | `CheckResult<out V : SystemEvent, out F : SystemFrame, out R : Resume<F>>(outcome, events, next: List<Next<F, R>>)` |
+| `SystemResult.frames`, `CheckResult.frames` | `next` |
+| every handler of `GameSystem` returning `SystemResult<OwnEvent>` or `CheckResult<OwnEvent>` | returns `SystemResult<OwnEvent, OwnFrame, OwnResume>` or `CheckResult<OwnEvent, OwnFrame, OwnResume>` |
+| a frame in a result's `frames` | `Next.Run(frame)` |
+| `story.scene.Rules.apply`/`start`: `SystemResult<SystemEvent>`; `resolve`: `CheckResult<SystemEvent>` | `SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>`, `CheckResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` |
+| `story.frame.StoryResult.systemFrames: List<Frame>` | `List<Next<SystemFrame, Resume<SystemFrame>>>` |
+| `story.frame.StoryDecision.Asked(decision: Decision)` | `Asked(decision: Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>)` |
+| `testing.d6.ChooseCost : Resume`, `answered(answer): Frame` | `ChooseCost : Resume<D6Frame>`, `answered(answer): D6Frame` |
+| `testing.d6.D6System : GameSystem<…, LuckChanged>` | `GameSystem<…, LuckChanged, ChooseCost>` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| an element of a result's `frames`: a frame, or `awaitDecision(decision)` (`engine/kernel/system.ts`) | `kernel.decision.Next<out F : Frame, out R : Resume<F>>` (sealed): `Next.Run(frame: F)`, `Next.Ask(decision: Decision<F, R>)` |
+| `AWAIT_FRAME`, `"kernel:await"` | no frame: `Next.Ask` where a handler asks; the run's own wait is slice 16's |
+| `decision.resume` read by a policy (`decision.resume.payload`, the id's prefix, option ids split on a bar) | `decision.resume`, the system's own sealed class, opened by an exhaustive `when` |
+| `step()` refusing an answer that is no option, for the scene's decision | also the scene's resume itself: `Scene <id> does not offer "<answer>"` |
+
+### Test sources
+
+Deleted with `Kind`: `SystemDefinitionTest.aKindIsNamedSystemColonName`, `everyKindIsCheckedWhereverItIsListed`,
+`twoClassesCannotShareAName`. `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` is
+`a check hands on what it wants next in the order it asked for it`; `SystemResultTest` and `CheckResultTest`'s
+`keepsItsEventsAndFramesWhenTheCallersCollectionsChange` is `keeps its events and what comes next when the callers collections change`.
+The kernel's `CoinSystem` has a resume of its own, `Again`, and its check asks with it between its two spins. New:
+`OfferTest.the resume of a scenes decision makes a frame only for a choice on offer`. The story's fixtures: `ScriptedRules` takes
+`next` where it took `frames`; `TollRules` has a resume, `Winch`, and asks with it between raising and lowering the
+gate; `Playing.kt` gains `Waiting`, `ROUND_ASK_ROUND` and `ROUND_ASK_ROUND_CAME`, and `Came.systemFrames` is a
+`List<Any>` of frames and `Waiting`s. `D6SystemTest`'s `costDecision()` opens a `Next` with `stoppedOn`, without a cast.
+
+## Slice 12
+
+What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped. Apply it after everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `SystemDefinition(id, sdk, outcomes, contentKinds, settings)` | `SystemDefinition(id, version: Version, sdk, outcomes, contentKinds, settings)`: the version is second |
+| `class CaretRange` (identity equality) | `data class CaretRange`: two ranges written with the same numbers are equal; `copy` is private |
+| `story.frame` `resolve`: a choice found by its id or by its place | by its id, or by its place when it has no id (slice 11's validator round) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `PluginManifest` (`engine/kernel/manifest.ts`): `id`, `version`, `sdk`, `system`, `requires` | `kernel.plugin.PluginManifest(id: PluginId, version: Version, sdk: CaretRange, system: SystemRequirement, requires: List<PluginManifest.Requirement>)` |
+| an element of `requires`: `{ plugin, version }` | `PluginManifest.Requirement(plugin: PluginId, range: CaretRange)` |
+| `kind`, `distribution`, `edition`, `attribution`, `precedence` of a manifest | not in the model: `kind` arrives in slice 24, the rest are Later |
+| `GameSystem.version` (`engine/kernel/system.ts`) | `SystemDefinition.version` |
+| `resolveOrder` and `resolveSystem` (`engine/run/loader.ts`), as `loadRun` calls them | `kernel.selection.Selection.of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection` |
+| `Registry.plugins` (in load order), `Registry.system` | `Selection.Selected.order`, `Selection.Selected.system` |
+| `{ ok: false, issues }` | `Selection.Refused.findings: List<Selection.Finding>` |
+| `[from] missing plugin "<id>"` | `Selection.Finding.Missing(plugin = from, missing = id)` |
+| `[id] dependency cycle through "<from>"` | `Selection.Finding.Cycle(plugin = id, through = from)` |
+| `[id] needs "<plugin>" <range>, found <version>` | `Selection.Finding.RequirementNotMet(plugin, required, range, found)` |
+| `[id] needs SDK <range>, found <SDK_VERSION>` | `Selection.Finding.SdkNotMet(plugin, range)` |
+| `[first loaded] a run uses one system, found: <ids, sorted>` | `Selection.Finding.SeveralSystems(plugin, systems)`, built only by `Selection.of` (was `SeveralSystems.of`, until the validator round) |
+| `[id] duplicate plugin id, also at <root>`, a scan issue of a selected plugin | `Selection.Finding.InstalledTwice(plugin)`, once for each copy past the first (validator round) |
+| `[id] unknown system "<system>"` | `Selection.Finding.UnknownSystem(plugin, system)` |
+| `[id] needs system <system> <range>, found <version>` | `Selection.Finding.SystemNotMet(plugin, system, range, found)` |
+| `Catalog.plugins`, a map by id, and the scan's duplicate issues | `installed: List<PluginManifest>` in the order met: the first of an id loads |
+| a version, text matching `VERSION_PATTERN` | `Version.parse(text)` or `Version.of(text)`; the constructor and `copy` are private (was `Version(major, minor, patch)`, until the validator round) |
+| `requested: readonly string[]` | `requested: PluginId`, one |
+
+### Test sources
+
+Since the test rework (engine-slices section 22) `SelectionTest` is `SelectionOrderTest`, `SelectionMissingTest`,
+`SelectionCycleTest`, `SelectionVersionTest`, `SelectionSdkTest`, `SelectionSystemTest`,
+`SelectionSeveralFindingsTest` and `SelectionInstalledTwiceTest`, and `Plugins.kt` has `plugin`, `system`, `id`,
+`range`, `version`, `version1Of`, `runOf`, `loaded`, `ruleSystem` and `findings` (`Case` and `Seen` went).
+
+New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
+`Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.ranges are equal when written with the same numbers`. Every
+`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says its id version outcomes and content kinds` also
+compares the version. The story's `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` is
+`an answer names a choice by its id or else by its place`, and `TollRules` names its decision `toll:winch`.
+In the validator round `SelectionTest.noTwoInstalledPluginsShareAnId` and
+`aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went, `a plugin installed twice stops only a run that needs it`
+and `VersionTest.a version written in code must be valid` came, and the story gained
+`ResolveCheckTest.the place of a check that has an id is refused before any die is drawn`.
+
+## Slice 13
+
+What slice 13 (content entries, replacements, the library) added. Apply it after everything above.
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `ContentEntry` (`engine/kernel/system.ts`): `id`, `replaces`; the `references` closure of its kind | `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
+| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's |
+| the content half of `loadRun` (`engine/run/loader.ts`): `addEntry`, the replacement pass, `checkReference` | `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
+| `Registry.content(id)` | `Library.entry(id: ContentId): T?` |
+| `Registry.contentIds()`, `precedence`, `pluginHash` | not built: Later |
+| `{ ok: true, registry }` / `{ ok: false, issues }` | `Library.Result.Built(library)` / `Library.Result.Refused(findings: List<Library.Finding>)` |
+| `id "<id>" must start with "<plugin>:<kind>/"` | `Library.Finding.NotOwn(plugin, entry)`, the plugin half; the kind half is slice 25's |
+| `duplicate id "<id>"` | `Library.Finding.DeclaredTwice(plugin, entry)` |
+| `<id>: replaces unknown entry "<target>"` | `Library.Finding.ReplacesUnknown(plugin, entry, replaced)` |
+| `<id>: replaces "<target>" without requiring its plugin` | `Library.Finding.ReplacesUnrequired(plugin, entry, replaced)` |
+| `<id>: replaces a different kind` | `Library.Finding.ReplacesAnotherKind(plugin, entry)` |
+| `<id>: "<target>" is already replaced by "<other>"` | `Library.Finding.AlreadyReplaced(plugin, entry, replaced, by)` |
+| `replacement cycle through "<id>"` | `Library.Finding.ReplacementCycle(plugin, through, from)` |
+| `unknown reference "<id>"` | `Library.Finding.UnknownReference(plugin, reference, from)` |
+| `reference "<id>" needs its plugin in requires` | `Library.Finding.ReferenceUnrequired(plugin, reference, from)` |
+| an issue's `file`, for a reference | `from: ContentId?`, the entry the reference is of; null for what an adventure names |
+| `EncounterKind`'s and a story effect's `references` | not here: `Encounter.references` and `SystemEffect.references` arrive in slice 15 |
+
+### Test sources
+
+New: `kernel.library.LibraryTest`, with `Card` (`Card.kt`: `card`, `content`) and `Packs.kt` (`pack`, `Pack`,
+`Case`, `Seen`, `built`, `refused`, `selected`, `library`, `made`, `expected`).
+
+Since the test rework (engine-slices section 22): `LibraryTest`, `LibraryDeclaredEntriesTest`,
+`LibraryReplacementTest`, `LibraryReplacementRulesTest`, `LibraryReferencesTest`, `LibraryAdventureNamesTest`,
+`LibraryRingTest`, `LibraryReachTest` and `LibrarySeveralFindingsTest`, with `Entry` (`Entry.kt`: `entry`, `content`)
+and `Packs.kt` (`pack`, `Pack`, `aBestiary`, `anExpansion`, `anAdventure`, `theBestiary`, `theExpansion`, `theMill`,
+`theFord`, `libraryOf`, `playing`, `findings`, and the names of the packs and their entries).
+
+## Slice 14
+
+What slice 14 (the rule system's answer stays typed) reshaped. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `kernel.event.GameEvent` | deleted: nothing holds the story's events and a system's occurrences together |
+| `sealed interface Occurrence<out V : SystemEvent> : GameEvent` | `sealed interface Occurrence<out V : SystemEvent>` |
+| `sealed interface StoryEvent : GameEvent` | `sealed interface StoryEvent` |
+| `story.scene.Rules<in E, in P, in C, in N>` | `Rules<in E, in P, in C, in N, out X : Any>` |
+| `Rules.apply(effect): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `apply(effect): X` |
+| `Rules.start(encounter, options): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `start(encounter, options): X` |
+| `Rules.resolve(check, dice): CheckResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `resolve(check, dice): Rules.Resolved<X>` |
+| `Condition.holds(story, rules: Rules<*, P, *, *>)`, `Choice.isOpen`, `Scene.text`, `Adventure.offer` | `rules: Rules<*, P, *, *, *>` |
+| `story.frame.StoryResult<out E>(events: List<GameEvent>, systemFrames: List<Next<SystemFrame, Resume<SystemFrame>>>, storyFrames: List<StoryFrame<E>>)` | `StoryResult<out E : SystemEffect, out X : Any>(made: X? = null, events: List<StoryEvent>, frames: List<StoryFrame<E>>)`, the two lists kept as copies |
+| `StoryResult.systemFrames`, and a system's occurrences in `StoryResult.events` | `StoryResult.made`, as the system gave it |
+| `StoryResult.storyFrames` | `StoryResult.frames` |
+| `Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N>, dice): StoryResult<E>` | `fun <E, P, C, N, X : Any> Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N, X>, dice): StoryResult<E, X>` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `resolveCheck`'s `{ outcome, events, frames }` as the story reads it (`runResolveChoice`, `engine/story/runtime.ts`) | `story.scene.Rules.Resolved<out X : Any>(outcome: Outcomes.Key, made: X)` |
+| `events: [...result.events, …]`, `frames: [...(result.frames ?? []), …]` in `runResolveChoice` and `runApplyEffects` | `StoryResult.made`, which comes before `events` and `frames` by the type's contract |
+
+### Test sources
+
+`D6Rules.kt` gains the alias `D6Made` (the d6 system's `SystemResult`), the `X` of `D6Rules`, `ScriptedRules` and
+`WatchedRules`; `TollRules`'s is `SystemResult<TollPaid, Gate, Winch>`. `Fixtures.kt` gains `Logged` (`Story`,
+`System`) and the two `log(…)`, and `afterAll` folds a `List<Logged>`. In `Playing.kt`: `Came(events, systemFrames,
+storyFrames)` is `Came(made: Made?, events: List<StoryEvent>, frames)`, with `Made(events, next: List<Wanted>)` and
+`Wanted.Run(frame)`, `Wanted.Waiting(asked, resume)` (was the top-level `Waiting`); `Turn.events`, `settle` and
+`play` give a `List<Logged>`; `Playthrough`, `answering` and `play` take `Rules<E, P, C, N, SystemResult<*, *, *>>`.
+`RunFrameTest`'s `Row` has `made`, and its rows of the system's own effect are written `made(…)`;
+`ResolveCheckTest`'s `checked(…)` takes what the system told and the outcome apart; `StartEncounterTest`'s
+`Started.round` is `Started.made`. New: `StoryResultTest.keeps its events and frames when the callers lists change`.
+
+## Slice 14, validator round
+
+| Before | After |
+|---|---|
+| `filterIsInstance<StoryEffect.Goto>()`, `it is StoryEffect.Goto` (`StoryFrame.kt`, `Reachability.kt`) | `com.yonatankarp.reroll.story.scene.destination` (internal extension of `StoryEffect<*>`: the scene a goto leads to, else null) |
+| `RunFrameTest.the frames the rule system asks for come before the storys own` | `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` |
+| `ResolveCheckTest.what the rule system makes of a check comes before the storys own` | `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame` |
+| `StartEncounterTest.what the rule system asks for comes before the storys wait` | `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` |
+
+Test sources: `WatchedRules.applied`; new
+`RunFrameTest.the rule system is handed its own effect once wherever it stands among the others`.
+
+## Slice 15
+
+The plan is `engine-slices.md` section 14.3 (slice 15); what was built is its section 21.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `kernel.encounter.Encounter { id }` | gains `val references: List<ContentId>` |
+| `kernel.system.SystemEffect` (a marker) | `interface SystemEffect { val references: List<ContentId> }` |
+| `testing.d6.D6Encounter`, `GainLuck` | `references` is the encounter's `foes`; `GainLuck` names nothing |
+| `story.scene.Npc(id, attitude, knows)` | `Npc(id, attitude, knows, statsId: ContentId?)` |
+| `story.scene.Effects`, a class with a public constructor | a data class with a private constructor; `Effects(list)` is the companion's `invoke`, which copies |
+| `story.frame.StoryFrame.ApplyEffects`, `AfterEncounter`, classes with public constructors | data classes with private constructors; `ApplyEffects(effects)` and `AfterEncounter(encounter, effects)` are each companion's `invoke` |
+| `Adventure.of(outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters)` | gains a last parameter, `party: Party` |
+| `Adventure.startScene`, `Adventure.variants` (private) | internal: `story.frame.opening` reads them |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Adventure.party` (`AdventureInfoSchema.party`, `engine/story/adventure.ts`) | `Adventure.party: Party` |
+| the variant loop of `startRun` and `stack: [enterSceneFrame(startScene), ...variantFrames]` (`engine/run/turn.ts` 429-451) | `fun <E> Adventure<E, *, *, *>.opening(dice: Dice): List<StoryFrame<E>>` (`story.frame`), the first one listed to run first; one variant's roll is `Variant.rolled(dice): Variant.Option<E>` |
+| `AdventureResult.contentReferences` (`validateAdventure`, `engine/story/adventure.ts` 364, 430-455, 571) | `Adventure.references: List<ContentId>` |
+| `EncounterDef.references`, `StoryEffectDef.references` (`engine/kernel/system.ts`) | `Encounter.references`, `SystemEffect.references` |
+| `NpcSchema.statsId` | `Npc.statsId` |
+| a variant option's `id`, `story.variants` | not ported: nothing reads which option was rolled |
+
+### Test sources
+
+New: `fixtures/Caravan.kt` (`caravan`, `theWeather`, `theGuard`, `theCargo`, the options' effects `CLEAR` to `SPICE`,
+`foe`, `lure`, `worldDice`), `fixtures/Lure.kt` (a system effect that names a foe), `frame/OpeningTest.kt`,
+`adventure/AdventureContentTest.kt`, `adventure/AdventurePartyTest.kt`. `Fixtures.kt`: `adventure(…)` takes a
+`party`, `faction(…)` is generic in the effect. `Playing.kt`: `Came.frames` is a `List<StoryFrame<*>>`, with
+`frameOf(effects)` to spell a frame of effects; `Turn.then` and `offered(StoryDecision)` are a `Put` (`Offered`,
+`TheEnd`, `NoWayOn`) where they were `Any`. `Toll` names nothing.
