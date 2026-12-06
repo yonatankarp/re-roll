@@ -625,7 +625,8 @@ are its companion's, italic ones abstract. `value Id(slug: Slug)` in a box is a 
 triangle arrow points to the class extended, a dashed one to the interface implemented, labelled with the type
 arguments. A diamond arrow is a property whose type is nested in its class, a plain arrow any other property whose
 type is a box; a dotted arrow is a property that refers to another box by its nested id. A box with no members drawn
-only as the end of a triangle arrow belongs to another package.
+only as the end of a triangle arrow belongs to another package. Arrows come from every property, private ones
+included, so a box can hold more than its members show: what a class holds is its structure.
 
 <!-- generated: index -->
 | Module | Packages |

@@ -9,7 +9,8 @@ import kotlin.reflect.KClass
  * The Kotlin classes of a package found on the classpath. File facades, lambdas and anonymous or local classes are not
  * classes a reader declared, and are left out.
  */
-fun classesOf(packageName: String, loader: ClassLoader = Thread.currentThread().contextClassLoader): List<KClass<*>> {
+fun classesOf(packageName: String): List<KClass<*>> {
+    val loader = Thread.currentThread().contextClassLoader
     val folder = packageName.replace('.', '/')
     val names = loader.getResources(folder).toList().flatMap { url ->
         when (url.protocol) {

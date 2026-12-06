@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.tools.architecture
 
 import com.yonatankarp.reroll.tools.architecture.tavern.Ale
+import com.yonatankarp.reroll.tools.architecture.tavern.Bench
 import com.yonatankarp.reroll.tools.architecture.tavern.Exchange
 import com.yonatankarp.reroll.tools.architecture.tavern.GoldExchange
+import com.yonatankarp.reroll.tools.architecture.tavern.Menu
 import com.yonatankarp.reroll.tools.architecture.tavern.Patron
 import com.yonatankarp.reroll.tools.architecture.tavern.Recipe
 import com.yonatankarp.reroll.tools.architecture.tavern.Tavern
@@ -62,14 +64,31 @@ class ClassDiagramTest {
     }
 
     @Test
-    fun `a type parameter with no bound is drawn without one and a star projection as a star`() {
+    fun `a type parameter with no bound is drawn without one`() {
         // Given
         val classes = listOf(Tray::class)
         val expected = """
             classDiagram
                 class `Tray`~Dish~ {
                     +dishes: List#lt;Dish#gt;
-                    +holdsAsMuchAs(other: Tray#lt;*#gt;) Boolean
+                }
+        """.trimIndent()
+
+        // When
+        val actual = classDiagram(classes, Settings())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a star projection is drawn as a star`() {
+        // Given
+        val classes = listOf(Bench::class)
+        val expected = """
+            classDiagram
+                class `Bench` {
+                    +tray: Tray#lt;*#gt;
                 }
         """.trimIndent()
 
@@ -189,7 +208,7 @@ class ClassDiagramTest {
     }
 
     @Test
-    fun `hidden members are left out and the companions members stay as static ones`() {
+    fun `hidden members are left out`() {
         // Given
         val classes = listOf(Recipe::class)
         val compilerWritten =
@@ -209,6 +228,24 @@ class ClassDiagramTest {
 
         // When
         val actual = classDiagram(classes, settings)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companions members are drawn as static members of its owner`() {
+        // Given
+        val classes = listOf(Menu::class)
+        val expected = """
+            classDiagram
+                class `Menu` {
+                    +ofTheDay()$ Menu
+                }
+        """.trimIndent()
+
+        // When
+        val actual = classDiagram(classes, Settings())
 
         // Then
         assertEquals(expected, actual)
