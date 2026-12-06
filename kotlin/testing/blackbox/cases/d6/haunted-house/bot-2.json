@@ -1,0 +1,14 @@
+{
+  "contract": "blackbox/1",
+  "recordedAt": "afb696708311cfed244b9091258dd7bc0d182ff0",
+  "pack": "d6",
+  "adventure": "haunted-house",
+  "name": "bot-2",
+  "milestone": "A",
+  "purpose": "The random bot's run from seed bot-2, answered by id: the story, d6's checks and its cost decision as the dice fall.",
+  "steps": [
+    {"command":{"start":{"adventure":"haunted-house","seed":"bot-2"}},"screen":{"scene":"The hallway smells of cold ash and old roses.","told":["The hallway smells of cold ash and old roses."],"decision":"scene:hallway","actor":"player","prompt":"The hallway smells of cold ash and old roses.","choices":[{"id":"0","label":"Try the cellar door"},{"id":"1","label":"Talk to the caretaker"}],"ended":null,"shown":{"ending":null,"log":[{"kind":"scene","text":"The hallway smells of cold ash and old roses."}],"details":{},"endsEarly":[],"card":null,"combat":null,"party":[],"playerDied":false}}},
+    {"command":"1","screen":{"scene":"The door is warm to the touch, and something knocks back.","told":["The door is warm to the touch, and something knocks back."],"decision":"scene:cellar-door","actor":"player","prompt":"The door is warm to the touch, and something knocks back.","choices":[{"id":"0","label":"Force the lock"}],"ended":null,"shown":{"ending":null,"log":[{"kind":"scene","text":"The door is warm to the touch, and something knocks back."}],"details":{},"endsEarly":[],"card":null,"combat":null,"party":[],"playerDied":false}}},
+    {"command":"0","screen":{"scene":"Every door in the house clicks shut at once.","told":["Every door in the house clicks shut at once."],"decision":null,"actor":null,"prompt":null,"choices":[],"ended":"ending","shown":{"ending":"Doors seal","log":[{"kind":"scene","text":"Every door in the house clicks shut at once."}],"details":{},"endsEarly":[],"card":null,"combat":null,"party":[],"playerDied":false}}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "contract": "blackbox/1",
+  "recordedAt": "afb696708311cfed244b9091258dd7bc0d182ff0",
+  "pack": "d6",
+  "adventure": "goblin-ambush",
+  "name": "answer-by-id",
+  "milestone": "A",
+  "purpose": "Answers by option id, with a bare string and with choose.",
+  "steps": [
+    {"command":{"start":{"adventure":"goblin-ambush","seed":"1"}},"screen":{"scene":"Two dead horses block the trail, and the crows have not touched them.","told":["Two dead horses block the trail, and the crows have not touched them."],"decision":"scene:road","actor":"player","prompt":"Two dead horses block the trail, and the crows have not touched them.","choices":[{"id":"0","label":"Check the treeline"},{"id":"1","label":"Turn back and warn the village"}],"ended":null,"shown":{"ending":null,"log":[{"kind":"scene","text":"Two dead horses block the trail, and the crows have not touched them."}],"details":{},"endsEarly":["1"],"card":null,"combat":null,"party":[],"playerDied":false}}},
+    {"command":{"choose":"0"},"screen":{"scene":"Arrows hiss out of the pines as the goblins rush the road.","told":["Arrows hiss out of the pines as the goblins rush the road."],"decision":"scene:fight","actor":"player","prompt":"Arrows hiss out of the pines as the goblins rush the road.","choices":[{"id":"0","label":"Drive them off"}],"ended":null,"shown":{"ending":null,"log":[{"kind":"scene","text":"Arrows hiss out of the pines as the goblins rush the road."}],"details":{},"endsEarly":[],"card":null,"combat":null,"party":[],"playerDied":false}}},
+    {"command":"0","screen":{"scene":"The road is quiet again, for now.","told":["The road is quiet again, for now."],"decision":null,"actor":null,"prompt":null,"choices":[],"ended":"ending","shown":{"ending":"Safe road","log":[{"kind":"scene","text":"The road is quiet again, for now."}],"details":{},"endsEarly":[],"card":null,"combat":null,"party":[],"playerDied":false}}}
+  ]
+}
