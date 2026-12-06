@@ -90,15 +90,17 @@ test("explains a term in a fight and opens its book section", async ({
       }
       holder.stopOver = stop;
     }, block);
+  const settled = () =>
+    page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((run) => run.effect?.getComputedTiming().endTime !== Infinity)
+          .map((run) => run.finished.catch(() => undefined)),
+      ),
+    );
   // Hovered only once the choices stop sliding in, or the resting pointer ends up beside the term.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((run) => run.effect?.getComputedTiming().endTime !== Infinity)
-        .map((run) => run.finished.catch(() => undefined)),
-    ),
-  );
+  await settled();
   await term.hover();
   await blockOver(true);
   await redraw();
@@ -132,6 +134,12 @@ test("explains a term in a fight and opens its book section", async ({
   // Dodging shows in the turn order, where Tab reaches it, Enter opens it and Escape goes back to it.
   await actions.click();
   await dodge.click();
+  // Clicked once the line telling the Dodge is in: it lands above the turn order, and a click before it leaves
+  // the resting pointer on that line's "dodging", whose answer then opens instead.
+  await expect(
+    page.locator(".ticker .term[data-term='action:dodge']"),
+  ).toBeVisible();
+  await settled();
   await page.getByText("Turn order and conditions").click();
   // The first, as a monster may be dodging too.
   const dodging = page
