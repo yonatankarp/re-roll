@@ -1,0 +1,160 @@
+package com.yonatankarp.reroll.application.play
+
+import com.yonatankarp.reroll.application.fixtures.FOG
+import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
+import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
+import com.yonatankarp.reroll.application.fixtures.PACE
+import com.yonatankarp.reroll.application.fixtures.PARLOUR
+import com.yonatankarp.reroll.application.fixtures.SHORE
+import com.yonatankarp.reroll.application.fixtures.STAIRS
+import com.yonatankarp.reroll.application.fixtures.aRunOf
+import com.yonatankarp.reroll.application.fixtures.answering
+import com.yonatankarp.reroll.application.fixtures.lighthouse
+import com.yonatankarp.reroll.application.fixtures.pace
+import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.run.turn.start
+import com.yonatankarp.reroll.testing.d6.D6System
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ReplayRunTest {
+    @Test
+    fun `a run replayed from its start alone comes out as it was played`() {
+        // Given
+        val expected = aRunOf(LIGHTHOUSE, "bot-0")
+
+        // When
+        val actual = ReplayRun(expected)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run replayed after its answers comes out as it was played`() {
+        // Given
+        val expected = aRunOf(LIGHTHOUSE, "bot-0").answering("0", "0", "0")
+
+        // When
+        val actual = ReplayRun(expected)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run replayed after climbing the stairs once tells of them as they read on a first visit`() {
+        // Given
+        val expected = listOf(STAIRS)
+
+        // When
+        val actual = ReplayRun(aRunOf(LIGHTHOUSE, "bot-0").answering("0")).told
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run replayed to a dead end comes out as it was played`() {
+        // Given
+        val expected = aRunOf(LIGHTHOUSE, "bot-2").answering("0", "1")
+
+        // When
+        val actual = ReplayRun(expected)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight replayed to a cost the player is asked comes out as it was played`() {
+        // Given
+        val expected = aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "spendLuck")
+
+        // When
+        val actual = ReplayRun(expected)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run started with a setting chosen replays with it`() {
+        // Given
+        val expected = aRunOf(PARLOUR, "tea", mapOf(PACE to pace("swift")))
+
+        // When
+        val actual = ReplayRun(expected)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private val game = Game(D6System, lighthouse)
+    private val start = Input.Start(emptyMap())
+    private val opened = game.start(Seed("bot-0"), start)
+
+    @Test
+    fun `a session that was not told what its run told replays to one that was`() {
+        // Given
+        val untold = BoundSession(
+            game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, emptyList(),
+        )
+        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+
+        // When
+        val actual = ReplayRun(untold)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a session whose log lost what its start brought about replays to one whose log has it`() {
+        // Given
+        val unlogged = BoundSession(
+            game, Seed("bot-0"), listOf(LogEntry(start, emptyList())), opened.state, opened.pending, listOf(FOG, SHORE),
+        )
+        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+
+        // When
+        val actual = ReplayRun(unlogged)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a session that stands where another seed led replays to where its own seed leads`() {
+        // Given
+        val elsewhere = BoundSession(
+            game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), game.start(Seed("bot-1"), start).state,
+            opened.pending, listOf(FOG, SHORE),
+        )
+        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+
+        // When
+        val actual = ReplayRun(elsewhere)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a session that forgot the decision its run waits on replays to one that waits on it`() {
+        // Given
+        val forgetful = BoundSession(
+            game, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, null, listOf(FOG, SHORE),
+        )
+        val expected = BoundTable(game).start(Seed("bot-0"), emptyMap())
+
+        // When
+        val actual = ReplayRun(forgetful)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

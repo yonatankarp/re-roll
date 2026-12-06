@@ -22,8 +22,13 @@ sealed interface Step<
 
     /** Why an answer was refused. Two refusals for the same reason are equal. */
     sealed interface Refused : Step<Nothing, Nothing, Nothing, Nothing, Nothing> {
+        /** The refusal in the words a player is told. */
+        val said: String
+
         /** The run waits on no decision: its story has ended, or it has not settled. */
-        data object NothingWaiting : Refused
+        data object NothingWaiting : Refused {
+            override val said: String get() = "No decision is waiting"
+        }
 
         /** The run waits on the decision [waiting], and the answer was to [answered], another. */
         data class AnotherWaiting(val waiting: String, val answered: String) : Refused {
@@ -32,9 +37,13 @@ sealed interface Step<
                 require(answered.isNotBlank()) { "An answer to another decision names the one it answers" }
                 require(waiting != answered) { "An answer to the decision waiting is not to another" }
             }
+
+            override val said: String get() = "Expected an answer to $waiting, not $answered"
         }
 
         /** The decision waiting does not offer [option]. */
-        data class NotOffered(val option: Option.Id) : Refused
+        data class NotOffered(val option: Option.Id) : Refused {
+            override val said: String get() = "Unknown option \"$option\""
+        }
     }
 }

@@ -35,18 +35,22 @@ classDiagram
     }
     class `Step.Refused` {
         <<sealed interface>>
+        +said: String
     }
     class `Step.Refused.AnotherWaiting` {
         <<data>>
         +answered: String
+        +said: String
         +waiting: String
     }
     class `Step.Refused.NotOffered` {
         <<data>>
         +option: Option.Id
+        +said: String
     }
     class `Step.Refused.NothingWaiting` {
         <<data object>>
+        +said: String
     }
     class `Step.Taken`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         +turn: Turn#lt;S, F, R, E, V#gt;

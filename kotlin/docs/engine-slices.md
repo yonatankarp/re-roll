@@ -2013,7 +2013,7 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
-slice 19 (section 26), slice 20 (section 27) and slice 21 (section 28).
+slice 19 (section 26), slice 20 (section 27), slice 21 (section 28) and slice 22 (section 29).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2432,6 +2432,13 @@ is told).
 
 #### 22. application: playing
 
+**Built: section 29, which says where it differs from the lines below** (`content` holds `ListAdventures`, `StartRun`
+and `Started` beside its port, since `StartRun` in `play` and `Opened` in `content` would make the two packages read
+each other; `Table` has only `start`, and a session replays itself, `ReplayRun` being `session.replayed()`;
+`Session.scene` is the scene's text and `told` the text of each scene the last input entered, for the black-box
+screen; `Table.scenes` and `Session.visited` go to 30, their reader; the refusal is the domain's `Step.Refused`,
+said in the words a player is told).
+
 - Module `application` (new; `api` on `domain/run`), packages `play`, `content`.
 - `play.Table`: `scenes: Set<Scene.Id>`, `start(seed, settings): Session`, `replay(session): Session`.
 - `play.Session`: `seed`, `inputs`, `pending: Decision<*, *>?`, `ended: EndReason?`, `scene: Scene.Id?`,
@@ -2670,7 +2677,7 @@ is told).
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 | the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
 | "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
-| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26)); 21 (built, 28: `ResumePlayOnTest` compares the decision a resumed fight waits on whole, a system's; the scene's `pending` is compared whole by 22's `Session`) |
+| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26)); 21 (built, 28: `ResumePlayOnTest` compares the decision a resumed fight waits on whole, a system's); 22 (built, 29: a session's `equals` compares the decision it waits on whole, the scene's `OnOffer` included) |
 | a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 (built, 26: `an option the rule systems decision does not offer is refused though the decision would take any`, over the croupier's resume, which takes any answer; with `accepts` checked first, `resume.answered` in place of `Decision.answered` alone is an equivalent mutant, recorded there) |
 | TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (built, 27: a decision for an actor who is not the player is answered by the policy; `PolicyTest`, `PolicyNothingStackedTest`) |
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
@@ -2708,7 +2715,7 @@ is told).
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
 | `Adventure.party` and `opening` have no reader in main code (21) | 17 (built, 24): `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (`Session` compares by value) and 30 (the bot's replay check); 21's main code compares no state |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (built, 29: `BoundSession` is a data class holding the `GameState`, so its `equals` reads them; `SessionEqualityTest`, `ReplayRunTest`) and 30 (the bot's replay check) |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
@@ -2720,30 +2727,32 @@ is told).
 | `Game.adventure` (14.3, slice 16) (23) | 17 (built, 24): `Game.opening` reads it. Slice 16's fold reads only the system |
 | `DiceRolled.rolls` (14.3, slice 16) (23) | 18 (built, 25: every trace compares each `DiceRolled` whole; the croupier's check rolls two) |
 | equality of `RunEvent` and `Happened` (23) | 18 (built, 25: data classes; `RunEventEqualityTest`, `HappenedEqualityTest`) |
-| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (`Session` compares by value) and 30 (the bot's replay check) |
+| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (the bot's replay check) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22: `SeedSource` never gives one, and `Seed`'s `parse` refuses it at the driver's edge; 30: the bot never makes one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (a save's seed); 30: the bot never makes one |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26 refuses, as a finding, an adventure whose variant weights (or beat weights) sum past `Int.MAX_VALUE`. No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 | a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
 | the old engine asks `nextDecision` once more before an answer, in `step`'s `pendingDecision` (25) | 19 (built, 26: `pending` asks it, and `step` asks through `pending`; the goblins' count is the old engine's 11, the floor's conditions are asked three times, `WaitingTest` counts each branch) |
 | the test driver `answered` (`run/fixtures/Answering.kt`) pushes the answered decision's frame, over a wait taken off, as the old engine's `answerEvents` does (25) | 19 (built, 26: `step` does it in main code; the driver calls `step` and `start`, and every answered trace gains the answer's own events) |
-| `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22: `Session.answer` takes an option of the pending decision, never a blank one |
-| `Step.Refused`'s three cases carry the parts of the old engine's words, not the words (26) | 21 (built, 28): `replay` throws a refused answer in those words, `ReplayRefusedTest`; 22 renders them for the player |
+| `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22 (built, 29): `Session.answer` takes an `Option.Id` and answers the pending decision by its id |
+| `Step.Refused`'s three cases carry the parts of the old engine's words, not the words (26) | 21 (built, 28): `replay` throws a refused answer in those words, `ReplayRefusedTest`; 22 (built, 29): the words moved to `Step.Refused.said`, read by `replay` and by whoever shows a session's `Answered.Refused`; `SessionRefusedTest` |
 | `Input` as a whole has no reader in main code; each case has one (`start`, `step`) (26) | 21 (built, 28): `LogEntry.input` holds either; `replay` and `resume` read it by an exhaustive `when` |
-| `Step.Taken` compares by identity, since `Turn` does (26) | 22, if anyone compares a step whole: 21 compares a turn's parts (`playedOn`) and `Replayed` whole, never a step |
-| `Turn` has no equality; its tests compare its parts (25) | 22: whoever first compares a turn whole; 21 does not (section 28) |
+| `Step.Taken` compares by identity, since `Turn` does (26) | settled, 22 (29): no main code compares a step or a turn whole; a session keeps a turn's parts, never the turn, so neither gains equality |
+| `Turn` has no equality; its tests compare its parts (25) | settled, 22 (29): a session keeps the turn's state, events and pending decision, never the turn, so `Turn` needs none |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
-| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | 22, or the UI: no slice to milestone A owns it otherwise. The smart bot's use stays milestone B (D30) |
+| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
-| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 22 to 27 (it needs `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun` and content read from the packs); by 31 |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 23 to 27 (it needs `SaveRun`, `LoadRun` and content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; what the adapter itself owes is listed in section 29 |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (section 28): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another; the domain's `Game` knows no adventure id, and the old engine's `loadSave` checks only the system |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | not ported (14.3); 28 when a save read across a change of rules must not crash |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
+| `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
+| `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -3093,7 +3102,7 @@ The 36 mutants of the kernel's fake in the pass above went with the code they mu
 | 20 | `decidePolicy` is handed the state and the step's dice; a roll it makes is logged (`handle(false, …)`), and an answer that is no option is refused ("Policy chose unknown option"). The loop's test system reads the state and the dice in a frame and in its policy, and the test compares the rolls: the first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice`. |
 | D13 | D&D's variant settings are read by D&D's own option ids. TS `chosenVariants` (`core/variant-rules.ts`) takes a setting's second option by position (`setting.options[1]?.id`); `SystemSetting.options` is private, so the Kotlin system names the "on" option id itself. |
 | D&D, with the first feat that has a `campaign` prerequisite (D44 today) | The adventure's `setting` joins `RunSetup` (above, "Deliberate differences"). |
-| 22 | A blank choice for a setting from outside is no choice (null). |
+| 22 (29) | A blank choice for a setting from outside is no choice (null): `StartRun` takes the typed map, so this goes to the first code that reads settings as text (the black-box adapter's `start`, the UI's setup screen). |
 | Later (UI, session) | A setting option's `detail`, `undo` and `variant`; `SystemSetting.options`, `default` and `label` become readable when the setup screen reads them. |
 
 ### For the D&D track, when it merges this
@@ -6530,3 +6539,246 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 - Taking a run up again asks `nextDecision` (and `holds`, for the scene's choices) once, as settling does: a D&D
   system must answer them from the state alone, and rolls nothing there.
 - Nothing of the seam changed.
+
+## 29. Slice 22 in detail
+
+The first slice of the `application` module: playing. A driver lists the adventures, starts a run of one, answers the
+decision it waits on and replays it, through four use cases over two ports, and sees a run only as a `Session`, which
+has no type parameter. Nothing of saves (23) or of any adapter (24 on). Decision
+[#245](https://github.com/yonatankarp/re-roll/issues/245)'s recommendation is built on: the application hides a rule
+system's state, and a session shows only what the story and the decision say.
+
+One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice22/`: `oracle-session.ts` (output
+`oracle-session.out`). It runs the old game's session (`createGame`, `engine/shell/session.ts`) and headless driver
+(`engine/tools/headless.ts`) as the black-box recorder does, with the recorder's d6 stub UI and a temporary save
+folder, over a content root `packs/` holding copies of the d6 fixture packs and two adventures of this slice's own,
+written as YAML: `lighthouse` under d6 (a variant whose fog enters a scene before the start scene; other texts on the
+number of visits and on the player's luck; a check whose miss dead-ends at a locked door; a resource and a flag
+changed inside a scene) and `parlour` under `house`, a test system of the oracle's own (d6 with one setting, `pace`,
+and a predicate a text asks). It prints `listAdventures` (ids with titles) and 31 plays: for each, the screen after
+the start and after each answer (scene, told, decision, actor, prompt, choices, ended; 64 screens), the words of each
+refusal (5), the inputs the session logged (read back through a save), and whether `replayInputs` over them gives the
+session's log (31 of 31 yes). The d6 black-box goldens (`kotlin/testing/blackbox/cases/d6/`) cross-check it:
+`haunted-house/bot-0` and `bot-3` are the same screens; `goblin-ambush/bot-4` is the golden path for one more test.
+
+### What was built
+
+```kotlin
+// application.play
+interface Table { fun start(seed: Seed, settings: Map<SystemSetting.Id, Option.Id>): Session }
+interface Session {
+    val seed: Seed
+    val inputs: List<Input>
+    val pending: Decision<*, *>?          // the player's to answer; none once ended
+    val ended: EndReason?
+    val scene: String?                    // the scene as it reads now
+    val told: List<String>                // each scene the last input entered, as it read then
+    fun answer(option: Option.Id): Answered
+    fun replayed(): Session
+}
+sealed interface Answered { class Next(val session: Session); class Refused(val reason: Step.Refused) }
+class BoundTable<S, C, N, F, E, P, V, R>(game: Game<S, C, N, F, E, P, V, R>) : Table
+internal data class BoundSession<S, C, N, F, E, P, V, R>(game, seed, log: List<LogEntry<…>>, state: GameState<…>,
+    waiting: Pending<F, R>?, told: List<String>) : Session
+interface SeedSource { fun next(): Seed }
+object AnswerDecision { operator fun invoke(session: Session, option: Option.Id): Answered }
+object ReplayRun { operator fun invoke(session: Session): Session }
+
+// application.content
+interface ContentSource { fun adventures(): List<PluginId>; fun open(adventure: PluginId): Opened }
+sealed interface Opened { class Ready(val table: Table); class Refused(issues: List<Issue>) }   // never no issues
+sealed interface Started { class Playing(val session: Session); class Refused(issues: List<Issue>) }
+class ListAdventures(content: ContentSource) { operator fun invoke(): List<PluginId> }   // by id
+class StartRun(content: ContentSource, seeds: SeedSource) {
+    operator fun invoke(adventure: PluginId, settings: Map<SystemSetting.Id, Option.Id>): Started
+}
+
+// domain, new reads for the session
+fun Game<…>.sceneText(state: GameState<S, F, R, E>): String?                                  // run.turn
+fun Game<…>.told(before: GameState<S, F, R, E>?, events: List<Happened<S, F, R, E, V>>): List<String>  // run.log
+val Step.Refused.said: String                                                                   // run.turn
+fun Adventure.scene(id: Scene.Id): Scene<E, P, C>                                               // now public
+```
+
+- **`StartRun`** opens the adventure; only once it opens does it take the next seed and start the run at the table,
+  with the settings as chosen. A refused adventure is `Started.Refused` with its issues in order, and takes no seed.
+- **`BoundTable.start`** logs `Input.Start(settings)` with the start's events, keeps the turn's state and the
+  decision it stopped on, and what the start told (`told(null, events)`).
+- **`Session.answer`**: with nothing waiting (the story has ended) it is refused as `NothingWaiting` before the run is
+  asked, since there is no decision id to answer. Otherwise the answer is `Input.Answer(the pending decision's id,
+  option)`, put to `Game.step`: refused, `Answered.Refused(reason)`; taken, the next session gains the log entry, the
+  turn's state and pending decision, and `told(the state before, the turn's events)`.
+- **`Session.replayed`** is `Game.replay(seed, inputs)` made a session: the decision it waits on is `Game.pending` of
+  the replayed state, and what it told is the last entry's events told from the fold of the entries before it.
+- **`Game.told`** folds the events one at a time from the state before them (or from the run's start they begin
+  with) and, at each `SceneEntered`, takes the scene's text as it reads with that event folded and nothing after it,
+  as the old session's `narrate` does. **`Game.sceneText`** is the scene's text asked with the run as it stands
+  (`Scene.text` over `SystemRules`), none before any scene.
+- **`ListAdventures`** sorts the port's ids by their text.
+
+### Architecture changes
+
+`application` is a new module (`api` on `domain/run`; d6 in its tests), in the Application layer, with two packages:
+`application.content` reads `application.play`, and `play` reads nothing of `content`. Generated: the two package
+pages, the module's box and three module edges in the component view, the baseline's lines (and `run.log`'s new
+`story.state`), and a fifth class view, "playing" (`ArchitectureSettings.kt`: a `domains` entry for `application`
+and the view of `Table`, `Session`, `Answered`, `BoundTable`, the ports, `Opened`, `Started` and the four use
+cases; `BoundSession` is internal, so it is drawn on its package's page). `Step.Refused` gains `said` and
+`Adventure.scene` turns public in their views. In `architecture.md`: section 1's and 2's statuses, section 3's module
+box built in part with its three edges and its row, 3.6 drawing `application`'s packages and moving `play` and
+`content` off the planned table, section 4's ports, use cases, `Table`/`Session` and `BoundTable` built (`SaveRun`,
+`LoadRun` and `SaveFormat` planned), 4.1's row, section 5.5 for the new view, section 6's answer and replay, and
+section 8's gap settled. `kotlin/CLAUDE.md`'s layout line and `settings.gradle.kts`'s header name the module.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **Packages.** The plan puts `ContentSource` in `content` and `StartRun` in `play`; `Opened.Ready` holds a `Table`,
+   so the two packages would read each other, and a cycle fails `check`. `content` holds the port with the two use
+   cases that read it, `ListAdventures` and `StartRun` (and `Started`); `play` holds the rest, `SeedSource` included.
+2. **No `Table.replay(session)`.** A driver never holds a table (`StartRun` gives a session), and a session holds its
+   game, so it replays itself: `ReplayRun(session)` is `session.replayed()`. `Table` has only `start`.
+3. **The black-box screen** needs the scene's text and what each input told (`blackbox.md` 1.3), where the plan
+   gives `scene: Scene.Id?`. `Session.scene` is the text, and `told` the text of each scene entered. Both are read
+   with the rule system's predicates, which only `domain/run` can ask (`SystemRules` is internal), so `domain/run`
+   gained `Game.sceneText` and `Game.told`, and `Adventure.scene` became public for it. A test pins the moment a text
+   is read: the fog, entered before the shore at a run's start, is told as it read then, not as it reads once the
+   shore has been visited.
+4. **Not built, with their reader:** `Table.scenes` and `Session.visited` (30: the bot's report of scenes never
+   visited). They need the adventure's scenes, which `Adventure` keeps private, and nothing in 22 or the black-box
+   core screen reads them. `Session.scene` as a `Scene.Id` (30: the bot's endings by last scene) likewise.
+5. **`wouldEnd`'s confirmation goes to the UI**: it is the screen's `shown.endsEarly`, drawn by the UI layer, not the
+   core screen milestone A compares.
+6. **Text from outside.** `StartRun` takes a typed settings map and a `SeedSource` gives a `Seed`, which cannot be
+   empty, so no main code of 22 reads a seed or a setting as text. `Seed.parse`, the refusal of an empty seed and a
+   blank setting choice read as none go to the first code that reads them as text: the black-box adapter (a case's
+   `start` carries both) and 28 (a save's seed). Rule 5 keeps `parse` out until then.
+7. **The seed is taken only once the adventure opens**, so a refused adventure uses up none of a `NumberedSeeds`'
+   numbers (30). The old shell takes the seed from its driver before opening.
+8. **Refusals.** `Answered.Refused` carries the domain's `Step.Refused`; its words, `said`, moved from `replay`'s
+   private function onto `Step.Refused` (the one change to slice 21's code), so `replay` and the session say them
+   alike. `AnotherWaiting` cannot come from a session, which always answers the decision pending; no test pretends
+   it can (its words are pinned by `ReplayRefusedTest`).
+9. **What a session holds**: the game, the seed, the log, the state, the decision the turn stopped on (`Pending`,
+   taken from the `Turn`, so reading it asks nothing; after a replay, `Game.pending` of the state, once) and what the
+   last input told. `BoundSession` is an internal data class: only its table and itself make one, each from a run as
+   it was played, so its parts agree, and every list it is handed is made for it, so none is copied (as `OnOffer`'s
+   in section 23). Its `equals` is the first main reader of the equality of `GameState`, `StoryState`, the stack's
+   frames, `Pending` and `Decision`. The game compares by identity: sessions of two tables differ.
+10. **`Turn` and `Step.Taken` get no equality**: a session keeps a turn's parts, and no main code compares a turn or
+    a step whole (14.4).
+11. **`Opened`, `Started` and `Answered` compare by identity**: nothing compares one whole; tests read their parts.
+
+### Deliberate differences from the old engine
+
+- **The adventures are listed by id**; the old session sorts them by title, which only the UI reads (Later). The
+  oracle's four adventures come in another order by title (`lighthouse`, `goblin-ambush`, `parlour`,
+  `haunted-house`) than by id.
+- **The start is logged with the settings as chosen**; the old session logs them resolved (every setting, its default
+  for an option it does not have, none for one it does not know), and logs no settings at all when none were given.
+  The opening resolves them again on every replay, so the same run plays; `Game`'s system is not the application's to
+  resolve them with.
+- **`nextDecision` is asked once fewer for each answer**: the session reads the decision its turn stopped on, where the
+  old session asks `pendingDecision` before `step` asks it again. Nothing a player sees changes.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `Table.start`, `BoundTable` | `StartRun` | `StartRunTest`, every session test |
+| `Session.seed`, `inputs` | `replayed`; the bot (30) and 23's save | `StartRunTest`, `SessionStartTest`, `SessionAnswerTest` |
+| `Session.pending`, `ended`, `scene`, `told` | `answer` (`pending`); the black-box adapter and the UI | `SessionStartTest`, `SessionAnswerTest`, `SessionToldTest` |
+| `Session.answer`, `Answered` | `AnswerDecision` | `SessionAnswerTest`, `SessionRefusedTest` |
+| `Session.replayed` | `ReplayRun` | `ReplayRunTest` |
+| `ContentSource`, `Opened` | `StartRun`, `ListAdventures` | `StartRunTest`, `ListAdventuresTest`, `RefusedTest` |
+| `SeedSource` | `StartRun` | `StartRunTest` |
+| `Started` | the drivers (30, the black-box adapter) | `StartRunTest`, `RefusedTest` |
+| `Game.sceneText`, `Game.told` | `BoundSession` | the session tests |
+| `Step.Refused.said` | `replay` | `SessionRefusedTest`, `ReplayRefusedTest` |
+
+### The black-box contract: what `Session` gives, and what is still owed
+
+The core screen (`blackbox.md` 1.3), field by field: `scene` is `Session.scene`; `told` is `Session.told`; `decision`,
+`actor`, `prompt` and `choices` are `pending`'s `id`, `actor` (`player` for `ActorId.PLAYER`), `prompt` and
+`options` (`id`, `label`, in order); `ended` is `ended` (`Ending`, `DeadEnd`, `Defeat` as `ending`, `deadEnd`,
+`defeat`). Commands: `start` is `StartRun`; a number, a string, `choose` and `act` are `AnswerDecision` with an option
+of `pending`.
+
+Owed by the adapter, not by `Session`: finding a choice by number, id or label and `ambiguous`; `notAChoice` for a
+command no choice on screen answers, including every one once the story has ended (`pending` is none); `told` empty
+after a refusal or a `save` (the adapter keeps the session it had, whose `told` is the last input's); the case's seed
+through a `SeedSource` of its own, and a case's settings read as text (`Seed.parse`, a blank choice as none).
+Owed by 23: `save`, `load`, `noSuchSave`, and `told` empty after a load. Later: `restart`, `saves`, `delete`, and all
+of `shown`.
+
+### Tests
+
+Kernel 217, story 201, run 225, application 56 (new), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `content/ListAdventuresTest.kt` | `the adventures are listed by id whatever order the shelf holds them in`; `adventures the shelf holds last first are listed first first`; `listing the adventures reads the shelf once` |
+| `content/StartRunTest.kt` | `a run starts from the next seed`; `each run takes the seed after the one before`; `starting a run takes one seed`; `starting a run opens the adventure asked for and only it`; `a run of the adventure asked for is played at its own table`; `an adventure that cannot be opened takes no seed`; `an adventure that cannot be opened is refused for each of its issues in order`; `a run is played with the option chosen for a setting`; `the start is logged with the settings as chosen even an option the setting does not have` |
+| `content/RefusedTest.kt` | keeps its issues when the caller's list changes, cannot be refused for nothing: for an adventure and for a run |
+| `play/SessionStartTest.kt` | `a run that opens in fog tells of the fog as it first reads and then of the shore`; `a run that opens in calm tells of the shore alone`; `a run of the ambush opens on the road with its two choices`; `a run just started has been put nothing but its start with nothing chosen` |
+| `play/SessionAnswerTest.kt` | the stairs on a first and a second visit, the shore with the tide risen, the lamp lit, the locked door's dead end, the harbour with and without luck; the goblins' costs put to the player (the golden path too), the fight, the safe road; `each answer is logged with the decision it answers after the start` |
+| `play/SessionToldTest.kt` | `trying the cellar door as the dread rises tells of the door and then of the footsteps the story cuts to`; `talking the caretaker round tells only of the door it leads to` |
+| `play/SessionRefusedTest.kt` | an option not offered and an answer once ended, each as its reason and in its words |
+| `play/ReplayRunTest.kt` | a run replayed from its start, after its answers, to a dead end, to a cost the player is asked, with a setting chosen, each comes out as played; `a run replayed after climbing the stairs once tells of them as they read on a first visit`; a session not told, one whose log lost its start's events, one standing where another seed led and one that forgot the decision it waits on each replay to the session their inputs give |
+| `play/SessionEqualityTest.kt` | `two runs of one table from one seed are the same session`; differs from one of another table, seed, log, state, decision waiting, and told |
+
+Fixtures: `Lighthouse.kt`, `Parlour.kt` and `HouseRules.kt` (the oracle's adventures and system, in code),
+`GoblinAmbush.kt` and `HauntedHouse.kt` (the d6 fixture packs', as `domain/run`'s tests have them), `Story.kt`,
+`Shown.kt` (each scene's text), `Screen.kt` (what a player sees of a session), `Playing.kt` (`theShelf`, `aRunOf`,
+`answering`); the fakes `Shelf.kt` (a `ContentSource` in memory that counts its reads and keeps what it opened) and
+`FixedSeeds.kt` (a `SeedSource` that counts its draws).
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice22/clone`), never in the worktree, `nice -n 15
+gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the refusal's words). Runner `mut.py`
+(slice 20's, reading `application`'s results too); list `muts22.json`; verdicts with every killing test in
+`muts22.out`, the reruns in `rerun22.out`.
+
+**81 mutants, 81 killed, none equivalent.**
+
+- `ListAdventures`, 6: unsorted, sorted backwards, by length, the first or the last dropped, the shelf read twice.
+- `StartRun`, 9: a seed drawn twice, one skipped, one drawn before the adventure opens; the settings dropped; the
+  issues reversed, sorted, the first or the last dropped; the adventure opened twice.
+- `Opened.Refused`, `Started.Refused`, 4: the list not copied, refused for nothing allowed.
+- `BoundTable.start`, 8: opened or logged with nothing chosen; the start logged with no events (first written so it
+  did not compile, then as `take(0)`); what it told dropped, reversed, cut to its last; waiting on nothing; another
+  seed.
+- `BoundSession`, 31: the inputs without their first or last, reversed; the system's or the story's decision read as
+  none; never ended; no scene; nothing waiting refused as not offered; the answer to another decision, or with the
+  first option; the log not kept, kept twice, the answer first, its events dropped; the run staying where it was,
+  waiting on the old decision; what was told read from the state after, dropped, reversed, kept from before; a step's
+  refusal given as nothing waiting; a replay that is the session itself, that plays the start only, keeps the old
+  log, state or decision, waits on nothing, tells from the whole log, from no run, of the start, or keeps the old
+  telling. Two survived the first pass, a replay keeping the old decision and one telling from the whole log, and
+  died to two tests added for them (`a session that forgot the decision its run waits on replays to one that waits on
+  it`, `a run replayed after climbing the stairs once tells of them as they read on a first visit`).
+- `AnswerDecision`, `ReplayRun`, 2: another option; the session itself.
+- `Game.told`, 15: always from the start; the text read before the event is folded; nothing entering a scene; each of
+  the nine other story events read as entering one (`ResourceAdjusted` and the in-scene `FlagSet` are why the
+  lighthouse adds oil and the row back, and `ClockAdvanced`, `AttitudeAdjusted`, `SecretRevealed`, `ClueRevealed` and
+  `BeatFired` why the haunted house joined); the run's or the system's events read as entering one; reversed.
+- `Game.sceneText`, 2: none; the text asked of a fresh story.
+- `Step.Refused.said` and `replay`, 4: each of the three words, and `replay` throwing the refusal's name.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 23 | `Session.saved()` from the log and the header; `LoadRun`; `told` empty after a load. |
+| 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. |
+| black-box adapter (by 31) | Reads a case's seed and settings as text: `Seed.parse` (an empty seed refused) and a blank setting choice as none; finds a choice by number, id or label; `told` empty after a command that plays nothing. |
+| 28 | A save's seed read as text: `Seed.parse`. |
+| UI | `wouldEnd`'s confirmation (`shown.endsEarly`). |
+
+### For the D&D track, when it merges this
+
+- A D&D run is played through `BoundTable(Game(DndSystem, adventure))`; nothing in `application` names a system.
+- A scene's other texts may ask D&D's predicates: `Game.sceneText` asks them with the run as it stands, on dice that
+  roll nothing, so `holds` must not roll.
+- What a session shows of D&D's state (sheets, the board) is #245's: members of `Session` the system fills, added
+  with their reader.

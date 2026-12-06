@@ -9,7 +9,7 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, 
 - `domain/kernel`: ids, versions, dice, and the seam a rule system implements.
 - `domain/story`: the adventure model, story state and events, findings, frames.
 - `domain/run`: a run's game state, the fold of what happens in it, the opening of a run, settling it, a turn: the decision it waits on, answering it, the start, and the system's own turns, answered by its policy; and the log: replay, what a save holds, and resume.
-- `application` (to come): use cases and the ports they need. The bot and the UI call use cases and nothing below them.
+- `application`: use cases and the ports they need. The bot and the UI call use cases and nothing below them. Built: playing (`play`: `Table`, `Session`, answering and replaying; `content`: listing adventures and starting a run); saves to come.
 - `adapters/*` (to come): YAML content, JSON saves, the Compose UI.
 - `plugins/dnd`: the D&D 5.5e rule system. It depends on `domain/kernel` only.
 - `testing/system-d6`: a small rule system for tests.

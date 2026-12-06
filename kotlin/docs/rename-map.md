@@ -857,3 +857,43 @@ New in `domain/run`: `fixtures/Logged.kt` (`NOTHING_CHOSEN`, `turnsOf`, `logOf`,
 tests `log/FoldTest.kt`, `log/ResumeTest.kt`, `log/ResumeRefusedTest.kt`, `log/ResumeUnsettledTest.kt`,
 `log/ResumePlayOnTest.kt`, `log/ResumeDefeatTest.kt`, `log/ReplayTest.kt`, `log/ReplayRefusedTest.kt`,
 `log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt`.
+
+## Slice 22
+
+What slice 22 (the application's playing) added. Apply it after everything above.
+
+### Gradle modules
+
+| Old | Kotlin |
+|---|---|
+| (none) | `:application` (`kotlin/application`), `api` on `:domain:run` |
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Adventure.scene(id)`, internal | public: `domain/run` reads a scene's text through it |
+| `replay`'s private `Step.Refused.said()` | `Step.Refused.said: String`, a member of each refusal (`run.turn`) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Game` (`engine/shell/session.ts`), the session a driver plays | `application.play.Table` (`start(seed, settings): Session`) and `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`); `BoundTable<S, C, N, F, E, P, V, R>(game)`, and its internal `BoundSession` |
+| `game.answer(optionId)` and its thrown errors | `Session.answer(option: Option.Id): Answered`, `Answered.Next(session)` or `Answered.Refused(reason: Step.Refused)`; the use case `AnswerDecision` |
+| `replayInputs` as the bot calls it | `Session.replayed()`; the use case `ReplayRun` |
+| `game.listAdventures()` (by title) | `application.content.ListAdventures(content)()` (by id) |
+| `game.start(adventure, seed, settings)` and `openFresh` | `application.content.StartRun(content, seeds)(adventure, settings): Started`, `Started.Playing(session)` or `Started.Refused(issues)` |
+| `scanPlugins`, `loadRun` behind the session | the port `application.content.ContentSource` (`adventures()`, `open(adventure): Opened`, `Opened.Ready(table)` or `Opened.Refused(issues)`) |
+| the driver's seed (`randomUUID().slice(0, 8)` or given) | the port `application.play.SeedSource` (`next(): Seed`) |
+| `sceneText(run, state, scene)` (`engine/story/runtime.ts`) for the scene the run is in | `fun Game<…>.sceneText(state): String?` (`run.turn`) |
+| `narrate`'s scene lines (`session.ts`) | `fun Game<…>.told(before: GameState?, events): List<String>` (`run.log`) |
+
+### Test sources
+
+New in `application`: `fixtures/Lighthouse.kt`, `fixtures/Parlour.kt`, `fixtures/HouseRules.kt`,
+`fixtures/GoblinAmbush.kt`, `fixtures/HauntedHouse.kt`, `fixtures/Story.kt`, `fixtures/Shown.kt`,
+`fixtures/Screen.kt`, `fixtures/Playing.kt`, the fakes `fixtures/Shelf.kt` and `fixtures/FixedSeeds.kt`, and the tests
+`content/ListAdventuresTest.kt`, `content/StartRunTest.kt`, `content/RefusedTest.kt`, `play/SessionStartTest.kt`,
+`play/SessionAnswerTest.kt`, `play/SessionToldTest.kt`, `play/SessionRefusedTest.kt`, `play/ReplayRunTest.kt`,
+`play/SessionEqualityTest.kt`.

@@ -37,11 +37,20 @@
 //                     The log keeps each input with what it brought about. A save holds the log, so a run is taken
 //                     up again by folding it, never rolling again; a run is replayed from its seed and inputs.
 //                     Depends on domain/story (and so domain/kernel) only; its tests also use testing/system-d6.
+//   application       Use cases and the ports they need. A driver calls use cases and nothing below them.
+//                     play: a Table is one adventure set out under its rule system, and starts a Session, which is
+//                     all a driver sees of a run: the scene as it reads, the text of each scene the last input led
+//                     into, the decision waiting, how the story ended, its seed and inputs. Answering gives the next
+//                     session or a refusal in the words a player is told; a session replays itself from its seed and
+//                     inputs. BoundTable and its session are the one place the rule system's eight classes are bound;
+//                     Table and Session have no type parameter. The ports: SeedSource (play) and ContentSource
+//                     (content: the adventures there are, and opening one onto its table). The use cases:
+//                     ListAdventures and StartRun (content), AnswerDecision and ReplayRun (play).
+//                     Depends on domain/run (and so the domain) only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 // To come, in this order, each with the tests that prove it:
-//   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
-//                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
+//   application       Saves (slice 23): SaveFormat, SaveStore, SaveRun, LoadRun.
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format
 //                     appears.
@@ -65,5 +74,6 @@ rootProject.name = "re-roll"
 include(":domain:kernel")
 include(":domain:story")
 include(":domain:run")
+include(":application")
 include(":testing:system-d6")
 include(":tools:architecture")
