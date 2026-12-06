@@ -215,7 +215,7 @@ class PartyTest {
     }
 
     // With Ash gone from the caller's list the party of four would be one short; with Dara first, she would be
-    // drawn where Birch is ("oracle:world, own, default size" row).
+    // drawn where Birch is (the own party at its default size, among the draws above).
     @Test
     fun `keeps its companions when the callers list changes`() {
         // Given

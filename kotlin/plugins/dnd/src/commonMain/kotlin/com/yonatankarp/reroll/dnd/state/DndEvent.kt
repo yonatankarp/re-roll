@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -39,9 +40,13 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] rolled a Death Saving Throw: [counts] is the roll the d20 counts as (the natural roll, or what a
-     * feature turns it into), [total] that with what is added.
+     * feature turns it into), a face of the d20, and [total] that with what is added.
      */
-    data class DeathSaveRolled(override val actor: ActorId, val counts: Int, val total: Int) : ToActor
+    data class DeathSaveRolled(override val actor: ActorId, val counts: Int, val total: Int) : ToActor {
+        init {
+            require(counts in 1..Die.D20.sides) { "A d20 counts as 1 to ${Die.D20.sides}, not $counts" }
+        }
+    }
 
     /** Someone made the dying [actor] Stable. */
     data class Stabilized(override val actor: ActorId) : ToActor

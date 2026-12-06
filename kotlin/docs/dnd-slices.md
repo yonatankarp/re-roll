@@ -972,6 +972,10 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
 - Tidy after round 2: Defense before Alert in one answer counts too (the validator's survivor, the last feat of an
   answer read alone); the two tests asserting a pair are split; `Feature.Id` prints nothing (no reader).
 
+Review findings from the engine track: `Species(speed)` accepts a negative speed, kept as TS (its schema takes any
+integer and no shipped species has one); `Equipped`, read only by `Character`, could nest as `Character.Equipped`
+(rule 10, judgement): still open, for the slice that next changes `Character`.
+
 **D9b. A character's statistics: spellcasters level 1 to 3.** Size M.
 Scope: spells as content, spell attack bonus and save DC, known/prepared spells from build answers, cantrip
 scaling tier, and spell actions for the SRD cleric and wizard pregens through level 3.
@@ -1045,6 +1049,10 @@ mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
 - Tidy after round 2: the unused printed-action helper in the test fixtures went; the fallback test's expected
   value is typed.
 
+Review findings from the engine track, all resolved by D9b's validator round 1 and tidy: the best-mental fallback
+for a character with spells but no casting class is ported; spell actions are matched by type, not by printed text;
+the test that restated the tier enum is gone.
+
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 
 **D10. Actors, hit points and dying.** Size M.
@@ -1085,7 +1093,8 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     `combat/actions.ts` adds a roll's failures and compares with three, and `actions/policy.ts` sorts by failures only
     among the dying (`dyingNow`, under three). The sheets differ: `ui/print-sheet.ts` `ticks` draws one dot per
     count, so TS can print four to six, and `ui/official-sheet.ts` ticks boxes while the index is under the count
-    (the same at three or more). Pinned by the marked rows. The slice that brings `fightingOn` with `delayDeath`
+    (the same at three or more). Pinned by the tests where failures or successes stop at three (`DamageTest`,
+    `DeathSaveTest`). The slice that brings `fightingOn` with `delayDeath`
     (Rage beyond Death) must revisit the 0 to 3 bounds: TS keeps counting failures past three while the creature
     fights on.
   - `Healed` carries the amount already kept under the maximum (TS carries `amount` and `max` and caps in the
@@ -1093,6 +1102,10 @@ Deviations (D10 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
     `maxHpReduced`, which is not here.
   - Hit Points and Temporary Hit Points are never below 0, and an event's amount never below 0 (TS: any integer).
   - `Damaged` has no damage type: nothing folded reads it.
+  - `DeathSaveRolled.counts` is a face of the d20, 1 to 20, and the event refuses any other (TS: any integer).
+    Nothing rolls a d20 off its faces, and a feature that turns a roll into another (Survivor's 18 counting as a 20)
+    still names a face. It stays an `Int` with a `require`, not a type of its own: `D20Roll.natural` (D2) and
+    `DeathSave.of` (D3) read the same face as an `Int`, so a face type is one change across D2, D3 and D10 together.
 - Kept as TS: an event for an actor not in the state fails (`checkNotNull`, TS throws "Unknown actor"): the rules
   only make events for their own actors, so it is a fault, not an outcome. Massive damage sets three failures even
   above 0 Hit Points or on an enemy; healing by 0 clears death saves; `Stabilized` sets three successes even above 0.
@@ -1134,6 +1147,17 @@ healing keeps Temporary Hit Points. A creature dead of three failures has its ow
 Against D10's classes only, 59 of the 60 mutants are killed. The survivor zeroes Temporary Hit Points when damage
 gets past them or uses them up exactly; that is what subtracting what they absorbed already gives (equivalent).
 A slice's mutants are now counted against that slice's own tests only.
+
+Two reworks met (merge of `claude/kotlin-dnd` into `claude/kotlin-dnd-rules`, after D12): the engine track reworked
+D10's tests for rule 9 from the version at `b821bc3` (`DamageWhileDownTest`, `DeathSavingThrowTest`,
+`StabilisingTest` and fixtures `aFighterAt`, `aDyingFighter`), while this branch had already reworked them from the
+same rows (above) and passed four validator rounds counted against D10's own test classes. This branch's rework is
+kept, because it is the later one, holds the five behaviours its round 3 restored, and D11's and D12's tests build on
+its fixtures (`hero`, `foe`, `aDyingHero`, `aStableHero`, `aHeroDeadOfFailures`); the engine track's three extra files
+are dropped, and its `DamageTest`, `HealingTest`, `TemporaryHitPointsTest`, `ActorTest`, `DndStateTest` and
+`StateFixture` give way to this branch's. Kept from the engine track: `DeathSaveRolled` refusing a `counts` off the
+d20 (the deviation above), with its two tests (every face accepted; 0, 21 and `Int.MIN_VALUE` refused) moved into
+this branch's `DndEventTest`.
 
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
