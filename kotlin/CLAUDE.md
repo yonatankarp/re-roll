@@ -40,6 +40,8 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`.
    assertNotEquals(expected, actual)
    ```
 
+   A test's name is a sentence in backticks, lower case with spaces, not a camelCase identifier: ``fun `keeps its events and what comes next when the callers collections change`()``, never `fun keepsItsEventsAndWhatComesNextWhenTheCallersCollectionsChange()`.
+
    A throwing case binds `val actual = assertFailsWith<…> { … }.message` under `// When`. A table test keeps its table, with an expected column, under `// Given`. Shared setup comes from named fixtures with overridable defaults. Collaborators are hand-written fakes that implement the real interface, each in its own test file. No mocking library.
 10. **Nesting.** A value object that obviously belongs to exactly one type is nested in it and loses the owner's prefix: `Encounter.Id`, `Clock.Threshold`, `Dice.Roll`, not `EncounterId`, `ClockThreshold`, `DiceRoll`. One shared by several types, or with no owning type, stays top-level.
 11. **Packages by subdomain.** Inside a module, packages are named for subdomains in the domain's own vocabulary, never by building-block kind (`valueobjects`, `entities`), and never in a cycle. The parts of one aggregate stay in one package: the adventure's scenes, clocks, NPCs, secrets and effects refer to each other by id, so they live together, and run state lives apart from them.
