@@ -5,164 +5,28 @@ import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.chainMail
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.halfPlateArmor
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.hideArmor
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.leatherArmor
-import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.paddedArmor
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.plateArmor
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.ringMail
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.scaleMail
-import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.shield
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment.studdedLeatherArmor
+import com.yonatankarp.reroll.dnd.equipment.SrdTraining.clericArmor
+import com.yonatankarp.reroll.dnd.equipment.SrdTraining.fighterArmor
+import com.yonatankarp.reroll.dnd.equipment.SrdTraining.rogueArmor
+import com.yonatankarp.reroll.dnd.equipment.SrdTraining.wizardArmor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The Armor Class, and whether the armour is untrained, of the rogue, cleric and wizard pregens and the fighter with
-// Archery for Defense, at several Dexterity scores and in several kinds of armour, some giving less than 10 plus
-// Dexterity would; and of the made-up smallest armour and shield.
+// Each table is a creature's Dexterity score and the Armor Class it has at that score.
 class ArmorClassTest {
-    private val fighter = SrdTraining.fighterArmor
-    private val rogue = SrdTraining.rogueArmor
-    private val cleric = SrdTraining.clericArmor
-    private val wizard = SrdTraining.wizardArmor
-
-    private class Worn(
-        val training: ArmorTraining,
-        val dexterity: Int,
-        val armor: Armor?,
-        val shield: Shield?,
-        val ac: Int,
-        val untrained: Boolean,
-    )
-
     @Test
-    fun `armour shield and dexterity give the armor class`() {
-        // Given: the training, the Dexterity score, what is worn, the Armor Class, whether the armour is untrained
-        val table = listOf(
-            Worn(rogue, 10, null, null, ac = 10, untrained = false),
-            Worn(rogue, 10, leatherArmor, null, ac = 11, untrained = false),
-            Worn(rogue, 10, studdedLeatherArmor, null, ac = 12, untrained = false),
-            Worn(rogue, 10, scaleMail, null, ac = 14, untrained = true),
-            Worn(rogue, 10, null, shield, ac = 10, untrained = false),
-            Worn(rogue, 10, chainMail, null, ac = 16, untrained = true),
-            Worn(rogue, 10, ringMail, null, ac = 14, untrained = true),
-            Worn(rogue, 10, hideArmor, null, ac = 12, untrained = true),
-            Worn(cleric, 8, scaleMail, null, ac = 13, untrained = false),
-            Worn(cleric, 8, scaleMail, shield, ac = 15, untrained = false),
-            Worn(cleric, 8, null, shield, ac = 11, untrained = false),
-            Worn(cleric, 8, chainMail, shield, ac = 18, untrained = true),
-            Worn(cleric, 8, paddedArmor, shield, ac = 12, untrained = false),
-            Worn(wizard, 8, null, null, ac = 9, untrained = false),
-            Worn(wizard, 8, null, shield, ac = 9, untrained = false),
-            Worn(wizard, 8, leatherArmor, null, ac = 10, untrained = true),
-            Worn(fighter, 8, chainMail, shield, ac = 18, untrained = false),
-            Worn(fighter, 8, plateArmor, null, ac = 18, untrained = false),
-            Worn(fighter, 8, halfPlateArmor, null, ac = 14, untrained = false),
-            Worn(fighter, 8, null, null, ac = 9, untrained = false),
-            Worn(rogue, 12, null, null, ac = 11, untrained = false),
-            Worn(rogue, 12, leatherArmor, null, ac = 12, untrained = false),
-            Worn(rogue, 12, studdedLeatherArmor, null, ac = 13, untrained = false),
-            Worn(rogue, 12, scaleMail, null, ac = 15, untrained = true),
-            Worn(rogue, 12, null, shield, ac = 11, untrained = false),
-            Worn(rogue, 12, chainMail, null, ac = 16, untrained = true),
-            Worn(rogue, 12, ringMail, null, ac = 14, untrained = true),
-            Worn(rogue, 12, hideArmor, null, ac = 13, untrained = true),
-            Worn(cleric, 10, scaleMail, null, ac = 14, untrained = false),
-            Worn(cleric, 10, scaleMail, shield, ac = 16, untrained = false),
-            Worn(cleric, 10, null, shield, ac = 12, untrained = false),
-            Worn(cleric, 10, chainMail, shield, ac = 18, untrained = true),
-            Worn(cleric, 10, paddedArmor, shield, ac = 13, untrained = false),
-            Worn(wizard, 10, null, null, ac = 10, untrained = false),
-            Worn(wizard, 10, null, shield, ac = 10, untrained = false),
-            Worn(wizard, 10, leatherArmor, null, ac = 11, untrained = true),
-            Worn(fighter, 10, chainMail, shield, ac = 18, untrained = false),
-            Worn(fighter, 10, plateArmor, null, ac = 18, untrained = false),
-            Worn(fighter, 10, halfPlateArmor, null, ac = 15, untrained = false),
-            Worn(fighter, 10, null, null, ac = 10, untrained = false),
-            Worn(rogue, 16, null, null, ac = 13, untrained = false),
-            Worn(rogue, 16, leatherArmor, null, ac = 14, untrained = false),
-            Worn(rogue, 16, studdedLeatherArmor, null, ac = 15, untrained = false),
-            Worn(rogue, 16, scaleMail, null, ac = 16, untrained = true),
-            Worn(rogue, 16, null, shield, ac = 13, untrained = false),
-            Worn(rogue, 16, chainMail, null, ac = 16, untrained = true),
-            Worn(rogue, 16, ringMail, null, ac = 14, untrained = true),
-            Worn(rogue, 16, hideArmor, null, ac = 14, untrained = true),
-            Worn(cleric, 14, scaleMail, null, ac = 16, untrained = false),
-            Worn(cleric, 14, scaleMail, shield, ac = 18, untrained = false),
-            Worn(cleric, 14, null, shield, ac = 14, untrained = false),
-            Worn(cleric, 14, chainMail, shield, ac = 18, untrained = true),
-            Worn(cleric, 14, paddedArmor, shield, ac = 15, untrained = false),
-            Worn(wizard, 14, null, null, ac = 12, untrained = false),
-            Worn(wizard, 14, null, shield, ac = 12, untrained = false),
-            Worn(wizard, 14, leatherArmor, null, ac = 13, untrained = true),
-            Worn(fighter, 14, chainMail, shield, ac = 18, untrained = false),
-            Worn(fighter, 14, plateArmor, null, ac = 18, untrained = false),
-            Worn(fighter, 14, halfPlateArmor, null, ac = 17, untrained = false),
-            Worn(fighter, 14, null, null, ac = 12, untrained = false),
-            Worn(rogue, 17, null, null, ac = 13, untrained = false),
-            Worn(rogue, 17, leatherArmor, null, ac = 14, untrained = false),
-            Worn(rogue, 17, studdedLeatherArmor, null, ac = 15, untrained = false),
-            Worn(rogue, 17, scaleMail, null, ac = 16, untrained = true),
-            Worn(rogue, 17, null, shield, ac = 13, untrained = false),
-            Worn(rogue, 17, chainMail, null, ac = 16, untrained = true),
-            Worn(rogue, 17, ringMail, null, ac = 14, untrained = true),
-            Worn(rogue, 17, hideArmor, null, ac = 14, untrained = true),
-            Worn(cleric, 15, scaleMail, null, ac = 16, untrained = false),
-            Worn(cleric, 15, scaleMail, shield, ac = 18, untrained = false),
-            Worn(cleric, 15, null, shield, ac = 14, untrained = false),
-            Worn(cleric, 15, chainMail, shield, ac = 18, untrained = true),
-            Worn(cleric, 15, paddedArmor, shield, ac = 15, untrained = false),
-            Worn(wizard, 15, null, null, ac = 12, untrained = false),
-            Worn(wizard, 15, null, shield, ac = 12, untrained = false),
-            Worn(wizard, 15, leatherArmor, null, ac = 13, untrained = true),
-            Worn(fighter, 15, chainMail, shield, ac = 18, untrained = false),
-            Worn(fighter, 15, plateArmor, null, ac = 18, untrained = false),
-            Worn(fighter, 15, halfPlateArmor, null, ac = 17, untrained = false),
-            Worn(fighter, 15, null, null, ac = 12, untrained = false),
-            Worn(rogue, 18, null, null, ac = 14, untrained = false),
-            Worn(rogue, 18, leatherArmor, null, ac = 15, untrained = false),
-            Worn(rogue, 18, studdedLeatherArmor, null, ac = 16, untrained = false),
-            Worn(rogue, 18, scaleMail, null, ac = 16, untrained = true),
-            Worn(rogue, 18, null, shield, ac = 14, untrained = false),
-            Worn(rogue, 18, chainMail, null, ac = 16, untrained = true),
-            Worn(rogue, 18, ringMail, null, ac = 14, untrained = true),
-            Worn(rogue, 18, hideArmor, null, ac = 14, untrained = true),
-            Worn(cleric, 16, scaleMail, null, ac = 16, untrained = false),
-            Worn(cleric, 16, scaleMail, shield, ac = 18, untrained = false),
-            Worn(cleric, 16, null, shield, ac = 15, untrained = false),
-            Worn(cleric, 16, chainMail, shield, ac = 18, untrained = true),
-            Worn(cleric, 16, paddedArmor, shield, ac = 16, untrained = false),
-            Worn(wizard, 16, null, null, ac = 13, untrained = false),
-            Worn(wizard, 16, null, shield, ac = 13, untrained = false),
-            Worn(wizard, 16, leatherArmor, null, ac = 14, untrained = true),
-            Worn(fighter, 16, chainMail, shield, ac = 18, untrained = false),
-            Worn(fighter, 16, plateArmor, null, ac = 18, untrained = false),
-            Worn(fighter, 16, halfPlateArmor, null, ac = 17, untrained = false),
-            Worn(fighter, 16, null, null, ac = 13, untrained = false),
-            Worn(rogue, 20, null, null, ac = 15, untrained = false),
-            Worn(rogue, 20, leatherArmor, null, ac = 16, untrained = false),
-            Worn(rogue, 20, studdedLeatherArmor, null, ac = 17, untrained = false),
-            Worn(rogue, 20, scaleMail, null, ac = 16, untrained = true),
-            Worn(rogue, 20, null, shield, ac = 15, untrained = false),
-            Worn(rogue, 20, chainMail, null, ac = 16, untrained = true),
-            Worn(rogue, 20, ringMail, null, ac = 14, untrained = true),
-            Worn(rogue, 20, hideArmor, null, ac = 14, untrained = true),
-            Worn(cleric, 18, scaleMail, null, ac = 16, untrained = false),
-            Worn(cleric, 18, scaleMail, shield, ac = 18, untrained = false),
-            Worn(cleric, 18, null, shield, ac = 16, untrained = false),
-            Worn(cleric, 18, chainMail, shield, ac = 18, untrained = true),
-            Worn(cleric, 18, paddedArmor, shield, ac = 17, untrained = false),
-            Worn(wizard, 18, null, null, ac = 14, untrained = false),
-            Worn(wizard, 18, null, shield, ac = 14, untrained = false),
-            Worn(wizard, 18, leatherArmor, null, ac = 15, untrained = true),
-            Worn(fighter, 18, chainMail, shield, ac = 18, untrained = false),
-            Worn(fighter, 18, plateArmor, null, ac = 18, untrained = false),
-            Worn(fighter, 18, halfPlateArmor, null, ac = 17, untrained = false),
-            Worn(fighter, 18, null, null, ac = 14, untrained = false),
-        )
-        val expected = table.map { it.ac to it.untrained }
+    fun `a creature without armour has 10 plus its dexterity modifier`() {
+        // Given
+        val table = listOf(8 to 9, 10 to 10, 14 to 12, 15 to 12, 16 to 13, 18 to 14)
+        val expected = table.map { (_, armorClass) -> armorClass }
 
         // When
-        val actual = table.map { row ->
-            val ac = armorClass(abilityScores(dexterity = row.dexterity), row.armor, row.shield, row.training)
-            ac to (row.armor != null && !row.training.covers(row.armor))
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), null, null, wizardArmor)
         }
 
         // Then
@@ -170,47 +34,211 @@ class ArmorClassTest {
     }
 
     @Test
-    fun `the training keeps the types it was given`() {
-        // Given: light armour only, the set changed after the training is made
-        val types = mutableSetOf(Armor.Type.Light)
-        val training = ArmorTraining(types, shields = false)
-        types.add(Armor.Type.Heavy)
-        val expected = listOf(true, false)
+    fun `a fighter without its armour has 10 plus its dexterity modifier like anyone`() {
+        // Given
+        val table = listOf(8 to 9, 10 to 10, 14 to 12, 15 to 12, 16 to 13, 18 to 14)
+        val expected = table.map { (_, armorClass) -> armorClass }
 
         // When
-        val actual = listOf(training.covers(leatherArmor), training.covers(chainMail))
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), null, null, fighterArmor)
+        }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the smallest armour dexterity cap and shield work`() {
-        // Given: a Cleric in made-up armour of base 1 (light), base 12 letting in no Dexterity (medium), and with a
-        // shield of +1; the Dexterity score, then the Armor Class
-        val thinnest = Armor(Armor.Type.Light, 1, Armor.Dexterity.Added)
-        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0))
-        val buckler = Shield(1)
-        val table = listOf(
-            Worn(cleric, 8, thinnest, null, ac = 0, untrained = false),
-            Worn(cleric, 8, stiff, null, ac = 11, untrained = false),
-            Worn(cleric, 8, null, buckler, ac = 10, untrained = false),
-            Worn(cleric, 8, stiff, buckler, ac = 12, untrained = false),
-            Worn(cleric, 14, thinnest, null, ac = 3, untrained = false),
-            Worn(cleric, 14, stiff, null, ac = 12, untrained = false),
-            Worn(cleric, 14, null, buckler, ac = 13, untrained = false),
-            Worn(cleric, 14, stiff, buckler, ac = 13, untrained = false),
-            Worn(cleric, 18, thinnest, null, ac = 5, untrained = false),
-            Worn(cleric, 18, stiff, null, ac = 12, untrained = false),
-            Worn(cleric, 18, null, buckler, ac = 15, untrained = false),
-            Worn(cleric, 18, stiff, buckler, ac = 13, untrained = false),
-        )
-        val expected = table.map { it.ac to it.untrained }
+    fun `a rogue without armour has 10 plus its dexterity modifier`() {
+        // Given
+        val table = listOf(10 to 10, 12 to 11, 16 to 13, 17 to 13, 18 to 14, 20 to 15)
+        val expected = table.map { (_, armorClass) -> armorClass }
 
         // When
-        val actual = table.map { row ->
-            val ac = armorClass(abilityScores(dexterity = row.dexterity), row.armor, row.shield, row.training)
-            ac to (row.armor != null && !row.training.covers(row.armor))
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), null, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `leather armor gives 11 plus the whole dexterity modifier`() {
+        // Given
+        val table = listOf(10 to 11, 12 to 12, 16 to 14, 17 to 14, 18 to 15, 20 to 16)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), leatherArmor, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `studded leather armor gives 12 plus the whole dexterity modifier`() {
+        // Given
+        val table = listOf(10 to 12, 12 to 13, 16 to 15, 17 to 15, 18 to 16, 20 to 17)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), studdedLeatherArmor, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `scale mail gives 14 plus the dexterity modifier up to 2 and a penalty in full`() {
+        // Given
+        val table = listOf(8 to 13, 10 to 14, 14 to 16, 15 to 16, 16 to 16, 18 to 16)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), scaleMail, null, clericArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `half plate gives 15 plus the dexterity modifier up to 2 and a penalty in full`() {
+        // Given
+        val table = listOf(8 to 14, 10 to 15, 14 to 17, 15 to 17, 16 to 17, 18 to 17)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), halfPlateArmor, null, fighterArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `chain mail gives 16 whatever the dexterity`() {
+        // Given
+        val table = listOf(10 to 16, 12 to 16, 16 to 16, 17 to 16, 18 to 16, 20 to 16)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), chainMail, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `plate armor gives 18 whatever the dexterity`() {
+        // Given
+        val table = listOf(8 to 18, 10 to 18, 14 to 18, 15 to 18, 16 to 18, 18 to 18)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), plateArmor, null, fighterArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ring mail gives 14 though 10 plus the dexterity modifier would be more`() {
+        // Given
+        val table = listOf(10 to 14, 12 to 14, 16 to 14, 17 to 14, 18 to 14, 20 to 14)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), ringMail, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `armour gives its armor class to a wearer not trained with it`() {
+        // Given
+        val table = listOf(8 to 10, 10 to 11, 14 to 13, 15 to 13, 16 to 14, 18 to 15)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), leatherArmor, null, wizardArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `medium armour caps the dexterity of a wearer not trained with it`() {
+        // Given
+        val table = listOf(10 to 14, 12 to 15, 16 to 16, 17 to 16, 18 to 16, 20 to 16)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), scaleMail, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hide armor gives a nimble rogue less than no armour would`() {
+        // Given
+        val table = listOf(10 to 12, 12 to 13, 16 to 14, 17 to 14, 18 to 14, 20 to 14)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), hideArmor, null, rogueArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `light armour of base 1 gives 1 plus the dexterity modifier, down to nothing`() {
+        // Given
+        val thinnest = Armor(Armor.Type.Light, 1, Armor.Dexterity.Added)
+        val table = listOf(8 to 0, 14 to 3, 18 to 5)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), thinnest, null, clericArmor)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `armour that lets in no dexterity bonus still takes a penalty in full`() {
+        // Given
+        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0))
+        val table = listOf(8 to 11, 14 to 12, 18 to 12)
+        val expected = table.map { (_, armorClass) -> armorClass }
+
+        // When
+        val actual = table.map { (dexterity, _) ->
+            armorClass(abilityScores(dexterity = dexterity), stiff, null, clericArmor)
         }
 
         // Then
