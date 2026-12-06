@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.GameEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.Gate
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.Toll
@@ -36,7 +38,7 @@ import kotlin.test.assertEquals
 
 private fun gainLuck(amount: Int) = system(GainLuck(amount))
 
-private fun luckChanged(by: Int) = LuckChanged(ActorId.PLAYER, by)
+private fun luckChanged(by: Int) = Occurrence.Own(LuckChanged(ActorId.PLAYER, by))
 
 private val AFTER = setFlag("after")
 
@@ -327,7 +329,8 @@ class RunFrameTest {
         assertEquals(expected, actual)
     }
 
-    // "toll 3" rows: `frames: [...(result.frames ?? []), ...remaining]` in runApplyEffects.
+    // "toll 3" rows of scratchpad slice10/oracle-toll.ts: `frames: [...(result.frames ?? []), ...remaining]` in
+    // runApplyEffects, and the events the effect lists in the order it lists them.
     @Test
     fun theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn() {
         // Given
@@ -335,7 +338,7 @@ class RunFrameTest {
         val stories = listOf("fresh", "busy").map(manorStories()::getValue)
         val frames =
             listOf(effects(system(Toll(3))), effects(system(Toll(3)), AFTER)).map { StoryFrame.ApplyEffects(it) }
-        val paid = listOf(TollPaid(3))
+        val paid = listOf(Occurrence.Own(TollPaid(3)), GM_OPPORTUNITY)
         val gate = listOf(Gate.Raise, Gate.Lower)
         val expected = List(2) { listOf(Came(paid, gate, emptyList()), Came(paid, gate, listOf(listOf(AFTER)))) }
 

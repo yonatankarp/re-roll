@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
-import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.scene.Rules
@@ -36,24 +36,27 @@ internal class ScriptedRules(
 
     override fun holds(predicate: HasLuck): Boolean = d6.holds(predicate)
 
-    override fun apply(effect: GainLuck): SystemResult = d6.apply(effect)
+    override fun apply(effect: GainLuck): SystemResult<LuckChanged> = d6.apply(effect)
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult {
+    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged> {
         resolved += check
         return CheckResult(Outcomes.Key(this.check), CHECK_EVENTS, frames)
     }
 
-    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult {
+    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<LuckChanged> {
         begun += encounter.id.value to options
         return SystemResult(
-            listOf(NarrativeEvent.EncounterStarted(encounter.id), NarrativeEvent.EncounterEnded(encounter.id, fight)),
+            listOf(
+                Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
+                Occurrence.Told(NarrativeEvent.EncounterEnded(encounter.id, fight)),
+            ),
             frames,
         )
     }
 
     companion object {
         /** What every check here gives beside its outcome, in this order. */
-        val CHECK_EVENTS: List<SystemEvent> =
-            listOf(NarrativeEvent.GmOpportunity, LuckChanged(ActorId.PLAYER, -1))
+        val CHECK_EVENTS: List<Occurrence<LuckChanged>> =
+            listOf(Occurrence.Told(NarrativeEvent.GmOpportunity), Occurrence.Own(LuckChanged(ActorId.PLAYER, -1)))
     }
 }

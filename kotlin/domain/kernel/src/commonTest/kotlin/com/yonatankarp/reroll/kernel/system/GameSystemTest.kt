@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -91,6 +93,43 @@ class GameSystemTest {
         // When
         val actual = expected.keys.associateWith { (coin, seed) ->
             rolled(seed) { CoinSystem.resolveCheck(Toss, Coin(coins.getValue(coin)), it).outcome.value }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The rows of scratchpad slice10/oracle-coin-events.ts: a check lists what happened in the order it happened, an
+    // event of the system's own before one every system shares, and the kernel hands the list on as it came.
+    @Test
+    fun aCheckHandsOnWhatHappenedInTheOrderItHappened() {
+        // Given
+        val coins = mapOf("fair" to FAIR, "flipped" to FLIPPED, "three-faced" to THREE_FACED, "edge" to listOf("edge"))
+        val landed = mapOf(
+            ("fair" to "coin-0") to "tails",
+            ("fair" to "coin-2") to "tails",
+            ("fair" to "coin-3") to "tails",
+            ("fair" to "coin-6") to "heads",
+            ("flipped" to "coin-0") to "heads",
+            ("flipped" to "coin-2") to "heads",
+            ("flipped" to "coin-3") to "heads",
+            ("flipped" to "coin-6") to "tails",
+            ("three-faced" to "coin-0") to "tails",
+            ("three-faced" to "coin-2") to "edge",
+            ("three-faced" to "coin-3") to "heads",
+            ("three-faced" to "coin-6") to "edge",
+            ("edge" to "coin-0") to "edge",
+            ("edge" to "coin-2") to "edge",
+            ("edge" to "coin-3") to "edge",
+            ("edge" to "coin-6") to "edge",
+        )
+        val expected = landed.mapValues { (_, face) ->
+            listOf(Occurrence.Own(Landed(face)), Occurrence.Told(NarrativeEvent.GmOpportunity))
+        }
+
+        // When
+        val actual = landed.keys.associateWith { (coin, seed) ->
+            CoinSystem.resolveCheck(Toss, Coin(coins.getValue(coin)), dice(seed)).events
         }
 
         // Then

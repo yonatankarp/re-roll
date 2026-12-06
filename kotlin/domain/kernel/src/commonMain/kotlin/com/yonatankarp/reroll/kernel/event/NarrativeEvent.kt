@@ -4,7 +4,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 
 /** The events every system shares, which the story reacts to without knowing the rules behind them. */
-sealed interface NarrativeEvent : SystemEvent {
+sealed interface NarrativeEvent {
     data class ActorDefeated(val actor: ActorId) : NarrativeEvent
 
     data class EncounterStarted(val encounter: Encounter.Id) : NarrativeEvent
@@ -12,4 +12,7 @@ sealed interface NarrativeEvent : SystemEvent {
     data class EncounterEnded(val encounter: Encounter.Id, val outcome: Encounter.Outcome) : NarrativeEvent
 
     data object GmOpportunity : NarrativeEvent
+
+    /** The party has lost, and the adventure with it. */
+    data object PartyDefeated : NarrativeEvent
 }

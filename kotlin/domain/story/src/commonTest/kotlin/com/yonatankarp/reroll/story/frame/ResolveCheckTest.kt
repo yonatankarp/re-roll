@@ -7,8 +7,9 @@ import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.GameEvent
-import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.frame.Frame
+import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
 import com.yonatankarp.reroll.story.fixtures.adjustResource
@@ -30,7 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-private fun luckChanged(by: Int) = LuckChanged(ActorId.PLAYER, by)
+private fun luckChanged(by: Int) = Occurrence.Own(LuckChanged(ActorId.PLAYER, by))
 
 private fun onTheBank(answer: String) = StoryFrame.ResolveChoice(sceneId("bank"), Option.Id(answer))
 
@@ -58,24 +59,24 @@ private fun checked(
 private val CHECKED = listOf(
     // <checked>
     checked(
-        "0", "on the bank", "ford-0", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "0", "on the bank", "ford-1", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "on the bank", "ford-2", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "on the bank", "ford-3", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "on the bank", "ford-3", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
     checked("0", "on the bank", "ford-4", listOf(checkResolved("hit")), listOf(goto("far")), listOf(Dice.Roll(6, 5))),
     checked(
-        "0", "on the bank", "ford-5", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -83,28 +84,28 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "0", "on the bank", "ford-7", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "on the bank", "ford-7", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "0", "nowhere", "ford-0", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "nowhere", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "0", "nowhere", "ford-1", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "nowhere", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "nowhere", "ford-2", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "nowhere", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "0", "nowhere", "ford-3", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "nowhere", "ford-3", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
     checked("0", "nowhere", "ford-4", listOf(checkResolved("hit")), listOf(goto("far")), listOf(Dice.Roll(6, 5))),
     checked(
-        "0", "nowhere", "ford-5", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "nowhere", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -112,19 +113,19 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 4)),
     ),
     checked(
-        "0", "nowhere", "ford-7", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "0", "nowhere", "ford-7", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked"), advance("flood", 1)), listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "leap", "on the bank", "ford-0", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "leap", "on the bank", "ford-1", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "on the bank", "ford-2", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -136,7 +137,7 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "leap", "on the bank", "ford-5", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -148,15 +149,15 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the bank", "ford-0", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the bank", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "1", "on the bank", "ford-1", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the bank", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the bank", "ford-2", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the bank", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -168,7 +169,7 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "1", "on the bank", "ford-5", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the bank", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -180,15 +181,15 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "leap", "soaked", "ford-0", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "soaked", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "leap", "soaked", "ford-1", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "soaked", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "leap", "soaked", "ford-2", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "soaked", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -200,7 +201,7 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "leap", "soaked", "ford-5", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "leap", "soaked", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -212,15 +213,15 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 2)),
     ),
     checked(
-        "1", "on the road", "ford-0", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the road", "ford-0", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 1)),
     ),
     checked(
-        "1", "on the road", "ford-1", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the road", "ford-1", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
-        "1", "on the road", "ford-2", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the road", "ford-2", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -232,7 +233,7 @@ private val CHECKED = listOf(
         listOf(Dice.Roll(6, 5)),
     ),
     checked(
-        "1", "on the road", "ford-5", listOf(NarrativeEvent.GmOpportunity, checkResolved("miss")),
+        "1", "on the road", "ford-5", listOf(GM_OPPORTUNITY, checkResolved("miss")),
         listOf(setFlag("soaked")), listOf(Dice.Roll(6, 0)),
     ),
     checked(
@@ -311,7 +312,7 @@ class ResolveCheckTest {
         val expected = SCRIPTED.associate { row ->
             row.name to systems.map { frames ->
                 Came(
-                    listOf(NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved(row.outcome)),
+                    listOf(GM_OPPORTUNITY, luckChanged(-1), checkResolved(row.outcome)),
                     frames,
                     listOf(row.result),
                 )

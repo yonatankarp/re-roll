@@ -1,4 +1,4 @@
 package com.yonatankarp.reroll.kernel.event
 
-/** What a system's handlers may produce. */
-interface SystemEvent : GameEvent
+/** An event of one rule system's own, which only that system folds into its state. */
+interface SystemEvent

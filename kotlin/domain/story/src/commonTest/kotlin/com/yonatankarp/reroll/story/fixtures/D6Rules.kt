@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.testing.d6.D6State
 import com.yonatankarp.reroll.testing.d6.D6System
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
+import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /**
  * The d6 fixture system and the state it keeps for one run, as a story is handed them. The system rolls only for a
@@ -23,11 +24,12 @@ internal class D6Rules(private val state: D6State) : Rules<GainLuck, HasLuck, D6
 
     override fun holds(predicate: HasLuck): Boolean = D6System.holds(predicate, state)
 
-    override fun apply(effect: GainLuck): SystemResult = D6System.applyEffect(effect, state, unrolled)
+    override fun apply(effect: GainLuck): SystemResult<LuckChanged> = D6System.applyEffect(effect, state, unrolled)
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult = D6System.resolveCheck(check, state, dice)
+    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged> =
+        D6System.resolveCheck(check, state, dice)
 
-    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult =
+    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<LuckChanged> =
         D6System.startEncounter(encounter, options, state, unrolled)
 }
 

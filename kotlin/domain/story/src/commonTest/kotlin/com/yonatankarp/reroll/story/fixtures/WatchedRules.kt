@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.D6Encounter
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.HasLuck
+import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /** The d6 system as [rules] has it, remembering each check and each encounter the story handed over, and how. */
 internal class WatchedRules(private val rules: D6Rules) : Rules<GainLuck, HasLuck, D6Check, D6Encounter> by rules {
@@ -17,12 +18,12 @@ internal class WatchedRules(private val rules: D6Rules) : Rules<GainLuck, HasLuc
     val checks: List<D6Check> get() = resolved
     val started: List<Pair<D6Encounter, Encounter.Options>> get() = begun
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult {
+    override fun resolve(check: D6Check, dice: Dice): CheckResult<LuckChanged> {
         resolved += check
         return rules.resolve(check, dice)
     }
 
-    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult {
+    override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<LuckChanged> {
         begun += encounter to options
         return rules.start(encounter, options)
     }

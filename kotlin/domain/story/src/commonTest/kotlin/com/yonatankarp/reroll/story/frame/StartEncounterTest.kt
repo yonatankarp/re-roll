@@ -8,13 +8,13 @@ import com.yonatankarp.reroll.story.fixtures.WatchedRules
 import com.yonatankarp.reroll.story.fixtures.d6Encounter
 import com.yonatankarp.reroll.story.fixtures.d6Rules
 import com.yonatankarp.reroll.story.fixtures.effects
-import com.yonatankarp.reroll.story.fixtures.encounterEnded
 import com.yonatankarp.reroll.story.fixtures.encounterStarted
 import com.yonatankarp.reroll.story.fixtures.ford
 import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.start
+import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.testing.d6.D6Frame
 import kotlin.test.Test
@@ -188,7 +188,7 @@ class StartEncounterTest {
             listOf(Encounter.Outcome.Victory, Encounter.Outcome.Flee).map { encounter to it }
         }
         val expected = fights.map { (encounter, outcome) ->
-            val events = listOf(encounterStarted(encounter), encounterEnded(encounter, outcome))
+            val events = listOf(encounterStarted(encounter), toldEnded(encounter, outcome))
             val wait = listOf(Encounter.Id(encounter) to AFTER)
             listOf(Came(events, emptyList(), wait), Came(events, frames, wait))
         }

@@ -2,14 +2,14 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
 import com.yonatankarp.reroll.story.fixtures.attitudeAdjusted
 import com.yonatankarp.reroll.story.fixtures.beatFired
 import com.yonatankarp.reroll.story.fixtures.checkResolved
 import com.yonatankarp.reroll.story.fixtures.clockAdvanced
-import com.yonatankarp.reroll.story.fixtures.encounterEnded
 import com.yonatankarp.reroll.story.fixtures.encounterStarted
 import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.flagSet
@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.story.fixtures.ford
 import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.story.fixtures.sceneId
+import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.testing.d6.D6Check
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import com.yonatankarp.reroll.testing.d6.Risk
@@ -42,7 +43,7 @@ private val PLACES = mapOf(
     "shrine" to ("A shrine by the water." to mapOf("0" to "Go on")),
 )
 
-private fun luckChanged(by: Int) = LuckChanged(ActorId.PLAYER, by)
+private fun luckChanged(by: Int) = Occurrence.Own(LuckChanged(ActorId.PLAYER, by))
 
 /** What [scene] offers while these of its choices are [open]. */
 private fun at(scene: String, vararg open: String): Offered {
@@ -115,7 +116,7 @@ private val TURNS = mapOf(
         Turn(
             listOf(
                 flagSet("fought", true), encounterStarted("keeper"),
-                encounterEnded("keeper", Encounter.Outcome.Victory), attitudeAdjusted("keeper", -1),
+                toldEnded("keeper", Encounter.Outcome.Victory), attitudeAdjusted("keeper", -1),
                 flagSet("won", true), resourceAdjusted("gold", 1), entered("camp"),
             ),
             at("camp", "0"),
@@ -123,7 +124,7 @@ private val TURNS = mapOf(
         Turn(listOf(entered("bank")), at("bank", "0", "leap")),
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("mixed"), resourceAdjusted("rope", 0),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("mixed"), resourceAdjusted("rope", 0),
                 entered("far"),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
@@ -133,7 +134,7 @@ private val TURNS = mapOf(
     "a won fight said to be won" to listOf(
         Turn(
             listOf(
-                encounterStarted("mob"), encounterEnded("mob", Encounter.Outcome.Victory), resourceAdjusted("gold", 1),
+                encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Victory), resourceAdjusted("gold", 1),
                 resourceAdjusted("gold", 3), flagSet("feared", true), entered("camp"), beatFired("storm"),
                 entered("squall"), beatFired("toll"), entered("tollgate"),
             ),
@@ -145,7 +146,7 @@ private val TURNS = mapOf(
     "beaten" to listOf(
         Turn(
             listOf(
-                encounterStarted("wolves"), encounterEnded("wolves", Encounter.Outcome.Defeat), flagSet("mauled", true),
+                encounterStarted("wolves"), toldEnded("wolves", Encounter.Outcome.Defeat), flagSet("mauled", true),
                 resourceAdjusted("rope", 0), entered("camp"), beatFired("toll"), entered("tollgate"),
                 beatFired("storm"), entered("squall"),
             ),
@@ -154,13 +155,13 @@ private val TURNS = mapOf(
         Turn(listOf(entered("bank")), at("bank", "leap", "3")),
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
             ),
             at("bank", "3"),
         ),
         Turn(
             listOf(
-                flagSet("fought", true), encounterStarted("keeper"), encounterEnded("keeper", Encounter.Outcome.Defeat),
+                flagSet("fought", true), encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Defeat),
             ),
             StoryDecision.DeadEnd,
         ),
@@ -168,7 +169,7 @@ private val TURNS = mapOf(
     "beaten by the mob, the rats, the ghost and the wolves" to listOf(
         Turn(
             listOf(
-                encounterStarted("mob"), encounterEnded("mob", Encounter.Outcome.Defeat), flagSet("robbed", true),
+                encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Defeat), flagSet("robbed", true),
                 flagSet("shamed", true), entered("bank"), beatFired("storm"), entered("squall"), beatFired("toll"),
                 entered("tollgate"),
             ),
@@ -177,19 +178,19 @@ private val TURNS = mapOf(
         Turn(listOf(entered("far")), at("far", "0", "hunt", "2", "rats", "4")),
         Turn(
             listOf(
-                encounterStarted("rats"), encounterEnded("rats", Encounter.Outcome.Defeat),
+                encounterStarted("rats"), toldEnded("rats", Encounter.Outcome.Defeat),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
             listOf(
-                encounterStarted("ghost"), encounterEnded("ghost", Encounter.Outcome.Defeat),
+                encounterStarted("ghost"), toldEnded("ghost", Encounter.Outcome.Defeat),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
             listOf(
-                encounterStarted("wolves"), encounterEnded("wolves", Encounter.Outcome.Defeat), flagSet("mauled", true),
+                encounterStarted("wolves"), toldEnded("wolves", Encounter.Outcome.Defeat), flagSet("mauled", true),
                 resourceAdjusted("rope", 0), entered("camp"),
             ),
             at("camp", "0"),
@@ -198,7 +199,7 @@ private val TURNS = mapOf(
     "fled" to listOf(
         Turn(
             listOf(
-                encounterStarted("rats"), encounterEnded("rats", Encounter.Outcome.Flee), entered("far"),
+                encounterStarted("rats"), toldEnded("rats", Encounter.Outcome.Flee), entered("far"),
                 beatFired("luck"), entered("shrine"), beatFired("toll"), entered("tollgate"), beatFired("storm"),
                 entered("squall"),
             ),
@@ -207,20 +208,20 @@ private val TURNS = mapOf(
         Turn(listOf(entered("bank")), at("bank", "0", "leap", "pray", "3")),
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("hit"), entered("far"),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("hit"), entered("far"),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
             listOf(
-                encounterStarted("ghost"), encounterEnded("ghost", Encounter.Outcome.Flee), flagSet("fled", true),
+                encounterStarted("ghost"), toldEnded("ghost", Encounter.Outcome.Flee), flagSet("fled", true),
                 flagSet("haunted", true),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
         Turn(
             listOf(
-                encounterStarted("mob"), encounterEnded("mob", Encounter.Outcome.Flee), flagSet("ran", true),
+                encounterStarted("mob"), toldEnded("mob", Encounter.Outcome.Flee), flagSet("ran", true),
                 attitudeAdjusted("keeper", 1), entered("camp"),
             ),
             at("camp", "0"),
@@ -230,7 +231,7 @@ private val TURNS = mapOf(
     "fled from the keeper" to listOf(
         Turn(
             listOf(
-                flagSet("fought", true), encounterStarted("keeper"), encounterEnded("keeper", Encounter.Outcome.Flee),
+                flagSet("fought", true), encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Flee),
                 entered("bank"), beatFired("storm"), entered("squall"),
             ),
             at("squall", "0"),
@@ -238,7 +239,7 @@ private val TURNS = mapOf(
         Turn(listOf(entered("bank")), at("bank", "0", "leap")),
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
             ),
             at("bank", "0"),
         ),
@@ -246,14 +247,14 @@ private val TURNS = mapOf(
     "misses, then the late beat" to listOf(
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
                 clockAdvanced("flood", 1),
             ),
             at("bank", "0", "3"),
         ),
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("miss"), flagSet("soaked", true),
                 clockAdvanced("flood", 2),
             ),
             at("bank", "0", "3"),
@@ -261,7 +262,7 @@ private val TURNS = mapOf(
         Turn(
             listOf(
                 flagSet("fought", true), encounterStarted("keeper"),
-                encounterEnded("keeper", Encounter.Outcome.Victory), attitudeAdjusted("keeper", -1),
+                toldEnded("keeper", Encounter.Outcome.Victory), attitudeAdjusted("keeper", -1),
                 flagSet("won", true), resourceAdjusted("gold", 1), entered("camp"), beatFired("late"), entered("camp"),
                 beatFired("storm"), entered("squall"),
             ),
@@ -271,7 +272,7 @@ private val TURNS = mapOf(
     "leaping across" to listOf(
         Turn(
             listOf(
-                NarrativeEvent.GmOpportunity, luckChanged(-1), checkResolved("hit"), flagSet("dry", true),
+                GM_OPPORTUNITY, luckChanged(-1), checkResolved("hit"), flagSet("dry", true),
                 entered("far"),
             ),
             at("far", "0", "hunt", "2", "rats", "4"),

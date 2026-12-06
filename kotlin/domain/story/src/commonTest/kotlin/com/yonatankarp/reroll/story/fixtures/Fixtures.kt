@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
@@ -232,7 +233,16 @@ internal fun beatFired(beat: String) = StoryEvent.BeatFired(beatId(beat))
 
 internal fun checkResolved(outcome: String) = StoryEvent.CheckResolved(Outcomes.Key(outcome))
 
-internal fun encounterStarted(encounter: String) = NarrativeEvent.EncounterStarted(Encounter.Id(encounter))
+/** The rule system telling of a GM opportunity, as a result lists it. */
+internal val GM_OPPORTUNITY = Occurrence.Told(NarrativeEvent.GmOpportunity)
+
+/** The rule system telling that an encounter started, as a result lists it. */
+internal fun encounterStarted(encounter: String) =
+    Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id(encounter)))
+
+/** The rule system telling that an encounter ended, as a result lists it. */
+internal fun toldEnded(encounter: String, outcome: Encounter.Outcome) =
+    Occurrence.Told(encounterEnded(encounter, outcome))
 
 internal fun encounterEnded(encounter: String, outcome: Encounter.Outcome) =
     NarrativeEvent.EncounterEnded(Encounter.Id(encounter), outcome)
@@ -244,7 +254,12 @@ internal fun encounterEnded(encounter: String, outcome: Encounter.Outcome) =
 internal fun StoryState.afterAll(events: List<GameEvent>): StoryState = events.fold(this) { story, event ->
     when (event) {
         is StoryEvent -> story.apply(event)
-        is NarrativeEvent.EncounterEnded -> story.apply(event)
+        is Occurrence.Told -> when (val told = event.event) {
+            is NarrativeEvent.EncounterEnded -> story.apply(told)
+            is NarrativeEvent.ActorDefeated, is NarrativeEvent.EncounterStarted,
+            NarrativeEvent.GmOpportunity, NarrativeEvent.PartyDefeated,
+            -> story
+        }
         else -> story
     }
 }
