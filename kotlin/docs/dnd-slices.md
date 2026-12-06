@@ -1729,6 +1729,20 @@ Owed by later slices (from D14a):
 - D21: effects ending as a turn starts (`ends`). D26: Alert's Initiative Swap and companions' Initiative.
 - The policy beyond the first choice (tactics, D20); surprise and the rest of the start's riders with their slices.
 
+After review (D14a, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d14a.json`):
+- An encounter fielding monsters of one name on two lines (the same monster twice, or two plugins' monsters of one
+  name) is refused with a typed `DndEncounter.Finding.NameFieldedTwice(name)`, each name once in the order first
+  fielded, after `NoMonsters` and before `TooFewStarts`. Deliberate difference: TS names a monster's creatures by the
+  last part of its id and the number on its line (`start.ts`), so the second line's creatures take the first line's
+  ids; the oracle shows the order `player, twice:goblin-warrior-1, twice:goblin-warrior-2, twice:goblin-warrior-1`
+  with 3 actors, one goblin taking two turns and the third goblin never fielded. The first Kotlin build gave both
+  creatures one id and the fold threw "Two actors share an id". Refusing it as written is the rule 2 answer; no
+  shipped encounter does it.
+- Tests: three in `DndEncounterTest`.
+- Mutation, against `DndEncounterTest`, `FightStartTest` and `InitiativeTest`: 6 and a control, all 6 killed (no
+  check, two lines not enough, by content id instead of name, names sorted, one finding per line, the check skipped).
+
 Deviations (D14b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14b.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mutate-dnd-d14b-*.out`):
 - Merged `origin/claude/kotlin-dnd` first (engine slices 16 and 17, and the kernel's `NarrativeEvent.PartyDefeated`,
