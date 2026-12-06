@@ -216,7 +216,7 @@
       "adventure": "haunted-house",
       "name": "answer-by-label",
       "milestone": "A",
-      "purpose": "Answers by label through the caretaker, a clue and a hard check.",
+      "purpose": "Answers by label through the caretaker and a hard check.",
       "seed": "1",
       "commands": [
         "Talk to the caretaker",
@@ -530,7 +530,7 @@
       "adventure": "haunted-house",
       "name": "smart-normal-bot-0",
       "milestone": "gate",
-      "purpose": "A run of the smart bot at normal difficulty from seed bot-0: the clock, the beat and the caretaker's variants.",
+      "purpose": "A run of the smart bot at normal difficulty from seed bot-0: the ghost's mood drawn at the start and the scene text it picks, and the footsteps beat.",
       "seed": "bot-0",
       "settings": {
         "difficulty": "normal"
@@ -544,7 +544,7 @@
       "adventure": "haunted-house",
       "name": "random-story-bot-1",
       "milestone": "gate",
-      "purpose": "A run of the random bot at story difficulty from seed bot-1: the clock, the beat and the caretaker's variants.",
+      "purpose": "A run of the random bot at story difficulty from seed bot-1: the ghost's mood drawn at the start and the scene text it picks, and the footsteps beat.",
       "seed": "bot-1",
       "settings": {
         "difficulty": "story"
@@ -558,7 +558,7 @@
       "adventure": "haunted-house",
       "name": "random-hard-bot-2",
       "milestone": "gate",
-      "purpose": "A run of the random bot at hard difficulty from seed bot-2: the clock, the beat and the caretaker's variants.",
+      "purpose": "A run of the random bot at hard difficulty from seed bot-2: the ghost's mood drawn at the start and the scene text it picks, and the footsteps beat.",
       "seed": "bot-2",
       "settings": {
         "difficulty": "hard"

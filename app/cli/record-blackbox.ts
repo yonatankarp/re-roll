@@ -188,7 +188,8 @@ function refusal(error: unknown): string {
 const savePath = (adventure: string, name: string): string =>
   `saves/${adventure}-${name}.json`;
 
-// The save list without paths and times; sorted, since saves made in one millisecond list in either order.
+// The save list without paths and times, in code-point order of each entry's JSON (so by kind, then name), since
+// saves made in one millisecond list in either order.
 async function listing(driver: Driver, adventure: string): Promise<unknown> {
   const prefix = `saves/${adventure}-`;
   return (await driver.saves())
@@ -202,7 +203,9 @@ async function listing(driver: Driver, adventure: string): Promise<unknown> {
       steps: save.steps,
       ended: save.ended,
     }))
-    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    .map((save) => ({ save, key: JSON.stringify(save) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map(({ save }) => save);
 }
 
 // What the command returns beyond the screen: only the save list does.
