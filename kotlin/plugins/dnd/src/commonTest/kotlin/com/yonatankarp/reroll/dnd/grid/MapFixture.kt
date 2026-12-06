@@ -124,3 +124,18 @@ fun coverOn(rows: List<String>, openCorners: Set<Walls.Corner> = emptySet()): Li
     val creatures = squaresOf(rows, "c").toSet()
     return drawn(gridOf(rows)) { square -> terrain.cover(attacker, square, creatures).code() }
 }
+
+/** Every square's cover from [from] with no creature in the way: 0 none, 2 half, 5 three-quarters, T total. */
+fun Terrain.coverFrom(from: Square): List<String> =
+    drawn(grid) { square -> cover(from, square, emptySet()).code() }
+
+/**
+ * The [written] map with @ on a walker at [start] and, on each square it can end a move of [feet] on, the 5-foot
+ * steps spent to get there: 1 for 5 feet. The walker can't enter the squares written #.
+ */
+fun Terrain.walkedFrom(start: Square, feet: Int, written: List<String>): List<String> {
+    val walls = squaresOf(written, "#").toSet()
+    val steps = reachable(start, feet, blocked = walls, occupied = emptySet(), squeeze = false)
+        .associate { it.square to (it.feet / 5).digitToChar() }
+    return drawn(grid) { square -> if (square == start) '@' else steps[square] ?: written[square.y][square.x] }
+}

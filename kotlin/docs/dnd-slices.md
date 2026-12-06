@@ -1403,6 +1403,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `dice/D20RollTest.kt` | 199, 2 | `D20RollSeededTest.kt` 147/1, `D20RollTest.kt` 291/21, `D20Read.kt` (6 lines) | 444, 22 | 14 of 15 (`D20Roll.kt`) | the same 14 |
 | `grid/WallsTest.kt` | 132, 5 | `OpeningCornersRoundsTest.kt` 237/13, `OpeningCornersTest.kt` 191/11, `WallsTest.kt` 71/4 | 499, 28 | 15 of 16 (`Terrain.opening`); 16 of 17 and 1 that does not compile (`Walls.kt`) | the same 15; the same 16 |
 | `dice/DiceExpressionTest.kt` | 414, 12 | `DiceExpressionRollTest.kt` 310/6, `DiceExpressionTest.kt` 111/6 | 421, 12 | 13 of 14 (`DiceExpression.kt`) | the same 13 |
+| `grid/BattlemapTerrainTest.kt` (again) | 124, 3 | `BattlemapTerrainTest.kt` 163/6 | 163, 6 | 22 of 26 and 2 that crash (`Battlemap.kt`) | the same 22 and 2 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1490,3 +1491,8 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 - **Dice expressions.** Split in two with no test changed: reading (`DiceExpressionTest`) and rolling
   (`DiceExpressionRollTest`). The mutant alive in both runs refuses exactly 2,147,483,647 dice instead of rolling
   them; a test of it would roll two thousand million dice, so the gap is left.
+- **The battle map's ground, again.** `BattlemapTerrainTest` still compared a pair of cover and encoded reach
+  strings under four lines of `// When`. Each of its three maps is now two tests of one step: the cover drawn
+  (`Terrain.coverFrom`) and the walk drawn over the written map as steps spent (`Terrain.walkedFrom`, both in
+  `MapFixture.kt`). The cover is unchanged and the steps are the old strings' feet; their paths are `Reach`'s tests'
+  business and are no longer compared here.
