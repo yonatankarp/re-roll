@@ -11,10 +11,10 @@
     },
     {
       "id": "blank-setting-choice",
-      "what": "A setting answered with an empty choice (such as difficulty \"\") cannot be written; the old game plays it as the setting's default. Whoever reads a choice from outside gives null for it (slice 22).",
-      "visible": "undetermined",
-      "tolerate": "Nothing yet: no case sends a blank setting. Slice 22 says what the start does with null; if it refuses, this becomes visible and a case is added with the refusal.",
-      "plan": "engine-slices.md#15-slice-9-in-detail (Deliberate differences from the TS: a blank choice cannot be written)"
+      "what": "A setting answered with an empty choice (such as difficulty \"\") cannot be written; the old game plays it as the setting's default. StartRun takes the settings typed (slice 22), so whoever reads them as text (the black-box adapter's start, the UI's setup screen) gives no choice for a blank one, and the opening plays the setting's default.",
+      "visible": "no",
+      "tolerate": "Nothing: a blank choice read as none plays the default, as the old game plays it. No case sends one.",
+      "plan": "engine-slices.md#15-slice-9-in-detail (Deliberate differences from the TS: a blank choice cannot be written); #29-slice-22-in-detail (decision 6)"
     },
     {
       "id": "narrative-events-not-folded-into-the-system",
@@ -64,6 +64,34 @@
       "visible": "no",
       "tolerate": "Nothing: only a runaway adventure reaches it, and no case does.",
       "plan": "engine-slices.md#25-slice-18-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "every-save-finding-reported",
+      "what": "A save of the adventure being played that cannot be taken up is refused for every finding at once (another rule system, no run start, started twice, damaged); the old game names only the first. A save naming another adventure is refused as that alone, whatever else is wrong with it (engine-slices.md section 30, decision 8).",
+      "visible": "no",
+      "tolerate": "Nothing: the contract compares only the refusal code of a load, never its words, and the corpus loads no save that is wrong in two ways.",
+      "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "unsettled-save-refused",
+      "what": "A save whose log leaves the run unsettled (the rule system's work still to do, a decision for another actor waiting, or nothing stacked before the first scene) is refused as Unsettled; the old game loads most of them and hands the player the rules' work or another actor's decision.",
+      "visible": "no",
+      "tolerate": "Nothing: a session saves only where its run settled, so no save the game writes is unsettled, and the corpus loads only saves it wrote.",
+      "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences; Slice 21, validator round)"
+    },
+    {
+      "id": "manifest-version-numbers",
+      "what": "A plugin manifest whose version or caret range has a number past 2^31 - 1 is refused (\"version: must be x.y.z\", and the range's words); the old game takes any run of digits. Zeros written before a number are dropped, so such a version prints without them.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every manifest under plugins/ and tests/fixtures prints as it is written (ShippedPluginsTest).",
+      "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "another-adventures-save-refused",
+      "what": "A save kept under one adventure's name whose header names another adventure is refused as another adventure's; the old game opens the adventure the save's own header names and plays it.",
+      "visible": "no",
+      "tolerate": "Nothing: a run is saved only among its own adventure's saves, and the corpus loads only saves the game wrote that way.",
+      "plan": "engine-slices.md#30-slice-23-in-detail (Deliberate differences from the old engine)"
     }
   ]
 }

@@ -2013,7 +2013,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
 (section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
-slice 19 (section 26), slice 20 (section 27) and slice 21 (section 28).
+slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30)
+and slice 24 (section 31).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2432,6 +2433,13 @@ is told).
 
 #### 22. application: playing
 
+**Built: section 29, which says where it differs from the lines below** (`content` holds `ListAdventures`, `StartRun`
+and `Started` beside its port, since `StartRun` in `play` and `Opened` in `content` would make the two packages read
+each other; `Table` has only `start`, and a session replays itself, `ReplayRun` being `session.replayed()`;
+`Session.scene` is the scene's text and `told` the text of each scene the last input entered, for the black-box
+screen; `Table.scenes` and `Session.visited` go to 30, their reader; the refusal is the domain's `Step.Refused`,
+said in the words a player is told).
+
 - Module `application` (new; `api` on `domain/run`), packages `play`, `content`.
 - `play.Table`: `scenes: Set<Scene.Id>`, `start(seed, settings): Session`, `replay(session): Session`.
 - `play.Session`: `seed`, `inputs`, `pending: Decision<*, *>?`, `ended: EndReason?`, `scene: Scene.Id?`,
@@ -2449,6 +2457,11 @@ is told).
 
 #### 23. application: saves
 
+**Built: section 30, which says where it differs from the lines below** (`SavedText`, `SaveFormat` and the table's
+`Loaded` are in `play`, since `play` names them and `save` reads `play`; `SaveFormat.read` gives a save or none;
+`LoadRun` gives `Restored`: `Playing`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)`; `Session` gains
+`adventure`, which `SaveRun` names the save by; the domain builds the `Save`, `Game.save`).
+
 - Module `application`, package `save`.
 - `SavedText` (value class), `SaveName(adventure: PluginId, name)`.
 - Port `save.SaveFormat<S, F, R, E, V>`: `write(save): SavedText`, `read(text)`: sealed `Read(save)` or
@@ -2462,6 +2475,11 @@ is told).
 - TS: `session.ts` (`save`, `load`), `kernel/storage.ts`.
 
 #### 24. adapters/content-yaml: manifests and scanning
+
+**Built: section 31, which says where it differs from the lines below** (the YAML library is snakeyaml-engine-kmp;
+the module depends on `domain/kernel` only until 26 implements `ContentSource`; `kind` stays in the adapter, read by
+the scan's folder check and `Catalog.adventures`, and the manifest model does not gain it; `ContentSource.adventures()`
+is 26's, since `open` is, and it hands on `Catalog.adventures`; `Issue` is a data class).
 
 - Module `adapters/content-yaml` (new; depends on `application`), package `yaml.plugin`. JVM file access.
   The YAML library is chosen here and enters `libs.versions.toml`.
@@ -2514,7 +2532,8 @@ is told).
   two choices with one id, a blank result name, a party that cannot be filled), and each story `Finding`.
 - Keys only the UI reads (`title`, `blurb`, `levels`, `art`, `ambience`, `rest`, an NPC's name, a clock's label) are
   read against the TS schema and dropped.
-- Implements `ContentSource.open`: scan, select, load the library with the adventure's references, build the
+- Implements `ContentSource`: `adventures()` hands on the scan's `Catalog.adventures` (slice 24, section 31), and
+  the module then depends on `application`. `open`: scan, select, load the library with the adventure's references, build the
   adventure, hand the `Game` to the binder the composition root gave for that system (14.1), return the `Table`.
 - Owed by slice 12 (section 18): each `Selection.Finding` rendered as the TS issue (the table in section 18 has the
   words, the plugin each is reported under, `file` null, and `SdkNotMet`'s "found" as `SDK_VERSION`); a
@@ -2547,6 +2566,8 @@ is told).
   fired and how the last encounter ended, all under Kotlin's own names. Text that is not JSON, an unknown version
   and an unknown kind are findings.
 - `FileSaveStore : SaveStore`: one file a save, replaced atomically.
+- `SavedText` gains a text that can be read and a way to build one from text: its text is private since slice 23, so
+  a format or a store in this module can neither read nor make one (slice 23's validator round, section 30).
 - TS: `SaveFileSchema`, `migrate`, the JSON half of `loadSave`; `platform/node/storage.ts`.
 - Tests: a hand-written `SystemJson` fake; round trips of logs that hold every kind; `tests/engine.test.ts` "rejects
   text that isn't a save", "rejects an unknown format version", "rejects an event from outside the known list",
@@ -2605,10 +2626,10 @@ is told).
 | `SystemSetting`, `RunSetup.settings`, `RunSetup.Member` (was `PartyMember`) (2) | 9, 17 (built, 24: the opening resolves the settings and fills the party) |
 | a system's `version` (2) | 12 (built: `SystemDefinition.version`, read by `Selection.of`) |
 | `ActorId.toString` (2) | with the first message that prints an actor; none planned |
-| the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (`kind`, the YAML and its defaults) |
+| the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (built, 31: the YAML and its defaults, `requires: []`; `kind` read by the scan and kept in the adapter) |
 | "only an adventure can set precedence" (2) | Later, with precedence |
-| `Issue` a data class (2) | 24 |
-| manifest oracle rows (5) | 24 |
+| `Issue` a data class (2) | 24 (built, 31: the scan's issues are compared as lists) |
+| manifest oracle rows (5) | 24 (built, 31: every row of section 5, and more, from `slice24/oracle-manifest.ts`; the precedence row is Later) |
 | `Asked`, `ask`, the replay frame (2) | Later (S11), with the policy's answer to such a question (below) |
 | `Decision.revisable`, `SystemSetting.undo`/`variant` (2) | Later (session layer) |
 | `Decision.policy` (2) | Later (S7) |
@@ -2618,7 +2639,7 @@ is told).
 | `precedence`, `edition` hooks (2) | Later (S12) |
 | `world.ts` (2) | Later |
 | blocking ports (0.3, 4) | stays: `shortcut`, Later |
-| data-plugin YAML keeps its shape (0.3) | 24 to 27 |
+| data-plugin YAML keeps its shape (0.3) | 24 to 27 (24 built, 31: `plugin.yaml` as the old engine reads it) |
 | zod defaults supplied by the adapter (6) | 26 |
 | failed constructions and `Int` as issues (6) | 26 |
 | scene `art`, `AssetPath`, "missing asset" (6, 8) | Later (UI) |
@@ -2670,15 +2691,15 @@ is told).
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 | the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
 | "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
-| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26)); 21 (built, 28: `ResumePlayOnTest` compares the decision a resumed fight waits on whole, a system's; the scene's `pending` is compared whole by 22's `Session`) |
+| once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26)); 21 (built, 28: `ResumePlayOnTest` compares the decision a resumed fight waits on whole, a system's); 22 (built, 29: a session's `equals` compares the decision it waits on whole, the scene's `OnOffer` included) |
 | a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 (built, 26: `an option the rule systems decision does not offer is refused though the decision would take any`, over the croupier's resume, which takes any answer; with `accepts` checked first, `resume.answered` in place of `Decision.answered` alone is an equivalent mutant, recorded there) |
 | TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (built, 27: a decision for an actor who is not the player is answered by the policy; `PolicyTest`, `PolicyNothingStackedTest`) |
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
-| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24: the scan's "kind … does not belong in …/" is its first reader; 26 reads which plugin is the adventure |
-| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24: the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included. 26: renders the finding with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, and does not add the scan's own issue for it a second time |
-| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`, where TS keeps the text `01.0.0`), and a number too large for an `Int` is refused where the TS pattern accepts it (18, validator round) | 24: checks that no manifest it reads is printed differently from the TS or refused, or keeps the text. No manifest under `plugins/` or `tests/fixtures` has either |
+| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24 (built, 31: the scan's "kind … does not belong in …/" and `Catalog.adventures` read it; `world` too, read only to be refused); 26 reads which plugin is the adventure |
+| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24 (built, 31): the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included, and keeps its own `InstalledTwice` finding with the folder of the first copy (`ScanOrderTest`, `ScanSelectionTest`). 26: renders the finding with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, and does not add the scan's own issue for it a second time |
+| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`, where TS keeps the text `01.0.0`), and a number too large for an `Int` is refused where the TS pattern accepts it (18, validator round) | 24 (settled, 31): the text is not kept; zeros before a number are dropped (`ManifestVersionTest`), a number past `Int` is refused with the old words for a bad value (`version: must be x.y.z`, and the range's and the system's), each a recorded difference; `ShippedPluginsTest` checks that every manifest under `plugins/` and `tests/fixtures` prints as written |
 | TS puts a plugin's scan issues in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26 |
 | the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26 |
 | each `Selection.Finding` as an `Issue` with the TS words (18) | 26 |
@@ -2691,9 +2712,9 @@ is told).
 | derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
 | `Registry.contentIds`: the ids that play, by precedence then id (19) | Later, with precedence |
 | `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
-| a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24: checks no manifest it reads is printed differently from the TS, or keeps the text |
+| a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24 (settled, 31, as the row above: `^01` reads as `^1`, a range number past `Int` is refused; the shipped manifests print as written) |
 | the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
-| the order `Selection.of` is handed the installed plugins in (18, 19, validator round) | 24: every copy, in scan order: root by root as the roots are given, in each root `rules` before `adventures`, in each of those the folders as the storage lists them |
+| the order `Selection.of` is handed the installed plugins in (18, 19, validator round) | 24 (built, 31): every copy, in scan order: root by root as the roots are given, in each root `rules` before `adventures`, in each of those the folders in the order of their files' paths, code unit by code unit (`a-b/` and `a.b/` before `a/`), as the storage lists them (`ScanOrderTest`) |
 | a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25: the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration in that plugin, which gives the file; a `NotOwn` is matched the same way, by its place among the plugin's entries of that id. Entries are handed over in listing order, never sorted |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
@@ -2708,7 +2729,7 @@ is told).
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
 | `Adventure.party` and `opening` have no reader in main code (21) | 17 (built, 24): `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (`Session` compares by value) and 30 (the bot's replay check); 21's main code compares no state |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (built, 29: `BoundSession` is a data class holding the `GameState`, so its `equals` reads them; `SessionEqualityTest`, `ReplayRunTest`) and 30 (the bot's replay check) |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
@@ -2720,30 +2741,33 @@ is told).
 | `Game.adventure` (14.3, slice 16) (23) | 17 (built, 24): `Game.opening` reads it. Slice 16's fold reads only the system |
 | `DiceRolled.rolls` (14.3, slice 16) (23) | 18 (built, 25: every trace compares each `DiceRolled` whole; the croupier's check rolls two) |
 | equality of `RunEvent` and `Happened` (23) | 18 (built, 25: data classes; `RunEventEqualityTest`, `HappenedEqualityTest`) |
-| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (`Session` compares by value) and 30 (the bot's replay check) |
+| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (the bot's replay check) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22: `SeedSource` never gives one, and `Seed`'s `parse` refuses it at the driver's edge; 30: the bot never makes one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (a save's seed); 30: the bot never makes one |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26 refuses, as a finding, an adventure whose variant weights (or beat weights) sum past `Int.MAX_VALUE`. No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 | a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
 | the old engine asks `nextDecision` once more before an answer, in `step`'s `pendingDecision` (25) | 19 (built, 26: `pending` asks it, and `step` asks through `pending`; the goblins' count is the old engine's 11, the floor's conditions are asked three times, `WaitingTest` counts each branch) |
 | the test driver `answered` (`run/fixtures/Answering.kt`) pushes the answered decision's frame, over a wait taken off, as the old engine's `answerEvents` does (25) | 19 (built, 26: `step` does it in main code; the driver calls `step` and `start`, and every answered trace gains the answer's own events) |
-| `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22: `Session.answer` takes an option of the pending decision, never a blank one |
-| `Step.Refused`'s three cases carry the parts of the old engine's words, not the words (26) | 21 (built, 28): `replay` throws a refused answer in those words, `ReplayRefusedTest`; 22 renders them for the player |
+| `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22 (built, 29): `Session.answer` takes an `Option.Id` and answers the pending decision by its id |
+| `Step.Refused`'s three cases carry the parts of the old engine's words, not the words (26) | 21 (built, 28): `replay` throws a refused answer in those words, `ReplayRefusedTest`; 22 (built, 29): the words moved to `Step.Refused.said`, read by `replay` and by whoever shows a session's `Answered.Refused`; `SessionRefusedTest` |
 | `Input` as a whole has no reader in main code; each case has one (`start`, `step`) (26) | 21 (built, 28): `LogEntry.input` holds either; `replay` and `resume` read it by an exhaustive `when` |
-| `Step.Taken` compares by identity, since `Turn` does (26) | 22, if anyone compares a step whole: 21 compares a turn's parts (`playedOn`) and `Replayed` whole, never a step |
-| `Turn` has no equality; its tests compare its parts (25) | 22: whoever first compares a turn whole; 21 does not (section 28) |
+| `Step.Taken` compares by identity, since `Turn` does (26) | settled, 22 (29): no main code compares a step or a turn whole; a session keeps a turn's parts, never the turn, so neither gains equality |
+| `Turn` has no equality; its tests compare its parts (25) | settled, 22 (29): a session keeps the turn's state, events and pending decision, never the turn, so `Turn` needs none |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
-| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | 22, or the UI: no slice to milestone A owns it otherwise. The smart bot's use stays milestone B (D30) |
+| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
-| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 22 to 27 (it needs `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun` and content read from the packs); by 31 |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 24 to 27 (it needs content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; what the adapter itself owes is listed in sections 29 and 30 |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
-| another adventure's save refused (14.3, slice 21) | 23 (section 28): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another; the domain's `Game` knows no adventure id, and the old engine's `loadSave` checks only the system |
+| another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
+| `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
-| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | not ported (14.3); 28 when a save read across a change of rules must not crash |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
+| `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
+| `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -3093,7 +3117,7 @@ The 36 mutants of the kernel's fake in the pass above went with the code they mu
 | 20 | `decidePolicy` is handed the state and the step's dice; a roll it makes is logged (`handle(false, …)`), and an answer that is no option is refused ("Policy chose unknown option"). The loop's test system reads the state and the dice in a frame and in its policy, and the test compares the rolls: the first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice`. |
 | D13 | D&D's variant settings are read by D&D's own option ids. TS `chosenVariants` (`core/variant-rules.ts`) takes a setting's second option by position (`setting.options[1]?.id`); `SystemSetting.options` is private, so the Kotlin system names the "on" option id itself. |
 | D&D, with the first feat that has a `campaign` prerequisite (D44 today) | The adventure's `setting` joins `RunSetup` (above, "Deliberate differences"). |
-| 22 | A blank choice for a setting from outside is no choice (null). |
+| 22 (29) | A blank choice for a setting from outside is no choice (null): `StartRun` takes the typed map, so this goes to the first code that reads settings as text (the black-box adapter's `start`, the UI's setup screen). |
 | Later (UI, session) | A setting option's `detail`, `undo` and `variant`; `SystemSetting.options`, `default` and `label` become readable when the setup screen reads them. |
 
 ### For the D&D track, when it merges this
@@ -5509,7 +5533,7 @@ checked them against the baseline:
 
 | Member | Reader in main code | Behaviour test |
 |---|---|---|
-| `Seed`, its `toString` | the opening; `Save.Header.seed` (21, built) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
+| `Seed`, its `toString` | the opening; `Session.seed` (22, built) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
 | `opening` | 19 (`start`) | `OpeningTest`, `OpeningStackTest`, `OpeningWorldTest`, `OpeningPartyTest`, `OpeningSettingsTest` |
 | `Game.adventure` | the opening | every opening test |
 | `Adventure.party`, the story's `opening`, `SystemSetting.resolve`, `SystemDefinition.settings`, `RunSetup` | the opening (their first reader in main code) | as above |
@@ -5606,7 +5630,7 @@ killed (`v16.out`).
 |---|---|
 | 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
 | 19 | `start(seed, settings)` is the opening settled. |
-| 21 | Built (section 28): `Save.Header.seed` is a `Seed`. |
+| 21 | Built (section 28): `Save.Header.seed` was a `Seed`; removed in 21's validator round, owed to 23 or 30. |
 | 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). |
 
 ### For the D&D track, when it merges this
@@ -6373,7 +6397,7 @@ pending.
 // run.log
 data class LogEntry<S, F, R, E, V> private constructor(val input: Input, val events: List<Happened<S, F, R, E, V>>)
 data class Save<S, F, R, E, V> private constructor(val header: Header, val log: List<LogEntry<S, F, R, E, V>>) {
-    data class Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
+    data class Header(val system: PluginId)        // validator round: adventure and seed owed to 23 and 30
 }
 data class Replayed<S, F, R, E, V> private constructor(val state: GameState<S, F, R, E>, val log: List<LogEntry<…>>)
 sealed interface Resumption<S, F, R, E> {
@@ -6401,10 +6425,12 @@ fun Game<…>.resume(save: Save<S, F, R, E, V>): Resumption<S, F, R, E>
 - **`resume(save)`**: refused for every finding: `AnotherSystem(saved, playing)` when the header's system is not the
   game's; `NoRunStart` when the log is empty, its first input is not the start, or its first entry does not begin with
   the run's start; `StartedTwice` when the log holds two run starts or a start after its first entry. The log being
-  sound, the folded state is settled once more: if that would record anything, the save is refused as `Unsettled`;
-  otherwise `Resumed(state)`. Nothing rolls: settling a settled run only asks what it waits on.
-- **`Save`** is a domain value: built by whoever keeps a run (23's `Session.saved()`), read by `resume`. Its header's
-  `adventure` and `seed` are for whoever opens the adventure and plays on (23, 30).
+  sound, the folded state must be settled, or the save is refused as `Unsettled`; otherwise `Resumed(state)`. As
+  first built, settled meant that settling it once more would record nothing; since the validator round (below) it is
+  read without settling: the story has ended, or a decision for the player waits, and nothing stacked with no scene
+  is not settled. Nothing rolls.
+- **`Save`** is a domain value: built by whoever keeps a run (23's `Session.saved()`), read by `resume`. Its header was
+  first built with the `adventure` and the `seed` beside the system; the validator round removed them (below).
 
 ### Architecture changes
 
@@ -6432,8 +6458,9 @@ rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE
    both combined cases and their order: the system first, then the log's, as the old engine checks them.
 4. **`Unsettled`** (validator note on slice 20): `pending` reads no actor, so it is right only on a settled run; a log
    cut short in the middle of an answer's work would hand the player the rule system's work, or a decision for the
-   monster or a companion. The old engine loads such a log and does exactly that (oracle). `resume` settles the folded
-   state once and refuses the save when that would record anything. A run saved by playing always stands where it
+   monster or a companion. The old engine loads such a log and does exactly that (oracle). `resume` refuses the save
+   when the folded state is not settled (as first built, when settling it once more would record anything; since the
+   validator round, read without settling). A run saved by playing always stands where it
    settled, so every save a session makes passes; checking asks the rules what the run waits on, as the old engine's
    `checkResumable` asks `pendingDecision`, and rolls nothing (`nextDecision` once for the house saved mid-run, the
    old engine's count).
@@ -6461,7 +6488,7 @@ rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE
 |---|---|---|
 | `LogEntry`, `input`, `events` | `fold`, `resume`, `replay`; 22 (`Session`'s log) | `FoldTest`, `ReplayTest`, `LogEntryTest` |
 | `Save`, `header`, `log`, `Header.system` | `resume` | `ResumeTest`, `ResumeRefusedTest`, `SaveTest` |
-| `Header.adventure`, `Header.seed` | none in 21: a recorded exception to rule 5, since the plan fixes the header's shape here and its readers are 23 (`LoadRun` opens the adventure and refuses another's save; the session plays on from the seed) and 30 | `SaveTest` (equality only) |
+| `Header.adventure`, `Header.seed` | removed in the validator round (below), owed to 23 and 30; first written as none in 21: a recorded exception to rule 5, since the plan fixes the header's shape here and its readers are 23 (`LoadRun` opens the adventure and refuses another's save; the session plays on from the seed) and 30 | `SaveTest` (equality only) |
 | `fold` | `resume` | `FoldTest` |
 | `replay`, `Replayed` | 22 (`ReplayRun`), 30 (the bot's check) | `ReplayTest`, `ReplayRefusedTest`, `ReplayedTest` |
 | `resume`, `Resumption`, its findings | 23 (`Table.load`) | `ResumeTest`, `ResumeRefusedTest`, `ResumeUnsettledTest`, `ResumePlayOnTest`, `ResumeDefeatTest`, `ResumptionTest` |
@@ -6519,7 +6546,7 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 | Slice | What |
 |---|---|
 | 22 | `Session` keeps the log (`LogEntry` per input) and compares by value; `ReplayRun` is `replay`; the session renders a refusal (`replay`'s words are the old engine's). |
-| 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. |
+| 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. Built (section 30). |
 | 28 | The JSON of `Save`: what the old format held beyond the domain's header (versions, plugins and hashes) is 28's to decide; a blank answer or option read from a file is a finding of an unreadable save. |
 | 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. |
 
@@ -6527,6 +6554,869 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 
 - A save holds every event a D&D run records, so each D&D event, frame, resume and its state need value equality and,
   in 28's adapter, a JSON form (`SystemJson`).
-- Taking a run up again asks `nextDecision` (and `holds`, for the scene's choices) once, as settling does: a D&D
-  system must answer them from the state alone, and rolls nothing there.
+- Taking a run up again asks `nextDecision` (and `holds`, for the scene's choices) once, as `pending` does, whether
+  the save is settled or not (since the validator round; the first build ran `settle` to completion on throwaway dice
+  for an unsettled save, so a stateful system saw its frames run and its policy asked at load): a D&D system must
+  answer them from the state alone, and rolls nothing there.
 - Nothing of the seam changed.
+
+### Slice 21, validator round
+
+The validator ran its own oracle over 619 save points and 10,062 cuts of its own adventure (`validator21/`) and
+reported FAIL on two cheap fixes; this round makes them, with what it asked recorded. Built after slice 22, on top of
+its commit, since slice 22 was in the tree when the report came.
+
+1. **`resume` is total.** Two paths threw where they should refuse:
+   - A start cut once the opening's frame is taken off and before the start scene is entered (nothing stacked, no
+     scene, no ending) threw "The run has no current scene" from the story's `offer`; the old engine refuses it ("The
+     save can't find what it was waiting on: The run has no current scene"; `slice21v/oracle-cut.ts` over the goblins
+     from road, cut after `runStarted, framePopped`). Kotlin refuses it as `Unsettled`
+     (`ResumeUnsettledTest`, `a save cut before its first scene is entered is refused as unsettled`). The validator's
+     120 such cuts now all refuse, and its other 9,942 cuts give what they gave (`slice21v/out/kt-cuts.out` against
+     `validator21/out-final/kt-cuts.out`: 120 lines changed, each from "threw" to "refused unsettled").
+   - A log cut with the monster's reaction waiting on top, taken up under a monster whose policy answers with no
+     option of its own, threw "Policy chose unknown option" while the settled check ran the policy; the old engine
+     loads it and hands the monster's decision to the player. Kotlin refuses it as `Unsettled` (the deliberate
+     difference already recorded), now without asking the policy (`a save waiting on a decision for a monster that
+     would cheat is refused as unsettled without asking it`). No test name or comment names the old engine: its values
+     are cited here only.
+   The settled check no longer settles: a run is settled when its story has ended, or a decision for the player waits,
+   read as `pending` reads it (a story's decision is always the player's), and a run with nothing stacked and no
+   scene is not. That is the old check's meaning (settling records nothing exactly then), with no work run, no policy
+   asked and nothing rolled. A run the rule system stops before its first scene, waiting on the player, is settled:
+   the croupier asking to cash in at the start is taken up where it stood, as the old engine loads it
+   (`slice21v/oracle-asked.ts`; `ResumeTest`, `a save of a run the rule system stopped before its first scene is taken
+   up where it stood`). `nextDecision` is still asked once for a save waiting on the player.
+2. **`Save.Header` is `Header(system)`** (rule 5): `adventure` and `seed` had no reader. 23 adds `adventure` with
+   `LoadRun`'s check of another adventure's save, and 23 or 30 the seed with its reader (14.4). `ResumeTest`'s `a save
+   is taken up whatever adventure and seed it names` went with them; `SaveTest` lost its two rows.
+3. **Rule 9.** `LogEntryTest`, `SaveTest`, `ReplayedTest` and `ResumptionTest` write each table's expected column out
+   row by row. `ResumeDefeatTest` takes the run up in each test's `// When`.
+4. **Rule 6.** Beside each test whose expected value is the engine's own play, one pinned to the old engine's values
+   (`slice21/oracle-log.out`): `ReplayTest`, `a replay of the goblins ends on the safe road on the dice each seed last
+   rolled`; `ResumeTest`, `a save of the house taken up again waits on the choices of the scene the run had come to`;
+   `ResumePlayOnTest`, `a fight saved after any entry and played on ends at the end scene on the dice it last rolled`
+   and `the goblins saved after any entry and played on end on the safe road on the dice they last rolled`. `FoldTest`'s first already has its pinned twin, `a log folded up to each entry leaves the play dice and the
+   scene where the run left them`.
+5. **Recorded for later.**
+   - (28) A log cut in the middle of a piece of work that lands on a state that looks settled resumes in both engines
+     and loses the rest of the piece. A cheap check that rolls nothing, for 23 or 28: each answer's decision id equals
+     the id `pending` gives on the fold before it.
+   - (23) A public `Resumed` is no proof that a save was checked: `Table.load` must make sessions only from `resume`.
+   - `kotlin/testing/blackbox/differences.json` lists "every finding reported" and `Unsettled`, each `visible: no`.
+
+Tests: run 231 (was 225): two cuts and the croupier's start in, the adventure-and-seed test out, four pinned twins
+in (the goblins' replay, the house's pending, the fight's end and the goblins' end). Mutation pass over the
+changed main code (`slice22/muts21v.json`, `muts21v.out`, `rerun21v.out`): 15 mutants of the settled check and the
+header; 13 killed at once; a guard that read the scene alone survived and died to the croupier's start; and the
+story's decision read by its actor was equivalent, since the story asks only the player, so the code now says so and
+its two mutants die.
+
+## 29. Slice 22 in detail
+
+The first slice of the `application` module: playing. A driver lists the adventures, starts a run of one, answers the
+decision it waits on and replays it, through four use cases over two ports, and sees a run only as a `Session`, which
+has no type parameter. Nothing of saves (23) or of any adapter (24 on). Decision
+[#245](https://github.com/yonatankarp/re-roll/issues/245)'s recommendation is built on: the application hides a rule
+system's state, and a session shows only what the story and the decision say.
+
+One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice22/`: `oracle-session.ts` (output
+`oracle-session.out`). It runs the old game's session (`createGame`, `engine/shell/session.ts`) and headless driver
+(`engine/tools/headless.ts`) as the black-box recorder does, with the recorder's d6 stub UI and a temporary save
+folder, over a content root `packs/` holding copies of the d6 fixture packs and two adventures of this slice's own,
+written as YAML: `lighthouse` under d6 (a variant whose fog enters a scene before the start scene; other texts on the
+number of visits and on the player's luck; a check whose miss dead-ends at a locked door; a resource and a flag
+changed inside a scene) and `parlour` under `house`, a test system of the oracle's own (d6 with one setting, `pace`,
+and a predicate a text asks). It prints `listAdventures` (ids with titles) and 31 plays: for each, the screen after
+the start and after each answer (scene, told, decision, actor, prompt, choices, ended; 64 screens), the words of each
+refusal (5), the inputs the session logged (read back through a save), and whether `replayInputs` over them gives the
+session's log (31 of 31 yes). The d6 black-box goldens (`kotlin/testing/blackbox/cases/d6/`) cross-check it:
+`haunted-house/bot-0` and `bot-3` are the same screens; `goblin-ambush/bot-4` is the golden path for one more test.
+
+### What was built
+
+```kotlin
+// application.play
+interface Table { fun start(seed: Seed, settings: Map<SystemSetting.Id, Option.Id>): Session }
+interface Session {
+    val seed: Seed
+    val inputs: List<Input>
+    val pending: Decision<*, *>?          // the player's to answer; none once ended
+    val ended: EndReason?
+    val scene: String?                    // the scene as it reads now
+    val told: List<String>                // each scene the last input entered, as it read then
+    fun answer(option: Option.Id): Answered
+    fun replayed(): Session
+}
+sealed interface Answered { class Next(val session: Session); class Refused(val reason: Step.Refused) }
+class BoundTable<S, C, N, F, E, P, V, R>(game: Game<S, C, N, F, E, P, V, R>) : Table
+internal data class BoundSession<S, C, N, F, E, P, V, R>(game, seed, log: List<LogEntry<…>>, state: GameState<…>,
+    waiting: Pending<F, R>?, told: List<String>) : Session
+interface SeedSource { fun next(): Seed }
+object AnswerDecision { operator fun invoke(session: Session, option: Option.Id): Answered }
+object ReplayRun { operator fun invoke(session: Session): Session }
+
+// application.content
+interface ContentSource { fun adventures(): List<PluginId>; fun open(adventure: PluginId): Opened }
+sealed interface Opened { class Ready(val table: Table); class Refused(issues: List<Issue>) }   // never no issues
+sealed interface Started { class Playing(val session: Session); class Refused(issues: List<Issue>) }
+class ListAdventures(content: ContentSource) { operator fun invoke(): List<PluginId> }   // by id
+class StartRun(content: ContentSource, seeds: SeedSource) {
+    operator fun invoke(adventure: PluginId, settings: Map<SystemSetting.Id, Option.Id>): Started
+}
+
+// domain, new reads for the session
+fun Game<…>.sceneText(state: GameState<S, F, R, E>): String?                                  // run.turn
+fun Game<…>.told(before: GameState<S, F, R, E>?, events: List<Happened<S, F, R, E, V>>): List<String>  // run.log
+val Step.Refused.said: String                                                                   // run.turn
+fun Adventure.scene(id: Scene.Id): Scene<E, P, C>                                               // now public
+```
+
+- **`StartRun`** opens the adventure; only once it opens does it take the next seed and start the run at the table,
+  with the settings as chosen. A refused adventure is `Started.Refused` with its issues in order, and takes no seed.
+- **`BoundTable.start`** logs `Input.Start(settings)` with the start's events, keeps the turn's state and the
+  decision it stopped on, and what the start told (`told(null, events)`).
+- **`Session.answer`**: with nothing waiting (the story has ended) it is refused as `NothingWaiting` before the run is
+  asked, since there is no decision id to answer. Otherwise the answer is `Input.Answer(the pending decision's id,
+  option)`, put to `Game.step`: refused, `Answered.Refused(reason)`; taken, the next session gains the log entry, the
+  turn's state and pending decision, and `told(the state before, the turn's events)`.
+- **`Session.replayed`** is `Game.replay(seed, inputs)` made a session: the decision it waits on is `Game.pending` of
+  the replayed state, and what it told is the last entry's events told from the fold of the entries before it.
+- **`Game.told`** folds the events one at a time from the state before them (or from the run's start they begin
+  with) and, at each `SceneEntered`, takes the scene's text as it reads with that event folded and nothing after it,
+  as the old session's `narrate` does. **`Game.sceneText`** is the scene's text asked with the run as it stands
+  (`Scene.text` over `SystemRules`), none before any scene.
+- **`ListAdventures`** sorts the port's ids by their text.
+
+### Architecture changes
+
+`application` is a new module (`api` on `domain/run`; d6 in its tests), in the Application layer, with two packages:
+`application.content` reads `application.play`, and `play` reads nothing of `content`. Generated: the two package
+pages, the module's box and three module edges in the component view, the baseline's lines (and `run.log`'s new
+`story.state`), and a fifth class view, "playing" (`ArchitectureSettings.kt`: a `domains` entry for `application`
+and the view of `Table`, `Session`, `Answered`, `BoundTable`, the ports, `Opened`, `Started` and the four use
+cases; `BoundSession` is internal, so it is drawn on its package's page). `Step.Refused` gains `said` and
+`Adventure.scene` turns public in their views. In `architecture.md`: section 1's and 2's statuses, section 3's module
+box built in part with its three edges and its row, 3.6 drawing `application`'s packages and moving `play` and
+`content` off the planned table, section 4's ports, use cases, `Table`/`Session` and `BoundTable` built (`SaveRun`,
+`LoadRun` and `SaveFormat` planned), 4.1's row, section 5.5 for the new view, section 6's answer and replay, and
+section 8's gap settled. `kotlin/CLAUDE.md`'s layout line and `settings.gradle.kts`'s header name the module.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **Packages.** The plan puts `ContentSource` in `content` and `StartRun` in `play`; `Opened.Ready` holds a `Table`,
+   so the two packages would read each other, and a cycle fails `check`. `content` holds the port with the two use
+   cases that read it, `ListAdventures` and `StartRun` (and `Started`); `play` holds the rest, `SeedSource` included.
+2. **No `Table.replay(session)`.** A driver never holds a table (`StartRun` gives a session), and a session holds its
+   game, so it replays itself: `ReplayRun(session)` is `session.replayed()`. `Table` has only `start`.
+3. **The black-box screen** needs the scene's text and what each input told (`blackbox.md` 1.3), where the plan
+   gives `scene: Scene.Id?`. `Session.scene` is the text, and `told` the text of each scene entered. Both are read
+   with the rule system's predicates, which only `domain/run` can ask (`SystemRules` is internal), so `domain/run`
+   gained `Game.sceneText` and `Game.told`, and `Adventure.scene` became public for it. A test pins the moment a text
+   is read: the fog, entered before the shore at a run's start, is told as it read then, not as it reads once the
+   shore has been visited.
+4. **Not built, with their reader:** `Table.scenes` and `Session.visited` (30: the bot's report of scenes never
+   visited). They need the adventure's scenes, which `Adventure` keeps private, and nothing in 22 or the black-box
+   core screen reads them. `Session.scene` as a `Scene.Id` (30: the bot's endings by last scene) likewise.
+5. **`wouldEnd`'s confirmation goes to the UI**: it is the screen's `shown.endsEarly`, drawn by the UI layer, not the
+   core screen milestone A compares.
+6. **Text from outside.** `StartRun` takes a typed settings map and a `SeedSource` gives a `Seed`, which cannot be
+   empty, so no main code of 22 reads a seed or a setting as text. `Seed.parse`, the refusal of an empty seed and a
+   blank setting choice read as none go to the first code that reads them as text: the black-box adapter (a case's
+   `start` carries both) and 28 (a save's seed). Rule 5 keeps `parse` out until then.
+7. **The seed is taken only once the adventure opens**, so a refused adventure uses up none of a `NumberedSeeds`'
+   numbers (30). The old shell takes the seed from its driver before opening.
+8. **Refusals.** `Answered.Refused` carries the domain's `Step.Refused`; its words, `said`, moved from `replay`'s
+   private function onto `Step.Refused` (the one change to slice 21's code), so `replay` and the session say them
+   alike. `AnotherWaiting` cannot come from a session, which always answers the decision pending; no test pretends
+   it can (its words are pinned by `ReplayRefusedTest`).
+9. **What a session holds**: the game, the seed, the log, the state, the decision the turn stopped on (`Pending`,
+   taken from the `Turn`, so reading it asks nothing; after a replay, `Game.pending` of the state, once) and what the
+   last input told. `BoundSession` is an internal data class: only its table and itself make one, each from a run as
+   it was played, so its parts agree, and every list it is handed is made for it, so none is copied (as `OnOffer`'s
+   in section 23). Its `equals` is the first main reader of the equality of `GameState`, `StoryState`, the stack's
+   frames, `Pending` and `Decision`. The game compares by identity: sessions of two tables differ.
+10. **`Turn` and `Step.Taken` get no equality**: a session keeps a turn's parts, and no main code compares a turn or
+    a step whole (14.4).
+11. **`Opened`, `Started` and `Answered` compare by identity**: nothing compares one whole; tests read their parts.
+
+### Deliberate differences from the old engine
+
+- **The adventures are listed by id**; the old session sorts them by title, which only the UI reads (Later). The
+  oracle's four adventures come in another order by title (`lighthouse`, `goblin-ambush`, `parlour`,
+  `haunted-house`) than by id.
+- **The start is logged with the settings as chosen**; the old session logs them resolved (every setting, its default
+  for an option it does not have, none for one it does not know), and logs no settings at all when none were given.
+  The opening resolves them again on every replay, so the same run plays; `Game`'s system is not the application's to
+  resolve them with.
+- **`nextDecision` is asked once fewer for each answer**: the session reads the decision its turn stopped on, where the
+  old session asks `pendingDecision` before `step` asks it again. Nothing a player sees changes.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `Table.start`, `BoundTable` | `StartRun` | `StartRunTest`, every session test |
+| `Session.seed`, `inputs` | `replayed`; the bot (30) and 23's save | `StartRunTest`, `SessionStartTest`, `SessionAnswerTest` |
+| `Session.pending`, `ended`, `scene`, `told` | `answer` (`pending`); the black-box adapter and the UI | `SessionStartTest`, `SessionAnswerTest`, `SessionToldTest` |
+| `Session.answer`, `Answered` | `AnswerDecision` | `SessionAnswerTest`, `SessionRefusedTest` |
+| `Session.replayed` | `ReplayRun` | `ReplayRunTest` |
+| `ContentSource`, `Opened` | `StartRun`, `ListAdventures` | `StartRunTest`, `ListAdventuresTest`, `RefusedTest` |
+| `SeedSource` | `StartRun` | `StartRunTest` |
+| `Started` | the drivers (30, the black-box adapter) | `StartRunTest`, `RefusedTest` |
+| `Game.sceneText`, `Game.told` | `BoundSession` | the session tests |
+| `Step.Refused.said` | `replay` | `SessionRefusedTest`, `ReplayRefusedTest` |
+
+### The black-box contract: what `Session` gives, and what is still owed
+
+The core screen (`blackbox.md` 1.3), field by field: `scene` is `Session.scene`; `told` is `Session.told`; `decision`,
+`actor`, `prompt` and `choices` are `pending`'s `id`, `actor` (`player` for `ActorId.PLAYER`), `prompt` and
+`options` (`id`, `label`, in order); `ended` is `ended` (`Ending`, `DeadEnd`, `Defeat` as `ending`, `deadEnd`,
+`defeat`). Commands: `start` is `StartRun`; a number, a string, `choose` and `act` are `AnswerDecision` with an option
+of `pending`.
+
+Owed by the adapter, not by `Session`: finding a choice by number, id or label and `ambiguous`; `notAChoice` for a
+command no choice on screen answers, including every one once the story has ended (`pending` is none); `told` empty
+after a refusal or a `save` (the adapter keeps the session it had, whose `told` is the last input's); `act`'s `told`, which is what each of its
+answers told, in turn, and after an id refused half way what the answers before it told, where `Session.told` holds
+only the last input's; the case's seed through a `SeedSource` of its own, and a case's settings read as text
+(`Seed.parse`, a blank choice as none).
+Owed by 23: `save`, `load`, `noSuchSave`, and `told` empty after a load. Later: `restart`, `saves`, `delete`, and all
+of `shown`.
+
+### Tests
+
+Kernel 217, story 201, run 225, application 56 (new), d6 21, tools/architecture 29. (Run 231 after slice 21's validator
+round, section 28, built after this slice.)
+
+| File | Tests |
+|---|---|
+| `content/ListAdventuresTest.kt` | `the adventures are listed by id whatever order the shelf holds them in`; `an adventure the shelf holds last is listed first when its id comes first`; `listing the adventures reads the shelf once` |
+| `content/StartRunTest.kt` | `a run starts from the next seed`; `each run takes the seed after the one before`; `starting a run takes one seed`; `starting a run opens the adventure asked for and only it`; `a run of the adventure asked for is played at its own table`; `an adventure that cannot be opened takes no seed`; `an adventure that cannot be opened is refused for each of its issues in order`; `a run is played with the option chosen for a setting`; `the start is logged with the settings as chosen even an option the setting does not have` |
+| `content/RefusedTest.kt` | keeps its issues when the caller's list changes, cannot be refused for nothing: for an adventure and for a run |
+| `play/SessionStartTest.kt` | `a run that opens in fog tells of the fog as it first reads and then of the shore`; `a run that opens in calm tells of the shore alone`; `a run of the ambush opens on the road with its two choices`; `a run just started holds only its start with no setting chosen` |
+| `play/SessionAnswerTest.kt` | the stairs on a first and a second visit, the shore with the tide risen, the lamp lit, the locked door's dead end, the harbour with and without luck; the goblins' costs put to the player (the golden path too), the fight, the safe road; `each answer is logged with the decision it answers after the start` |
+| `play/SessionToldTest.kt` | `trying the cellar door as the dread rises tells of the door and then of the footsteps the story cuts to`; `talking the caretaker round tells only of the door it leads to` |
+| `play/SessionRefusedTest.kt` | an option not offered and an answer once ended, each as its reason and in its words |
+| `play/ReplayRunTest.kt` | a run replayed from its start, after its answers, to a dead end, to a cost the player is asked, with a setting chosen, each comes out as played; `a run replayed after climbing the stairs once tells of them as they read on a first visit`; a session not told, one whose log lost its start's events, one standing where another seed led and one that forgot the decision it waits on each replay to the session their inputs give |
+| `play/SessionEqualityTest.kt` | `two runs of one table from one seed are the same session`; differs from one of another table, seed, log, state, decision waiting, and told |
+
+Fixtures: `Lighthouse.kt`, `Parlour.kt` and `HouseRules.kt` (the oracle's adventures and system, in code),
+`GoblinAmbush.kt` and `HauntedHouse.kt` (the d6 fixture packs', as `domain/run`'s tests have them), `Story.kt`,
+`Shown.kt` (each scene's text), `Screen.kt` (what a player sees of a session), `Playing.kt` (`theShelf`, `aRunOf`,
+`answering`); the fakes `Shelf.kt` (a `ContentSource` in memory that counts its reads and keeps what it opened) and
+`FixedSeeds.kt` (a `SeedSource` that counts its draws).
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice22/clone`), never in the worktree, `nice -n 15
+gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the refusal's words). Runner `mut.py`
+(slice 20's, reading `application`'s results too); list `muts22.json`; verdicts with every killing test in
+`muts22.out`, the reruns in `rerun22.out`.
+
+**81 mutants, 81 killed, none equivalent.**
+
+- `ListAdventures`, 6: unsorted, sorted backwards, by length, the first or the last dropped, the shelf read twice.
+- `StartRun`, 9: a seed drawn twice, one skipped, one drawn before the adventure opens; the settings dropped; the
+  issues reversed, sorted, the first or the last dropped; the adventure opened twice.
+- `Opened.Refused`, `Started.Refused`, 4: the list not copied, refused for nothing allowed.
+- `BoundTable.start`, 8: opened or logged with nothing chosen; the start logged with no events (first written so it
+  did not compile, then as `take(0)`); what it told dropped, reversed, cut to its last; waiting on nothing; another
+  seed.
+- `BoundSession`, 31: the inputs without their first or last, reversed; the system's or the story's decision read as
+  none; never ended; no scene; nothing waiting refused as not offered; the answer to another decision, or with the
+  first option; the log not kept, kept twice, the answer first, its events dropped; the run staying where it was,
+  waiting on the old decision; what was told read from the state after, dropped, reversed, kept from before; a step's
+  refusal given as nothing waiting; a replay that is the session itself, that plays the start only, keeps the old
+  log, state or decision, waits on nothing, tells from the whole log, from no run, of the start, or keeps the old
+  telling. Two survived the first pass, a replay keeping the old decision and one telling from the whole log, and
+  died to two tests added for them (`a session that forgot the decision its run waits on replays to one that waits on
+  it`, `a run replayed after climbing the stairs once tells of them as they read on a first visit`).
+- `AnswerDecision`, `ReplayRun`, 2: another option; the session itself.
+- `Game.told`, 15: always from the start; the text read before the event is folded; nothing entering a scene; each of
+  the nine other story events read as entering one (`ResourceAdjusted` and the in-scene `FlagSet` are why the
+  lighthouse adds oil and the row back, and `ClockAdvanced`, `AttitudeAdjusted`, `SecretRevealed`, `ClueRevealed` and
+  `BeatFired` why the haunted house joined); the run's or the system's events read as entering one; reversed.
+- `Game.sceneText`, 2: none; the text asked of a fresh story.
+- `Step.Refused.said` and `replay`, 4: each of the three words, and `replay` throwing the refusal's name.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 23 | `Session.saved()` from the log and the header; `LoadRun`; `told` empty after a load. Built (section 30). |
+| 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. |
+| black-box adapter (by 31) | Reads a case's seed and settings as text: `Seed.parse` (an empty seed refused) and a blank setting choice as none; finds a choice by number, id or label; `told` empty after a command that plays nothing. |
+| 28 | A save's seed read as text: `Seed.parse`. |
+| UI | `wouldEnd`'s confirmation (`shown.endsEarly`), through a new `Session` member: the UI calls only use cases, and nothing it holds reaches the `Game`. |
+
+### For the D&D track, when it merges this
+
+- A D&D run is played through `BoundTable(Game(DndSystem, adventure))`; nothing in `application` names a system.
+- A scene's other texts may ask D&D's predicates: `Game.sceneText` asks them with the run as it stands, on dice that
+  roll nothing, so `holds` must not roll.
+- What a session shows of D&D's state (sheets, the board) is #245's: members of `Session` the system fills, added
+  with their reader.
+
+### Slice 22, validator round
+
+The validator matched the old game on 1,732 screens and 223 replays of its own (`validator22/`) and on 17 of the 19 d6
+black-box goldens, and reported FAIL on small fixes; this round makes
+them. Built after slice 23, on top of its commit.
+
+1. **`Game.told` and `Game.sceneText` are pinned in `domain/run`**, where only `application`'s tests reached them
+   (its tests killed none of the validator's 18 mutants of them). `log/ToldTest.kt`: the hall told from a run's start;
+   waiting in it the first time, which enters it twice in one input (the story cuts back to it once the party has
+   waited) and tells of it twice, each as it read then; waiting again, once; leaving, of the outside alone; the cellar
+   door then the footsteps, in that order; events with no run before them that start none refused; and one row for
+   each thing that can happen in the house's hallway, only entering a scene told. `turn/SceneTextTest.kt`: a run only
+   just started reads as no scene; the hall as empty on the first visit and echoing after. Fixture `EchoingHall.kt`,
+   the oracle's `echoes` (the validator's `echo` with a text for a later visit, so a text read before its entry is
+   folded differs). Expected values from `slice22v/oracle-told.ts` (output `oracle-told.out`: the old engine tells the
+   hall twice for the validator's `echo` and the echoing text twice for `echoes`) and the haunted house's `save-load`
+   golden for the cellar door. The validator's 18 mutants, run against `:domain:run:jvmTest` alone (`slice22v/`,
+   `muts22v.out`, `rerun22v.out`): all killed, `.distinct()` by `waiting in the hall the first time tells of it
+   echoing twice`, and the reversal by the cellar door's test, added for it.
+2. **`architecture.md` 3.6**: `run.log`'s row imports `kernel.actor` (`resume`'s check of whose decision waits), and
+   the prose names the `Seed` `run.log` takes from `run.start`: the one a run is replayed from, and since slice 23 the
+   one a save's header names.
+3. **The adapter's `act`** (section 29's list): an `act` tells what each of its answers told, in turn, and after an id
+   refused half way what the answers before it told; `Session.told` holds only the last input's.
+4. **`wouldEnd`** (14.4): the UI calls only use cases and nothing it holds reaches the `Game`, so its confirmation
+   needs a `Session` member, owed to the UI slice.
+5. **`ReplayRun`'s KDoc** says that an input that can no longer be played throws, naming why in a player's words.
+6. **Two names**: `an adventure the shelf holds last is listed first when its id comes first`; `a run just started
+   holds only its start with no setting chosen`.
+7. **Recorded for later.**
+   - (26) `Game` compares by identity, and so do the sessions of two tables: if `ContentSource.open` builds a fresh
+     table each time, a session from `LoadRun` never equals one from `StartRun`. Tests share one shelf; the content
+     adapter should hand out one table an adventure, or the bot's check compare by replay.
+   - (28) A save holds the settings as chosen, an option a setting does not have included, as the start logs them
+     (section 29); its JSON writes them as they are.
+   - (#245) `Session.pending` is a `Decision<*, *>`, so a driver sees the rule system's resume star-projected; what a
+     session shows of a system is #245's.
+   - (23) `told` empty after a load, and sessions made only from `resume`: both built (section 30).
+
+Tests: run 242 (was 232): `ToldTest` 7, `SceneTextTest` 3. Application 110, two renamed.
+
+## 30. Slice 23 in detail
+
+The application's saves: a session written as text and a table taking it up again, through two ports, and the two
+use cases a driver calls, `SaveRun` and `LoadRun`. No JSON and no files (28): the tests keep each save as it was
+handed over, under a text that names it. Decision [#242](https://github.com/yonatankarp/re-roll/issues/242)'s
+recommendation is built on, as in slice 21: a save holds the log, so a run loaded never rolls again.
+
+One oracle, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice23/`: `oracle-saves.ts` (output
+`oracle-saves.out`), over slice 22's content root (`slice22/packs`: the d6 fixture packs, `lighthouse` under d6 and
+`parlour` under the oracle's `house` system). It runs the old game's session (`createGame`) and headless driver as the
+black-box recorder does: start, answer, `save`, play on, `load` the save and play on the same way again. Eleven plays:
+the lighthouse saved after none, one, three and all four of its answers, and at its dead end; the goblins saved as
+the first goblin's cost is asked, after taking time over it, and once won; the house saved at the hallway and past
+the cellar door; the parlour saved at a swift pace. For each it prints the screen after the load and each screen
+played on after it, and checks that the screen after the load is the saved one but for `told` (11 of 11 yes) and
+that playing on gives the screens playing straight on gave (11 of 11 yes). Then what a save's header holds (the
+system with its version, the plugins with their hashes, the adventure, the seed), and nine loads: a name nothing is
+saved under ("There is no save …"), the lighthouse's save filed under the goblin ambush's name (loaded, as the
+lighthouse), another system's, text that is no JSON, the log's first entry dropped, the log reversed, its last entry
+dropped (loaded, on the shore), its log emptied, and its start twice. `told` after a load is the contract's, not the
+oracle's: the old session tells the last scene again, and the recorder records nothing told (`blackbox.md` 1.3, the
+`save-load` goldens' load steps); the oracle prints the contract's.
+
+### What was built
+
+```kotlin
+// application.play
+@JvmInline value class SavedText(private val text: String)
+interface SaveFormat<S, F, R, E, V> {                  // held by the BoundTable
+    fun write(save: Save<S, F, R, E, V>): SavedText
+    fun read(text: SavedText): Save<S, F, R, E, V>?    // none: the text cannot be read as a save
+}
+interface Table { fun start(seed, settings): Session; fun load(text: SavedText): Loaded }
+interface Session { val adventure: PluginId; …; fun saved(): SavedText }
+sealed interface Loaded {
+    class Playing(val session: Session)
+    class Refused(findings: List<Finding>)             // never none, copied
+    sealed interface Finding {
+        data object Unreadable
+        data class AnotherAdventure(val saved: PluginId, val playing: PluginId)   // never the same
+        data class Unresumable(val finding: Resumption.Finding)
+    }
+}
+class BoundTable<S, C, N, F, E, P, V, R>(adventure: PluginId, game: Game<…>, saves: SaveFormat<S, F, R, E, V>) : Table
+internal data class BoundSession<…>(table: BoundTable<…>, seed, log, state, waiting, told) : Session
+
+// application.save
+data class SaveName(val adventure: PluginId, val name: String)
+interface SaveStore { fun write(name: SaveName, text: SavedText); fun read(name: SaveName): SavedText? }
+class SaveRun(saves: SaveStore) { operator fun invoke(session: Session, name: String) }
+class LoadRun(content: ContentSource, saves: SaveStore) { operator fun invoke(name: SaveName): Restored }
+sealed interface Restored {
+    class Playing(val session: Session)
+    data object NoSuchSave
+    class Unplayable(issues: List<Issue>)              // the save's adventure cannot be opened; never none, copied
+    class Refused(findings: List<Loaded.Finding>)      // never none, copied
+}
+
+// run.log
+data class Save.Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
+fun Game<…>.save(adventure: PluginId, seed: Seed, log: List<LogEntry<…>>): Save<S, F, R, E, V>
+```
+
+- **`SaveRun(session, name)`** keeps `session.saved()` in the store under `SaveName(session.adventure, name)`, once.
+- **`Session.saved()`** is `Game.save(adventure, seed, log)` written by the table's `SaveFormat`, once.
+  **`Game.save`** names the game's own rule system in the header, beside the adventure and seed it is given.
+- **`LoadRun(name)`** reads the store once. Nothing under the name is `NoSuchSave`, and no adventure is opened. Then
+  it opens the name's adventure, once: refused, `Unplayable(issues)` in order, and the text is not read; ready, the
+  table loads the text, and its `Loaded` is given as `Playing(session)` or `Refused(findings)` in order.
+- **`BoundTable.load(text)`**: the format reads the text, once; none is `Refused(Unreadable)`. A save whose header
+  names another adventure than the table's is `Refused(AnotherAdventure(saved, playing))` and is not taken up: its
+  log is of scenes this adventure need not have, and seeing whether it settled would ask this adventure for them.
+  Otherwise `Game.resume(save)`: refused, each finding in order as `Unresumable`; resumed, a session of this table,
+  the header's seed and the save's log, at the resumed state, waiting on `Game.pending` of it, having told nothing.
+  Sessions are made only from `resume`, so a loaded run was always checked (section 28's validator note).
+
+### Architecture changes
+
+`application.save` is a new package of `application`, reading `application.content` (`ContentSource`, `Opened`) and
+`application.play` (`Session`, `Table`, `SavedText`, `Loaded`); nothing reads it. `application.play` now imports
+`kernel.plugin` (the table's adventure). Generated: `save`'s class page, its box and two edges in the component view,
+the baseline's lines, `run.log`'s and `play`'s pages; the "playing" view (`ArchitectureSettings.kt`) gains
+`SavedText`, `SaveFormat`, `Loaded`, `SaveName`, `SaveStore`, `SaveRun`, `LoadRun` and `Restored`. In
+`architecture.md`: sections 1 and 2's statuses, section 3's module box and row, 3.6 drawing `save` with its edges and
+an application column in the import table and taking `save` off the planned table, section 4's use cases, ports and
+`BoundTable` built (edges solid), its table's rows, 4.1's row, 5.5's prose, section 6's save and load drawn as built
+and the steps' lists, and section 8's gap narrowed to the adapters.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **Packages.** The plan puts `SavedText`, `SaveFormat` and the table's result in `save`. `Table.load` and
+   `Session.saved` name them, and `SaveRun` and `LoadRun` read `Session` and `Table`, so `play` and `save` would
+   read each other, and a cycle fails `check`. What `play` names is in `play`; `save` holds the name, the store, the
+   two use cases and what loading gives, and reads `play` and `content`.
+2. **`SaveFormat.read` gives a save or none** (rule 5), where the plan has `Read(save)` or `Unreadable(findings)`:
+   nothing in 23 can say why a text is unreadable, so `Loaded.Finding.Unreadable` carries nothing. 28, whose JSON can
+   say why, gives the read its findings and `Unreadable` with them.
+3. **Two results.** `Table.load` gives `Loaded`, `Playing` or `Refused`, as `Started` is named; `LoadRun` gives
+   `Restored`, which adds `NoSuchSave` (the contract's `noSuchSave`) and `Unplayable` (the save's adventure cannot be
+   opened, as `Started.Refused`), so each result holds only what its maker can give.
+4. **The table knows its adventure.** `Game` knows no adventure id (section 28, decision 1), so `BoundTable` is
+   built with it: `BoundTable(adventure, game, saves)`, whoever opens the adventure by its id (the content adapter)
+   building it. `Session.adventure` is read by `SaveRun`, which saves a run only among its own adventure's saves.
+5. **A session holds its table** in place of its game, so it reaches the game, the adventure and the format through
+   one part, and sessions of two tables still differ (slice 22's equality, `SessionEqualityTest`, unchanged but for
+   the part's name).
+6. **The domain builds the save**, `Game.save` in `run.log`: the header names the game's rule system, which only
+   `domain/run` can read (`Game.system` is internal). The plan has `Session.saved()` build it.
+7. **`Save.Header` gains `adventure` and `seed`** (14.4): the adventure is read by `Table.load`'s check, the seed by
+   the loaded session, whose `replayed` plays again from it.
+8. **Another adventure's save is refused alone**: it is not taken up, so `resume`'s findings are not added to it.
+   That narrows section 28's "every finding" to the save's own adventure.
+9. **`LoadRun` reads the store before it opens**, as the old session reads the file before it opens the adventure
+   its header names; nothing saved opens nothing. That holds for the store read only (validator round): the old
+   session also parses the text before it opens anything, where here the text is read by the table's format, after
+   the adventure is opened. So two refusals come in another order, neither seen on a black-box screen: text that is
+   no save, kept under an adventure that cannot be opened, is `Unplayable` (old: "The save file isn't valid JSON");
+   and a sound save kept under an adventure that cannot be opened is `Unplayable` (old: it opens the adventure the
+   save's header names and plays it).
+10. **A name is any text** (the old session makes a path of any); what a file's name may hold is 28's.
+11. **`SaveRun` gives nothing back**: the old session's path is the file store's (28).
+12. **The decision-id check** (section 28, validator round, offered for 23 or 28): left to 28. In 23 a save is only
+    what a session wrote, through a faithful format; only a file can be damaged in the middle. It would also ask the
+    rules what each entry waited on, where loading asks once today (`ResumeUnsettledTest`, the D&D note in 28).
+13. **`told` after a load is empty**, the contract's (above).
+14. **Two refusals with two findings** (`LoadRunRefusedTest`): another system's save that lost its start, and a log
+    run backwards. Each finding is one the old engine makes on its own (another system; no run start; a start after
+    the first entry, its "starts its run more than once"), and reporting both, the system's first, is section 28's
+    recorded difference "every finding": the old engine names only the first (oracle: "This save uses the …" and "The
+    save has no run start").
+
+### Deliberate differences from the old engine
+
+- **Another adventure's save is refused**: the old session opens the adventure the save's own header names and plays
+  it (oracle). Recorded in `differences.json` as `another-adventures-save-refused`, `visible: no`: a run is saved
+  only among its own adventure's saves.
+- **Not ported** (28 decides): the format version, the system's version, the plugins and their hashes, and the words
+  of a refusal; the save details record and its card (Later, the session layer); autosave (Later).
+- **Loading asks `nextDecision` once more**: `resume`'s settled check asks, then the session reads `pending` of the
+  resumed state. Nothing a player sees changes.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `SavedText` and its equality | `SaveFormat`, `SaveStore`; the fakes key on it | `SavedTextTest`, every save test |
+| `SaveFormat.write`, `read` | `BoundSession.saved`, `BoundTable.load` | `SaveRunTest`, `LoadRunTest`, `LoadRunRefusedTest` |
+| `Table.load`, `Loaded` and its findings | `LoadRun` | `LoadRunTest`, `LoadRunRefusedTest`, `LoadedTest` |
+| `Session.adventure` | `SaveRun` | `SaveRunTest`, `LoadRunPlayOnTest` |
+| `Session.saved` | `SaveRun` | `SaveRunTest`, every load test |
+| `SaveName` and its equality | `SaveRun`, `LoadRun`; the store keys on it | `SaveRunTest`, `SaveNameTest`, `LoadRunRefusedTest` |
+| `SaveStore.write`, `read` | `SaveRun`, `LoadRun` | `SaveRunTest`, `LoadRunTest`, `LoadRunRefusedTest` |
+| `Restored` and its cases | the drivers (30, the black-box adapter) | `LoadRunTest`, `LoadRunRefusedTest`, `RestoredTest` |
+| `Save.Header.adventure`, `seed` | `BoundTable.load` | `LoadRunRefusedTest`, `LoadRunPlayOnTest`, `SaveTest` |
+| `Game.save` | `BoundSession.saved` | `SavingTest`, every load test |
+
+### The black-box contract: what is given, and what is still owed
+
+`save` is `SaveRun(session, name)`; the adapter keeps the session it had, so `told` is empty after it (the adapter's,
+section 29). `load` is `LoadRun(SaveName(the case's adventure, name))`: `Playing` gives the session, whose `told` is
+empty; `NoSuchSave` is `noSuchSave`, and the adapter keeps the session it had. `Unplayable` and `Refused` have no
+code in the contract, and no case reaches them: the adapter fails the case. Owed by the adapter: an empty save store
+for each case, and the session it keeps across a refusal. Later: `saves`, `delete`, `restart`.
+
+### Tests
+
+Kernel 217, story 201, run 232 (was 231), application 110 (was 56), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `run/log/SavingTest.kt` | `a run is saved under the rule system it is played under with its adventure seed and log` |
+| `run/log/SaveTest.kt` | its table gains another adventure and another seed |
+| `save/SaveRunTest.kt` | `a run is saved among its adventures saves under the name given`; `saving a run keeps it once`; `saving a run writes it in its format once` |
+| `save/LoadRunTest.kt` | the screen after loading a run saved as it starts, on the stairs, as the first goblin's cost is asked, once the lamp is lit, at the locked door, once the fight is won, and in the parlour at a swift pace, each telling nothing; `loading reads the store once`; `loading opens the adventure the save is of and only it once`; `loading reads the save in its format once` |
+| `save/LoadRunPlayOnTest.kt` | loaded on the stairs, as the first goblin's cost is asked, after taking time over it, and past the cellar door, each played on as the run that never stopped (whole sessions); the chief's cost and the fight on screen after a load (the oracle's); `a fight loaded is played again from the seed it was started from`; `a run loaded keeps the seed it was started from`; `a run loaded keeps all the player put in in order`; `a run loaded is of the adventure it was saved among` |
+| `save/LoadRunRefusedTest.kt` | `nothing saved under a name is no such save`; `nothing saved under a name opens no adventure`; `a save of the lighthouse kept among the ambushs saves is refused as the lighthouses`; `a save whose adventure cannot be opened is refused for each of its issues in order`; `text its format cannot read is refused as unreadable`; another system; another system that lost its start (both, in order); the log's start lost, run backwards (no run start, and a start after an answer), emptied, started twice, cut before its start settled; `a save whose log lost its last answer is loaded where the run stood before it` |
+| `save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt` | lists kept when the caller's change, refused or unplayable for nothing cannot be made, another adventure that is the same cannot be made; equal, and differs on each part |
+
+Fixtures: the fakes `KeptSaves.kt` (a `SaveFormat` that keeps each save as handed over under a text of its own,
+reads only what it wrote, and counts its writes and reads) and `SaveChest.kt` (a `SaveStore` in memory that counts
+its writes and reads and lists its names); `Saving.kt` (`Keeping`: a shelf whose d6 tables share one format, and a
+chest; `Restored.session`, `refusal`, `unplayable`). `Playing.kt`'s tables take their adventure's id and a format,
+and `theShelf(saves)` shares one among its d6 tables, so a save of one adventure can be read at another's table and
+be refused for what it is, not as unreadable. `SessionEqualityTest` and `ReplayRunTest` build a session on a table.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice23/clone`), never in the worktree, `nice -n 15
+gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the domain's). Runner `mut.py` (slice
+22's); list `muts23.json`; verdicts with every killing test in `muts23.out`, the rerun in `rerun23.out`.
+
+**64 mutants (60 of main code, 4 of the format fake), 64 killed.**
+
+- `Save.Header` and `Game.save`, 7: the header not a data class; another system named; the log without its first or
+  last entry, reversed, its answers reordered; another seed.
+- `SavedText`, `Loaded`, `Restored`, `SaveName`, 11: not a value class; each list not copied, each refused or
+  unplayable for nothing allowed; another adventure that is the same allowed; `AnotherAdventure`, `Unresumable` and
+  `SaveName` not data classes.
+- `SaveRun`, 5: the name ignored; another adventure's saves; kept twice; written twice; nothing kept.
+- `LoadRun`, 11: the store read twice; the adventure opened before the store is read, opened twice; the issues
+  reversed, without their first or last, reordered; the findings reversed, without their first or last; an adventure
+  that cannot be opened given as no such save.
+- `BoundTable.load`, 19: the format read twice; the adventure check dropped (killed by the lighthouse's save at the
+  ambush's table), inverted, its two ids swapped; `resume`'s findings reversed, without their first or last; text
+  that cannot be read given as no run start; another seed; the log reversed, without its first or last entry,
+  reordered; waiting on nothing; telling of the start, or of the scene it stands in; a session of another table;
+  folded without `resume`; always refused. The last was first written so that it could not change anything
+  (`takeIf { false }`), and dies as rewritten (`rerun23.out`).
+- `BoundSession.saved`, 7: written twice; the log without its first or last entry, reversed, reordered; another seed;
+  another adventure.
+- The format fake, 4: it drops the last entry, reverses the log, reorders the answers, or forgets the seed. Each is
+  seen by the play-on tests, so a format that does not hand back what it was given cannot pass.
+
+Slice 22's 39 mutants of `BoundSession` and `BoundTable.start` were run again over the changed classes
+(`muts22again.json`, `again.out`): 35 applied as written and were killed; four no longer matched (a session now
+holds its table, and the start's empty log is written as `take(0)`, as slice 22's own pass had to), were rewritten
+for it (`again2.json`, `again2.out`) and were killed. Slice 21's list was not run again: no main file it mutates
+changed but `Save.kt`, whose header mutant is above.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 28 | `JsonSaveFormat` (a `SaveFormat` over a system's `SystemJson`) and `FileSaveStore`; why a text is unreadable, as findings of `Unreadable`, with `SaveFormat.read`'s result; what a `SaveName`'s name may hold as a file's name; the decision-id check (decision 12). `SavedText` gains a text that can be read and a way to build one from text (validator round): its `text` is private today, so a format or a store in another module can neither read nor make one. Beside the decision-id check, a save whose header names another seed than the one its log was played from: it loads, as in the old engine, and `ReplayRun` then diverges (validator round). |
+| 26 | One table for each adventure, handed out each time it is opened: sessions compare their table by identity (validator round). |
+| the UI | After a load the old game tells the scene the run stands in again; the contract's `told` is empty, so the UI shows the scene itself (validator round). |
+| 30 | The bot saves and loads only through `SaveRun` and `LoadRun`, if at all. |
+| black-box adapter (by 31) | `save` and `load` as above; `noSuchSave` from `Restored.NoSuchSave`; a fresh `SaveStore` for each case. |
+| Later (session layer) | `saves`, `delete`, `restart`, autosave, a save's card. |
+
+### Slice 23, validator round
+
+The validator reported FAIL on four points and a throw; save and load matched the old engine on 486 save points and
+2,312 screens of its own and on the three d6 black-box save and load goldens. Its probes and mutants are in
+`/private/tmp/claude-501/s/881077021664/scratchpad/validator23/`.
+
+1. **A loaded run never rolls again, pinned where the application uses it** (#242). Two mutants survived all 110
+   application tests: the loaded state taken from `game.replay(save.header.seed, inputs)` in place of the
+   resumption's, and `saved()` writing the log replayed from the seed in place of the session's own. New,
+   `save/LoadRunSeedTest.kt`: the goblins saved as the first goblin's cost is asked, from bot-4, kept under a header
+   that names the seed `other`. `a run kept under another seed plays on with the dice it stood at` (the log after
+   three more answers equals the run that never stopped) and `a run kept under another seed is saved again with the
+   log it was loaded with`. Both mutants die (`slice24/muts23.json`, `muts23.out`): the first by the first test
+   alone, the second by both.
+2. **`a save whose adventure cannot be opened is not read` is gone**: it could not fail. `LoadRun` holds no format,
+   so it has no way to read the text before or without the table it opens; the property holds by construction.
+3. **`SavedText` owed to 28** (the table above, and 14.3's slice 28 entry).
+4. **The order of checks** (decision 9, corrected), and `differences.json`'s `every-save-finding-reported` narrowed to
+   decision 8: a save naming another adventure, and another system, is refused as `AnotherAdventure` alone.
+5. **A save the rules cannot take up is refused, not thrown.** A save standing in a scene the adventure no longer has
+   threw `IllegalArgumentException: Unknown scene` out of `Game.resume` through `BoundTable.load`. `resume` now
+   refuses as `Resumption.Finding.Damaged`, after `AnotherSystem` when there is one, a log whose taking up the rules
+   or the adventure refuse with an `IllegalArgumentException` (every `require` of the domain, and the adventure's
+   unknown scene), while folding it or seeing whether it settled; `BoundTable.load` hands it on as
+   `Unresumable(Damaged)`. The old engine's "The save is damaged" catches whatever the rules throw; here an
+   `IllegalStateException` or any other still escapes, as a bug, not a save (14.4's row). Test:
+   `run/log/ResumeDamagedTest.kt`, `a save that enters a scene the adventure does not have is refused as damaged`
+   (the house's log taken up at the goblins' table). Where a save also names another system, its log is not seen
+   settled, so only `AnotherSystem` is given unless the fold itself refuses.
+6. **Notes** (the table above): 26 hands out one table per adventure; a header seed that differs from the log is 28's;
+   the UI shows the scene after a load; loading asks `nextDecision` twice (below, for D&D).
+
+Run 243 (was 242: one added), application 111 (was 110: two added, one removed).
+
+### For the D&D track, when it merges this
+
+- A D&D table is `BoundTable(adventure, Game(DndSystem, adventure), its SaveFormat)`; the format is 28's
+  `JsonSaveFormat` with a D&D `SystemJson`, which no slice plans yet.
+- Loading asks `nextDecision` (and `holds`) twice, once to see the run settled and once for the decision the session
+  waits on: a D&D system must answer both from the state alone.
+- Nothing of the seam changed.
+
+## 31. Slice 24 in detail
+
+The first adapter: `adapters/content-yaml`, package `yaml.plugin`. It scans the roots of a storage for plugins and
+reads each plugin's `plugin.yaml` into the kernel's `PluginManifest`, with a typed finding, in the old engine's words,
+for every file a plugin may not hold and every manifest that is not one of its folder. What it gives is what
+`Selection.of` takes. Content entries (25) and adventures (26) are later. Oracles, in
+`/private/tmp/claude-501/s/881077021664/scratchpad/slice24/`, each run with Node 26 over the old engine's source:
+
+- `oracle-scan.ts` over `cases-scan.json` (output `oracle-scan.out`): `scanPlugins` and `loadRun`
+  (`engine/run/loader.ts`) through `createNodeStorage` (`engine/platform/node/storage.ts`) over real folders the
+  script writes in a temporary directory, the same layouts the Kotlin tests write: six cases (the order across two
+  roots and back, a cluttered kind folder, manifests broken every way, copies across three roots, a root with no kind
+  folders). The storage's `read` is wrapped to log the order manifests are met in, so the copies the old catalog
+  drops can be placed. With `repo` (`oracle-shipped.out`) it scans the repository's `plugins` and `tests/fixtures`,
+  apart and together.
+- `oracle-manifest.ts` and `oracle-more.ts` (`oracle-manifest.out`, `oracle-more.out`): `parse` of the `yaml`
+  package and `PluginManifestSchema.safeParse` over 89 manifests, each issue as `path: message`.
+- `probe-zod.ts`, `probe-yaml.ts`: the first look at zod's messages and the `yaml` package's edges.
+
+### The YAML library
+
+**snakeyaml-engine-kmp** (`it.krzeminski:snakeyaml-engine-kmp` 5.0.0, Maven Central, October 2026), in
+`libs.versions.toml`. A Kotlin Multiplatform port of snakeyaml-engine (JVM, JS, Wasm and native), kept up by its
+author and used under kaml. It reads YAML 1.2 with its core schema, as the old engine's `yaml` package does, so
+`yes` and `2001-12-14` are text, `~`, `null`, `True`, `0x1F`, `.inf` and `.NaN` are not, and it gives the composed
+tree with each scalar's resolved tag, so a quoted `"123"` is text and a plain `123` a number: what "expected string,
+received number" needs. The reading of text is common code; only the file scan is JVM code (`java.nio.file`: symlinks
+are reported, never followed, which no multiplatform file API tells apart today).
+
+Considered: **kaml** (`com.charleskorn.kaml`), multiplatform and with a sealed tree, but its scalars are text with no
+tag or style, so a number cannot be told from text; it also brings kotlinx.serialization, which nothing here needs.
+**snakeyaml-engine** for Java (3.2), JVM-only and the same reader; the multiplatform port costs nothing more.
+**SnakeYAML** 2.x reads YAML 1.1 (`yes` is true, `2001-12-14` a date), and Jackson's YAML module sits on it.
+
+Three things the library does differently are undone in the adapter (`YamlDocument`): it merges `<<` keys, which YAML
+1.2's core schema has not, so `<<` resolves as text; composing does not refuse a key written twice in one map, which
+the old reader refuses, so the adapter does ("the key "…" is written twice in one map"); and a byte order mark before
+the text is dropped, as the old reader drops it. A list or map met again inside itself through an alias is read there
+as an empty one of its kind, which is all a manifest's check looks at (its shape).
+
+### What was built
+
+```kotlin
+// yaml.plugin (common)
+class Catalog internal constructor(…) {
+    val installed: List<PluginManifest>       // every manifest read, a later copy of an id too, in scan order
+    val adventures: List<PluginId>            // each id once, whose first copy is in an adventures/ folder
+    val findings: List<Finding>
+    sealed interface Finding {                // each with plugin (its folder's name, any text), file, issue: Issue
+        Symlink, StrayFile, FileTypeNotAllowed, NoManifest, Unreadable(reason), Malformed(flaw: Flaw),
+        IdNotFolder(id: PluginId), KindNotFolder(kind: Kind, folder: KindFolder), InstalledTwice(alsoAt: String)
+    }
+}
+enum class Kind(val word: String) { Rules, Adventure, World }
+enum class KindFolder(val word: String, val kind: Kind) { Rules, Adventures }
+data class Flaw(val at: String, val problem: Problem)       // message: "at: problem" or the problem alone
+sealed interface Problem { val message: String
+    WrongShape(expected: Shape, received: Shape), NotPluginId, NotVersion, NotCaretRange, NotSystemRequirement,
+    NotDistribution, NoSuchKind, UnknownKeys(keys)
+}
+enum class Shape(val word: String) { Text, Number, NotANumber, Infinity, MinusInfinity, TrueOrFalse, Nothing, List, Map, Absent }
+internal sealed interface Yaml { Mapping(entries), Sequence(items), Text(text), Number(value), TrueOrFalse, Nothing }
+internal sealed interface YamlDocument { Read(yaml), Unreadable(reason); companion fun of(text) }    // the library's one place
+internal sealed interface ManifestRead { Written(kind, manifest), World(id), Refused(flaws); companion fun of(yaml) }
+
+// yaml.plugin (JVM)
+fun scanPlugins(storage: Path, roots: List<String>): Catalog
+
+// kernel.content
+data class Issue(val plugin: String, val file: String?, val message: String)          // was a plain class
+```
+
+- **The scan**, `scanPlugins`: for each root as given, `rules/` then `adventures/`, every file under the kind folder,
+  a symlink reported and not followed, `.DS_Store` never listed, ordered by path code unit by code unit. A file in
+  the kind folder itself is a stray file (or a symlink); one inside a plugin's folder that is a symlink, or of a type
+  outside the allowlist (`.yaml`, `.md`, `.txt`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.mp3`, `.ogg`, `.wav`, `.json`,
+  matched without case; a name with no dot after its first character has none), is told, and the plugin is still
+  read. A kind folder that is a symlink is one finding under the plugin "". A folder with no file but `.DS_Store`
+  is no plugin. Then each plugin folder in the order first met: its `plugin.yaml` missing; not readable (a folder, a
+  symlink that leads out of the storage: "path escapes storage root: <path>", or not one YAML document), which is
+  `Unreadable` and then `Malformed` "Invalid input: expected object, received undefined", as the old engine gives
+  both; each flaw of the manifest; its id not its folder's name; its kind not its folder's; and a later copy of an id
+  read before, `InstalledTwice` with the folder of the first copy, which is handed on too.
+- **The manifest**, `ManifestRead.of`: zod's `PluginManifestSchema` written out. Not a map: "expected object". The
+  kind first, and nothing else without one ("Invalid discriminator value…"). Then `id`, `version`, `sdk`, `requires`
+  (absent is none; each requirement a map of `plugin` and `version`, each told by its place, its unknown keys after
+  its two), `distribution` (`shipped` or `private`), `edition`, `attribution`, and for rules and adventures `system`
+  and `precedence` (a list of ids); last the keys a manifest of that kind may not have, in the order written. A
+  value of the wrong shape is told what was expected and what it is, in zod's words (`number`, `NaN`, `Infinity`,
+  `-Infinity`, `boolean`, `null`, `array`, `object`, `undefined`). `distribution`, `edition`, `attribution` and
+  `precedence` are checked and dropped (Later). A world manifest is read only to its id: no folder holds one.
+
+### Architecture changes
+
+New module `adapters/content-yaml` (Kotlin Multiplatform, JVM target), the first in the Adapters layer, with package
+`yaml.plugin`, which reads `kernel.content`, `kernel.plugin` and `kernel.version`. Generated: the module's box and its
+edge to `domain/kernel` in the component view, the baseline's lines, `yaml.plugin`'s class page and the index's row,
+and `kernel.content`'s page (`Issue` a data class). `ArchitectureSettings.kt` names the module ("Plugins read from YAML
+files"); no view of its own. In `architecture.md`: section 1's arrow and rows, section 2's content container, section
+3's module box built in part with a solid edge to `domain/kernel` and a planned one to `application` (26), its row,
+3.6's paragraph and import table for `yaml.plugin` and the planned table without it, section 4's adapter box built in
+part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle.kts`'s header name the module.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **The module depends on `domain/kernel` only**, where the plan has `application`: nothing of the application is
+   read in 24. Slice 26, which implements `ContentSource`, moves it.
+2. **`ContentSource.adventures()` is not implemented here**: the port has `open` too, which is 26's, and half an
+   interface cannot be built. The list it is to give is built and tested, `Catalog.adventures` (the first copy of each
+   id that is in an `adventures/` folder, as the old `listAdventures` reads the catalog), for 26 to hand on.
+3. **`kind` stays in the adapter.** Its readers are the scan's folder check and `Catalog.adventures`; nothing in the
+   domain reads it, so `PluginManifest` does not gain it (rule 5). `Kind` has `World`, read only so that a world
+   manifest in `rules/` or `adventures/` is told what the old engine tells it (an unknown key `system`, or "kind
+   "world" does not belong in rules/").
+4. **The scan keeps its own `InstalledTwice`**, in the old catalog's place and words, and also hands every copy on,
+   so `Selection.of` gives its `InstalledTwice` where the old `loadRun` reports the scan's issue
+   (`ScanSelectionTest`); 26 renders the selection's with the scan's and does not add it twice (14.4).
+5. **Each `Selection.Finding` rendered as an issue is left to 26**, as 14.4 has it, though the brief for 24 listed it:
+   two of the eight are rendered as the scan's own findings (a plugin the scan refused, in place of `Missing`; a
+   copy, by the scan's `InstalledTwice`, which knows the first copy's folder), so rendering is putting the two lists
+   together, which needs the run's selection and is 26's; the six others have no reader before then.
+6. **Findings are typed**, each giving its `issue`. The file of every issue is the storage's path, as the old
+   engine's are, so the tests compare them with the oracle's directly; `Issue` is a data class for it.
+7. **A scan reads files given relative to a storage**, `scanPlugins(storage, roots)`, as the old `Storage` does, so
+   findings name `plugins/rules/a/plugin.yaml` and the copy's "also at plugins/rules/a", never a machine's path.
+8. **A manifest read through a symlink**: as the old storage does, the symlink is told and the file it leads to is
+   read when it is inside the storage, and "path escapes storage root" when it is not.
+
+### Deliberate differences from the old engine
+
+- **The words after "cannot read: "** are snakeyaml-engine's, or Java's for a file that is not one (a folder): the
+  old engine prints the `yaml` package's or Node's. The tests compare such a finding as "cannot read" alone, but for
+  the storage's own "path escapes storage root". A key written twice in one map is the adapter's own words.
+- **A number past the largest `Int` is no version**: `version: 2147483648.0.0` is "version: must be x.y.z", and a
+  range's, a system's or a requirement's number the same, each in the old words for a bad value, where the old
+  engine accepts any run of digits. **Zeros before a number are dropped**: `01.002.0003` is 1.2.3, `^01` is `^1`.
+  Both since slice 12 (section 18); no manifest under `plugins/` or `tests/fixtures` has either, and
+  `ShippedPluginsTest` sees each print as written.
+- **A key is kept as written.** The old engine reads a manifest into a JavaScript object, so a key `1.0` is `1`, `0x10`
+  is `16`, `~` is the empty text, and keys that read as whole numbers are listed first, smallest first: only the
+  words of an "Unrecognized key" differ (`YamlDocumentTest`).
+- **A key that is not a scalar** (`? [a]`) cannot be read; the old engine makes text of it and reports it as an
+  unknown key.
+- **Explicit tags**: `!!binary` and `!!set` give the old engine its own types ("received Buffer", "received Set");
+  here a tagged scalar is text and a tagged map a map. An unknown tag is text in both.
+- **A number in hex or octal** is a finite number however long (`shortcut` in `YamlDocument`); the old engine reads
+  one of hundreds of digits as `Infinity`. Only the word "received" could differ.
+- **`worlds/` is not scanned**: world plugins are Later (14.5). A root's `worlds/` is neither read nor checked.
+- Registered in `differences.json` as `manifest-version-numbers` (`notWithShippedContent`): the numbers past `Int`
+  and the zeros, the one difference that changes which manifests are taken. The others change only words, or are
+  Later, which `blackbox.md` section 7 does not list.
+- **"only an adventure can set precedence"** is not reported: `precedence` is read and dropped (Later, with
+  precedence), as the old scan accepts it and only its loader reports it.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `scanPlugins` | none before 26 (the content source) | every `Scan…Test`, `ShippedPluginsTest` |
+| `Catalog.installed` | none before 26 (`Selection.of`) | `ScanOrderTest`, `ScanSelectionTest`, `ScanCopiesTest`, `ShippedPluginsTest` |
+| `Catalog.adventures` | none before 26 (`ContentSource.adventures`) | `ScanOrderTest`, `ShippedPluginsTest` |
+| `Catalog.findings`, `Finding.issue` | none before 26 (a refused selection's issues) | every scan test |
+| `Kind`, `KindFolder` | the scan's checks, `Catalog.adventures` | `ManifestKindTest`, `ScanManifestTest`, `ScanCopiesTest` |
+| `Flaw`, `Problem`, `Shape` | `Finding.Malformed` | every `Manifest…Test` |
+| `Issue`'s equality | none (compared by the tests) | every scan test |
+
+### Tests
+
+Kernel 217, story 201, run 243, application 111, adapters/content-yaml 45 (new), d6 21, tools/architecture 29 (run
+and application as slice 23's validator round left them).
+
+| File | Tests |
+|---|---|
+| `ManifestShapeTest` | `an id that is not text is told what it is` (22 rows); `an id written as text in any way reads`; `each key is told the shape it must have`; `a value met again inside itself is told what it is`; `a key that must be written is told it is missing`; `a manifest that is not a map is told what it is` |
+| `ManifestPatternTest` | `text of the wrong form is told the form it must have`; `a requirement is told what is wrong with its plugin and its range`; `a bad requirement is found wherever it is listed` (first, middle, last) |
+| `ManifestKindTest` | `a manifest of no known kind is told only that`; `a manifest of each kind reads as that kind`; `a world names no rule system` |
+| `ManifestKeysTest` | `a key no manifest has is refused` (one, two in the order written, in a requirement, `<<`); `a requirement with neither key is told of both`; `every flaw is told in the order the keys are checked` |
+| `ManifestKeptTest` | no requirements; requirements in the order written with one named twice; one named again by an alias; edition, attribution and precedence accepted and not kept |
+| `ManifestVersionTest` | zeros before a number; the largest `Int`; a number past it refused in each of the five places (differences) |
+| `YamlDocumentTest` | text that is not one document cannot be read (unclosed, two documents, a key twice, a key twice in a nested map, a key that is a list); a key written twice is named; a byte order mark; a key kept as written (difference) |
+| `ScanOrderTest` | every plugin handed on in the order met; the roots in the order given; each later copy found where it is met; the adventures, both ways round |
+| `ScanSelectionTest` | a run refused for each copy it needs in the order the copies were met (not the order they load in); the first copy met is the one a run reads (version 2 first: `RequirementNotMet` then the copies); a run that needs no copy is chosen |
+| `ScanFilesTest` | every file a plugin may not hold, in path order, before the manifests' (16 findings); a plugin with such files still handed on; a root with no kind folders |
+| `ScanManifestTest` | every manifest that cannot be a plugin of its folder (22 findings); only a manifest of its folder handed on; a manifest that leads out of the storage |
+| `ScanCopiesTest` | a copy is only of a plugin that was read; every copy that was read handed on |
+| `FindingTest` | `a finding of nothing wrong cannot be made`: an id that is its folder's name, a kind that is its folder's, a value of the shape expected (rule 2, as `AnotherSystem` and `AnotherAdventure` refuse being the same) |
+| `ShippedPluginsTest` | `plugins` and `tests/fixtures` scan clean, each manifest printed as written, and together hold two adventures twice |
+
+Every expected issue, order and message is the oracle's, but for the recorded differences, which are the decision.
+The shipped folders are read from the repository (`reroll.repository`, set by the module's build, which also makes
+them the test task's inputs), as section 14.7's open question 4 recommends. Test files are under 130 lines.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
+(`slice24/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:adapters:content-yaml:jvmTest`.
+Runner `mut.py`; list `muts24.json`, verdicts with the killing tests in `muts24.out`, the rerun in `rerun24.out`.
+
+**100 mutants, 98 killed, 2 survivors explained.**
+
+- `Issue`, 1: a plain class. `Shape` and `Yaml`, 7: three words; NaN, the two infinities. `YamlDocument`, 18: the
+  byte order mark kept; `<<` merged (two ways); the JSON schema; a key twice allowed, its reason without the key;
+  what is met again inside itself read as a list, as a map; a node left open (an alias used twice); null, true, a
+  whole number and a decimal read as text; hex as NaN; the sign and the case of `.inf` and `.nan`. `Kind`,
+  `Problem`, `Flaw`, 4: the kinds reordered; one unknown key told in the plural; the keys joined without a space; a
+  path written for the whole.
+- `ManifestReader`, 28: an unknown kind read as rules, a kind matched ignoring case; the version read before the id,
+  the system before the requirements; `distribution` unchecked or allowed absent; `edition`, `attribution`,
+  `precedence` and its items unchecked, a place counted from 1; a world allowed a system; a manifest with flaws
+  read (world and rules); every key known; an adventure read as rules; the requirements reversed (survived at first:
+  the test's list read the same both ways, `zeta, alpha, zeta`; it is now four with two ranges of zeta, and the
+  mutant dies), once each, without the last, sorted; a requirement not a map told it should be a list; its keys
+  unchecked; its range told as a version; absent told as null; not a map told it should be a list; the unknown keys
+  reversed, sorted, told first.
+- `Catalog`, 13: `installed` reversed, once each, without the last, sorted; `adventures` of every copy, made distinct
+  after the folder check, of the rules, sorted; five findings' words.
+- The scan, 29: the roots reversed; `adventures/` first; a stray symlink told stray; stray files grouped; symlinks
+  inside unchecked, checked after the file type, not grouped; file types unchecked; `.json` refused; the case of an
+  extension kept; a leading dot taken for one; the extension of the whole path (survived at first: no file with a
+  leading dot sat in a subfolder; `sub/.yaml` added from the oracle, and it dies); the first copy's folder
+  overwritten; copies not handed on, not found; an unreadable manifest without "received undefined"; flaws reversed;
+  the kind checked before the id; the kind or the id unchecked; the listing unsorted, by folder name, in reverse; a
+  kind folder's symlink followed; a missing kind folder walked; `.DS_Store` listed; the escape unchecked, its words;
+  a folder read as no manifest.
+
+Then the three `require`s that keep a finding from saying nothing is wrong (`mutsRequire.json`, `mutsRequire.out`):
+each dropped is killed by `FindingTest`.
+
+Survivors: **`Yaml.Mapping.get` taking the last of a key** is equivalent: a map with a key twice is unreadable before
+anything looks a key up. **The reason of an unreadable document emptied** is not compared, by decision: its words are
+the YAML library's (a difference above); the adapter's own reason, a key written twice, is (`YamlDocumentTest`).
+
+The validator round of slice 23 (section 30) changed `Resume.kt`, mutated here too (`mutsResume.json`,
+`mutsResume.out`), `:domain:run:jvmTest`: an `IllegalArgumentException` let through, and `Damaged` given as
+`Unsettled`, are killed by `ResumeDamagedTest`. **`AnotherSystem` dropped from a damaged refusal survives**: with
+another system the run is not seen settled, so only a fold that refuses an argument reaches it, and neither d6's nor
+any test system's fold refuses one; a D&D fold may.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files, which the old catalog keeps beside the manifest, arrives with its reader. |
+| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). |
+| Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence"; a key's text read as the old engine's object would print it, if a message ever matters. |
+
+### For the D&D track, when it merges this
+
+- Nothing of the seam changed. `Issue` is a data class.

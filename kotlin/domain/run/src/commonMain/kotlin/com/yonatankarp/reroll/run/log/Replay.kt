@@ -44,16 +44,9 @@ fun <
         }
         turn = when (val step = step(turn.state, answer)) {
             is Step.Taken -> step.turn
-            is Step.Refused -> throw IllegalArgumentException(step.said())
+            is Step.Refused -> throw IllegalArgumentException(step.said)
         }
         log += LogEntry(answer, turn.events)
     }
     return Replayed(turn.state, log)
-}
-
-// A refusal as a player is told it.
-private fun Step.Refused.said(): String = when (this) {
-    Step.Refused.NothingWaiting -> "No decision is waiting"
-    is Step.Refused.AnotherWaiting -> "Expected an answer to $waiting, not $answered"
-    is Step.Refused.NotOffered -> "Unknown option \"$option\""
 }

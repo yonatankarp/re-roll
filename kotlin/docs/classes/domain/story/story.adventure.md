@@ -15,7 +15,7 @@ classDiagram
         ~outcomes: Outcomes
         +party: Party
         +references: List#lt;ContentId#gt;
-        ~scene(id: Scene.Id) Scene#lt;E, P, C#gt;
+        +scene(id: Scene.Id) Scene#lt;E, P, C#gt;
         ~secret(id: Secret.Id) Secret
         ~startScene: Scene.Id
         ~variants: List#lt;Variant#lt;E#gt;#gt;

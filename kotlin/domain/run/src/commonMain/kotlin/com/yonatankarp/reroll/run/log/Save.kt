@@ -19,7 +19,7 @@ private constructor(
     val header: Header,
     val log: List<LogEntry<S, F, R, E, V>>,
 ) {
-    /** The rule [system] the run was played under, the [adventure] it is a run of, and the [seed] it was started from. */
+    /** The rule [system] the run was played under, the [adventure] it is a run of and the [seed] it started from. */
     data class Header(val system: PluginId, val adventure: PluginId, val seed: Seed)
 
     companion object {

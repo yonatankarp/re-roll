@@ -857,3 +857,122 @@ New in `domain/run`: `fixtures/Logged.kt` (`NOTHING_CHOSEN`, `turnsOf`, `logOf`,
 tests `log/FoldTest.kt`, `log/ResumeTest.kt`, `log/ResumeRefusedTest.kt`, `log/ResumeUnsettledTest.kt`,
 `log/ResumePlayOnTest.kt`, `log/ResumeDefeatTest.kt`, `log/ReplayTest.kt`, `log/ReplayRefusedTest.kt`,
 `log/LogEntryTest.kt`, `log/SaveTest.kt`, `log/ReplayedTest.kt`, `log/ResumptionTest.kt`.
+
+## Slice 21, validator round
+
+| Before | After |
+|---|---|
+| `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)` | `Save.Header(system: PluginId)`: the adventure and the seed come back with their readers (23, 30) |
+| `resume`'s settled check, `settle(state, emptyList())` recording nothing | a private `settled(state)`: ended, or a decision for the player waiting as `pending` reads it; nothing stacked and no scene is not settled |
+| `aSaveOf(log, system, adventure, seed)` (test fixture) | `aSaveOf(log, system)` |
+
+## Slice 22
+
+What slice 22 (the application's playing) added. Apply it after everything above.
+
+### Gradle modules
+
+| Old | Kotlin |
+|---|---|
+| (none) | `:application` (`kotlin/application`), `api` on `:domain:run` |
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Adventure.scene(id)`, internal | public: `domain/run` reads a scene's text through it |
+| `replay`'s private `Step.Refused.said()` | `Step.Refused.said: String`, a member of each refusal (`run.turn`) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Game` (`engine/shell/session.ts`), the session a driver plays | `application.play.Table` (`start(seed, settings): Session`) and `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`); `BoundTable<S, C, N, F, E, P, V, R>(game)`, and its internal `BoundSession` |
+| `game.answer(optionId)` and its thrown errors | `Session.answer(option: Option.Id): Answered`, `Answered.Next(session)` or `Answered.Refused(reason: Step.Refused)`; the use case `AnswerDecision` |
+| `replayInputs` as the bot calls it | `Session.replayed()`; the use case `ReplayRun` |
+| `game.listAdventures()` (by title) | `application.content.ListAdventures(content)()` (by id) |
+| `game.start(adventure, seed, settings)` and `openFresh` | `application.content.StartRun(content, seeds)(adventure, settings): Started`, `Started.Playing(session)` or `Started.Refused(issues)` |
+| `scanPlugins`, `loadRun` behind the session | the port `application.content.ContentSource` (`adventures()`, `open(adventure): Opened`, `Opened.Ready(table)` or `Opened.Refused(issues)`) |
+| the driver's seed (`randomUUID().slice(0, 8)` or given) | the port `application.play.SeedSource` (`next(): Seed`) |
+| `sceneText(run, state, scene)` (`engine/story/runtime.ts`) for the scene the run is in | `fun Game<…>.sceneText(state): String?` (`run.turn`) |
+| `narrate`'s scene lines (`session.ts`) | `fun Game<…>.told(before: GameState?, events): List<String>` (`run.log`) |
+
+### Test sources
+
+New in `application`: `fixtures/Lighthouse.kt`, `fixtures/Parlour.kt`, `fixtures/HouseRules.kt`,
+`fixtures/GoblinAmbush.kt`, `fixtures/HauntedHouse.kt`, `fixtures/Story.kt`, `fixtures/Shown.kt`,
+`fixtures/Screen.kt`, `fixtures/Playing.kt`, the fakes `fixtures/Shelf.kt` and `fixtures/FixedSeeds.kt`, and the tests
+`content/ListAdventuresTest.kt`, `content/StartRunTest.kt`, `content/RefusedTest.kt`, `play/SessionStartTest.kt`,
+`play/SessionAnswerTest.kt`, `play/SessionToldTest.kt`, `play/SessionRefusedTest.kt`, `play/ReplayRunTest.kt`,
+`play/SessionEqualityTest.kt`.
+
+## Slice 23
+
+What slice 23 (the application's saves) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Save.Header(system)` | `Save.Header(system, adventure, seed)` (`run.log`) |
+| `BoundTable(game)` | `BoundTable(adventure: PluginId, game, saves: SaveFormat<S, F, R, E, V>)`, which also implements `Table.load` |
+| `BoundSession(game, seed, log, state, waiting, told)` | `BoundSession(table, seed, log, state, waiting, told)`: a session holds its table, which holds the game |
+| `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`) | gains `adventure: PluginId` and `saved(): SavedText` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `createSave(registry, adventure, seed, log)` (`engine/run/save.ts`) | `fun Game<…>.save(adventure, seed, log): Save` (`run.log`) |
+| `JSON.stringify(save)` and `loadSave`'s parsing, behind the session | the port `application.play.SaveFormat<S, F, R, E, V>` (`write(save): SavedText`, `read(text): Save?`), held by the `BoundTable`; the text is `application.play.SavedText` |
+| `loadSave(text, registry, run)` with the session's opening of the save's adventure | `Table.load(text): Loaded`, `Loaded.Playing(session)` or `Loaded.Refused(findings)`, each a `Loaded.Finding`: `Unreadable`, `AnotherAdventure(saved, playing)`, `Unresumable(Resumption.Finding)` |
+| the save's path, `saves/<adventure>-<name>.json` | `application.save.SaveName(adventure, name)` |
+| `Storage.read`, `replaceAtomically` (`engine/kernel/storage.ts`) for saves | the port `application.save.SaveStore` (`write(name, text)`, `read(name): SavedText?`) |
+| `game.save(name)` | `application.save.SaveRun(saves)(session, name)` |
+| `game.load(path)` and "There is no save …" | `application.save.LoadRun(content, saves)(name): Restored`: `Playing(session)`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)` |
+
+### Test sources
+
+New in `domain/run`: `log/SavingTest.kt`; `fixtures/Logged.kt` gains `THE_HOUSE`, and `aSaveOf` an adventure and a
+seed. New in `application`: the fakes `fixtures/KeptSaves.kt` (a `SaveFormat`) and `fixtures/SaveChest.kt` (a
+`SaveStore`), `fixtures/Saving.kt` (`Keeping`, `Restored.session`, `refusal`, `unplayable`), and the tests
+`save/SaveRunTest.kt`, `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`,
+`save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt`.
+
+Slice 23's validator round added `Resumption.Finding.Damaged` (`run.log`): the old engine's "The save is damaged",
+given by `Game.resume` for a log the rules or the adventure refuse to take up. New in `domain/run`'s tests:
+`log/ResumeDamagedTest.kt`; in `application`'s: `save/LoadRunSeedTest.kt`.
+
+## Slice 24
+
+What slice 24 (the first adapter: plugin manifests read from YAML, and the scan of plugin roots) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `class Issue(plugin, file, message)` (`kernel.content`) | `data class Issue(…)`: the scan's issues are compared as lists |
+
+### New in main code
+
+New module `adapters/content-yaml`, package `com.yonatankarp.reroll.yaml.plugin`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `scanPlugins(storage, roots)` (`engine/run/loader.ts`) over a `Storage` | `fun scanPlugins(storage: Path, roots: List<String>): Catalog` (JVM): files are named relative to `storage` |
+| `Catalog { plugins, issues }` | `Catalog`: `installed` (every manifest read, a later copy of an id too, in scan order: what `Selection.of` takes), `adventures` (the ids whose first copy is in `adventures/`), `findings` |
+| the scan's issues, each `{ plugin, file, message }` | `Catalog.Finding`, sealed, each with its `issue: Issue`: `Symlink`, `StrayFile`, `FileTypeNotAllowed`, `NoManifest`, `Unreadable(reason)`, `Malformed(flaw)`, `IdNotFolder(id)`, `KindNotFolder(kind, folder)`, `InstalledTwice(alsoAt)` |
+| `KIND_FOLDERS` | `enum KindFolder(word, kind)`: `Rules`, `Adventures`; `worlds/` is not scanned (Later) |
+| a manifest's `kind` | `enum Kind(word)`: `Rules`, `Adventure`, `World` (read only to be refused: no folder holds one) |
+| `PluginManifestSchema.safeParse` and `zodIssues` | internal `ManifestRead.of(yaml)`: `Written(kind, manifest)`, `World(id)` or `Refused(flaws)`, each a `Flaw(at, problem)` |
+| zod's issue messages for a manifest | `Problem`, sealed: `WrongShape(expected, received)` over `enum Shape`, `NotPluginId`, `NotVersion`, `NotCaretRange`, `NotSystemRequirement`, `NotDistribution`, `NoSuchKind`, `UnknownKeys(keys)` |
+| `parse` of the `yaml` package | internal `YamlDocument.of(text)`: `Read(yaml)` or `Unreadable(reason)`, over the internal tree `Yaml` (`Mapping`, `Sequence`, `Text`, `Number`, `TrueOrFalse`, `Nothing`) |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `Manifests.kt` (`TOME`, `tomeWith`, `tomeWithout`, `manifestOf`,
+`flawsOf`, `keptOf`), `ManifestShapeTest.kt`, `ManifestPatternTest.kt`, `ManifestKindTest.kt`, `ManifestKeysTest.kt`,
+`ManifestKeptTest.kt`, `ManifestVersionTest.kt`, `YamlDocumentTest.kt`; `jvmTest`: `Storage.kt` (`aStorage`, a folder
+of roots written for one test; `Catalog.issues()`, `installedSeen()`), `MainAndExtra.kt`, `ScanOrderTest.kt`,
+`ScanSelectionTest.kt`, `ScanFilesTest.kt`, `ScanManifestTest.kt`, `ScanCopiesTest.kt`, `ShippedPluginsTest.kt`.
