@@ -93,15 +93,30 @@ class ResourcesTest {
     }
 
     @Test
-    fun `restoring all of a resource leaves none of it spent and the others as they were`() {
+    fun `restoring all of a resource leaves none of it spent`() {
         // Given
         val creature = hero(spent = spent(HIT_DICE to 2, SECOND_WIND to 1))
-        val expected = spent(SECOND_WIND to 1)
+        val expected = 0
 
         // When
         val actual = creature.after(
             DndEvent.ResourceRestored(HERO, HIT_DICE, DndEvent.ResourceRestored.Restoring.All),
-        ).spent
+        ).spent[HIT_DICE]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `restoring all of a resource leaves the others as they were`() {
+        // Given
+        val creature = hero(spent = spent(HIT_DICE to 2, SECOND_WIND to 1))
+        val expected = 1
+
+        // When
+        val actual = creature.after(
+            DndEvent.ResourceRestored(HERO, HIT_DICE, DndEvent.ResourceRestored.Restoring.All),
+        ).spent[SECOND_WIND]
 
         // Then
         assertEquals(expected, actual)

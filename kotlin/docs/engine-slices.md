@@ -691,9 +691,9 @@ whoever wrote the content. `Fixtures.kt` holds the builders and `refusal { }`.
 | `NpcTest.keeps what it knows when the callers list changes` | copy | |
 | `AdventureTest.no resource starts below nothing` | -1 first/middle/last refused; 0 accepted | "resources" rows |
 | `AdventureTest.an adventure that names only what it declares is built` | every known name of every kind, first, middle and last of its list (one a resource that starts at 0), in an effect and in a condition: `Built` | "every known name …" rows |
-| `AdventureTest.a name of another kind is unknown` | each kind asked for a name only another kind knows, in effects, in `all`, in `any`, and as a bare leaf | "names of other kinds" rows |
+| `AdventureUnknownNamesTest.a name of another kind is unknown` | each kind asked for a name only another kind knows, in effects, in `all`, in `any`, and as a bare leaf | "names of other kinds" rows |
 | `AdventureTest.findsEveryUnknownNameInTheOrderTypeScriptDoes` | 35 findings with their origins, from every place a name can stand, first/middle/last in each list, three repeated; a beat whose scene is known and whose condition is not | "everywhere" row (kind, id, order); origins from the test data |
-| `AdventureTest.an encounter is known by its exact id` | `Rats` declared, `rats` started: unknown | "encounter ids differ by case" row |
+| `AdventureUnknownNamesTest.an encounter is known by its exact id` | `Rats` declared, `rats` started: unknown | "encounter ids differ by case" row |
 | `AdventureTest.anEncounterIdNeedNotBeASlug` | the deliberate loosening | "encounter id not a slug" rows (TS refuses the effect) |
 
 No test for `Adventure`'s copies: it exposes nothing yet, so a copy cannot be told from the caller's list. The first
@@ -809,9 +809,9 @@ declared (clock storm, NPC stranger, resource favor), so a change anywhere shows
 | `StoryStateTest.begins where the adventure says` | the opening snapshot; an adventure with no NPCs or resources; an NPC listed twice takes the last attitude | "opening" |
 | `StoryStateTest.the busy story is what its events made it` | the busy snapshot (every part away from its start) | "busy" |
 | `StoryStateTest.each event changes its own part and nothing else` | 17 rows as a list of pairs, each folded onto busy AND onto the ended story (the ending kept): re-entering the current scene, a flag raised, lowered, set to what it is, and another lowered beside a raised one (kills "every flag takes the new value"), a clock set back, undeclared clock/NPC/resource, a resource at 0; then an ending (its reason carried), a second ending replacing the first; busy and the ended story unchanged afterwards | "one event on busy", "ended then …" |
-| `AdventureTest.a flag is never declared` | a flag leaf alone, first/middle/last in `all`, in `any`, in a beat: no finding of its own, the others still found in order | "flags are never declared" |
-| `AdventureTest.keeps its parts when the callers collections change` | NPC list and resource map changed after `of`: `begin()` is as before | restored from slice 4 |
-| `AdventureTest.an encounter is known by its exact id` | gains the `Road Side` row; `anEncounterIdNeedNotBeASlug` deleted | slice 4 rows |
+| `AdventureUnknownNamesTest.a flag is never declared` | a flag leaf alone, first/middle/last in `all`, in `any`, in a beat: no finding of its own, the others still found in order | "flags are never declared" |
+| `AdventureKeepsItsPartsTest.keeps its parts when the callers collections change` | NPC list and resource map changed after `of`: `begin()` is as before | restored from slice 4 |
+| `AdventureUnknownNamesTest.an encounter is known by its exact id` | gains the `Road Side` row; `anEncounterIdNeedNotBeASlug` deleted | slice 4 rows |
 
 ### Mutation pass
 
@@ -935,7 +935,7 @@ choice, so a plain sum in one function says it best.
   `OutcomeCoverageTest.undeclared results are found in the order written`.
 - (Kept from slice 4) an encounter listed twice has its outcomes checked for each listing, and both listings'
   gotos are entries; TS keeps outcomes by id. Such an adventure is refused for the duplicate either way. Pinned by
-  `AdventureTest.a part listed twice is checked twice`.
+  `AdventureFindingsOrderTest.a part listed twice is checked twice`.
 - A scene listed twice leads where its LAST listing does, and ends the story if either listing has no choices:
   the same as TS (`edges.set`, `scenes.some`), pinned so it stays so.
 - An NPC listed twice is now refused, so "the last attitude wins" (slice 5) can no longer be seen; its test row
@@ -979,8 +979,8 @@ forbid negatives. They stay in the mutation list as argued-equivalent.
 | `ReachabilityTest.a scene listed twice leads where its last listing does` | three duplicate-scene graphs | "a scene listed twice …" |
 | `ReachabilityTest.every way into a scene counts` | 17 scenes each with one way in (direct choice, a goto first of two, a goto in the middle of effects, a conditional choice, each check result, each encounter outcome, first and last clock threshold, variant option, beat); all present: built; each removed in turn: exactly its scene stranded (and the two behind the beat's, the last-listed scene leading to the one before it) | "every way in", "without by-…" |
 | `ReachabilityTest.a result the system never declared still leads somewhere` | with and without the undeclared result | last two rows |
-| `AdventureTest.finds everything wrong at once in the order it looks` | 56 findings of every type, order pinned | "everything wrong at once" |
-| `AdventureTest.a part listed twice is checked twice` | now with the 8 duplicates first, and one `Effects` under three results | "repeated parts" |
+| `AdventureFindingsOrderTest.finds everything wrong at once in the order it looks` | 56 findings of every type, order pinned | "everything wrong at once" |
+| `AdventureFindingsOrderTest.a part listed twice is checked twice` | now with the 8 duplicates first, and one `Effects` under three results | "repeated parts" |
 | `AdventureTest.theFixtureAdventuresAreBuilt` | goblin-ambush and haunted-house as far as the model writes them | `loader.test.ts` "loads both sample adventures" |
 | `AdventureTest` others, `FactionTest.keepsItsClocks…` | slice 4 and 5 tests on the new world (`hallWith` adds the two exits) | "AdventureTest" section |
 
@@ -1019,7 +1019,7 @@ middle variant holding the unknown name), and one mutant of my own that changed 
 - **More deliberate differences from the TS**, all the same JavaScript accident (an object lists keys that look
   like numbers first), all kept in written order here:
   - encounters listed `b`, `1`: TS reports the unknown names of `1`'s outcomes first. Pinned by
-    `AdventureTest.encounters are checked in the order listed` ("encounters b, 1").
+    `AdventureFindingsOrderTest.encounters are checked in the order listed` ("encounters b, 1").
   - a check whose results are written `x`, `2`, `1`: TS looks through them as `1`, `2`, `x`. Pinned by
     `OutcomeCoverageTest.a checks results are looked through in the order written` ("keys x, 2, 1").
   - a blank result name is a finding in TS (`undeclared outcome " "`, row "blank result name") and cannot be
@@ -1088,8 +1088,8 @@ script prints `ROLLED` if one draws: none does.
 | `SecretRevealed`, `revealed` (5) | `turn.ts` 131-135 | **built** | event; `StoryState.revealed(secret)` | `StoryStateTest` |
 | `ClueRevealed` (2, 5) | `events.ts` narrative `clueRevealed` | **built** as a story event that folds into nothing | `StoryEvent.ClueRevealed(secret, text)` | `StoryStateTest`, reveal rows |
 | "Unknown clock", "Unknown secret" (TS throws) | 397, 479 | **built**, same words | `Adventure.clock(id)`, `secret(id)` | `an effect can only move a clock or reveal a secret the adventure has` |
-| First accessors on `Adventure` and their copy tests (5, 6) | | **built** for secrets; clocks are read out of the factions when the adventure is made, so the factions copy cannot be observed | `clock(id)`, `secret(id)` (internal) | `AdventureTest.keeps its parts when the callers collections change` |
-| New names in `Adventure.of`'s findings (6) | `adventure.ts` 395-455, 489-510 | **built**: a flag set, a system effect and a system predicate name nothing of the adventure's | `namedBy` in `Effects.kt`, `Condition.kt` | `AdventureTest.a flag set and what only the rule system knows name nothing of the adventures`, `each fixture adventure is built` |
+| First accessors on `Adventure` and their copy tests (5, 6) | | **built** for secrets; clocks are read out of the factions when the adventure is made, so the factions copy cannot be observed | `clock(id)`, `secret(id)` (internal) | `AdventureKeepsItsPartsTest.keeps its parts when the callers collections change` |
+| New names in `Adventure.of`'s findings (6) | `adventure.ts` 395-455, 489-510 | **built**: a flag set, a system effect and a system predicate name nothing of the adventure's | `namedBy` in `Effects.kt`, `Condition.kt` | `AdventureUnknownNamesTest.a flag set and what only the rule system knows name nothing of the adventures`, `each fixture adventure is built` |
 | "no story effect", "no predicate", bad args | `adventure.ts` 430-455, 489-510 | cannot be written (typed) | | |
 | Value equality (5) | | **built** where compared: `StoryEffect` and `StoryEvent` are data classes | | every row compares them |
 | `GameEvent` marker (2a, owed to 10) | | **built** now: `StoryResult.events` is the first list to hold story and system events | `kernel.system.GameEvent` | |
@@ -1167,16 +1167,16 @@ revealed), ended, in attic, in cellar, dread 4, dread 5, tide 1, tide 2, dusk 1.
 |---|---|---|
 | `StoryFrameTest.a goto waits for everything else and only the last one lands` | 11 effect lists: no goto, only one, first, middle, last, two (the later kept), two already last, three, only gotos, one scene twice, back to the first | "goto goes last" |
 | `RunFrameTest.an effect says what came of it and what it sets off` | 61 rows, each effect from two or more stories (the ended one among them for every kind of effect): events and the effects set off | "one effect …" first lines |
-| `RunFrameTest.what was still to happen waits in a frame behind the first effect` | the same rows with one effect after: it comes before what was set off, a goto still last | "then after" lines |
-| `RunFrameTest.a goto only asks for the scene to be entered`, `enteringASceneSaysSoAndAsksForNothingMore` | no event from a goto; one event and no frame from an entry | "goto" |
+| `ApplyEffectsTest.what was still to happen waits in a frame behind the first effect` | the same rows with one effect after: it comes before what was set off, a goto still last | "then after" lines |
+| `ApplyEffectsTest.a goto only asks for the scene to be entered`, `enteringASceneSaysSoAndAsksForNothingMore` | no event from a goto; one event and no frame from an entry | "goto" |
 | `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` | the system's two frames, in its order, then the story's | "toll 3" |
 | `RunFrameTest.effects happen in order each seeing what the ones before it did and the goto last` | 22 trails run to the end, every event in order | "trails" |
-| `RunFrameTest.an effect can only move a clock or reveal a secret the adventure has` | the two refusals | "unknown" |
+| `ApplyEffectsTest.an effect can only move a clock or reveal a secret the adventure has` | the two refusals | "unknown" |
 | `ConditionTest.what only the rule system knows is asked of it` | `hasLuck` 1, 2, 3 alone, inside `all` and `any`, in five runs (no luck on record, 0 to 3) | "system predicate" |
 | `StoryStateTest` (revealed rows, `aSecretOnceOutStaysOut…`) | folding the two reveal events onto busy and ended | "folding the reveal events" |
-| `AdventureTest.a flag set and what only the rule system knows name nothing of the adventures` | first, middle, last among unknown names, in effects, `all`, `any`, alone | "what a flag … name" |
+| `AdventureUnknownNamesTest.a flag set and what only the rule system knows name nothing of the adventures` | first, middle, last among unknown names, in effects, `all`, `any`, alone | "what a flag … name" |
 | `AdventureTest.each fixture adventure is built` | the two fixture adventures in full, with `d6:gainLuck`, `d6:hasLuck` and their flags | `loader.test.ts` "loads both sample adventures" |
-| `AdventureTest.keeps its parts when the callers collections change` | now also the secrets | |
+| `AdventureKeepsItsPartsTest.keeps its parts when the callers collections change` | now also the secrets | |
 | `ClueTest.a clue says something` | "", " ", "Ash" | "clue text" |
 | `SecretTest` | as slice 4, counted in clues | |
 
@@ -1552,8 +1552,8 @@ Story tests: `frame/OfferTest`, `frame/ResolveChoiceTest`, `plot/ChoiceTest` (ne
 | `ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt` | the `TODO`, from two stories. **Slice 8 deletes it.** | `gate "4"` (TS rolls) |
 | `ChoiceTest.a choice of either kind needs a label to be read by` | "", " ", "Go" for both kinds | "direct label", "check label" (" " differs on purpose) |
 | `SceneTest.a scene says something`, `what a scene reads as instead says something`, `keeps its other texts when the callers list changes` | the two text rules; the copy | "scene text", "other text" |
-| `AdventureTest.what a scene reads as instead names only what the adventure declares` | unknown first, middle, last; every kind; inside `all` and `any`; before the choices, scene by scene; one text twice | "what a scene's other texts name" |
-| `AdventureTest.keeps its parts when the callers collections change` | now also the scenes, read through `offer` | |
+| `AdventureUnknownNamesTest.what a scene reads as instead names only what the adventure declares` | unknown first, middle, last; every kind; inside `all` and `any`; before the choices, scene by scene; one text twice | "what a scene's other texts name" |
+| `AdventureKeepsItsPartsTest.keeps its parts when the callers collections change` | now also the scenes, read through `offer` | |
 
 No trail takes the gatehouse's "pray" choice: luck is the rule system's state, which the run's loop folds (slice 10).
 
@@ -1707,7 +1707,7 @@ story 86.
 - Three tests still read main code above their subject's package, as they did before: `FactionTest` (`scene`) pins
   a faction's clocks by the findings of `Adventure.of`; `ConditionTest` (`scene`) reaches `state` through the
   fixtures `opening()` and `busy()`, which build the `StoryState` a condition is asked of; and
-  `AdventureTest.keeps its parts when the callers collections change` reads the adventure's scenes through `frame.offer`
+  `AdventureKeepsItsPartsTest.keeps its parts when the callers collections change` reads the adventure's scenes through `frame.offer`
   and what it reveals through `frame.run` of a `StoryFrame.ApplyEffects`. Each needs that reader to see what it
   pins. A later slice that gives any of them a nearer reader should move it.
 - `Scene.text` (`scene`) is pinned only from `OfferTest` (`frame`), as it was before the pass: the pass did not
@@ -1911,7 +1911,7 @@ folds the end of an encounter into the story as well as the story's own events.
 | `StoryStateTest.a beat fired and an encounter ended are kept and a check resolved is not` | 13 folds onto the far bank, three of them a beat, an end and a check one after another | "folding the new events" |
 | `StoryStateTest.the end of an encounter changes nothing else`, two rows more in `each event changes its own part and nothing else` | onto the busy story and the ended one | "... onto the busy story" |
 | `StoryFrameTest.the wait for an encounter keeps what was still to happen when the callers list changes` | the copy, an effect written twice kept twice | |
-| `AdventureTest.keeps its beats and encounters when the callers lists change` | the two copies, each through its reader | "on the bank, luck null, die 2", "mob @ on the bank" |
+| `AdventureKeepsItsPartsTest.keeps its beats and encounters when the callers lists change` | the two copies, each through its reader | "on the bank, luck null, die 2", "mob @ on the bank" |
 | `PartyTest.a companion is drawn for every place beside the players and nobody twice` | 24 rows: three seeds by eight parties (default, sizes 1, 2, 7, own candidates at sizes 1 to 4): who, under which id, and every roll | "the companions drawn" |
 | `PartyTest.a party is of one to eight and names enough companions to fill it` | 22 rows | "what a party may be" |
 | `PartyTest.keeps its companions when the callers list changes`, `CompanionTest.a companion has a name and pronouns` | the copy; `""` refused and `" "` taken for each | "companion …" |
@@ -2678,7 +2678,7 @@ in the order the encounters are listed, also where TS does not).
 Could not place, because each waits on something no slice here brings:
 
 - Section 12: three tests read main code above their subject's package (`FactionTest`, `ConditionTest`,
-  `AdventureTest.keeps its parts when the callers collections change`), and `Scene.text` is pinned only from `OfferTest`.
+  `AdventureKeepsItsPartsTest.keeps its parts when the callers collections change`), and `Scene.text` is pinned only from `OfferTest`.
   "A later slice that gives any of them a nearer reader should move it": no slice to milestone A does.
 - Section 2: `ActorId.toString`, until a message prints an actor.
 
@@ -4912,11 +4912,11 @@ first, with the verdict each got. Files not listed are under 150 lines of scenar
 | File | Lines | Verdict | Why |
 |---|---|---|---|
 | story `AfterEncounterTest` | 387, now 291 | reworked | One test held 240 generated rows, every encounter by every rest by every story. Now 17 scenarios from the ford: a win, a defeat, a flight, each with and without a plan of the adventure's. |
-| story `AdventureTest` | 727 | needs rework (split) | Thirteen scenario tests that read well, in one file twice too long, and `finds everything wrong at once in the order it looks` is 120 lines. Split by behaviour: unknown names, flags and what only the rule system knows, the order of listing, what is kept from the caller. |
-| story `RunFrameTest` | 443 | needs rework | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
-| story `PlaythroughTest` | 366 | needs rework | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
-| story `ResolveCheckTest` | 366 | needs rework | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
-| story `StartEncounterTest` | 284 | needs rework | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
+| story `AdventureTest` | 727, now four files of 132 to 255 | reworked (split) | Thirteen scenario tests that read well, in one file twice too long, and `finds everything wrong at once in the order it looks` is 120 lines. Split by behaviour: unknown names, flags and what only the rule system knows, the order of listing, what is kept from the caller. |
+| story `RunFrameTest` | 443, now four files of 113 to 304 | reworked | `ROWS` (every effect by three stories) and `TRAILS` are generated tables under two tests. The other six are scenarios. |
+| story `PlaythroughTest` | 366, now two files of 146 and 249 | reworked | Three tests over five maps of turns, 160 lines of them generated. A playthrough is a script, so its turns may stay a list, but each trail should be a test of its own with the trail beside it. |
+| story `ResolveCheckTest` | 366, now 256 | reworked | `CHECKED`: 41 generated rows of answer by story by seed under one test. The other four are scenarios. |
+| story `StartEncounterTest` | 284, now two files of 135 and 224 | reworked | `STARTED`: rows of encounter by story by luck with four flags, read by three tests. |
 | story `PartyTest` | 235 | table justified, to trim | `DRAWN` is one behaviour over seeds and party sizes, and a seed's rolls can only be pinned by rows. 110 lines of it is more than the defects need. |
 | story `ResolveChoiceTest` | 154 | table justified | An answer by id or by place over the gatehouse's choices, with named results, but each is tried in three stories, which could be one. |
 | story `StoryStateTest` | 307 | fine | Six scenarios. One list of events folded onto two stories is one behaviour over the kinds of event. |
@@ -4934,3 +4934,143 @@ recorded mutants of `AfterEncounter.kt` that still stand in the file as spelt (s
 the four the records show killed by this test alone, respelt in full, are all killed, 33 of the 34 by
 `AfterEncounterTest` itself.
 
+
+### The story's five
+
+The five story files the audit left were reworked one commit each, in the audit's order. Test sources only.
+
+The planted defects, for all five: every list the slices and their validators recorded (slices 7 to 15 and
+validators 8, 10, 11, 14 and 15) was carried to the source as it stands, 1,850 mutants that still apply as spelt
+once doubles are dropped, 1,095 of them of the story's `adventure` and `frame` packages. Each is run one at a time
+in a clone at the commit before these reworks (`:domain:story:jvmTest`, the killing tests read from the JUnit XML).
+A mutant that a test no rework touched kills is killed still, so the ones run again are those killed before only by
+tests of the five files, each one at a time in a second clone on the tree with all five reworked. Lists, runner
+and verdicts are in the session's scratchpad under `rework2/` (`collect.py`, `run.py`, `before.jsonl`,
+`after.jsonl`).
+
+#### `AdventureTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `AdventureTest.kt` 727 lines | `AdventureTest.kt` 185, `AdventureUnknownNamesTest.kt` 247, `AdventureFindingsOrderTest.kt` 255, `AdventureKeepsItsPartsTest.kt` 132, `UnknownNames.kt` 29 |
+| Tests | 13 | 13, each as it was |
+| The 643 mutants of `Adventure.kt`, `NamedBy.kt`, `Reachability.kt` and `OutcomeCoverage.kt` | 626 killed, 14 alive, 3 do not compile; 453 killed by a test of `AdventureTest`, 157 by it alone | the 175 killed only by tests of the five files: 175 killed |
+
+A split and nothing else: no test changed but for four comments that spoke of rows.
+
+- `AdventureTest` (3): what is built (`no resource starts below nothing`,
+  `an adventure that names only what it declares is built`, `each fixture adventure is built`).
+- `AdventureUnknownNamesTest` (5): a name looked up among its own kind, and what is looked up nowhere
+  (`a name of another kind is unknown`, `a flag is never declared`).
+- `AdventureFindingsOrderTest` (3): several findings and their order
+  (`finds everything wrong at once in the order it looks`, `a part listed twice is checked twice`).
+- `AdventureKeepsItsPartsTest` (2): the adventure's own copies.
+- `UnknownNames.kt`: `aScene("x1") from HALL`, the helpers the three files of findings share.
+
+The 14 alive before were alive before this work; they were not run again.
+
+#### `RunFrameTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `RunFrameTest.kt` 443 lines | `RunFrameTest.kt` 113, `ApplyEffectsTest.kt` 282, `ApplyEffectsClockTest.kt` 167, `ApplyEffectsInOrderTest.kt` 304, `AtTheManor.kt` 35, `fixtures/Luck.kt` 12 |
+| Tests | 8, two of them over 61 generated rows (`ROWS`) and one over 21 trails (`TRAILS`) | 47: 15 of one effect and 10 of a clock advanced, where the rows were; 19 of the trails, one each (one holds two, the same clocks moved in either order); 3 as they were |
+| | The 173 mutants of `RunFrame.kt`, `ApplyEffects.kt`, `StoryFrame.kt` and `StoryResult.kt` | 165 killed, 3 alive, 5 do not compile; 143 killed by a test of `RunFrameTest`, 50 by it alone | the 82 killed only by tests of the five files: 82 killed | |
+
+- `ApplyEffectsTest` (15): one effect at the manor, by kind: a flag, an attitude, a resource, a secret, the rule
+  system's own, a goto, and what waits behind it (`a resource cannot fall below nothing`,
+  `a secret with no clue in the scene is revealed by its first clue`, `the story being over stops no effect`).
+- `ApplyEffectsClockTest` (10): a clock advanced and the thresholds it sets off
+  (`a clock sets off only the thresholds past where it stood`,
+  `what a threshold sets off waits behind what was still to happen`).
+- `ApplyEffectsInOrderTest` (19): the 21 trails, each a test of its own
+  (`the goto of a threshold overrules the one still waiting`,
+  `a threshold that moves another clock sets off that clocks thresholds in turn`).
+- `RunFrameTest` (3): an entry, and what the story hands the rule system, as they were.
+- `AtTheManor.kt`: `atTheManor(story, effects)` for the first effect and `playedAtTheManor(story, effects)` until
+  nothing waits; `happened(…)`, `theSystemSaid(…)` and `leaving` spell an expected result. `Luck.kt`: `gainLuck`
+  and `luckChanged`, which three test files each had a copy of.
+
+Every expected value is a row of `ROWS` or `TRAILS`, carried over. Of the 61 rows 55 are kept, the 6 at the ended
+story as one table (`the story being over stops no effect`); the 6 left out repeat a kept row's effect from another
+story or by another amount, and three of them are kept with an effect after them. Of the 61 rows run again with an
+effect after them, 7 are kept: one of each kind of effect, and one whose clock sets off a threshold. All 21 trails
+are kept. The tables that remain are a range of one behaviour: the
+amounts an attitude or a resource moves by, the steps of a clock, the scene a clue is for, the kinds of effect.
+
+#### `PlaythroughTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `PlaythroughTest.kt` 366 lines | `PlaythroughTest.kt` 146, `PlaythroughFightsTest.kt` 249, `AtTheFord.kt` 74 |
+| Tests | 3, each over all eight trails through five maps (`TRAILS`, `TURNS`, `ASKED`, `STARTED`, `CHECKS`) | 8, one for each trail, with its turns, what the die was asked, and each encounter and check handed over beside it |
+| | The 452 mutants of the `frame` package | 439 killed, 5 alive, 8 do not compile; 291 killed by a test of `PlaythroughTest`, 1 by it alone | the 177 killed only by tests of the five files: 177 killed | |
+
+- `PlaythroughTest` (3): checks, beats and the road
+  (`a story cut to two beats on the way in goes on through a won fight and a wade to the road`,
+  `two missed wades bring the flood up until the late beat can fire`).
+- `PlaythroughFightsTest` (5): fights won, lost and fled
+  (`a party beaten by the wolves and then by the keeper is left with no way on`,
+  `a flight with nothing planned comes back into the scene where the director has its turn again`).
+- `AtTheFord.kt`: a `Trail` (where it starts, the player's luck, how checks come out and fights end, the dice, the
+  answers), `played(trail)`, and `Played`, which a test compares whole.
+
+Every turn, count, option and check is the one the maps held for the trail, carried over; nothing was left out.
+
+#### `ResolveCheckTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `ResolveCheckTest.kt` 366 lines | `ResolveCheckTest.kt` 256 |
+| Tests | 5, one of them over 41 generated rows (`CHECKED`: answer by story by seed) | 8: the one is four, each a table of three or four rows; the other four as they were |
+| | The 45 mutants of `ResolveChoice.kt` | 45 killed; 27 by a test of `ResolveCheckTest`, none by it alone | the 22 killed only by tests of the five files: 22 killed | |
+
+The four: `a check is rolled by the rule system and the result named for its outcome waits` (the wade hit, mixed
+and missed), `a result named for a group waits for every outcome in the group with its goto last` (the leap),
+`the same roll comes out by the risk of the check each choice holds` and
+`where the story stands changes nothing of how a check is resolved`. Each expected value is a row of `CHECKED`,
+carried over: 11 of the 40 rows are kept (the audit counted 41), two of them in two tests. The 29 left out are the
+seeds that roll what a kept seed rolls (`ford-1`, `ford-2`, `ford-5` and `ford-7`, which miss or come out mixed as
+`ford-0` and `ford-3` do) and every seed but one from each story that is not the bank.
+
+#### `StartEncounterTest`
+
+| | Before | After |
+|---|---|---|
+| Files | `StartEncounterTest.kt` 284 lines | `StartEncounterTest.kt` 224, `StartEncounterOptionsTest.kt` 135 |
+| Tests | 7, three of them over 37 generated rows (`STARTED`: encounter by story by luck, with four flags) | 15: the three are eleven; the other four as they were |
+| | The 73 mutants of `StartEncounter.kt` | 72 killed, 1 alive; all 72 by a test of `StartEncounterTest`, 17 by it alone | the 72: 72 killed | |
+
+- `StartEncounterOptionsTest` (6): what the rule system is told
+  (`the party cannot flee an encounter with no flight planned where no choice is left to come back to`,
+  `a choice only the players luck opens is a way back`,
+  `a flight the adventure planned can be taken wherever the story stands and wins no stand-off`).
+- `StartEncounterTest` (9): whether the story waits for the end, and what the choice still had to do
+  (`the story waits for an end the adventure planned`,
+  `what the choice still had to do waits for nothing where the story has no say in the end`), then the four kept.
+
+Every expected value is a row of `STARTED`, carried over: what the system is told from 19 of the 37 rows, the wait
+from 8, and what was still to happen from 4.
+
+#### `AfterEncounterTest`, the goto that wins
+
+`of the gotos of the choice and of the victory one is made` had both gotos lead to the camp, so nothing in it said
+which one is made. The choice now still had to go on to the road, and the keeper beaten leads to the camp
+(`of the gotos of the choice and of the victory the victorys is made`). The expected value is the old engine's: the
+ford's `story:afterEncounter` for the keeper from the story that has won, with a goto to the road and one flag
+still to do, gives one frame of the flag, the victory's flag and gold, and the goto to the camp
+(`rework2/oracle/oracle-goto.ts`, slice 8's oracle with that row added). The mutant that lets the choice's goto
+land last (`frame.effects` without its gotos, then the victory's effects, then the choice's gotos) was killed
+before only by three playthroughs and is now killed by this test too.
+
+#### All five together
+
+Of the 1,850 mutants, the story's tests killed 1,687 before; 135 were alive (110 of them of the kernel and of d6,
+whose own modules' tests were not run here) and 28 do not compile. 417 were killed only
+by tests of the five files: 175 of the adventure's files, 177 of the frames' and 65 of what the frames read
+(`Clock.kt` 24, `Choice.kt` 10, d6's `D6System.kt` 10, `Secret.kt` 9, the kernel's `SystemResult.kt`,
+`Encounter.kt` and `Occurrence.kt` 11, `ChooseCost.kt` 1). All 417 are killed on the tree with the five reworked,
+and no scenario had to be added after a run. The second run was made once, on that last tree, not on each commit's
+own.
+
+Not done: `PartyTest`'s seed table is not trimmed and `D6SystemTest` is not split.

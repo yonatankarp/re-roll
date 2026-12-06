@@ -32,14 +32,26 @@ class ConditionsOnActorTest {
     }
 
     @Test
-    fun `a creature under chill touch cannot heal until it ends`() {
+    fun `a creature under chill touch cannot heal`() {
         // Given
-        val chilled = DndState(listOf(hero(effects = listOf(noHealingFrom()))))
-        val expected = listOf(true, false)
+        val chilled = hero(effects = listOf(noHealingFrom()))
+        val expected = true
 
         // When
-        val ended = chilled.after(effectEnded(HERO, "spell:chill-touch"))
-        val actual = listOf(chilled, ended).map { it.actors.getValue(HERO).cannotHeal }
+        val actual = chilled.cannotHeal
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature whose chill touch has ended can heal again`() {
+        // Given
+        val chilled = hero(effects = listOf(noHealingFrom()))
+        val expected = false
+
+        // When
+        val actual = chilled.after(effectEnded(HERO, "spell:chill-touch")).cannotHeal
 
         // Then
         assertEquals(expected, actual)

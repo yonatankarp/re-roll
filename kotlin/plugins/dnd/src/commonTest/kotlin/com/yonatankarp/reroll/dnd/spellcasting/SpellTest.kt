@@ -56,6 +56,9 @@ class SpellTest {
     fun `a cantrip adds its upgrade once for each time it has grown`() {
         // Given: Fire Bolt's 1d10 adding 1d10, made-up cantrips of 2d8 adding 1d8 and of 1d6 adding 2d6, at each tier,
         // as the dice a hit rolls
+        val tiers = listOf(
+            CantripTier.BelowFive, CantripTier.FromFive, CantripTier.FromEleven, CantripTier.FromSeventeen,
+        )
         val table = listOf(
             FIRE_BOLT to listOf("d10", "d10,d10", "d10,d10,d10", "d10,d10,d10,d10"),
             aMadeUpCantrip("two-eights", "2d8", "1d8") to listOf("d8,d8", "d8,d8,d8", "d8,d8,d8,d8", "d8,d8,d8,d8,d8"),
@@ -66,7 +69,7 @@ class SpellTest {
 
         // When
         val actual = table.map { (spell, _) ->
-            CantripTier.entries.map { tier ->
+            tiers.map { tier ->
                 val dice = SeededDice(RngState.fromSeed("roll-0"))
                 spell.damageAt(tier).amount.roll(FakeNumbers(), dice, times = 1)
                 dice.rolls.joinToString(",") { "d${it.below}" }

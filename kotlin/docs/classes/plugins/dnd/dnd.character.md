@@ -1,0 +1,160 @@
+# `dnd.character`
+
+The classes of `com.yonatankarp.reroll.dnd.character`, in `plugins/dnd`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Background` {
+        +abilities: Set#lt;Ability#gt;
+        +skills: Set#lt;Skill#gt;
+    }
+    class `Character` {
+        +actions: List#lt;KnownAction#gt;
+        +armorClass: Int
+        +proficiency: Int
+        +speed: Int
+        +spellAbility: Ability?
+        +spellAttackBonus: Int
+        +spellSaveDc: Int
+        +untrainedArmor: Boolean
+    }
+    class `Character.Equipped` {
+        <<sealed interface>>
+    }
+    class `Character.Equipped.Held` {
+        +shield: Shield
+    }
+    class `Character.Equipped.Wielded` {
+        +id: ContentId
+        +weapon: Weapon
+    }
+    class `Character.Equipped.Worn` {
+        +armor: Armor
+    }
+    class `CharacterBuild` {
+        +abilities: AbilityScores
+        +classLevels: Map#lt;CharacterClass.Id, Level#gt;
+        +classes: List#lt;CharacterClass#gt;
+        +expertise: Set#lt;Skill#gt;
+        +maxHp: Int
+        +of(baseAbilities: AbilityScores, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
+        +passives: List#lt;Passive#gt;
+        +savingThrows: Set#lt;Ability#gt;
+        +skills: Set#lt;Skill#gt;
+        +spellSlots: SpellSlots
+        +spells: List#lt;Spell#gt;
+    }
+    class `CharacterBuild.Answer` {
+        <<sealed interface>>
+    }
+    class `CharacterBuild.Answer.Abilities` {
+        +cap: CharacterBuild.Answer.Abilities.Cap
+        +increases: Map#lt;Ability, Int#gt;
+    }
+    class `CharacterBuild.Answer.Abilities.Cap` {
+        <<enum>>
+        Twenty
+        Thirty
+        +score: Int
+    }
+    class `CharacterBuild.Answer.Expertise` {
+        +values: Set#lt;Skill#gt;
+    }
+    class `CharacterBuild.Answer.Feats` {
+        +feats: List#lt;Feat#gt;
+    }
+    class `CharacterBuild.Answer.Skills` {
+        +values: Set#lt;Skill#gt;
+    }
+    class `CharacterBuild.Answer.Spells` {
+        +spells: List#lt;Spell#gt;
+    }
+    class `CharacterBuild.Finding` {
+        <<sealed interface>>
+    }
+    class `CharacterBuild.Finding.IncreaseOutOfRange` {
+        <<data>>
+        +ability: Ability
+        +amount: Int
+    }
+    class `CharacterBuild.Finding.IncreaseOutsideBackground` {
+        <<data>>
+        +ability: Ability
+    }
+    class `CharacterBuild.Finding.NoLevelData` {
+        <<data>>
+        +characterClass: CharacterClass.Id
+        +level: Level
+    }
+    class `CharacterBuild.Finding.NoLevels` {
+        <<data object>>
+    }
+    class `CharacterBuild.Finding.TooManyLevels` {
+        <<data>>
+        +count: Int
+    }
+    class `CharacterBuild.LevelEntry` {
+        +answers: List#lt;CharacterBuild.Answer#gt;
+        +characterClass: CharacterClass
+    }
+    class `CharacterBuild.Result` {
+        <<sealed interface>>
+    }
+    class `CharacterBuild.Result.Built` {
+        +build: CharacterBuild
+    }
+    class `CharacterBuild.Result.Refused` {
+        +findings: List#lt;CharacterBuild.Finding#gt;
+    }
+    class `CharacterClass` {
+        value Id(id: ContentId)
+        +armorTraining: ArmorTraining
+        +hitDie: CharacterClass.HitDie
+        +id: CharacterClass.Id
+        +levels: Map#lt;Level, SpellSlots#gt;
+        +pactMagic: Boolean
+        +savingThrows: Set#lt;Ability#gt;
+        +spellcastingAbility: Ability?
+        +weaponTraining: WeaponTraining
+    }
+    class `CharacterClass.HitDie` {
+        <<enum>>
+        D6
+        D8
+        D10
+        D12
+        +die: Die
+        +fixedValue: Int
+    }
+    class `Species` {
+        +speed: Int
+    }
+    `Character.Equipped` <|.. `Character.Equipped.Held`
+    `Character.Equipped` <|.. `Character.Equipped.Wielded`
+    `Character.Equipped` <|.. `Character.Equipped.Worn`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Abilities`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Expertise`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Feats`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Skills`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Spells`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevels`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.TooManyLevels`
+    `CharacterBuild.Result` <|.. `CharacterBuild.Result.Built`
+    `CharacterBuild.Result` <|.. `CharacterBuild.Result.Refused`
+    `CharacterBuild.Answer.Abilities` *-- `CharacterBuild.Answer.Abilities.Cap` : cap
+    `CharacterBuild.Finding.NoLevelData` ..> `CharacterClass` : characterClass
+    `CharacterBuild.LevelEntry` --> `CharacterBuild.Answer` : answers
+    `CharacterBuild.LevelEntry` --> `CharacterClass` : characterClass
+    `CharacterBuild.Result.Built` --> `CharacterBuild` : build
+    `CharacterBuild.Result.Refused` --> `CharacterBuild.Finding` : findings
+    `CharacterBuild` --> `CharacterClass` : classes
+    `CharacterBuild` ..> `CharacterClass` : classLevels
+    `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
+    `Character` --> `CharacterBuild` : build
+    `Character` --> `Species` : species
+```

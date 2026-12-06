@@ -33,9 +33,9 @@
 //                     progression; feature, condition and treasure read nothing; character reads ability, action,
 //                     dice, equipment, feature, progression and spellcasting; action reads damage and spellcasting;
 //                     creature reads ability, action and formula; monster reads ability, action and creature; check
-//                     reads ability; state reads character, check, condition, difficulty, health and treasure; system
-//                     reads ability, character, check, condition, dice, difficulty and state. Depends on
-//                     domain/kernel only.
+//                     reads ability; state reads character, check, condition, dice, difficulty, health and treasure;
+//                     system reads ability, character, check, condition, dice, difficulty, equipment and state.
+//                     Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
@@ -46,6 +46,9 @@
 //                     cannot hold a rules plugin with one. The content adapter owes testing/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
+// Outside the hexagon:
+//   tools/architecture Generates docs/classes and the generated parts of docs/architecture.md from every other module,
+//                     and its tests fail when they are out of date. Depends on every module; nothing depends on it.
 pluginManagement {
     repositories {
         gradlePluginPortal()
@@ -60,3 +63,4 @@ include(":domain:kernel")
 include(":domain:story")
 include(":testing:system-d6")
 include(":plugins:dnd")
+include(":tools:architecture")

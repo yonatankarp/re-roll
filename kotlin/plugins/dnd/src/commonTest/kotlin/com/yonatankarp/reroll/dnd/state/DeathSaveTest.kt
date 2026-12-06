@@ -5,6 +5,19 @@ import kotlin.test.assertEquals
 
 class DeathSaveTest {
     @Test
+    fun `a death save totalling 10 succeeds`() {
+        // Given
+        val creature = aDyingHero()
+        val expected = aDyingHero(successes = 1)
+
+        // When
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 10, 10))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a death save counts its total with what is added`() {
         // Given
         val creature = aDyingHero()
