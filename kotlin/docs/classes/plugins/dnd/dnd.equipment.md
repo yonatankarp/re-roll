@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.equipment`, in `plugins/dnd`. Generat
 classDiagram
     class `Armor` {
         +armorClass(dexterityModifier: Int) Int
+        +hampersStealth: Boolean
         +slows(strength: Ability.Score) Boolean
         +type: Armor.Type
     }

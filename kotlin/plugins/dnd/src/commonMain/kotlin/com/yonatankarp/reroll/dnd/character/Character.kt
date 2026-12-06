@@ -27,9 +27,6 @@ class Character(private val build: CharacterBuild, private val species: Species,
         }
     }.maxByOrNull { it.bonus }
 
-    /** What every class of the character trains it with, together. */
-    private val training = build.classes.map { it.armorTraining }.reduce { all, next -> all + next }
-
     /** The proficiency bonus at the character's level, all its classes counted. */
     val proficiency: Int = build.proficiency
 
@@ -55,7 +52,8 @@ class Character(private val build: CharacterBuild, private val species: Species,
      * shields from any class, and what features add while armour is worn.
      */
     val armorClass: Int = run {
-        val worn = armour.ifEmpty { listOf(null) }.maxOf { armorClass(build.abilities, it, shield, training) }
+        val worn =
+            armour.ifEmpty { listOf(null) }.maxOf { armorClass(build.abilities, it, shield, build.armorTraining) }
         val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
             when (passive) {
                 is Passive.ArmorClassInArmor -> passive.bonus
@@ -65,7 +63,7 @@ class Character(private val build: CharacterBuild, private val species: Species,
     }
 
     /** Whether any armour worn is of a type no class of the character trains it with. */
-    val untrainedArmor: Boolean = armour.any { !training.covers(it) }
+    val untrainedArmor: Boolean = build.untrainedIn(armour)
 
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
     val speed: Int =

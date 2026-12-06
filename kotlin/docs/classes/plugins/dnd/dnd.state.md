@@ -29,11 +29,13 @@ classDiagram
         value Resource(name: String)
         value TurnMark(name: String)
         +budget: Actor.Budget
+        +build: CharacterBuild?
         +cannotHeal: Boolean
         +deathSaves: Actor.DeathSaves
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
         +has(condition: Condition) Boolean
+        +heroicInspiration: Boolean
         +hp: Int
         +id: ActorId
         +inventory: Actor.Inventory
@@ -97,6 +99,12 @@ classDiagram
         +actor: ActorId
         +part: Actor.Budget.Part
     }
+    class `DndEvent.CharacterChosen` {
+        +actor: ActorId
+        +build: CharacterBuild
+        +hp: Int
+        +inventory: List#lt;ContentId#gt;
+    }
     class `DndEvent.ConditionRemoved` {
         <<data>>
         +actor: ActorId
@@ -148,6 +156,10 @@ classDiagram
         +actor: ActorId
         +amount: Int
     }
+    class `DndEvent.InspirationGranted` {
+        <<data>>
+        +actor: ActorId
+    }
     class `DndEvent.OncePerTurnUsed` {
         <<data>>
         +actor: ActorId
@@ -179,6 +191,14 @@ classDiagram
         +amount: Int
         +resource: Actor.Resource
     }
+    class `DndEvent.RollReported` {
+        <<data>>
+        +actor: ActorId
+        +dc: Dc
+        +natural: Int
+        +success: Boolean
+        +total: Int
+    }
     class `DndEvent.Stabilized` {
         <<data>>
         +actor: ActorId
@@ -201,6 +221,7 @@ classDiagram
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +apply(event: DndEvent) DndState
+        +difficulty: Difficulty
         +gold: Coins
     }
     class `Modifier` {
@@ -215,6 +236,7 @@ classDiagram
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
     `DndEvent.ToActor` <|.. `DndEvent.Damaged`
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
@@ -224,6 +246,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
+    `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
@@ -232,6 +255,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
     `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.ToActor`
     `Modifier` <|.. `Modifier.NoHealing`
     `SystemEvent` <|.. `DndEvent`

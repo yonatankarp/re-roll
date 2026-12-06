@@ -235,18 +235,19 @@ object SrdEquipment {
         setOf(Weapon.Property.Finesse, Weapon.Property.Reach),
         null,
     )
-    val chainMail = Armor(Armor.Type.Heavy, 16, Armor.Dexterity.Ignored, strength = Ability.Score.of(13))
-    val leatherArmor = Armor(Armor.Type.Light, 11, Armor.Dexterity.Added)
-    val scaleMail = Armor(Armor.Type.Medium, 14, Armor.Dexterity.AddedUpTo(2))
-    val breastplate = Armor(Armor.Type.Medium, 14, Armor.Dexterity.AddedUpTo(2))
-    val chainShirt = Armor(Armor.Type.Medium, 13, Armor.Dexterity.AddedUpTo(2))
-    val halfPlateArmor = Armor(Armor.Type.Medium, 15, Armor.Dexterity.AddedUpTo(2))
-    val hideArmor = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(2))
-    val paddedArmor = Armor(Armor.Type.Light, 11, Armor.Dexterity.Added)
-    val plateArmor = Armor(Armor.Type.Heavy, 18, Armor.Dexterity.Ignored)
-    val ringMail = Armor(Armor.Type.Heavy, 14, Armor.Dexterity.Ignored)
-    val splintArmor = Armor(Armor.Type.Heavy, 17, Armor.Dexterity.Ignored)
-    val studdedLeatherArmor = Armor(Armor.Type.Light, 12, Armor.Dexterity.Added)
+    val chainMail =
+        Armor(Armor.Type.Heavy, 16, Armor.Dexterity.Ignored, hampersStealth = true, strength = Ability.Score.of(13))
+    val leatherArmor = Armor(Armor.Type.Light, 11, Armor.Dexterity.Added, hampersStealth = false)
+    val scaleMail = Armor(Armor.Type.Medium, 14, Armor.Dexterity.AddedUpTo(2), hampersStealth = true)
+    val breastplate = Armor(Armor.Type.Medium, 14, Armor.Dexterity.AddedUpTo(2), hampersStealth = false)
+    val chainShirt = Armor(Armor.Type.Medium, 13, Armor.Dexterity.AddedUpTo(2), hampersStealth = false)
+    val halfPlateArmor = Armor(Armor.Type.Medium, 15, Armor.Dexterity.AddedUpTo(2), hampersStealth = true)
+    val hideArmor = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(2), hampersStealth = false)
+    val paddedArmor = Armor(Armor.Type.Light, 11, Armor.Dexterity.Added, hampersStealth = true)
+    val plateArmor = Armor(Armor.Type.Heavy, 18, Armor.Dexterity.Ignored, hampersStealth = true)
+    val ringMail = Armor(Armor.Type.Heavy, 14, Armor.Dexterity.Ignored, hampersStealth = true)
+    val splintArmor = Armor(Armor.Type.Heavy, 17, Armor.Dexterity.Ignored, hampersStealth = true)
+    val studdedLeatherArmor = Armor(Armor.Type.Light, 12, Armor.Dexterity.Added, hampersStealth = false)
     val shield = Shield(2)
 
     /** Every weapon, by its name after the plugin, in the order the content lists them. */

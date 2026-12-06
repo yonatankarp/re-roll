@@ -9,7 +9,7 @@ import kotlin.test.assertFailsWith
 
 class CheckBeforeChoosingTest {
     @Test
-    fun `a check before the player has a character fails`() {
+    fun `a check before the player has a character is a fault`() {
         // Given
         val run = aNewRun()
         val expected = "The player has no character yet"
@@ -24,7 +24,7 @@ class CheckBeforeChoosingTest {
     }
 
     @Test
-    fun `a check in a run with no player fails`() {
+    fun `a check in a run with no player is a fault`() {
         // Given
         val nobody = DndState(emptyList())
         val expected = "There is no player in the run"

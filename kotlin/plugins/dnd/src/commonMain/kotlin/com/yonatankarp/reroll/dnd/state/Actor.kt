@@ -25,10 +25,9 @@ class Actor(
     usedThisTurn: List<TurnMark>,
     val spent: Spent,
     val inventory: Inventory,
-    // The two defaults keep the actors built before characters were chosen as they were.
     /** The character it plays: null for the player before one is chosen, and for a creature with no build. */
-    val build: CharacterBuild? = null,
-    val heroicInspiration: Boolean = false,
+    val build: CharacterBuild?,
+    val heroicInspiration: Boolean,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 

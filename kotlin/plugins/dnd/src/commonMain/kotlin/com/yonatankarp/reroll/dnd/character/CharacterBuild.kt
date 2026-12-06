@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.character
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.progression.Level
@@ -146,6 +148,12 @@ class CharacterBuild private constructor(
 
     /** Each class taken, in the order first taken. */
     val classes: List<CharacterClass> = levels.map { it.characterClass }.distinctBy { it.id }
+
+    /** What every class of the character trains it with, together. */
+    internal val armorTraining: ArmorTraining = classes.map { it.armorTraining }.reduce { all, next -> all + next }
+
+    /** Whether any of [armour] is of a type no class of the character trains it with. */
+    fun untrainedIn(armour: List<Armor>): Boolean = armour.any { !armorTraining.covers(it) }
 
     /**
      * One casting class's slots at its level; two or more with Spellcasting add their caster levels on the multiclass

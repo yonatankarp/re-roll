@@ -1498,8 +1498,8 @@ worktree, mutants `mutate-dnd-d13.py`, outputs `mutate-dnd-d13-*.out`):
   levels of Exhaustion, scripted faces, plain ability checks, and the test hero of `tests/ability-checks.test.ts`):
   a pregen's check is one d20 plus the ability's modifier, the proficiency bonus with a skill it has (twice that with
   expertise) and 2 less for each level of Exhaustion; Disadvantage from Poisoned or Frightened (out of a fight
-  `frightenedInSight` is true for any Frightened effect); none of the pregens' features, items or background tools
-  touches a check (no aid, tool, edge, floor or reroll applies to the three shipped checks). A failure adds
+  `frightenedInSight` is true for any Frightened effect); of the pregens' gear only armour touches a check (corrected
+  in round 1, below), and none of their features or background tools (no aid, tool, edge, floor or reroll applies to the three shipped checks). A failure adds
   `gmOpportunity` after the roll, a success nothing. No natural 1 or 20 rule. A total can be below 0.
 - `DndSystem(rulebook)`: definition `dnd5.5e` 1.0.0, SDK `^1`, outcomes `success`/`failure`, one setting
   (`difficulty`: story, normal, hard; normal by default). `createRun` gives each party member a fresh actor (party, 1
@@ -1521,9 +1521,8 @@ worktree, mutants `mutate-dnd-d13.py`, outputs `mutate-dnd-d13-*.out`):
   TS makes a paired check that ability's plain check), and variant rules are D45's. `Tool` and `Feature` checks come
   with D22 and the dungeon-features slice.
 - `Actor` gains `build` (null for the player before choosing) and `heroicInspiration`, and `DndState` gains
-  `difficulty`, all as last parameters with defaults so that D10 to D12's fixtures, being unified on the engine track,
-  need no change; the defaults go when those fixtures next change. `CharacterBuild` has no value equality, so actors
-  compare builds by identity. `CharacterBuild` now gives the character's `level` and `proficiency`, which `Character`
+  `difficulty`, the last with a default; the first two had defaults too until round 1 (below). `CharacterBuild` has
+  no value equality, so actors compare builds by identity. `CharacterBuild` now gives the character's `level` and `proficiency`, which `Character`
   and the check both read.
 - Events: `CharacterChosen(actor, build, inventory, hp >= 1)`, `InspirationGranted(actor)`, and `RollReported(actor,
   natural 1 to 20, total, dc)` with `success` as `total >= dc`. `RollReported` is the log's: it folds to the same
@@ -1541,9 +1540,6 @@ worktree, mutants `mutate-dnd-d13.py`, outputs `mutate-dnd-d13-*.out`):
     the player has no build to read).
   - The choice offers only the pregens: TS also offers "Create a new character" (hidden), a "Ready hero" per class and
     "Build a hero yourself", which are creation's (D26). It is not `revisable` (the session layer's, with creation).
-  - Untrained armour's Disadvantage on Strength and Dexterity checks is not here: it needs the character's equipment
-    resolved by id (owed `Item.Id`, D22) and no pregen wears armour it isn't trained in. It comes with the slice that
-    first resolves the inventory into what is worn (D14 or D16, which need `Character` for actions and Armor Class).
 - `DndState.difficulty` has no reader in main code yet: the run takes the setting as it starts, as TS's `createRun`
   does, a D13 test fails if it is lost, and D17 (the party's share of damage) is its first reader.
 - The one case of `tests/ability-checks.test.ts` that runs on shipped data (its test hero without traits, athletics DC
@@ -1558,14 +1554,19 @@ worktree, mutants `mutate-dnd-d13.py`, outputs `mutate-dnd-d13-*.out`):
   each mutant: every one of the 91 kills at least one.
 
 Owed by later slices (from D13):
-- A typed refusal of a party with companions: E10 (`createRun` returning a result) or D26 (companions built).
-- Untrained armour's Disadvantage on Strength and Dexterity checks, with the inventory resolved into what is worn:
-  D14 or D16. Frightened's "source in sight" in a fight: D16, with sight.
+- A typed refusal of a party with companions: E10 (`createRun` returning a result, an engine-track decision, issue
+  #243) or D26 (companions built). A typed check with no caller would have no reader, so none is built here.
+- Frightened's "source in sight" in a fight: D16, with sight.
+- TS `pregenBuild`'s "fullest class by name" (a pregen's class replaced by the same-named class of a
+  higher-precedence plugin): the YAML adapter and the registry (S12). A skill paired with another ability: the content
+  adapter makes it that ability's plain check while the Skills with Different Abilities variant rule is off, and D45
+  plays it when on.
+- Fighter's Tactical Mind (level 2: a failed check spends Second Wind for 1d10 more, TS `rescuedCheck`): the slice
+  that plays features' uses. No D13 test fails a check above level 1 for that reason.
 - The rest of TS's check pipeline, each with the content that needs it: Advantage and Disadvantage modifiers on checks
   (`hasFlag`, zones), tool checks and tool proficiency (D22), scene aids and chance items, `with` (whom a check is made
   with), Halfling Luck's rerolled ones, Lucky, Reliable Talent and score floors, Jack of All Trades, check bonuses and
-  dice from effects (Guidance, Bless), rescues, Help, once-only bonuses, natural-one passives, and a skill paired with
-  another ability (D45).
+  dice from effects (Guidance, Bless), other rescues, Help, once-only bonuses and natural-one passives.
 - Passed on, not done here (each was assigned to D13 before the plan was cut this way): D8's action cost and D9a's
   targeting and range on known actions, the `ArmorClass` type decision, and the Champion's Improved Critical: D16,
   with the attack roll. `concentrationDc` and spell save DCs as a `Dc`: D17 and D21, their first readers. D12's
@@ -1573,6 +1574,39 @@ Owed by later slices (from D13):
   Rulebook's other lookups by id: the YAML adapter, which resolves ids; `Monster.Id`: D14.
 - The player's name (`RunSetup.Member.name`, the pregen's `hero`), the choice's creation options and `revisable`,
   `contentKinds` (empty until the content adapter reads them), and variant rule settings: the UI, D26, E14 and D45.
+
+After review (D13, round 1; the validator's oracle and mutants `val-dnd-d13-*`, my rows `R1` in `oracle-dnd-d13.ts`,
+mutants `mutate-dnd-d13.py` outputs `mutate-dnd-d13-r2*.out`; merged onto the reconciled D10 suite first):
+- Armour now plays in a check, as TS's: Disadvantage on a Stealth check in armour that hampers stealth (TS
+  `STEALTH_DISADVANTAGE`, from the item's `stealthDisadvantage`), and on a Strength or Dexterity check, with a skill or
+  plain, in armour of a type no class of the character trains (TS `untrainedArmor`). A plain Dexterity check in chain
+  mail is not hampered; both at once still roll two d20s. The first build missed the first (22 of the validator's 1600
+  seeded checks differed: the fighter in chain mail and the cleric in scale mail sneaking) and wrongly left the second
+  owed.
+  - `Armor` gains `hampersStealth` (owed since D6, now read); the fixtures carry it for every srd52 armour (chain mail,
+    scale mail, half plate, padded, plate, ring mail and splint).
+  - `Rulebook.of(pregens, armour)`: the armour among the run's items by id. What is worn is what is carried less one
+    copy for each item stowed (TS `equipped`), looked up there; two chain mails with one stowed still hamper.
+  - `CharacterBuild` gives `untrainedIn(armour)` over its classes' training together, which `Character.untrainedArmor`
+    now reads too, so the rule is written once.
+- Checks above level 1: the fighter and the rogue at level 5 (+3, and the rogue's expertise +6) on perception,
+  athletics and stealth, rows `R1 level5`; each succeeds, since a failing check by the fighter brings in Tactical Mind
+  (owed above).
+- `Actor.build` and `heroicInspiration` have no defaults any more: every actor is built with both said, the state test
+  fixture and the fresh player included. `DndState.difficulty` keeps its default.
+- `createRun`'s KDoc says it throws for a party with a companion and why; no typed check is built (above).
+- `settings.gradle.kts` says `state` reads `dice` and `system` reads `equipment`; `docs/architecture.md` draws `check`
+  and `system` and their edges, and its generated parts and `docs/classes` are regenerated.
+- The two fault tests are named as faults.
+- Tests: 112 in sixteen classes (`ArmourCheckTest` and `LevelFiveCheckTest` new; the rulebook's armour lookups in
+  `RulebookTest`; the round's rule 9 fixes: no literal in an assert, no expected value made by the code under test,
+  throwing cases with `assertFailsWith`).
+- Mutation, against D13's own test classes only: my 86 (`mutate-dnd-d13.py`, the 71 before and 15 for this round,
+  outputs `mutate-dnd-d13-r2*.out`), every one killed but the control (D4's Story share); the validator's 49
+  (`mutate-dnd-d13-val.py`, its list pointed at this worktree, output `mutate-dnd-d13-val-r2.out`), every one killed
+  but its control (a wall bound), its three survivors (the proficiency bonus or a skill's share of it fixed at 2,
+  expertise as 2 more) among them. Every one of the 112 tests kills at least one mutant.
+
 
 **D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
 Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two

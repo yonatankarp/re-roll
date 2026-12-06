@@ -31,10 +31,14 @@ private typealias Result = SystemResult<DndEvent, DndFrame, ChooseCharacter>
  */
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, Nothing, DndFrame, DndEffect, DndPredicate, DndEvent, ChooseCharacter>(DEFINITION) {
-    /** The party as it sets out: the player with no character yet, at 1 Hit Point, at the difficulty chosen. */
+    /**
+     * The party as it sets out: the player with no character yet, at 1 Hit Point, at the difficulty chosen.
+     *
+     * Throws for a party with a companion. Companions are built with a class of their own only once characters can be
+     * made; until then such a party is a run these rules can't start, never one started without them, and the kernel
+     * has no typed way yet for a system to refuse a run.
+     */
     override fun createRun(setup: RunSetup): DndState {
-        // Companions are built with a class of their own only once characters can be made; until then a party with
-        // one is a run these rules can't start, never one started without them.
         require(setup.party.none { it.role == RunSetup.Member.Role.Companion }) {
             "These rules can't build a companion yet"
         }
@@ -51,7 +55,7 @@ class DndSystem(private val rulebook: Rulebook) :
     ): CheckResult<DndEvent, DndFrame, ChooseCharacter> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         val build = checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(build, asked, dice)
+        val rolled = player.rollCheck(build, player.armourWorn(rulebook), asked, dice)
         if (rolled.success) return CheckResult(SUCCESS, listOf(Occurrence.Own(rolled)))
         return CheckResult(FAILURE, listOf(Occurrence.Own(rolled), Occurrence.Told(NarrativeEvent.GmOpportunity)))
     }
@@ -134,4 +138,6 @@ private fun freshPlayer(id: ActorId) = Actor(
     usedThisTurn = emptyList(),
     spent = Actor.Spent.Nothing,
     inventory = Actor.Inventory(emptyList(), emptyList()),
+    build = null,
+    heroicInspiration = false,
 )

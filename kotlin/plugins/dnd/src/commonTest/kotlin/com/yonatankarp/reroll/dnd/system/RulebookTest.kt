@@ -1,11 +1,14 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 private fun findingsOf(vararg pregens: Pregen): List<Rulebook.Finding> =
-    when (val result = Rulebook.of(pregens.toList())) {
+    when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR)) {
         is Rulebook.Result.Built -> emptyList()
         is Rulebook.Result.Refused -> result.findings
     }
@@ -30,7 +33,7 @@ class RulebookTest {
     fun `a rulebook keeps its own copy of the pregens`() {
         // Given
         val given = mutableListOf(SRD_FIGHTER)
-        val rulebook = when (val result = Rulebook.of(given)) {
+        val rulebook = when (val result = Rulebook.of(given, SRD_ARMOUR)) {
             is Rulebook.Result.Built -> result.rulebook
             is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
         }
@@ -89,6 +92,48 @@ class RulebookTest {
 
         // When
         val actual = findingsOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rulebook knows an item of armour by its id`() {
+        // Given
+        val expected = SrdEquipment.scaleMail
+
+        // When
+        val actual = SRD_RULEBOOK.armor(srdItem("scale-mail"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an item that is no armour is none to the rulebook`() {
+        // Given
+        val shield = srdItem("shield")
+
+        // When
+        val actual = SRD_RULEBOOK.armor(shield)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `a rulebook keeps its own copy of the armour`() {
+        // Given
+        val given = mutableMapOf(srdItem("leather-armor") to SrdEquipment.leatherArmor)
+        val rulebook = when (val result = Rulebook.of(listOf(SRD_FIGHTER), given)) {
+            is Rulebook.Result.Built -> result.rulebook
+            is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+        }
+        val expected = SrdEquipment.leatherArmor
+
+        // When
+        given.clear()
+        val actual = rulebook.armor(srdItem("leather-armor"))
 
         // Then
         assertEquals(expected, actual)

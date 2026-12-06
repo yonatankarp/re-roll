@@ -35,16 +35,20 @@ classDiagram
     }
     class `CharacterBuild` {
         +abilities: AbilityScores
+        ~armorTraining: ArmorTraining
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         +expertise: Set#lt;Skill#gt;
+        +level: Level
         +maxHp: Int
         +of(baseAbilities: AbilityScores, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
         +passives: List#lt;Passive#gt;
+        +proficiency: Int
         +savingThrows: Set#lt;Ability#gt;
         +skills: Set#lt;Skill#gt;
         +spellSlots: SpellSlots
         +spells: List#lt;Spell#gt;
+        +untrainedIn(armour: List#lt;Armor#gt;) Boolean
     }
     class `CharacterBuild.Answer` {
         <<sealed interface>>
@@ -128,6 +132,13 @@ classDiagram
         +die: Die
         +fixedValue: Int
     }
+    class `Pregen` {
+        value Id(id: ContentId)
+        +build: CharacterBuild
+        +equipment: List#lt;ContentId#gt;
+        +id: Pregen.Id
+        +name: String
+    }
     class `Species` {
         +speed: Int
     }
@@ -157,4 +168,5 @@ classDiagram
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
     `Character` --> `CharacterBuild` : build
     `Character` --> `Species` : species
+    `Pregen` --> `CharacterBuild` : build
 ```

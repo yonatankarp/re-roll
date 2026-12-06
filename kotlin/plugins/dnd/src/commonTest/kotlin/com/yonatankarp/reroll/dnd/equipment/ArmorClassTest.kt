@@ -216,7 +216,7 @@ class ArmorClassTest {
     @Test
     fun `light armour of base 1 gives 1 plus the dexterity modifier, down to nothing`() {
         // Given
-        val thinnest = Armor(Armor.Type.Light, 1, Armor.Dexterity.Added)
+        val thinnest = Armor(Armor.Type.Light, 1, Armor.Dexterity.Added, hampersStealth = false)
         val table = listOf(8 to 0, 14 to 3, 18 to 5)
         val expected = table.map { (_, armorClass) -> armorClass }
 
@@ -232,7 +232,7 @@ class ArmorClassTest {
     @Test
     fun `armour that lets in no dexterity bonus still takes a penalty in full`() {
         // Given
-        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0))
+        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0), hampersStealth = false)
         val table = listOf(8 to 11, 14 to 12, 18 to 12)
         val expected = table.map { (_, armorClass) -> armorClass }
 

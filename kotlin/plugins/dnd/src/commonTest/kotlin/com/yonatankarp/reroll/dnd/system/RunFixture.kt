@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -21,7 +23,14 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 // A run of the D&D rules driven as the engine will drive it: the run made, the choice of character answered, its frame
 // run and every event the rules gave folded in, in order. Nothing here rolls unless a test hands it dice.
 
-fun rulebookOf(vararg pregens: Pregen): Rulebook = when (val result = Rulebook.of(pregens.toList())) {
+/** The armour the pregens start in, under its SRD item ids, as the rulebook knows it. */
+val SRD_ARMOUR = mapOf(
+    srdItem("chain-mail") to SrdEquipment.chainMail,
+    srdItem("leather-armor") to SrdEquipment.leatherArmor,
+    srdItem("scale-mail") to SrdEquipment.scaleMail,
+)
+
+fun rulebookOf(vararg pregens: Pregen): Rulebook = when (val result = Rulebook.of(pregens.toList(), SRD_ARMOUR)) {
     is Rulebook.Result.Built -> result.rulebook
     is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
 }
@@ -115,4 +124,6 @@ fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER) = Actor(
     usedThisTurn = emptyList(),
     spent = Actor.Spent.Nothing,
     inventory = Actor.Inventory(emptyList(), emptyList()),
+    build = null,
+    heroicInspiration = false,
 )

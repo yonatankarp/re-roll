@@ -7,21 +7,30 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.d20
+import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
- * The [check] made by this creature playing [build]: one d20, or the lower of two when it is Poisoned or Frightened,
- * plus its bonus for the check.
+ * The [check] made by this creature playing [build] and wearing [armour]: one d20, plus its bonus for the check. It
+ * rolls two and keeps the lower when it is Poisoned or Frightened, when it makes a Strength or Dexterity check in
+ * armour it isn't trained with, and when it makes a Stealth check in armour that hampers stealth.
  */
-internal fun Actor.rollCheck(build: CharacterBuild, check: DndCheck, dice: Dice): DndEvent.RollReported {
+internal fun Actor.rollCheck(
+    build: CharacterBuild,
+    armour: List<Armor>,
+    check: DndCheck,
+    dice: Dice,
+): DndEvent.RollReported {
     val (ability, skill) = when (check) {
         is DndCheck.OfSkill -> check.skill.ability to check.skill
         is DndCheck.OfAbility -> check.ability to null
     }
+    val hampered = ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
+    val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
     // Out of a fight, whatever frightens the creature is taken to be in sight.
-    val disadvantage = has(Condition.Poisoned) || has(Condition.Frightened)
+    val disadvantage = has(Condition.Poisoned) || has(Condition.Frightened) || hampered || heard
     val natural = dice.d20(Edge.of(advantage = false, disadvantage), rerollOnes = false, thirdDie = false).natural
     return DndEvent.RollReported(id, natural, natural + checkBonus(build, ability, skill), check.dc)
 }
@@ -41,3 +50,5 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
 }
 
 private const val EXHAUSTION_PENALTY = 2
+
+private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)
