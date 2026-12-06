@@ -272,6 +272,55 @@ class DndStateTest {
                 others = listOf(seen(7, 2, 0, 0, false, false, false)),
             ),
             Scenario(
+                "stable with one failure, then damaged",
+                listOf(hero(hp = 0, successes = 3, failures = 1)),
+                listOf(
+                    damaged(HERO, 1) to seen(0, 0, 0, 1, true, false, false),
+                ),
+            ),
+            Scenario(
+                "stable with two failures, then a critical",
+                listOf(hero(hp = 0, successes = 3, failures = 2)),
+                listOf(
+                    damaged(HERO, 1, critical = true) to seen(0, 0, 0, 2, true, false, false),
+                ),
+            ),
+            Scenario(
+                "healing while up clears death saves",
+                listOf(hero(hp = 4, successes = 1, failures = 1)),
+                listOf(
+                    DndEvent.Healed(HERO, 2) to seen(6, 0, 0, 0, false, false, false),
+                ),
+            ),
+            Scenario(
+                "stabilized when dead",
+                listOf(hero(hp = 0, failures = 3)),
+                listOf(
+                    DndEvent.Stabilized(HERO) to seen(0, 0, 3, 0, true, false, true),
+                ),
+            ),
+            Scenario(
+                "natural 20 while up sets 1 hit point",
+                listOf(hero(hp = 5)),
+                listOf(
+                    DndEvent.DeathSaveRolled(HERO, 20, 20) to seen(1, 0, 0, 0, false, false, false),
+                ),
+            ),
+            Scenario(
+                "an enemy at 0 rolling a natural 20",
+                listOf(foe(hp = 0)),
+                listOf(
+                    DndEvent.DeathSaveRolled(FOE, 20, 20) to seen(1, 0, 0, 0, false, false, false),
+                ),
+            ),
+            Scenario(
+                "dead, then a natural 20",
+                listOf(hero(hp = 0, successes = 1, failures = 3)),
+                listOf(
+                    DndEvent.DeathSaveRolled(HERO, 20, 3) to seen(1, 0, 0, 0, false, false, false),
+                ),
+            ),
+            Scenario(
                 "huge damage",
                 listOf(hero(hp = 10, tempHp = 3)),
                 listOf(
@@ -307,6 +356,22 @@ class DndStateTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun healingPastTheLargestHitPointsFailsAndUpToThemIsKept() {
+        // Given
+        val state = DndState(listOf(hero(hp = Int.MAX_VALUE - 5)))
+        val expectedMessage = "Hit Points can't go past ${Int.MAX_VALUE}"
+        val expectedHp = Int.MAX_VALUE
+
+        // When
+        val actualMessage = assertFailsWith<IllegalStateException> { state.apply(DndEvent.Healed(HERO, 6)) }.message
+        val actualHp = state.apply(DndEvent.Healed(HERO, 5)).actors.getValue(HERO).hp
+
+        // Then
+        assertEquals(expectedMessage, actualMessage)
+        assertEquals(expectedHp, actualHp)
     }
 
     @Test

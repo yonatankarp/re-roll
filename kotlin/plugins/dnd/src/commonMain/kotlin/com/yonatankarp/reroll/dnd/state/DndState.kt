@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.system.ActorId
 import com.yonatankarp.reroll.kernel.system.SystemState
 
@@ -17,9 +18,9 @@ class DndState(actors: List<Actor>) : SystemState {
         val actor = checkNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
         val changed = when (event) {
             is DndEvent.Damaged -> actor.damaged(event)
-            is DndEvent.Healed -> actor.copy(hp = actor.hp + event.amount, deathSaves = Actor.DeathSaves.None)
+            is DndEvent.Healed -> actor.healed(event.amount)
             is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
-            is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.natural, event.total))
+            is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
         }
         return DndState(actors.values.map { if (it.id == actor.id) changed else it })
@@ -37,13 +38,20 @@ class DndState(actors: List<Actor>) : SystemState {
 private fun Actor.damaged(event: DndEvent.Damaged): Actor {
     val absorbed = minOf(tempHp, event.amount)
     val remaining = event.amount - absorbed
-    val hitWhileDown = if (isDown && remaining > 0 && side == Actor.Side.Party) (if (event.critical) 2 else 1) else 0
+    val wasDown = hp == 0
+    val hitWhileDown = if (wasDown && remaining > 0 && side == Actor.Side.Party) (if (event.critical) 2 else 1) else 0
     val counted = if (hitWhileDown > 0 && isStable) Actor.DeathSaves.None else deathSaves
     return copy(
         tempHp = tempHp - absorbed,
         hp = maxOf(0, hp - remaining),
-        deathSaves = if (event.massive) counted.copy(failures = 3) else counted.plus(0, hitWhileDown),
+        deathSaves = if (event.massive) counted.copy(failures = MOST) else counted.plus(0, hitWhileDown),
     )
+}
+
+// Any healing clears the Death Saving Throws, even none at 0 Hit Points.
+private fun Actor.healed(amount: Int): Actor {
+    check(amount <= Int.MAX_VALUE - hp) { "Hit Points can't go past ${Int.MAX_VALUE}" }
+    return copy(hp = hp + amount, deathSaves = Actor.DeathSaves.None)
 }
 
 private fun Actor.deathSaveRolled(outcome: DeathSave): Actor = when (outcome) {

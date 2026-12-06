@@ -23,8 +23,10 @@
 //                     would.
 //   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
 //                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
-//                     equipment. formula reads ability and dice; damage reads formula; equipment reads ability, dice,
-//                     damage and formula. Nothing reads equipment. Depends on domain/kernel only.
+//                     equipment, spellcasting, character, state. formula reads ability and dice; damage reads
+//                     formula; equipment reads ability, dice, damage and formula; spellcasting reads progression;
+//                     character reads ability, progression and spellcasting; state reads health. Nothing reads
+//                     equipment, character or state. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.

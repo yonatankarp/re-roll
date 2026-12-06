@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.system.ActorId
 
 /**
@@ -33,6 +34,9 @@ data class Actor(
             DeathSaves(minOf(MOST, this.successes + successes), minOf(MOST, this.failures + failures))
 
         companion object {
+            /** Three of either: three successes make a dying character Stable, three failures kill it. */
+            const val MOST = 3
+
             val None = DeathSaves(0, 0)
 
             /** What becoming Stable leaves: three successes and no failure. */
@@ -43,12 +47,10 @@ data class Actor(
     /** At 0 Hit Points. */
     val isDown: Boolean get() = hp == 0
 
-    /** At 0 Hit Points and an enemy, which dies there, or with three failed Death Saving Throws. */
+    /** At 0 Hit Points and either an enemy, which dies there, or with three failed Death Saving Throws. */
     val isDead: Boolean get() = hp == 0 && (side == Side.Enemy || deathSaves.failures >= MOST)
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =
         side == Side.Party && hp == 0 && deathSaves.successes >= MOST && deathSaves.failures < MOST
 }
-
-private const val MOST = 3
