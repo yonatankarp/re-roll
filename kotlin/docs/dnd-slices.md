@@ -1340,7 +1340,7 @@ of the file named.
 | `character/CharacterBuildTest.kt` | 485 | 6 | needs rework: done | Six functions hold many behaviours each: every pregen at three levels, multiclass counts, saves and slots, every kind of refusal. Rows are labelled by strings ("wizard 3 with CON 3") where fixtures should carry the names. Over a few hundred lines. |
 | `dice/DiceExpressionTest.kt` | 414 | 12 | needs rework (split only) | Each test is one behaviour and well named; the tables are a seed's totals and the seven dice. The file is over a few hundred lines: reading and rolling are two files. |
 | `grid/ReachTest.kt` | 404 | 1 | needs rework: done | One function over 92 maps: walls, difficult terrain, occupied squares, squeezing, the budget and the order found are separate behaviours. Eight map codes are explained in one comment. |
-| `damage/DamageResponseTest.kt` | 344 | 2 | needs rework | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
+| `damage/DamageResponseTest.kt` | 344 | 2 | needs rework: done | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
 | `formula/AmountTest.kt` | 340 | 5 | needs rework | The seeded table holds unrelated amounts (Second Wind, Sneak Attack, Divine Spark) labelled by strings; each is a scenario. The seed columns themselves are justified. |
 | `grid/PlacementOnMapTest.kt` | 306 | 2 | needs rework | Two functions over 37 placements, each a different behaviour (a taken start, a start off the grid, the nearest open square). The same shape BattlemapPlaceTest had. |
 | `formula/FormulaTest.kt` | 246 | 9 | fine | One behaviour a test, named for the term. The shipped formulas by pregen are a table of one behaviour. |
@@ -1379,9 +1379,9 @@ of the file named.
 | `damage/DamageTypeTest.kt` | 21 | 1 | fine | One behaviour a test. |
 | `dice/DieTest.kt` | 19 | 1 | fine | One behaviour a test. |
 
-Still to rework, in this order: `DamageResponseTest`, `AmountTest`, `PlacementOnMapTest`, `CoverTest`,
-`ArmorClassTest`, `D20RollTest`, the first test of `WallsTest` and the split of `DiceExpressionTest`. The fixture
-comments that name the shipped `plugins/rules/srd52` YAML stay: that content ships with the Kotlin game.
+Still to rework, in this order: `AmountTest`, `PlacementOnMapTest`, `CoverTest`, `ArmorClassTest`, `D20RollTest`, the
+first test of `WallsTest` and the split of `DiceExpressionTest`. The fixture comments that name the shipped
+`plugins/rules/srd52` YAML stay: that content ships with the Kotlin game.
 
 ### What was reworked
 
@@ -1396,6 +1396,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `grid/BattlemapTest.kt` | 690, 5 | `BattlemapPlaceTest.kt` 251/14, `BattlemapSizeTest.kt` 108/5, `BattlemapStartsTest.kt` 270/14, `BattlemapTerrainTest.kt` 124/3, `BattlemapTest.kt` 68/3, `BattlemapWalkTest.kt` 250/13, `BattlemapWrittenRowsTest.kt` 236/12 | 1307, 64 | 22 of 26, and 2 that crash the test run (`Battlemap.kt`) | the same 22 and 2 |
 | `character/CharacterBuildTest.kt` | 485, 6 | `PregenBuildTest.kt` 180/8, `CharacterBuildAbilitiesTest.kt` 218/14, `CharacterBuildClassesTest.kt` 142/10, `CharacterBuildHitPointsTest.kt` 111/7, `CharacterBuildRefusedTest.kt` 252/16, `CharacterBuildSpellSlotsTest.kt` 212/17, `CharacterBuildTest.kt` 58/3 | 1173, 75 | 19 of 20 (`CharacterBuild.kt`) | the same 19, and the twentieth by a new scenario |
 | `grid/ReachTest.kt` | 404, 1 | `ReachBlockedTest.kt` 338/20, `ReachDifficultTerrainTest.kt` 223/11, `ReachFromOffTheMapTest.kt` 123/7, `ReachOnTheRoadTest.kt` 209/8, `ReachOpenedCornersTest.kt` 239/11, `ReachTest.kt` 312/14, `ReachWallCornersTest.kt` 224/11, `Move.kt` (62 lines) | 1730, 82 | 14 of 14 (`Terrain.reachable`) | the same 14 |
+| `damage/DamageResponseTest.kt` | 344, 2 | `DamageAbsorbTest.kt` 112/6, `DamageAdjustmentTest.kt` 194/11, `DamageImmunityTest.kt` 102/6, `DamageResistanceTest.kt` 104/7, `DamageResponseTest.kt` 79/4, `DamageVulnerabilityTest.kt` 91/6 | 682, 40 | 14 of 14 (`DamageResponse.kt`) | the same 14 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1443,3 +1444,8 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   stay, each one behaviour over a range: a move's feet on open ground and across difficult terrain, a wall corner
   facing each of four ways (closed, then opened), four corners that are not the walls' own, three pairs of walls with
   their own corner opened and with the far one.
+- **Damage taken.** One file a defence: resistance, vulnerability (and both together), immunity, absorbing,
+  adjustments and the order they apply in. All 130 old rows are kept with their values, as scenarios or as rows of a
+  table that is one behaviour over a range: an amount from 0 to 8, the 13 damage types, a type standing first, in
+  the middle or last of several, the six lists of adjustments. The copying test is two, the list of adjustments and
+  the four sets of types.
