@@ -1338,7 +1338,7 @@ of the file named.
 | `equipment/WeaponTest.kt` | 1282 | 13 | needs rework: done | Tables of 152, 28 and 19 rows, each attack one piped string read through a helper. |
 | `grid/BattlemapTest.kt` | 690 | 5 | needs rework: done | One function over 52 maps and every kind of finding; 13 placements and three maps behind two more. |
 | `character/CharacterBuildTest.kt` | 485 | 6 | needs rework: done | Six functions hold many behaviours each: every pregen at three levels, multiclass counts, saves and slots, every kind of refusal. Rows are labelled by strings ("wizard 3 with CON 3") where fixtures should carry the names. Over a few hundred lines. |
-| `dice/DiceExpressionTest.kt` | 414 | 12 | needs rework (split only) | Each test is one behaviour and well named; the tables are a seed's totals and the seven dice. The file is over a few hundred lines: reading and rolling are two files. |
+| `dice/DiceExpressionTest.kt` | 414 | 12 | needs rework (split only): done | Each test is one behaviour and well named; the tables are a seed's totals and the seven dice. The file is over a few hundred lines: reading and rolling are two files. |
 | `grid/ReachTest.kt` | 404 | 1 | needs rework: done | One function over 92 maps: walls, difficult terrain, occupied squares, squeezing, the budget and the order found are separate behaviours. Eight map codes are explained in one comment. |
 | `damage/DamageResponseTest.kt` | 344 | 2 | needs rework: done | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
 | `formula/AmountTest.kt` | 340 | 5 | needs rework: done | The seeded table holds unrelated amounts (Second Wind, Sneak Attack, Divine Spark) labelled by strings; each is a scenario. The seed columns themselves are justified. |
@@ -1379,8 +1379,8 @@ of the file named.
 | `damage/DamageTypeTest.kt` | 21 | 1 | fine | One behaviour a test. |
 | `dice/DieTest.kt` | 19 | 1 | fine | One behaviour a test. |
 
-Still to rework, in this order: the split of `DiceExpressionTest`. The fixture comments that name the shipped
-`plugins/rules/srd52` YAML stay: that content ships with the Kotlin game.
+Nothing is left to rework. The fixture comments that name the shipped `plugins/rules/srd52` YAML stay: that content
+ships with the Kotlin game.
 
 ### What was reworked
 
@@ -1402,6 +1402,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `equipment/ArmorClassTest.kt` | 219, 3 | `ArmorClassShieldTest.kt` 154/9, `ArmorClassTest.kt` 247/15, `ArmorTrainingTest.kt` 103/5 | 504, 29 | 15 of 15 (`ArmorClass.kt`, `Armor.kt`) | the same 15 |
 | `dice/D20RollTest.kt` | 199, 2 | `D20RollSeededTest.kt` 147/1, `D20RollTest.kt` 291/21, `D20Read.kt` (6 lines) | 444, 22 | 14 of 15 (`D20Roll.kt`) | the same 14 |
 | `grid/WallsTest.kt` | 132, 5 | `OpeningCornersRoundsTest.kt` 237/13, `OpeningCornersTest.kt` 191/11, `WallsTest.kt` 71/4 | 499, 28 | 15 of 16 (`Terrain.opening`); 16 of 17 and 1 that does not compile (`Walls.kt`) | the same 15; the same 16 |
+| `dice/DiceExpressionTest.kt` | 414, 12 | `DiceExpressionRollTest.kt` 310/6, `DiceExpressionTest.kt` 111/6 | 421, 12 | 13 of 14 (`DiceExpression.kt`) | the same 13 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1486,3 +1487,6 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   opened round by round, but for two tables: a corner facing each of four ways, and a corner far along a corridor at
   two lengths. Every expected set of corners is the old row's. `WallsTest` keeps its other four tests as they were. The mutant
   of `Terrain.opening` alive in both runs looks for corners one row past the map's bottom, where no wall is.
+- **Dice expressions.** Split in two with no test changed: reading (`DiceExpressionTest`) and rolling
+  (`DiceExpressionRollTest`). The mutant alive in both runs refuses exactly 2,147,483,647 dice instead of rolling
+  them; a test of it would roll two thousand million dice, so the gap is left.
