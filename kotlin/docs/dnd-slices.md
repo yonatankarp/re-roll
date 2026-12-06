@@ -1063,7 +1063,7 @@ the test that restated the tier enum is gone.
 Fix round after the merge of `9070256` (reviewer findings): `CharacterSpellcastingTest` asks one question per test
 (the ability, the spell save DC, the spell attack bonus or Fire Bolt's bonus), with the character built under
 `// Given`; a multiclass's DC is kept beside its ability, since a modifier read from another class's ability would
-leave the ability right. `SpellTest` names the four cantrip tiers instead of reading the enum's order. All 19 of
+leave the ability right. `SpellTest` names the four cantrip tiers instead of reading the enum's order. All 20 of
 D9b's mutants killed before and after.
 
 **D10. Actors, hit points and dying.** Size M.
