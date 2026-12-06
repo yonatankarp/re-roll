@@ -1241,6 +1241,8 @@ Edge cases: natural 1 misses even if the total hits; natural 20 hits and crits w
 ranged attack with a foe adjacent → Disadvantage; target prone: Advantage within 5 ft, Disadvantage beyond;
 attacker blinded/poisoned/restrained; unseen target; long range; total cover gives no option at all; both
 edges cancel however many of each.
+Owed from D10: a d20 face type, read by `RollReported.natural`, `D20Roll.natural` (D2), `DeathSave.of` (D3) and
+`DeathSaveRolled.counts` (D10), which take an `Int` checked to 1..20 until then.
 
 **D17. Dealing damage, dropping to 0, and the after-action.** Size M.
 Scope: rolling a hit's damage (critical doubles dice), the order a creature's defences apply, the difficulty's
