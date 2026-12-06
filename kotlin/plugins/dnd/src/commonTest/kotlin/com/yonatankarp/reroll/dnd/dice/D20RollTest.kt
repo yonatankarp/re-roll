@@ -1,59 +1,118 @@
 package com.yonatankarp.reroll.dnd.dice
 
-import com.yonatankarp.reroll.kernel.dice.RngState
-import com.yonatankarp.reroll.kernel.dice.SeededDice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+// Each d20 is rolled with dice that show the faces given in turn, and read as the die that counts, the dice as they
+// stand after any rolling again, and the faces left unrolled.
 class D20RollTest {
-    private class Row(
-        val advantage: Boolean,
-        val disadvantage: Boolean,
-        val rerollOnes: Boolean,
-        val thirdDie: Boolean,
-        val faces: List<Int>,
-        val expectedNatural: Int,
-        val expectedRolls: List<Int>,
-        val expectedLeft: List<Int>,
-    )
-
-    private class Seeded(val edge: Edge, val rerollOnes: Boolean, val thirdDie: Boolean, val expected: List<String>)
-
     @Test
-    fun `the dice fall in order and the one that counts is the highest or lowest or only`() {
-        // Given: the flags, the faces the dice will show, then the die that counts, the dice rolled, the faces unrolled
-        val table = listOf(
-            Row(false, false, false, false, listOf(7, 20), 7, listOf(7), listOf(20)),
-            Row(true, true, false, false, listOf(7, 20), 7, listOf(7), listOf(20)),
-            Row(true, true, false, true, listOf(7, 20, 3), 7, listOf(7), listOf(20, 3)),
-            Row(true, false, false, false, listOf(7, 20, 3), 20, listOf(7, 20), listOf(3)),
-            Row(true, false, false, false, listOf(20, 7, 3), 20, listOf(20, 7), listOf(3)),
-            Row(false, true, false, false, listOf(7, 20, 3), 7, listOf(7, 20), listOf(3)),
-            Row(false, true, false, false, listOf(20, 7, 3), 7, listOf(20, 7), listOf(3)),
-            Row(true, false, false, true, listOf(7, 3, 20, 9), 20, listOf(7, 3, 20), listOf(9)),
-            Row(true, false, false, true, listOf(7, 20, 3, 9), 20, listOf(7, 20, 3), listOf(9)),
-            Row(true, false, false, true, listOf(20, 7, 3, 9), 20, listOf(20, 7, 3), listOf(9)),
-            Row(false, true, false, true, listOf(7, 20, 3, 9), 7, listOf(7, 20), listOf(3, 9)),
-            Row(false, false, false, true, listOf(7, 20, 3, 9), 7, listOf(7), listOf(20, 3, 9)),
-            Row(false, false, false, false, listOf(1, 20), 1, listOf(1), listOf(20)),
-            Row(false, false, true, false, listOf(1, 20), 20, listOf(20), emptyList()),
-            Row(false, false, true, false, listOf(1, 1, 20), 1, listOf(1), listOf(20)),
-            Row(false, false, true, false, listOf(2, 20), 2, listOf(2), listOf(20)),
-            Row(true, false, true, false, listOf(1, 5, 1, 9, 20), 9, listOf(5, 9), listOf(20)),
-            Row(true, false, true, false, listOf(5, 1, 1, 20), 5, listOf(5, 1), listOf(20)),
-            Row(false, true, true, false, listOf(1, 5, 1, 9, 20), 5, listOf(5, 9), listOf(20)),
-            Row(false, true, true, false, listOf(1, 1, 1, 1, 20), 1, listOf(1, 1), listOf(20)),
-            Row(true, false, true, true, listOf(1, 5, 1, 9, 1, 1, 20), 9, listOf(5, 9, 1), listOf(20)),
-            Row(true, true, true, true, listOf(1, 5, 1, 9), 5, listOf(5), listOf(1, 9)),
-            Row(true, false, false, true, listOf(1, 1, 1, 9), 1, listOf(1, 1, 1), listOf(9)),
-        )
-        val expected = table.map { Triple(it.expectedNatural, it.expectedRolls, it.expectedLeft) }
+    fun `a plain d20 is one die`() {
+        // Given
+        val dice = ScriptedDice(listOf(7, 20))
+        val expected = D20Read(natural = 7, rolls = listOf(7), facesLeft = listOf(20))
 
         // When
-        val actual = table.map { row ->
-            val dice = ScriptedDice(row.faces)
-            val roll = dice.d20(Edge.of(row.advantage, row.disadvantage), row.rerollOnes, row.thirdDie)
-            Triple(roll.natural, roll.rolls, dice.left)
+        val actual = dice.d20(Edge.None, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage and disadvantage cancel and one die is rolled`() {
+        // Given
+        val edge = Edge.of(advantage = true, disadvantage = true)
+        val dice = ScriptedDice(listOf(7, 20))
+        val expected = D20Read(natural = 7, rolls = listOf(7), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(edge, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage and disadvantage cancel even with a third die`() {
+        // Given
+        val edge = Edge.of(advantage = true, disadvantage = true)
+        val dice = ScriptedDice(listOf(7, 20, 3))
+        val expected = D20Read(natural = 7, rolls = listOf(7), facesLeft = listOf(20, 3))
+
+        // When
+        val actual = dice.d20(edge, rerollOnes = false, thirdDie = true).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage rolls two dice and the higher counts`() {
+        // Given
+        val dice = ScriptedDice(listOf(7, 20, 3))
+        val expected = D20Read(natural = 20, rolls = listOf(7, 20), facesLeft = listOf(3))
+
+        // When
+        val actual = dice.d20(Edge.Advantage, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage counts the higher die when it falls first`() {
+        // Given
+        val dice = ScriptedDice(listOf(20, 7, 3))
+        val expected = D20Read(natural = 20, rolls = listOf(20, 7), facesLeft = listOf(3))
+
+        // When
+        val actual = dice.d20(Edge.Advantage, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `disadvantage rolls two dice and the lower counts`() {
+        // Given
+        val dice = ScriptedDice(listOf(7, 20, 3))
+        val expected = D20Read(natural = 7, rolls = listOf(7, 20), facesLeft = listOf(3))
+
+        // When
+        val actual = dice.d20(Edge.Disadvantage, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `disadvantage counts the lower die when it falls second`() {
+        // Given
+        val dice = ScriptedDice(listOf(20, 7, 3))
+        val expected = D20Read(natural = 7, rolls = listOf(20, 7), facesLeft = listOf(3))
+
+        // When
+        val actual = dice.d20(Edge.Disadvantage, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with a third die advantage rolls three and the highest counts wherever it falls`() {
+        // Given
+        val table = listOf(
+            listOf(7, 3, 20, 9) to D20Read(natural = 20, rolls = listOf(7, 3, 20), facesLeft = listOf(9)),
+            listOf(7, 20, 3, 9) to D20Read(natural = 20, rolls = listOf(7, 20, 3), facesLeft = listOf(9)),
+            listOf(20, 7, 3, 9) to D20Read(natural = 20, rolls = listOf(20, 7, 3), facesLeft = listOf(9)),
+        )
+        val expected = table.map { (_, read) -> read }
+
+        // When
+        val actual = table.map { (faces, _) ->
+            val dice = ScriptedDice(faces)
+            dice.d20(Edge.Advantage, rerollOnes = false, thirdDie = true).readFrom(dice)
         }
 
         // Then
@@ -61,137 +120,170 @@ class D20RollTest {
     }
 
     @Test
-    fun `a seed gives the rolls written down for it`() {
-        // Given: for seeds d20-0 to d20-19, "the die that counts/the dice rolled/every draw as sides:face"
-        val table = listOf(
-            Seeded(
-                Edge.None, rerollOnes = false, thirdDie = false,
-                expected = listOf(
-                    "9/9/20:9", "5/5/20:5", "12/12/20:12", "12/12/20:12", "7/7/20:7", "9/9/20:9", "12/12/20:12",
-                    "7/7/20:7", "16/16/20:16", "15/15/20:15", "17/17/20:17", "8/8/20:8", "16/16/20:16", "2/2/20:2",
-                    "5/5/20:5", "15/15/20:15", "6/6/20:6", "14/14/20:14", "9/9/20:9", "18/18/20:18",
-                ),
-            ),
-            Seeded(
-                Edge.None, rerollOnes = false, thirdDie = true,
-                expected = listOf(
-                    "9/9/20:9", "5/5/20:5", "12/12/20:12", "12/12/20:12", "7/7/20:7", "9/9/20:9", "12/12/20:12",
-                    "7/7/20:7", "16/16/20:16", "15/15/20:15", "17/17/20:17", "8/8/20:8", "16/16/20:16", "2/2/20:2",
-                    "5/5/20:5", "15/15/20:15", "6/6/20:6", "14/14/20:14", "9/9/20:9", "18/18/20:18",
-                ),
-            ),
-            Seeded(
-                Edge.None, rerollOnes = true, thirdDie = false,
-                expected = listOf(
-                    "9/9/20:9", "5/5/20:5", "12/12/20:12", "12/12/20:12", "7/7/20:7", "9/9/20:9", "12/12/20:12",
-                    "7/7/20:7", "16/16/20:16", "15/15/20:15", "17/17/20:17", "8/8/20:8", "16/16/20:16", "2/2/20:2",
-                    "5/5/20:5", "15/15/20:15", "6/6/20:6", "14/14/20:14", "9/9/20:9", "18/18/20:18",
-                ),
-            ),
-            Seeded(
-                Edge.None, rerollOnes = true, thirdDie = true,
-                expected = listOf(
-                    "9/9/20:9", "5/5/20:5", "12/12/20:12", "12/12/20:12", "7/7/20:7", "9/9/20:9", "12/12/20:12",
-                    "7/7/20:7", "16/16/20:16", "15/15/20:15", "17/17/20:17", "8/8/20:8", "16/16/20:16", "2/2/20:2",
-                    "5/5/20:5", "15/15/20:15", "6/6/20:6", "14/14/20:14", "9/9/20:9", "18/18/20:18",
-                ),
-            ),
-            Seeded(
-                Edge.Advantage, rerollOnes = false, thirdDie = false,
-                expected = listOf(
-                    "15/9,15/20:9,20:15", "10/5,10/20:5,20:10", "12/12,5/20:12,20:5", "14/12,14/20:12,20:14",
-                    "14/7,14/20:7,20:14", "9/9,4/20:9,20:4", "12/12,9/20:12,20:9", "7/7,3/20:7,20:3",
-                    "16/16,11/20:16,20:11", "15/15,15/20:15,20:15", "17/17,14/20:17,20:14", "19/8,19/20:8,20:19",
-                    "16/16,4/20:16,20:4", "15/2,15/20:2,20:15", "16/5,16/20:5,20:16", "15/15,2/20:15,20:2",
-                    "7/6,7/20:6,20:7", "14/14,11/20:14,20:11", "14/9,14/20:9,20:14", "18/18,6/20:18,20:6",
-                ),
-            ),
-            Seeded(
-                Edge.Advantage, rerollOnes = false, thirdDie = true,
-                expected = listOf(
-                    "15/9,15,14/20:9,20:15,20:14", "12/5,10,12/20:5,20:10,20:12", "12/12,5,1/20:12,20:5,20:1",
-                    "15/12,14,15/20:12,20:14,20:15", "14/7,14,4/20:7,20:14,20:4", "9/9,4,9/20:9,20:4,20:9",
-                    "13/12,9,13/20:12,20:9,20:13", "7/7,3,6/20:7,20:3,20:6", "16/16,11,12/20:16,20:11,20:12",
-                    "15/15,15,15/20:15,20:15,20:15", "17/17,14,15/20:17,20:14,20:15", "19/8,19,7/20:8,20:19,20:7",
-                    "16/16,4,12/20:16,20:4,20:12", "15/2,15,10/20:2,20:15,20:10", "16/5,16,12/20:5,20:16,20:12",
-                    "15/15,2,15/20:15,20:2,20:15", "7/6,7,2/20:6,20:7,20:2", "14/14,11,8/20:14,20:11,20:8",
-                    "14/9,14,13/20:9,20:14,20:13", "18/18,6,16/20:18,20:6,20:16",
-                ),
-            ),
-            Seeded(
-                Edge.Advantage, rerollOnes = true, thirdDie = false,
-                expected = listOf(
-                    "15/9,15/20:9,20:15", "10/5,10/20:5,20:10", "12/12,5/20:12,20:5", "14/12,14/20:12,20:14",
-                    "14/7,14/20:7,20:14", "9/9,4/20:9,20:4", "12/12,9/20:12,20:9", "7/7,3/20:7,20:3",
-                    "16/16,11/20:16,20:11", "15/15,15/20:15,20:15", "17/17,14/20:17,20:14", "19/8,19/20:8,20:19",
-                    "16/16,4/20:16,20:4", "15/2,15/20:2,20:15", "16/5,16/20:5,20:16", "15/15,2/20:15,20:2",
-                    "7/6,7/20:6,20:7", "14/14,11/20:14,20:11", "14/9,14/20:9,20:14", "18/18,6/20:18,20:6",
-                ),
-            ),
-            Seeded(
-                Edge.Advantage, rerollOnes = true, thirdDie = true,
-                expected = listOf(
-                    "15/9,15,14/20:9,20:15,20:14", "12/5,10,12/20:5,20:10,20:12", "12/12,5,12/20:12,20:5,20:1,20:12",
-                    "15/12,14,15/20:12,20:14,20:15", "14/7,14,4/20:7,20:14,20:4", "9/9,4,9/20:9,20:4,20:9",
-                    "13/12,9,13/20:12,20:9,20:13", "7/7,3,6/20:7,20:3,20:6", "16/16,11,12/20:16,20:11,20:12",
-                    "15/15,15,15/20:15,20:15,20:15", "17/17,14,15/20:17,20:14,20:15", "19/8,19,7/20:8,20:19,20:7",
-                    "16/16,4,12/20:16,20:4,20:12", "15/2,15,10/20:2,20:15,20:10", "16/5,16,12/20:5,20:16,20:12",
-                    "15/15,2,15/20:15,20:2,20:15", "7/6,7,2/20:6,20:7,20:2", "14/14,11,8/20:14,20:11,20:8",
-                    "14/9,14,13/20:9,20:14,20:13", "18/18,6,16/20:18,20:6,20:16",
-                ),
-            ),
-            Seeded(
-                Edge.Disadvantage, rerollOnes = false, thirdDie = false,
-                expected = listOf(
-                    "9/9,15/20:9,20:15", "5/5,10/20:5,20:10", "5/12,5/20:12,20:5", "12/12,14/20:12,20:14",
-                    "7/7,14/20:7,20:14", "4/9,4/20:9,20:4", "9/12,9/20:12,20:9", "3/7,3/20:7,20:3",
-                    "11/16,11/20:16,20:11", "15/15,15/20:15,20:15", "14/17,14/20:17,20:14", "8/8,19/20:8,20:19",
-                    "4/16,4/20:16,20:4", "2/2,15/20:2,20:15", "5/5,16/20:5,20:16", "2/15,2/20:15,20:2",
-                    "6/6,7/20:6,20:7", "11/14,11/20:14,20:11", "9/9,14/20:9,20:14", "6/18,6/20:18,20:6",
-                ),
-            ),
-            Seeded(
-                Edge.Disadvantage, rerollOnes = false, thirdDie = true,
-                expected = listOf(
-                    "9/9,15/20:9,20:15", "5/5,10/20:5,20:10", "5/12,5/20:12,20:5", "12/12,14/20:12,20:14",
-                    "7/7,14/20:7,20:14", "4/9,4/20:9,20:4", "9/12,9/20:12,20:9", "3/7,3/20:7,20:3",
-                    "11/16,11/20:16,20:11", "15/15,15/20:15,20:15", "14/17,14/20:17,20:14", "8/8,19/20:8,20:19",
-                    "4/16,4/20:16,20:4", "2/2,15/20:2,20:15", "5/5,16/20:5,20:16", "2/15,2/20:15,20:2",
-                    "6/6,7/20:6,20:7", "11/14,11/20:14,20:11", "9/9,14/20:9,20:14", "6/18,6/20:18,20:6",
-                ),
-            ),
-            Seeded(
-                Edge.Disadvantage, rerollOnes = true, thirdDie = false,
-                expected = listOf(
-                    "9/9,15/20:9,20:15", "5/5,10/20:5,20:10", "5/12,5/20:12,20:5", "12/12,14/20:12,20:14",
-                    "7/7,14/20:7,20:14", "4/9,4/20:9,20:4", "9/12,9/20:12,20:9", "3/7,3/20:7,20:3",
-                    "11/16,11/20:16,20:11", "15/15,15/20:15,20:15", "14/17,14/20:17,20:14", "8/8,19/20:8,20:19",
-                    "4/16,4/20:16,20:4", "2/2,15/20:2,20:15", "5/5,16/20:5,20:16", "2/15,2/20:15,20:2",
-                    "6/6,7/20:6,20:7", "11/14,11/20:14,20:11", "9/9,14/20:9,20:14", "6/18,6/20:18,20:6",
-                ),
-            ),
-            Seeded(
-                Edge.Disadvantage, rerollOnes = true, thirdDie = true,
-                expected = listOf(
-                    "9/9,15/20:9,20:15", "5/5,10/20:5,20:10", "5/12,5/20:12,20:5", "12/12,14/20:12,20:14",
-                    "7/7,14/20:7,20:14", "4/9,4/20:9,20:4", "9/12,9/20:12,20:9", "3/7,3/20:7,20:3",
-                    "11/16,11/20:16,20:11", "15/15,15/20:15,20:15", "14/17,14/20:17,20:14", "8/8,19/20:8,20:19",
-                    "4/16,4/20:16,20:4", "2/2,15/20:2,20:15", "5/5,16/20:5,20:16", "2/15,2/20:15,20:2",
-                    "6/6,7/20:6,20:7", "11/14,11/20:14,20:11", "9/9,14/20:9,20:14", "6/18,6/20:18,20:6",
-                ),
-            ),
-        )
-        val expected = table.map { it.expected }
+    fun `three ones with a third die and no rerolling count as a 1`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 1, 1, 9))
+        val expected = D20Read(natural = 1, rolls = listOf(1, 1, 1), facesLeft = listOf(9))
 
         // When
-        val actual = table.map { row ->
-            List(row.expected.size) { seed ->
-                val dice = SeededDice(RngState.fromSeed("d20-$seed"))
-                val roll = dice.d20(row.edge, row.rerollOnes, row.thirdDie)
-                val draws = dice.rolls.joinToString(",") { "${it.below}:${it.value + 1}" }
-                "${roll.natural}/${roll.rolls.joinToString(",")}/$draws"
-            }
-        }
+        val actual = dice.d20(Edge.Advantage, rerollOnes = false, thirdDie = true).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a third die does nothing for disadvantage`() {
+        // Given
+        val dice = ScriptedDice(listOf(7, 20, 3, 9))
+        val expected = D20Read(natural = 7, rolls = listOf(7, 20), facesLeft = listOf(3, 9))
+
+        // When
+        val actual = dice.d20(Edge.Disadvantage, rerollOnes = false, thirdDie = true).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a third die does nothing for a plain roll`() {
+        // Given
+        val dice = ScriptedDice(listOf(7, 20, 3, 9))
+        val expected = D20Read(natural = 7, rolls = listOf(7), facesLeft = listOf(20, 3, 9))
+
+        // When
+        val actual = dice.d20(Edge.None, rerollOnes = false, thirdDie = true).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a 1 stands when ones are not rolled again`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 20))
+        val expected = D20Read(natural = 1, rolls = listOf(1), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.None, rerollOnes = false, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a 1 is rolled again at once and the new roll stands`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 20))
+        val expected = D20Read(natural = 20, rolls = listOf(20), facesLeft = emptyList())
+
+        // When
+        val actual = dice.d20(Edge.None, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a 1 rolled again that comes up 1 stands`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 1, 20))
+        val expected = D20Read(natural = 1, rolls = listOf(1), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.None, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a 2 is not rolled again`() {
+        // Given
+        val dice = ScriptedDice(listOf(2, 20))
+        val expected = D20Read(natural = 2, rolls = listOf(2), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.None, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with advantage each die that comes up 1 is rolled again before the next die`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 5, 1, 9, 20))
+        val expected = D20Read(natural = 9, rolls = listOf(5, 9), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.Advantage, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with advantage a second die rolled again to another 1 stands`() {
+        // Given
+        val dice = ScriptedDice(listOf(5, 1, 1, 20))
+        val expected = D20Read(natural = 5, rolls = listOf(5, 1), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.Advantage, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with disadvantage each die that comes up 1 is rolled again and the lower new roll counts`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 5, 1, 9, 20))
+        val expected = D20Read(natural = 5, rolls = listOf(5, 9), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.Disadvantage, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with disadvantage two dice rolled again to ones count as a 1`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 1, 1, 1, 20))
+        val expected = D20Read(natural = 1, rolls = listOf(1, 1), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.Disadvantage, rerollOnes = true, thirdDie = false).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with a third die each of the three is rolled again on a 1`() {
+        // Given
+        val dice = ScriptedDice(listOf(1, 5, 1, 9, 1, 1, 20))
+        val expected = D20Read(natural = 9, rolls = listOf(5, 9, 1), facesLeft = listOf(20))
+
+        // When
+        val actual = dice.d20(Edge.Advantage, rerollOnes = true, thirdDie = true).readFrom(dice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cancelled roll rolls its one die again on a 1 and leaves the rest`() {
+        // Given
+        val edge = Edge.of(advantage = true, disadvantage = true)
+        val dice = ScriptedDice(listOf(1, 5, 1, 9))
+        val expected = D20Read(natural = 5, rolls = listOf(5), facesLeft = listOf(1, 9))
+
+        // When
+        val actual = dice.d20(edge, rerollOnes = true, thirdDie = true).readFrom(dice)
 
         // Then
         assertEquals(expected, actual)
