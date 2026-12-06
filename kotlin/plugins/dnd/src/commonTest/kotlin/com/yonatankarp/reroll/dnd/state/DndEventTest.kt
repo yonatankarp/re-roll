@@ -18,7 +18,7 @@ class DndEventTest {
     }
 
     @Test
-    fun `no damage and the largest there is are damage`() {
+    fun `no damage and the largest are damage`() {
         // Given
         val table = listOf(0, Int.MAX_VALUE)
         val expected = table
@@ -43,7 +43,7 @@ class DndEventTest {
     }
 
     @Test
-    fun `no healing and the largest there is are healing`() {
+    fun `no healing and the largest are healing`() {
         // Given
         val table = listOf(0, Int.MAX_VALUE)
         val expected = table
@@ -68,7 +68,7 @@ class DndEventTest {
     }
 
     @Test
-    fun `no temporary hit points and the largest there are are gained`() {
+    fun `no temporary hit points and the largest are gained`() {
         // Given
         val table = listOf(0, Int.MAX_VALUE)
         val expected = table

@@ -44,13 +44,26 @@ class StabilizedTest {
     }
 
     @Test
-    fun `stabilising an enemy at 0 hit points gives it three successes and no failure`() {
+    fun `stabilising an enemy at 0 sets three successes`() {
         // Given
         val creature = foe(hp = 0, failures = 1)
         val expected = foe(hp = 0, successes = 3)
 
         // When
         val actual = creature.after(DndEvent.Stabilized(FOE))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `stabilising a creature leaves another as it was`() {
+        // Given
+        val state = DndState(listOf(aDyingHero(), foe()))
+        val expected = foe()
+
+        // When
+        val actual = state.after(DndEvent.Stabilized(HERO)).actors.getValue(FOE)
 
         // Then
         assertEquals(expected, actual)

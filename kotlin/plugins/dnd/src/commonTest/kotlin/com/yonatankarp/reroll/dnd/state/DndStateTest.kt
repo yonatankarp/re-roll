@@ -9,6 +9,37 @@ import kotlin.test.assertNotEquals
 
 class DndStateTest {
     @Test
+    fun `an event changes only its own creature`() {
+        // Given: the other creature has temporary hit points, death saves, an effect and exhaustion to lose
+        val other = foe(
+            tempHp = 2, successes = 1, failures = 2, effects = listOf(conditionFrom(Condition.Prone, caster = HERO)),
+            exhaustion = 1,
+        )
+        val state = DndState(listOf(hero(hp = 3), other))
+        val expected = DndState(listOf(aDyingHero(), other))
+
+        // When
+        val actual = state.apply(damaged(HERO, 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `applying an event leaves the state it was applied to as it was`() {
+        // Given
+        val state = DndState(listOf(hero(hp = 4), foe()))
+        val expected = DndState(listOf(hero(hp = 4), foe()))
+
+        // When
+        state.apply(damaged(HERO, 6))
+        val actual = state
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an event for a creature not in the state fails`() {
         // Given
         val state = DndState(listOf(hero()))
@@ -40,28 +71,19 @@ class DndStateTest {
     fun `states with the same creatures are equal whatever their order`() {
         // Given
         val expected = DndState(listOf(hero(), foe()))
+        val expectedHash = expected.hashCode()
 
         // When
         val actual = DndState(listOf(foe(), hero()))
+        val actualHash = actual.hashCode()
 
         // Then
         assertEquals(expected, actual)
+        assertEquals(expectedHash, actualHash)
     }
 
     @Test
-    fun `states with the same creatures hash alike whatever their order`() {
-        // Given
-        val expected = DndState(listOf(hero(), foe())).hashCode()
-
-        // When
-        val actual = DndState(listOf(foe(), hero())).hashCode()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `states whose creatures differ are not the same`() {
+    fun `states whose creatures differ are not equal`() {
         // Given
         val expected = DndState(listOf(hero(hp = 9), foe()))
 
@@ -70,29 +92,6 @@ class DndStateTest {
 
         // Then
         assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `events on one creature leave another as it was`() {
-        // Given
-        val other = foe(
-            tempHp = 2, successes = 1, failures = 2, effects = listOf(conditionFrom(Condition.Prone, caster = HERO)),
-            exhaustion = 1,
-        )
-        val state = DndState(listOf(hero(), other))
-        val expected = other
-
-        // When
-        val actual = state.after(
-            damaged(HERO, 4),
-            DndEvent.Healed(HERO, 1),
-            DndEvent.TempHpGained(HERO, 3),
-            DndEvent.DeathSaveRolled(HERO, 15, 15),
-            DndEvent.Stabilized(HERO),
-        ).actors.getValue(FOE)
-
-        // Then
-        assertEquals(expected, actual)
     }
 
     @Test

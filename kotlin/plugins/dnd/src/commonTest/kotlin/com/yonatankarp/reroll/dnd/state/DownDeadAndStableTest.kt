@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 class DownDeadAndStableTest {
     @Test
-    fun `a creature at 0 hit points is down`() {
+    fun `a party member at 0 hit points is down`() {
         // Given
         val creature = aDyingHero(successes = 2, failures = 2)
         val expected = true
@@ -70,9 +70,22 @@ class DownDeadAndStableTest {
     }
 
     @Test
-    fun `an enemy at 0 hit points is dead whatever its successes`() {
+    fun `a party member above 0 hit points is not dead whatever its failures`() {
         // Given
-        val creature = foe(hp = 0, successes = 3)
+        val creature = hero(hp = 1, successes = 3, failures = 3)
+        val expected = false
+
+        // When
+        val actual = creature.isDead
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an enemy at 0 hit points is dead with no failure`() {
+        // Given
+        val creature = foe(hp = 0)
         val expected = true
 
         // When
@@ -83,10 +96,10 @@ class DownDeadAndStableTest {
     }
 
     @Test
-    fun `a party member above 0 hit points is not dead whatever its failures`() {
+    fun `an enemy at 0 hit points is dead whatever its successes`() {
         // Given
-        val creature = hero(hp = 1, failures = 3)
-        val expected = false
+        val creature = foe(hp = 0, successes = 3)
+        val expected = true
 
         // When
         val actual = creature.isDead
@@ -122,7 +135,7 @@ class DownDeadAndStableTest {
     }
 
     @Test
-    fun `a party member with three successes and two failures is stable`() {
+    fun `a party member with three successes is stable`() {
         // Given
         val creature = aStableHero(failures = 2)
         val expected = true
@@ -148,9 +161,9 @@ class DownDeadAndStableTest {
     }
 
     @Test
-    fun `an enemy at 0 hit points is never stable`() {
+    fun `a party member above 0 hit points is not stable whatever its successes`() {
         // Given
-        val creature = foe(hp = 0, successes = 3)
+        val creature = hero(hp = 1, successes = 3)
         val expected = false
 
         // When
@@ -161,9 +174,9 @@ class DownDeadAndStableTest {
     }
 
     @Test
-    fun `a party member above 0 hit points is not stable whatever its successes`() {
+    fun `an enemy at 0 hit points is never stable`() {
         // Given
-        val creature = hero(hp = 1, successes = 3)
+        val creature = foe(hp = 0, successes = 3)
         val expected = false
 
         // When

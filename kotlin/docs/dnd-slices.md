@@ -1195,6 +1195,52 @@ own), 26 were killed before; after, 30. The survivors killed now: massive damage
 `Stabilized` for the party only, and an event resetting another creature's death saves or its effects. The one left is
 the equivalent one above (zeroing Temporary Hit Points once damage gets past them).
 
+Unified tests (D10, on `claude/kotlin-dnd-rules` at `a1a3e48`, after the rules 7 and 9 rework met on both branches): both branches had reworked the generated
+38-scenario table and the 36-row status table into named tests, the rules branch into files by event with fixtures `hero`,
+`foe`, `aDyingHero`, `aStableHero` and `aHeroDeadOfFailures` (four validator rounds), the engine track into files by
+subject with `aFighterAt`, `aDyingFighter` and the like (one validator round, which wrote three successes and three
+failures as 3 rather than `MOST` and added two scenarios from the old engine). One suite replaces both, on the rules
+branch's fixtures, which D11's and D12's tests build on: 98 tests in `DamageTest` (a creature that is up, temporary Hit
+Points, massive damage), `DamageWhileDownTest` (dying, stable and dead), `HealingTest`, `TemporaryHitPointsTest`,
+`DeathSaveTest`, `StabilizedTest`, `DownDeadAndStableTest` (one of down, dead or stable per test), `ActorTest` (one
+field per test), `DndEventTest` (one event per test) and `DndStateTest` (one behaviour and one event per test), none
+over 201 lines. Taken from the engine track: massive damage the Temporary Hit Points take in full still fails three
+death saves; stabilising an enemy at 0; damage the Temporary Hit Points take exactly; no damage while up; damage of
+exactly the Hit Points left (from 1, which also tells `wasDown` from "at 1 or less") and past them; an enemy dropped to
+0 failing nothing; a party member with three failures dead when damage drops it to 0; a second hit while dying; a death
+save totalling exactly 10; gaining as many Temporary Hit Points as held; an event leaving the state it was applied to
+as it was; and the split of the status, actor, event and state tests. Dropped as the same start and event as a test
+kept: plain and critical hits on a dead creature (as failures stopping at three and a dead creature keeping its
+successes), no damage without a critical while dying (as with one), a natural 1 at two failures with a success, 9 on a
+stable creature with a failure, a second success, healing while up, and 0 Temporary Hit Points while holding some. The rules
+branch's two-event "drop to 0, then a hit" and five-event "another creature left alone" are one event each now, with
+stabilising leaving another creature alone a test of its own; the `Int.MIN_VALUE` rows are gone. Every expected value
+is a line of `oracle-dnd-d10u.ts`; where the oracle counts four failures or successes, the test expects three (the
+deviation above). Mutants are counted against D10's ten test classes only (`mutate-dnd-d10u.py`, 82): the validators'
+66 from the rules branch, the engine track's survivors (massive damage asking for damage past the Temporary Hit Points,
+`Stabilized` for the party only, `MOST` 4) and checks (`counts` bounds, `wasDown` asking the side), one fresh mutant per
+scenario taken over, and a control only D11's tests catch. 79 killed; the control survives as it should; two are
+equivalent: zeroing Temporary Hit Points when damage gets past them or uses them up exactly (what subtracting what
+they absorbed already gives), and `wasDown` asking the side (read only where the side is asked already).
+
+Reconciled (merge of `claude/kotlin-dnd-rules` at `a1a3e48` into `claude/kotlin-dnd`, after the fix round above):
+the rules branch, now the only writer of D13 to D28, made its unified suite from `5e9b332`, before that fix round, so
+the two met again. The unified suite is the base and is kept whole; `MassiveDamageTest` goes, its six tests being
+`DamageTest`'s under the same names and bodies. Three scenarios only this branch had are ported with their values
+unchanged (the old engine's): a party member with three successes and three failures is dead, and an enemy at 0 with
+three successes is dead (`DownDeadAndStableTest`); and the other creature in `DndStateTest`'s `an event changes only
+its own creature` carries death saves, an effect and Exhaustion besides its Temporary Hit Points, as this branch's
+five-event test had it. The unified suite brought two this branch lacked: refusing the Hit Points before the
+Temporary Hit Points, and the successes before the failures, when both are wrong. `a1a3e48` changed no main code and
+none of D9a's, D9b's, D11's or D12's files, so the fix round's changes there stay (`Character.Equipped` nested, the
+split tests). D9a's class order test with rogue, fighter, fighter misses a build listing its classes in the order
+last taken, which the old rogue, fighter, rogue caught, so both are tests now. Mutation in a clone, 80 mutants (25 of
+`Actor.kt`, 38 of `DndState.kt`, 9 of `DndEvent.kt`, 6 of `Character.kt`, 2 of `CharacterBuild.kt`), D10's counted
+against D10's test classes only and D9's against the module: `4e741b0` killed 73, `a1a3e48` 71, the reconciled tree
+76, the union of both. Left: two equivalent (massive damage adding three failures to a count capped at three; a
+success on a Stable creature, whose successes are capped at three already) and two that only D11's
+`ActorSamenessTest` kills (sameness ignoring the Temporary Hit Points or the death saves).
+
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
 when it ends), what conditions imply (incapacitated, speed 0, can't heal), exhaustion, and folding
@@ -1222,7 +1268,7 @@ Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
   backticks, scenarios from named fixtures (`conditionFrom`, `noHealingFrom`). Tables are kept only where the rows are
   one behaviour over a range of values: the fourteen conditions (`ConditionTest`), exhaustion's bounds and a run of
   changes (`ExhaustionTest`), and blank and non-blank source names (`ActiveEffectTest`). D10's state tests were
-  reworked to the same rules in D10's "Rules update".
+  reworked to the same rules (D10's "Unified tests").
 - `Condition` is the fourteen, with `incapacitates` (TS `INCAPACITATING`) and `holdsInPlace` (Grappled, Restrained or
   incapacitating: the conditions TS `speedsLeft` stops movement for; its daze and no-square parts are the movement
   slice's). `Actor` answers `has(condition)`, `isIncapacitated`, `isHeldInPlace`, `isUnconscious` (TS `unconscious`,
@@ -2034,3 +2080,8 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   (`BattlemapSchema`): of five monster starts, the first, a middle one and the last not open are all three found,
   in order; a party start in a wall listed twice is found twice. Both mutants now die. No mutant of `Battlemap.kt`
   is left alive.
+- **D10, reconciled.** The rules branch's unified D10 suite (`a1a3e48`, 98 tests in ten files) met this branch's
+  fix round (`793d72a`) in the merge after it. The unified suite is the base; the three scenarios only this branch
+  had are ported into it (two in `DownDeadAndStableTest`, a fuller other creature in `DndStateTest`), and D9a's class
+  order is tested both ways. The same 80 mutants on each side and after: 73 killed on `4e741b0`, 71 on `a1a3e48`, 76
+  after, the union. D10's section has the detail.
