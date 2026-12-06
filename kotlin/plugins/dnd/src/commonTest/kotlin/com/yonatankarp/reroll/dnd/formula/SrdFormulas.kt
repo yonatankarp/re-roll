@@ -48,7 +48,7 @@ object SrdFormulas {
         ),
     )
     val cleric3 = FakeNumbers(
-        abilities = abilityScores(13, 10, 15, 8, 17, 13),
+        abilities = abilityScores(13, 10, 14, 8, 17, 13),
         proficiency = 2,
         spellSaveDc = 13,
         classLevels = mapOf(cleric to 3),

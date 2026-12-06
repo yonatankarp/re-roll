@@ -18,35 +18,37 @@ class FormulaTest {
 
     @Test
     fun anAbilityTermAddsThatAbilitysModifierAndNoOther() {
-        // Given: the other scores are 13, 7, 16, 4, 21 and 11 in the rules' order
+        // Given: one score changed at a time; the others are 13, 7, 16, 4, 21 and 11 in the rules' order
         val scores = listOf(1, 2, 3, 8, 9, 10, 11, 12, 15, 19, 20, 29, 30)
-        val expectedForEach = listOf(-5, -4, -4, -1, -1, 0, 0, 1, 2, 4, 5, 9, 10)
+        val modifiers = listOf(-5, -4, -4, -1, -1, 0, 0, 1, 2, 4, 5, 9, 10)
         val others = listOf(13, 7, 16, 4, 21, 11)
-        val expected = Ability.entries.associateWith { expectedForEach }
-
-        // When
-        val actual = Ability.entries.associateWith { ability ->
-            scores.map { score ->
+        val table = Ability.entries.flatMap { ability ->
+            scores.zip(modifiers) { score, modifier ->
                 val values = others.toMutableList().also { it[ability.ordinal] = score }
                 val numbers = FakeNumbers(
                     abilities = abilityScores(values[0], values[1], values[2], values[3], values[4], values[5]),
                 )
-                of(Term.AbilityMod(ability)).evaluate(numbers)
+                Triple(ability, numbers, modifier)
             }
         }
+        val expected = table.map { (_, _, modifier) -> modifier }
+
+        // When
+        val actual = table.map { (ability, numbers, _) -> of(Term.AbilityMod(ability)).evaluate(numbers) }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun theProficiencyTermAddsTheCreaturesBonus() {
-        // Given
-        val table = listOf(2 to 2, 3 to 3, 4 to 4, 5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9)
+    fun theProficiencyTermAddsTheCreaturesBonusEachTimeItIsWritten() {
+        // Given: 1 plus proficiency twice, at least 6, for proficiency +2 to +9
+        val formula = Formula(1, listOf(Term.Proficiency, Term.Proficiency), 6)
+        val table = listOf(2 to 6, 3 to 7, 4 to 9, 5 to 11, 6 to 13, 7 to 15, 8 to 17, 9 to 19)
         val expected = table.map { (_, value) -> value }
 
         // When
-        val actual = table.map { (bonus, _) -> of(Term.Proficiency).evaluate(FakeNumbers(proficiency = bonus)) }
+        val actual = table.map { (bonus, _) -> formula.evaluate(FakeNumbers(proficiency = bonus)) }
 
         // Then
         assertEquals(expected, actual)
@@ -61,20 +63,33 @@ class FormulaTest {
             Term.ClassLevel(fighter, Portion.HalfRoundedUp, 1),
             Term.ClassLevel(fighter, Portion.HalfRoundedUp, 3),
         )
-        val expected = listOf(
-            listOf(0, 0, 0, 0), listOf(1, 5, 1, 3), listOf(2, 10, 1, 3), listOf(3, 15, 2, 6), listOf(4, 20, 2, 6),
-            listOf(5, 25, 3, 9), listOf(6, 30, 3, 9), listOf(7, 35, 4, 12), listOf(8, 40, 4, 12),
-            listOf(9, 45, 5, 15), listOf(10, 50, 5, 15), listOf(11, 55, 6, 18), listOf(12, 60, 6, 18),
-            listOf(13, 65, 7, 21), listOf(14, 70, 7, 21), listOf(15, 75, 8, 24), listOf(16, 80, 8, 24),
-            listOf(17, 85, 9, 27), listOf(18, 90, 9, 27), listOf(19, 95, 10, 30), listOf(20, 100, 10, 30),
+        val table = listOf(
+            mapOf(cleric to 7) to listOf(0, 0, 0, 0),
+            mapOf(fighter to 1, cleric to 7) to listOf(1, 5, 1, 3),
+            mapOf(fighter to 2, cleric to 7) to listOf(2, 10, 1, 3),
+            mapOf(fighter to 3, cleric to 7) to listOf(3, 15, 2, 6),
+            mapOf(fighter to 4, cleric to 7) to listOf(4, 20, 2, 6),
+            mapOf(fighter to 5, cleric to 7) to listOf(5, 25, 3, 9),
+            mapOf(fighter to 6, cleric to 7) to listOf(6, 30, 3, 9),
+            mapOf(fighter to 7, cleric to 7) to listOf(7, 35, 4, 12),
+            mapOf(fighter to 8, cleric to 7) to listOf(8, 40, 4, 12),
+            mapOf(fighter to 9, cleric to 7) to listOf(9, 45, 5, 15),
+            mapOf(fighter to 10, cleric to 7) to listOf(10, 50, 5, 15),
+            mapOf(fighter to 11, cleric to 7) to listOf(11, 55, 6, 18),
+            mapOf(fighter to 12, cleric to 7) to listOf(12, 60, 6, 18),
+            mapOf(fighter to 13, cleric to 7) to listOf(13, 65, 7, 21),
+            mapOf(fighter to 14, cleric to 7) to listOf(14, 70, 7, 21),
+            mapOf(fighter to 15, cleric to 7) to listOf(15, 75, 8, 24),
+            mapOf(fighter to 16, cleric to 7) to listOf(16, 80, 8, 24),
+            mapOf(fighter to 17, cleric to 7) to listOf(17, 85, 9, 27),
+            mapOf(fighter to 18, cleric to 7) to listOf(18, 90, 9, 27),
+            mapOf(fighter to 19, cleric to 7) to listOf(19, 95, 10, 30),
+            mapOf(fighter to 20, cleric to 7) to listOf(20, 100, 10, 30),
         )
+        val expected = table.map { (_, values) -> values }
 
         // When
-        val actual = (0..20).map { level ->
-            val levels = if (level == 0) mapOf(cleric to 7) else mapOf(fighter to level, cleric to 7)
-            val numbers = FakeNumbers(classLevels = levels)
-            terms.map { of(it).evaluate(numbers) }
-        }
+        val actual = table.map { (levels, _) -> terms.map { of(it).evaluate(FakeNumbers(classLevels = levels)) } }
 
         // Then
         assertEquals(expected, actual)
@@ -103,12 +118,13 @@ class FormulaTest {
 
     @Test
     fun theSpellSaveDcTermAddsTheCreaturesDc() {
-        // Given: TypeScript's spellSaveDc for its five creatures, each the DC given here
-        val table = listOf(13 to 13, 14 to 14, 9 to 9, 10 to 10, 21 to 21)
+        // Given: -2 plus the DC, at least 10, for the DCs TypeScript's spellSaveDc gives its five creatures
+        val formula = Formula(-2, listOf(Term.SpellSaveDc), 10)
+        val table = listOf(13 to 11, 14 to 12, 9 to 10, 10 to 10, 21 to 19)
         val expected = table.map { (_, value) -> value }
 
         // When
-        val actual = table.map { (dc, _) -> of(Term.SpellSaveDc).evaluate(FakeNumbers(spellSaveDc = dc)) }
+        val actual = table.map { (dc, _) -> formula.evaluate(FakeNumbers(spellSaveDc = dc)) }
 
         // Then
         assertEquals(expected, actual)
@@ -133,6 +149,8 @@ class FormulaTest {
             Formula(7, emptyList(), null) to 7,
             Formula(-4, emptyList(), null) to -4,
             Formula(1, listOf(strength, Term.Proficiency), null) to 7,
+            Formula(0, listOf(Term.Proficiency), null) to 3,
+            Formula(0, listOf(Term.SpellSaveDc), null) to 14,
             Formula(0, listOf(charisma), null) to -4,
             Formula(0, listOf(charisma), 1) to 1,
             Formula(0, listOf(charisma), -10) to -4,
@@ -209,12 +227,19 @@ class FormulaTest {
     }
 
     @Test
-    fun aClassLevelCountedNoTimesCannotBeBuilt() {
+    fun aClassLevelCountedNoTimesOrFewerCannotBeBuilt() {
         // Given
-        val expected = "A class level is counted at least once, not 0 times"
+        val table = listOf(
+            0 to "A class level is counted at least once, not 0 times",
+            -1 to "A class level is counted at least once, not -1 times",
+            Int.MIN_VALUE to "A class level is counted at least once, not -2147483648 times",
+        )
+        val expected = table.map { (_, message) -> message }
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Term.ClassLevel(fighter, Portion.Whole, 0) }.message
+        val actual = table.map { (times, _) ->
+            assertFailsWith<IllegalArgumentException> { Term.ClassLevel(fighter, Portion.Whole, times) }.message
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -500,7 +500,9 @@ Deviations (D5 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d5
   reads it back.
 - The term kinds come from the survey, which walks every formula in what the fighter, rogue, cleric and wizard gain at
   levels 1 to 3 (their SRD subclasses' level 3 too), the pregens' feats (Alert, Defense, Savage Attacker), the human
-  traits, the 38 SRD weapons and the goblin-ambush monsters. Five kinds are used, and only these are modelled:
+  traits, the SRD weapons (38 entries of type weapon, counted by the survey) and the goblin-ambush monsters. Spells
+  are outside this survey: the pregens' spells are D9b's, which owes `spellMod` (Cure Wounds, Healing Word). Five
+  kinds are used, and only these are modelled:
   `Scaling` (Second Wind, Action Surge, Channel Divinity uses), `ClassLevel` (Second Wind; Preserve Life five times
   over; Arcane Recovery half rounded up), `AbilityMod` (Divine Order, Divine Spark), `SpellSaveDc` without its own
   ability (Channel Divinity's saves) and `Proficiency` (Alert). Weapons hold plain dice and no formula; the goblins'
@@ -514,8 +516,12 @@ Deviations (D5 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d5
   spellcasting ability, is D9b's to port), `classLevel(id)` (0 for none) and `scaling(key)` (null for none). The
   term reads a missing key as 0, while an amount's dice count reads it as the printed count, as TS does: Divine Spark
   with no `divineSpark` rolls 1d8.
-- `ScalingKey` is a value class shared by `Term.Scaling` and `Amount.Rolled`, `[a-z][A-Za-z0-9]*`, which every key
-  shipped in srd52 matches. Deliberate difference: TS takes any text.
+- `ScalingKey` is a value class shared by `Term.Scaling` and `Amount.Rolled`, `[a-z][A-Za-z0-9]*`. Every key in a
+  class's or subclass's scaling table in srd52 matches it, and so do `spellDc` and `spellLevel`, which companions
+  read (`keys-dnd-d5.mjs`/`.out`). One shipped key does not: Sear Undead's `diceCount: mod:wis` (cleric level 5),
+  which TS fills from `mod:<ability>` entries it adds for each ability, at least 1 (`stats/character.ts`). It is
+  refused for now; the slice that plays Sear Undead owes those keys, either widening `ScalingKey` or giving the dice
+  count an ability-modifier form. Deliberate difference: TS takes any text.
 - `Amount(rolled, bonus)` with `Amount.Rolled(expression, countFrom)`, so a scaled count cannot exist without dice
   (TS: `diceCount` without `dice` is read and ignored). Only `dice`, `diceCount` and `bonus` are used. Not here and
   on the burn-down: `dieSize`, `dieAtLeast`, `reroll`, `rerollOnes`, `halfDice`, `highest`, `explode` and `times`, with
@@ -529,6 +535,10 @@ Deviations (D5 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d5
 - `Formula` has no default arguments and keeps its parts private: only `evaluate` reads them. Its terms are stored as
   a copy.
 - Mutation: 29 mutants, all killed. None equivalent.
+- After review: `times != 0` for `times >= 1` survived in both `ClassLevel` and `Amount.roll`; now pinned with -1 and
+  `Int.MIN_VALUE`, and for dice with a bonus at 0 and -1. The proficiency and spell save DC tests now run each term
+  with a base and a minimum, so the expected differs from the input. The round's mutation (`mutate-dnd-d5.py`, output
+  `mutate-dnd-d5-r1.out`) reran all 29 plus these two and `:` let into a key: 32 mutants, all killed.
 - Burn-down (formula terms): `level`, `bestAbilityMod` (D1's `bestMental` stays narrow until it has a reader),
   `spellMod` (Cure Wounds and Healing Word, D9b), `spellSaveDc` with an ability (a feat's spells), `abilityScore`,
   `maxHp`, `dealt`, `slotLevel`, and `classLevel` halved and rounded down. Sacred Flame and Sleep use `spellSaveDc` and

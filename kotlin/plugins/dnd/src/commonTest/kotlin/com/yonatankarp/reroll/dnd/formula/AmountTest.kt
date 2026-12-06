@@ -296,15 +296,23 @@ class AmountTest {
         assertEquals(expected, actual)
     }
 
-    // The TypeScript game adds the bonus alone. Nothing in it asks for that, as for dice rolled no times.
+    // The TypeScript game rolls no dice and adds the bonus alone. Nothing in it asks for that, as for D2's roll.
     @Test
-    fun rollingNoTimesOverIsRefused() {
-        // Given
-        val dice = ScriptedDice(listOf(3))
-        val expected = "Dice are rolled at least once over, not 0 times"
+    fun rollingNoTimesOverOrFewerIsRefused() {
+        // Given: a bonus alone and dice with a bonus
+        val table = listOf(
+            Triple(preserveLife, 0, "Dice are rolled at least once over, not 0 times"),
+            Triple(preserveLife, -1, "Dice are rolled at least once over, not -1 times"),
+            Triple(preserveLife, Int.MIN_VALUE, "Dice are rolled at least once over, not -2147483648 times"),
+            Triple(goblinScimitar, 0, "Dice are rolled at least once over, not 0 times"),
+            Triple(goblinScimitar, -1, "Dice are rolled at least once over, not -1 times"),
+        )
+        val expected = table.map { (_, _, message) -> message }
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { preserveLife.roll(cleric3, dice, times = 0) }.message
+        val actual = table.map { (amount, times, _) ->
+            assertFailsWith<IllegalArgumentException> { amount.roll(cleric3, ScriptedDice(listOf(3)), times) }.message
+        }
 
         // Then
         assertEquals(expected, actual)
