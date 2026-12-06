@@ -21,6 +21,66 @@ Notes on the set:
   "You have died" or "Your party has fallen"); the library of books (it needs `books/`); a dead end (no shipped scene
   can dead-end); narration playing (it downloads a voice model).
 
+Today's app has no separate settings screen: the run's settings are on the setup screen (`03`, `04`), and the
+app's own are the Sound and Dice panels (`13`, `14`) and the text size buttons in the top bar.
+
+## Every file
+
+- `01-menu.webp`: Main menu: the shelf of adventures, the filter, the leather top bar with text size.
+- `02-menu-filter-empty.webp`: Main menu with a filter that matches nothing.
+- `03-setup.webp`: Setup of Ambush on the Old Road: the difficulty cards, Normal chosen.
+- `04-setup-variant-rules.webp`: Setup with the variant rules unfolded.
+- `05-creation-ways-in.webp`: Character creation: the three ways in.
+- `06-creation-question.webp`: Character creation: the question that suggests a hero.
+- `07-creation-ready-heroes.webp`: Character creation: the ready heroes.
+- `08-creation-hero-details.webp`: Character creation: a ready hero's details in a drawer.
+- `09-game-scene.webp`: The game screen: the first scene, its painting, text and two choices.
+- `10-game-menu.webp`: The game screen with the Menu open.
+- `11-character-sheet.webp`: The character sheet drawer, Hollis Brand's tab.
+- `12-journal.webp`: The journal's Story tab at the first scene.
+- `12-journal-leads.webp`: The journal's Leads tab, empty.
+- `12-journal-rolls.webp`: The journal's Rolls tab in the middle of a fight.
+- `12-journal-story-mid-fight.webp`: The journal's Story tab in the middle of a fight.
+- `13-sound-panel.webp`: The Sound panel.
+- `14-dice-panel.webp`: The Dice panel: the dice skins.
+- `15-rest.webp`: The camp, opened from the top bar's Rest at the first scene.
+- `16-save-game.webp`: Just after Save game: the screen unchanged but for "✓ Saved" in the bar.
+- `17-ends-early-confirm.webp`: The confirmation before a choice that ends the adventure early.
+- `19-art-plate.webp`: A foe's first sight laid over the page, with Alert's question behind it.
+- `20-before-fight.webp`: Alert's question: swap Initiative with an ally, the map beside it.
+- `21-fight-start.webp`: The board at the hero's first turn: map, tokens, log, the turn's buttons.
+- `22-fight-moved.webp`: The board after the hero moved by clicking a lit square.
+- `23-fight-token-menu.webp`: The hero's token menu on the map.
+- `24-fight-foe-clicked.webp`: An attack on a foe: the 3D d20 waits for a click or Enter.
+- `26-fight-narrow.webp`: The same fight in a window 820 wide.
+- `27-menu-with-saves.webp`: Main menu once a run is saved: Continue and Load a game.
+- `28-load-screen.webp`: Load a game: an autosave and a manual save.
+- `30-build-species.webp`: Build it myself: Species, with the hero card.
+- `31-build-abilities.webp`: Build it myself: Abilities, the standard array.
+- `31-build-background.webp`: Build it myself: Background.
+- `31-build-class.webp`: Build it myself: Class.
+- `31-build-name.webp`: Build it myself: Name.
+- `31-build-review.webp`: Build it myself: Review, with a Change button per part.
+- `31-build-skills.webp`: Build it myself: Skills and spells.
+- `32-build-point-buy.webp`: Build it myself: point buy with steppers.
+- `33-ending.webp`: An ending: Back to the Village, Play again.
+- `39-load-screen-golden.webp`: Load a game with one save from the golden files.
+- `40-level-up.webp`: Levelling up, loaded from a save: choose a spell.
+- `41-shop.webp`: The peddler's shop: Buy and Sell tabs under the camp scene.
+- `42-loaded-save-warning.webp`: A loaded save: the red content warning in the top bar, one choice.
+- `43-rest-in-progress.webp`: A short rest in progress: finish resting or change gear.
+- `44-mid-combat.webp`: A fight loaded from a save, on the bare grid: the hero's turn.
+- `45-death-saves.webp`: The hero dying on the bare grid: roll a death saving throw.
+- `45b-dying-on-the-board.webp`: The hero dying on the battle map, the log beside it.
+- `46-reaction.webp`: A reaction on the bare grid: Shield or take the hit.
+- `46b-reaction-on-the-board.webp`: A reaction on the battle map.
+- `47-mid-creation.webp`: The older creation flow, loaded part-way from a save.
+- `48-haunted-house.webp`: The House on Mere Lane, loaded from a save: a scene with a check.
+- `49-after-level-up.webp`: After the level-up: the camp scene with its choices.
+- `50-camp.webp`: The camp from the top bar's Rest, after the level-up.
+- `51-level-up-after-fight.webp`: After a won fight on Hard: the party levels up, choose a skill.
+- `52-setup-haunted-house.webp`: Setup of The House on Mere Lane.
+
 ## Menu and setup
 
 | Screen | The player can | Works | Poor |

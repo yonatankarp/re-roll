@@ -54,9 +54,10 @@ it.
 - **A. Compose Multiplatform for desktop.** Kotlin all the way down, the same language as the game, one build. A
   real desktop window on macOS, Windows and Linux. Everything is drawn by us, so the parchment look is fully ours.
   Costs: today's CSS is redrawn by hand; the app ships its own Java runtime (about 80 to 120 MB).
-- **B. Keep a web page in a window** (today's HTML and CSS, the game compiled to JavaScript or WebAssembly). Reuses
-  today's look, but keeps two languages and a webview per OS, and the Kotlin game would have to run in the browser
-  (blocking file reads become asynchronous: a large change to the core).
+- **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
+  two languages (Kotlin for the game, TypeScript or Kotlin compiled to JavaScript for the page) and a bridge between
+  them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
+  reads would have to become asynchronous, a large change to the core.
 - **C. JavaFX.** A mature Java desktop toolkit, but its look is old-fashioned to restyle, and it is not Kotlin-first.
 
 **Recommended: A.** One language, one build, no browser, and the look is entirely in our hands.
@@ -224,13 +225,17 @@ device by a downloaded voice model.
 
 - **A. Java's own audio, with small decoders written in Java; narration from recorded clips only.** The files play
   as they are, with no native parts, so it behaves the same on every system. Narration plays the clips an adventure
-  ships (`narration/`); a scene without one is not read aloud. No download, no voice model.
+  ships (`narration/`). What the player loses against today: a scene without a clip is not read aloud (today the
+  app reads it with the voice model), and the narrator picker offers only the voices clips were recorded in (the
+  shipped clips are one voice, `af_heart`). No download, no voice model.
 - **B. A, and narration made on the device too.** The voice model runs inside the app, as today. About 100 MB more
   (downloaded once), and one more native runtime to keep working on three systems.
 - **C. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool (today `npm run narrate`).
+of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
+(#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
+after it.
 
 ## Decision 12. How D&D's views reach the UI
 
@@ -278,7 +283,8 @@ menu on the map (`23`).
 - **A. The platform installers, built on each OS.** Compose's own packaging makes a DMG on macOS, an MSI on Windows
   and DEB and RPM packages on Linux, each built by CI on that OS. Free; no automatic updates.
 - **B. A packaging service** (Hydraulic Conveyor) that builds all three from one machine and updates the app
-  automatically. Free for open-source projects; one more tool.
+  automatically. A paid tool, with a free licence offered to some open-source projects (to be checked before
+  choosing it); one more tool.
 
 **Recommended: A** now; B if automatic updates are wanted later.
 

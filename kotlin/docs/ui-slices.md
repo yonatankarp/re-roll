@@ -74,9 +74,10 @@ it.
 - **A. Compose Multiplatform for desktop.** Kotlin all the way down, the same language as the game, one build. A
   real desktop window on macOS, Windows and Linux. Everything is drawn by us, so the parchment look is fully ours.
   Costs: today's CSS is redrawn by hand; the app ships its own Java runtime (about 80 to 120 MB).
-- **B. Keep a web page in a window** (today's HTML and CSS, the game compiled to JavaScript or WebAssembly). Reuses
-  today's look, but keeps two languages and a webview per OS, and the Kotlin game would have to run in the browser
-  (blocking file reads become asynchronous: a large change to the core).
+- **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
+  two languages (Kotlin for the game, TypeScript or Kotlin compiled to JavaScript for the page) and a bridge between
+  them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
+  reads would have to become asynchronous, a large change to the core.
 - **C. JavaFX.** A mature Java desktop toolkit, but its look is old-fashioned to restyle, and it is not Kotlin-first.
 
 **Recommended: A.** One language, one build, no browser, and the look is entirely in our hands.
@@ -244,13 +245,17 @@ device by a downloaded voice model.
 
 - **A. Java's own audio, with small decoders written in Java; narration from recorded clips only.** The files play
   as they are, with no native parts, so it behaves the same on every system. Narration plays the clips an adventure
-  ships (`narration/`); a scene without one is not read aloud. No download, no voice model.
+  ships (`narration/`). What the player loses against today: a scene without a clip is not read aloud (today the
+  app reads it with the voice model), and the narrator picker offers only the voices clips were recorded in (the
+  shipped clips are one voice, `af_heart`). No download, no voice model.
 - **B. A, and narration made on the device too.** The voice model runs inside the app, as today. About 100 MB more
   (downloaded once), and one more native runtime to keep working on three systems.
 - **C. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool (today `npm run narrate`).
+of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
+(#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
+after it.
 
 ### Decision 12. How D&D's views reach the UI
 
@@ -298,7 +303,8 @@ menu on the map (`23`).
 - **A. The platform installers, built on each OS.** Compose's own packaging makes a DMG on macOS, an MSI on Windows
   and DEB and RPM packages on Linux, each built by CI on that OS. Free; no automatic updates.
 - **B. A packaging service** (Hydraulic Conveyor) that builds all three from one machine and updates the app
-  automatically. Free for open-source projects; one more tool.
+  automatically. A paid tool, with a free licence offered to some open-source projects (to be checked before
+  choosing it); one more tool.
 
 **Recommended: A** now; B if automatic updates are wanted later.
 
@@ -338,8 +344,9 @@ slice that builds its screen.
   death saves show their count (`45`).
 - **Captions that match the moment**: the map's "Click a square to move" only when a move is offered (`20`, `45b`,
   `46`).
-- **Rest only where it makes sense**: the Rest button is shown when a rest is on offer, not on the creation screen or
-  at full health in the first scene (`05`, `15`).
+- **Rest only when one is offered**: the Rest button shows if and only if the session offers a rest (today it shows,
+  greyed, on the creation screen, `05`). Whether D&D should offer a rest at full health in the first scene (`15`) is a
+  rules question for the D&D track (4.3), not the UI's.
 - **Drawers sized to their content**, not full-height panels with one line in them (`08`, `12`).
 - **Cards show what a player chooses by**: an adventure's blurb, length and level on the menu (`01`); portraits where
   the content has them (`07`).
@@ -358,7 +365,8 @@ black-box adapter and the UI read the same members and the `shown` goldens of th
 ### 4.1 New `Session` members
 
 Story-side members are filled by `domain/run` and need no rule system. System-side members are filled through a new
-typed driven port, `SystemView<S, F, R, E, V>`, held by `BoundTable` exactly as `SaveFormat` is and bound in the
+typed driven port, `SystemView`, generic in the system's types it reads (the encounter among them, for the board's
+map), held by `BoundTable` exactly as `SaveFormat` is and bound in the
 composition root's one line per system. Its view types are plain data in a new `application` package, `shown`, with no
 rule system's name in them. D&D implements it in a new driven adapter, `adapters/output/dnd-view` (depending on
 `plugins/dnd` and `application`); d6 implements it beside `D6Files` and `D6Json` in `fixtures/system-d6-files`, saying
@@ -412,6 +420,10 @@ Java's own preferences store (`java.util.prefs`), which works the same on every 
 - **Slice 28's format holds a save's card** (4.2), so U3 can list saves without resuming each one.
 - **The composition root's one line per system takes a `SystemView`** beside its files and JSON seams (31 for d6,
   with d6's silent view; the D&D root for D&D).
+- **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
+  track's call, as a recorded deliberate difference if it changes.
+- **A Kotlin narration tool**, if decision 11 is A: it makes an adventure's recorded clips ahead of time, as
+  `npm run narrate` does today, before the old app is deleted (#240). The Later list's "Tooling" holds it.
 - **The D&D track owes three things the UI needs and no plan names yet**: `DndJson`, the D&D `SystemJson` (without it
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
   line. They are D&D's because they read D&D's state.
@@ -472,14 +484,15 @@ view-model library (decisions 3 and 4).
 ## 6. The slices
 
 The critical path is: the look first (U0, now), a d6 adventure playable in a window as soon as content can be read
-(U1, U2, after engine slices 26 and 27), saves (U3, after 28 and 29), the rest of the shell (U4 to U6), then D&D:
+and a table can be built (U1 after engine slice 27; U2 after 29, since a `BoundTable` cannot be made without a
+`SaveFormat`, and the only one today is a test fake), the saves screens right after (U3), the rest of the shell (U4 to U6), then D&D:
 its views drawn against recorded data while the D&D track finishes (U7 to U9), wired to the real D&D game when D13 to
 D30 and the D&D adapters land (U10), and the book features last (U11, U12).
 
 ```
- this Mac:  U0 ─┬─ (26, 27) ─ U1 ─ U2* ─ (28, 29) ─ U3 ─ U4 ─ U5 ─ U6 ─ U7 ─┬─ U8 ─┬─ U10** ─ U11 ─ U12
-                │                    └──────────────── U6 can follow U2 ──┘  └─ U9 ─┘    ^
- D&D Mac:       └ D13 … D30, D29's file adapter, DndJson, dnd-view, D&D root ───────────────┘
+ this Mac:  U0 ─┬─ (26 ‖ 28) ─ 27 ─ U1 ─ 29 ─ U2* ─ U3 ─ U4 ─ U5 ─ U6 ─ (30, 31) ─ U7 ─┬─ U8 ─┬─ U10** ─ U11 ─ U12
+                │                                                                     └─ U9 ─┘    ^
+ D&D Mac:       └ D13 … D30, D29's file adapter, DndJson, dnd-view, D&D root ──────────────────────────┘
  *  first playable window (d6)
  ** parity with today's app for the shipped adventures
 ```
@@ -491,8 +504,8 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 |---|---|---|---|---|---|
 | U0 | The look and the frame | nothing new | **now** | this | screenshots |
 | U1 | Menu and setup | 26, 27; `ListAdventures` cards, `SettingsFor`, `ReadPicture` | after 27 | this | screenshots |
-| U2 | The game screen: a d6 adventure in a window | U1; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `app/desktop` | after U1 | this | **a build to play** |
-| U3 | Saves | 28, 29; `ListSaves`, `DeleteSave`, `Autosave`, `RestartRun`, save cards | after 29 | this | a build |
+| U2 | The game screen: a d6 adventure in a window | U1, 28, 29; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `app/desktop` | after U1 and 29 | this | **a build to play** |
+| U3 | Saves | U2; `ListSaves`, `DeleteSave`, `Autosave`, `RestartRun`, save cards | after U2 | this | a build |
 | U4 | The journal, notices and errors | U2; `story`, `leads` | after U2 | this | screenshots |
 | U5 | Sound and preferences | U2; `ReadSound`, the narration index | after U2 | this | a build |
 | U6 | Installers for three systems | U2 | after U2 | this | installers |
@@ -509,7 +522,8 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
   top bar with text size, the screen stack (decision 4), a drawer and a confirmation component; the state-holder
   pattern; Compose UI tests and the Roborazzi pipeline with Linux CI baselines. The one screen is the menu's shelf,
   drawn from `ListAdventures` with a fake `ContentSource` in tests (ids only until U1).
-- **Not**: `app/desktop` (nothing to wire before 26 and 27; no throwaway root).
+- **Not**: `app/desktop` (nothing to wire before 26 to 29: content, and a save format to build a table with; no
+  throwaway root).
 - **Owner gets**: the menu and the frame rendered, beside `01-menu`; the colour and type sheet (one picture of every
   colour, font and heading style).
 - **Owner's question**: none, beyond decisions 1 to 5.
@@ -524,6 +538,8 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 
 ### U2. The game screen: a d6 adventure in a window
 
+- **Needs 29**: the composition root's d6 line builds each table with `JsonSaveFormat(D6Json)`; no stand-in format
+  is made for the window.
 - **Scope**: `app/desktop` with `main`, a window (decision 6) and the composition root for d6 (the d6 fixture packs
   as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7):
   the scene's painting, its text, what was told, the choices by click and number key, a refused answer said in plain
@@ -612,7 +628,9 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 
 ## 7. Ownership and parallel work
 
-- **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now, beside 26.
+- **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
+  (28 needs only 23), then 27 and 29, so the first playable build (U2) comes right after 29. 30 and 31 can follow the
+  shell slices, since no screen needs the bot.
 - **The D&D Mac** runs D13 to D30 and owes `DndJson`, `adapters/output/dnd-view` and the D&D root (4.3). It can build
   `dnd-view` member by member as U7 to U9 define the `shown` types, against the recorded fixtures.
 - **Shared hot spots**: `Session` and `BoundTable` (U7, U8, U9 and the D&D Mac), the composition roots, `kotlin/CLAUDE.md`
@@ -654,8 +672,8 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] Owner answers decisions 1 to 14 (`ui-decisions.md`)
 - [ ] U0 The look and the frame (can start now)
 - [ ] U1 Menu and setup (after engine slices 26, 27)
-- [ ] U2 The game screen: a d6 adventure in a window — first playable build
-- [ ] U3 Saves: save, load, continue, autosave, delete, restart (after 28, 29)
+- [ ] U2 The game screen: a d6 adventure in a window — first playable build (after 28, 29: a table needs a save format)
+- [ ] U3 Saves: save, load, continue, autosave, delete, restart
 - [ ] U4 The journal, notices and errors
 - [ ] U5 Sound, narration clips and preferences
 - [ ] U6 Installers for macOS, Windows and Linux
@@ -667,7 +685,9 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U12 Parity sweep and the black-box gate
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
-format holds a save's card; the D&D track owes `DndJson`, `adapters/output/dnd-view` and the D&D composition root.
+format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
+`DndJson`, `adapters/output/dnd-view` and the D&D composition root; a Kotlin narration tool is owed before #240 if
+narration stays clip-only.
 
 Constraints carried over from the current app: it must not depend on any one OS; the look stays a Player's Handbook
 page (parchment, the Solbera fonts, a leather top bar), improved where today's screens are weak; every player action
