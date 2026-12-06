@@ -6,6 +6,11 @@ The classes of `com.yonatankarp.reroll.dnd.system`, in `plugins/dnd`. Generated 
 
 ```mermaid
 classDiagram
+    class `AttackRolled` {
+        +edge: Edge
+        +report: DndEvent.RollReported
+        +target: ActorId
+    }
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
         +options: List#lt;Option#gt;
@@ -19,6 +24,14 @@ classDiagram
     }
     class `DndFrame` {
         <<sealed interface>>
+    }
+    class `DndFrame.ApplyHit` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +critical: Boolean
+        +edge: Edge
+        +target: ActorId
     }
     class `DndFrame.AttackRoll` {
         <<data>>
@@ -164,6 +177,7 @@ classDiagram
         +choices: List#lt;TurnChoice#gt;
     }
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`

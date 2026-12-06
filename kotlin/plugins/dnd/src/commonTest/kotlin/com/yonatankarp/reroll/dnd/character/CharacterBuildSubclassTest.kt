@@ -13,7 +13,10 @@ class CharacterBuildSubclassTest {
     @Test
     fun `the champion at level 3 gains improved critical after what its feats give`() {
         // Given
-        val expected = listOf(Passive.ArmorClassInArmor(1), Passive.ProficiencyToInitiative, Passive.CriticalRange(face(19)))
+        val expected = listOf(
+            Passive.SavageAttacker, Passive.ArmorClassInArmor(1), Passive.ProficiencyToInitiative,
+            Passive.CriticalRange(face(19)),
+        )
 
         // When
         val actual = fighterPregen(3).built().passives

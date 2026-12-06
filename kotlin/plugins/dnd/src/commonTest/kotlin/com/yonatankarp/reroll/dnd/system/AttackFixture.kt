@@ -1,11 +1,16 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.damage.damageResponse
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -66,15 +71,61 @@ val IRONCLAD = Monster(
     null,
     initiative = 2,
     speed = 30,
+    damageResponse = DamageResponse.None,
+    advantageDamage = DiceExpression.of("1d4"),
 )
 
-/** The rules of a run with the SRD's pregens, monsters and gear, and the ironclad and the Avatar of Death besides. */
+/**
+ * A goblin warrior made up with [response] for its defences, [hp] Hit Points and a Scimitar dealing [damage], under
+ * `test:monster/<name>`.
+ */
+private fun aGoblinWarriorWith(
+    response: DamageResponse = DamageResponse.None,
+    hp: Int = 10,
+    damage: List<Damage> = listOf(printed("1d6", 2, DamageType.Slashing)),
+) = Monster(
+    15, hp, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
+    listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)))),
+    null,
+    initiative = 2,
+    speed = 30,
+    damageResponse = response,
+    advantageDamage = DiceExpression.of("1d4"),
+)
+
+fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
+
+private val SLASHING = setOf(DamageType.Slashing)
+
+/** Goblin warriors made up with defences or other damage, under their test ids. */
+val MADE_UP_GOBLINS = mapOf(
+    "two-part" to aGoblinWarriorWith(
+        damage = listOf(printed("1d6", 2, DamageType.Slashing), printed("1d4", null, DamageType.Poison)),
+    ),
+    "same-type" to aGoblinWarriorWith(
+        damage = listOf(printed("1d6", 2, DamageType.Slashing), printed("1d4", null, DamageType.Slashing)),
+    ),
+    "weak" to aGoblinWarriorWith(
+        damage = listOf(
+            printed("1d4", -3, DamageType.Slashing), printed("1d4", -3, DamageType.Slashing),
+            printed("1d6", null, DamageType.Poison),
+        ),
+    ),
+    "slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING)),
+    "slash-vulnerable" to aGoblinWarriorWith(damageResponse(vulnerabilities = SLASHING)),
+    "slash-immune" to aGoblinWarriorWith(damageResponse(immunities = SLASHING)),
+    "resist-and-vulnerable" to aGoblinWarriorWith(damageResponse(resistances = SLASHING, vulnerabilities = SLASHING)),
+    "slash-absorbing" to aGoblinWarriorWith(damageResponse(absorbs = SLASHING), hp = 30),
+    "necrotic-resistant" to aGoblinWarriorWith(damageResponse(resistances = setOf(DamageType.Necrotic)), hp = 60),
+).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
+
+/** The rules of a run with the SRD's pregens, monsters and gear, the ironclad, the Avatar of Death and goblins made up with defences. */
 val ARENA_RULES = DndSystem(
     when (
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath),
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS,
         )
     ) {
         is Rulebook.Result.Built -> result.rulebook

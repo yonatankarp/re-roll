@@ -140,7 +140,7 @@ class CharacterBuild private constructor(
     /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
     val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
         when (passive) {
-            is Passive.ArmorClassInArmor, is Passive.CriticalRange -> 0
+            is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker -> 0
             Passive.ProficiencyToInitiative -> proficiency
         }
     }

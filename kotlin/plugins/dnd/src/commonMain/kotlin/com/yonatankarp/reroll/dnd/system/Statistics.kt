@@ -2,9 +2,14 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Character
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -52,6 +57,35 @@ internal val Actor.criticalFrom: D20Face
     get() = build?.passives.orEmpty().mapNotNull { passive ->
         when (passive) {
             is Passive.CriticalRange -> passive.from
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative -> null
+            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker -> null
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
+
+/** Its maximum Hit Points: its character's, or its stat block's. */
+internal fun Actor.maxHp(rulebook: Rulebook): Int = build?.maxHp ?: statBlock(rulebook).stats().maxHp
+
+/**
+ * How it takes damage: a stat block's printed defences, none for a character so far, and Resistance to everything
+ * while Petrified.
+ */
+internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
+    val own = if (build != null) DamageResponse.None else statBlock(rulebook).damageResponse
+    return if (has(Condition.Petrified)) own.resistingAll() else own
+}
+
+/** What its damage formulas read: its stat block's numbers, or its character's. */
+internal fun Actor.numbers(rulebook: Rulebook): Numbers {
+    val character = character(rulebook) ?: return statBlock(rulebook).stats()
+    val build = checkNotNull(build)
+    return object : Numbers {
+        override val abilities = build.abilities
+        override val proficiency = build.proficiency
+        override val spellSaveDc = character.spellSaveDc
+
+        override fun classLevel(characterClass: ContentId): Int =
+            build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
+
+        // No class's scaling table is read yet: a weapon's or a spell's damage reads only an ability's modifier.
+        override fun scaling(key: ScalingKey): Int? = null
+    }
+}

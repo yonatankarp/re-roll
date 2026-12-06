@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -109,6 +110,10 @@ class DndSystem(private val rulebook: Rulebook) :
             next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target))),
         )
         is DndFrame.KeepTheMiss -> SystemResult()
+        is DndFrame.ApplyHit -> SystemResult(
+            events = state.hit(frame.attacker, frame.action, frame.target, frame.critical, frame.edge, rulebook, dice),
+            next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
+        )
         DndFrame.EndTurn -> endTurn(state)
         DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
     }
@@ -180,23 +185,29 @@ class DndSystem(private val rulebook: Rulebook) :
         if (actor.isIncapacitated) emptyList() else actor.attacks(state, rulebook)
 
     /**
-     * The attack roll, reported; the hit it may be is on the report, for what follows to read. The player missing with
-     * Heroic Inspiration is asked whether to spend it on a reroll.
+     * The attack roll, reported. A hit is dealt next, at whoever the attack went to; the player missing with Heroic
+     * Inspiration is asked whether to spend it on a reroll.
      */
     private fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, dice: Dice): Result {
-        val report = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
+        val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
             ?: return SystemResult()
+        val report = rolled.report
         val reported = listOf(Occurrence.Own(report))
-        val attacker = state.actors.getValue(frame.attacker)
-        if (report.success || attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
-            return SystemResult(events = reported)
-        }
-        // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
-        val target = when (val against = report.against) {
-            is DndEvent.RollReported.Against.Attack -> against.target
+        val outcome = when (val against = report.against) {
+            is DndEvent.RollReported.Against.Attack -> against.outcome
             is DndEvent.RollReported.Against.Check -> error("An attack roll is reported against its target")
         }
-        val missed = MissedAttack(frame.attacker, frame.action, target)
+        when (outcome) {
+            is AttackOutcome.Hit -> {
+                val hit = DndFrame.ApplyHit(frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge)
+                return SystemResult(events = reported, next = listOf(Next.Run(hit)))
+            }
+            AttackOutcome.Miss -> Unit
+        }
+        val attacker = state.actors.getValue(frame.attacker)
+        if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) return SystemResult(events = reported)
+        // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
+        val missed = MissedAttack(frame.attacker, frame.action, rolled.target)
         val asked = Decision(
             "dnd5.5e:inspiration:${attacker.id.value}",
             attacker.id,

@@ -74,12 +74,16 @@ class AttackTurnTest {
     }
 
     @Test
-    fun `an attack played through is the action spent and the roll reported`() {
-        // Given
-        val expected = listOf(SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT))
+    fun `an attack played through is the action spent, the roll reported and the hit dealt`() {
+        // Given: Savage Attacker rolls the longsword's d8 twice, 3 and 5, and keeps the 5, plus 3
+        val expected = listOf(
+            SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT),
+            Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("savage-attacker"))),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 8, critical = false, massive = false)),
+        )
 
         // When
-        val actual = aFighterBesideAGoblin().answered(Option.Id("weapon:srd52:item/longsword|goblin"), 12).first
+        val actual = aFighterBesideAGoblin().answered(Option.Id("weapon:srd52:item/longsword|goblin"), 12, 3, 5).first
 
         // Then
         assertEquals(expected, actual)
@@ -92,10 +96,11 @@ class AttackTurnTest {
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Action)),
             reported(GOBLIN, 16, 20, PLAYER, 19, A_HIT),
+            Occurrence.Own(DndEvent.Damaged(PLAYER, 6, critical = false, massive = false)),
         )
 
         // When
-        val actual = fight.answered(Option.Id("monster:0|player"), 16).first
+        val actual = fight.answered(Option.Id("monster:0|player"), 16, 4).first
 
         // Then
         assertEquals(expected, actual)
@@ -105,10 +110,13 @@ class AttackTurnTest {
     fun `a cantrip spends the action and nothing more`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 10), aGoblin() to Square(5, 4))
-        val expected = listOf(SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT))
+        val expected = listOf(
+            SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 7, critical = false, massive = false)),
+        )
 
         // When
-        val actual = fight.answered(Option.Id("spell:srd52:spell/fire-bolt|goblin"), 12).first
+        val actual = fight.answered(Option.Id("spell:srd52:spell/fire-bolt|goblin"), 12, 7).first
 
         // Then
         assertEquals(expected, actual)
@@ -137,7 +145,7 @@ class AttackTurnTest {
         val expected = "dnd5.5e:turn:player:1:b10"
 
         // When
-        val after = moved.answered(Option.Id("weapon:srd52:item/longsword|goblin"), 12).second
+        val after = moved.answered(Option.Id("weapon:srd52:item/longsword|goblin"), 12, 3, 5).second
         val actual = requireNotNull(ARENA_RULES.nextDecision(after)).id
 
         // Then

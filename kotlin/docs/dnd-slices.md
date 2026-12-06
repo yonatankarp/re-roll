@@ -2001,6 +2001,60 @@ two damage parts with different types resisted separately; the turn ends by itse
 and no square reachable.
 After D17 the two shipped encounters can be fought by plain attackers. That is the first thing worth showing.
 
+Deviations (D17a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mutate-dnd-d17a-*.out`):
+- Split: D17a is a hit dealt (`ApplyHit`); D17b is what follows the action (`afterAction`, ending a turn with nothing
+  left, multiattack's further attacks, Sneak Attack, and the shipped encounters played to their end).
+- What the oracle shows (TS `applyHit` run on fights set up by hand with scripted and seeded dice, made-up stat
+  blocks for defences and parts through the content, the attack roll's hit payload, and the shipped fights' start):
+  - A hit rolls each part's dice, all of them twice over on a Critical Hit. A stat block's `extraDamage` "when
+    advantage" (the goblin warrior's 1d4) is rolled first, only when the roll kept Advantage, and added to the first
+    part. Savage Attacker (the fighter's Soldier feat, the rogue's Versatile feat) marks `savage-attacker` once a turn
+    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too, and never on a
+    spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
+  - Each type meets the target's defences (D3's `DamageResponse`; Petrified adds Resistance to all), absorbed damage
+    heals up to the maximum unless the creature can't heal, then a party member takes the share (`max(1,
+    round(x * share))`), then `damaged(amount, critical, massive)`. An enemy dropping from above 0 is
+    `actorDefeated`; a party member dropping is `actorDowned`, or `actorDefeated` with `massive` when what is left over
+    past Temporary Hit Points and Hit Points is at least its maximum (reckoned per type, after the share).
+  - `applyHit` queues `checkCombatEnd` (and `masteryHit`, D19); after a fight has ended a later check does nothing.
+- Built: the kernel's `NarrativeEvent.ActorDowned(actor)` (owner's exception, its first emitter), folded as changing
+  nothing in `domain/run`'s `Game` like `PartyDefeated`, with `ActorDownedTest` in the kernel, `GameSystemEventsTest`
+  told it too, and the story test fixture's fold; `DndFrame.ApplyHit(attacker, action, target, critical, edge)`, queued
+  by the attack roll on a hit at whoever the attack went to with the edge it kept (D16b had left the hit on the report
+  alone; the extra die needs the edge, so a frame carries it); `system/Hit.kt` (`hit`, `dealt`); `Monster`'s
+  `damageResponse` and `advantageDamage` (a stat block's printed resistance, vulnerability, immunity and absorb
+  passives, and its `extraDamage` "when advantage"); `DamageResponse.None` and `resistingAll`; `Passive.SavageAttacker`;
+  the character's damage `Numbers` (`Actor.numbers`), a stopgap reading the build's abilities and proficiency with no
+  class scaling (D5/D9a still owe a full one, with Second Wind); `Actor.maxHp` and `damageResponse`.
+- Deliberate differences and choices:
+  - A spell attack is told from a weapon attack by its `Cast` id (only weapons and spells make a character's attacks).
+  - The fight's lowered share is not carried: TS weighs `combat.damageToParty` as a fight starts with worth.ts's
+    judge, and lowers it in every shipped fight for every pregen and difficulty (roadside: fighter 0.15/0.6/0.75 on
+    Story/Normal/Hard, rogue 0.059/0.236/0.295). Kotlin takes the difficulty's share. Raised with the coordinator;
+    porting the judge is owed (below), and until then a party member takes more in Kotlin than in TS in the shipped
+    fights.
+  - Not played on a hit, each with its slice: Sneak Attack and the rogue's other extra dice (D17b), weapon mastery
+    (`masteryHit`, D19), riders such as Ray of Frost's speed and Guiding Bolt's Advantage (D21), Concentration saves
+    (no effect needs Concentration yet; D21, with `concentrationDc` as a `Dc`), and everything TS's `landHit` and
+    `dealEvents` check that no modelled creature has (Undead Fortitude, Relentless Endurance, Warding Bond, reactions
+    to damage).
+  - The rogue fixture now answers its Versatile feat, Savage Attacker, which the earlier fixture left out as reading
+    nothing; the build's passives list it first for the fighter, from its background.
+- Tests: 67 new in `HitDamageTest` (17), `HitDroppingTest` (17), `HitShareTest` (7), `HitDefencesTest` (9),
+  `HitHandedOnTest` (7), `HitPartsTest` (8) and `HitSeededTest` (2), and `ActorDownedTest` (2) in the kernel. D16b's
+  `AttackTurnTest` and `InspirationRerollTest`, and D9a's and D16a's passive lists, now expect the hit dealt and Savage
+  Attacker.
+- Mutation: 44 mutants against D17a's own test classes, the control (D15's run-up) surviving; 42 killed and one
+  equivalent: Savage Attacker on every part of an attack, since no character attack modelled has more than one part.
+  Two more in the kernel and the run's fold (an `ActorDowned` alike for any actor; being told one clearing the stack),
+  both killed by `ActorDownedTest` and `GameSystemEventsTest`. Every new test kills at least one.
+
+Owed by later slices (from D17a):
+- The fight's lowered damage share as it starts (`damageToPartyFor`, worth.ts's judge): D20 with the tactics' worth,
+  unless the coordinator pulls it forward. D17b: Sneak Attack, `afterAction`, multiattack. D19: mastery. D21: riders,
+  Concentration.
+
 **D18. Opportunity attacks and the common actions.** Size M.
 Scope: leaving a foe's reach provokes; Dash, Disengage, Dodge, Help, Hide (the plain DC 15 form), Stabilise,
 Stand up; picking up and the Flee choice with its escape.

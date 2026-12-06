@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -38,6 +39,7 @@ private fun theWizardExhausted(levels: Int) =
 /** A made-up stat block: a goblin warrior at 4 Hit Points whose printed Initiative is -1 for all its Dexterity +2. */
 private val SLOWPOKE = Monster(
     15, 4, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, emptyList(), null, initiative = -1, speed = 30,
+    damageResponse = DamageResponse.None, advantageDamage = null,
 )
 private val SLOWPOKE_ID = requireNotNull(ContentId.parse("test:monster/slowpoke"))
 

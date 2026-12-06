@@ -22,6 +22,10 @@ class DamageResponse(
      * the adjustments come first and can't take it below 0, then Resistance halves it rounded down, then
      * Vulnerability doubles it.
      */
+    /** These defences with Resistance to every type of damage besides, as a Petrified creature has. */
+    fun resistingAll(): DamageResponse =
+        DamageResponse(adjustments, DamageType.entries.toSet(), vulnerabilities, immunities, absorbs)
+
     fun taken(amount: Int, type: DamageType): DamageTaken {
         if (type in absorbs) return DamageTaken.Healed(maxOf(0, amount))
         if (type in immunities) return DamageTaken.Hurt(0)
@@ -29,5 +33,10 @@ class DamageResponse(
         if (type in resistances) total = halved(total)
         if (type in vulnerabilities) total *= 2
         return DamageTaken.Hurt(total)
+    }
+
+    companion object {
+        /** No defences at all. */
+        val None = DamageResponse(emptyList(), emptySet(), emptySet(), emptySet(), emptySet())
     }
 }

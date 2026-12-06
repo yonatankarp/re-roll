@@ -28,9 +28,13 @@ classDiagram
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
     }
+    class `Passive.SavageAttacker` {
+        <<data object>>
+    }
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.SavageAttacker`
     `Feat` --> `Feature` : grant
     `Feature` --> `Passive` : passives
 ```

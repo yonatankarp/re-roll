@@ -79,8 +79,8 @@ class CharacterBuildFeaturesTest {
 
     @Test
     fun `a feat answered gives the build what its features do`() {
-        // Given: the fighter's Defense, then Alert
-        val expected = listOf(Passive.ArmorClassInArmor(1), Passive.ProficiencyToInitiative)
+        // Given: the Soldier's Savage Attacker, then the fighter's Defense, then Alert
+        val expected = listOf(Passive.SavageAttacker, Passive.ArmorClassInArmor(1), Passive.ProficiencyToInitiative)
 
         // When
         val actual = fighterPregen(1).built().passives

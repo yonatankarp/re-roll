@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
@@ -17,7 +18,7 @@ class MonsterTest {
         proficiency: Int = 2,
     ) = Monster(
         armorClass, hp, abilityScores(dexterity = dexterity, constitution = constitution), proficiency, 1, emptyList(),
-        null, initiative = 0, speed = 30,
+        null, initiative = 0, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null,
     )
 
     @Test
@@ -120,7 +121,10 @@ class MonsterTest {
     fun `the monster keeps the actions it was given`() {
         // Given: a commoner's club, and a second attack added to the list after the monster is made
         val actions = mutableListOf(action("Club", 2, 5, printed("1d4", null, DamageType.Bludgeoning)))
-        val monster = Monster(10, 4, abilityScores(), 2, 1, actions, null, initiative = 0, speed = 30)
+        val monster = Monster(
+            10, 4, abilityScores(), 2, 1, actions, null, initiative = 0, speed = 30,
+            damageResponse = DamageResponse.None, advantageDamage = null,
+        )
         actions += action("Fire", 9, 5, printed("1d6", null, DamageType.Fire))
         val expected = listOf(place(0))
 

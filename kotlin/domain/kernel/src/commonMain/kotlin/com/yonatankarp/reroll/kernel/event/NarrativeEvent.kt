@@ -7,6 +7,9 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 sealed interface NarrativeEvent {
     data class ActorDefeated(val actor: ActorId) : NarrativeEvent
 
+    /** A party member dropped to 0 Hit Points: out of the fight, though not dead. */
+    data class ActorDowned(val actor: ActorId) : NarrativeEvent
+
     data class EncounterStarted(val encounter: Encounter.Id) : NarrativeEvent
 
     data class EncounterEnded(val encounter: Encounter.Id, val outcome: Encounter.Outcome) : NarrativeEvent

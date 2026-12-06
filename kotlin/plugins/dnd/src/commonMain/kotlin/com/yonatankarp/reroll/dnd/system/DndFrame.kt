@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
@@ -22,6 +23,18 @@ sealed interface DndFrame : SystemFrame {
 
     /** [attacker] makes an attack roll with its [action] at [target]. */
     data class AttackRoll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+
+    /**
+     * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
+     * Disadvantage did not cancel it).
+     */
+    data class ApplyHit(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val critical: Boolean,
+        val edge: Edge,
+    ) : DndFrame
 
     /** [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again. */
     data class Reroll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame

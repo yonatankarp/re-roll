@@ -5,14 +5,17 @@ import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its
  * Multiattack makes, its actions in the order printed, each an attack, its [text] as printed, which its
- * Multiattack sentence is read from, its printed [initiative], which need not be its Dexterity modifier, and its
- * walking [speed] in feet.
+ * Multiattack sentence is read from, its printed [initiative], which need not be its Dexterity modifier, its
+ * walking [speed] in feet, how it takes damage ([damageResponse]), and the dice its hits deal besides when the attack
+ * roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4.
  */
 class Monster(
     private val armorClass: Int,
@@ -24,6 +27,8 @@ class Monster(
     private val text: String?,
     val initiative: Int,
     val speed: Int,
+    val damageResponse: DamageResponse,
+    val advantageDamage: DiceExpression?,
 ) {
     private val actions: List<Action> = actions.toList()
 

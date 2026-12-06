@@ -11,6 +11,8 @@ classDiagram
         +type: DamageType
     }
     class `DamageResponse` {
+        +None: DamageResponse$
+        +resistingAll() DamageResponse
         +taken(amount: Int, type: DamageType) DamageTaken
     }
     class `DamageTaken` {

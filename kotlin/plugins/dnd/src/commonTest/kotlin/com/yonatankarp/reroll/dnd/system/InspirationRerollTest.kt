@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -116,10 +117,11 @@ class InspirationRerollTest {
     }
 
     @Test
-    fun `an inspired player who hits is asked nothing`() {
+    fun `an inspired player who hits is asked nothing, and the hit is dealt`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = nothingNext(reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT))
+        val expected = listOf(reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT)) to
+            listOf(Next.Run(DndFrame.ApplyHit(PLAYER, LONGSWORD, GOBLIN, critical = false, edge = Edge.None)))
 
         // When
         val actual = fight.swingAt(GOBLIN, 12).shown()

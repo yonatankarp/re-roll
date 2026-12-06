@@ -10,6 +10,9 @@ sealed interface Passive {
     /** The proficiency bonus added to Initiative, as Alert's. */
     data object ProficiencyToInitiative : Passive
 
+    /** Once a turn, a weapon's damage dice are rolled twice and the higher kept, as the Savage Attacker feat's. */
+    data object SavageAttacker : Passive
+
     /** Attack rolls land as Critical Hits on a d20 of [from] or more, as Improved Critical's 19. */
     data class CriticalRange(val from: D20Face) : Passive
 }

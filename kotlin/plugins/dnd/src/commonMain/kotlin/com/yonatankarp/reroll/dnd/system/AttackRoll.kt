@@ -31,7 +31,7 @@ internal fun DndState.attackRoll(
     target: ActorId,
     rulebook: Rulebook,
     dice: Dice,
-): DndEvent.RollReported? {
+): AttackRolled? {
     if (combat == null) return null
     val attacking = actors.getValue(attacker)
     if (attacking.isDead || attacking.isDown) return null
@@ -52,7 +52,8 @@ internal fun DndState.attackRoll(
     val disadvantage = crowded || longRange || (aimed.has(Condition.Prone) && !close) ||
         attacking.grappledAwayFrom(aimed) || HAMPERING.any(attacking::has) || attacking.frightenedInSight(this) ||
         attacking.has(Condition.Blinded) || aimed.has(Condition.Invisible)
-    val natural = dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural
+    val edge = Edge.of(advantage, disadvantage)
+    val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
     val total = natural.value + attack.bonus - EXHAUSTION_PENALTY * attacking.exhaustion.levels
     val armorClass = aimed.armorClass(rulebook) + coverAgainst(attacking, aimed).acBonus
     val critical = natural >= attacking.criticalFrom
@@ -63,8 +64,11 @@ internal fun DndState.attackRoll(
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome)
-    return DndEvent.RollReported(attacker, natural, total, against)
+    return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge)
 }
+
+/** An attack roll made: its [report], the creature it went to, and the edge it was rolled with. */
+internal class AttackRolled(val report: DndEvent.RollReported, val target: ActorId, val edge: Edge)
 
 /** The creatures on the other side from [actor] in the fight, in the Initiative order. */
 private fun DndState.foesOf(actor: Actor): List<Actor> =

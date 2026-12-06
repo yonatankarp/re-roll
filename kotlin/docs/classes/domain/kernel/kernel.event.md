@@ -13,6 +13,10 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `NarrativeEvent.ActorDowned` {
+        <<data>>
+        +actor: ActorId
+    }
     class `NarrativeEvent.EncounterEnded` {
         <<data>>
         +encounter: Encounter.Id
@@ -43,6 +47,7 @@ classDiagram
         <<interface>>
     }
     `NarrativeEvent` <|.. `NarrativeEvent.ActorDefeated`
+    `NarrativeEvent` <|.. `NarrativeEvent.ActorDowned`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
