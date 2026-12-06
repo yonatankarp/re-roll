@@ -129,7 +129,8 @@ class SettleOrderTest {
     @Test
     fun `what the rule system wants at the start of an encounter runs before the story waits for its end`() {
         // Given
-        val deal = Next.Run(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Victory))))))
+        val deal =
+            Next.Run(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Victory))))))
         val game = Game(Croupier(onStart = Call(listOf(STARTED_BRAWL), listOf(deal))), casino)
         val floor = game.started("chips")
         val expected = listOf(
@@ -140,7 +141,13 @@ class SettleOrderTest {
             rolled(RngState(1799224640, -1612939641, 335282158, -1750840188), 6 to 1),
             system(Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id("brawl")))),
             pushed(afterEncounter("brawl", setFlag("brawled"), goto("bar"))),
-            pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Victory))), listOf())))),
+            pushed(
+                Stacked.System(
+                    CroupierFrame.Deal(
+                        Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Victory))), listOf()),
+                    ),
+                ),
+            ),
             popped,
             system(Occurrence.Told(ended("brawl", Encounter.Outcome.Victory))),
             popped,
@@ -169,7 +176,8 @@ class SettleOrderTest {
     @Test
     fun `an opening for the game master gives the director a turn once all that follows is done`() {
         // Given
-        val croupier = Croupier(onCheck = Call(listOf(OPENING, MARKED), listOf(A_COUNT)), checksComeOut = Outcomes.Key("miss"))
+        val croupier =
+            Croupier(onCheck = Call(listOf(OPENING, MARKED), listOf(A_COUNT)), checksComeOut = Outcomes.Key("miss"))
         val game = Game(croupier, casino)
         val floor = game.started("chips")
         val expected = listOf(
@@ -178,6 +186,52 @@ class SettleOrderTest {
             rolled(RngState(-1617719112, -1277427874, -1602140214, -1750840187), 6 to 1, 6 to 3),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
             system(Occurrence.Own(Marked)),
+            story(checkResolved("miss")),
+            pushed(DIRECTOR),
+            pushed(toDo(setFlag("lost"), goto("bar"))),
+            pushed(Stacked.System(CroupierFrame.Countdown(0))),
+            popped,
+            popped,
+            story(flagSet("lost")),
+            pushed(toDo(goto("bar"))),
+            popped,
+            pushed(enterScene("bar")),
+            popped,
+            story(entered("bar")),
+            pushed(DIRECTOR),
+            popped,
+            rolled(RngState(-1283321183, -1534360038, -462951229, -1750840186), 1 to 0),
+            story(beatFired("pit-boss")),
+            pushed(enterScene("office")),
+            popped,
+            story(entered("office")),
+            pushed(DIRECTOR),
+            popped,
+            popped,
+        )
+
+        // When
+        val actual = game.answered(floor, "dice").events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The croupier marks the lost roll and only then tells of an opening: the director has its turn all the same, in
+    // the same place.
+    @Test
+    fun `an opening for the game master told after another event still gives the director a turn`() {
+        // Given
+        val croupier =
+            Croupier(onCheck = Call(listOf(MARKED, OPENING), listOf(A_COUNT)), checksComeOut = Outcomes.Key("miss"))
+        val game = Game(croupier, casino)
+        val floor = game.started("chips")
+        val expected = listOf(
+            pushed(resolveChoice("floor", "dice")),
+            popped,
+            rolled(RngState(-1617719112, -1277427874, -1602140214, -1750840187), 6 to 1, 6 to 3),
+            system(Occurrence.Own(Marked)),
+            system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
             story(checkResolved("miss")),
             pushed(DIRECTOR),
             pushed(toDo(setFlag("lost"), goto("bar"))),
@@ -224,7 +278,13 @@ class SettleOrderTest {
             rolled(RngState(1799224640, -1612939641, 335282158, -1750840188), 6 to 1),
             system(Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id("brawl")))),
             pushed(afterEncounter("brawl", setFlag("brawled"), goto("bar"))),
-            pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Defeat))), listOf())))),
+            pushed(
+                Stacked.System(
+                    CroupierFrame.Deal(
+                        Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Defeat))), listOf()),
+                    ),
+                ),
+            ),
             popped,
             system(Occurrence.Told(ended("brawl", Encounter.Outcome.Defeat))),
             popped,
@@ -252,7 +312,13 @@ class SettleOrderTest {
             rolled(RngState(1799224640, -1612939641, 335282158, -1750840188), 6 to 1),
             system(Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id("brawl")))),
             pushed(afterEncounter("brawl", setFlag("brawled"), goto("bar"))),
-            pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Flee))), listOf())))),
+            pushed(
+                Stacked.System(
+                    CroupierFrame.Deal(
+                        Call(listOf(Occurrence.Told(ended("brawl", Encounter.Outcome.Flee))), listOf()),
+                    ),
+                ),
+            ),
             popped,
             system(Occurrence.Told(ended("brawl", Encounter.Outcome.Flee))),
             popped,

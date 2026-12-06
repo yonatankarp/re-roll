@@ -29,8 +29,12 @@ internal val GOBLIN = requireNotNull(ContentId.parse("d6-base:foe/goblin"))
 
 private typealias CasinoChoice = Choice<GainLuck, HasLuck, D6Check>
 
-private fun choice(id: String?, label: String, vararg effects: StoryEffect<GainLuck>, condition: Condition<HasLuck>? = null):
-    CasinoChoice = Choice.Direct(id?.let { Choice.Id.parse(it) }, label, condition, effects(*effects))
+private fun choice(
+    id: String?,
+    label: String,
+    vararg effects: StoryEffect<GainLuck>,
+    condition: Condition<HasLuck>? = null,
+): CasinoChoice = Choice.Direct(id?.let { Choice.Id.parse(it) }, label, condition, effects(*effects))
 
 private fun scene(id: String, text: String, vararg choices: CasinoChoice) =
     Scene(sceneId(id), text, emptyList(), choices.toList())
@@ -62,7 +66,10 @@ internal val casino: Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = when (
                 choice(null, "Back to the floor", goto("floor")), choice(null, "Leave", goto("street")),
                 choice(null, "Into the vault", goto("vault")),
             ),
-            scene("vault", "The vault.", choice(null, "Crack the safe", goto("street"), condition = Condition.System(HasLuck(3)))),
+            scene(
+                "vault", "The vault.",
+                choice(null, "Crack the safe", goto("street"), condition = Condition.System(HasLuck(3))),
+            ),
             scene("office", "The pit boss's office.", choice(null, "Apologise", goto("street"))),
             scene("street", "The street outside."),
         ),

@@ -47,7 +47,12 @@ internal val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = 
                 sceneId("fight"), "Arrows hiss out of the pines as the goblins rush the road.", emptyList(),
                 listOf(Choice.Direct(null, "Drive them off", null, effects(gainLuck(1), goto("safe-road")))),
             ),
-            Scene(sceneId("village"), "The elder listens, then asks who will walk the road next.", emptyList(), emptyList()),
+            Scene(
+                sceneId("village"),
+                "The elder listens, then asks who will walk the road next.",
+                emptyList(),
+                emptyList(),
+            ),
             Scene(sceneId("safe-road"), "The road is quiet again, for now.", emptyList(), emptyList()),
         ),
         listOf(Npc(Npc.Id(slug("elder")), 0, listOf(Secret.Id(slug("goblin-pact"))), null)),

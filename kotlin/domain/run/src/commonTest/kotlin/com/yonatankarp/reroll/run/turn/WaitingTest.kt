@@ -124,7 +124,8 @@ class WaitingTest {
         // Given
         val croupier = Croupier()
         val run = aRunInTheCasino()
-        val expected = Triple("scene scene:floor options bet,dice,brawl", listOf(Tally(0)), listOf(Asked(HasLuck(2), Tally(0))))
+        val expected =
+            Triple("scene scene:floor options bet,dice,brawl", listOf(Tally(0)), listOf(Asked(HasLuck(2), Tally(0))))
 
         // When
         val actual = Triple(Game(croupier, casino).pending(run).shown(), croupier.decided, croupier.asked)

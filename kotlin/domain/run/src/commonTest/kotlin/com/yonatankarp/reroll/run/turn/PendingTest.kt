@@ -18,7 +18,10 @@ class PendingTest {
         val pairs = mapOf(
             "the scene's" to (game.started("chips").pending to game.started("chips").pending),
             "the rule system's" to
-                (Pending.OfSystem(cost("roadside", "d6-base:foe/goblin")) to Pending.OfSystem(cost("roadside", "d6-base:foe/goblin"))),
+                (
+                    Pending.OfSystem(cost("roadside", "d6-base:foe/goblin")) to
+                        Pending.OfSystem(cost("roadside", "d6-base:foe/goblin"))
+                    ),
         )
         val expected = pairs.mapValues { true }
 

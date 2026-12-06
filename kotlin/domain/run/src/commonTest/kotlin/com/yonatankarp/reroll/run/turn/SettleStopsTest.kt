@@ -34,11 +34,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** The croupier's cash-in, which deals a count down from [left] once answered, waiting on the casino's floor. */
-private fun cashingInOnTheFloor(left: Int): Turn<Tally, CroupierFrame, Raise, GainLuck, Marked> {
+/** The croupier's cash-in, which deals a count down from [left] once answered, waiting in the casino's [scene]. */
+private fun cashingInOnTheFloor(
+    left: Int,
+    scene: String = "floor",
+): Turn<Tally, CroupierFrame, Raise, GainLuck, Marked> {
     val waiting = Stacked.Waiting(cashIn(Call(next = listOf(Next.Run(CroupierFrame.Countdown(left))))))
     val onTheFloor = GameState(
-        RngState.fromSeed("chips:play"), listOf(waiting), casino.begin().apply(entered("floor")), Tally(0),
+        RngState.fromSeed("chips:play"), listOf(waiting), casino.begin().apply(entered(scene)), Tally(0),
     )
     return Turn(onTheFloor, emptyList(), Pending.OfSystem(waiting.decision))
 }
@@ -136,7 +139,24 @@ class SettleStopsTest {
         val expected = "The game did not settle within 10000 steps. A handler is probably looping."
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { game.answered(cashingInOnTheFloor(9_998), "cash-in") }.message
+        val actual =
+            assertFailsWith<IllegalStateException> { game.answered(cashingInOnTheFloor(9_998), "cash-in") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // On the street the last piece of work the limit allows is the one that ends the adventure, and the run is still
+    // stopped: the end is looked for only before a piece of work.
+    @Test
+    fun `a run whose end is the last piece of work the limit allows is stopped as looping`() {
+        // Given
+        val expected = "The game did not settle within 10000 steps. A handler is probably looping."
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> {
+            game.answered(cashingInOnTheFloor(9_997, scene = "street"), "cash-in")
+        }.message
 
         // Then
         assertEquals(expected, actual)

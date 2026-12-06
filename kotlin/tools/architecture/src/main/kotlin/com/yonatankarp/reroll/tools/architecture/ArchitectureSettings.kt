@@ -93,8 +93,8 @@ val architectureSettings = Settings(
         View(
             "game state",
             listOf(
-                Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class, Turn::class,
-                Pending::class, Input::class, Step::class,
+                Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class,
+                Turn::class, Pending::class, Input::class, Step::class,
             ),
         ),
     ),

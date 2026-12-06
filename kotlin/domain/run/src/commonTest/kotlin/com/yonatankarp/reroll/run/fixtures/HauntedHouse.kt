@@ -44,7 +44,9 @@ internal val hauntedHouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = when 
                         null, "Try the cellar door", null, effects(advance("rising-dread", 1), goto("cellar-door")),
                     ),
                     Choice.Direct(
-                        null, "Talk to the caretaker", Condition.Attitude(Npc.Id(slug("caretaker")), Bounds.AtLeast(-1)),
+                        null,
+                        "Talk to the caretaker",
+                        Condition.Attitude(Npc.Id(slug("caretaker")), Bounds.AtLeast(-1)),
                         effects(adjustAttitude("caretaker", 1), reveal("buried-letter"), goto("cellar-door")),
                     ),
                 ),

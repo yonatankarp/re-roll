@@ -7,8 +7,10 @@ import com.yonatankarp.reroll.run.fixtures.Call
 import com.yonatankarp.reroll.run.fixtures.Croupier
 import com.yonatankarp.reroll.run.fixtures.CroupierFrame
 import com.yonatankarp.reroll.run.fixtures.Marked
+import com.yonatankarp.reroll.run.fixtures.Raise
 import com.yonatankarp.reroll.run.fixtures.Tally
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
+import com.yonatankarp.reroll.run.fixtures.aRunInTheCasino
 import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.caravan
 import com.yonatankarp.reroll.run.fixtures.cashIn
@@ -33,6 +35,7 @@ import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.testing.d6.D6System
+import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -129,6 +132,31 @@ class SettleSystemDecisionTest {
         // When
         val actual = game.answered(Turn(onTheFloor, emptyList(), Pending.OfSystem(waiting.decision)), "cash-in")
             .let { it.events to it.pending.shown() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The croupier asks from one mark on. The cash-in deals a mark, and with nothing left stacked the croupier is asked
+    // again with that mark folded in, so it asks again.
+    @Test
+    fun `the rule system is asked for a decision of its own with the run as the work before left it`() {
+        // Given
+        val game = Game(Croupier(asksFrom = 1), casino)
+        val waiting = Stacked.Waiting(cashIn(Call(listOf(MARKED))))
+        val cashingIn = Turn<Tally, CroupierFrame, Raise, GainLuck, Marked>(
+            aRunInTheCasino(stack = listOf(waiting)), emptyList(), Pending.OfSystem(waiting.decision),
+        )
+        val expected = listOf(
+            popped,
+            pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(Occurrence.Own(Marked)), listOf())))),
+            popped,
+            system(Occurrence.Own(Marked)),
+        ) to
+            "system croupier:cash-in options cash-in"
+
+        // When
+        val actual = game.answered(cashingIn, "cash-in").let { it.events to it.pending.shown() }
 
         // Then
         assertEquals(expected, actual)

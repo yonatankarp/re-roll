@@ -39,7 +39,8 @@ internal fun gainLuck(amount: Int) = StoryEffect.System(GainLuck(amount))
 internal fun <E : SystemEffect> effects(vararg effects: StoryEffect<E>) = Effects(effects.toList())
 
 /** What a run waits on to do [effects], the first of them next. */
-internal fun <E : SystemEffect> toDo(vararg effects: StoryEffect<E>) = Stacked.Story(StoryFrame.ApplyEffects(Effects(effects.toList())))
+internal fun <E : SystemEffect> toDo(vararg effects: StoryEffect<E>) =
+    Stacked.Story(StoryFrame.ApplyEffects(Effects(effects.toList())))
 
 /** What a run waits on for [encounter] to end, with [effects] still to do. */
 internal fun <E : SystemEffect> afterEncounter(encounter: String, vararg effects: StoryEffect<E>) =

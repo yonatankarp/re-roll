@@ -13,8 +13,10 @@ class InputTest {
     fun `two inputs that say the same are equal`() {
         // Given
         val pairs = mapOf(
-            "a start" to (Input.Start(mapOf(pace("swift"), omens("some"))) to Input.Start(mapOf(omens("some"), pace("swift")))),
-            "an answer" to (Input.Answer("scene:floor", Option.Id("bet")) to Input.Answer("scene:floor", Option.Id("bet"))),
+            "a start" to
+                (Input.Start(mapOf(pace("swift"), omens("some"))) to Input.Start(mapOf(omens("some"), pace("swift")))),
+            "an answer" to
+                (Input.Answer("scene:floor", Option.Id("bet")) to Input.Answer("scene:floor", Option.Id("bet"))),
         )
         val expected = pairs.mapValues { true }
 

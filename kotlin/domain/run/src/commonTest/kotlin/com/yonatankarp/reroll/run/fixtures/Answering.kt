@@ -55,7 +55,10 @@ internal fun <
     P : SystemPredicate,
     V : SystemEvent,
     R : Resume<F>,
-    > Game<S, C, N, F, E, P, V, R>.answering(turn: Turn<S, F, R, E, V>, vararg options: String): List<Turn<S, F, R, E, V>> =
+    > Game<S, C, N, F, E, P, V, R>.answering(
+    turn: Turn<S, F, R, E, V>,
+    vararg options: String,
+): List<Turn<S, F, R, E, V>> =
     options.runningFold(turn) { last, option -> answered(last, option) }.drop(1)
 
 /** A run of this game started from [seed] with nothing chosen. */
@@ -68,4 +71,5 @@ internal fun <
     P : SystemPredicate,
     V : SystemEvent,
     R : Resume<F>,
-    > Game<S, C, N, F, E, P, V, R>.started(seed: String): Turn<S, F, R, E, V> = start(Seed(seed), Input.Start(emptyMap()))
+    > Game<S, C, N, F, E, P, V, R>.started(seed: String): Turn<S, F, R, E, V> =
+    start(Seed(seed), Input.Start(emptyMap()))

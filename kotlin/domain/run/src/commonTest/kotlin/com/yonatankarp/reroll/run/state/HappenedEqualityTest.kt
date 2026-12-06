@@ -17,7 +17,10 @@ class HappenedEqualityTest {
         // Given
         val pairs = mapOf(
             "to the run" to
-                (Happened.OfRun(RunEvent.FramePushed(round("rats", "rat"))) to Happened.OfRun(RunEvent.FramePushed(round("rats", "rat")))),
+                (
+                    Happened.OfRun(RunEvent.FramePushed(round("rats", "rat"))) to
+                        Happened.OfRun(RunEvent.FramePushed(round("rats", "rat")))
+                    ),
             "to the story" to (Happened.OfStory(entered("ferry")) to Happened.OfStory(entered("ferry"))),
             "under the rules" to (
                 Happened.OfSystem(Occurrence.Own(luckChanged("player", 1))) to
@@ -37,7 +40,8 @@ class HappenedEqualityTest {
     fun `something that happened differs from anything else that happened`() {
         // Given
         val pairs = mapOf(
-            "to the run" to (Happened.OfRun(RunEvent.FramePushed(round("rats", "rat"))) to Happened.OfRun(RunEvent.FramePopped)),
+            "to the run" to
+                (Happened.OfRun(RunEvent.FramePushed(round("rats", "rat"))) to Happened.OfRun(RunEvent.FramePopped)),
             "to the story" to (Happened.OfStory(entered("ferry")) to Happened.OfStory(entered("shore"))),
             "under the rules" to (
                 Happened.OfSystem(Occurrence.Told(ended("rats", Encounter.Outcome.Victory))) to

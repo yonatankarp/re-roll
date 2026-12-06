@@ -63,17 +63,29 @@ class SettleGoblinAmbushTest {
             popped,
             system(Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id("roadside")))),
             pushed(afterEncounter("roadside", goto("fight"))),
-            pushed(Stacked.System(D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")))),
+            pushed(
+                Stacked.System(
+                    D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")),
+                ),
+            ),
             popped,
             rolled(RngState(744337455, -36181860, 1632076393, -752903484), 6 to 1),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
             pushed(DIRECTOR),
-            pushed(Stacked.System(D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")))),
+            pushed(
+                Stacked.System(
+                    D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")),
+                ),
+            ),
             popped,
             rolled(RngState(-39255192, 1803785649, 1249991807, -752903483), 6 to 1),
             system(Occurrence.Told(NarrativeEvent.GmOpportunity)),
             pushed(DIRECTOR),
-            pushed(Stacked.System(D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")))),
+            pushed(
+                Stacked.System(
+                    D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")),
+                ),
+            ),
             popped,
             rolled(RngState(1807111291, -1634975625, -868908023, -752903482), 6 to 4),
             system(Occurrence.Told(NarrativeEvent.ActorDefeated(ActorId("d6-base:foe/goblin")))),
@@ -148,7 +160,11 @@ class SettleGoblinAmbushTest {
             popped,
             system(Occurrence.Told(NarrativeEvent.EncounterStarted(Encounter.Id("roadside")))),
             pushed(afterEncounter("roadside", goto("fight"))),
-            pushed(Stacked.System(D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")))),
+            pushed(
+                Stacked.System(
+                    D6Frame.Round(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief")),
+                ),
+            ),
             popped,
             rolled(RngState(1672651445, -758328702, 1481609087, -606676516), 6 to 2),
             pushed(Stacked.Waiting(cost("roadside", "d6-base:foe/goblin", "goblin-ambush:foe/chief"))),
@@ -168,7 +184,15 @@ class SettleGoblinAmbushTest {
         val firstCost = game.answered(game.started("ambush"), "0")
         val expected = listOf(
             popped,
-            pushed(Stacked.System(D6Frame.PayCost(Encounter.Id("roadside"), foes("d6-base:foe/goblin", "goblin-ambush:foe/chief"), Cost.SpendLuck))),
+            pushed(
+                Stacked.System(
+                    D6Frame.PayCost(
+                        Encounter.Id("roadside"),
+                        foes("d6-base:foe/goblin", "goblin-ambush:foe/chief"),
+                        Cost.SpendLuck,
+                    ),
+                ),
+            ),
             popped,
             system(Occurrence.Own(luckChanged("player", -1))),
             system(Occurrence.Told(NarrativeEvent.ActorDefeated(ActorId("d6-base:foe/goblin")))),
@@ -202,7 +226,11 @@ class SettleGoblinAmbushTest {
         val secondCost = game.answering(game.started("ambush"), "0", "spendLuck").last()
         val expected = listOf(
             popped,
-            pushed(Stacked.System(D6Frame.PayCost(Encounter.Id("roadside"), foes("goblin-ambush:foe/chief"), Cost.TakeTime))),
+            pushed(
+                Stacked.System(
+                    D6Frame.PayCost(Encounter.Id("roadside"), foes("goblin-ambush:foe/chief"), Cost.TakeTime),
+                ),
+            ),
             popped,
             pushed(Stacked.System(D6Frame.Round(Encounter.Id("roadside"), foes("goblin-ambush:foe/chief")))),
             popped,

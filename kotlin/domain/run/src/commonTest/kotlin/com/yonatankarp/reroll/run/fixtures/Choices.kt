@@ -27,7 +27,11 @@ internal fun resolveChoice(scene: String, answer: String): Stacked.Story<GainLuc
     val choices = answer.toIntOrNull()?.let { place -> List(place + 1) { aChoice(null) } } ?: listOf(aChoice(answer))
     val adventure = when (
         val built = Adventure.of<GainLuck, HasLuck, D6Check, D6Encounter>(
-            D6System.definition.outcomes, sceneId(scene), emptyMap(), listOf(Scene(sceneId(scene), scene, emptyList(), choices), Scene(sceneId(THE_END), "The end.", emptyList(), emptyList())),
+            D6System.definition.outcomes, sceneId(scene), emptyMap(),
+            listOf(
+                Scene(sceneId(scene), scene, emptyList(), choices),
+                Scene(sceneId(THE_END), "The end.", emptyList(), emptyList()),
+            ),
             emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), Party(),
         )
     ) {

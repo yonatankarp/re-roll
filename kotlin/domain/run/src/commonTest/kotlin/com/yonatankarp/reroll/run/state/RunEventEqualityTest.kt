@@ -22,8 +22,10 @@ class RunEventEqualityTest {
         // Given
         val pairs = mapOf(
             "a run started" to (RunEvent.RunStarted(aRunOnTheFerry()) to RunEvent.RunStarted(aRunOnTheFerry())),
-            "dice rolled" to (RunEvent.DiceRolled(aD6ThenAPick(), STOPPED) to RunEvent.DiceRolled(aD6ThenAPick(), STOPPED)),
-            "a frame pushed" to (RunEvent.FramePushed(round("rats", "rat")) to RunEvent.FramePushed(round("rats", "rat"))),
+            "dice rolled" to
+                (RunEvent.DiceRolled(aD6ThenAPick(), STOPPED) to RunEvent.DiceRolled(aD6ThenAPick(), STOPPED)),
+            "a frame pushed" to
+                (RunEvent.FramePushed(round("rats", "rat")) to RunEvent.FramePushed(round("rats", "rat"))),
         )
         val expected = pairs.mapValues { true }
 
@@ -40,9 +42,15 @@ class RunEventEqualityTest {
         // Given
         val pairs = mapOf(
             "a run started elsewhere" to
-                (RunEvent.RunStarted(aRunOnTheFerry()) to RunEvent.RunStarted(aRunOnTheFerry(system = luck("player" to 2)))),
+                (
+                    RunEvent.RunStarted(aRunOnTheFerry()) to
+                        RunEvent.RunStarted(aRunOnTheFerry(system = luck("player" to 2)))
+                    ),
             "the rolls the other way round" to
-                (RunEvent.DiceRolled(aD6ThenAPick(), STOPPED) to RunEvent.DiceRolled(aD6ThenAPick().reversed(), STOPPED)),
+                (
+                    RunEvent.DiceRolled(aD6ThenAPick(), STOPPED) to
+                        RunEvent.DiceRolled(aD6ThenAPick().reversed(), STOPPED)
+                    ),
             "one roll fewer" to
                 (RunEvent.DiceRolled(aD6ThenAPick(), STOPPED) to RunEvent.DiceRolled(aD6ThenAPick().take(1), STOPPED)),
             "the dice stopped elsewhere" to (

@@ -8,7 +8,13 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemState
 
 /** What an answer did to a run: carried it on to where it next stops, or was refused and changed nothing. */
-sealed interface Step<out S : SystemState, out F : SystemFrame, out R : Resume<F>, out E : SystemEffect, out V : SystemEvent> {
+sealed interface Step<
+    out S : SystemState,
+    out F : SystemFrame,
+    out R : Resume<F>,
+    out E : SystemEffect,
+    out V : SystemEvent,
+    > {
     /** The answer was taken, and the run settled to [turn], whose events begin with the answer's own. */
     class Taken<out S : SystemState, out F : SystemFrame, out R : Resume<F>, out E : SystemEffect, out V : SystemEvent>(
         val turn: Turn<S, F, R, E, V>,

@@ -64,7 +64,12 @@ internal data class Applied(val effect: GainLuck, val tally: Tally, val rolled: 
 internal data class Resolved(val check: D6Check, val tally: Tally, val rolled: Int)
 
 /** An encounter the croupier started, what the adventure planned for its end, the run's marks and the d6 it rolled. */
-internal data class Started(val encounter: Encounter.Id, val options: Encounter.Options, val tally: Tally, val rolled: Int)
+internal data class Started(
+    val encounter: Encounter.Id,
+    val options: Encounter.Options,
+    val tally: Tally,
+    val rolled: Int,
+)
 
 /** What the croupier was asked whether it holds, and the run's marks it answered by. */
 internal data class Asked(val predicate: HasLuck, val tally: Tally)
@@ -72,8 +77,9 @@ internal data class Asked(val predicate: HasLuck, val tally: Tally)
 /**
  * A rule system for the run's tests that plays d6's checks, encounters, effects and predicates by a script. Handed
  * an effect or an encounter it rolls one d6, and handed a check two, and it makes the call it was given for that:
- * [onEffect], [onCheck] (which comes out as [checksComeOut]) or [onStart]. A deal makes the call it holds. Luck is what it has marked, and once it has marked [asksFrom]
- * times it asks the player to cash in. It remembers all it was handed.
+ * [onEffect], [onCheck] (which comes out as [checksComeOut]) or [onStart]. A deal makes the call it holds. Luck is
+ * what it has marked, and once it has marked [asksFrom] times it asks the player to cash in. It remembers all it was
+ * handed.
  */
 internal class Croupier(
     private val onEffect: Call = Call(),

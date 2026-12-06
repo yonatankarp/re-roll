@@ -14,7 +14,8 @@ class StepRefusedEqualityTest {
                 Step.Refused.AnotherWaiting("scene:floor", "scene:bar") to
                     Step.Refused.AnotherWaiting("scene:floor", "scene:bar")
                 ),
-            "an option not offered" to (Step.Refused.NotOffered(Option.Id("vip")) to Step.Refused.NotOffered(Option.Id("vip"))),
+            "an option not offered" to
+                (Step.Refused.NotOffered(Option.Id("vip")) to Step.Refused.NotOffered(Option.Id("vip"))),
         )
         val expected = pairs.mapValues { true }
 
@@ -42,7 +43,8 @@ class StepRefusedEqualityTest {
                 Step.Refused.AnotherWaiting("scene:floor", "scene:bar") to
                     Step.Refused.AnotherWaiting("scene:bar", "scene:floor")
                 ),
-            "another option not offered" to (Step.Refused.NotOffered(Option.Id("vip")) to Step.Refused.NotOffered(Option.Id("0"))),
+            "another option not offered" to
+                (Step.Refused.NotOffered(Option.Id("vip")) to Step.Refused.NotOffered(Option.Id("0"))),
         )
         val expected = pairs.mapValues { false }
 

@@ -36,10 +36,24 @@ fun <
         is Stacked.Waiting -> Pending.OfSystem(top.decision)
         is Stacked.System -> null
         is Stacked.Story -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) }
-        null -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) }
-            ?: when (val offered = adventure.offer(state.story, SystemRules(system, state.system, SeededDice(state.dice)))) {
-                is StoryDecision.Asked -> Pending.OfStory(offered.decision)
-                StoryDecision.Ending, StoryDecision.DeadEnd -> null
-            }
+        null -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) } ?: offered(state)
+    }
+}
+
+/** What the scene the run at [state] stands in offers, asked with the run as it stands; nothing when it offers none. */
+private fun <
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > Game<S, C, N, F, E, P, V, R>.offered(state: GameState<S, F, R, E>): Pending<F, R>? {
+    val rules = SystemRules(system, state.system, SeededDice(state.dice))
+    return when (val offered = adventure.offer(state.story, rules)) {
+        is StoryDecision.Asked -> Pending.OfStory(offered.decision)
+        StoryDecision.Ending, StoryDecision.DeadEnd -> null
     }
 }

@@ -2073,7 +2073,7 @@ methods touch typed values. What it costs:
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
-| S7 | `Decision.policy` | later (D41) | no |
+| S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round) | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
@@ -5740,6 +5740,9 @@ layout line for `domain/run` names settling.
 - **No empty effect frame** (slice 8): compared after dropping them (above).
 - **A narrative event is not handed to the system's `applyEvent`** (slice 10); the croupier's twin folds only its own.
 - **The work limit is thrown as an `IllegalStateException`** with the old engine's words.
+- **`Told(PartyDefeated)` does not end the adventure, until slice 20.** The old engine records
+  `AdventureEnded(Defeat)` in the same piece of work, after its pushes, and stops there with frames still stacked;
+  settling here carries on. No system on this branch tells of it (validator round).
 
 ### Rule 5: readers
 
@@ -5854,6 +5857,38 @@ caravan's builders, `WatchedSystem`, `DiceRolled` in the fold's test); verdicts 
   piece's own dice, whose rolls are recorded; a D&D effect that rolls is replayed by them.
 - A `CheckResult`'s events and `next` reach the run in the order the system gives them, before the story's own.
 - Nothing of the seam changed.
+
+### Slice 18, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator18/`) matched settling with the old engine
+on 2,490 trace lines of its own and failed the slice on test gaps. Fixed after slice 19 (section 26), so the new tests
+go through `step`; expected values from `slice19/oracle-validator18.ts` (`base.ts` and `cases18v.ts`, output
+`oracle-validator18.out`, 9 cases, 36 trace lines).
+
+- **Rule 7**: `SystemRulesTest`'s comment on the extra ask before an answer named the old engine; slice 19 had already
+  reworded it in the domain's terms.
+- **The state `nextDecision` is asked with on an empty stack** (`nd-stale-state-empty`, survived):
+  `the rule system is asked for a decision of its own with the run as the work before left it`: the croupier asks
+  from one mark on, a cash-in whose deal marks is answered from no marks with nothing else stacked, and it is asked
+  again.
+- **The director after an opening told anywhere** (`director-on-first-only`, survived):
+  `an opening for the game master told after another event still gives the director a turn`, the check telling of a
+  mark and then of the opening.
+- **The work limit's edge with an ending** (`ended-also-after-piece`, survived): `a run whose end is the last piece of
+  work the limit allows is stopped as looping`. On the street a countdown from 9,997 makes the end the 10,000th piece
+  of work, and the old engine throws, since it looks for the end only before a piece (from 9,996 it settles; on the
+  floor 9,997 settles and 9,998 throws).
+- **Lines over 120 characters** wrapped in the run's main and test sources and `ArchitectureSettings.kt`; `pending`'s
+  scene question moved into a private `offered(state)` to fit, behaviour unchanged.
+- **Recorded**: `PartyDefeated` under this section's deliberate differences until slice 20; the KDoc of
+  `NarrativeEvent.PartyDefeated` says the run keeps it as changing nothing and that the run loop is to end the
+  adventure on it; `settings.gradle.kts`'s "To come" for `domain/run` names the system's own turns and the log, not
+  the turn loop; the S7 row of 14.2 notes D&D's `policy: true` player decisions.
+
+Mutants: the validator's 86 (`v18a.json`, `v18b.json`, from its `muts.json`) run on this tree: 84 killed, the three above each by its new test alone (`v18a.out`), and the two equivalents of the slice's own pass (the story's frames reversed; `resolve` on the dice `SystemRules` holds). Slice 19's
+mutants of `pending`'s scene question, respelt for `offered` (`wait19.json`): 6, all killed (`wait19.out`).
+
+Tests: run 130 (127 after slice 19).
 
 ## 26. Slice 19 in detail
 

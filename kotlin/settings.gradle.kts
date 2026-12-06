@@ -34,7 +34,7 @@
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
 // To come, in this order, each with the tests that prove it:
-//   domain/run        The rest of a run: the turn loop over the story's and the system's frames, the log.
+//   domain/run        The rest of a run: the system's own turns (the policy's answers, a defeated party), the log.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.

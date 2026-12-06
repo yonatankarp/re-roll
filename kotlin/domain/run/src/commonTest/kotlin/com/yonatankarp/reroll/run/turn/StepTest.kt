@@ -67,7 +67,7 @@ class StepTest {
     fun `the rule systems decision waiting on top is taken off and its frame put on`() {
         // Given
         val game = Game(Croupier(), casino)
-        val dealt = cashIn(Call(listOf(MARKED)))
+        val waiting = aRunInTheCasino(stack = listOf(Stacked.Waiting(cashIn(Call(listOf(MARKED))))))
         val expected = listOf(
             popped,
             pushed(Stacked.System(CroupierFrame.Deal(Call(listOf(MARKED))))),
@@ -76,9 +76,7 @@ class StepTest {
         ) to "scene scene:floor options bet,dice,brawl"
 
         // When
-        val actual = taken(
-            game.step(aRunInTheCasino(stack = listOf(Stacked.Waiting(dealt))), Input.Answer("croupier:cash-in", Option.Id("cash-in"))),
-        )
+        val actual = taken(game.step(waiting, Input.Answer("croupier:cash-in", Option.Id("cash-in"))))
 
         // Then
         assertEquals(expected, actual)
