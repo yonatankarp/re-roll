@@ -9,7 +9,9 @@ import com.yonatankarp.reroll.story.adventure.AdventureResult
 import com.yonatankarp.reroll.story.frame.StoryFrame
 import com.yonatankarp.reroll.story.party.Companion
 import com.yonatankarp.reroll.story.party.Party
+import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.FlagId
 import com.yonatankarp.reroll.story.scene.Npc
@@ -18,20 +20,14 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.scene.Variant
 
-private fun setFlag(flag: String) = StoryEffect.SetFlag(FlagId(slug(flag)), true)
-
-private fun water(by: Int) = StoryEffect.AdjustResource(ResourceId(slug("water")), by)
-
-private fun goto(scene: String) = StoryEffect.Goto(sceneId(scene))
-
 // What each option of the caravan's variants does, as written.
 internal val CLEAR = listOf(setFlag("clear"))
-internal val RAIN = listOf(setFlag("rain"), water(1))
+internal val RAIN = listOf(setFlag("rain"), adjust("water", 1))
 internal val STORM = listOf(goto("inn"), setFlag("storm"))
 internal val ASLEEP = listOf(setFlag("asleep"))
 internal val ALERT = listOf(setFlag("alert"))
 internal val SILK = listOf(setFlag("silk"))
-internal val SALT = listOf(setFlag("salt"), water(-5))
+internal val SALT = listOf(setFlag("salt"), adjust("water", -5))
 internal val SPICE = listOf(setFlag("spice"))
 
 private fun option(weight: Int, effects: List<StoryEffect<Nothing>>) = Variant.Option(weight, Effects(effects))
@@ -54,6 +50,10 @@ internal fun theCargo() = Variant(variantId("cargo"), listOf(option(2, SILK), op
 internal val MIRA_NELL_AND_PIM =
     listOf(Companion("Mira", "she/her"), Companion("Nell", "she/her"), Companion("Pim", "he/him"))
 
+/** Four who might travel with the caravan, two of them of one name. */
+internal val ANN_ANN_BO_AND_CY =
+    listOf("Ann", "Ann", "Bo", "Cy").map { Companion(it, "they/them") }
+
 private fun onTo(scene: String, label: String) =
     Choice.Direct<Nothing, Nothing>(null, label, null, Effects(listOf(goto(scene))))
 
@@ -61,10 +61,12 @@ private fun npc(id: String, attitude: Int) = Npc(Npc.Id(slug(id)), attitude, emp
 
 // The caravan: it waits at the gate, which is not the first scene it lists, with two water, and sets out for the
 // well, where the road ends, or stops at an inn on the way. Its world differs from run to run by the weather, the
-// guard and the cargo, each with weights of its own. It names nothing of a rule system's own.
+// guard and the cargo, each with weights of its own. It names nothing of a rule system's own. With the [riders], once
+// the storm has come the story may cut to riders on the road, from where the caravan rides on to the well.
 internal fun caravan(
     variants: List<Variant<Nothing>> = listOf(theWeather(), theGuard(), theCargo()),
     party: Party = Party(),
+    riders: Boolean = false,
 ): Adventure<Nothing, Nothing, Nothing, Nothing> = when (
     val result = Adventure.of<Nothing, Nothing, Nothing, Nothing>(
         Outcomes(listOf(Outcomes.Key("hit")), emptyMap()), sceneId("gate"), mapOf(ResourceId(slug("water")) to 2),
@@ -75,9 +77,13 @@ internal fun caravan(
                 listOf(onTo("well", "Set out"), onTo("inn", "Stop at the inn")),
             ),
             Scene(sceneId("well"), "The well at the end of the road.", emptyList(), emptyList()),
-        ),
+        ) + listOf(Scene(sceneId("ambush"), "Riders on the road.", emptyList(), listOf(onTo("well", "Ride on"))))
+            .filter { riders },
         listOf(npc("guide", 1), npc("cook", 0), npc("rival", -1)),
-        emptyList(), emptyList(), variants, emptyList(), emptyList(), party,
+        emptyList(), emptyList(), variants,
+        listOf(Beat(Beat.Id(slug("riders")), sceneId("ambush"), Condition.Flag(FlagId(slug("storm")), true), 1))
+            .filter { riders },
+        emptyList(), party,
     )
 ) {
     is AdventureResult.Built -> result.adventure

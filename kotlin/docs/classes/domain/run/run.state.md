@@ -23,27 +23,35 @@ classDiagram
         <<sealed interface>>
     }
     class `Happened.OfRun`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
         +event: RunEvent#lt;S, F, R, E#gt;
     }
     class `Happened.OfStory` {
+        <<data>>
         +event: StoryEvent
     }
     class `Happened.OfSystem`~out V : SystemEvent~ {
+        <<data>>
         +occurrence: Occurrence#lt;V#gt;
     }
     class `RunEvent`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
         <<sealed interface>>
     }
     class `RunEvent.DiceRolled` {
+        <<data>>
         +dice: RngState
+        +invoke(rolls: List#lt;Dice.Roll#gt;, dice: RngState)$ RunEvent.DiceRolled
+        +rolls: List#lt;Dice.Roll#gt;
     }
     class `RunEvent.FramePopped` {
         <<data object>>
     }
     class `RunEvent.FramePushed`~out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
         +frame: Stacked#lt;F, R, E#gt;
     }
     class `RunEvent.RunStarted`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<data>>
         +state: GameState#lt;S, F, R, E#gt;
     }
     class `Stacked`~out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {

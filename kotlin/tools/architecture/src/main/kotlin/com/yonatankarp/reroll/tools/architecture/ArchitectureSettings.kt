@@ -17,12 +17,20 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed
+import com.yonatankarp.reroll.run.log.Resumption
+import com.yonatankarp.reroll.run.log.Save
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
 import com.yonatankarp.reroll.run.state.Stacked
+import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.run.turn.Pending
+import com.yonatankarp.reroll.run.turn.Step
+import com.yonatankarp.reroll.run.turn.Turn
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryDecision
 import com.yonatankarp.reroll.story.frame.StoryFrame
@@ -89,7 +97,11 @@ val architectureSettings = Settings(
         ),
         View(
             "game state",
-            listOf(Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class),
+            listOf(
+                Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class,
+                Turn::class, Pending::class, Input::class, Step::class, LogEntry::class, Save::class, Replayed::class,
+                Resumption::class,
+            ),
         ),
     ),
 )

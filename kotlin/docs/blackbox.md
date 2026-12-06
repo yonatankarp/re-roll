@@ -1,0 +1,225 @@
+# Black-box parity: contract `blackbox/1`
+
+The same adventure, the same seed and the same commands must give the same screens in the old game and in the
+Kotlin game. The per-slice validators compare internals; this suite compares only what a player can observe. Its
+cases are recorded from the old game and kept as data under `kotlin/testing/blackbox/`, so once the old game is
+deleted (#240) they stay as the Kotlin game's regression suite.
+
+This file is the contract. Nothing here is bound to the old shell's formatting: the old game's screens are mapped
+into the contract by its recorder, and the Kotlin game will speak the contract through a driving adapter of its own.
+
+## 1. The contract
+
+### 1.1 A case
+
+One file a case, `kotlin/testing/blackbox/cases/<pack>/<adventure>/<case>.json`. The pack is part of the path
+because the d6 fixtures and the shipped D&D adventures share their ids (`goblin-ambush`, `haunted-house`).
+
+```json
+{
+  "contract": "blackbox/1",
+  "recordedAt": "<the old game's commit>",
+  "pack": "d6",
+  "adventure": "goblin-ambush",
+  "name": "save-load",
+  "milestone": "A",
+  "purpose": "what the case is for",
+  "steps": [
+    {"command": {"start": {"adventure": "goblin-ambush", "seed": "bot-4"}}, "screen": {}},
+    {"command": "0", "screen": {}},
+    {"command": 9, "refused": "notAChoice", "screen": {}},
+    {"command": {"saves": true}, "saves": [], "screen": {}}
+  ]
+}
+```
+
+One step a line, so a diff names the step that changed. `recordedAt` is the old game's commit, with `+dirty` when its
+code differed from that commit; goldens are committed only without `+dirty`.
+
+| Pack | Content | System |
+|---|---|---|
+| `d6` | `tests/fixtures` (the d6 fixture packs) | the test system d6 |
+| `dnd` | `plugins` (the shipped adventures and the SRD) | D&D 5.5e |
+| `books` | `plugins` and `books`, recorded only into the private books repository (section 6) | D&D 5.5e |
+
+### 1.2 Commands
+
+The first step is always the start. Each later command is one of:
+
+| Command | Meaning | Kotlin needs |
+|---|---|---|
+| `{"start": {"adventure", "seed", "settings"?}}` | start a run; `seed` is never empty, `settings` such as `{"difficulty": "normal"}` | `StartRun` (22) |
+| a number `n` | the `n`th choice on screen, counted from 1 | `AnswerDecision` (22) |
+| a string | the choice with that id, else the one with that label, ignoring case; never read as a number, since story options have ids such as `"0"` | `AnswerDecision` |
+| `{"choose": n or "text"}` | the same as the bare number or string | `AnswerDecision` |
+| `{"act": ["id", ...]}` | ids answered in turn, as the map sends them (Move, then a square); each must be on screen when its turn comes. A refused id keeps the answers before it | `AnswerDecision` |
+| `{"save": "name"}` | save the run under a name | `SaveRun` (23) |
+| `{"load": "name"}` | load the save of that name for this adventure | `LoadRun` (23) |
+| `{"restart": "seed"}` | start this adventure afresh with the same settings and a new seed | session layer (Later) |
+| `{"saves": true}` | list the saves | session layer (Later) |
+| `{"delete": "name"}` | delete the save of that name | session layer (Later) |
+
+A command the game will not take is a refusal. The step records its code and the screen as it now stands:
+
+| `refused` | When |
+|---|---|
+| `notAChoice` | no choice of that number, id or label is on screen (also after the story has ended) |
+| `ambiguous` | a label that names two choices with different ids |
+| `noSuchSave` | no save of that name |
+
+Refusal words are the game's own; only the code is compared.
+
+### 1.3 The screen
+
+What the player can observe after the command, in two parts:
+
+```json
+{
+  "scene": "the text of the scene the party is in, or null",
+  "told": ["the text of each scene entered since the last command, in order"],
+  "decision": "the id of the decision waited on, or null",
+  "actor": "who decides it, such as player, or null",
+  "prompt": "its prompt, or null",
+  "choices": [{"id": "0", "label": "Check the treeline"}],
+  "ended": "null, ending, deadEnd or defeat",
+  "shown": {
+    "ending": "the ending's name, or null",
+    "log": [{"kind": "scene or event", "text": "every line told since the last command"}],
+    "details": {"<choice id>": "a choice's small print, such as a rest's or a price"},
+    "endsEarly": ["ids of story choices that end the adventure while another goes on"],
+    "card": {"title": "", "lines": [], "footer": null},
+    "combat": {"title": "Initiative, round 2", "combatants": [{"name": "", "side": "", "active": false, "details": [], "status": null}]},
+    "party": [{"id": "player", "title": "", "subtitle": null, "summary": [{"label": "HP", "value": "12/12"}], "tags": []}],
+    "playerDied": false
+  }
+}
+```
+
+- **Core** (every field outside `shown`) is the story and the rules: what is decided, by whom, between which choices,
+  and where the story went. The choices are in the order they are numbered; their ids are what a command by id
+  names, so they are part of the contract.
+- **`shown`** is what the system's UI and the shell draw around it: the words for a system's events, the ending's
+  title, the sheets, the board's turn order, the treasure card. The Kotlin game draws it only once it has a UI layer.
+- `told` is reset by `load` and `restart` (the screen after either tells nothing new) and is empty after a command
+  that plays nothing (`save`, `saves`, `delete`, a refusal).
+- `{"saves": true}` also records `saves`: `[{"kind": "manual or autosave", "name", "adventure", "steps", "ended"}]`,
+  with `name` null for an autosave, sorted by the code points of each entry's JSON as written here (so by kind, then
+  name).
+
+### 1.4 What is normalised away, and why
+
+| Left out | Why |
+|---|---|
+| the shell's version, the step number, a command's echo of the choice taken | the contract has its own version; the rest repeats the command |
+| the number of each choice, its tab (`group`), where it is drawn (`list`, `rest`, `sheet`, `shop`, `creation`) and the sheet it sits on | layout. The order stays, since a number answers by place |
+| the adventure's title | the menu's, constant over a case |
+| pictures, sound, art paths, a combatant's picture names, the map's board data, the turn order's list name | presentation that is not text; the squares a player can move to are choices already |
+| who a log line belongs to (`actor`) and its moment (level up, foe defeated) | they pick a portrait and an animation |
+| warnings | the old shell's own (a failed autosave), not the game's |
+| `problems` | the recorder's assertion instead: a screen that leaves the player stuck fails the recording |
+| save paths, save times, the save list's order, the save files themselves | nondeterministic, or the old format; Kotlin saves are a clean break. After `save` and `load` only the screens that follow are compared |
+| rolls history, clues found, the ending's tally | not on the old headless screen; a later version may add them |
+
+### 1.5 Versions
+
+`blackbox/1` is this file. A change that would make an old golden wrong (a field renamed, moved between core and
+`shown`, or read differently) is `blackbox/2`, recorded afresh; adding a field to `shown` is not.
+
+## 2. How a case is run
+
+The Kotlin runner (owed: `engine-slices.md` 14.4) does, for each case file:
+
+1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
+   until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).
+2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
+   back to the screen of section 1.3.
+3. Compares each step: the refusal code, and the screen's core fields. From the gate on, also `shown` and `saves`.
+4. Tolerates only what `kotlin/testing/blackbox/differences.json` lists, as each entry says. Anything else fails the
+   case at its first differing step.
+
+The milestone a case is marked with says when it must pass:
+
+| Milestone | Cases | Compared |
+|---|---|---|
+| A: engine slice 31 | every `d6` case marked `A` | core and refusals |
+| B: D30 | every `dnd/goblin-ambush` case marked `B` | core and refusals |
+| gate: before deleting the old game (#240) | the whole corpus, and the book goldens (section 6) | everything |
+
+A case marked `gate` needs something Later in the plan: the session layer (`restart`, `saves`, `delete`), rests and
+scene actions (S10), or the D&D haunted house.
+
+## 3. The corpus
+
+`kotlin/testing/blackbox/corpus.json` lists each case: its pack, adventure, seed, settings, milestone and purpose,
+and either its commands or `bot` for a run of the old bot. Every case file repeats its purpose.
+
+| Pack, adventure | Cases | What they are for |
+|---|---|---|
+| d6 `goblin-ambush` (A) | 11 | the random bot from seeds `bot-0`, `bot-1`, `bot-3`, `bot-4` (both endings; `bot-4` meets d6's cost decision twice); answers by number, by id (bare and `choose`) and by label in another case; refusals of numbers past either end, a string that is no id, unknown labels, an unknown `act`, and any answer after the ending; one `act` across two decisions; an `act` refused half way; save while d6 waits on its cost decision, play on, load and play on the same way, and loading a save that does not exist |
+| d6 `haunted-house` (A) | 6 | the random bot from `bot-0`, `bot-2`, `bot-3`, `bot-5` (both endings; `bot-3` passes through the beat's scene); answers by label through the caretaker and a hard check; save in the hallway, play to an ending, load and play on another way |
+| d6 `goblin-ambush` (gate) | 2 | `restart` with a new seed mid-run; the save list through two saves, a delete, and loading a deleted and a kept save |
+| D&D `goblin-ambush` (B) | 12 | the smart bot at story, normal and hard from `bot-0`, and at normal from `bot-1`; the random bot ending early (`bot-1`, story), playing through (`bot-2`, normal), and defeated (`bot-45` hard, `bot-21` normal); answers by number at the character choice, by label at a check and by id at the treasure card; refusals at the character choice and in a scene, and an `act` refused half way; a map move as one `act`; save on the player's turn in a fight, play on, load and play the same way |
+| D&D `goblin-ambush` (gate) | 1 | a short rest and a sheet action (stowing the shield), which the bot never takes |
+| D&D `haunted-house` (gate) | 4 | the smart bot at normal (`bot-0`), the random bot at story (`bot-1`) and hard (`bot-2`); `restart` after choosing a hero |
+
+36 cases, 272 commands, 308 screens (with the starts), about 760 KB. Recording all of them takes about 35 seconds.
+
+- Seeds are always explicit; no case restarts with `null` or `""` (the empty seed is a recorded difference).
+- A bot case is generated by the old bot (`engine/tools/bot.ts`, random or `--smart`, its own dice `<seed>:bot`)
+  and saved as the commands it sent, each an option id. Recording checks that each answers the decision the bot
+  answered and is on screen; the Kotlin runner replays commands and never runs a bot.
+- No shipped scene can dead-end (every scene with choices has one without a condition), so the corpus has no dead
+  end; the first content that can dead-end adds a case.
+- Book content is never read for this corpus.
+
+## 4. Recording
+
+`npm run blackbox:record` (the old game's `app/cli/record-blackbox.ts`, deleted with it) plays every case of
+`corpus.json` through the same game layer as `npm run play` (`createGame` and the headless driver), with each pack's
+own content root and a fresh temporary save folder, maps each screen to the contract and rewrites `cases/`. d6 has
+no UI plugin in the old game; the recorder shows it through a stub that has no words for d6's events, no sheets and
+no board, and lists each decision's options unchanged, so every d6 screen is the engine's own.
+
+To record after the corpus changes: edit `corpus.json`, commit the old game's code if it changed, run
+`npm run blackbox:record`, read the diff of `cases/`, and commit the goldens with that commit in `recordedAt`.
+
+Determinism: two recordings at one commit are byte-identical (`npm run blackbox:record -- --out=<dir>` twice,
+then `diff -r`).
+
+## 5. Drift on `main`
+
+The old game still changes on `main`. `npm run blackbox:check` records the corpus again into a temporary folder and
+compares each case file with its golden, ignoring `recordedAt`. It prints each case that differs and the first line
+that does, keeps the new recording for reading, and exits 1; with no drift it says so and exits 0.
+
+It is not in CI yet. On `main` it would run as one job after the unit tests, on Linux, with the same Node as the
+rest: `npm ci`, then `npm run blackbox:check`. A failure there means the old game's rules or texts changed what a
+player sees: that change is a port obligation. The session that made it either records the goldens again in the
+same branch (`npm run blackbox:record`) and names the Kotlin slice that owes the change, or adds an entry to
+`differences.json` when the old game's change is not to be ported.
+
+## 6. Book adventures (recipe; not run here)
+
+Book goldens hold book text, so they live only in the private books repository, never in this one. From the main
+checkout, where `books/` is the private repository:
+
+1. In `books/`, create `blackbox/corpus.json` with `"contract": "blackbox/1"` and cases whose `pack` is `books`,
+   one adventure each, with seeds and settings as above (bot runs of the smart bot are the cheap start; keep each
+   well under the recorder's 600-decision limit).
+2. Check that total CPU is under budget, then run
+   `nice -n 15 gtimeout 30m npm run blackbox:record -- --dir=books/blackbox`.
+3. Commit `books/blackbox/` in the books repository only, naming this repository's commit in the message. The
+   pre-commit hook here refuses staged `books/` paths.
+4. Later, `npm run blackbox:check -- --dir=books/blackbox` checks them for drift, as the books repository's nightly
+   could.
+
+The Kotlin runner reads them from the same folder when `books/` is present, and skips them when it is not, as the
+book-gated tests do.
+
+## 7. Allowed differences
+
+`kotlin/testing/blackbox/differences.json` registers the deliberate differences a screen could show, each linked to
+the plan section that records it (`engine-slices.md`; `dnd-slices.md` on `claude/kotlin-dnd`), with whether it is
+visible: `yes`, `no`, `notWithShippedContent` or `undetermined`. Differences that are only internal (typed findings,
+event names, save formats) are not listed. Neither are things the plan stages for later (rests before S10,
+companions before D26, the session layer): they are why a case is marked for a later milestone, not differences.

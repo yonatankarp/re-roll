@@ -30,6 +30,12 @@
 //                     The opening starts a run from a Seed: the world dice draw the companions, the system sets the
 //                     run up with them and the chosen settings, and the adventure's variants are rolled for, each
 //                     rolled option waiting on the stack above the start scene's entry.
+//                     A turn settles the run one piece of work at a time until a decision for the player stops it or
+//                     the story ends: a decision of the system's for another actor is answered by its policy, and a
+//                     party the system tells is defeated ends the adventure in defeat. An answer to the decision the
+//                     run waits on carries it on.
+//                     The log keeps each input with what it brought about. A save holds the log, so a run is taken
+//                     up again by folding it, never rolling again; a run is replayed from its seed and inputs.
 //                     Depends on domain/story (and so domain/kernel) only; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
@@ -43,7 +49,6 @@
 //                     action and formula; monster reads ability, action and creature; state reads condition, dice,
 //                     health and treasure. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
-//   domain/run        The rest of a run: the turn loop over the story's and the system's frames, the log.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.
 //                     The registry brings the plugin manifest model (kinds, requirements, precedence, distribution).
 //   adapters/*        Driven adapters for application's ports: YAML content, JSON saves. The only place a file format

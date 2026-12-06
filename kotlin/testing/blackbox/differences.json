@@ -1,0 +1,69 @@
+{
+  "contract": "blackbox/1",
+  "about": "Deliberate differences of the Kotlin game from the old one that a black-box screen could show. The runner tolerates only what is listed here, and only where an entry says how. visible: yes, no, notWithShippedContent (no shipped pack reaches it; a book adventure might), or undetermined (whether a screen shows it is not known yet; the slice that settles it updates the entry).",
+  "differences": [
+    {
+      "id": "empty-seed",
+      "what": "A run with an empty seed is refused; the old game opens one (start, or restart with an empty seed).",
+      "visible": "yes",
+      "tolerate": "Nothing to tolerate: no case starts or restarts with an empty seed, and none may.",
+      "plan": "engine-slices.md#24-slice-17-in-detail (Deliberate differences from the old engine; 14.4, the empty seed row)"
+    },
+    {
+      "id": "blank-setting-choice",
+      "what": "A setting answered with an empty choice (such as difficulty \"\") cannot be written; the old game plays it as the setting's default. Whoever reads a choice from outside gives null for it (slice 22).",
+      "visible": "undetermined",
+      "tolerate": "Nothing yet: no case sends a blank setting. Slice 22 says what the start does with null; if it refuses, this becomes visible and a case is added with the refusal.",
+      "plan": "engine-slices.md#15-slice-9-in-detail (Deliberate differences from the TS: a blank choice cannot be written)"
+    },
+    {
+      "id": "narrative-events-not-folded-into-the-system",
+      "what": "A narrative event (encounter ended, actor defeated, GM opportunity) is not handed to the rule system's fold. d6 ignores them either way; the D&D system's settle passes do run on them in the old game, and settleSides is not idempotent.",
+      "visible": "undetermined",
+      "tolerate": "Nothing for d6 (no screen can differ). For D&D, D13 decides whether each own event settles to a fixed point or settles once and lags; if it lags, the combat screens of the dnd cases may differ and D13 records how.",
+      "plan": "engine-slices.md#16-slice-10-in-detail and #23-slice-16-in-detail (Deliberate differences); 14.4, the row on D&D's settle passes; dnd-slices.md D13 on branch claude/kotlin-dnd"
+    },
+    {
+      "id": "money-in-copper",
+      "what": "D&D money is a whole number of copper; the old game keeps gold pieces as a float rounded to 2 decimal places.",
+      "visible": "undetermined",
+      "tolerate": "Nothing yet. Gold is shown as text on treasure cards and sheets (shown.card, shown.party, choice details in a shop); the texts match if Kotlin prints copper as the old game prints gold. The D&D slice that first prints money settles it.",
+      "plan": "https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#3-slices (deliberate differences that apply everywhere; D12)"
+    },
+    {
+      "id": "blank-choice-label",
+      "what": "A story choice with a blank label cannot be built; the old game offers it.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no shipped scene has one. A book adventure with one is refused at load, a finding, not a screen.",
+      "plan": "engine-slices.md#11-slice-7b-in-detail (Deliberate differences from the TS)"
+    },
+    {
+      "id": "variant-weight-overflow",
+      "what": "An adventure whose variant or beat weights sum past 2^31 - 1 is refused; the old game sums them as doubles.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no shipped adventure comes near.",
+      "plan": "engine-slices.md#144-where-each-owed-note-went (the variant weights row)"
+    },
+    {
+      "id": "rules-data-bounds",
+      "what": "D&D rules data outside the bounds the Kotlin types hold cannot be built: ability scores outside 1..30, levels outside 1..20, a die of another size than d4 to d100, a weapon range that breaks its rules, an amount with neither dice nor bonus, a grid under 1 by 1, a battle map outside 2 to 60 squares, a dice count written as an ability modifier (Sear Undead). The old game takes them.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing for the shipped corpus: the D&D track's surveys found every shipped entry within bounds. In a book adventure such content is a load finding (NotPlayedYet or refused), visible only as an adventure that does not start; the book goldens record which.",
+      "plan": "https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#phase-1-pure-rules-kernel-as-it-is-today-start-now (D1, D2, D4a, D4b, D5, D6)"
+    },
+    {
+      "id": "unoffered-answer-refused-by-the-resume",
+      "what": "A scene's resume refuses a choice that was not on offer; the old game refuses it in its step.",
+      "visible": "no",
+      "tolerate": "Nothing: both refuse, and the contract shows a refusal as notAChoice whoever refuses it.",
+      "plan": "engine-slices.md#17-slice-11-in-detail (Deliberate differences from the TS)"
+    },
+    {
+      "id": "work-limit",
+      "what": "Settling past 10,000 pieces of work throws an IllegalStateException with the old engine's words.",
+      "visible": "no",
+      "tolerate": "Nothing: only a runaway adventure reaches it, and no case does.",
+      "plan": "engine-slices.md#25-slice-18-in-detail (Deliberate differences from the old engine)"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ internal val THE_OMENS = SystemSetting(OMENS, "Omens", listOf(option("none"), op
 
 /**
  * A rule system with nothing of its own to play but its [settings], the pace and the omens unless it is given others.
- * Its state is what it was handed to set the run up with, and it remembers each time it was set up. It rolls nothing.
+ * Its state is what it was handed to set the run up with. It rolls nothing.
  */
 internal class HouseRules(settings: List<SystemSetting> = listOf(THE_PACE, THE_OMENS)) :
     GameSystem<Agreed, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing>(
@@ -46,13 +46,7 @@ internal class HouseRules(settings: List<SystemSetting> = listOf(THE_PACE, THE_O
             Outcomes(listOf(Outcomes.Key("agreed")), emptyMap()), emptyMap(), settings,
         ),
     ) {
-    var setups = 0
-        private set
-
-    override fun createRun(setup: RunSetup): Agreed {
-        setups += 1
-        return Agreed(setup.settings, setup.party)
-    }
+    override fun createRun(setup: RunSetup) = Agreed(setup.settings, setup.party)
 
     // Nothing reaches any of these: none of what each is handed can be made.
     override fun applyEvent(state: Agreed, event: Nothing): Agreed = event

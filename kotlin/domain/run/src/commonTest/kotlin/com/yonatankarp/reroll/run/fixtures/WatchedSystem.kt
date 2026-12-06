@@ -17,8 +17,8 @@ import com.yonatankarp.reroll.testing.d6.HasLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /**
- * The d6 system, remembering each event of its own it was handed to fold and the state it was handed with it, and
- * each time it set a run up, the rolls it made to do so.
+ * The d6 system, remembering each event of its own it was handed to fold and the state it was handed with it, each
+ * time it set a run up, the rolls it made to do so, and how many times it was asked for a decision of its own.
  */
 internal class WatchedSystem :
     GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost>(
@@ -54,6 +54,14 @@ internal class WatchedSystem :
     override fun applyEffect(effect: GainLuck, state: D6State, dice: Dice) = D6System.applyEffect(effect, state, dice)
 
     override fun holds(predicate: HasLuck, state: D6State) = D6System.holds(predicate, state)
+
+    var decisionsAsked = 0
+        private set
+
+    override fun nextDecision(state: D6State): Decision<D6Frame, ChooseCost>? {
+        decisionsAsked += 1
+        return D6System.nextDecision(state)
+    }
 
     override fun decidePolicy(decision: Decision<D6Frame, ChooseCost>, state: D6State, dice: Dice) =
         D6System.decidePolicy(decision, state, dice)

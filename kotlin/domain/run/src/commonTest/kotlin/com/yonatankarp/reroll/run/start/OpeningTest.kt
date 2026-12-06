@@ -3,7 +3,10 @@ package com.yonatankarp.reroll.run.start
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.run.fixtures.HouseRules
 import com.yonatankarp.reroll.run.fixtures.caravan
+import com.yonatankarp.reroll.run.fixtures.slug
 import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.ResourceId
 import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,4 +47,19 @@ class OpeningTest {
         assertEquals(expected, actual)
     }
 
+    // The caravan's run opens at no scene yet, with the two water and the guide, the cook and the rival disposed as
+    // the caravan has them.
+    @Test
+    fun `a runs story opens at no scene with what the party carries and how each npc is disposed`() {
+        // Given
+        val people = listOf("guide", "cook", "rival").map { Npc.Id(slug(it)) }
+        val expected = listOf(null, 2, 1, 0, -1)
+
+        // When
+        val story = Game(HouseRules(), caravan()).opening(Seed("oasis"), emptyMap()).state.story
+        val actual = listOf(story.scene, story.resource(ResourceId(slug("water")))) + people.map(story::attitude)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

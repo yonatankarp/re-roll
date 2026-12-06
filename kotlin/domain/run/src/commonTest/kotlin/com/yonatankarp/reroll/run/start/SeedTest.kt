@@ -2,23 +2,29 @@ package com.yonatankarp.reroll.run.start
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class SeedTest {
-    // Only the empty seed is refused: a space, a tab or one letter is a seed like any other.
     @Test
-    fun `a seed needs at least one character`() {
+    fun `an empty seed is refused`() {
         // Given
-        val expected = mapOf("" to "A seed needs at least one character", " " to null, "\t" to null, "w" to null)
+        val expected = "A seed needs at least one character"
 
         // When
-        val actual = expected.keys.associateWith { text ->
-            try {
-                Seed(text)
-                null
-            } catch (refused: IllegalArgumentException) {
-                refused.message
-            }
-        }
+        val actual = assertFailsWith<IllegalArgumentException> { Seed("") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A space, a tab or one letter is a seed like any other, and reads as itself.
+    @Test
+    fun `a seed of one character is accepted`() {
+        // Given
+        val expected = listOf(" ", "\t", "w")
+
+        // When
+        val actual = expected.map { Seed(it).toString() }
 
         // Then
         assertEquals(expected, actual)
