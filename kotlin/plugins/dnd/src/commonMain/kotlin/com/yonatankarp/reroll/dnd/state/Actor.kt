@@ -62,7 +62,8 @@ class Actor(
     @JvmInline
     value class Exhaustion private constructor(val levels: Int) {
         /** [change] more levels, or fewer when below 0, kept to 0 to 6. */
-        internal operator fun plus(change: Int) = Exhaustion((levels.toLong() + change).coerceIn(0L, DEADLY.toLong()).toInt())
+        internal operator fun plus(change: Int) =
+            Exhaustion((levels.toLong() + change).coerceIn(0L, DEADLY.toLong()).toInt())
 
         val isDeadly: Boolean get() = levels == DEADLY
 

@@ -275,4 +275,58 @@ class ConditionsOnActorTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an enemy at 0 hit points is unconscious`() {
+        // Given
+        val downed = foe(hp = 0)
+        val expected = true
+
+        // When
+        val actual = downed.isUnconscious
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stable creature at 0 hit points is unconscious`() {
+        // Given
+        val stable = aStableHero()
+        val expected = true
+
+        // When
+        val actual = stable.isUnconscious
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature cannot heal when the hold on healing came before another effect`() {
+        // Given
+        val toppled = conditionFrom(Condition.Prone, source = "mastery:topple")
+        val creature = hero(effects = listOf(noHealingFrom(), toppled))
+        val expected = true
+
+        // When
+        val actual = creature.cannotHeal
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature is incapacitated by a condition before one that does not incapacitate it`() {
+        // Given
+        val bane = conditionFrom(Condition.Frightened, source = "spell:bane")
+        val creature = hero(effects = listOf(conditionFrom(Condition.Stunned), bane))
+        val expected = true
+
+        // When
+        val actual = creature.isIncapacitated
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

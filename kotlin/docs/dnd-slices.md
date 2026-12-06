@@ -980,8 +980,8 @@ Deviations (D11 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
   `Actor.Exhaustion`), which now reads `condition` too. Tests follow the sharpened rules 7 and 9: sentences in
   backticks, scenarios from named fixtures (`conditionFrom`, `noHealingFrom`). Tables are kept only where the rows are
   one behaviour over a range of values: the fourteen conditions (`ConditionTest`), exhaustion's bounds and a run of
-  changes (`ExhaustionTest`), and blank and non-blank source names (`ActiveEffectTest`). D10's state tests lost their references to the TypeScript; their rule 9 rework (camelCase names, the
-  generated scenario table) is still owed.
+  changes (`ExhaustionTest`), and blank and non-blank source names (`ActiveEffectTest`). D10's state tests were
+  reworked to the same rules in D10's "Rules update".
 - `Condition` is the fourteen, with `incapacitates` (TS `INCAPACITATING`) and `holdsInPlace` (Grappled, Restrained or
   incapacitating: the conditions TS `speedsLeft` stops movement for; its daze and no-square parts are the movement
   slice's). `Actor` answers `has(condition)`, `isIncapacitated`, `isHeldInPlace`, `isUnconscious` (TS `unconscious`,
@@ -1035,6 +1035,13 @@ After review (D11, round 1):
 - Counted against D11's own eight test classes only (not D10's, which share the package): the validator's 34
   (`mutate-dnd-d11-own.py`) give the same 33 killed and the same equivalent survivor, and this slice's own
   (`mutate-dnd-d11-own-b.py`, the 27 whose code still exists) are all killed.
+
+After review (D11, round 2): four oracle rows ("round 2"): an enemy at 0 Hit Points and a stable creature at 0 are
+unconscious; a creature whose hold on healing came before another effect cannot heal; one stunned before it was
+frightened is incapacitated. `mutate-dnd-d11-r2.py`, the validator's 47 mutants against D11's own test classes: 43
+killed; two no longer match the code (their merged forms are among the rest); `hashCode` without the effects is the
+equivalent survivor above; and damage taking one Hit Point more survives D11's classes because damage is D10's
+behaviour, which D10's `DamageTest` catches.
 
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
