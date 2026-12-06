@@ -5051,3 +5051,26 @@ seeds that roll what a kept seed rolls (`ford-1`, `ford-2`, `ford-5` and `ford-7
 
 Every expected value is a row of `STARTED`, carried over: what the system is told from 19 of the 37 rows, the wait
 from 8, and what was still to happen from 4.
+
+#### `AfterEncounterTest`, the goto that wins
+
+`of the gotos of the choice and of the victory one is made` had both gotos lead to the camp, so nothing in it said
+which one is made. The choice now still had to go on to the road, and the keeper beaten leads to the camp
+(`of the gotos of the choice and of the victory the victorys is made`). The expected value is the old engine's: the
+ford's `story:afterEncounter` for the keeper from the story that has won, with a goto to the road and one flag
+still to do, gives one frame of the flag, the victory's flag and gold, and the goto to the camp
+(`rework2/oracle/oracle-goto.ts`, slice 8's oracle with that row added). The mutant that lets the choice's goto
+land last (`frame.effects` without its gotos, then the victory's effects, then the choice's gotos) was killed
+before only by three playthroughs and is now killed by this test too.
+
+#### All five together
+
+Of the 1,850 mutants, the story's tests killed 1,687 before; 135 were alive (110 of them of the kernel and of d6,
+whose own modules' tests were not run here) and 28 do not compile. 417 were killed only
+by tests of the five files: 175 of the adventure's files, 177 of the frames' and 65 of what the frames read
+(`Clock.kt` 24, `Choice.kt` 10, d6's `D6System.kt` 10, `Secret.kt` 9, the kernel's `SystemResult.kt`,
+`Encounter.kt` and `Occurrence.kt` 11, `ChooseCost.kt` 1). All 417 are killed on the tree with the five reworked,
+and no scenario had to be added after a run. The second run was made once, on that last tree, not on each commit's
+own.
+
+Not done: `PartyTest`'s seed table is not trimmed and `D6SystemTest` is not split.
