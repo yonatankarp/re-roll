@@ -1032,6 +1032,9 @@ After review (D11, round 1):
   question each.
 - `mutate-dnd-d11-b.py` is the validator's 34 mutants on this code: 33 killed. The survivor leaves the effects out of
   `hashCode`; equal creatures still hash alike, so the contract holds and no behaviour changes (equivalent).
+- Counted against D11's own eight test classes only (not D10's, which share the package): the validator's 34
+  (`mutate-dnd-d11-own.py`) give the same 33 killed and the same equivalent survivor, and this slice's own
+  (`mutate-dnd-d11-own-b.py`, the 27 whose code still exists) are all killed.
 
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
