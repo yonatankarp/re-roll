@@ -1069,6 +1069,10 @@ D11's own test classes: 89 killed. Survivors: three no longer match the code (as
 branch twice is equivalent by construction; and `(has(Unconscious) && hp > 0) || isDown` is equivalent, since at 0 Hit
 Points `isDown` already answers.
 
+Tidy (D11): `QuestionsOverEffectsTest` (51 tests, 696 lines) is split by question into `HasConditionTest`,
+`IncapacitatedTest`, `HeldInPlaceTest`, `CannotHealTest` and `UnconsciousTest`, with no test changed; D11's classes
+run the same 146 tests.
+
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
 once-per-turn marks, what it carries, wears and has stowed, and the party's gold.
