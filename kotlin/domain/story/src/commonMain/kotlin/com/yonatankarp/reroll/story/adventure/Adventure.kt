@@ -10,17 +10,17 @@ import com.yonatankarp.reroll.story.finding.Reference
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin
 import com.yonatankarp.reroll.story.finding.UnknownReference
 import com.yonatankarp.reroll.story.finding.UnreachableScene
-import com.yonatankarp.reroll.story.plot.Beat
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.EncounterOutcomes
-import com.yonatankarp.reroll.story.plot.Faction
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.ResourceId
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.Variant
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Faction
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.ResourceId
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Variant
 import com.yonatankarp.reroll.story.state.StoryState
 
 /**

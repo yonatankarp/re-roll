@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.story.adventure
 
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.StoryEffect
 
 /** Every scene the story can come to: the [entries], and whatever the [exits] of a scene it can come to lead to. */
 internal fun reachable(entries: List<Scene.Id>, exits: Map<Scene.Id, List<Scene.Id>>): Set<Scene.Id> {

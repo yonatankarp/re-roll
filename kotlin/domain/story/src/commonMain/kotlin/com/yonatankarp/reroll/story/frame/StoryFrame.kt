@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.system.Frame
 import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.SystemEffect
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.StoryEffect
 
 /** A step of the story a run is waiting on. Running one changes nothing: it says what happened and what is next. */
 sealed interface StoryFrame<out E : SystemEffect> : Frame {

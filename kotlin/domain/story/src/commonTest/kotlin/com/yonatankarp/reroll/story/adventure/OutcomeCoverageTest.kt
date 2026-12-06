@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.story.fixtures.secretId
 import com.yonatankarp.reroll.story.fixtures.twice
 import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
-import com.yonatankarp.reroll.story.plot.Choice
+import com.yonatankarp.reroll.story.scene.Choice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

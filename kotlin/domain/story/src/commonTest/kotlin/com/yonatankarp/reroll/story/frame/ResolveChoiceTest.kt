@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.system
-import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals

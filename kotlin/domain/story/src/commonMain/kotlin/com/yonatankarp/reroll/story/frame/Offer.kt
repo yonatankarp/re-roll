@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.kernel.system.Decision
 import com.yonatankarp.reroll.kernel.system.Option
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
-import com.yonatankarp.reroll.story.plot.Rules
+import com.yonatankarp.reroll.story.scene.Rules
 import com.yonatankarp.reroll.story.state.StoryState
 
 /**

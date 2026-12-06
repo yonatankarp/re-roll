@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.story.frame
 
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.adventure.Adventure
-import com.yonatankarp.reroll.story.plot.Choice
+import com.yonatankarp.reroll.story.scene.Choice
 
 /** The choice [frame] answers with is made: what it does waits in a frame of its own. */
 internal fun <E : SystemEffect> Adventure<E, *>.resolve(frame: StoryFrame.ResolveChoice): StoryResult<E> {

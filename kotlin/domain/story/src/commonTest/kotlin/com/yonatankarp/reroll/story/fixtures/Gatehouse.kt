@@ -2,12 +2,12 @@ package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.kernel.system.Outcomes
 import com.yonatankarp.reroll.story.adventure.Adventure
-import com.yonatankarp.reroll.story.plot.Bounds
-import com.yonatankarp.reroll.story.plot.Choice
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.scene.Bounds
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.Condition
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState

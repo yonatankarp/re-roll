@@ -27,8 +27,8 @@ import com.yonatankarp.reroll.story.fixtures.secretRevealed
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.start
 import com.yonatankarp.reroll.story.fixtures.system
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.GainLuck
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test

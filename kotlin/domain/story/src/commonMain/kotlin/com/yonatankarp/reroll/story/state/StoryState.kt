@@ -1,12 +1,12 @@
 package com.yonatankarp.reroll.story.state
 
-import com.yonatankarp.reroll.story.plot.Clock
-import com.yonatankarp.reroll.story.plot.FlagId
-import com.yonatankarp.reroll.story.plot.Npc
-import com.yonatankarp.reroll.story.plot.ResourceId
-import com.yonatankarp.reroll.story.plot.Scene
-import com.yonatankarp.reroll.story.plot.Secret
-import com.yonatankarp.reroll.story.plot.Story
+import com.yonatankarp.reroll.story.scene.Clock
+import com.yonatankarp.reroll.story.scene.FlagId
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.ResourceId
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Story
 
 /** Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. */
 class StoryState private constructor(

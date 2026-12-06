@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.story.finding.Reference
-import com.yonatankarp.reroll.story.plot.Condition
-import com.yonatankarp.reroll.story.plot.Effects
-import com.yonatankarp.reroll.story.plot.StoryEffect
+import com.yonatankarp.reroll.story.scene.Condition
+import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.StoryEffect
 
 /** Each of the adventure's things these effects name, in order. */
 internal fun namedBy(effects: Effects<*>): List<Reference> = effects.all.mapNotNull { effect ->

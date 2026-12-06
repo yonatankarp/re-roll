@@ -4,7 +4,7 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemEvent
 import com.yonatankarp.reroll.kernel.system.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemResult
-import com.yonatankarp.reroll.story.plot.Rules
+import com.yonatankarp.reroll.story.scene.Rules
 
 internal data class Toll(val coins: Int) : SystemEffect
 
