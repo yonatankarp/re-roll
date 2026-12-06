@@ -5241,7 +5241,7 @@ the story's `frame` and `state`. It is the module's only package.
 | Member | Reader in main code | Behaviour test now |
 |---|---|---|
 | `Game.apply`, `GameState`, `Stacked`, `RunEvent`, `Happened` | 17 (the opening's `RunStarted`), 18 (`settle`), 21 (`fold`) | `GameRunEventsTest`, `GameStoryEventsTest`, `GameSystemEventsTest`, `GameStateTest` |
-| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 21, 22 (14.4) | `a run differs from one that stands anywhere else` (`GameStateTest`, since the validator round: the fold's tests only ever assert equal states, so an equality that ignored a part passed them); `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
+| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 22, 30 (21 compares them in tests only, section 28) | `a run differs from one that stands anywhere else` (`GameStateTest`, since the validator round: the fold's tests only ever assert equal states, so an equality that ignored a part passed them); `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
 | equality of `Next.Ask` | 18 (`settle` reads `next`) | `asking for the same decision twice is the same ask` |
 | `StoryDecision.Asked.OnOffer` | `offer` | `OfferTest` (its refusal), `OfferAgainTest` (its equality) |
 
@@ -5324,7 +5324,7 @@ Not mutated: the declarations of `RunEvent` and `Happened` (classes with no beha
 | 17 (built, 24) | `Game` takes the adventure; `Game.opening` gives `RunStarted(GameState(play dice, the opening's frames pushed last first, adventure.begin(), system.createRun(setup)))`. |
 | 18 | `DiceRolled.rolls`; `RunEvent` and `Happened` data classes with the first trace test; `settle` folds a result's events in order through `Game.apply`, with a test that sees two swapped. |
 | 19 | Answering goes through `Decision.answered`, never `decision.resume.answered`. |
-| 21, 22 | The first readers in main code of `GameState`'s equality: `fold(log)` rebuilding the exact state; `Session` compared by value. |
+| 21, 22 | 21: built (section 28), but with tests only: `FoldTest`, `ResumeTest` and `ReplayTest` compare the folded and replayed state whole; 21's main code compares no state. The first readers in main code are 22 (`Session` compared by value) and 30 (the bot's replay check). |
 
 ### For the D&D track, when it merges this
 
@@ -5509,7 +5509,7 @@ checked them against the baseline:
 
 | Member | Reader in main code | Behaviour test |
 |---|---|---|
-| `Seed`, its `toString` | the opening; 21 (`Save.Header.seed`) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
+| `Seed`, its `toString` | the opening; `Save.Header.seed` (21, built) | `SeedTest`; `a run plays the dice of its own seed untouched by its opening` |
 | `opening` | 19 (`start`) | `OpeningTest`, `OpeningStackTest`, `OpeningWorldTest`, `OpeningPartyTest`, `OpeningSettingsTest` |
 | `Game.adventure` | the opening | every opening test |
 | `Adventure.party`, the story's `opening`, `SystemSetting.resolve`, `SystemDefinition.settings`, `RunSetup` | the opening (their first reader in main code) | as above |
@@ -5606,7 +5606,7 @@ killed (`v16.out`).
 |---|---|
 | 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
 | 19 | `start(seed, settings)` is the opening settled. |
-| 21 | `Save.Header.seed` is a `Seed`. |
+| 21 | Built (section 28): `Save.Header.seed` is a `Seed`. |
 | 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). |
 
 ### For the D&D track, when it merges this
@@ -5771,8 +5771,8 @@ layout line for `domain/run` names settling.
 |---|---|---|
 | `settle`, `Turn`, `Pending` | 19 (`start`, `step`), 22 (`Session`) | every `turn` test |
 | `SystemRules` | `settle` | `SystemRulesTest` and the traces |
-| `DiceRolled.rolls` | 21 (the log), 28 (saves) | every trace; `RunEventEqualityTest` |
-| equality of `RunEvent`, `Happened`, `Pending` | 21, 22 (slice 19's `step` compares only the pending decision's id, section 26) | `RunEventEqualityTest`, `HappenedEqualityTest`, `PendingTest`, and every trace |
+| `DiceRolled.rolls` | the log (21, built: kept in `LogEntry`), 28 (saves) | every trace; `RunEventEqualityTest` |
+| equality of `RunEvent`, `Happened`, `Pending` | 22, 30 (slice 19's `step` compares only the pending decision's id, section 26; 21 compares logs and a resumed run's pending whole in tests only, section 28) | `RunEventEqualityTest`, `HappenedEqualityTest`, `PendingTest`, and every trace |
 | the seam parameters pinned by the compiler only until now: `applyEffect`'s and `startEncounter`'s state and dice, `startEncounter`'s options, `runFrame`'s state and dice | `SystemRules`, `settle` | `SystemRulesTest` |
 
 ### Oracle
@@ -5867,7 +5867,7 @@ caravan's builders, `WatchedSystem`, `DiceRolled` in the fold's test); verdicts 
 |---|---|
 | 19 | `step` builds the answer's events (the test driver's today) and settles from them; `pending` asks `nextDecision` as the old engine's `pendingDecision` does; `start` is the opening settled, which `started` in the test fixtures does today. |
 | 20 | Built (section 27): a decision for an actor who is not the player, waiting on top or from `nextDecision`, is answered by `decidePolicy` with the piece's dice recorded; `PartyDefeated` ends the adventure in defeat. |
-| 21 | The log keeps each `Turn`'s events; `DiceRolled.rolls` is what a replay checks. |
+| 21 | Built (section 28): `LogEntry` keeps each turn's events, `DiceRolled.rolls` among them; `replay` gives them again, and `ReplayTest` compares them whole. |
 
 ### For the D&D track, when it merges this
 
@@ -6007,7 +6007,7 @@ the three refusals in their order and the answer's events, and settles the open 
 | Member | Reader in main code | Behaviour test |
 |---|---|---|
 | `Input.Start`, `Input.Answer` | `start`, `step` | `StartTest`, every `turn` test through the driver, `InputTest` |
-| `Input` | 21 (`LogEntry`) | `InputTest` |
+| `Input` | `LogEntry`, `replay`, `resume` (21, built) | `InputTest`, `ReplayTest`, `ResumeRefusedTest` |
 | `pending` | `step`; 22 (`Session.pending`) | `WaitingTest` |
 | `step`, `Step` | 22 (`Session.answer`) | `StepTest`, `StepRefusedTest`, `StepRefusedEqualityTest`, the driver |
 | `start` | 22 (`StartRun`) | `StartTest`, `SettleOpeningTest`, the driver |
@@ -6091,9 +6091,9 @@ one of their killing tests now goes through `step` and `start`: 84 killed, and t
 | Slice | What |
 |---|---|
 | 20 | Built (section 27): `settle` answers a decision for an actor who is not the player by the policy; `pending` stays as it is. |
-| 21 | `LogEntry(input, events)` holds an `Input`; `Step.Taken`'s turn's events are what one entry logs. |
+| 21 | Built (section 28): `LogEntry(input, events)` holds an `Input`; `replay` logs each `Step.Taken`'s turn's events. |
 | 22 | `Session.answer` builds `Input.Answer` from the pending decision's id and an option of it, and renders a refusal. The session's confirmation of a choice that surely ends the adventure (the old engine's `wouldEnd(…, true)` in its shell) is 22's, or the UI's (validator round). |
-| 21, 28 | A saved log holding an answer whose decision id or option is blank, which cannot be built, loads as a damaged save, not a crash (validator round). |
+| 21, 28 | 21: built (section 28), by construction: a domain `Save` cannot hold a blank answer or option. 28: reading one from a file is a finding of an unreadable save, not a crash (validator round). |
 
 ### For the D&D track, when it merges this
 
@@ -6299,7 +6299,7 @@ they mutate changed here.
 
 | Slice | What |
 |---|---|
-| 21 | The policy's piece is logged like any other: its rolls are what a replay checks. The third case of the old engine's turn-based tests, a save made in the middle of an attack, is replay's. |
+| 21 | Built (section 28): the policy's piece is logged like any other, its rolls compared by `ReplayTest` (`a replay of a fight logs the policys rolls where the run rolled them`); the save made in the middle of an attack is `ResumePlayOnTest`'s. |
 | D41 | S7: a player's decision marked to be answered by the policy. |
 
 ### For the D&D track, when it merges this
@@ -6461,7 +6461,7 @@ rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE
 |---|---|---|
 | `LogEntry`, `input`, `events` | `fold`, `resume`, `replay`; 22 (`Session`'s log) | `FoldTest`, `ReplayTest`, `LogEntryTest` |
 | `Save`, `header`, `log`, `Header.system` | `resume` | `ResumeTest`, `ResumeRefusedTest`, `SaveTest` |
-| `Header.adventure`, `Header.seed` | 23 (`LoadRun` opens the adventure; the session plays on from the seed), 30 | `SaveTest` (equality) |
+| `Header.adventure`, `Header.seed` | none in 21: a recorded exception to rule 5, since the plan fixes the header's shape here and its readers are 23 (`LoadRun` opens the adventure and refuses another's save; the session plays on from the seed) and 30 | `SaveTest` (equality only) |
 | `fold` | `resume` | `FoldTest` |
 | `replay`, `Replayed` | 22 (`ReplayRun`), 30 (the bot's check) | `ReplayTest`, `ReplayRefusedTest`, `ReplayedTest` |
 | `resume`, `Resumption`, its findings | 23 (`Table.load`) | `ResumeTest`, `ResumeRefusedTest`, `ResumeUnsettledTest`, `ResumePlayOnTest`, `ResumeDefeatTest`, `ResumptionTest` |
@@ -6473,7 +6473,7 @@ Kernel 217, story 201, run 225 (163 after slice 20's validator round), d6 21, to
 | File | Tests |
 |---|---|
 | `log/FoldTest.kt` | `a log folded up to each entry stands where the run stood after it`; `a log folded up to each entry leaves the play dice and the scene where the run left them`; `a fight folded up to each entry stands at the same blow with the same stack`; `a log folded up to each entry keeps the rule systems own state as its events left it`; `a log is folded asking the rule system only to fold its own events each once in order`; `a log that holds nothing folds to no run`; `a log whose first event is not the runs start folds to no run`; `a log whose start is held by a later entry folds from there`; `a log that starts its run again folds from the later start` |
-| `log/ResumeTest.kt` | `a save taken up again stands where the run stood when it was saved`; `a save made under another rule system is refused naming that system and the one played`; `taking up a save asks the rule system only to fold its own events each once in order`; `a save is taken up whatever adventure and seed it names`; `a save under another rule system with no run start is refused for both`; `a save that begins with an answer and starts its run later is refused for both` |
+| `log/ResumeTest.kt` | `a save taken up again stands where the run stood when it was saved`; `a save made under another rule system is refused naming that system and the one played`; `taking up a save of an ended run asks the rule system only to fold its own events each once in order`; `a save is taken up whatever adventure and seed it names`; `a save under another rule system with no run start is refused for both`; `a save that begins with an answer and starts its run later is refused for both` |
 | `log/ResumeRefusedTest.kt` | `a save whose log holds nothing is refused as having no run start`; `a save whose log begins with an answer is refused as having no run start`; `a save whose first event is not the runs start is refused as having no run start`; `a save whose start holds nothing is refused though its next entry starts the run`; `a save whose first entry is an answer holding the runs start is refused as having no run start`; `a save that starts its run again in an answer is refused as started twice`; `a save that starts its run twice in its start is refused as started twice`; `a save with a second start after its answers is refused as started twice though it holds nothing`; `a save with a second start between its start and its answers is refused as started twice` |
 | `log/ResumeUnsettledTest.kt` | `a save that stops with the rule systems own work on top is refused as unsettled`; `a save that stops with a decision for the monster waiting on top is refused as unsettled`; `a save that stops where the rule system asks for a companions turn is refused as unsettled`; `taking up a save of a run waiting on the player asks the rule system once what it waits on` |
 | `log/ResumePlayOnTest.kt` | `a fight saved in the middle of an attack waits on the same blow when taken up`; `a fight saved in the middle of an attack blocks the blow as the run that never stopped does`; `a fight saved after any entry plays on to the same end as the run that never stopped`; `a run of the goblins saved after any entry plays on to the same end as the run that never stopped` |

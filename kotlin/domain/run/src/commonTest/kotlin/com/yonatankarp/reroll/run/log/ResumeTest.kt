@@ -49,9 +49,10 @@ class ResumeTest {
         assertEquals(expected, actual)
     }
 
-    // The goblins from ambush, with a cost paid each way: the system is asked to fold its two events and nothing else.
+    // The goblins from ambush to their end, with a cost paid each way: the run has ended, so seeing it settled asks
+    // nothing, and the system is asked to fold its two events and nothing else.
     @Test
-    fun `taking up a save asks the rule system only to fold its own events each once in order`() {
+    fun `taking up a save of an ended run asks the rule system only to fold its own events each once in order`() {
         // Given
         val save = aSaveOf(Game(D6System, goblinAmbush).logOf("ambush", "0", "takeTime", "spendLuck", "0"))
         val archivist = Archivist()
