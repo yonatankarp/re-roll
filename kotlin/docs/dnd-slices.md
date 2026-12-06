@@ -933,6 +933,20 @@ party member makes it stable; a natural 20 above 0 Hit Points sets 1; an enemy a
 on a natural 20). Damage asks whether the actor was at 0 Hit Points (TS `wasDown`), not `isDown`, which will grow.
 `mutate-dnd-d10-b.py`: the validator's six survivors and fresh mutants on the changed code, every one killed.
 
+Rules update (D10, after the sharpened rules 7 and 9): the generated 38-scenario table (`gen-dnd-d10.py`) and the
+36-row status table are gone. Their rows are now 60 tests named by behaviour in files by event (`DamageTest`,
+`HealingTest`, `TemporaryHitPointsTest`, `DeathSaveTest`, `StabilizedTest`), `DownDeadAndStableTest` and the
+structural `ActorTest`, `DndEventTest` and `DndStateTest`, built from named fixtures (`hero`, `foe`, `aDyingHero`,
+`aStableHero`, `Actor.after`). Every expected value is still a row of `oracle-dnd-d10.ts`'s output; no `.kt` file
+names the TypeScript. Rows were kept by what they catch: `mutate-dnd-d10-c.py` runs the 68 D10 mutants (the first
+two passes' and 22 more that tell rows apart) and records which tests kill each. Every kept test kills at least one;
+28 are the only test that kills some mutant, and the other 32 each pin a starting state (side, above or at 0, stable
+or not, with temporary Hit Points) that the oracle and the round 1 review asked for. Fifteen rows that killed nothing
+any other row did not were dropped (exactly absorbed damage, no damage while up, damage below 0, a plain hit while
+dying, healing while up without death saves, healing to the maximum, gaining Temporary Hit Points from none or while
+dying or the same or none, death saves of exactly 10 and 9, the valid death-save bounds, one creature leaving another
+alone, and a state left as it was). The one survivor is the equivalent one recorded above.
+
 **D11. Conditions, active effects and their durations.** Size M.
 Scope: the fourteen conditions, an effect on an actor (a condition or a modifier, from a source and a caster, with
 when it ends), what conditions imply (incapacitated, speed 0, can't heal), exhaustion, and folding

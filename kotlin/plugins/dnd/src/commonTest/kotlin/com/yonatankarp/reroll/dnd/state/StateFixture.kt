@@ -39,18 +39,12 @@ fun foe(
 fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
     DndEvent.Damaged(actor, amount, critical, massive)
 
-/** What a test reads of a creature after each event: its numbers and whether it is down, dead or stable. */
-data class Seen(
-    val hp: Int,
-    val tempHp: Int,
-    val successes: Int,
-    val failures: Int,
-    val down: Boolean,
-    val dead: Boolean,
-    val stable: Boolean,
-)
+/** A party member at 0 Hit Points making Death Saving Throws, with no counts unless the test says otherwise. */
+fun aDyingHero(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =
+    hero(hp = 0, tempHp = tempHp, successes = successes, failures = failures)
 
-fun seen(hp: Int, tempHp: Int, successes: Int, failures: Int, down: Boolean, dead: Boolean, stable: Boolean) =
-    Seen(hp, tempHp, successes, failures, down, dead, stable)
+/** A party member at 0 Hit Points made Stable: three successes and no failure unless the test says otherwise. */
+fun aStableHero(failures: Int = 0, tempHp: Int = 0) = hero(hp = 0, tempHp = tempHp, successes = 3, failures = failures)
 
-fun Actor.seen() = Seen(hp, tempHp, deathSaves.successes, deathSaves.failures, isDown, isDead, isStable)
+/** The creature after each of [events] in turn. */
+fun Actor.after(vararg events: DndEvent): Actor = DndState(listOf(this)).after(*events).actors.getValue(id)
