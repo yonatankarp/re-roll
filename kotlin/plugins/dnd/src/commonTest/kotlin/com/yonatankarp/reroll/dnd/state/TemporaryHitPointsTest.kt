@@ -18,6 +18,19 @@ class TemporaryHitPointsTest {
     }
 
     @Test
+    fun `as many temporary hit points as it has are not added`() {
+        // Given
+        val creature = hero(tempHp = 8)
+        val expected = hero(tempHp = 8)
+
+        // When
+        val actual = creature.after(DndEvent.TempHpGained(HERO, 8))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `more temporary hit points than it has replace them and do not add`() {
         // Given
         val creature = hero(tempHp = 5)
