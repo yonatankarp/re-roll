@@ -485,14 +485,14 @@ flowchart BT
     run_log --> run_turn
 ```
 
-What each run package imports from the story and the kernel (built, slice 22); `run.turn` also imports `run.start`, whose `opening` `start` settles, and `run.log` imports the other three, folding with `run.state`, replaying with `run.turn`'s `start` and `step`, telling of each scene entered with `run.turn`'s `sceneText`, and taking a save's `Seed` from `run.start`; `application.play` imports `run.log`, `run.start`, `run.state` and `run.turn`:
+What each run package imports from the story and the kernel (built, slice 22); `run.turn` also imports `run.start`, whose `opening` `start` settles, and `run.log` imports the other three, folding with `run.state`, replaying with `run.turn`'s `start` and `step`, telling of each scene entered with `run.turn`'s `sceneText`, and taking from `run.start` the `Seed` a run is replayed from and a save's header names; its `kernel.actor` is `resume`'s, which sees whether the decision waiting is the player's; `application.play` imports `run.log`, `run.start`, `run.state` and `run.turn`:
 
 | Package | Story packages | Kernel packages |
 |---|---|---|
 | `run.start` | `story.frame` | `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
 | `run.state` | `story.adventure`, `story.frame`, `story.state` | `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
 | `run.turn` | `story.frame`, `story.scene`, `story.state` | `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.system` |
-| `run.log` | `story.state` | `kernel.check`, `kernel.decision`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
+| `run.log` | `story.state` | `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
 
 `application`'s packages (built, slices 22 and 23). `content` reads `play`, for the `Table` an adventure opens onto,
 the `Session` a run starts at and the `SeedSource` it takes a seed from; `play` reads nothing of `content`. The plan

@@ -55,7 +55,7 @@ class SessionStartTest {
     }
 
     @Test
-    fun `a run just started has been put nothing but its start with nothing chosen`() {
+    fun `a run just started holds only its start with no setting chosen`() {
         // Given
         val expected = listOf(Input.Start(emptyMap()))
 

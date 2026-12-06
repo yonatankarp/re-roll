@@ -2747,7 +2747,7 @@ said in the words a player is told).
 | `Step.Taken` compares by identity, since `Turn` does (26) | settled, 22 (29): no main code compares a step or a turn whole; a session keeps a turn's parts, never the turn, so neither gains equality |
 | `Turn` has no equality; its tests compare its parts (25) | settled, 22 (29): a session keeps the turn's state, events and pending decision, never the turn, so `Turn` needs none |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
-| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30) |
+| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
 | the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 24 to 27 (it needs content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; what the adapter itself owes is listed in sections 29 and 30 |
@@ -6768,8 +6768,10 @@ of `pending`.
 
 Owed by the adapter, not by `Session`: finding a choice by number, id or label and `ambiguous`; `notAChoice` for a
 command no choice on screen answers, including every one once the story has ended (`pending` is none); `told` empty
-after a refusal or a `save` (the adapter keeps the session it had, whose `told` is the last input's); the case's seed
-through a `SeedSource` of its own, and a case's settings read as text (`Seed.parse`, a blank choice as none).
+after a refusal or a `save` (the adapter keeps the session it had, whose `told` is the last input's); `act`'s `told`, which is what each of its
+answers told, in turn, and after an id refused half way what the answers before it told, where `Session.told` holds
+only the last input's; the case's seed through a `SeedSource` of its own, and a case's settings read as text
+(`Seed.parse`, a blank choice as none).
 Owed by 23: `save`, `load`, `noSuchSave`, and `told` empty after a load. Later: `restart`, `saves`, `delete`, and all
 of `shown`.
 
@@ -6780,10 +6782,10 @@ round, section 28, built after this slice.)
 
 | File | Tests |
 |---|---|
-| `content/ListAdventuresTest.kt` | `the adventures are listed by id whatever order the shelf holds them in`; `adventures the shelf holds last first are listed first first`; `listing the adventures reads the shelf once` |
+| `content/ListAdventuresTest.kt` | `the adventures are listed by id whatever order the shelf holds them in`; `an adventure the shelf holds last is listed first when its id comes first`; `listing the adventures reads the shelf once` |
 | `content/StartRunTest.kt` | `a run starts from the next seed`; `each run takes the seed after the one before`; `starting a run takes one seed`; `starting a run opens the adventure asked for and only it`; `a run of the adventure asked for is played at its own table`; `an adventure that cannot be opened takes no seed`; `an adventure that cannot be opened is refused for each of its issues in order`; `a run is played with the option chosen for a setting`; `the start is logged with the settings as chosen even an option the setting does not have` |
 | `content/RefusedTest.kt` | keeps its issues when the caller's list changes, cannot be refused for nothing: for an adventure and for a run |
-| `play/SessionStartTest.kt` | `a run that opens in fog tells of the fog as it first reads and then of the shore`; `a run that opens in calm tells of the shore alone`; `a run of the ambush opens on the road with its two choices`; `a run just started has been put nothing but its start with nothing chosen` |
+| `play/SessionStartTest.kt` | `a run that opens in fog tells of the fog as it first reads and then of the shore`; `a run that opens in calm tells of the shore alone`; `a run of the ambush opens on the road with its two choices`; `a run just started holds only its start with no setting chosen` |
 | `play/SessionAnswerTest.kt` | the stairs on a first and a second visit, the shore with the tide risen, the lamp lit, the locked door's dead end, the harbour with and without luck; the goblins' costs put to the player (the golden path too), the fight, the safe road; `each answer is logged with the decision it answers after the start` |
 | `play/SessionToldTest.kt` | `trying the cellar door as the dread rises tells of the door and then of the footsteps the story cuts to`; `talking the caretaker round tells only of the door it leads to` |
 | `play/SessionRefusedTest.kt` | an option not offered and an answer once ended, each as its reason and in its words |
@@ -6837,7 +6839,7 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the re
 | 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. |
 | black-box adapter (by 31) | Reads a case's seed and settings as text: `Seed.parse` (an empty seed refused) and a blank setting choice as none; finds a choice by number, id or label; `told` empty after a command that plays nothing. |
 | 28 | A save's seed read as text: `Seed.parse`. |
-| UI | `wouldEnd`'s confirmation (`shown.endsEarly`). |
+| UI | `wouldEnd`'s confirmation (`shown.endsEarly`), through a new `Session` member: the UI calls only use cases, and nothing it holds reaches the `Game`. |
 
 ### For the D&D track, when it merges this
 
@@ -6846,6 +6848,47 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the re
   roll nothing, so `holds` must not roll.
 - What a session shows of D&D's state (sheets, the board) is #245's: members of `Session` the system fills, added
   with their reader.
+
+### Slice 22, validator round
+
+The validator matched the old game on 1,732 screens and 223 replays of its own (`validator22/`) and on 17 of the 19 d6
+black-box goldens, and reported FAIL on small fixes; this round makes
+them. Built after slice 23, on top of its commit.
+
+1. **`Game.told` and `Game.sceneText` are pinned in `domain/run`**, where only `application`'s tests reached them
+   (its tests killed none of the validator's 18 mutants of them). `log/ToldTest.kt`: the hall told from a run's start;
+   waiting in it the first time, which enters it twice in one input (the story cuts back to it once the party has
+   waited) and tells of it twice, each as it read then; waiting again, once; leaving, of the outside alone; the cellar
+   door then the footsteps, in that order; events with no run before them that start none refused; and one row for
+   each thing that can happen in the house's hallway, only entering a scene told. `turn/SceneTextTest.kt`: a run only
+   just started reads as no scene; the hall as empty on the first visit and echoing after. Fixture `EchoingHall.kt`,
+   the oracle's `echoes` (the validator's `echo` with a text for a later visit, so a text read before its entry is
+   folded differs). Expected values from `slice22v/oracle-told.ts` (output `oracle-told.out`: the old engine tells the
+   hall twice for the validator's `echo` and the echoing text twice for `echoes`) and the haunted house's `save-load`
+   golden for the cellar door. The validator's 18 mutants, run against `:domain:run:jvmTest` alone (`slice22v/`,
+   `muts22v.out`, `rerun22v.out`): all killed, `.distinct()` by `waiting in the hall the first time tells of it
+   echoing twice`, and the reversal by the cellar door's test, added for it.
+2. **`architecture.md` 3.6**: `run.log`'s row imports `kernel.actor` (`resume`'s check of whose decision waits), and
+   the prose names the `Seed` `run.log` takes from `run.start`: the one a run is replayed from, and since slice 23 the
+   one a save's header names.
+3. **The adapter's `act`** (section 29's list): an `act` tells what each of its answers told, in turn, and after an id
+   refused half way what the answers before it told; `Session.told` holds only the last input's.
+4. **`wouldEnd`** (14.4): the UI calls only use cases and nothing it holds reaches the `Game`, so its confirmation
+   needs a `Session` member, owed to the UI slice.
+5. **`ReplayRun`'s KDoc** says that an input that can no longer be played throws, naming why in a player's words.
+6. **Two names**: `an adventure the shelf holds last is listed first when its id comes first`; `a run just started
+   holds only its start with no setting chosen`.
+7. **Recorded for later.**
+   - (26) `Game` compares by identity, and so do the sessions of two tables: if `ContentSource.open` builds a fresh
+     table each time, a session from `LoadRun` never equals one from `StartRun`. Tests share one shelf; the content
+     adapter should hand out one table an adventure, or the bot's check compare by replay.
+   - (28) A save holds the settings as chosen, an option a setting does not have included, as the start logs them
+     (section 29); its JSON writes them as they are.
+   - (#245) `Session.pending` is a `Decision<*, *>`, so a driver sees the rule system's resume star-projected; what a
+     session shows of a system is #245's.
+   - (23) `told` empty after a load, and sessions made only from `resume`: both built (section 30).
+
+Tests: run 242 (was 232): `ToldTest` 7, `SceneTextTest` 3. Application 110, two renamed.
 
 ## 30. Slice 23 in detail
 

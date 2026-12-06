@@ -26,7 +26,7 @@ class ListAdventuresTest {
     }
 
     @Test
-    fun `adventures the shelf holds last first are listed first first`() {
+    fun `an adventure the shelf holds last is listed first when its id comes first`() {
         // Given
         val shelf = Shelf(PARLOUR to ready, LIGHTHOUSE to ready, HAUNTED_HOUSE to ready, GOBLIN_AMBUSH to ready)
         val expected = listOf(GOBLIN_AMBUSH, HAUNTED_HOUSE, LIGHTHOUSE, PARLOUR)
