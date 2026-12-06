@@ -1350,7 +1350,7 @@ of the file named.
 | `monster/MonsterTest.kt` | 155 | 4 | fine | Judged from its names and structure, not line by line: four tests, one behaviour each, on the shipped stat blocks. |
 | `grid/PlacementTest.kt` | 146 | 1 | table justified | One behaviour, the two sides facing each other, over the range of party and enemy counts. |
 | `grid/AimsTest.kt` | 133 | 2 | table justified | Judged from its names and structure, not line by line: where an area may be aimed, by range. |
-| `grid/WallsTest.kt` | 132 | 5 | needs rework (first test) | Judged from its names and its head, not line by line: the first test is 27 maps behind one function, the shape BattlemapWalkTest had. The other four are fine. |
+| `grid/WallsTest.kt` | 132 | 5 | needs rework (first test): done | Judged from its names and its head, not line by line: the first test is 27 maps behind one function, the shape BattlemapWalkTest had. The other four are fine. |
 | `spellcasting/SpellSlotsTest.kt` | 128 | 5 | table justified | The multiclass table by caster level; the rest one behaviour a test. |
 | `equipment/WeaponTrainingTest.kt` | 114 | 5 | table justified | Each class's training over the SRD weapons; the rest one behaviour a test. |
 | `character/BackgroundTest.kt` | 77 | 4 | fine | One behaviour a test. |
@@ -1379,8 +1379,8 @@ of the file named.
 | `damage/DamageTypeTest.kt` | 21 | 1 | fine | One behaviour a test. |
 | `dice/DieTest.kt` | 19 | 1 | fine | One behaviour a test. |
 
-Still to rework, in this order: the first test of `WallsTest` and the split of `DiceExpressionTest`. The fixture
-comments that name the shipped `plugins/rules/srd52` YAML stay: that content ships with the Kotlin game.
+Still to rework, in this order: the split of `DiceExpressionTest`. The fixture comments that name the shipped
+`plugins/rules/srd52` YAML stay: that content ships with the Kotlin game.
 
 ### What was reworked
 
@@ -1401,6 +1401,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `grid/CoverTest.kt` | 240, 2 | `CoverOnTheRoadTest.kt` 159/6, `CoverTest.kt` 265/12, `CoverWallCornersTest.kt` 114/5, `CoverWallsTest.kt` 334/14 | 872, 37 | 15 of 16 (`Terrain.cover`, `Cover.kt`) | the same 15 |
 | `equipment/ArmorClassTest.kt` | 219, 3 | `ArmorClassShieldTest.kt` 154/9, `ArmorClassTest.kt` 247/15, `ArmorTrainingTest.kt` 103/5 | 504, 29 | 15 of 15 (`ArmorClass.kt`, `Armor.kt`) | the same 15 |
 | `dice/D20RollTest.kt` | 199, 2 | `D20RollSeededTest.kt` 147/1, `D20RollTest.kt` 291/21, `D20Read.kt` (6 lines) | 444, 22 | 14 of 15 (`D20Roll.kt`) | the same 14 |
+| `grid/WallsTest.kt` | 132, 5 | `OpeningCornersRoundsTest.kt` 237/13, `OpeningCornersTest.kt` 191/11, `WallsTest.kt` 71/4 | 499, 28 | 15 of 16 (`Terrain.opening`); 16 of 17 and 1 that does not compile (`Walls.kt`) | the same 15; the same 16 |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1481,3 +1482,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   two, a 1 rolled again at once, a third die. One table stays, the highest of three dice falling first, in the
   middle and last. The seeded table is unchanged, in a file of its own. The mutant alive in both runs keeps the higher
   of a 1 and its new roll, which is always the new roll.
+- **Opening corners.** The first test's 27 maps are a scenario each in two files, a single corner and corners
+  opened round by round, but for two tables: a corner facing each of four ways, and a corner far along a corridor at
+  two lengths. Every expected set of corners is the old row's. `WallsTest` keeps its other four tests as they were. The mutant
+  of `Terrain.opening` alive in both runs looks for corners one row past the map's bottom, where no wall is.
