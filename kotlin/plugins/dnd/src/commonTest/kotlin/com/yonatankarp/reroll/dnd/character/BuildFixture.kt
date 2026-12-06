@@ -19,6 +19,17 @@ fun level(characterClass: CharacterClass, vararg answers: Answer) = LevelEntry(c
 /** [count] levels of [characterClass] with no answers. */
 fun levels(characterClass: CharacterClass, count: Int) = List(count) { level(characterClass) }
 
+/** The levels of a multiclass character in the order taken: so many of one class, then so many of the next. */
+fun levelsIn(vararg classes: Pair<CharacterClass, Int>) =
+    classes.flatMap { (characterClass, count) -> levels(characterClass, count) }
+
+/** An acolyte on the cleric pregen's scores and increase (Wisdom 17, Charisma 13 after it), with the levels given. */
+fun anAcolyte(levels: List<LevelEntry>, constitution: Int = 14) =
+    buildOf(
+        abilityScores(13, 10, constitution, 8, 15, 12), ACOLYTE,
+        mapOf(Ability.Wisdom to 2, Ability.Charisma to 1), levels,
+    )
+
 /** A build for a test: 10 in each score, a Soldier with no increase and one Fighter level, unless the test says so. */
 fun buildOf(
     base: AbilityScores = abilityScores(),

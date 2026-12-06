@@ -1329,7 +1329,7 @@ and reworked largest first. Test sources only: no main code changed.
 
 ### The audit
 
-The first three rows are the files as they stood before their rework; the rest as they stand. Lines and tests are
+The rows marked done are the files as they stood before their rework; the rest as they stand. Lines and tests are
 of the file named.
 
 | File | Lines | Tests | Verdict | Reason |
@@ -1337,7 +1337,7 @@ of the file named.
 | `grid/AreaTest.kt` | 2142 | 2 | needs rework: done | One function over 288 generated grids on anonymous rows of shape, origin and aim. |
 | `equipment/WeaponTest.kt` | 1282 | 13 | needs rework: done | Tables of 152, 28 and 19 rows, each attack one piped string read through a helper. |
 | `grid/BattlemapTest.kt` | 690 | 5 | needs rework: done | One function over 52 maps and every kind of finding; 13 placements and three maps behind two more. |
-| `character/CharacterBuildTest.kt` | 485 | 6 | needs rework | Six functions hold many behaviours each: every pregen at three levels, multiclass counts, saves and slots, every kind of refusal. Rows are labelled by strings ("wizard 3 with CON 3") where fixtures should carry the names. Over a few hundred lines. |
+| `character/CharacterBuildTest.kt` | 485 | 6 | needs rework: done | Six functions hold many behaviours each: every pregen at three levels, multiclass counts, saves and slots, every kind of refusal. Rows are labelled by strings ("wizard 3 with CON 3") where fixtures should carry the names. Over a few hundred lines. |
 | `dice/DiceExpressionTest.kt` | 414 | 12 | needs rework (split only) | Each test is one behaviour and well named; the tables are a seed's totals and the seven dice. The file is over a few hundred lines: reading and rolling are two files. |
 | `grid/ReachTest.kt` | 404 | 1 | needs rework | One function over 92 maps: walls, difficult terrain, occupied squares, squeezing, the budget and the order found are separate behaviours. Eight map codes are explained in one comment. |
 | `damage/DamageResponseTest.kt` | 344 | 2 | needs rework | One function over 130 rows: resistance, vulnerability, immunity, absorbing, adjustments and the order they apply in are separate behaviours the rules name. |
@@ -1379,10 +1379,9 @@ of the file named.
 | `damage/DamageTypeTest.kt` | 21 | 1 | fine | One behaviour a test. |
 | `dice/DieTest.kt` | 19 | 1 | fine | One behaviour a test. |
 
-Still to rework, in this order: `CharacterBuildTest`, `ReachTest`, `DamageResponseTest`, `AmountTest`,
-`PlacementOnMapTest`, `CoverTest`, `ArmorClassTest`, `D20RollTest`, the first test of `WallsTest`, and the split of
-`DiceExpressionTest`. The fixture comments that name the shipped `plugins/rules/srd52` YAML stay: that content ships
-with the Kotlin game.
+Still to rework, in this order: `ReachTest`, `DamageResponseTest`, `AmountTest`, `PlacementOnMapTest`, `CoverTest`,
+`ArmorClassTest`, `D20RollTest`, the first test of `WallsTest` and the split of `DiceExpressionTest`. The fixture
+comments that name the shipped `plugins/rules/srd52` YAML stay: that content ships with the Kotlin game.
 
 ### What was reworked
 
@@ -1395,6 +1394,7 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
 | `grid/AreaTest.kt` | 2142, 2 | `AreaConeTest.kt` 246/7, `AreaCubeTest.kt` 376/7, `AreaEmanationTest.kt` 76/3, `AreaLineTest.kt` 340/9, `AreaRingTest.kt` 96/4, `AreaSphereTest.kt` 99/4, `AreaTest.kt` 31/1, `AreaWallTest.kt` 314/9 | 1578, 44 | 23 of 24 (`Area.kt`) | the same 23 |
 | `equipment/WeaponTest.kt` | 1282, 13 | `PregenAttacksTest.kt` 191/11, `SrdWeaponsTest.kt` 107/1, `UnarmedStrikeTest.kt` 34/1, `WeaponFiredTest.kt` 130/8, `WeaponMeleeTest.kt` 142/10, `WeaponTest.kt` 101/4, `WeaponThrownTest.kt` 242/14, `WeaponVersatileTest.kt` 76/4, and the fixture `Attacks.kt` (71 lines) | 1023, 53 | 27 of 28 (`Weapon.kt`) | the same 27 |
 | `grid/BattlemapTest.kt` | 690, 5 | `BattlemapPlaceTest.kt` 251/14, `BattlemapSizeTest.kt` 108/5, `BattlemapStartsTest.kt` 270/14, `BattlemapTerrainTest.kt` 124/3, `BattlemapTest.kt` 68/3, `BattlemapWalkTest.kt` 250/13, `BattlemapWrittenRowsTest.kt` 236/12 | 1307, 64 | 22 of 26, and 2 that crash the test run (`Battlemap.kt`) | the same 22 and 2 |
+| `character/CharacterBuildTest.kt` | 485, 6 | `PregenBuildTest.kt` 180/8, `CharacterBuildAbilitiesTest.kt` 218/14, `CharacterBuildClassesTest.kt` 142/10, `CharacterBuildHitPointsTest.kt` 111/7, `CharacterBuildRefusedTest.kt` 252/16, `CharacterBuildSpellSlotsTest.kt` 212/17, `CharacterBuildTest.kt` 58/3 | 1173, 75 | 19 of 20 (`CharacterBuild.kt`) | the same 19, and the twentieth by a new scenario |
 
 - **The areas.** Each test draws a small field with `#` where the area lies and `@` on a caster it leaves out
   (`Area.drawnOn` in `MapFixture.kt`). The old table drew every area on a 15 by 15 or 6 by 6 grid; the scenarios use
@@ -1421,3 +1421,14 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   ends), before and after. The two alive in both runs report only the first bad monster start, or each bad party
   start once; no row has two bad monster starts or the same bad party start twice. They are gaps of the old tests
   too, left for the validator: a row for either needs the old engine's answer.
+- **The character build.** Each pregen, and each character made of first options, is one test over its levels: a
+  range, since level 1 takes the die's maximum, the later ones its fixed value, and a caster's slots grow. The 17
+  multiclass rows are told apart by what each shows: 17 scenarios on spell slots, one table of hit points over 16
+  mixes of classes (one behaviour over a range) beside six scenarios on the Constitution modifier, and ten scenarios
+  on class levels, saving throws and skills. Their class levels, saving throws and skills are no longer compared on
+  every row. The 14 rows of increases and the 15 of refusals are a scenario each. Fixtures: `anAcolyte(levels)` and
+  `levelsIn(CLERIC to 1, WIZARD to 2)` in `BuildFixture.kt`. Every expected value is a row of the old tables,
+  unchanged. The copying test is three, one a collection. The mutant alive before reports too many levels after the
+  background's increase instead of before it; a new scenario (21 levels and an increase of 3) kills it. Its expected
+  order is this plan's (the list under `CharacterBuild.of` above), not the old engine's: refusing more than 20 levels
+  is a deliberate difference, so the old engine has no answer to give.
