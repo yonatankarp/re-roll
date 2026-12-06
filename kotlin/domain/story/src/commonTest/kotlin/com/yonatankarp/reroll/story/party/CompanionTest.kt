@@ -8,7 +8,7 @@ class CompanionTest {
     // "companion ..." rows of oracle-story8.ts: AdventureInfoSchema's `name` and `pronouns` are `min(1)`, so a
     // space is taken. Null is a companion TypeScript accepts.
     @Test
-    fun aCompanionHasANameAndPronouns() {
+    fun `a companion has a name and pronouns`() {
         // Given
         val expected = mapOf(
             ("" to "she/her") to "A companion needs a name",

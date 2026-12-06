@@ -19,7 +19,7 @@ class DecisionTest {
     // No options and an empty id are refused by the TypeScript DecisionSchema (oracle.ts "decision" rows). Duplicate
     // option ids are a rule the Kotlin design adds: an answer must name one option.
     @Test
-    fun refusesADecisionNobodyCouldAnswer() {
+    fun `refuses a decision nobody could answer`() {
         // Given
         val shared = "Decision d has two options with one id"
         val broken = mapOf<String, () -> Decision<Picked, Resume<Picked>>>(
@@ -51,7 +51,7 @@ class DecisionTest {
 
     // Labels may repeat: only an id has to lead to one option.
     @Test
-    fun twoOptionsMayShareALabel() {
+    fun `two options may share a label`() {
         // Given
         val options = listOf(option("a", "Wait"), option("b", "Wait"))
         val expected = mapOf("a" to true, "b" to true)
@@ -65,7 +65,7 @@ class DecisionTest {
 
     // step() in engine/run/turn.ts: an answer must be the id of one of the decision's options.
     @Test
-    fun acceptsOnlyTheIdOfOneOfItsOptions() {
+    fun `accepts only the id of one of its options`() {
         // Given
         val asked = decision(options = listOf(option("a"), option("b"), option("c")))
         val expected = mapOf("a" to true, "b" to true, "c" to true, "zzz" to false, "A" to false, "a " to false)
@@ -80,7 +80,7 @@ class DecisionTest {
     // TypeScript adds the answer to the resume frame; here the resume is handed the answer and makes the frame,
     // which comes back as the resume's own class of frame and not as any frame.
     @Test
-    fun anAcceptedAnswerBecomesTheResumesFrame() {
+    fun `an accepted answer becomes the resumes frame`() {
         // Given
         val asked = decision(options = listOf(option("a"), option("b"), option("c")))
         val expected: List<Picked> = listOf(Picked(Option.Id("a")), Picked(Option.Id("b")), Picked(Option.Id("c")))
@@ -94,7 +94,7 @@ class DecisionTest {
 
     // step() refuses an answer that is no option before anything runs, so a resume never sees one.
     @Test
-    fun anAnswerThatIsNoOptionNeverReachesTheResume() {
+    fun `an answer that is no option never reaches the resume`() {
         // Given
         val seen = mutableListOf<Option.Id>()
         val asked = decision(
@@ -116,7 +116,7 @@ class DecisionTest {
     }
 
     @Test
-    fun keepsItsOptionsWhenTheCallersListChanges() {
+    fun `keeps its options when the callers list changes`() {
         // Given
         val options = mutableListOf(option("a"), option("b"))
         val asked = decision(options = options)

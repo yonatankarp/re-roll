@@ -12,7 +12,7 @@ class SecretTest {
     // written twice ("secret clues" rows of oracle-story.ts; tests/loader.test.ts "requires secrets to have at least
     // two clues").
     @Test
-    fun needsTwoClues() {
+    fun `needs two clues`() {
         // Given
         val expected = mapOf(
             emptyList<String>() to "Secret letter needs at least two clues",
@@ -34,7 +34,7 @@ class SecretTest {
     }
 
     @Test
-    fun keepsItsCluesWhenTheCallersListChanges() {
+    fun `keeps its clues when the callers list changes`() {
         // Given
         val first = clue("hall", "Ash in the grate")
         val second = clue("attic", "A page under the bed")

@@ -9,7 +9,7 @@ class EncounterOptionsTest {
     // of the eight ways to fill the three in ("starting an encounter" rows of oracle-story8.ts). The TypeScript
     // type would take the other two; here they can't be built. Null is one that can.
     @Test
-    fun aStandOffIsOnlyWonWhereThereIsAWayOut() {
+    fun `a stand off is only won where there is a way out`() {
         // Given
         val refused = "A stand-off can only be won where there is a way out"
         val expected = mapOf(

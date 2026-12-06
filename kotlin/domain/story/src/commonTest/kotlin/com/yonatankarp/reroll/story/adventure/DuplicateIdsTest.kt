@@ -34,7 +34,7 @@ class DuplicateIdsTest {
     // "npcs …" rows: the id taken first, in the middle and last; found once for each time it comes again, in the
     // order they come, so three of one id are two findings and two ids repeating by turns are found by turns.
     @Test
-    fun anIdAlreadyTakenIsFoundEachTimeItComesAgain() {
+    fun `an id already taken is found each time it comes again`() {
         // Given
         val rows = mapOf(
             listOf("hale", "hale", "finch", "crow") to listOf("hale"),
@@ -58,7 +58,7 @@ class DuplicateIdsTest {
     // kind after kind in TypeScript's order. The clocks tide and dusk come again in other factions than their
     // first, in the order their factions and then each faction's clocks are listed.
     @Test
-    fun everyKindOfThingIsChecked() {
+    fun `every kind of thing is checked`() {
         // Given
         val options = arrayOf(effects(goto("hall")), effects(goto("attic")))
         val expected = listOf(
@@ -101,7 +101,7 @@ class DuplicateIdsTest {
     // its own kind only, so the one id "hall" names a scene, an NPC, a faction, a clock, a secret, an encounter, a
     // variant and a beat.
     @Test
-    fun thingsOfDifferentKindsMayShareAnId() {
+    fun `things of different kinds may share an id`() {
         // Given
         val expected: List<Finding>? = null
 
@@ -123,7 +123,7 @@ class DuplicateIdsTest {
 
     // A finding is read by whoever wrote the adventure, so each kind of id prints as the slug they wrote.
     @Test
-    fun aFindingPrintsTheIdAsItWasWritten() {
+    fun `a finding prints the id as it was written`() {
         // Given
         val expected = listOf(
             "Scene(id=attic)", "Npc(id=finch)", "Clock(id=tide)", "Faction(id=sea)", "Secret(id=well)",

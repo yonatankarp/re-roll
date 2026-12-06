@@ -45,7 +45,7 @@ class OfferTest {
     // place among all the scene's choices, open or not; the text is the first other text whose condition holds; a
     // story that has ended is asked like any other, for only the run's loop knows not to.
     @Test
-    fun aSceneOffersEachChoiceWhoseConditionHoldsInTheOrderWritten() {
+    fun `a scene offers each choice whose condition holds in the order written`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories() - "nowhere" - "lost"
@@ -86,7 +86,7 @@ class OfferTest {
     // on record and with 0 to 3, where nothing else holds, where an earlier text holds, where a later one does,
     // and with every other choice open or shut.
     @Test
-    fun whatOnlyTheRuleSystemKnowsOpensAChoiceAndPicksAText() {
+    fun `what only the rule system knows opens a choice and picks a text`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories()
@@ -140,7 +140,7 @@ class OfferTest {
 
     // "nowhere" row: storyDecision throws `The run has no current scene`.
     @Test
-    fun aStoryThatStandsNowhereOffersNothing() {
+    fun `a story that stands nowhere offers nothing`() {
         // Given
         val gatehouse = gatehouse()
         val nowhere = gatehouseStories().getValue("nowhere")
@@ -156,7 +156,7 @@ class OfferTest {
     // "lost" row: findScene throws `Unknown scene cave`. A story never refuses an event, so it can stand where the
     // adventure has no scene.
     @Test
-    fun aStoryThatStandsInASceneTheAdventureLacksOffersNothing() {
+    fun `a story that stands in a scene the adventure lacks offers nothing`() {
         // Given
         val gatehouse = gatehouse()
         val lost = gatehouseStories().getValue("lost")
@@ -173,7 +173,7 @@ class OfferTest {
     // story:resolveChoice frame holding the scene, and the answer is written into it (engine/run/turn.ts). It comes
     // back as the story's own frame, with no type test.
     @Test
-    fun anAnswerComesBackAsTheSceneAndTheOptionChosen() {
+    fun `an answer comes back as the scene and the option chosen`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories()
@@ -206,7 +206,7 @@ class OfferTest {
     // TypeScript the resume is a frame anyone may push, and step() is what refuses an answer (engine/run/turn.ts).
     // The open choices are the "the decision a scene offers" rows.
     @Test
-    fun theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer() {
+    fun `the resume of a scenes decision makes a frame only for a choice on offer`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories()
@@ -252,7 +252,7 @@ class OfferTest {
     // frame it resumes into and every frame after, to the next decision. Knocking leaves the party in the dark yard
     // with no way on; waiting moves a clock that stops at 3, and the gate reads the same while the lamp is lit.
     @Test
-    fun anAnswerRunsItsChoiceAndTheStoryAsksAgainFromWhereThatLeftIt() {
+    fun `an answer runs its choice and the story asks again from where that left it`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories()

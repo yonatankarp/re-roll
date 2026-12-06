@@ -2224,7 +2224,7 @@ class LibraryTest {
     // names its own plugin, or the entry is found and not read, first, in the middle and last. A plugin left out of
     // the run is not read at all.
     @Test
-    fun aPluginDeclaresEntriesOnlyUnderItsOwnId() {
+    fun `a plugin declares entries only under its own id`() {
         // Given
         val expected = expected(OWN)
 
@@ -2237,7 +2237,7 @@ class LibraryTest {
 
     // addEntry's second check: the first entry of an id counts, and each later one is found and not read.
     @Test
-    fun anIdIsDeclaredOnce() {
+    fun `an id is declared once`() {
         // Given
         val expected = expected(TWICE)
 
@@ -2253,7 +2253,7 @@ class LibraryTest {
     // long as nothing leads into them, and are found under no id. The last two rows have the shape of the packs
     // under tests/fixtures.
     @Test
-    fun anIdFindsTheEntryThatReplacedItsOwn() {
+    fun `an id finds the entry that replaced its own`() {
         // Given
         val expected = expected(REPLACED)
 
@@ -2267,7 +2267,7 @@ class LibraryTest {
     // The replacement pass, entry by entry in the order read, the four checks in this order: the entry replaced
     // is declared, by a plugin this one requires, is of the same kind, and has not been replaced already.
     @Test
-    fun anEntryReplacesADeclaredEntryOfItsKindThatItsPluginRequiresAndNobodyReplacedBefore() {
+    fun `an entry replaces a declared entry of its kind that its plugin requires and nobody replaced before`() {
         // Given
         val expected = expected(REPLACING)
 
@@ -2281,7 +2281,7 @@ class LibraryTest {
     // checkReference for each reference of each entry that was not replaced, in the order written: what plays for
     // it must be declared, and the plugin of the id written must be required, directly or through another.
     @Test
-    fun anEntryNamesOnlyEntriesOfPluginsItsOwnRequires() {
+    fun `an entry names only entries of plugins its own requires`() {
         // Given
         val expected = expected(LINKS)
 
@@ -2295,7 +2295,7 @@ class LibraryTest {
     // A ring of replacements is found under whatever names one of its entries, and under an entry that would
     // have replaced one of them, before that entry's own references.
     @Test
-    fun replacementsThatComeBackOnThemselvesAreFoundWhereSomethingLeadsIntoThem() {
+    fun `replacements that come back on themselves are found where something leads into them`() {
         // Given
         val expected = expected(CYCLE)
 
@@ -2309,7 +2309,7 @@ class LibraryTest {
     // adventureReferences: what each plugin names besides, plugin by plugin in the order they load, after every
     // entry's own references, with no entry it comes from.
     @Test
-    fun whatAPluginNamesOutsideItsEntriesIsHeldToTheSameRules() {
+    fun `what a plugin names outside its entries is held to the same rules`() {
         // Given
         val expected = expected(NAMED)
 
@@ -2323,7 +2323,7 @@ class LibraryTest {
     // Declaring comes first, for every plugin; then replacing, for every entry; then each entry's ring and its
     // references; then what is named.
     @Test
-    fun everythingInTheWayIsFoundInTheOrderTypeScriptFindsIt() {
+    fun `everything in the way is found in the order typescript finds it`() {
         // Given
         val expected = expected(SEVERAL)
 
@@ -2337,7 +2337,7 @@ class LibraryTest {
     // requiresTransitively: what a plugin may replace, link to and name is an entry of any plugin it requires,
     // the second and the third as much as the first, and of all that each of those requires in turn.
     @Test
-    fun aPluginRequiresAllThatEachOfItsRequirementsRequires() {
+    fun `a plugin requires all that each of its requirements requires`() {
         // Given
         val expected = expected(REACH)
 

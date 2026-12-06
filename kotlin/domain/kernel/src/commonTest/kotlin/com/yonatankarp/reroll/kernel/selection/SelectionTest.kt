@@ -1630,7 +1630,7 @@ class SelectionTest {
     // requires; a plugin's requirements are taken in order of their ids, by code unit, however they were written.
     // Plugins nobody asked for stay out. The last two rows have the shape of the packs under tests/fixtures.
     @Test
-    fun aPluginLoadsAfterAllItRequiresWhichLoadInOrderOfTheirIds() {
+    fun `a plugin loads after all it requires which load in order of their ids`() {
         // Given
         val expected = expected(ORDER)
 
@@ -1645,7 +1645,7 @@ class SelectionTest {
     // one asked for: first, between and last among three requirements, several at once, once for each time it is
     // required. Then no system is looked for unless some plugin did load.
     @Test
-    fun aPluginThatIsNotInstalledIsFoundForWhoeverNeedsIt() {
+    fun `a plugin that is not installed is found for whoever needs it`() {
         // Given
         val expected = expected(MISSING)
 
@@ -1659,7 +1659,7 @@ class SelectionTest {
     // A plugin met again while its own requirements are still being followed: it is named with the plugin that led
     // back to it. A plugin that requires itself is the shortest cycle.
     @Test
-    fun pluginsThatNeedEachOtherAreFoundWhereTheCycleCloses() {
+    fun `plugins that need each other are found where the cycle closes`() {
         // Given
         val expected = expected(CYCLE)
 
@@ -1674,7 +1674,7 @@ class SelectionTest {
     // and in the order written when it is required twice; before anything found below that plugin; not at all for
     // a plugin that is missing, and not for the requirements of a plugin the run leaves out.
     @Test
-    fun aRequiredPluginMustBeOfAVersionItsRangeAccepts() {
+    fun `a required plugin must be of a version its range accepts`() {
         // Given
         val expected = expected(VERSION)
 
@@ -1687,7 +1687,7 @@ class SelectionTest {
 
     // resolveSystem's first pass: each plugin of the run, in the order they load, against SDK 1.0.0.
     @Test
-    fun everyPluginOfTheRunMustBeWrittenForThisSdk() {
+    fun `every plugin of the run must be written for this sdk`() {
         // Given
         val expected = expected(SDK)
 
@@ -1703,7 +1703,7 @@ class SelectionTest {
     // an id no installed system has, or a version a plugin's range refuses, is found once for each plugin, in the
     // order they load.
     @Test
-    fun thePluginsOfARunNameOneInstalledSystemOfAVersionEachAccepts() {
+    fun `the plugins of a run name one installed system of a version each accepts`() {
         // Given
         val expected = expected(SYSTEM)
 
@@ -1716,7 +1716,7 @@ class SelectionTest {
 
     // What the load order finds comes first, as it is met; then the SDK, plugin by plugin; then the system.
     @Test
-    fun everythingInTheWayIsFoundInTheOrderTypeScriptFindsIt() {
+    fun `everything in the way is found in the order typescript finds it`() {
         // Given
         val expected = expected(SEVERAL)
 
@@ -1732,7 +1732,7 @@ class SelectionTest {
     // twice stops a run that needs it, once for each copy past the first, in the order the copies are met, and
     // stops no other run. Only the first copy is read.
     @Test
-    fun aPluginInstalledTwiceStopsOnlyARunThatNeedsIt() {
+    fun `a plugin installed twice stops only a run that needs it`() {
         // Given
         val expected = expected(TWICE)
 

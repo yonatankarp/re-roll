@@ -38,7 +38,7 @@ private fun <T> everyPosition(odd: T, others: List<T>) =
 class SystemDefinitionTest {
     // RESERVED_IDS in engine/kernel/system.ts.
     @Test
-    fun refusesTheEnginesOwnIds() {
+    fun `refuses the engines own ids`() {
         // Given
         val expected = mapOf(
             "kernel" to "System kernel: this id is reserved",
@@ -55,7 +55,7 @@ class SystemDefinitionTest {
 
     // tests/system.test.ts "an incompatible SDK"; the SDK is 1.0.0, and a caret range is npm's.
     @Test
-    fun refusesASystemWrittenForAnotherSdk() {
+    fun `refuses a system written for another sdk`() {
         // Given
         val expected = mapOf(
             "^99" to "System rules: needs SDK ^99, not 1.0.0",
@@ -78,7 +78,7 @@ class SystemDefinitionTest {
     // tests/system.test.ts "a reserved content folder", with the folder first, between and last. A folder called
     // "asset" is not the reserved one.
     @Test
-    fun refusesTheAssetsFolderAsAContentFolder() {
+    fun `refuses the assets folder as a content folder`() {
         // Given
         val reserved = "System rules: content folder \"assets\" is reserved"
         val folders = everyPosition(ASSETS, listOf(FOES, TRICKS)) +
@@ -96,7 +96,7 @@ class SystemDefinitionTest {
     // with one id would leave one of them unanswered. TypeScript's resolveSettings lets the later one win. The id
     // may be taken twice or three times; labels may repeat.
     @Test
-    fun twoSettingsCannotShareAnId() {
+    fun `two settings cannot share an id`() {
         // Given
         val difficulty = setting("difficulty")
         val flanking = setting("flanking")
@@ -118,7 +118,7 @@ class SystemDefinitionTest {
     }
 
     @Test
-    fun keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange() {
+    fun `keeps its content kinds and settings when the callers collections change`() {
         // Given
         val contentKinds = mutableMapOf(FOES)
         val settings = mutableListOf(setting("difficulty"), setting("flanking"))

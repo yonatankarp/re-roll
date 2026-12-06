@@ -119,7 +119,7 @@ private val HALL = InScene(sceneId("hall"))
 class AdventureTest {
     // AdventureInfoSchema: a resource is min(0) ("resources" rows).
     @Test
-    fun noResourceStartsBelowNothing() {
+    fun `no resource starts below nothing`() {
         // Given
         val expected = mapOf(
             mapOf("gold" to -1) to "Resource gold can't start at -1",
@@ -140,7 +140,7 @@ class AdventureTest {
     // "world" and "every known name" rows: the first, middle and last of each kind, one of
     // them a resource that starts at 0.
     @Test
-    fun anAdventureThatNamesOnlyWhatItDeclaresIsBuilt() {
+    fun `an adventure that names only what it declares is built`() {
         // Given
         val everyEffect = listOf("hall", "attic", "cellar").map(::goto) +
             listOf("dread", "tide", "dusk").map(::advance) +
@@ -169,7 +169,7 @@ class AdventureTest {
 
     // "other kinds, …" rows: each kind is asked for a name that only another kind knows.
     @Test
-    fun aNameOfAnotherKindIsUnknown() {
+    fun `a name of another kind is unknown`() {
         // Given
         val effects = choice(
             goto("dread"), advance("hale"), adjustAttitude("letter"), adjustResource("rats"), start("gold"),
@@ -208,7 +208,7 @@ class AdventureTest {
     // leads to, the tower pointing back at the hall; and no ending but that shore. The middle beat's scene is known
     // and its condition is not.
     @Test
-    fun findsEverythingWrongAtOnceInTheOrderTypeScriptDoes() {
+    fun `finds everything wrong at once in the order typescript does`() {
         // Given
         val dread = InClock(clockId("dread"))
         val omen = InVariant(variantId("omen"))
@@ -331,7 +331,7 @@ class AdventureTest {
     // Encounter.Id, which a system may fill with any text, where StoryEffectSchema wants a slug and so could never
     // start "Road Side" ("encounter id not a slug" rows: TypeScript refuses the effect).
     @Test
-    fun anEncounterIsKnownByItsExactId() {
+    fun `an encounter is known by its exact id`() {
         // Given
         val scenes = hallWith(choice(start("rats"), start("mob"), start("Road Side"), start("ghost")))
         val encounters = listOf(encounter("Rats"), encounter("mob "), encounter("Road Side"), encounter("ghost"))
@@ -349,7 +349,7 @@ class AdventureTest {
     // TypeScript keeps encounter outcomes by id, so it reports x3 once where Kotlin, which leaves duplicate ids to
     // their own check, reports it for each listing.
     @Test
-    fun aPartListedTwiceIsCheckedTwice() {
+    fun `a part listed twice is checked twice`() {
         // Given
         val advance = advance("x1")
         val threshold = Clock.Threshold(1, effects(advance, advance))
@@ -400,7 +400,7 @@ class AdventureTest {
     // outcomes in a JavaScript object, which lists a key that looks like a number first. Kotlin keeps the
     // encounters as the adventure listed them.
     @Test
-    fun encountersAreCheckedInTheOrderListed() {
+    fun `encounters are checked in the order listed`() {
         // Given
         val encounters = listOf(
             encounter("b", onVictory = effects(goto("x1"))), encounter("1", onVictory = effects(goto("x2"))),
@@ -419,7 +419,7 @@ class AdventureTest {
     // "flag …" rows: validateAdventure asks nothing of a flag, wherever it
     // stands among the leaves, and still reports the leaves around it.
     @Test
-    fun aFlagIsNeverDeclared() {
+    fun `a flag is never declared`() {
         // Given
         fun asked(condition: Condition<Nothing>, beat: Condition<Nothing>? = null) = findings(
             adventure(
@@ -448,7 +448,7 @@ class AdventureTest {
     // "what a flag, a system effect and a system predicate name" rows of oracle-story7.ts: validateAdventure looks
     // none of them up among the adventure's own things, wherever each stands, and still reports what is around it.
     @Test
-    fun aFlagSetAndWhatOnlyTheRuleSystemKnowsNameNothingOfTheAdventures() {
+    fun `a flag set and what only the rule system knows name nothing of the adventures`() {
         // Given
         fun gainLuck(amount: Int) = system(GainLuck(amount))
         fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
@@ -493,7 +493,7 @@ class AdventureTest {
     // text's condition asks about, like a choice's, before the scene's choices and scene by scene; a flag and a
     // system predicate name nothing. The unknown name stands first, in the middle and last among known ones.
     @Test
-    fun whatASceneReadsAsInsteadNamesOnlyWhatTheAdventureDeclares() {
+    fun `what a scene reads as instead names only what the adventure declares`() {
         // Given
         fun text(condition: Condition<HasLuck>) = Scene.TextVariant(condition, "Dust")
         fun hasLuck(atLeast: Int) = Condition.System(HasLuck(atLeast))
@@ -563,7 +563,7 @@ class AdventureTest {
     // tests/loader.test.ts, "loads both sample adventures with the test system": goblin-ambush and haunted-house
     // of tests/fixtures/adventures, with the d6 system's own effect and predicate where the fixtures use them.
     @Test
-    fun eachFixtureAdventureIsBuilt() {
+    fun `each fixture adventure is built`() {
         // Given
         val goblinAmbush = {
             Adventure.of(
@@ -646,7 +646,7 @@ class AdventureTest {
     // reaches neither the NPCs nor the resources the story begins with, nor the clue a secret is revealed by, nor
     // what a scene offers.
     @Test
-    fun keepsItsPartsWhenTheCallersCollectionsChange() {
+    fun `keeps its parts when the callers collections change`() {
         // Given
         val npcs = mutableListOf(npcAt("hale", 2), npcAt("finch", -1))
         val resources = mutableMapOf(resourceId("gold") to 4)
@@ -696,7 +696,7 @@ class AdventureTest {
     // caller's beats the storm would weigh 5 and the toll would be gone, so the die would be asked below 5 and the
     // storm would fire; with the caller's encounters the mob would have nothing planned.
     @Test
-    fun keepsItsBeatsAndEncountersWhenTheCallersListsChange() {
+    fun `keeps its beats and encounters when the callers lists change`() {
         // Given
         val beats = fordBeats().toMutableList()
         val encounters = fordEncounters().toMutableList()

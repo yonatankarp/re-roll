@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 class OptionTest {
     // TypeScript DecisionSchema: an option's label is min(1) (oracle.ts "decision empty label false").
     @Test
-    fun needsALabelThePlayerCanRead() {
+    fun `needs a label the player can read`() {
         // Given
         val labels = listOf("", "  ")
         val expected = labels.associateWith { "Option a needs a label" }

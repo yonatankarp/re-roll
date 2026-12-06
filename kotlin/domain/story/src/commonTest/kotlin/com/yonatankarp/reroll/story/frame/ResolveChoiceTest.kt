@@ -32,7 +32,7 @@ class ResolveChoiceTest {
     // writes its goto first, and the frame holds it last. Climbing writes two gotos among three other effects: the
     // others keep the order written, and only the last goto follows them.
     @Test
-    fun anAnswerNamesAChoiceByItsIdOrElseByItsPlace() {
+    fun `an answer names a choice by its id or else by its place`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories()
@@ -81,7 +81,7 @@ class ResolveChoiceTest {
     // scene's choices with an id, between them and last, with zeros before it or not: a deliberate difference, since
     // in TypeScript that is how a save from before choices had ids names one, and no decision offers it.
     @Test
-    fun anAnswerThatNamesNoChoiceOfTheSceneIsRefused() {
+    fun `an answer that names no choice of the scene is refused`() {
         // Given
         val gatehouse = gatehouse()
         val stories = gatehouseStories()

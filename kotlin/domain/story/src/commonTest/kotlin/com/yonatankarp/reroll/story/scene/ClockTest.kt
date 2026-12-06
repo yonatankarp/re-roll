@@ -17,7 +17,7 @@ private fun clock(max: Int, vararg thresholds: Int) = Clock(clockId("dread"), ma
 class ClockTest {
     // ClockSchema: max is min(1).
     @Test
-    fun aClockHasAtLeastOneStep() {
+    fun `a clock has at least one step`() {
         // Given
         val expected = mapOf(
             -1 to "Clock dread needs a max of 1 or more, not -1",
@@ -36,7 +36,7 @@ class ClockTest {
     // ClockSchema: a threshold's value is min(1). validateAdventure: "4 is above its max", which TypeScript reports
     // as an issue and Kotlin refuses to build.
     @Test
-    fun aThresholdIsAStepTheClockCanReach() {
+    fun `a threshold is a step the clock can reach`() {
         // Given
         val unreachable = "Clock dread: 4 is above its max"
         val expected = mapOf(
@@ -61,7 +61,7 @@ class ClockTest {
     }
 
     @Test
-    fun keepsItsThresholdsWhenTheCallersListChanges() {
+    fun `keeps its thresholds when the callers list changes`() {
         // Given
         val expected = threshold(1)
         val thresholds = mutableListOf(expected)

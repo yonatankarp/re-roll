@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class BeatTest {
     // BeatSchema: weight is positive ("beat weight" rows of oracle-story.ts).
     @Test
-    fun aBeatsWeightIsPositive() {
+    fun `a beats weight is positive`() {
         // Given
         val expected = mapOf(
             -1 to "A beat needs a weight of 1 or more, not -1",

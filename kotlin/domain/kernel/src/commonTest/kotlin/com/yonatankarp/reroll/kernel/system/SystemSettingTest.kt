@@ -29,7 +29,7 @@ class SystemSettingTest {
     // in the middle and last among the options, and a setting of one option. Null is no choice made. The oracle's
     // empty choice is not a row: an option id can't be blank here.
     @Test
-    fun playsWithTheChosenOptionWhenItIsOneOfItsOwnAndItsDefaultOtherwise() {
+    fun `plays with the chosen option when it is one of its own and its default otherwise`() {
         // Given
         val settings = mapOf(
             "default in the middle" to setting(default = "normal"),
@@ -58,7 +58,7 @@ class SystemSettingTest {
     // Rules the Kotlin design adds; TypeScript trusts the plugin. A default that is no option would start a run on
     // a setting nobody could have chosen, which is also what a setting with no options comes to.
     @Test
-    fun refusesADefaultThatIsNotOneOfItsOptions() {
+    fun `refuses a default that is not one of its options`() {
         // Given
         val built = mapOf<String, () -> SystemSetting>(
             "an unknown default" to { setting(default = "nightmare") },
@@ -86,7 +86,7 @@ class SystemSettingTest {
 
     // As a decision's options: a choice must name one option. Labels may repeat.
     @Test
-    fun refusesTwoOptionsWithOneId() {
+    fun `refuses two options with one id`() {
         // Given
         val shared = "Setting difficulty has two options with one id"
         val again = Option(Option.Id("normal"), "Other")
@@ -111,7 +111,7 @@ class SystemSettingTest {
     }
 
     @Test
-    fun needsALabelThePlayerCanRead() {
+    fun `needs a label the player can read`() {
         // Given
         val unreadable = "Setting difficulty needs a label"
         val expected = mapOf("" to unreadable, "  " to unreadable, "D" to null)
@@ -124,7 +124,7 @@ class SystemSettingTest {
     }
 
     @Test
-    fun keepsItsOptionsWhenTheCallersListChanges() {
+    fun `keeps its options when the callers list changes`() {
         // Given
         val options = mutableListOf(STORY, NORMAL)
         val setting = setting(options = options)

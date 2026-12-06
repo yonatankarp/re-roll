@@ -10,7 +10,7 @@ class EffectsTest {
     // Every list of effects in the TypeScript schemas is min(1): a choice's, a threshold's, a variant option's and
     // an encounter outcome's ("… []" and "no effects" rows of oracle-story.ts, all refused).
     @Test
-    fun needsAnEffect() {
+    fun `needs an effect`() {
         // Given
         val none = emptyList<StoryEffect<Nothing>>()
         val expected = "Something has to happen: no effects given"
@@ -23,7 +23,7 @@ class EffectsTest {
     }
 
     @Test
-    fun keepsItsEffectsInOrderWhenTheCallersListChanges() {
+    fun `keeps its effects in order when the callers list changes`() {
         // Given
         val first = goto("hall")
         val second = reveal("letter")

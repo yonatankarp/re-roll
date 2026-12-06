@@ -11,7 +11,7 @@ private fun id(text: String) = requireNotNull(ContentId.parse(text))
 class D6ContentTest {
     // EncounterSchema in tests/fixtures/system-d6/index.ts: foes is min(1).
     @Test
-    fun anEncounterNeedsAFoe() {
+    fun `an encounter needs a foe`() {
         // Given
         val expected = "Encounter roadside needs a foe"
 
@@ -25,7 +25,7 @@ class D6ContentTest {
     }
 
     @Test
-    fun anEncounterKeepsItsFoesWhenTheCallersListChanges() {
+    fun `an encounter keeps its foes when the callers list changes`() {
         // Given
         val foes = mutableListOf(id("a:foe/x"))
         val encounter = D6Encounter(Encounter.Id("roadside"), foes)
@@ -41,7 +41,7 @@ class D6ContentTest {
 
     // The fixture's schemas: gainLuck's amount and hasLuck's atLeast are both min(1).
     @Test
-    fun luckIsCountedFromOne() {
+    fun `luck is counted from one`() {
         // Given
         val expectedGains = mapOf(
             0 to "Luck is gained one or more at a time, not 0",

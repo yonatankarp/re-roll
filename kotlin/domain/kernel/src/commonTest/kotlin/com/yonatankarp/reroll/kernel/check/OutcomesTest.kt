@@ -13,7 +13,7 @@ class OutcomesTest {
     // Rows 4 to 7 of tests/system.test.ts, with the message each must carry, and each fault tried first, in the
     // middle and last, so no position goes unchecked.
     @Test
-    fun refusesBadOutcomeSets() {
+    fun `refuses bad outcome sets`() {
         // Given
         val good = "ok" to keys("a")
         val fine = "fine" to keys("a")
@@ -47,7 +47,7 @@ class OutcomesTest {
     }
 
     @Test
-    fun keepsItsKeysAndGroupsWhenTheCallersCollectionsChange() {
+    fun `keeps its keys and groups when the callers collections change`() {
         // Given
         val callerKeys = keys("hit", "miss").toMutableList()
         val members = keys("hit").toMutableList()
@@ -72,7 +72,7 @@ class OutcomesTest {
     // checkResults in engine/story/adventure.ts: `keys.includes(name) ? [name] : own(groups, name)`. A key stands
     // for itself, wherever it was declared; a group for its members, as listed; a name must match exactly.
     @Test
-    fun aNameIsAKeyOrAGroupOfThem() {
+    fun `a name is a key or a group of them`() {
         // Given
         val outcomes = Outcomes(
             keys("a", "b", "c"),

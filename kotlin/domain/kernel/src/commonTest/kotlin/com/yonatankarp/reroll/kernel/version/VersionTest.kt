@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 class VersionTest {
     // CaretRange.of is for ranges written in code: the same rule as parse, but a bad range is an error, not a null.
     @Test
-    fun aRangeWrittenInCodeMustBeValid() {
+    fun `a range written in code must be valid`() {
         // Given
         val expected = "^1.2"
         val expectedRefusals = mapOf(
@@ -30,7 +30,7 @@ class VersionTest {
 
     // The same table the TypeScript engine is held to (tests/semver.test.ts), which follows npm's caret rules.
     @Test
-    fun caretRangeAcceptsWhatNpmWould() {
+    fun `caret range accepts what npm would`() {
         // Given
         val cases = listOf(
             Triple("1.0.0", "^1", true),
@@ -65,7 +65,7 @@ class VersionTest {
     // VERSION_PATTERN of engine/kernel/semver.ts, /^\d+\.\d+\.\d+$/, and two recorded differences: a number is
     // read, so zeros before it are gone, and one too large for an Int is refused. Nothing else builds a version.
     @Test
-    fun aVersionIsExactlyThreeWholeNumbers() {
+    fun `a version is exactly three whole numbers`() {
         // Given
         val expected = mapOf(
             "10.0.27" to "10 0 27",
@@ -91,7 +91,7 @@ class VersionTest {
 
     // Version.of is for versions written in code: the same rule as parse, but a bad one is an error, not a null.
     @Test
-    fun aVersionWrittenInCodeMustBeValid() {
+    fun `a version written in code must be valid`() {
         // Given
         val expected = "1.2.3"
         val expectedRefusals = mapOf(
@@ -113,7 +113,7 @@ class VersionTest {
     }
 
     @Test
-    fun aRangeIsACaretAndOneToThreeWholeNumbers() {
+    fun `a range is a caret and one to three whole numbers`() {
         // Given
         val malformed = listOf("", "^", "1", ">=1", "~1.2", "^1.2.3.4", "^1.x", "^1.", "^^1", "^99999999999")
         val expected = malformed.associateWith<String, CaretRange?> { null }
@@ -129,7 +129,7 @@ class VersionTest {
     // In TypeScript a range is its text: "^1.2" is not "^1.2.0" nor "^1", though all three accept 1.2.0. Zeros
     // before a number are not kept (slice 1), so "^01" is "^1" here and another text there.
     @Test
-    fun rangesAreEqualWhenWrittenWithTheSameNumbers() {
+    fun `ranges are equal when written with the same numbers`() {
         // Given
         val expected = mapOf(
             ("^1.2" to "^1.2") to true,

@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 class StoryResultTest {
     @Test
-    fun keepsItsEventsAndFramesWhenTheCallersListsChange() {
+    fun `keeps its events and frames when the callers lists change`() {
         // Given
         val events = mutableListOf<StoryEvent>(flagSet("lit", true), entered("attic"))
         val frames = mutableListOf<StoryFrame<Nothing>>(StoryFrame.EnterScene(sceneId("attic")), StoryFrame.Director)

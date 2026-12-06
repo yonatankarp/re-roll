@@ -8,7 +8,7 @@ class SystemRequirementTest {
     // The id and range the TypeScript SystemRequirementSchema reads from each text (oracle-2b.ts "sysreq" rows), and
     // what satisfiesCaret says of that range (its "caret" rows, and tests/semver.test.ts for ^1 and ^0).
     @Test
-    fun readsTheSystemBeforeTheAtSignAndTheRangeAfterIt() {
+    fun `reads the system before the at sign and the range after it`() {
         // Given
         val expected = mapOf(
             "rules@^1" to ("rules" to mapOf(Version.of("1.4.0") to true, Version.of("2.0.0") to false)),
@@ -34,7 +34,7 @@ class SystemRequirementTest {
     // a second at sign before, between and after, and space at either end. The last one the TypeScript schema
     // accepts; a range part that does not fit an Int is refused on purpose (CaretRange).
     @Test
-    fun rejectsTextThatIsNotSystemAtRange() {
+    fun `rejects text that is not system at range`() {
         // Given
         val malformed = listOf(
             "", "@", "rules", "^1", "rules^1", "rules@", "@^1", "rules@1", "rules@^", "rules@~1", "rules@^1.2.3.4",

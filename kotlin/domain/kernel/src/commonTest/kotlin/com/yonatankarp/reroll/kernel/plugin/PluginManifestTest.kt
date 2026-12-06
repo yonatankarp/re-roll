@@ -9,7 +9,7 @@ class PluginManifestTest {
     // PluginManifestSchema in engine/kernel/manifest.ts keeps `requires` as written, a plugin named twice and the
     // plugin itself included (section 5 of the plan); the manifest keeps its own list of them.
     @Test
-    fun keepsItsRequirementsAsWrittenWhenTheCallersListChanges() {
+    fun `keeps its requirements as written when the callers list changes`() {
         // Given
         val base = PluginManifest.Requirement(PluginId.of("base"), CaretRange.of("^1"))
         val again = PluginManifest.Requirement(PluginId.of("base"), CaretRange.of("^2"))

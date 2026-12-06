@@ -250,7 +250,7 @@ class ResolveCheckTest {
     // came out, and the result named for the outcome, or for a group it is in, waits in one frame, its goto last.
     // Wading is found by its place and the leap by its id, and where the story stands changes nothing.
     @Test
-    fun aCheckIsRolledByTheRuleSystemAndTheResultNamedForItsOutcomeWaits() {
+    fun `a check is rolled by the rule system and the result named for its outcome waits`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -272,7 +272,7 @@ class ResolveCheckTest {
     // two events and what it asked for (a round, a wait on its cost decision, another round) in the order it gave
     // them. The story rolls nothing itself.
     @Test
-    fun whatTheRuleSystemMakesOfACheckComesBeforeTheStorysOwn() {
+    fun `what the rule system makes of a check comes before the storys own`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -300,7 +300,7 @@ class ResolveCheckTest {
 
     // The `asked` column of the same rows: the check handed over is the choice's own.
     @Test
-    fun theRuleSystemIsHandedTheChoicesOwnCheck() {
+    fun `the rule system is handed the choices own check`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -321,7 +321,7 @@ class ResolveCheckTest {
     // every outcome of the system's has a result, so only a rule system that answers with an outcome it never
     // declared gets here. The kernel's GameSystem refuses to; the port has no such guard.
     @Test
-    fun aCheckThatComesOutAsNothingTheSystemDeclaresHasNoResult() {
+    fun `a check that comes out as nothing the system declares has no result`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the bank")
@@ -342,7 +342,7 @@ class ResolveCheckTest {
     // The place of a check that has an id names nothing, as for any choice with one (ResolveChoiceTest, a deliberate
     // difference whose expected value is the rule's own): the leap is the bank's second choice. No die is drawn.
     @Test
-    fun thePlaceOfACheckThatHasAnIdIsRefusedBeforeAnyDieIsDrawn() {
+    fun `the place of a check that has an id is refused before any die is drawn`() {
         // Given
         val ford = ford()
         val stories = fordStories()

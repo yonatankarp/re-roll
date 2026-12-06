@@ -265,7 +265,7 @@ private val TRAILS = listOf(
 
 class RunFrameTest {
     @Test
-    fun anEffectSaysWhatCameOfItAndWhatItSetsOff() {
+    fun `an effect says what came of it and what it sets off`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -286,7 +286,7 @@ class RunFrameTest {
     // The "then after" line under each row: what was still to happen comes before what the effect set off, and a
     // goto among the latter still goes last.
     @Test
-    fun whatWasStillToHappenWaitsInAFrameBehindTheFirstEffect() {
+    fun `what was still to happen waits in a frame behind the first effect`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -305,7 +305,7 @@ class RunFrameTest {
 
     // "goto" rows: a goto gives no event of its own, only the frame that enters the scene.
     @Test
-    fun aGotoOnlyAsksForTheSceneToBeEntered() {
+    fun `a goto only asks for the scene to be entered`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -323,7 +323,7 @@ class RunFrameTest {
     // "enter attic", "enter hall" rows, and "entering a scene" of oracle-story8.ts: the director has its turn after
     // every entry, whatever the scene, even one the adventure lacks.
     @Test
-    fun enteringASceneSaysSoAndGivesTheDirectorItsTurn() {
+    fun `entering a scene says so and gives the director its turn`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -347,7 +347,7 @@ class RunFrameTest {
     // runApplyEffects, and the events the effect lists in the order it lists them. The effect has the gate raised,
     // waits on a decision of its own and has the gate lowered, and the story hands all three on as they came.
     @Test
-    fun theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn() {
+    fun `the frames the rule system asks for come before the storys own`() {
         // Given
         val manor = manor()
         val stories = listOf("fresh", "busy").map(manorStories()::getValue)
@@ -369,7 +369,7 @@ class RunFrameTest {
     }
 
     @Test
-    fun effectsHappenInOrderEachSeeingWhatTheOnesBeforeItDidAndTheGotoLast() {
+    fun `effects happen in order each seeing what the ones before it did and the goto last`() {
         // Given
         val manor = manor()
         val stories = manorStories()
@@ -389,7 +389,7 @@ class RunFrameTest {
     // "unknown" rows: runApplyEffects throws `Unknown clock storm` and `Unknown secret well`. Adventure.of refuses
     // an adventure that names what it lacks, so only a frame from elsewhere can.
     @Test
-    fun anEffectCanOnlyMoveAClockOrRevealASecretTheAdventureHas() {
+    fun `an effect can only move a clock or reveal a secret the adventure has`() {
         // Given
         val manor = manor()
         val story = manorStories().getValue("fresh")

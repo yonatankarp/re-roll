@@ -119,7 +119,7 @@ private val ON_THE_FAR_BANK = listOf(sceneId("far"), 1, 1, false, 0, 0, 1, 0, nu
 class StoryStateTest {
     // "opening" rows.
     @Test
-    fun beginsWhereTheAdventureSays() {
+    fun `begins where the adventure says`() {
         // Given
         val manor = { opening() }
         val bare = { storyOf(emptyList(), emptyMap()) }
@@ -135,7 +135,7 @@ class StoryStateTest {
     // "busy" row, and the "busier" row of oracle-story8b.mts: the eight events and then the toll beat fired and the
     // mob fled, each folded on top of the last.
     @Test
-    fun theBusyStoryIsWhatItsEventsMadeIt() {
+    fun `the busy story is what its events made it`() {
         // Given
         val opening = opening()
         val fled = encounterEnded("mob", Encounter.Outcome.Flee)
@@ -159,7 +159,7 @@ class StoryStateTest {
     // the busy story that has fired toll and fled the mob" (oracle-story8b.mts): no event but a beat fired touches
     // the beats fired, and none here how the last encounter ended.
     @Test
-    fun eachEventChangesItsOwnPartAndNothingElse() {
+    fun `each event changes its own part and nothing else`() {
         // Given
         val busy = busy()
         val over = busy.apply(ended(EndReason.DeadEnd))
@@ -218,7 +218,7 @@ class StoryStateTest {
     // told to the player and kept nowhere. The oracle's "the rest unchanged": none of them touches anything else.
     // TypeScript also takes an end with no outcome for a win; here an end always says how.
     @Test
-    fun aBeatFiredAndAnEncounterEndedAreKeptAndACheckResolvedIsNot() {
+    fun `a beat fired and an encounter ended are kept and a check resolved is not`() {
         // Given
         val onTheFarBank = fordStories().getValue("on the far bank")
         val untouched = Kept(emptyList(), null, ON_THE_FAR_BANK)
@@ -269,7 +269,7 @@ class StoryStateTest {
     // nothing else, the beats fired included, in a story that goes on or one that is over. The busy story fled its
     // last one, so fleeing again changes nothing.
     @Test
-    fun theEndOfAnEncounterChangesNothingElse() {
+    fun `the end of an encounter changes nothing else`() {
         // Given
         val busy = busy()
         val over = busy.apply(ended(EndReason.DeadEnd))
@@ -292,7 +292,7 @@ class StoryStateTest {
     // TypeScript keeps a list, which holds the letter twice; nothing reads it but to ask whether a secret is out,
     // which is all the story answers here.
     @Test
-    fun aSecretOnceOutStaysOutWhateverIsRevealedNext() {
+    fun `a secret once out stays out whatever is revealed next`() {
         // Given
         val busy = busy()
         val twice = arrayOf(secretRevealed("letter"), secretRevealed("letter"))

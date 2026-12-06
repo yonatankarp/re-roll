@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 
 class CheckResultTest {
     @Test
-    fun keepsItsEventsAndWhatComesNextWhenTheCallersCollectionsChange() {
+    fun `keeps its events and what comes next when the callers collections change`() {
         // Given
         val events = mutableListOf(Occurrence.Own(Landed("heads")), Occurrence.Told(NarrativeEvent.GmOpportunity))
         val next = mutableListOf(Next.Run(Spin(1)), Next.Run(Spin(2)))

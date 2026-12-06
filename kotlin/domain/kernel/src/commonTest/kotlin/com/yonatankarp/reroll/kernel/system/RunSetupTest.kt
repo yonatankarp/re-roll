@@ -16,7 +16,7 @@ class RunSetupTest {
     // A companion's name is `z.string().min(1)` in engine/story/adventure.ts, which refuses only the empty name,
     // and startRun in engine/run/turn.ts names the player's character "You".
     @Test
-    fun aMemberNeedsANameOfAtLeastOneCharacter() {
+    fun `a member needs a name of at least one character`() {
         // Given
         val expected = mapOf("" to "A party member needs a name", " " to null, "\t\n" to null, "A" to null)
 
@@ -35,7 +35,7 @@ class RunSetupTest {
     }
 
     @Test
-    fun keepsItsSettingsAndPartyWhenTheCallersCollectionsChange() {
+    fun `keeps its settings and party when the callers collections change`() {
         // Given
         val settings = mutableMapOf(DIFFICULTY to HARD)
         val party = mutableListOf(YOU, ANA)

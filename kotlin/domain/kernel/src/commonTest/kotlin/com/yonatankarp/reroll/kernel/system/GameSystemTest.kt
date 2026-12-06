@@ -68,7 +68,7 @@ class GameSystemTest {
     // Rule: a story maps each outcome key to what happens next, so a check must come out as one of the system's
     // keys. A group is a story's shorthand for several keys, not a result.
     @Test
-    fun aCheckComesOutAsOneOfTheSystemsOutcomes() {
+    fun `a check comes out as one of the systems outcomes`() {
         // Given
         val keys = listOf("heads", "edge", "tails")
         val expected = keys.associateWith { it }
@@ -91,7 +91,7 @@ class GameSystemTest {
     // "check" rows. Seeds coin-0, coin-2, coin-3 and coin-6 roll 1, 1, 1, 0 below 2 and 2, 1, 0, 1 below 3: the
     // same dice land a different face on a different coin, and the same coin a different face with other dice.
     @Test
-    fun aCheckIsDecidedFromTheStateAndTheDiceItIsHanded() {
+    fun `a check is decided from the state and the dice it is handed`() {
         // Given
         val coins = mapOf("fair" to FAIR, "flipped" to FLIPPED, "three-faced" to THREE_FACED, "edge" to listOf("edge"))
         val expected = mapOf(
@@ -125,7 +125,7 @@ class GameSystemTest {
     // The rows of scratchpad slice10/oracle-coin-events.ts: a check lists what happened in the order it happened, an
     // event of the system's own before one every system shares, and the kernel hands the list on as it came.
     @Test
-    fun aCheckHandsOnWhatHappenedInTheOrderItHappened() {
+    fun `a check hands on what happened in the order it happened`() {
         // Given
         val coins = mapOf("fair" to FAIR, "flipped" to FLIPPED, "three-faced" to THREE_FACED, "edge" to listOf("edge"))
         val landed = mapOf(
@@ -163,7 +163,7 @@ class GameSystemTest {
     // first: a frame to run, a decision to wait on, another frame. The kernel hands the list on as it came, and the
     // decision still knows its resume as the system's own class, so each answer gives the system's own frame.
     @Test
-    fun aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt() {
+    fun `a check hands on what it wants next in the order it asked for it`() {
         // Given
         val coins = mapOf("fair" to FAIR, "flipped" to FLIPPED, "three-faced" to THREE_FACED, "edge" to listOf("edge"))
         val landed = mapOf(
@@ -205,7 +205,7 @@ class GameSystemTest {
     // the coin, one for some other setting does not; each companion costs one roll, in the party's order, and a
     // player none; the holder is whoever has the player's role, by name, wherever in the party they stand.
     @Test
-    fun aRunStartsFromTheSettingsThePartyAndTheDiceItIsHanded() {
+    fun `a run starts from the settings the party and the dice it is handed`() {
         // Given
         val parties = mapOf(
             "alone" to listOf(YOU),
@@ -249,7 +249,7 @@ class GameSystemTest {
 
     // TypeScript nextDecision returns null when the system waits on nothing; a system with no turns need not say so.
     @Test
-    fun aSystemWaitsOnNoDecisionUnlessItSaysSo() {
+    fun `a system waits on no decision unless it says so`() {
         // Given
         val expected: Decision<Spin, Again>? = null
 

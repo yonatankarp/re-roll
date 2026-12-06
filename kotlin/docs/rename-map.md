@@ -327,7 +327,7 @@ New: `kernel.encounter.EncounterOptionsTest`; `story.frame.ResolveCheckTest`, `S
 `DirectorTest`, `PlaythroughTest`; `story.party.PartyTest`, `CompanionTest`; fixtures `Ford.kt` (`ford`, `fordBeats`,
 `fordEncounters`, `fordStories`), `LoadedDice`, `WatchedRules`, `ScriptedRules`. In `story.frame`'s `Playing.kt` the driver is
 the class `Playthrough` (`answer`, `turn`, `settle`), and `answering` and `play` take the dice.
-`RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `enteringASceneSaysSoAndGivesTheDirectorItsTurn`.
+`RunFrameTest.enteringASceneSaysSoAndAsksForNothingMore` is `entering a scene says so and gives the director its turn`.
 Deleted, as slices 7a and 7b said: `RunFrameTest.startingAnEncounterStopsTheRunRatherThanSkippingIt`,
 `ResolveChoiceTest.resolvingACheckStopsTheRunRatherThanSkippingIt`.
 
@@ -367,7 +367,7 @@ is an object with a state (`Coin`) and a check (`Toss`); its state was `Tossed` 
 which is now the face of the coin handed in. (`Duel`, `Flip`, `Windfall`, `Landed` and `Won` were built with the slice
 and deleted in its fix round.)
 `SystemDefinitionTest.keepsItsContentAndKindsWhenTheCallersCollectionsChange` is
-`keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange`. The story's `D6Rules` hands the d6 system its state, the
+`keeps its content kinds and settings when the callers collections change`. The story's `D6Rules` hands the d6 system its state, the
 adventure's plans and, outside a check, dice that refuse a roll.
 
 ## Slice 10
@@ -401,9 +401,9 @@ everything above.
 
 ### Test sources
 
-`D6SystemTest.onlyLuckChangesChangeState` is `aLuckChangeChangesThatActorsLuckAndNoOtherActors`. The kernel's
+`D6SystemTest.onlyLuckChangesChangeState` is `a luck change changes that actors luck and no other actors`. The kernel's
 `CoinSystem` has an event of its own, `Landed(face)`, and `GameSystemTest` gains
-`aCheckHandsOnWhatHappenedInTheOrderItHappened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
+`a check hands on what happened in the order it happened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
 occurrences, `toldEnded(…)` is new beside `encounterEnded(…)` (still the bare narrative event), and `TollRules` lists a
 GM opportunity after `TollPaid`.
 
@@ -454,10 +454,10 @@ everything above.
 
 Deleted with `Kind`: `SystemDefinitionTest.aKindIsNamedSystemColonName`, `everyKindIsCheckedWhereverItIsListed`,
 `twoClassesCannotShareAName`. `GameSystemTest.aCheckHandsOnTheFramesItAsksForInTheOrderItAskedForThem` is
-`aCheckHandsOnWhatItWantsNextInTheOrderItAskedForIt`; `SystemResultTest` and `CheckResultTest`'s
-`keepsItsEventsAndFramesWhenTheCallersCollectionsChange` is `keepsItsEventsAndWhatComesNextWhenTheCallersCollectionsChange`.
+`a check hands on what it wants next in the order it asked for it`; `SystemResultTest` and `CheckResultTest`'s
+`keepsItsEventsAndFramesWhenTheCallersCollectionsChange` is `keeps its events and what comes next when the callers collections change`.
 The kernel's `CoinSystem` has a resume of its own, `Again`, and its check asks with it between its two spins. New:
-`OfferTest.theResumeOfAScenesDecisionMakesAFrameOnlyForAChoiceOnOffer`. The story's fixtures: `ScriptedRules` takes
+`OfferTest.the resume of a scenes decision makes a frame only for a choice on offer`. The story's fixtures: `ScriptedRules` takes
 `next` where it took `frames`; `TollRules` has a resume, `Winch`, and asks with it between raising and lowering the
 gate; `Playing.kt` gains `Waiting`, `ROUND_ASK_ROUND` and `ROUND_ASK_ROUND_CAME`, and `Came.systemFrames` is a
 `List<Any>` of frames and `Waiting`s. `D6SystemTest`'s `costDecision()` opens a `Next` with `stoppedOn`, without a cast.
@@ -500,14 +500,14 @@ What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped.
 ### Test sources
 
 New: `kernel.selection.SelectionTest` with its fixtures in `Plugins.kt` (`plugin`, `system`, `id`, `range`, `Case`,
-`Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.rangesAreEqualWhenWrittenWithTheSameNumbers`. Every
-`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.saysWhatTheTypeScriptFixtureSaysItIs` also
+`Seen`), `kernel.plugin.PluginManifestTest`, and `VersionTest.ranges are equal when written with the same numbers`. Every
+`SystemDefinition(…)` in a test takes a version second. `D6SystemTest.says what the typescript fixture says it is` also
 compares the version. The story's `ResolveChoiceTest.anAnswerNamesAChoiceByItsIdOrItsPlace` is
-`anAnswerNamesAChoiceByItsIdOrElseByItsPlace`, and `TollRules` names its decision `toll:winch`.
+`an answer names a choice by its id or else by its place`, and `TollRules` names its decision `toll:winch`.
 In the validator round `SelectionTest.noTwoInstalledPluginsShareAnId` and
-`aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went, `aPluginInstalledTwiceStopsOnlyARunThatNeedsIt`
-and `VersionTest.aVersionWrittenInCodeMustBeValid` came, and the story gained
-`ResolveCheckTest.thePlaceOfACheckThatHasAnIdIsRefusedBeforeAnyDieIsDrawn`.
+`aFindingOfSeveralSystemsKeepsThemWhenTheCallersListChanges` went, `a plugin installed twice stops only a run that needs it`
+and `VersionTest.a version written in code must be valid` came, and the story gained
+`ResolveCheckTest.the place of a check that has an id is refused before any die is drawn`.
 
 ## Slice 13
 
@@ -578,4 +578,4 @@ storyFrames)` is `Came(made: Made?, events: List<StoryEvent>, frames)`, with `Ma
 `play` give a `List<Logged>`; `Playthrough`, `answering` and `play` take `Rules<E, P, C, N, SystemResult<*, *, *>>`.
 `RunFrameTest`'s `Row` has `made`, and its rows of the system's own effect are written `made(…)`;
 `ResolveCheckTest`'s `checked(…)` takes what the system told and the outcome apart; `StartEncounterTest`'s
-`Started.round` is `Started.made`. New: `StoryResultTest.keepsItsEventsAndFramesWhenTheCallersListsChange`.
+`Started.round` is `Started.made`. New: `StoryResultTest.keeps its events and frames when the callers lists change`.

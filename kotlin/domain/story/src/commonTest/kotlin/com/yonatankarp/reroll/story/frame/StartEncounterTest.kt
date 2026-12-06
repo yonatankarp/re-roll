@@ -116,7 +116,7 @@ class StartEncounterTest {
     // from the bank once every choice there is closed, unless the player's luck opens one. A stand-off is won only
     // where that retreat is the story's own. A defeat is carried on from only where the adventure wrote one.
     @Test
-    fun theRuleSystemIsToldWhatTheAdventureHasPlannedForTheEncountersEnd() {
+    fun `the rule system is told what the adventure has planned for the encounters end`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -137,7 +137,7 @@ class StartEncounterTest {
     // The rest of each row's first line: the rule system's event and its frame, then the story's wait for the end,
     // which is there whenever the adventure planned an end or the party can flee. Nothing was still to happen.
     @Test
-    fun theStoryWaitsForTheEndOfAnEncounterItHasASayIn() {
+    fun `the story waits for the end of an encounter it has a say in`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -159,7 +159,7 @@ class StartEncounterTest {
     // Each row's second line, with two effects after the encounter: they wait for the end where the story waits,
     // and otherwise just happen next, once the rule system's frames have run. Either way in the order written.
     @Test
-    fun whatWasStillToHappenWaitsForTheEndToo() {
+    fun `what was still to happen waits for the end too`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -184,7 +184,7 @@ class StartEncounterTest {
     // among those every system shares, and what it asked for as it gave it (a round, a wait on its cost decision,
     // another round), then the story's wait.
     @Test
-    fun whatTheRuleSystemAsksForComesBeforeTheStorysWait() {
+    fun `what the rule system asks for comes before the storys wait`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the far bank")
@@ -222,7 +222,7 @@ class StartEncounterTest {
     // "bandits @ ..." rows: `Unknown encounter bandits`, wherever the story stands. Adventure.of refuses an
     // adventure that starts an encounter it lacks, so only a frame from elsewhere can.
     @Test
-    fun anEffectCanOnlyStartAnEncounterTheAdventureHas() {
+    fun `an effect can only start an encounter the adventure has`() {
         // Given
         val ford = ford()
         val stories = fordStories()
@@ -241,7 +241,7 @@ class StartEncounterTest {
     // capitals name no encounter. TypeScript refuses the last one sooner, the effect's encounter being no slug;
     // Kotlin's effect takes any id (section 6 of the plan), so here it is unknown like the others.
     @Test
-    fun anEncounterIsStartedByItsExactId() {
+    fun `an encounter is started by its exact id`() {
         // Given
         val ford = ford()
         val story = fordStories().getValue("on the far bank")
@@ -264,7 +264,7 @@ class StartEncounterTest {
     // wrote a flight of its own. A story never refuses an event, so it can stand where the adventure has no scene:
     // there findScene throws `Unknown scene cave`, but not for the ghost or the mob.
     @Test
-    fun aStoryThatStandsInASceneTheAdventureLacksCanOnlyStartAnEncounterWithAFlightOfItsOwn() {
+    fun `a story that stands in a scene the adventure lacks can only start an encounter with a flight of its own`() {
         // Given
         val ford = ford()
         val lost = fordStories().getValue("lost")

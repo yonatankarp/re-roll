@@ -12,7 +12,7 @@ class StoryFrameTest {
     // effectsFrame in engine/story/runtime.ts ("goto goes last" rows of oracle-story7.ts; tests/engine.test.ts
     // "applies a goto only after the choice's other effects, and the last one wins").
     @Test
-    fun aGotoWaitsForEverythingElseAndOnlyTheLastOneLands() {
+    fun `a goto waits for everything else and only the last one lands`() {
         // Given
         val a = setFlag("a")
         val b = setFlag("b")
@@ -42,7 +42,7 @@ class StoryFrameTest {
     // With the caller's list cut short the wait would forget what a won encounter carries on with, and with a goto
     // put first it would land where the choice never led. An effect written twice waits twice.
     @Test
-    fun theWaitForAnEncounterKeepsWhatWasStillToHappenWhenTheCallersListChanges() {
+    fun `the wait for an encounter keeps what was still to happen when the callers list changes`() {
         // Given
         val rest = mutableListOf<StoryEffect<Nothing>>(setFlag("a"), setFlag("a"), setFlag("b"))
         val frame = StoryFrame.AfterEncounter(Encounter.Id("rats"), rest)

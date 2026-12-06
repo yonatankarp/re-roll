@@ -9,7 +9,7 @@ class ClueTest {
     // SecretSchema in engine/story/adventure.ts: a clue's text is `z.string().min(1)`, which counts characters, so
     // a blank one passes ("clue text" rows of oracle-story7.ts).
     @Test
-    fun aClueSaysSomething() {
+    fun `a clue says something`() {
         // Given
         val expected = mapOf("" to "A clue in hall needs a text", " " to null, "Ash" to null)
 

@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class StoryEffectTest {
     // StoryEffectSchema's advanceClock: by is min(1) ("by" rows of oracle-story.ts).
     @Test
-    fun aClockOnlyRunsForward() {
+    fun `a clock only runs forward`() {
         // Given
         val expected =
             mapOf(-1 to "Clock dread can't advance by -1", 0 to "Clock dread can't advance by 0", 1 to null, 2 to null)
@@ -23,7 +23,7 @@ class StoryEffectTest {
 
     // A flag has no type of its own to print it, so the effect that sets one shows it: as the slug it was written as.
     @Test
-    fun anEffectPrintsAFlagAsItWasWritten() {
+    fun `an effect prints a flag as it was written`() {
         // Given
         val expected = "SetFlag(flag=lit, value=true)"
 

@@ -324,7 +324,7 @@ class PlaythroughTest {
     // flight with nothing written for it enters the same scene again, where the director has another turn. The
     // late beat cuts to the camp the story has just entered, and enters it again.
     @Test
-    fun aStoryPlaysOutThroughChecksEncountersAndBeats() {
+    fun `a story plays out through checks encounters and beats`() {
         // Given
         val expected = TURNS
 
@@ -338,7 +338,7 @@ class PlaythroughTest {
     // "the die was asked" of each trail: only the director rolls, once for each turn in which a beat can fire,
     // below the weight of those that can, in the order the story comes to them.
     @Test
-    fun theDieIsRolledOnlyForTheDirectorInTheOrderTheStoryComesToIt() {
+    fun `the die is rolled only for the director in the order the story comes to it`() {
         // Given
         val expected = ASKED
 
@@ -352,7 +352,7 @@ class PlaythroughTest {
     // "options" and "checks" of each trail: what the rule system was told of each encounter, where the story then
     // stood (the keeper's own choice is closed by the time the fight starts), and each check it was handed.
     @Test
-    fun theRuleSystemIsHandedEachEncounterAndEachCheckAsTheStoryComesToIt() {
+    fun `the rule system is handed each encounter and each check as the story comes to it`() {
         // Given
         val expectedStarted = STARTED
         val expectedChecks = CHECKS
