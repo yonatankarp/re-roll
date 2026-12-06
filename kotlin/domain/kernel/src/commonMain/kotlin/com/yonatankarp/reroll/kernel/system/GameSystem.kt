@@ -22,10 +22,11 @@ abstract class GameSystem<
     OwnFrame : SystemFrame,
     Effect : SystemEffect,
     Predicate : SystemPredicate,
+    OwnEvent : SystemEvent,
     >(val definition: SystemDefinition) {
     abstract fun createRun(setup: RunSetup): State
 
-    fun resolveCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult {
+    fun resolveCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult<OwnEvent> {
         val result = decideCheck(asked, state, dice)
         check(result.outcome in definition.outcomes.keys) {
             "System ${definition.id}: \"${result.outcome}\" is not one of its outcomes"
@@ -33,7 +34,7 @@ abstract class GameSystem<
         return result
     }
 
-    protected abstract fun decideCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult
+    protected abstract fun decideCheck(asked: AnyCheck, state: State, dice: Dice): CheckResult<OwnEvent>
 
     /** [options] is what the adventure has planned for the ways [encounter] can end. */
     abstract fun startEncounter(
@@ -41,16 +42,16 @@ abstract class GameSystem<
         options: Encounter.Options,
         state: State,
         dice: Dice,
-    ): SystemResult
+    ): SystemResult<OwnEvent>
 
-    abstract fun runFrame(frame: OwnFrame, state: State, dice: Dice): SystemResult
+    abstract fun runFrame(frame: OwnFrame, state: State, dice: Dice): SystemResult<OwnEvent>
 
-    abstract fun applyEffect(effect: Effect, state: State, dice: Dice): SystemResult
+    abstract fun applyEffect(effect: Effect, state: State, dice: Dice): SystemResult<OwnEvent>
 
     abstract fun holds(predicate: Predicate, state: State): Boolean
 
-    /** The only place system state changes. */
-    abstract fun applyEvent(state: State, event: SystemEvent): State
+    /** The only place system state changes. The events every system shares are not the system's to fold. */
+    abstract fun applyEvent(state: State, event: OwnEvent): State
 
     /** The answer the system gives for an actor the player doesn't control. */
     abstract fun decidePolicy(decision: Decision, state: State, dice: Dice): Option.Id

@@ -369,3 +369,40 @@ and deleted in its fix round.)
 `SystemDefinitionTest.keepsItsContentAndKindsWhenTheCallersCollectionsChange` is
 `keepsItsContentKindsAndSettingsWhenTheCallersCollectionsChange`. The story's `D6Rules` hands the d6 system its state, the
 adventure's plans and, outside a check, dice that refuse a roll.
+
+## Slice 10
+
+What slice 10 (a system's own events: seam changes S5 and the kernel half of S3) reshaped or added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Was | Is |
+|---|---|
+| `GameSystem<State, AnyCheck, AnyEncounter, OwnFrame, Effect, Predicate>` | gains a seventh parameter, last: `OwnEvent : SystemEvent` (`Nothing` for a system with no event of its own) |
+| `GameSystem.applyEvent(state, event: SystemEvent)` | `applyEvent(state, event: OwnEvent)` |
+| `SystemResult(events: List<SystemEvent>, frames)` | `SystemResult<out V : SystemEvent>(events: List<Occurrence<V>>, frames)` |
+| `CheckResult(outcome, events: List<SystemEvent>, frames)` | `CheckResult<out V : SystemEvent>(outcome, events: List<Occurrence<V>>, frames)` |
+| every handler of `GameSystem` returning `SystemResult` or `CheckResult` | returns `SystemResult<OwnEvent>` or `CheckResult<OwnEvent>` |
+| `interface SystemEvent : GameEvent` (anything a handler may produce) | `interface SystemEvent` (an event of one system's own) |
+| `sealed interface NarrativeEvent : SystemEvent` | `sealed interface NarrativeEvent`, no supertype |
+| a narrative event in a result's `events` | `Occurrence.Told(event)` |
+| a system's own event in a result's `events` | `Occurrence.Own(event)` |
+| `story.scene.Rules.apply`/`start`: `SystemResult`; `resolve`: `CheckResult` | `SystemResult<SystemEvent>`, `CheckResult<SystemEvent>` |
+| `testing.d6.D6System.applyEvent(state, event: SystemEvent)` | `applyEvent(state, event: LuckChanged)` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
+| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated` |
+| `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
+
+### Test sources
+
+`D6SystemTest.onlyLuckChangesChangeState` is `aLuckChangeChangesThatActorsLuckAndNoOtherActors`. The kernel's
+`CoinSystem` has an event of its own, `Landed(face)`, and `GameSystemTest` gains
+`aCheckHandsOnWhatHappenedInTheOrderItHappened`. The story's fixtures: `GM_OPPORTUNITY` and `encounterStarted(…)` are
+occurrences, `toldEnded(…)` is new beside `encounterEnded(…)` (still the bare narrative event), and `TollRules` lists a
+GM opportunity after `TollPaid`.

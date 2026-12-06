@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.secretId
 import com.yonatankarp.reroll.story.fixtures.secretRevealed
 import com.yonatankarp.reroll.story.fixtures.storyOf
+import com.yonatankarp.reroll.story.fixtures.toldEnded
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -220,18 +221,18 @@ class StoryStateTest {
         // Given
         val onTheFarBank = fordStories().getValue("on the far bank")
         val untouched = Kept(emptyList(), null, ON_THE_FAR_BANK)
-        val fled = encounterEnded("mob", Encounter.Outcome.Flee)
+        val fled = toldEnded("mob", Encounter.Outcome.Flee)
         val folds: Map<String, List<GameEvent>> = mapOf(
             "nothing" to emptyList(),
             "storm" to listOf(beatFired("storm")),
             "toll, storm" to listOf(beatFired("toll"), beatFired("storm")),
             "storm twice" to listOf(beatFired("storm"), beatFired("storm")),
-            "won" to listOf(encounterEnded("mob", Encounter.Outcome.Victory)),
-            "beaten" to listOf(encounterEnded("mob", Encounter.Outcome.Defeat)),
+            "won" to listOf(toldEnded("mob", Encounter.Outcome.Victory)),
+            "beaten" to listOf(toldEnded("mob", Encounter.Outcome.Defeat)),
             "fled" to listOf(fled),
-            "fled, then beaten" to listOf(fled, encounterEnded("rats", Encounter.Outcome.Defeat)),
+            "fled, then beaten" to listOf(fled, toldEnded("rats", Encounter.Outcome.Defeat)),
             "beaten, then won" to listOf(
-                encounterEnded("mob", Encounter.Outcome.Defeat), encounterEnded("rats", Encounter.Outcome.Victory),
+                toldEnded("mob", Encounter.Outcome.Defeat), toldEnded("rats", Encounter.Outcome.Victory),
             ),
             "a check resolved" to listOf(checkResolved("hit")),
             "fled, then storm" to listOf(fled, beatFired("storm")),

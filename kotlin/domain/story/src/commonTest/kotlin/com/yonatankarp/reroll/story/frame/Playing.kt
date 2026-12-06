@@ -89,7 +89,7 @@ internal class Playthrough<E : SystemEffect, P : SystemPredicate, C : Check, N :
             check(frames++ < 1_000) { "The story did not settle" }
             val result = adventure.run(waiting.removeLast(), story, rules, dice)
             check(result.systemFrames.isEmpty()) { "Only the rule system can run ${result.systemFrames}" }
-            // The run's loop (slice 10) is to fold each family of events without a type test.
+            // The run's fold (slice 16) is to fold each family of events without a type test.
             story = story.afterAll(result.events)
             events += result.events
             waiting += result.storyFrames.reversed()

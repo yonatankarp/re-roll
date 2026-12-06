@@ -7,7 +7,10 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.version.CaretRange
 
@@ -16,13 +19,21 @@ internal data class Coin(val faces: List<String>, val holders: List<String> = em
 
 internal object Toss : Check
 
+/** The face a toss came down on. */
+internal data class Landed(val face: String) : SystemEvent
+
+/** The coin spun again, [turns] times over. */
+internal data class Spin(val turns: Int) : SystemFrame
+
 /**
  * A system that reads what a check and a run's start are handed, so a test can tell what the seam carried: a check
- * tosses the coin of the state it was given with the dice it was given. It has no encounters, frames, effects or
- * predicates, so those are Nothing and the compiler lets nobody hand it one. scratchpad oracle-coin.ts is the same
- * system over the TypeScript seam and dice.
+ * tosses the coin of the state it was given with the dice it was given, and says the face it landed on before it
+ * tells of a GM opportunity, and asks for a spin of one turn and then one of two. It has no encounters, effects or
+ * predicates, so those are Nothing and the compiler lets nobody hand it one. scratchpad oracle-coin.ts,
+ * slice10/oracle-coin-events.ts and slice10/oracle-coin-frames.ts are the same system over the TypeScript seam and
+ * dice.
  */
-internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Nothing, Nothing, Nothing>(
+internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Spin, Nothing, Nothing, Landed>(
     SystemDefinition(
         PluginId.of("coin"),
         CaretRange.of("^1"),
@@ -45,23 +56,31 @@ internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Nothing, Nothing, N
         )
     }
 
-    override fun decideCheck(asked: Toss, state: Coin, dice: Dice) =
-        CheckResult(Outcomes.Key(state.faces[dice.below(state.faces.size)]))
+    override fun decideCheck(asked: Toss, state: Coin, dice: Dice): CheckResult<Landed> {
+        val face = state.faces[dice.below(state.faces.size)]
+        return CheckResult(
+            Outcomes.Key(face),
+            listOf(Occurrence.Own(Landed(face)), Occurrence.Told(NarrativeEvent.GmOpportunity)),
+            listOf(Spin(1), Spin(2)),
+        )
+    }
 
     override fun startEncounter(
         encounter: Nothing,
         options: Encounter.Options,
         state: Coin,
         dice: Dice,
-    ): SystemResult = encounter
+    ): SystemResult<Landed> = encounter
 
-    override fun runFrame(frame: Nothing, state: Coin, dice: Dice): SystemResult = frame
+    // A spin lands nowhere: the kernel has no code that runs a frame.
+    override fun runFrame(frame: Spin, state: Coin, dice: Dice): SystemResult<Landed> = SystemResult()
 
-    override fun applyEffect(effect: Nothing, state: Coin, dice: Dice): SystemResult = effect
+    override fun applyEffect(effect: Nothing, state: Coin, dice: Dice): SystemResult<Landed> = effect
 
     override fun holds(predicate: Nothing, state: Coin): Boolean = predicate
 
-    override fun applyEvent(state: Coin, event: SystemEvent) = state
+    // A toss changes no coin.
+    override fun applyEvent(state: Coin, event: Landed) = state
 
     override fun decidePolicy(decision: Decision, state: Coin, dice: Dice): Option.Id = decision.options.first().id
 }

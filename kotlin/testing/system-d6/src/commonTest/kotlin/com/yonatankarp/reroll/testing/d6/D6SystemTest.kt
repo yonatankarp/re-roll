@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
-import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -19,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
-import kotlin.test.assertSame
 
 // Every expected value here is what the TypeScript fixture (tests/fixtures/system-d6/index.ts) says or gives for the
 // same seed (scratchpad oracle-d6.ts). The Kotlin dice are the same generator, so the numbers must match. The
@@ -55,7 +54,7 @@ private fun costDecision() = assertIs<AwaitDecision>(round("round-0").frames.sin
 
 /** What a round came to when it stops to ask the player, as a test can compare it. */
 private data class Asked(
-    val events: List<SystemEvent>,
+    val events: List<Occurrence<LuckChanged>>,
     val id: String,
     val actor: ActorId,
     val prompt: String,
@@ -148,7 +147,7 @@ class D6SystemTest {
         val rows = listOf(Risk.Low to low, Risk.High to high).flatMap { (risk, outcomes) ->
             outcomes.mapIndexed { seed, outcome -> Triple(risk, seed, outcome) }
         }
-        val opportunity: List<SystemEvent> = listOf(NarrativeEvent.GmOpportunity)
+        val opportunity: List<Occurrence<LuckChanged>> = listOf(Occurrence.Told(NarrativeEvent.GmOpportunity))
         val expected = rows.associate { (risk, seed, outcome) ->
             val events = if (outcome == "miss") opportunity else emptyList()
             "$risk risk, seed check-$seed" to Triple(outcome, events, emptyList<Frame>())
@@ -168,7 +167,8 @@ class D6SystemTest {
     fun startsAnEncounterWithARoundAgainstEveryFoe() {
         // Given
         val roadside = Encounter.Id("roadside")
-        val expectedEvents: List<SystemEvent> = listOf(NarrativeEvent.EncounterStarted(roadside))
+        val expectedEvents: List<Occurrence<LuckChanged>> =
+            listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(roadside)))
         val expectedFrames: List<Frame> = listOf(D6Frame.Round(roadside, listOf(X, Y)))
         val expectedRolls = NO_ROLLS
 
@@ -190,7 +190,8 @@ class D6SystemTest {
     fun aRoundOfFiveOrSixDefeatsTheFirstFoe() {
         // Given
         val seeds = listOf(1, 2, 3, 5, 7, 11)
-        val defeated: List<SystemEvent> = listOf(NarrativeEvent.ActorDefeated(ActorId("a:foe/x")))
+        val defeated: List<Occurrence<LuckChanged>> =
+            listOf(Occurrence.Told(NarrativeEvent.ActorDefeated(ActorId("a:foe/x"))))
         val next: List<Frame> = listOf(D6Frame.Round(E, listOf(Y)))
         val expected = seeds.associateWith { defeated to next }
 
@@ -233,7 +234,7 @@ class D6SystemTest {
     fun aRoundOfOneOrTwoStallsAndIsFoughtAgain() {
         // Given
         val seeds = listOf(4, 6, 8, 10)
-        val opportunity: List<SystemEvent> = listOf(NarrativeEvent.GmOpportunity)
+        val opportunity: List<Occurrence<LuckChanged>> = listOf(Occurrence.Told(NarrativeEvent.GmOpportunity))
         val again: List<Frame> = listOf(D6Frame.Round(E, listOf(X, Y)))
         val expected = seeds.associateWith { opportunity to again }
 
@@ -249,8 +250,8 @@ class D6SystemTest {
     fun aRoundWithNoFoesEndsTheEncounter() {
         // Given
         val dice = dice("z")
-        val expectedEvents: List<SystemEvent> =
-            listOf(NarrativeEvent.EncounterEnded(Encounter.Id("e"), Encounter.Outcome.Victory))
+        val expectedEvents: List<Occurrence<LuckChanged>> =
+            listOf(Occurrence.Told(NarrativeEvent.EncounterEnded(Encounter.Id("e"), Encounter.Outcome.Victory)))
         val expectedFrames = emptyList<Frame>()
         val expectedRolls = emptyList<Dice.Roll>()
 
@@ -269,8 +270,11 @@ class D6SystemTest {
     @Test
     fun payingWithLuckDefeatsTheFoe() {
         // Given
-        val expectedEvents: List<SystemEvent> =
-            listOf(LuckChanged(ActorId("player"), -1), NarrativeEvent.ActorDefeated(ActorId("a:foe/x")))
+        val expectedEvents: List<Occurrence<LuckChanged>> =
+            listOf(
+                Occurrence.Own(LuckChanged(ActorId("player"), -1)),
+                Occurrence.Told(NarrativeEvent.ActorDefeated(ActorId("a:foe/x"))),
+            )
         val expectedFrames: List<Frame> = listOf(D6Frame.Round(E, listOf(Y)))
         val expectedRolls = NO_ROLLS
 
@@ -289,7 +293,7 @@ class D6SystemTest {
     @Test
     fun takingTimeFightsTheSameRoundAgain() {
         // Given
-        val expectedEvents = emptyList<SystemEvent>()
+        val expectedEvents = emptyList<Occurrence<LuckChanged>>()
         val expectedWaitedFrames: List<Frame> = listOf(D6Frame.Round(E, listOf(X, Y)))
         val expectedNobodyLeftFrames: List<Frame> = listOf(D6Frame.Round(E, emptyList()))
         val expectedRolls = NO_ROLLS
@@ -347,31 +351,35 @@ class D6SystemTest {
         assertEquals(expected, actual)
     }
 
+    // "own" rows of scratchpad slice10/oracle-events.ts: the fixture's reducer over its own event. An actor nobody
+    // has heard of starts from no luck, and one actor's luck leaves the others' alone. The system is handed only its
+    // own event; the TypeScript fixture is handed the shared ones too and gives back the state it was given for each
+    // (the "narrative" rows), which cannot be written here.
     @Test
-    fun onlyLuckChangesChangeState() {
+    fun aLuckChangeChangesThatActorsLuckAndNoOtherActors() {
         // Given
-        val expectedSpent = D6State(mapOf(ActorId("player") to 0))
-        val expectedNewcomer = D6State(mapOf(ActorId("c") to 2))
-        val expectedBoth = D6State(mapOf(ActorId("player") to 1, ActorId("c") to 2))
-        val expectedUntouched = PLAYER_WITH_ONE_LUCK
+        val player = ActorId("player")
+        val companion = ActorId("c")
+        val rows = listOf(
+            Triple(mapOf(player to 1), LuckChanged(player, -1), mapOf(player to 0)),
+            Triple(emptyMap(), LuckChanged(companion, 2), mapOf(companion to 2)),
+            Triple(mapOf(player to 1), LuckChanged(companion, 2), mapOf(player to 1, companion to 2)),
+            Triple(mapOf(player to 1, companion to 2), LuckChanged(companion, -2), mapOf(player to 1, companion to 0)),
+            Triple(mapOf(player to 0), LuckChanged(player, 3), mapOf(player to 3)),
+        )
+        val expected = rows.map { (_, _, luck) -> D6State(luck) }
 
         // When
-        val actualSpent = D6System.applyEvent(PLAYER_WITH_ONE_LUCK, LuckChanged(ActorId("player"), -1))
-        val actualNewcomer = D6System.applyEvent(D6State(emptyMap()), LuckChanged(ActorId("c"), 2))
-        val actualBoth = D6System.applyEvent(PLAYER_WITH_ONE_LUCK, LuckChanged(ActorId("c"), 2))
-        val actualUntouched = D6System.applyEvent(PLAYER_WITH_ONE_LUCK, NarrativeEvent.GmOpportunity)
+        val actual = rows.map { (luck, event, _) -> D6System.applyEvent(D6State(luck), event) }
 
         // Then
-        assertEquals(expectedSpent, actualSpent)
-        assertEquals(expectedNewcomer, actualNewcomer, "an actor nobody has heard of starts from no luck")
-        assertEquals(expectedBoth, actualBoth, "one actor's luck leaves the others' alone")
-        assertSame(expectedUntouched, actualUntouched)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun gainingLuckIsAnEventForThePlayer() {
         // Given
-        val expectedEvents: List<SystemEvent> = listOf(LuckChanged(ActorId("player"), 2))
+        val expectedEvents: List<Occurrence<LuckChanged>> = listOf(Occurrence.Own(LuckChanged(ActorId("player"), 2)))
         val expectedFrames = emptyList<Frame>()
         val expectedRolls = NO_ROLLS
 
