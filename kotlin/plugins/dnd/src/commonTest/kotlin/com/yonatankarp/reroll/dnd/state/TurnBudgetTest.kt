@@ -94,4 +94,43 @@ class TurnBudgetTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `using the bonus action when it is already used leaves it used`() {
+        // Given
+        val creature = hero(budget = Actor.Budget(action = true, bonusAction = false, reaction = false))
+        val expected = Actor.Budget(action = true, bonusAction = false, reaction = false)
+
+        // When
+        val actual = creature.after(DndEvent.BudgetSpent(HERO, Actor.Budget.Part.BonusAction)).budget
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `using the reaction when it is already used leaves it used`() {
+        // Given
+        val creature = hero(budget = Actor.Budget(action = true, bonusAction = false, reaction = false))
+        val expected = Actor.Budget(action = true, bonusAction = false, reaction = false)
+
+        // When
+        val actual = creature.after(DndEvent.BudgetSpent(HERO, Actor.Budget.Part.Reaction)).budget
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `regaining an action not used changes nothing`() {
+        // Given
+        val creature = hero()
+        val expected = FULL_TURN
+
+        // When
+        val actual = creature.after(DndEvent.ActionRegained(HERO)).budget
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

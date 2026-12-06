@@ -47,8 +47,8 @@ class OncePerTurnTest {
     @Test
     fun `a turn mark is any name that is not blank`() {
         // Given
-        val names = listOf("attack", "x", "", " ")
-        val expected = listOf("attack", "x", null, null)
+        val names = listOf("attack", "", " ")
+        val expected = listOf("attack", null, null)
 
         // When
         val actual = names.map { Actor.TurnMark.parse(it)?.toString() }

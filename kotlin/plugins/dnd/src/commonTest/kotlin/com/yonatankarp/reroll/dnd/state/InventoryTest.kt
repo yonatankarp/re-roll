@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class InventoryTest {
     @Test
@@ -130,5 +131,58 @@ class InventoryTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `stowing an item not carried stows it all the same`() {
+        // Given
+        val creature = hero(inventory = carrying(listOf(LONGSWORD)))
+        val expected = carrying(listOf(LONGSWORD), stowed = listOf(item("rope")))
+
+        // When
+        val actual = creature.after(DndEvent.GearChanged(HERO, listOf(item("rope")))).inventory
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `found treasure keeps its stowed items as they were given`() {
+        // Given
+        val stowed = mutableListOf(HEALING_POTION)
+        val found = DndEvent.TreasureFound(HERO, gold(1), listOf(HEALING_POTION), stowed)
+        val expected = listOf(HEALING_POTION)
+
+        // When
+        val actual = found.also { stowed += SHIELD }.stowed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two finds that stow different items are not the same`() {
+        // Given
+        val stowingTheShield = DndEvent.TreasureFound(HERO, gold(1), listOf(SHIELD), listOf(SHIELD))
+        val expected = stowingTheShield
+
+        // When
+        val actual = DndEvent.TreasureFound(HERO, gold(1), listOf(SHIELD), emptyList())
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two gear changes that stow different items are not the same`() {
+        // Given
+        val stowingTheShield = DndEvent.GearChanged(HERO, listOf(SHIELD))
+        val expected = stowingTheShield
+
+        // When
+        val actual = DndEvent.GearChanged(HERO, emptyList())
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }

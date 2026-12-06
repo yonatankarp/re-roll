@@ -108,4 +108,17 @@ class PartyGoldTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an event about a creature leaves the purse`() {
+        // Given
+        val state = DndState(listOf(hero()), gold(30))
+        val expected = gold(30)
+
+        // When
+        val actual = state.after(DndEvent.BudgetSpent(HERO, Actor.Budget.Part.Action), damaged(HERO, 3)).gold
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

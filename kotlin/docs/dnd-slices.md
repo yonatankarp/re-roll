@@ -1093,17 +1093,41 @@ Deviations (D12 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dn
   - Items are the kernel's `ContentId`s: there is no item type to nest an `Item.Id` in yet (D6 built `Weapon`,
     `Armor` and `Shield` without ids). `Coins` is new here; D6 has none.
   - No attunement: `GearChanged` carries only the stowed items. `attuned` is read by magic items (`gear.ts`,
-    `stats/character.ts`, `stats/abilities.ts`), which come with D22. No `traded` (the shop, D22) and no `equipped`
+    `stats/character.ts`, `stats/abilities.ts`), which come with D36. No `traded` (the shop, D22) and no `equipped`
     (what is carried and not stowed, read by D9a's statistics).
   - The budget's `label` (a reaction taken on its own, shown in the log) is the UI's.
 - Deliberate differences from TS:
   - Money is `Coins`, whole copper pieces in an `Int`, not gold pieces as a float rounded to hundredths. Found gold is
-    whole gold pieces in TS, so `gold(10)` is 1000 copper; spent gold converts exactly (2.5 gp is 250 copper, 0.01 gp
-    1 copper). Spending more than the purse holds empties it, as TS's `max(0, ...)`.
+    whole gold pieces in TS, so `gold(10)` is 1000 copper. A cost on the 0.01 gp grid converts exactly (2.5 gp is 250
+    copper, 0.01 gp 1 copper). A cost off that grid does not: TS subtracts the float and rounds what is left to the
+    hundredth, so from a purse of 10 gp a cost of 1/3 gp spends 33 copper, 2/3 spends 67, 0.005 spends 1 (9.995 is
+    just below the half as a float), 0.015 spends 1, 0.025 spends 2, and 1/3 three times leaves 9.01 gp
+    (`oracle-dnd-d12.ts` "round 1"). The producers that turn a gold cost into `Coins` (`combat/effects/costs.ts`,
+    D21, and a scene's fare in `scene.ts`, D13) owe this rule. Spending more than the purse holds empties it, as
+    TS's `max(0, ...)`.
   - The party with no gold yet holds `Coins.None` (TS: no `gold` field until the first).
   - A spent count, and coins, past `Int.MAX_VALUE` fail instead of losing precision.
+  - A resource or a turn mark with a blank name cannot be built (TS takes any string, `""` too), and found gold can't
+    be negative (`Coins`; TS's schema takes any integer).
 - Mutation: 36 mutants, counted by D12's own tests only (its six new test classes, and its six tests in
   `ActorSamenessTest` and `DndStateTest` picked by name), all killed.
+
+After review (D12, round 1): new tests (values from `oracle-dnd-d12.ts` "round 1"): an event about a creature leaves
+the purse; the Bonus Action and the Reaction already used stay used; regaining an action not used changes nothing;
+stowing an item not carried stows it; `Restoring.Uses(0)` is refused; restoring a resource not spent is split into
+all and some; what was spent, a find's stowed items and the creatures' items and marks are kept as given and compared
+in order with duplicates; finds and gear changes that stow different items are not the same. `mutate-dnd-d12-r1.py`
+(the validator's 35 mutants, against D12's tests only): all killed, the control mutant surviving as it should.
+
+Owed by later slices (from D12):
+- `canAfford` and `slotToSpend`: D16 (an attack's cost) and D21 (spells and their slots), once activations have costs
+  and `Stats` has slots and resource maximums.
+- Typed resource keys (`Resource.Key { Slot; HitDice; Pool }`): the slice that first reads a key's kind (D21 for
+  spell slots, D23 for Hit Dice).
+- `Item.Id`: the slice that brings an item type (D22), replacing the kernel `ContentId`s in `Actor.Inventory` and
+  `TreasureFound`.
+- `traded` (buying and selling): D22. Attunement: D36.
+- Turning a fractional gold cost into `Coins` with TS's rounding (above): D21 and D13.
 
 ### Phase 3: the system (needs seam changes S1 to S5; S6 before D20)
 

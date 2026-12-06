@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 
 /** What happened to the D&D state. Each carries the outcome, never what the rules would work it out from. */
 sealed interface DndEvent : SystemEvent {
-    /** Something that happened to one actor. */
+    /** Something that happened to one actor: found treasure also adds to the party's gold. */
     sealed interface ToActor : DndEvent {
         val actor: ActorId
     }

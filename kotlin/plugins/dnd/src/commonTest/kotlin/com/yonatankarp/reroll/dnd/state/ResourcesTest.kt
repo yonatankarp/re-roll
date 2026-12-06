@@ -108,22 +108,6 @@ class ResourcesTest {
     }
 
     @Test
-    fun `restoring a resource that was not spent changes nothing`() {
-        // Given
-        val creature = hero(spent = spent(SECOND_WIND to 1))
-        val expected = spent(SECOND_WIND to 1)
-
-        // When
-        val actual = creature.after(
-            DndEvent.ResourceRestored(HERO, FIRST_LEVEL_SLOT, DndEvent.ResourceRestored.Restoring.All),
-            DndEvent.ResourceRestored(HERO, HIT_DICE, DndEvent.ResourceRestored.Restoring.Uses(1)),
-        ).spent
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a resource not spent counts as none`() {
         // Given
         val creature = hero(spent = spent(SECOND_WIND to 1))
@@ -151,10 +135,10 @@ class ResourcesTest {
     @Test
     fun `a resource comes back at least once`() {
         // Given
-        val expected = "A resource comes back at least once, not -1 times"
+        val expected = "A resource comes back at least once, not 0 times"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { DndEvent.ResourceRestored.Restoring.Uses(-1) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { DndEvent.ResourceRestored.Restoring.Uses(0) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -220,6 +204,50 @@ class ResourcesTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { Actor.Resource.of("") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `restoring all of a resource that was not spent changes nothing`() {
+        // Given
+        val creature = hero(spent = spent(SECOND_WIND to 1))
+        val expected = spent(SECOND_WIND to 1)
+
+        // When
+        val actual = creature.after(
+            DndEvent.ResourceRestored(HERO, FIRST_LEVEL_SLOT, DndEvent.ResourceRestored.Restoring.All),
+        ).spent
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `restoring some uses of a resource that was not spent changes nothing`() {
+        // Given
+        val creature = hero(spent = spent(SECOND_WIND to 1))
+        val expected = spent(SECOND_WIND to 1)
+
+        // When
+        val actual = creature.after(
+            DndEvent.ResourceRestored(HERO, HIT_DICE, DndEvent.ResourceRestored.Restoring.Uses(1)),
+        ).spent
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what was spent is kept as it was given`() {
+        // Given
+        val counts = mutableMapOf(HIT_DICE to 2)
+        val spentSoFar = Actor.Spent(counts)
+        val expected = 2
+
+        // When
+        val actual = spentSoFar.also { counts[HIT_DICE] = 5 }[HIT_DICE]
 
         // Then
         assertEquals(expected, actual)
