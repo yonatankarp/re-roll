@@ -5,6 +5,13 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.frame.StoryFrame
+import com.yonatankarp.reroll.story.frame.run
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.testing.d6.D6Check
+import com.yonatankarp.reroll.testing.d6.D6Encounter
+import com.yonatankarp.reroll.testing.d6.HasLuck
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.FlagId
@@ -33,10 +40,13 @@ private fun effects(vararg effects: StoryEffect<GainLuck>) = Effects(effects.toL
 private fun Adventure<GainLuck, *, *, *>.seen(scene: String): List<Pair<String, List<Effects<GainLuck>>>> =
     scene(Scene.Id(slug(scene))).choices.map { it.label to it.branches }
 
+/** What the story tells and what it does next. */
+private typealias Played = Pair<List<StoryEvent>, List<StoryFrame<*>>>
+
 // The two adventures the d6 packs ship, read where they are: each loads with no issue, and holds what the story's
 // own tests build of it by hand, as far as an adventure lets its parts be seen.
 class ShippedAdventuresTest {
-    private fun shipped(id: String): Adventure<GainLuck, *, *, *> {
+    private fun shipped(id: String): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> {
         val catalog = scanPlugins(repository, listOf("tests/fixtures"))
         val selected = when (val selection = Selection.of(catalog.installed, PluginId.of(id), listOf(D6System.definition))) {
             is Selection.Selected -> selection
@@ -102,6 +112,32 @@ class ShippedAdventuresTest {
         val adventure = shipped("haunted-house")
         val scenes = listOf("hallway", "cellar-door", "footsteps-above", "doors-seal", "escape").map { adventure.seen(it) }
         val actual = scenes to adventure.references to adventure.begin().attitude(Npc.Id(slug("caretaker")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The house's footsteps are a beat for when the dread has risen and the player has luck; its dread, once at 3,
+    // seals the doors.
+    @Test
+    fun `the haunted house plays its beat and its clock as its files say`() {
+        // Given
+        val house = shipped("haunted-house")
+        val hallway = house.begin().apply(StoryEvent.SceneEntered(Scene.Id(slug("hallway"))))
+        val dread = Clock.Id(slug("rising-dread"))
+        val dice = Rolls(0)
+        val expected: Triple<Played, List<Int>, Played> = Triple(
+            listOf(StoryEvent.BeatFired(Beat.Id(slug("footsteps")))) to
+                listOf(StoryFrame.EnterScene(Scene.Id(slug("footsteps-above")))),
+            listOf(1),
+            listOf(StoryEvent.ClockAdvanced(dread, 3)) to listOf(StoryFrame.ApplyEffects(effects(goto("doors-seal")))),
+        )
+
+        // When
+        val fired = house.run(StoryFrame.Director, hallway.apply(StoryEvent.ClockAdvanced(dread, 1)), Luck(1), dice)
+        val advance = StoryFrame.ApplyEffects(effects(StoryEffect.AdvanceClock(dread, 3)))
+        val sealed = house.run(advance, hallway, Luck(1), Rolls(0))
+        val actual = Triple(fired.events to fired.frames, dice.asked, sealed.events to sealed.frames)
 
         // Then
         assertEquals(expected, actual)

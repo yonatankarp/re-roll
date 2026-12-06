@@ -6,6 +6,21 @@ The classes of `com.yonatankarp.reroll.yaml.adventure`, in `adapters/content-yam
 
 ```mermaid
 classDiagram
+    class `Ambience` {
+        <<enum>>
+        Wind
+        Cave
+        Town
+        Rain
+        Storm
+        Campfire
+        Sea
+        Swamp
+        Temple
+        Interior
+        None
+        +word: String
+    }
     class `BeatDraft` {
         +beat: Function2#lt;Yaml?, String, Got#lt;BeatDraft#gt;#gt;$
         +condition: ConditionDraft?
@@ -119,10 +134,12 @@ classDiagram
         +value: T
     }
     class `Info` {
+        +blurb: String?
         +info: Function2#lt;Yaml?, String, Got#lt;Info#gt;#gt;$
         +party: Party
         +resources: Map#lt;ResourceId, Int#gt;
         +startScene: Scene.Id
+        +title: String
     }
     class `Read` {
         <<object>>
@@ -140,12 +157,14 @@ classDiagram
         +word(words: List#lt;String#gt;) Function2#lt;Yaml?, String, Got#lt;String#gt;#gt;
     }
     class `SceneDraft` {
+        +ambience: Ambience?
         +art: String?
         +choices: List#lt;ChoiceDraft#gt;
         +id: Scene.Id
         +scene: Function2#lt;Yaml?, String, Got#lt;SceneDraft#gt;#gt;$
         +text: String
         +textVariants: List#lt;Pair#lt;ConditionDraft, String#gt;#gt;
+        +title: String?
     }
     class `ScenePart`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
         +choices: List#lt;ChoicePart#lt;E, P, C#gt;#gt;
@@ -344,6 +363,7 @@ classDiagram
     `FactionDraft.ClockDraft` --> `EffectDraft` : thresholds
     `FactionDraft` *-- `FactionDraft.ClockDraft` : clocks
     `Read` --> `Got` : anything, slug, truth
+    `SceneDraft` --> `Ambience` : ambience
     `SceneDraft` --> `ChoiceDraft` : choices
     `SceneDraft` --> `ConditionDraft` : textVariants
     `ScenePart` --> `ChoicePart` : choices

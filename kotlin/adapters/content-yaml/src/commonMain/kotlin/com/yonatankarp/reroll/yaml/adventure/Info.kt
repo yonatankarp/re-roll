@@ -16,9 +16,15 @@ private const val LARGEST_PARTY = 8
 
 /**
  * What `adventure.yaml` says of the adventure as a whole: where it starts, what it counts from the start, and who
- * sets out on it. Its title, levels, blurb and setting are for the screen.
+ * sets out on it. Its [title] and [blurb] are kept for the screen; its levels and setting are checked and not kept.
  */
-internal class Info(val startScene: Scene.Id, val resources: Map<ResourceId, Int>, val party: Party) {
+internal class Info(
+    val title: String,
+    val blurb: String?,
+    val startScene: Scene.Id,
+    val resources: Map<ResourceId, Int>,
+    val party: Party,
+) {
     companion object Reading {
         private val companion: Reads<Companion> = Read.map {
             val name = required("name", Read.text(least = 1))
@@ -40,15 +46,17 @@ internal class Info(val startScene: Scene.Id, val resources: Map<ResourceId, Int
         }
 
         val info: Reads<Info> = Read.map {
-            required("title", Read.text(least = 1))
+            val title = required("title", Read.text(least = 1))
             optional("levels", Read.text(least = 1))
-            optional("blurb", Read.text(least = 1))
+            val blurb = optional("blurb", Read.text(least = 1))
             val startScene = required("startScene", Read.slug)
             optional("setting", Read.slug)
             val resources = optional("resources", Read.record({ Slug.parse(it) != null }, Read.whole(least = 0)))
             val party = optional("party", party)
             done {
                 Info(
+                    title.read,
+                    blurb.read,
                     Scene.Id(startScene.read),
                     resources.read.orEmpty().associate { (id, amount) ->
                         ResourceId(requireNotNull(Slug.parse(id))) to amount
