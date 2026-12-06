@@ -89,7 +89,7 @@ private fun DndState.foesOf(actor: Actor): List<Actor> =
     combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side }
 
 /** Grappled, and not by [target]: it can only fight well against what holds it. */
-private fun Actor.grappledAwayFrom(target: Actor): Boolean {
+internal fun Actor.grappledAwayFrom(target: Actor): Boolean {
     val holders = effects.filter { it.what == ActiveEffect.What.Has(Condition.Grappled) }.map { it.caster }
     return holders.isNotEmpty() && target.id !in holders
 }

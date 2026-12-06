@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -26,6 +27,7 @@ class FightStartTest {
                     ROADSIDE_GOBLIN_1 to Square(9, 4),
                     ROADSIDE_GOBLIN_2 to Square(9, 6),
                 ),
+                PartyShare.of(0.6),
             ),
             listOf(d20(14), d20(9), d20(3)),
         )
@@ -51,6 +53,7 @@ class FightStartTest {
                     REARGUARD_GOBLIN to Square(10, 2),
                     REARGUARD_CHIEF to Square(10, 7),
                 ),
+                PartyShare.of(0.48),
             ),
             listOf(d20(7), d20(14), d20(1)),
         )
@@ -128,6 +131,7 @@ class FightStartTest {
                     ROADSIDE_GOBLIN_2 to Square(5, 1),
                     PLAYER to Square(4, 7),
                 ),
+                PartyShare.of(0.6),
             ),
             listOf(d20(14), d20(9), d20(3)),
         )

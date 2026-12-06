@@ -11,6 +11,7 @@ classDiagram
         Story
         Normal
         Hard
+        +mostPressure: Double
         +share: PartyShare
     }
     class `PartyShare` {
