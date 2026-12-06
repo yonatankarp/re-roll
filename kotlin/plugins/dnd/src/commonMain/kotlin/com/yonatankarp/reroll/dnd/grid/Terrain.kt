@@ -18,7 +18,16 @@ class Terrain(
     private val threeQuarters = threeQuarters.toSet()
 
     /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
-    class Reach internal constructor(val square: Square, val feet: Int, val path: List<Square>)
+    class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>) {
+        val path: List<Square> = path.toList()
+
+        override fun equals(other: Any?): Boolean =
+            other is Reach && other.square == square && other.feet == feet && other.path == path
+
+        override fun hashCode(): Int = listOf(square, feet, path).hashCode()
+
+        override fun toString(): String = "Reach(square=$square, feet=$feet, path=$path)"
+    }
 
     /**
      * This ground with the wall corners opened that a fight needs so the [party] isn't boxed in on its start squares:

@@ -14,6 +14,12 @@ class ChooseCharacter(pregens: List<Pregen>) : DndResume {
         val pregen = requireNotNull(pregens.find { it.option == answer }) { "Not a pregen on offer: $answer" }
         return DndFrame.CharacterChosen(pregen)
     }
+
+    override fun equals(other: Any?): Boolean = other is ChooseCharacter && other.pregens == pregens
+
+    override fun hashCode(): Int = pregens.hashCode()
+
+    override fun toString(): String = "ChooseCharacter($pregens)"
 }
 
 private val Pregen.option: Option.Id get() = Option.Id(id.toString())

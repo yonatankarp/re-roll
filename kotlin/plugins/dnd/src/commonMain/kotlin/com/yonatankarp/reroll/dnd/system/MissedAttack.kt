@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /** A missed attack, and whether [attacker] spends its Heroic Inspiration to roll again its attack with [action] at [target] that missed. */
-class MissedAttack(
+data class MissedAttack(
     val attacker: ActorId,
     val action: KnownAction.Id,
     val target: ActorId,

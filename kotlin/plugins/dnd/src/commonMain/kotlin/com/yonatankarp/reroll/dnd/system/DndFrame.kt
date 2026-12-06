@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 /** A step the D&D rules run themselves. */
 sealed interface DndFrame : SystemFrame {
     /** The player chose to play [pregen]. */
-    class CharacterChosen(val pregen: Pregen) : DndFrame
+    data class CharacterChosen(val pregen: Pregen) : DndFrame
 
     /** [actor] does what it chose with its turn. */
     data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame

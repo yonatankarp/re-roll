@@ -1768,6 +1768,23 @@ Owed by later slices (from D14b):
 - D22: the gear step after loot is found. D36: an item's pools rolled as it is found. D23: effects that linger past
   a fight. The checks of whether a fight is over after attacks (D16, D17), where TS asks it after every action.
 
+After review (D14b, review round; the other Mac's review of D13 to D18b, mutants `mutate-dnd-review.py` with
+`mut-review-d14b.json` to `-3.json`):
+- Every `DndFrame` and `DndResume` compares by value (engine plan section 23), so a decision asked twice of one state
+  is the same decision, its resume included, and a replay of one run compares equal. `DndFrame.CharacterChosen` and
+  `MissedAttack` (D16's) are data classes; `TurnOf`, `ChooseCharacter` and `MoveTo` (D15's), which copy what they are
+  given, have `equals`, `hashCode` and `toString` over their properties, as `Actor` does. `Terrain.Reach`, which
+  `MoveTo` holds, compares by value too and keeps its own copy of its path.
+- A `Pregen` compares by its id alone: the rulebook holds one pregen for each id, and its `CharacterBuild` has no
+  value equality (it would need its classes, species, background, feats and spells to have it too, none of which any
+  other reader compares). A pregen built twice under one id is the same pregen.
+- Tests: `DecisionSamenessTest` (10), `PregenSamenessTest` (2), `ReachSamenessTest` (4). No oracle: TS compares
+  plain data by value throughout, which is what this round gives the Kotlin.
+- Mutation, against the sameness tests and the decisions' own (`ChooseCharacterTest`, `TurnDecisionTest`,
+  `CharacterChosenFrameTest`, `MovingTurnTest`, `InspirationRerollTest`): 20 and a control, all 20 killed (each
+  `equals` by identity, each property left out, each `hashCode` by identity, each data class made plain). Two (a move
+  ignoring its reaches, a reach ignoring its path) survived the first run and were killed by new tests.
+
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
 terrain from the map, and other creatures' squares.
