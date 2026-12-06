@@ -30,8 +30,8 @@ import com.yonatankarp.reroll.story.state.EndReason
 /**
  * A session at [table], typed by its classes: the [log] of what the player put in with what each brought about, the
  * [state] the run stands at, the decision [waiting] there, and what the last input [told]. Only its table and itself
- * make one, each from a run as it was played or taken up again from its save, so its parts always agree; every list
- * it is handed is made for it.
+ * make one, each from a run as it was played or taken up again from its save, so its parts always agree. No list it
+ * is handed is copied: each is made for it, or is the log a save already keeps as its own.
  */
 @ConsistentCopyVisibility
 internal data class BoundSession<

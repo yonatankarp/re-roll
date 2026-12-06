@@ -7010,6 +7010,11 @@ and the steps' lists, and section 8's gap narrowed to the adapters.
     what a session wrote, through a faithful format; only a file can be damaged in the middle. It would also ask the
     rules what each entry waited on, where loading asks once today (`ResumeUnsettledTest`, the D&D note in 28).
 13. **`told` after a load is empty**, the contract's (above).
+14. **Two refusals with two findings** (`LoadRunRefusedTest`): another system's save that lost its start, and a log
+    run backwards. Each finding is one the old engine makes on its own (another system; no run start; a start after
+    the first entry, its "starts its run more than once"), and reporting both, the system's first, is section 28's
+    recorded difference "every finding": the old engine names only the first (oracle: "This save uses the …" and "The
+    save has no run start").
 
 ### Deliberate differences from the old engine
 
@@ -7093,8 +7098,11 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the do
 - The format fake, 4: it drops the last entry, reverses the log, reorders the answers, or forgets the seed. Each is
   seen by the play-on tests, so a format that does not hand back what it was given cannot pass.
 
-Slices 21 and 22's lists were not run again: of the main code they mutate, only `BoundSession`'s first part (now its
-table) and `BoundTable`'s constructor changed, and every slice-22 test still compares sessions whole.
+Slice 22's 39 mutants of `BoundSession` and `BoundTable.start` were run again over the changed classes
+(`muts22again.json`, `again.out`): 35 applied as written and were killed; four no longer matched (a session now
+holds its table, and the start's empty log is written as `take(0)`, as slice 22's own pass had to), were rewritten
+for it (`again2.json`, `again2.out`) and were killed. Slice 21's list was not run again: no main file it mutates
+changed but `Save.kt`, whose header mutant is above.
 
 ### Owed to later slices
 
