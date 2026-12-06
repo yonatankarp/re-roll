@@ -34,23 +34,19 @@ class GameSystemEventsTest {
         assertEquals(expectedFolded, actualFolded)
     }
 
-    // The rats were beaten, the party lost or the party fled: the story keeps which, and the rule system is not
-    // handed the end it told of.
+    // The rats were beaten, the party lost or the party fled: the story keeps which.
     @Test
     fun `the story keeps how an encounter ended`() {
         // Given
         val system = WatchedSystem()
         val outcomes = Encounter.Outcome.entries
         val expected = outcomes.associateWith { aRunOnTheFerry(story = onTheFerry().apply(ended("rats", it))) }
-        val expectedFolded = emptyList<Any>()
 
         // When
         val actual = outcomes.associateWith { Game(system).apply(aRunOnTheFerry(), told(ended("rats", it))) }
-        val actualFolded = system.folded
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedFolded, actualFolded)
     }
 
     @Test
@@ -63,15 +59,12 @@ class GameSystemEventsTest {
             NarrativeEvent.GmOpportunity,
         )
         val expected = tellings.associateWith { aRunOnTheFerry() }
-        val expectedFolded = emptyList<Any>()
 
         // When
         val actual = tellings.associateWith { Game(system).apply(aRunOnTheFerry(), told(it)) }
-        val actualFolded = system.folded
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedFolded, actualFolded)
     }
 
     // What one handler said, in the order it happened: the player gains two luck, the rats are beaten, a companion
@@ -112,9 +105,9 @@ class GameSystemEventsTest {
     }
 
     // A system with no events of its own only ever tells: the story keeps the last end, the defeat, and the
-    // narrator is never asked to fold anything.
+    // narrator's tale is as it was. That it is never handed an event to fold, the compiler sees: it has none.
     @Test
-    fun `a rule system with no events of its own is never handed one to fold`() {
+    fun `a rule system with no events of its own only tells and the story keeps the last end`() {
         // Given
         val narrator = Narrator()
         val tale = Tale("The ferryman's tale")
@@ -130,14 +123,11 @@ class GameSystemEventsTest {
         val expected: GameState<Tale, Nothing, Nothing, Nothing> = GameState(
             aRunOnTheFerry().dice, emptyList(), onTheFerry().apply(ended("wolves", Encounter.Outcome.Defeat)), tale,
         )
-        val expectedFolds = 0
 
         // When
         val actual = tellings.fold(atTheFerry) { run, event -> Game(narrator).apply(run, told(event)) }
-        val actualFolds = narrator.folds
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedFolds, actualFolds)
     }
 }

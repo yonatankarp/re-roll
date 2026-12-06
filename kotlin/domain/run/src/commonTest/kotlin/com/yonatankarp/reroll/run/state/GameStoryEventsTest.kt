@@ -23,18 +23,4 @@ class GameStoryEventsTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `what happens to the story is not handed to the rule system`() {
-        // Given
-        val system = WatchedSystem()
-        val expected = emptyList<Any>()
-
-        // When
-        Game(system).apply(aRunOnTheFerry(), Happened.OfStory(entered("shore")))
-        val actual = system.folded
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

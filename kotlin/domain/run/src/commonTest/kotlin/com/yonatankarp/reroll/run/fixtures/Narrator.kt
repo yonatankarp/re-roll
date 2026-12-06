@@ -17,8 +17,7 @@ internal data class Tale(val title: String) : SystemState
 
 /**
  * A rule system with nothing of its own: no checks, encounters, frames, effects, predicates, events or decisions.
- * It can only tell what every system tells. It remembers each time it was handed an event to fold, which it never
- * can be.
+ * It can only tell what every system tells.
  */
 internal class Narrator :
     GameSystem<Tale, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing>(
@@ -28,13 +27,7 @@ internal class Narrator :
             Outcomes(listOf(Outcomes.Key("told")), emptyMap()), emptyMap(),
         ),
     ) {
-    var folds = 0
-        private set
-
-    override fun applyEvent(state: Tale, event: Nothing): Tale {
-        folds += 1
-        return state
-    }
+    override fun applyEvent(state: Tale, event: Nothing): Tale = event
 
     override fun createRun(setup: RunSetup) = Tale("A tale untold")
 

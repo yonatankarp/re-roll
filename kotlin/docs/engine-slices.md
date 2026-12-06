@@ -2313,7 +2313,8 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
   told), so an occurrence folded out of its place is seen, and a system whose `OwnEvent` is `Nothing`, whose every
   occurrence is a `Told` and whose `applyEvent` is never called.
 - Not ported: `partyIds` and `companions` in the state (no reader before the UI's party view; Later).
-- Settles: section 0.3's "`GameState`, `RunEvent`, `Input` move to `run`"; the 7a validator's two notes (run half);
+- Settles: section 0.3's "`GameState`, `RunEvent`, `Input` move to `run`", but for `Input`, which is slice 19's;
+  the 7a validator's two notes (run half);
   slice 8's "the loop folds every `EncounterEnded` into the story".
 
 #### 17. run.start: the opening of a run
@@ -2670,7 +2671,7 @@ until slice 18 compares a trace; `StoryState` and `Decision` became data classes
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
 | `Adventure.party` and `opening` have no reader in main code (21) | 17: `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); in main code, 21 and 22 (below) |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it, but no test of slice 16 puts either frame on a stack; slice 16's validator round): the first run test to compare a stack holding an `ApplyEffects` is 17's (the variants' frames), one holding an `AfterEncounter` 18's (an encounter started by a story effect); in main code, 21 and 22 (below) |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
@@ -5181,7 +5182,7 @@ the story's `frame` and `state`. It is the module's only package.
 | Member | Reader in main code | Behaviour test now |
 |---|---|---|
 | `Game.apply`, `GameState`, `Stacked`, `RunEvent`, `Happened` | 17 (the opening's `RunStarted`), 18 (`settle`), 21 (`fold`) | `GameRunEventsTest`, `GameStoryEventsTest`, `GameSystemEventsTest`, `GameStateTest` |
-| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 21, 22 (14.4) | every test of the fold compares whole states; `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
+| equality of `GameState`, `Stacked`, `StoryState`, `Decision` | 21, 22 (14.4) | `a run differs from one that stands anywhere else` (`GameStateTest`, since the validator round: the fold's tests only ever assert equal states, so an equality that ignored a part passed them); `a run waiting on a decision is the same as one waiting on the same question`; `DecisionEqualityTest`; `StoryStateEqualityTest` |
 | equality of `Next.Ask` | 18 (`settle` reads `next`) | `asking for the same decision twice is the same ask` |
 | `StoryDecision.Asked.OnOffer` | `offer` | `OfferTest` (its refusal), `OfferAgainTest` (its equality) |
 
@@ -5275,3 +5276,43 @@ Not mutated: the declarations of `RunEvent` and `Happened` (classes with no beha
   objects (or hold their own value equality), as `ChooseCost`, `D6Frame` and `D6State` are. Frame effects were noted
   in section 21.
 - `GameSystem` did not change.
+
+### Slice 16, validator round
+
+Behaviour matched the old engine on every folded state the validator ran (1,236); what it failed were tests that could
+not break. Test sources and this plan only. Mutants, one at a time in a clone of `kotlin/`, `nice -n 15 gtimeout 10m`
+each: `slice17/v16.json`, verdicts with the killing test in `slice17/v16.out` (scratchpad
+`/private/tmp/claude-501/s/881077021664/scratchpad/`), runner `slice17/mut.py`.
+
+1. **`StoryState`'s equality was pinned for four of its ten parts.** `a story differs from one where anything else
+   happened` changed only the visits, the flags, the last encounter's end and the ending; an equality that ignored the
+   scene, the clocks, the attitudes, the resources, the secrets out or the beats fired passed it. It has a row for each
+   now, each changing that part alone: the dread further on, the crow otherwise disposed, more oil, another secret
+   out, another beat fired, and a story that left the hall last where the busy one left the attic last, after the
+   same visits (hall, hall, attic against hall, attic, hall).
+2. **`GameState`'s equality had no test that it differs.** Every fold test asserts two runs equal, so an equality that
+   ignored the dice, the stack, the story or the system passed them all; the rule-5 table above credited the fold's
+   tests and is corrected. `GameStateTest` has `a run differs from one that stands anywhere else`, a row for each part
+   of the run on the ferry: the play dice stopped elsewhere, the rats waiting under the ferry, the ferry visited once
+   more, the player luckier.
+3. **`what happens to the story is not handed to the rule system` is deleted.** Its one assertion, that the watched
+   system folded nothing, could not fail: the system's `applyEvent` takes only its own `LuckChanged`, so the compiler
+   (with rule 3's "no casts") is what keeps a story's event from it.
+4. **The same dead assertion in three tests**: `the story keeps how an encounter ended` and `nothing else the rule
+   system tells of changes the run` no longer compare what the watched system folded, and the narrator's test no
+   longer counts its folds (its `applyEvent` takes `Nothing` and cannot be called; `Narrator.folds` is gone). That
+   test keeps what it asserted of the run and is renamed `a rule system with no events of its own only tells and the
+   story keeps the last end`.
+5. **Recorded:**
+   - `Game`'s type parameters `C`, `N` and `P` have no reader in slice 16; they are there because 14.1 binds a
+     system's eight classes in `Game`. They gain one in slice 17, where `Game` holds the adventure, an
+     `Adventure<E, P, C, N>`, and so ties the adventure's classes to the system's.
+   - The `Settles:` line of slice 16 in 14.3 credited it with "`Input` moves to `run`"; `Input` is slice 19's.
+   - No test of slice 16 puts an `ApplyEffects` or an `AfterEncounter` on a stack, so their equality is not read
+     through `Stacked.Story` yet. The 14.4 row says so and owes the first to slice 17 (the variants' frames) and
+     the second to slice 18.
+6. **Mutants: 10, 10 killed.** Equality ignoring each of the six `StoryState` parts above, by
+   `StoryStateEqualityTest.a story differs from one where anything else happened`; ignoring each of the four parts
+   of a `GameState`, by `GameStateTest.a run differs from one that stands anywhere else`.
+
+Tests: story 201 (one table grew), run 14 (one deleted, one added).
