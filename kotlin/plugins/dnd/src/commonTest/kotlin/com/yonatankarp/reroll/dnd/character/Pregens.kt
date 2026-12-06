@@ -23,11 +23,16 @@ import com.yonatankarp.reroll.dnd.ability.Skill.Survival
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
+import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the
 // level 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here (skills, expertise, ability
-// increases, and the fighter's Defense, the one feat whose features change a number); the subclass answer at level 3
-// changes nothing a build derives.
+// increases, the fighter's Defense, the one feat whose features change a number, and the spells that make a spell
+// attack); the subclass answer at level 3 changes nothing a build derives. The cleric's and the wizard's level 2 and 3
+// spells are Shield of Faith, then Aid, and Comprehend Languages, then Acid Arrow; only Acid Arrow makes an attack.
 
 /** The first [count] levels of [all]. */
 private fun upTo(count: Int, all: List<LevelEntry>) = all.take(count)
@@ -63,16 +68,31 @@ fun roguePregen(count: Int) = buildOf(
 
 fun clericPregen(count: Int) = buildOf(
     abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
-    upTo(count, listOf(level(CLERIC, skills(Medicine, Persuasion), skills(Perception)), level(CLERIC), level(CLERIC))),
-)
-
-fun wizardPregen(count: Int) = buildOf(
-    abilityScores(8, 14, 13, 15, 12, 10), SAGE, mapOf(Intelligence to 2, Constitution to 1),
     upTo(
         count,
         listOf(
-            level(WIZARD, skills(Investigation, Insight), skills(Perception)),
-            level(WIZARD, skills(Arcana)),
+            level(CLERIC, skills(Medicine, Persuasion), spells(GUIDING_BOLT), skills(Perception)),
+            level(CLERIC),
+            level(CLERIC),
+        ),
+    ),
+)
+
+val wizardScores = abilityScores(8, 14, 13, 15, 12, 10)
+val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
+val wizardFirstLevel =
+    level(WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), skills(Perception))
+
+/** The wizard pregen up to level 5: levels 4 and 5 answer nothing a build reads. */
+fun wizardPregen(count: Int) = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    upTo(
+        count,
+        listOf(
+            wizardFirstLevel,
+            level(WIZARD, expertise(Arcana)),
+            level(WIZARD, spells(ACID_ARROW)),
+            level(WIZARD),
             level(WIZARD),
         ),
     ),

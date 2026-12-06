@@ -6,7 +6,12 @@ import com.yonatankarp.reroll.dnd.ability.Ability
  * Armour worn on the body: its type, the Armor Class it gives, how much of the wearer's Dexterity it lets in, and the
  * Strength score below which it slows its wearer, if any.
  */
-class Armor(val type: Type, private val base: Int, private val dexterity: Dexterity, private val strength: Int? = null) {
+class Armor(
+    val type: Type,
+    private val base: Int,
+    private val dexterity: Dexterity,
+    private val strength: Int? = null,
+) {
     init {
         require(base >= 1) { "Armour gives an Armor Class of at least 1, not $base" }
     }

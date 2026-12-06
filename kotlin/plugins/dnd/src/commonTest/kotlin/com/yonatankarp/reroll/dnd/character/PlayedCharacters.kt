@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 
-// The SRD fighter and rogue pregens as they play: a Human (speed 30, from plugins/rules/srd52/species/core.yaml) with
+// The SRD pregens as they play: a Human (speed 30, from plugins/rules/srd52/species/core.yaml) with
 // the pregen's gear on and to hand. The rogue's thieves' tools are left out: nothing here reads them.
 
 val HUMAN = Species(30)
@@ -44,6 +44,10 @@ val spear = wielded("spear", SrdEquipment.spear)
 val rapier = wielded("rapier", SrdEquipment.rapier)
 val handCrossbow = wielded("hand-crossbow", SrdEquipment.handCrossbow)
 
+val mace = wielded("mace", SrdEquipment.mace)
+
+val CLERIC_GEAR = listOf(mace, shortbow, worn(SrdEquipment.scaleMail), held(SrdEquipment.shield))
+val WIZARD_GEAR = listOf(dagger, shortbow)
 val FIGHTER_GEAR = listOf(longsword, shortbow, worn(SrdEquipment.chainMail), held(SrdEquipment.shield))
 val ROGUE_GEAR = listOf(shortsword, shortbow, worn(SrdEquipment.leatherArmor))
 
@@ -51,6 +55,12 @@ fun theFighter(level: Int = 1, gear: List<Equipped> = FIGHTER_GEAR) =
     Character(fighterPregen(level).built(), HUMAN, gear)
 
 fun theRogue(level: Int = 1, gear: List<Equipped> = ROGUE_GEAR) = Character(roguePregen(level).built(), HUMAN, gear)
+
+fun theCleric(level: Int = 1, gear: List<Equipped> = CLERIC_GEAR) =
+    Character(clericPregen(level).built(), HUMAN, gear)
+
+fun theWizard(level: Int = 1, gear: List<Equipped> = WIZARD_GEAR) =
+    Character(wizardPregen(level).built(), HUMAN, gear)
 
 /** The fighter pregen with another base Strength score, before the background's +2. */
 fun theFighterWithStrength(strength: Int, gear: List<Equipped>, species: Species = HUMAN) = Character(

@@ -28,8 +28,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 fun classId(text: String) = CharacterClass.Id(requireNotNull(ContentId.parse(text)))
 
 /**
- * A class for a test: a d8, no saving throws, 20 levels without slots and simple weapons only, with no armour, unless
- * the test says otherwise.
+ * A class for a test: a d8, no saving throws, 20 levels without slots, simple weapons only, no armour and no
+ * spellcasting, unless the test says otherwise.
  */
 fun characterClass(
     id: String = "test:class/plain",
@@ -39,7 +39,8 @@ fun characterClass(
     pactMagic: Boolean = false,
     weapons: WeaponTraining = SIMPLE_WEAPONS,
     armor: ArmorTraining = NO_ARMOR,
-) = CharacterClass(classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor)
+    spellcasting: Ability? = null,
+) = CharacterClass(classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting)
 
 private val SIMPLE_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple), null)
 private val ALL_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null)
@@ -66,21 +67,25 @@ val ROGUE = characterClass(
 )
 val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),
-    armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true),
+    armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
 )
-val WIZARD = characterClass("srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER))
+val WIZARD = characterClass(
+    "srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER), spellcasting = Intelligence,
+)
 val PALADIN = characterClass(
     "srd52:class/paladin", D10, setOf(Wisdom, Charisma), byLevel(HALF_CASTER),
-    weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM, HEAVY), shields = true),
+    weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM, HEAVY), shields = true), spellcasting = Charisma,
 )
 val RANGER = characterClass(
     "srd52:class/ranger", D10, setOf(Strength, Dexterity), byLevel(HALF_CASTER),
-    weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true),
+    weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
 )
-val SORCERER = characterClass("srd52:class/sorcerer", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER))
+val SORCERER = characterClass(
+    "srd52:class/sorcerer", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER), spellcasting = Charisma,
+)
 val WARLOCK = characterClass(
     "srd52:class/warlock", D8, setOf(Wisdom, Charisma), byLevel(PACT_MAGIC), pactMagic = true,
-    armor = ArmorTraining(setOf(LIGHT), shields = false),
+    armor = ArmorTraining(setOf(LIGHT), shields = false), spellcasting = Charisma,
 )
 
 val SOLDIER = Background(setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation))

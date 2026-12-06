@@ -943,6 +943,43 @@ Oracle: `deriveStats` for cleric and wizard pregens at 1, 2, 3: `slots`, `spellA
 Edge cases: cantrip dice at level 5 boundary (tier function tested to 17 even if the pregens stop at 3); a spell
 on two class lists; prepared count; a ritual.
 
+Deviations (D9b as built, branch `claude/kotlin-dnd-rules`; oracle `oracle-dnd-d9b.ts`/`.out` run from the worktree,
+mutants `mutate-dnd-d9b.py`, outputs `mutate-dnd-d9b*.out`):
+- Decided at the start (Q10, rule 5): no `Activation.Resolution.Save`/`Automatic` is held. Of the pregens' spells
+  through level 3, only those that make a spell attack are modelled: Fire Bolt and Ray of Frost (wizard cantrips),
+  Guiding Bolt (cleric 1) and Acid Arrow (the wizard's level 3 pick here). Sacred Flame and Sleep (saves), Guidance,
+  Light, Bless, Cure Wounds, Healing Word, Shield of Faith, Aid, Lesser Restoration (the Life Domain's), Magic
+  Missile, Shield, Mage Armor and Comprehend Languages are owed to D21, which interprets saves and automatic effects;
+  the YAML adapter reports them as not played yet until then. So `spellMod` (Cure Wounds, Healing Word) is still
+  owed, now to D21, and Mage Armor's Armor Class with it.
+- `Spell(id, level, dice, type, upgrade)` in `spellcasting`: the damage a hit deals and, for a cantrip, the dice it
+  adds at each tier (TS `cantrip.perTier.addDice`). `Spell.Level` is 0 to 9; `Spell.Id` wraps the kernel's
+  `ContentId`. Not here: school, classes ("a spell on two class lists"), duration, casting time, ritual, range
+  (targeting, D13) and a higher slot's dice (`upcast`, with casting from a slot); none has a reader. Deliberate
+  difference: only a cantrip may carry an upgrade (TS reads `cantrip` on a cantrip only and ignores it elsewhere).
+- `CantripTier` is the closed set of four (TS `cantripTier`, 0 to 3), at the character's level with all its classes
+  counted. A cantrip's dice grow by the upgrade's dice once for each tier, but only when the upgrade rolls the same
+  die (TS `addDice`; pinned with a made-up 1d10 cantrip adding 1d6, which stays 1d10, and one of 1d6 adding 2d6,
+  which is 3d6 at level 5).
+- `CharacterClass` gains `spellcastingAbility` (TS `spellcasting.ability`; no srd52 subclass casts). The character's
+  `spellAbility` is that of the casting class with the most levels, the first taken of equals (TS sorts its classes
+  by level, a stable sort); `spellSaveDc` is 8 plus the proficiency bonus and that modifier, `spellAttackBonus` the
+  proficiency bonus and that modifier (no item bonuses yet). A character with no casting class has none and keeps the
+  bare 8 plus proficiency, as TS.
+- `CharacterBuild.Answer.Spells(spells)`; the build gives `spells`, once each in the order answered. The character
+  casts each after the Unarmed Strike (TS lists spells after its other actions; feature actions, between, are still
+  not here), at plus its spell attack bonus, and casts none while wearing armour it isn't trained with (TS skips the
+  spells then).
+- Not read: the prepared count (TS's `preparedSpells` scaling limits creation, not the sheet), rituals, the Subclass
+  answer (the Life Domain's spells are not attacks; the Evoker's level 3 features change no number here), and TS's
+  `mod:<ability>` scaling keys (no spell attack through level 3 reads one).
+- Fixtures: the cleric and wizard pregens answer their attack spells, the wizard's level 2 Scholar answer is now
+  `Expertise(Arcana)`, and the wizard runs to level 5 (two levels with no answers) for the cantrip tier. Every class
+  fixture carries its spellcasting ability from srd52.
+- Tests: `CantripTierTest`, `SpellTest`, `CharacterSpellcastingTest`, `CharacterSpellActionsTest`. Mutation: 27
+  mutants, every one killed by these four classes alone; one survived the first run (an upgrade's count read as 1)
+  and the made-up 2d6 upgrade killed it. Each test kills at least one mutant; none killed nothing.
+
 ### Phase 2: state and its events, kernel as it is today (start after D3; parallel with D4 to D9)
 
 **D10. Actors, hit points and dying.** Size M.

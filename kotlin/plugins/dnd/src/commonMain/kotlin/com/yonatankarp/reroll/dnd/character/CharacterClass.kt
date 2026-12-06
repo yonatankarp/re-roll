@@ -11,8 +11,8 @@ import kotlin.jvm.JvmInline
 
 /**
  * A class as a build reads it: its hit die, the saving throws it makes a character proficient in when taken first,
- * the [levels] it has data for, whether its slots are Pact Magic's, and the weapons and armour it trains a character
- * with.
+ * the [levels] it has data for, whether its slots are Pact Magic's, the weapons and armour it trains a character
+ * with, and the ability it casts spells with, if it casts any.
  */
 class CharacterClass(
     val id: Id,
@@ -23,6 +23,7 @@ class CharacterClass(
     val pactMagic: Boolean,
     val weaponTraining: WeaponTraining,
     val armorTraining: ArmorTraining,
+    val spellcastingAbility: Ability?,
 ) {
     val savingThrows: Set<Ability> = savingThrows.toSet()
 

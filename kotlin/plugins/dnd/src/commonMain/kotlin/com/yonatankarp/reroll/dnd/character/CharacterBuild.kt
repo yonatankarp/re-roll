@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 
 /**
@@ -33,6 +34,11 @@ class CharacterBuild private constructor(
         /** Skills to be proficient in with expertise, which doubles the proficiency bonus with them. */
         class Expertise(values: Set<Skill>) : Answer {
             val values: Set<Skill> = values.toSet()
+        }
+
+        /** Spells learned or prepared. */
+        class Spells(spells: List<Spell>) : Answer {
+            val spells: List<Spell> = spells.toList()
         }
 
         /** Feats taken, as a Fighting Style or the human's Versatile. */
@@ -97,7 +103,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Skills -> answer.values
                 is Answer.Expertise -> answer.values
-                is Answer.Abilities, is Answer.Feats -> emptySet()
+                is Answer.Abilities, is Answer.Feats, is Answer.Spells -> emptySet()
             }
         }
     }
@@ -107,7 +113,7 @@ class CharacterBuild private constructor(
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Expertise -> answer.values
-                is Answer.Skills, is Answer.Abilities, is Answer.Feats -> emptySet()
+                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells -> emptySet()
             }
         }
     }.toSet()
@@ -117,10 +123,20 @@ class CharacterBuild private constructor(
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Feats -> answer.feats.flatMap { feat -> feat.grants.flatMap { it.passives } }
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities -> emptyList()
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells -> emptyList()
             }
         }
     }
+
+    /** Every spell answered, once each, in the order answered. */
+    val spells: List<Spell> = levels.flatMap { entry ->
+        entry.answers.flatMap { answer ->
+            when (answer) {
+                is Answer.Spells -> answer.spells
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats -> emptyList()
+            }
+        }
+    }.distinctBy { it.id }
 
     /** Each class taken, in the order first taken. */
     val classes: List<CharacterClass> = levels.map { it.characterClass }.distinctBy { it.id }
@@ -190,7 +206,9 @@ private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, 
     entry.answers.mapNotNull { answer ->
         when (answer) {
             is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
-            is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats -> null
+            is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
+            is CharacterBuild.Answer.Spells,
+            -> null
         }
     }
 
