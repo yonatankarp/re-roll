@@ -106,7 +106,7 @@ flowchart TB
 | Headless runner and bot | planned, milestone A | [30][p30], [31][p31] |
 | Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
-| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`) | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `testing/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built on `claude/kotlin-dnd` (D1 to D12), not on `main`; the rest planned | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/content-yaml`); entries and adventures planned | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
@@ -134,7 +134,7 @@ flowchart BT
         dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
-        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd-rules<br/>the D&D 5.5e rule system"]
+        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd<br/>the D&D 5.5e rule system"]
     end
     subgraph layer_testing["Testing"]
         d6["testing/system-d6<br/>module · built<br/>a small rule system for tests"]
@@ -183,7 +183,7 @@ derived graph.
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
+| `plugins/dnd` | built on `claude/kotlin-dnd`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application` | built in part: `application.play` and `application.content` (slice 22), `application.save` (slice 23); `api` on `domain/run`. What later slices add to `Session` (30) and the session layer (Later) are not | [22][p22], [23][p23] |
 | `adapters/content-yaml` | built in part: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; JVM file access. It depends on `domain/kernel` only until slice 26 implements `ContentSource`, `application`'s port; entries (25) and adventures (26) planned | [24][p24], [25][p25], [26][p26] |
@@ -293,6 +293,58 @@ flowchart BT
             package_story_state --> package_story_scene
         end
     end
+    subgraph layer_plugins["Plugins (rule systems)"]
+        subgraph module_plugins_dnd["The D&D 5.5e rule system — plugins/dnd"]
+            package_dnd_ability["ability"]
+            package_dnd_action["action"]
+            package_dnd_character["character"]
+            package_dnd_condition["condition"]
+            package_dnd_creature["creature"]
+            package_dnd_damage["damage"]
+            package_dnd_dice["dice"]
+            package_dnd_difficulty["difficulty"]
+            package_dnd_equipment["equipment"]
+            package_dnd_feature["feature"]
+            package_dnd_formula["formula"]
+            package_dnd_grid["grid"]
+            package_dnd_health["health"]
+            package_dnd_monster["monster"]
+            package_dnd_progression["progression"]
+            package_dnd_spellcasting["spellcasting"]
+            package_dnd_state["state"]
+            package_dnd_treasure["treasure"]
+            package_dnd_action --> package_dnd_damage
+            package_dnd_action --> package_dnd_spellcasting
+            package_dnd_character --> package_dnd_ability
+            package_dnd_character --> package_dnd_action
+            package_dnd_character --> package_dnd_dice
+            package_dnd_character --> package_dnd_equipment
+            package_dnd_character --> package_dnd_feature
+            package_dnd_character --> package_dnd_progression
+            package_dnd_character --> package_dnd_spellcasting
+            package_dnd_creature --> package_dnd_ability
+            package_dnd_creature --> package_dnd_action
+            package_dnd_creature --> package_dnd_formula
+            package_dnd_damage --> package_dnd_formula
+            package_dnd_equipment --> package_dnd_ability
+            package_dnd_equipment --> package_dnd_damage
+            package_dnd_equipment --> package_dnd_dice
+            package_dnd_equipment --> package_dnd_formula
+            package_dnd_formula --> package_dnd_ability
+            package_dnd_formula --> package_dnd_dice
+            package_dnd_monster --> package_dnd_ability
+            package_dnd_monster --> package_dnd_action
+            package_dnd_monster --> package_dnd_creature
+            package_dnd_spellcasting --> package_dnd_damage
+            package_dnd_spellcasting --> package_dnd_dice
+            package_dnd_spellcasting --> package_dnd_formula
+            package_dnd_spellcasting --> package_dnd_progression
+            package_dnd_state --> package_dnd_condition
+            package_dnd_state --> package_dnd_dice
+            package_dnd_state --> package_dnd_health
+            package_dnd_state --> package_dnd_treasure
+        end
+    end
     subgraph layer_testing["Testing"]
         subgraph module_testing_system_d6["The d6 rule system for tests — testing/system-d6"]
             package_testing_d6["d6"]
@@ -305,6 +357,7 @@ flowchart BT
     module_domain_run --> module_domain_kernel
     module_domain_run --> module_domain_story
     module_domain_story --> module_domain_kernel
+    module_plugins_dnd --> module_domain_kernel
     module_testing_system_d6 --> module_domain_kernel
 ```
 <!-- end generated: components -->
@@ -406,7 +459,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, `9070256`)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd`, `e83597d`)
 
 ```mermaid
 flowchart BT
@@ -461,7 +514,8 @@ flowchart BT
     dnd_state --> dnd_treasure
 ```
 
-What each D&D package imports from the kernel (built, `9070256`); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built on `claude/kotlin-dnd`, `e83597d`); packages not listed import
+nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|
@@ -553,7 +607,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/content-yaml, application, domain/kernel, domain/run, domain/story, testing/system-d6
+modules: adapters/content-yaml, application, domain/kernel, domain/run, domain/story, plugins/dnd, testing/system-d6
 module: adapters/content-yaml -> domain/kernel
 module: application -> domain/kernel
 module: application -> domain/run
@@ -561,11 +615,26 @@ module: application -> domain/story
 module: domain/run -> domain/kernel
 module: domain/run -> domain/story
 module: domain/story -> domain/kernel
+module: plugins/dnd -> domain/kernel
 module: testing/system-d6 -> domain/kernel
 application.content -> application.play, kernel.content, kernel.decision, kernel.plugin, kernel.system
 application.play -> kernel.check, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.plugin,
                     kernel.system, run.log, run.start, run.state, run.turn, story.state
 application.save -> application.content, application.play, kernel.content, kernel.plugin
+dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
+dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
+                 kernel.content
+dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
+dnd.damage -> dnd.formula
+dnd.dice -> kernel.dice
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
+dnd.feature -> kernel.content
+dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
+dnd.grid -> kernel.actor
+dnd.monster -> dnd.ability, dnd.action, dnd.creature
+dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
+dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
+             kernel.system
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -595,33 +664,10 @@ story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 testing.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
               kernel.frame, kernel.plugin, kernel.system, kernel.version
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
-kernel.actor, kernel.dice, kernel.frame, kernel.version -> (none)
+dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure, kernel.actor, kernel.dice,
+kernel.frame, kernel.version -> (none)
 ```
 <!-- end generated: baseline -->
-
-`plugins/dnd` is not on this branch. Its edges, derived on `claude/kotlin-dnd-rules` at `9070256` with the same rule,
-until it merges and the block above takes it in:
-
-```text
-sha 9070256560711323f424480751e7050676558c2e (plugins/dnd)
-module: plugins/dnd -> domain/kernel
-dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
-dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
-                 kernel.content
-dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
-dnd.damage -> dnd.formula
-dnd.dice -> kernel.dice
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
-dnd.feature -> kernel.content
-dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
-dnd.grid -> kernel.actor
-dnd.monster -> dnd.ability, dnd.action, dnd.creature
-dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
-dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
-             kernel.system
-dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure -> (none)
-cycles: none (packages), none (modules)
-```
 
 ## 4. Ports and adapters
 
@@ -763,6 +809,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
+| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `testing/system-d6` | [`testing.d6`](classes/testing/system-d6/testing.d6.md) |
 <!-- end generated: index -->
 

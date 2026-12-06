@@ -1,0 +1,90 @@
+package com.yonatankarp.reroll.dnd.state
+
+import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.system.SystemState
+
+/** What the D&D rules keep about a run: its actors, each under its own id, and the party's [gold]. */
+class DndState(actors: List<Actor>, val gold: Coins = Coins.None) : SystemState {
+    val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    init {
+        require(this.actors.size == actors.size) { "Two actors share an id" }
+    }
+
+    /** The state after [event]. */
+    fun apply(event: DndEvent): DndState = when (event) {
+        is DndEvent.GoldSpent -> DndState(actors.values.toList(), gold lessUpTo event.gold)
+        is DndEvent.TreasureFound -> DndState(actorsAfter(event), gold + event.gold)
+        is DndEvent.ToActor -> DndState(actorsAfter(event), gold)
+    }
+
+    // Every event about an actor is about one in the state: the rules made it for one.
+    private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {
+        val actor = checkNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
+        val changed = when (event) {
+            is DndEvent.Damaged -> actor.damaged(event)
+            is DndEvent.Healed -> actor.healed(event.amount)
+            is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
+            is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
+            is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
+            is DndEvent.EffectAdded -> actor.copy(effects = actor.effects + event.effect)
+            is DndEvent.EffectEnded -> actor.copy(
+                effects = actor.effects.filterNot {
+                    it.source == event.source && (event.caster == null || it.caster == event.caster)
+                },
+            )
+            is DndEvent.ConditionRemoved ->
+                actor.copy(effects = actor.effects.filterNot { it.what == ActiveEffect.What.Has(event.condition) })
+            is DndEvent.ExhaustionChanged -> actor.copy(exhaustion = actor.exhaustion + event.levels)
+            is DndEvent.ExhaustedToDeath ->
+                actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
+            is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))
+            is DndEvent.ActionRegained -> actor.copy(budget = actor.budget.copy(action = true))
+            is DndEvent.ReactionRegained -> actor.copy(budget = actor.budget.copy(reaction = true))
+            is DndEvent.OncePerTurnUsed -> actor.copy(usedThisTurn = actor.usedThisTurn + event.mark)
+            is DndEvent.ResourceSpent -> actor.copy(spent = actor.spent.plus(event.resource, event.amount))
+            is DndEvent.ResourceRestored -> actor.copy(spent = actor.spent.restored(event.resource, event.restoring))
+            is DndEvent.TreasureFound -> actor.copy(
+                inventory = Actor.Inventory(actor.inventory.items + event.items, actor.inventory.stowed + event.stowed),
+            )
+            is DndEvent.GearChanged -> actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed))
+        }
+        return actors.values.map { if (it.id == actor.id) changed else it }
+    }
+
+    override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold
+
+    override fun hashCode(): Int = listOf(actors, gold).hashCode()
+
+    override fun toString(): String = "DndState(${actors.values}, gold=${gold.copper})"
+}
+
+// Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
+// two on a critical hit, and one that was Stable starts its count again from nothing.
+private fun Actor.damaged(event: DndEvent.Damaged): Actor {
+    val absorbed = minOf(tempHp, event.amount)
+    val remaining = event.amount - absorbed
+    val wasDown = hp == 0
+    val hitWhileDown = if (wasDown && remaining > 0 && side == Actor.Side.Party) (if (event.critical) 2 else 1) else 0
+    val counted = if (hitWhileDown > 0 && isStable) Actor.DeathSaves.None else deathSaves
+    return copy(
+        tempHp = tempHp - absorbed,
+        hp = maxOf(0, hp - remaining),
+        deathSaves = if (event.massive) counted.copy(failures = MOST) else counted.plus(0, hitWhileDown),
+    )
+}
+
+// Any healing clears the Death Saving Throws, even none at 0 Hit Points.
+private fun Actor.healed(amount: Int): Actor {
+    check(amount <= Int.MAX_VALUE - hp) { "Hit Points can't go past ${Int.MAX_VALUE}" }
+    return copy(hp = hp + amount, deathSaves = Actor.DeathSaves.None)
+}
+
+private fun Actor.deathSaveRolled(outcome: DeathSave): Actor = when (outcome) {
+    DeathSave.Revived -> copy(hp = 1, deathSaves = Actor.DeathSaves.None)
+    DeathSave.Success -> copy(deathSaves = deathSaves.plus(1, 0))
+    is DeathSave.Failures -> copy(deathSaves = deathSaves.plus(0, outcome.count))
+}

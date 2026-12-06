@@ -1,0 +1,256 @@
+# `dnd.state`
+
+The classes of `com.yonatankarp.reroll.dnd.state`, in `plugins/dnd`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `ActiveEffect` {
+        <<data>>
+        value Source(name: String)
+        +caster: ActorId
+        +source: ActiveEffect.Source
+        +what: ActiveEffect.What
+    }
+    class `ActiveEffect.What` {
+        <<sealed interface>>
+    }
+    class `ActiveEffect.What.Changes` {
+        <<data>>
+        +modifier: Modifier
+    }
+    class `ActiveEffect.What.Has` {
+        <<data>>
+        +condition: Condition
+    }
+    class `Actor` {
+        value Exhaustion(levels: Int)
+        value Resource(name: String)
+        value TurnMark(name: String)
+        +budget: Actor.Budget
+        +cannotHeal: Boolean
+        +deathSaves: Actor.DeathSaves
+        +effects: List#lt;ActiveEffect#gt;
+        +exhaustion: Actor.Exhaustion
+        +has(condition: Condition) Boolean
+        +hp: Int
+        +id: ActorId
+        +inventory: Actor.Inventory
+        +isDead: Boolean
+        +isDown: Boolean
+        +isHeldInPlace: Boolean
+        +isIncapacitated: Boolean
+        +isStable: Boolean
+        +isUnconscious: Boolean
+        +side: Actor.Side
+        +spent: Actor.Spent
+        +tempHp: Int
+        +usedThisTurn: List#lt;Actor.TurnMark#gt;
+    }
+    class `Actor.Budget` {
+        <<data>>
+        +action: Boolean
+        +bonusAction: Boolean
+        +reaction: Boolean
+        ~without(part: Actor.Budget.Part) Actor.Budget
+    }
+    class `Actor.Budget.Part` {
+        <<enum>>
+        Action
+        BonusAction
+        Reaction
+    }
+    class `Actor.DeathSaves` {
+        <<data>>
+        +MOST: Int$
+        +None: Actor.DeathSaves$
+        +Stable: Actor.DeathSaves$
+        +failures: Int
+        ~plus(successes: Int, failures: Int) Actor.DeathSaves
+        +successes: Int
+    }
+    class `Actor.Inventory` {
+        +items: List#lt;ContentId#gt;
+        +stowed: List#lt;ContentId#gt;
+    }
+    class `Actor.Side` {
+        <<enum>>
+        Party
+        Enemy
+    }
+    class `Actor.Spent` {
+        +Nothing: Actor.Spent$
+        +get(resource: Actor.Resource) Int
+        ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
+        ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
+    }
+    class `DndEvent` {
+        <<sealed interface>>
+    }
+    class `DndEvent.ActionRegained` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.BudgetSpent` {
+        <<data>>
+        +actor: ActorId
+        +part: Actor.Budget.Part
+    }
+    class `DndEvent.ConditionRemoved` {
+        <<data>>
+        +actor: ActorId
+        +condition: Condition
+    }
+    class `DndEvent.Damaged` {
+        <<data>>
+        +actor: ActorId
+        +amount: Int
+        +critical: Boolean
+        +massive: Boolean
+    }
+    class `DndEvent.DeathSaveRolled` {
+        <<data>>
+        +actor: ActorId
+        +counts: Int
+        +total: Int
+    }
+    class `DndEvent.EffectAdded` {
+        <<data>>
+        +actor: ActorId
+        +effect: ActiveEffect
+    }
+    class `DndEvent.EffectEnded` {
+        <<data>>
+        +actor: ActorId
+        +caster: ActorId?
+        +source: ActiveEffect.Source
+    }
+    class `DndEvent.ExhaustedToDeath` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.ExhaustionChanged` {
+        <<data>>
+        +actor: ActorId
+        +levels: Int
+    }
+    class `DndEvent.GearChanged` {
+        +actor: ActorId
+        +stowed: List#lt;ContentId#gt;
+    }
+    class `DndEvent.GoldSpent` {
+        <<data>>
+        +gold: Coins
+    }
+    class `DndEvent.Healed` {
+        <<data>>
+        +actor: ActorId
+        +amount: Int
+    }
+    class `DndEvent.OncePerTurnUsed` {
+        <<data>>
+        +actor: ActorId
+        +mark: Actor.TurnMark
+    }
+    class `DndEvent.ReactionRegained` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.ResourceRestored` {
+        <<data>>
+        +actor: ActorId
+        +resource: Actor.Resource
+        +restoring: DndEvent.ResourceRestored.Restoring
+    }
+    class `DndEvent.ResourceRestored.Restoring` {
+        <<sealed interface>>
+    }
+    class `DndEvent.ResourceRestored.Restoring.All` {
+        <<data object>>
+    }
+    class `DndEvent.ResourceRestored.Restoring.Uses` {
+        <<data>>
+        +count: Int
+    }
+    class `DndEvent.ResourceSpent` {
+        <<data>>
+        +actor: ActorId
+        +amount: Int
+        +resource: Actor.Resource
+    }
+    class `DndEvent.Stabilized` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.TempHpGained` {
+        <<data>>
+        +actor: ActorId
+        +amount: Int
+    }
+    class `DndEvent.ToActor` {
+        <<sealed interface>>
+        +actor: ActorId
+    }
+    class `DndEvent.TreasureFound` {
+        +actor: ActorId
+        +gold: Coins
+        +items: List#lt;ContentId#gt;
+        +stowed: List#lt;ContentId#gt;
+    }
+    class `DndState` {
+        +actors: Map#lt;ActorId, Actor#gt;
+        +apply(event: DndEvent) DndState
+        +gold: Coins
+    }
+    class `Modifier` {
+        <<sealed interface>>
+    }
+    class `Modifier.NoHealing` {
+        <<data object>>
+    }
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
+    `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
+    `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
+    `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
+    `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
+    `DndEvent.ToActor` <|.. `DndEvent.Damaged`
+    `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectAdded`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectEnded`
+    `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
+    `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.Healed`
+    `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
+    `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
+    `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
+    `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
+    `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
+    `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.ToActor`
+    `Modifier` <|.. `Modifier.NoHealing`
+    `SystemEvent` <|.. `DndEvent`
+    `SystemState` <|.. `DndState`
+    `ActiveEffect.What.Changes` --> `Modifier` : modifier
+    `ActiveEffect` *-- `ActiveEffect.What` : what
+    `Actor.Spent` ..> `Actor` : counts
+    `Actor` *-- `Actor.Budget` : budget
+    `Actor` *-- `Actor.DeathSaves` : deathSaves
+    `Actor` *-- `Actor.Inventory` : inventory
+    `Actor` *-- `Actor.Side` : side
+    `Actor` *-- `Actor.Spent` : spent
+    `Actor` --> `ActiveEffect` : effects
+    `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
+    `DndEvent.EffectAdded` --> `ActiveEffect` : effect
+    `DndEvent.EffectEnded` ..> `ActiveEffect` : source
+    `DndEvent.OncePerTurnUsed` ..> `Actor` : mark
+    `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
+    `DndEvent.ResourceRestored` ..> `Actor` : resource
+    `DndEvent.ResourceSpent` ..> `Actor` : resource
+    `DndState` --> `Actor` : actors
+```

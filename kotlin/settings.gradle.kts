@@ -60,8 +60,16 @@
 //                     Depends on domain/kernel only for now; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
+//   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
+//                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
+//                     equipment, spellcasting, feature, character, action, creature, monster, condition, treasure,
+//                     state. formula reads ability and dice; damage reads formula; equipment reads ability, dice,
+//                     damage and formula; spellcasting reads damage, dice, formula and progression; feature,
+//                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
+//                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
+//                     action and formula; monster reads ability, action and creature; state reads condition, dice,
+//                     health and treasure. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
-//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
 //                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
 //                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
@@ -87,4 +95,5 @@ include(":domain:run")
 include(":application")
 include(":adapters:content-yaml")
 include(":testing:system-d6")
+include(":plugins:dnd")
 include(":tools:architecture")

@@ -1,0 +1,46 @@
+# `dnd.action`
+
+The classes of `com.yonatankarp.reroll.dnd.action`, in `plugins/dnd`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Attack` {
+        +bonus: Int
+        +damage: List#lt;Damage#gt;
+    }
+    class `KnownAction` {
+        +attack: Attack
+        +id: KnownAction.Id
+    }
+    class `KnownAction.Id` {
+        <<sealed interface>>
+    }
+    class `KnownAction.Id.Cast` {
+        <<data>>
+        +spell: Spell.Id
+    }
+    class `KnownAction.Id.Printed` {
+        <<data>>
+        +index: Int
+    }
+    class `KnownAction.Id.Thrown` {
+        <<data>>
+        +weapon: ContentId
+    }
+    class `KnownAction.Id.UnarmedStrike` {
+        <<data object>>
+    }
+    class `KnownAction.Id.Wielded` {
+        <<data>>
+        +weapon: ContentId
+    }
+    `KnownAction.Id` <|.. `KnownAction.Id.Cast`
+    `KnownAction.Id` <|.. `KnownAction.Id.Printed`
+    `KnownAction.Id` <|.. `KnownAction.Id.Thrown`
+    `KnownAction.Id` <|.. `KnownAction.Id.UnarmedStrike`
+    `KnownAction.Id` <|.. `KnownAction.Id.Wielded`
+    `KnownAction` *-- `KnownAction.Id` : id
+    `KnownAction` --> `Attack` : attack
+```

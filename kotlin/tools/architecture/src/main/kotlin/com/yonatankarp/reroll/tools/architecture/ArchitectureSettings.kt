@@ -84,6 +84,7 @@ val architectureSettings = Settings(
         "application" to "Use cases and their ports",
         "adapters/content-yaml" to "Plugins read from YAML files",
         "testing/system-d6" to "The d6 rule system for tests",
+        "plugins/dnd" to "The D&D 5.5e rule system",
     ),
     hiddenMembers = listOf(
         // What the compiler writes for a data class, a value class and an enum.
