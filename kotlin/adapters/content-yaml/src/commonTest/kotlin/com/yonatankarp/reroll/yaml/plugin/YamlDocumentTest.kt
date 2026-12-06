@@ -44,7 +44,7 @@ class YamlDocumentTest {
     @Test
     fun `a byte order mark before the text is not read as part of it`() {
         // Given
-        val expected = keptOf(TOME)
+        val expected = listOf("tome", "rules", "1.0.0", "^1", "d6@^1")
 
         // When
         val actual = keptOf("\uFEFF" + TOME)

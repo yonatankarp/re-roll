@@ -55,7 +55,7 @@
 //                     plugin: scanPlugins scans the roots of a storage, root by root, rules/ before adventures/, each
 //                     folder in the order of its files' paths, for plugins, and reads each plugin.yaml into a Catalog:
 //                     every manifest read, a later copy of an id too, which is what choosing a run's plugins takes;
-//                     the adventures there are; and a typed finding, in the old engine's words, for each file a plugin
+//                     the adventures there are; and a typed finding, in words its author reads, for each file a plugin
 //                     may not hold and each manifest that is not one of its folder. The file scan is JVM code.
 //                     Depends on domain/kernel only for now; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin

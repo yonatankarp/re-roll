@@ -152,6 +152,7 @@ classDiagram
         +message: String
     }
     class `Problem.UnknownKeys` {
+        <<data>>
         +keys: List#lt;String#gt;
         +message: String
     }

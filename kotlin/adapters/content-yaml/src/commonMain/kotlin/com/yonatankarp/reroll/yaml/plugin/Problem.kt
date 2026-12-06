@@ -38,7 +38,8 @@ sealed interface Problem {
     }
 
     /** Keys a map may not have, in the order written. */
-    class UnknownKeys internal constructor(val keys: List<String>) : Problem {
+    @ConsistentCopyVisibility
+    data class UnknownKeys internal constructor(val keys: List<String>) : Problem {
         override val message: String
             get() = "Unrecognized key${if (keys.size > 1) "s" else ""}: ${keys.joinToString(", ") { "\"$it\"" }}"
     }
