@@ -382,6 +382,9 @@ classDiagram
     class `Modifier.AdvantageOnItsNextAttack` {
         <<data object>>
     }
+    class `Modifier.CannotMove` {
+        <<data object>>
+    }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
@@ -443,6 +446,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.CannotMove`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`

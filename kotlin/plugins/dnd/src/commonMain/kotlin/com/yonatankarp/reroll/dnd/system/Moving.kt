@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.LongJump
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -24,8 +25,10 @@ internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
 /**
  * Every square this creature can move to this turn, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
- * Incapacitated one, though a foe's square is difficult terrain, and it can Long Jump over difficult terrain. Prone,
- * it crawls at double the cost. Frightened, it won't end a move nearer what frightens it.
+ * Incapacitated one, though a foe's square is difficult terrain, and it can Long Jump over difficult terrain. With a
+ * Climb Speed it also climbs, crossing the map's difficult terrain at no extra cost, and each square is reached the
+ * cheaper way, walking where both cost the same. Prone, it crawls at double the cost. Frightened, it won't end a move
+ * nearer what frightens it.
  *
  * Grappling, it drags those it holds wherever it ends more than 5 feet from any of them, at double the cost (triple
  * while Prone), and walks farther, or where they have no room, only by letting go.
@@ -44,11 +47,14 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Walk
     val crawl = if (has(Condition.Prone)) 1 else 0
     val left = feetLeft(state, rulebook)
     val jump = longJump(rulebook)
+    val climbs = build?.passives.orEmpty().contains(Passive.ClimbSpeed)
+    val climbing = if (climbs) combat.terrain.withDifficultOnly(costly) else null
     fun search(cost: Int): List<Terrain.Reach> {
         val feet = left / cost / SQUARE * SQUARE
         if (feet <= 0) return emptyList()
-        return ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump)
-            .map { if (cost == 1) it else Terrain.Reach(it.square, it.feet * cost, it.path) }
+        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump)
+        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump).orEmpty()
+        return cheaper(walked, climbed).map { if (cost == 1) it else Terrain.Reach(it.square, it.feet * cost, it.path) }
     }
     val fears = fearSources(state).mapNotNull { combat.placement.positions[it] }
     val held = heldIn(state)
@@ -63,6 +69,13 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Walk
         .filter { walk -> fears.none { walk.reach.square.feetTo(it) < from.feetTo(it) } }
 }
 
+/** Each square of [walked] and [climbed] the cheaper way, in the order walked, then the squares only climbed to. */
+private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>): List<Terrain.Reach> {
+    val best = walked.associateByTo(linkedMapOf()) { it.square }
+    climbed.forEach { reach -> if (reach.feet < (best[reach.square]?.feet ?: Int.MAX_VALUE)) best[reach.square] = reach }
+    return best.values.toList()
+}
+
 /**
  * Its walking speed: its character's in the armour it wears, or its stat block's, 5 feet less for each level of
  * Exhaustion, and never below 0.
@@ -70,16 +83,33 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Walk
 internal fun Actor.walkingSpeed(rulebook: Rulebook): Int =
     maxOf(0, (build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels)
 
-/** The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0. */
+/**
+ * The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0; none while
+ * something stops it moving.
+ */
 internal fun Actor.walkSpeed(rulebook: Rulebook): Int {
+    if (cannotMove) return 0
     val slowed = effects.any { it.what == ActiveEffect.What.Changes(Modifier.Slowed) }
     return maxOf(0, walkingSpeed(rulebook) - if (slowed) SLOWED_BY else 0)
 }
 
-/** Its Long Jump: its Strength score in feet after a 10-foot run-up, half that from standing. */
+/** Whether something stops it moving at all until it ends, as Steady Aim does for the rest of the turn. */
+private val Actor.cannotMove: Boolean
+    get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.CannotMove) }
+
+/**
+ * Its Long Jump: its Strength score in feet after a 10-foot run-up, half that from standing; the higher of its Strength
+ * and Dexterity scores with a feature that lets it jump by Dexterity, as Second-Story Work.
+ */
 private fun Actor.longJump(rulebook: Rulebook): LongJump {
-    val strength = (build?.abilities ?: statBlock(rulebook).stats().abilities)[Ability.Strength].value
-    return LongJump(standing = strength / 2, running = strength, runUp = RUN_UP)
+    val abilities = build?.abilities ?: statBlock(rulebook).stats().abilities
+    val byDexterity = build?.passives.orEmpty().contains(Passive.JumpsByDexterity)
+    val score = if (byDexterity) {
+        maxOf(abilities[Ability.Strength].value, abilities[Ability.Dexterity].value)
+    } else {
+        abilities[Ability.Strength].value
+    }
+    return LongJump(standing = score / 2, running = score, runUp = RUN_UP)
 }
 
 /** Who frightens it in this fight: each living creature in the fight, other than itself, whose fear is on it. */

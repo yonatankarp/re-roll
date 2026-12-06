@@ -352,7 +352,7 @@ class DndSystem(private val rulebook: Rulebook) :
         val choices = if (actor.isIncapacitated) {
             emptyList()
         } else {
-            actor.withDrinks(actor.attacks(state, rulebook), rulebook) + actor.pickingUp(state) + moving +
+            actor.withDrinks(actor.attacks(state, rulebook), state, rulebook) + actor.pickingUp(state) + moving +
                 actor.tactics(state, rulebook) + fleeing
         }
         val turn = TurnOf(actor.id, choices + TurnChoice.Pass)
@@ -379,7 +379,7 @@ class DndSystem(private val rulebook: Rulebook) :
         val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
         val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
         val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
-        val canUseFeature = featureUses(rulebook).isNotEmpty()
+        val canUseFeature = featureUses(state, rulebook).isNotEmpty()
         val canMove = squaresToMove(state, rulebook).isNotEmpty()
         return (canAct || canTakeTactic || canAttackAgain || canUseFeature || canMove) &&
             !isDown && !isIncapacitated

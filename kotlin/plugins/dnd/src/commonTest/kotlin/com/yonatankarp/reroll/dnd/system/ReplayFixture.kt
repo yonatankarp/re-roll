@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 private val FIGHTS = mapOf("roadside" to ROADSIDE_FIGHT, "rearguard" to REARGUARD_FIGHT)
 
-private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER)
+private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER, "rogue" to SRD_ROGUE)
 
 /** [pregen]'s run at [difficulty] once [encounter] has begun on start-0, at the fight's weighed [share]. */
 private fun aFightBegun(encounter: DndEncounter, pregen: Pregen, difficulty: String, share: Double): DndState {

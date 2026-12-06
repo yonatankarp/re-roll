@@ -2,20 +2,23 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
-// Using a feature on a turn, as Second Wind or Action Surge.
+// Using a feature on a turn, as Second Wind, Action Surge or Steady Aim.
 
 /**
  * The features this creature can use now, in the order it has them: while it has a use left, its Bonus Action left for
- * one that takes it, and for one more action only once its own is spent and not already this turn.
+ * one that takes it, for one more action only once its own is spent and not already this turn, and for a steady aim
+ * only before it has moved this turn.
  */
-internal fun Actor.featureUses(rulebook: Rulebook): List<TurnChoice.UseFeature> =
-    build?.features.orEmpty().filter { feature -> canUse(feature, rulebook) }
+internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
+    build?.features.orEmpty().filter { feature -> canUse(feature, state, rulebook) }
         .map { TurnChoice.UseFeature(id, it.id, it.name) }
 
 /** [use] taken: what it takes of the turn, one of the feature's uses, then what it does. */
@@ -41,6 +44,15 @@ internal fun featureUsed(
             if (user.cannotHeal) emptyList() else listOf(DndEvent.Healed(user.id, user.healedBy(effect.amount, rulebook, dice)))
         Feature.Activation.Effect.ExtraAction ->
             listOf(DndEvent.ActionRegained(user.id), DndEvent.OncePerTurnUsed(user.id, SURGED))
+        Feature.Activation.Effect.SteadyAim -> {
+            val source = ActiveEffect.Source.of("feature:${feature.id}:0")
+            listOf(Modifier.AdvantageOnItsNextAttack, Modifier.CannotMove).map { modifier ->
+                DndEvent.EffectAdded(
+                    user.id,
+                    ActiveEffect(source, user.id, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilCastersTurnEnds),
+                )
+            }
+        }
     }
     return (taken + spent + done).map { Occurrence.Own(it) }
 }
@@ -51,7 +63,7 @@ internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean {
     return uses != null && spent[Actor.Resource.of(pool.name)] < uses.most(numbers(rulebook))
 }
 
-private fun Actor.canUse(feature: Feature, rulebook: Rulebook): Boolean {
+private fun Actor.canUse(feature: Feature, state: DndState, rulebook: Rulebook): Boolean {
     val activation = feature.activation ?: return false
     val uses = feature.uses
     if (uses != null && !hasUseLeft(uses.pool, rulebook)) return false
@@ -62,6 +74,7 @@ private fun Actor.canUse(feature: Feature, rulebook: Rulebook): Boolean {
     val effectAllows = when (activation.effect) {
         is Feature.Activation.Effect.Heal -> true
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
+        Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
     }
     return turnAllows && effectAllows
 }

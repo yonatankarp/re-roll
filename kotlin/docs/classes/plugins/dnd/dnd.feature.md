@@ -35,6 +35,9 @@ classDiagram
     class `Feature.Activation.Effect.Heal` {
         +amount: Amount
     }
+    class `Feature.Activation.Effect.SteadyAim` {
+        <<data object>>
+    }
     class `Feature.Uses` {
         +most(numbers: Numbers) Int
         +pool: Pool
@@ -56,6 +59,12 @@ classDiagram
         <<data>>
         +bonus: Int
     }
+    class `Passive.BonusTactics` {
+        +tactics: Set#lt;Tactic#gt;
+    }
+    class `Passive.ClimbSpeed` {
+        <<data object>>
+    }
     class `Passive.CriticalRange` {
         <<data>>
         +from: D20Face
@@ -66,6 +75,9 @@ classDiagram
     class `Passive.InspirationAfterRest` {
         <<data>>
         +rest: Rest
+    }
+    class `Passive.JumpsByDexterity` {
+        <<data object>>
     }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
@@ -78,6 +90,9 @@ classDiagram
     class `Passive.SavageAttacker` {
         <<data object>>
     }
+    class `Passive.SneakAttack` {
+        +dice: Amount.Rolled
+    }
     class `Passive.TwoWeaponFighting` {
         <<data object>>
     }
@@ -89,14 +104,19 @@ classDiagram
     }
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
+    `Passive` <|.. `Passive.BonusTactics`
+    `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InspirationAfterRest`
+    `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.SavageAttacker`
+    `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
     `Feature.Activation` *-- `Feature.Activation.Cost` : cost

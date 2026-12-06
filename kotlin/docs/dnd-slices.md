@@ -2952,6 +2952,69 @@ Owed by later slices (from D24a):
   still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
   it stays owed with `Term.ClassLevel` on `CharacterClass.Id` (D5, D9a).
 
+Deviations (D24b as built, the rogue through level 3, on lane 2; oracles `oracle-dnd-d24b.ts`/`.out` and
+`oracle-dnd-d24b-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24b.py`,
+outputs `mutate-dnd-d24b-1.out` to `-3.out`):
+- What srd52 grants the rogue at levels 1 to 3 and what each plays as: Expertise (played since D9a: the answer doubles
+  the proficiency bonus, the rogue's Stealth +7 in `HideTakenTest`), Sneak Attack, Thieves' Cant (a language), Weapon
+  Mastery (D19), Cunning Action at 2, Steady Aim and the subclass at 3, and the Thief's Fast Hands and Second-Story Work.
+  The test fixtures' Rogue grants Sneak Attack, Cunning Action and Steady Aim, with `sneakAttackD6` by level (1, 1, 2,
+  ... 10), and the Thief grants Second-Story Work; Expertise, Thieves' Cant, Weapon Mastery, the subclass feature and
+  Fast Hands grant nothing a rule reads and are left out, as D24a left out Fighting Style.
+- Built: `Passive.SneakAttack(dice)` (an `Amount.Rolled` counted from `sneakAttackD6`, `scaledDice`'s owed reader) and
+  `Passive.BonusTactics(tactics)`, `Passive.ClimbSpeed` and `Passive.JumpsByDexterity`;
+  `Feature.Activation.Effect.SteadyAim`; `Modifier.CannotMove`; `Terrain.withDifficultOnly`; `system/SneakAttack.kt`.
+- Sneak Attack (owed by D17): on a hit with a weapon having Finesse or Ammunition (wielded or thrown; a thrown javelin or
+  a handaxe never, an Unarmed Strike never), when the roll kept Advantage, or kept neither and an ally of the attacker
+  in the fight's order, up and not Incapacitated (Prone or Grappled still count), stands within 5 feet of the target
+  (one with no square counts as beside it, as TS's distance of 0). Its d6s are rolled first with any stat block's extra
+  die, added to the first damage, twice over on a Critical Hit, and never rerolled by Savage Attacker; its mark comes
+  before Savage Attacker's. Once a turn is TS's: the mark lasts until the rogue's own next turn begins, so a rogue that
+  dealt it on its turn has none on an Opportunity Attack before then, and one that has not may deal it on another's
+  turn. TS's hit carries the kept edge only (`hadAdvantage`, `hadDisadvantage` net), so a cancelled roll may still be
+  opened by an ally, as Kotlin's net `Edge`.
+- Cunning Action: a character's Bonus Action tactics are its features' `BonusTactics` (D18a read only stat blocks), so
+  the level 2 rogue is offered Dash, Disengage and, when it may hide, Hide as a Bonus Action before the action's
+  tactics, by D18's rules for each; its turn goes on while its Bonus Action is left (TS `canContinue`).
+- Steady Aim: offered (option `feature:<id>:0|<user>`, after the items, as D24a orders features) while the Bonus Action
+  is left and the rogue has not moved this turn; it spends the Bonus Action and adds, under the source
+  `feature:srd52:feature/steady-aim:0`, Advantage on its next attack and `CannotMove`, both until its turn ends, then
+  `CheckCombatEnd` and `AfterAction`. `CannotMove` makes the speed 0, so the rogue may neither move, Dash nor stand up,
+  and a Dodge it takes does not count. The aimed attack ends both effects (they share a source, as TS), so the rogue may
+  move again after it, as in TS.
+- Second-Story Work (TS `jumpOf`, and `moveSquares` with a Climb Speed): the Long Jump goes by the higher of the
+  Strength and Dexterity scores; and with a Climb Speed (equal to the speed) a creature also climbs, the map having no
+  heights, so the map's difficult terrain costs it nothing extra while foes' squares still do, the jump applying to
+  both. Each square is reached the cheaper way, walking on a tie, in the order walked and then the squares only
+  climbed to (TS's map of the cheapest, walk first).
+- Replays: `ShippedFightReplayTest` plays the four shipped fights with the rogue pregen (`RogueFightReplays.kt`), Sneak
+  Attack and Vex playing on its hits, every line equal to TS's.
+- Deliberate differences and choices:
+  - Sneak Attack's mark is `sneak-attack`; TS's is `extra:<index>`, the passive's place in a list Kotlin does not keep.
+    The replay oracle prints `sneak-attack` for it.
+  - TS ends Steady Aim's effects at the turn's end with an `effectEnded`; Kotlin's turn advance ends them silently, as
+    every effect lasting until its caster's turn ends.
+  - Fast Hands is not played: no gear is used with an action yet (potions already take a Bonus Action). Thieves' Cant's
+    language has no reader. A Climb Speed is read only for crossing difficult terrain: no square has a height or is
+    climbed to, as in TS, and a climber up a wall (`aloftMode`) is not played.
+- Tests: 71 new in `SneakAttackTest` (11), `SneakAttackWeaponsTest` (9), `SneakAttackAllyTest` (12),
+  `SneakAttackTurnTest` (6), `CunningActionTest` (12), `SteadyAimTest` (11), `SecondStoryWorkTest` (6) and
+  `ShippedFightReplayTest` (4), every value from the oracles (`oracle-dnd-d24b-jump*.ts` for Second-Story Work). `CharacterBuildGrantsTest`'s rogue-first build now has Sneak Attack after the background's
+  feat, as TS orders it.
+- Mutation: 44 mutants against D24b's own test classes, the control (D22's resale rounding) surviving and 41 killed, two
+  after new tests (a fighter-thief jumping by its higher Strength; the Thief climbing and jumping in one move). One
+  survived and its code went: Steady Aim's own bar on standing up, already barred by a speed of 0. One survives,
+  explained: climbing without the jump. A move that climbs difficult terrain and then jumps a creature's square is
+  matched at the same cost by a walk round the terrain on every map the tests build; the jump is kept for climbing, as
+  TS passes it to every speed.
+
+Owed by later slices (from D24b):
+- D20b: a companion rogue's Cunning Action and Steady Aim by the party's policy (the policy still ends a turn where it
+  may), and TS's tactics' weighing of Sneak Attack (`worth.ts` `extraFits`).
+- Fast Hands (the first gear used with an action), Thieves' Cant (the first rule reading languages), and climbing as a
+  height (the first map with heights).
+- D25: the subclass answer as a level-up choice; Cunning Strike and Uncanny Dodge at level 5.
+
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
 as decisions (the choice kinds levels 2 and 3 of the four SRD classes ask), companions levelling by policy.

@@ -65,7 +65,7 @@ internal fun Actor.openingsSpent(): List<DndEvent> =
         .map { DndEvent.EffectEnded(id, it.source, null) }
 
 /** [this] creature's allies in the fight, in the order, other than itself. */
-private fun Actor.alliesOf(state: DndState): List<Actor> =
+internal fun Actor.alliesOf(state: DndState): List<Actor> =
     state.combat?.order.orEmpty().map(state.actors::getValue).filter { it.side == side && it.id != id }
 
 private const val BESIDE = 5

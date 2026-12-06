@@ -19,4 +19,7 @@ sealed interface Modifier {
 
     /** Its speed is 10 feet less, however many such effects are on it. */
     data object Slowed : Modifier
+
+    /** It can't move: its speed is 0 while the effect lasts. */
+    data object CannotMove : Modifier
 }

@@ -82,23 +82,30 @@ fun roguePregenFightingWithTwoWeapons() = buildOf(
     ),
 )
 
+private val ROGUE_LEVEL_1 = level(
+    ROGUE,
+    skills(Perception, Acrobatics, Deception, Investigation),
+    expertise(Stealth, Perception),
+    weaponMastery("shortsword", "shortbow"),
+    skills(Insight),
+    feats(SAVAGE_ATTACKER),
+)
+
 fun roguePregen(count: Int) = buildOf(
     abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
-    upTo(
-        count,
-        listOf(
-            level(
-                ROGUE,
-                skills(Perception, Acrobatics, Deception, Investigation),
-                expertise(Stealth, Perception),
-                weaponMastery("shortsword", "shortbow"),
-                skills(Insight),
-                feats(SAVAGE_ATTACKER),
-            ),
-            level(ROGUE),
-            level(ROGUE),
-        ),
-    ),
+    upTo(count, listOf(ROGUE_LEVEL_1, level(ROGUE), level(ROGUE))),
+)
+
+/** The fighter pregen's first level, then three Rogue levels, answering the Thief at the third. */
+fun fighterPregenAsThief() = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+    listOf(FIGHTER_LEVEL_1, level(ROGUE), level(ROGUE), level(ROGUE, subclass(THIEF))),
+)
+
+/** The rogue pregen at level 3, answering the Thief at its third Rogue level. */
+fun thiefPregen() = buildOf(
+    abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
+    listOf(ROGUE_LEVEL_1, level(ROGUE), level(ROGUE, subclass(THIEF))),
 )
 
 fun clericPregen(count: Int) = buildOf(

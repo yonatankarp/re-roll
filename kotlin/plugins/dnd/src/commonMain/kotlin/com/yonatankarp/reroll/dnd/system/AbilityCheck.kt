@@ -68,6 +68,7 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
             is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
             Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks,
+            is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             -> null
         }
     }.firstOrNull { hasUseLeft(it.pool, rulebook) && rolled + it.dice.count * it.dice.die.sides >= dc }
