@@ -32,7 +32,7 @@ class DndState(
             actors = actors.values.toList() + event.monsters,
             combat = Combat(
                 event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
-                emptyMap(),
+                emptyMap(), event.partyShare,
             ),
         )
         is DndEvent.CombatEnded -> ended()

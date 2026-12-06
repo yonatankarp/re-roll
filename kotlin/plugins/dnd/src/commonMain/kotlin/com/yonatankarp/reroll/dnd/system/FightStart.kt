@@ -57,6 +57,8 @@ internal fun startFight(
         Occurrence.Own(
             DndEvent.CombatStarted(
                 encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot,
+                // The share the fight's own threat would lower the party's damage to is not weighed yet.
+                partyShare = null,
             ),
         ),
     )

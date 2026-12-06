@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
-import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.grid.Battlemap
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Placement
@@ -13,6 +12,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.grid.Walls
 import com.yonatankarp.reroll.dnd.grid.battlemapOf
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -132,7 +132,7 @@ fun aFight(
     actors.toList(),
     combat = Combat(
         A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), openGround(10, 10), options, loot, calmRounds,
-        emptyMap(),
+        emptyMap(), null,
     ),
 )
 
@@ -146,7 +146,7 @@ fun aStart(encounter: DndEncounter, monsters: List<Actor>, order: List<ActorId>,
         DndEvent.CombatStarted(
             encounter.id, monsters, order, placement,
             encounter.battlemap?.terrain ?: openGround(placement.grid.width, placement.grid.height),
-            NO_WAY_OUT, encounter.loot,
+            NO_WAY_OUT, encounter.loot, partyShare = null,
         ),
     ),
 )

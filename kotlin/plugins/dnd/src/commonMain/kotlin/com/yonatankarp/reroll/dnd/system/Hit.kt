@@ -101,7 +101,7 @@ private fun hurtBy(target: Actor, amount: Int, critical: Boolean, rulebook: Rule
 
 /** A party member's share of [amount] damage: the fight's, or the difficulty's. Anyone else takes it all. */
 private fun DndState.partyShare(target: Actor, amount: Int): Int =
-    if (target.side == Actor.Side.Party) difficulty.partyShare(amount) else amount
+    if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
 /** The state after the rules' own [events]. */
 private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->

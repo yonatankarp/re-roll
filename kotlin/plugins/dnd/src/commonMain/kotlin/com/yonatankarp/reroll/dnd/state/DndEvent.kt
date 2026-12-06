@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -179,6 +180,8 @@ sealed interface DndEvent : SystemEvent {
         val terrain: Terrain,
         val options: Encounter.Options,
         val loot: DndEncounter.Loot?,
+        /** The share of damage the party takes in this fight, as it was weighed at the start: null for the difficulty's. */
+        val partyShare: PartyShare?,
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
@@ -190,13 +193,15 @@ sealed interface DndEvent : SystemEvent {
         override fun equals(other: Any?): Boolean = other is CombatStarted && other.encounter == encounter &&
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
             other.placement.positions == placement.positions && other.terrain == terrain &&
-            other.options == options && other.loot == loot
+            other.options == options && other.loot == loot && other.partyShare == partyShare
 
-        override fun hashCode(): Int =
-            listOf(encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot).hashCode()
+        override fun hashCode(): Int = listOf(
+            encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare,
+        ).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
-            "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot)"
+            "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
+            "partyShare=$partyShare)"
     }
 
     /** In a fight, the [actor] moved to [to], spending [feet] of its movement. */

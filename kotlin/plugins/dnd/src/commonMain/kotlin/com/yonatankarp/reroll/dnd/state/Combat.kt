@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -11,7 +12,8 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * A fight going on: the [encounter] it is, the Initiative [order], whose turn it is ([index] in the order), the
  * [round], 1 and up, where everyone stands ([placement]), the ground it is fought on, what the adventure planned for
  * how it may end, the [loot] the party finds if it wins, the rounds begun since anyone last took damage
- * ([calmRounds]), and the feet each creature has moved this turn of its own.
+ * ([calmRounds]), the feet each creature has moved this turn of its own, and the share of damage the party takes in
+ * this fight, weighed as it began ([partyShare]; null for the difficulty's own).
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -24,6 +26,7 @@ class Combat(
     val loot: DndEncounter.Loot?,
     val calmRounds: Int,
     moved: Map<ActorId, Int>,
+    val partyShare: PartyShare?,
 ) {
     val order: List<ActorId> = order.toList()
 
@@ -49,30 +52,32 @@ class Combat(
      */
     internal fun at(index: Int, round: Int) = Combat(
         encounter, order, index, round, placement, terrain, options, loot, calmRounds + round - this.round,
-        moved - order[index],
+        moved - order[index], partyShare,
     )
 
     /** The same fight with its calm broken. */
-    internal fun hurt() = Combat(encounter, order, index, round, placement, terrain, options, loot, 0, moved)
+    internal fun hurt() =
+        Combat(encounter, order, index, round, placement, terrain, options, loot, 0, moved, partyShare)
 
     /** The same fight with [actor] on [square], having moved [feet] more this turn. */
     internal fun movedTo(actor: ActorId, square: Square, feet: Int) = Combat(
         encounter, order, index, round, Placement(placement.grid, placement.positions + (actor to square)), terrain,
-        options, loot, calmRounds, moved + (actor to moved(actor) + feet),
+        options, loot, calmRounds, moved + (actor to moved(actor) + feet), partyShare,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
         other.order == order && other.index == index && other.round == round &&
         other.placement.grid == placement.grid && other.placement.positions == placement.positions &&
         other.terrain == terrain && other.options == options && other.loot == loot &&
-        other.calmRounds == calmRounds && other.moved == moved
+        other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
+        partyShare,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "calmRounds=$calmRounds, moved=$moved)"
+            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare)"
 }

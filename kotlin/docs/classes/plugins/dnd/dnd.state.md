@@ -111,6 +111,7 @@ classDiagram
         ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
+        +partyShare: PartyShare?
         +placement: Placement
         +round: Int
         +terrain: Terrain
@@ -142,6 +143,7 @@ classDiagram
         +monsters: List#lt;Actor#gt;
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
+        +partyShare: PartyShare?
         +placement: Placement
         +terrain: Terrain
     }

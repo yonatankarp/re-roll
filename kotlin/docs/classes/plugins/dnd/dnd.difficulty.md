@@ -12,5 +12,14 @@ classDiagram
         Normal
         Hard
         +partyShare(amount: Int) Int
+        +share: PartyShare
     }
+    class `PartyShare` {
+        <<value>>
+        +fraction: Double
+        +of(amount: Int) Int
+        +of(fraction: Double)$ PartyShare
+        +parse(fraction: Double)$ PartyShare?
+    }
+    `Difficulty` --> `PartyShare` : share
 ```

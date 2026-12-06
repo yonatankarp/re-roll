@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -118,4 +120,71 @@ class HitShareTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a fight's own share is taken in place of the difficulty's`() {
+        // Given: Hard, but a fight weighed at 0.15 at its start: 8 damage is 1
+        val fight = theGoblinOnTheFighter(Difficulty.Hard).sharing(PartyShare.of(0.15))
+        val expected = listOf(damagedBy(PLAYER, 1))
+
+        // When
+        val actual = dealtIn(fight, GOBLIN, SCIMITAR, PLAYER, 6).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's share landing on a half goes up`() {
+        // Given: the fighter at 30 takes 6 damage in a fight weighed at three quarters, 4.5
+        val fight = theGoblinOnTheFighter(Difficulty.Normal, thePlayer(SRD_FIGHTER, hp = 30)).sharing(PartyShare.of(0.75))
+        val expected = listOf(damagedBy(PLAYER, 5))
+
+        // When
+        val actual = dealtIn(fight, GOBLIN, SCIMITAR, PLAYER, 4).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's share of three twentieths turns a critical hit's 10 into 2`() {
+        // Given
+        val fight = theGoblinOnTheFighter(Difficulty.Normal, thePlayer(SRD_FIGHTER, hp = 30)).sharing(PartyShare.of(0.15))
+        val expected = listOf(damagedBy(PLAYER, 2, critical = true))
+
+        // When
+        val actual = dealtIn(fight, GOBLIN, SCIMITAR, PLAYER, 4, 4, critical = true).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's share is the party's only, so a goblin still takes the fighter's hit whole`() {
+        // Given
+        val fight = anArena(
+            thePlayer(SRD_FIGHTER).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK)) to Square(5, 5),
+            aGoblin(hp = 30) to Square(5, 4),
+        ).sharing(PartyShare.of(0.15))
+        val expected = listOf(damagedBy(GOBLIN, 7))
+
+        // When
+        val actual = dealtIn(fight, PLAYER, LONGSWORD, GOBLIN, 4).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
+
+/** The same fight with [share] as the party's share of damage, as weighed at its start. */
+private fun DndState.sharing(share: PartyShare): DndState {
+    val combat = checkNotNull(combat)
+    return DndState(
+        actors.values.toList(), gold, difficulty,
+        Combat(
+            combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
+            combat.options, combat.loot, combat.calmRounds, emptyMap(), share,
+        ),
+    )
 }

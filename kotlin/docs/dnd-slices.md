@@ -2018,6 +2018,8 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
     `actorDefeated`; a party member dropping is `actorDowned`, or `actorDefeated` with `massive` when what is left over
     past Temporary Hit Points and Hit Points is at least its maximum (reckoned per type, after the share).
   - `applyHit` queues `checkCombatEnd` (and `masteryHit`, D19); after a fight has ended a later check does nothing.
+- Merged `origin/claude/kotlin-dnd` (engine slices 18 to 21): `domain/run`'s turn settles on `PartyDefeated` only, and
+  its fold of narrative events (`Game`) treats `ActorDowned` as changing nothing, as it does `PartyDefeated`.
 - Built: the kernel's `NarrativeEvent.ActorDowned(actor)` (owner's exception, its first emitter), folded as changing
   nothing in `domain/run`'s `Game` like `PartyDefeated`, with `ActorDownedTest` in the kernel, `GameSystemEventsTest`
   told it too, and the story test fixture's fold; `DndFrame.ApplyHit(attacker, action, target, critical, edge)`, queued
@@ -2029,11 +2031,15 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
   class scaling (D5/D9a still owe a full one, with Second Wind); `Actor.maxHp` and `damageResponse`.
 - Deliberate differences and choices:
   - A spell attack is told from a weapon attack by its `Cast` id (only weapons and spells make a character's attacks).
-  - The fight's lowered share is not carried: TS weighs `combat.damageToParty` as a fight starts with worth.ts's
-    judge, and lowers it in every shipped fight for every pregen and difficulty (roadside: fighter 0.15/0.6/0.75 on
-    Story/Normal/Hard, rogue 0.059/0.236/0.295). Kotlin takes the difficulty's share. Raised with the coordinator;
-    porting the judge is owed (below), and until then a party member takes more in Kotlin than in TS in the shipped
-    fights.
+  - The fight's own share is carried as an outcome, agreed with the coordinator: `CombatStarted` and `Combat` hold a
+    `PartyShare?` (`difficulty.PartyShare`, a fraction above 0; null for the difficulty's), kept as turns pass,
+    creatures move and take damage, and a party member's damage is `max(1, round(x * share))` with JavaScript's
+    rounding (a half goes up: `floor(x * share + 0.5)`), the party only. `Difficulty` now holds its share (1/3, 1, 3/2)
+    and `partyShare` reads it; D3's whole-number forms give way to the same rounding. Known divergence of fight start:
+    TS weighs the share as a fight starts (`worth.ts` `damageToPartyFor`, from `makeJudge(...).pressure`, the tactics'
+    threat model) and lowers it in every shipped fight for every pregen and difficulty (roadside: fighter
+    0.15/0.6/0.75 on Story/Normal/Hard, rogue 0.059/0.236/0.295); Kotlin's fight start leaves it null, the
+    difficulty's base, until D20 ports the judge. D17b's replay of the shipped encounters injects TS's starting share.
   - Not played on a hit, each with its slice: Sneak Attack and the rogue's other extra dice (D17b), weapon mastery
     (`masteryHit`, D19), riders such as Ray of Frost's speed and Guiding Bolt's Advantage (D21), Concentration saves
     (no effect needs Concentration yet; D21, with `concentrationDc` as a `Dc`), and everything TS's `landHit` and
@@ -2041,18 +2047,19 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
     to damage).
   - The rogue fixture now answers its Versatile feat, Savage Attacker, which the earlier fixture left out as reading
     nothing; the build's passives list it first for the fighter, from its background.
-- Tests: 67 new in `HitDamageTest` (17), `HitDroppingTest` (17), `HitShareTest` (7), `HitDefencesTest` (9),
-  `HitHandedOnTest` (7), `HitPartsTest` (8) and `HitSeededTest` (2), and `ActorDownedTest` (2) in the kernel. D16b's
+- Tests: 82 new in `HitDamageTest` (17), `HitDroppingTest` (17), `HitShareTest` (11), `HitDefencesTest` (9),
+  `HitHandedOnTest` (7), `HitPartsTest` (9), `HitSeededTest` (2), `PartyShareTest` (6) and `CombatTest` (3 on the
+  share), and `ActorDownedTest` (2) in the kernel. D16b's
   `AttackTurnTest` and `InspirationRerollTest`, and D9a's and D16a's passive lists, now expect the hit dealt and Savage
   Attacker.
-- Mutation: 44 mutants against D17a's own test classes, the control (D15's run-up) surviving; 42 killed and one
-  equivalent: Savage Attacker on every part of an attack, since no character attack modelled has more than one part.
+- Mutation: 56 mutants against D17a's own test classes (12 on the share), the control (D15's run-up) surviving; 54
+  killed and one equivalent: Savage Attacker on every part of an attack, since no character attack modelled has more than one part.
   Two more in the kernel and the run's fold (an `ActorDowned` alike for any actor; being told one clearing the stack),
   both killed by `ActorDownedTest` and `GameSystemEventsTest`. Every new test kills at least one.
 
 Owed by later slices (from D17a):
-- The fight's lowered damage share as it starts (`damageToPartyFor`, worth.ts's judge): D20 with the tactics' worth,
-  unless the coordinator pulls it forward. D17b: Sneak Attack, `afterAction`, multiattack. D19: mastery. D21: riders,
+- D20: the fight's own damage share weighed as it starts (`worth.ts` `damageToPartyFor`, from
+  `makeJudge(...).pressure`), written into `CombatStarted.partyShare` where Kotlin's fight start now writes null. D17b: Sneak Attack, `afterAction`, multiattack. D19: mastery. D21: riders,
   Concentration.
 
 **D18. Opportunity attacks and the common actions.** Size M.
@@ -2096,6 +2103,10 @@ actor and log (decision, answer); Kotlin must give the same answers. This is the
 track: any drift anywhere earlier shows here.
 Edge cases: flee when foes' hp > 3x allies'; ties broken by listing order; a target behind cover skipped; no
 dice drawn by policy (assert the dice state is unchanged).
+
+Owed from D17a: the fight's own share of the party's damage, weighed as it starts (TS `worth.ts` `damageToPartyFor`,
+from `makeJudge(...).pressure`), written into `CombatStarted.partyShare`, where Kotlin's fight start writes null (the
+difficulty's base share) until then. TS lowers it in every shipped fight.
 
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
  - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,

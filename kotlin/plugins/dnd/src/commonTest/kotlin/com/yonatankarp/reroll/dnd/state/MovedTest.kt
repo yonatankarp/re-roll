@@ -2,12 +2,12 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.system.aFight
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.goblin
 import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.system.placed
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -128,7 +128,7 @@ class MovedTest {
         // When
         val actual = Combat(
             combat.encounter, combat.order, combat.index, combat.round, placed(10, 10), openGround(11, 10),
-            combat.options, combat.loot, combat.calmRounds, emptyMap(),
+            combat.options, combat.loot, combat.calmRounds, emptyMap(), null,
         )
 
         // Then
@@ -145,7 +145,7 @@ class MovedTest {
         val actual = assertFailsWith<IllegalArgumentException> {
             Combat(
                 combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
-                combat.options, combat.loot, combat.calmRounds, mapOf(PLAYER to -5),
+                combat.options, combat.loot, combat.calmRounds, mapOf(PLAYER to -5), null,
             )
         }.message
 

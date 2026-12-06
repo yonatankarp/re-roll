@@ -1,18 +1,19 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
-import com.yonatankarp.reroll.dnd.system.openGround
+import com.yonatankarp.reroll.dnd.system.REARGUARD_LOOT
 import com.yonatankarp.reroll.dnd.system.aFight
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.goblin
+import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.system.placed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.dnd.system.REARGUARD_LOOT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -35,7 +36,7 @@ private fun aStartOf(
     terrain: Terrain = ROAD_GROUND,
     options: Encounter.Options = NO_WAY_OUT,
     loot: DndEncounter.Loot? = null,
-) = DndEvent.CombatStarted(ROADSIDE, monsters, order, placement, terrain, options, loot)
+) = DndEvent.CombatStarted(ROADSIDE, monsters, order, placement, terrain, options, loot, partyShare = null)
 
 private fun aCombat(
     index: Int = 0,
@@ -46,7 +47,10 @@ private fun aCombat(
     loot: DndEncounter.Loot? = null,
     calmRounds: Int = 0,
     moved: Map<ActorId, Int> = emptyMap(),
-) = Combat(ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement, terrain, options, loot, calmRounds, moved)
+) = Combat(
+    ROADSIDE, listOf(PLAYER, GOBLIN), index, round, placement, terrain, options, loot, calmRounds, moved,
+    partyShare = null,
+)
 
 class CombatTest {
     @Test
@@ -57,7 +61,7 @@ class CombatTest {
         val expected = DndState(
             listOf(fighter(PLAYER), goblin(GOBLIN)),
             combat = Combat(
-                ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD, ROAD_GROUND, NO_WAY_OUT, null, 0, emptyMap(),
+                ROADSIDE, listOf(GOBLIN, PLAYER), 0, 1, ON_THE_ROAD, ROAD_GROUND, NO_WAY_OUT, null, 0, emptyMap(), null,
             ),
         )
 
@@ -289,5 +293,56 @@ class CombatTest {
 
         // Then
         assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `fights weighed at different shares of the party's damage are not the same`() {
+        // Given
+        val expected = aCombat()
+
+        // When
+        val actual = Combat(
+            expected.encounter, expected.order, expected.index, expected.round, expected.placement, expected.terrain,
+            expected.options, expected.loot, expected.calmRounds, emptyMap(), PartyShare.of(0.15),
+        )
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight begun keeps the share of the party's damage it was weighed at`() {
+        // Given
+        val share = PartyShare.of(0.6)
+        val begun = DndEvent.CombatStarted(
+            ROADSIDE, listOf(goblin(GOBLIN)), listOf(PLAYER, GOBLIN), ON_THE_ROAD, ROAD_GROUND, NO_WAY_OUT, null, share,
+        )
+        val expected = share
+
+        // When
+        val actual = DndState(listOf(fighter(PLAYER))).after(begun).combat?.partyShare
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight's share of the party's damage holds as turns pass, creatures move and take damage`() {
+        // Given
+        val share = PartyShare.of(0.6)
+        val begun = DndEvent.CombatStarted(
+            ROADSIDE, listOf(goblin(GOBLIN)), listOf(PLAYER, GOBLIN), ON_THE_ROAD, ROAD_GROUND, NO_WAY_OUT, null, share,
+        )
+        val fight = DndState(listOf(fighter(PLAYER))).after(begun)
+        val events = listOf(
+            DndEvent.TurnAdvanced, DndEvent.Moved(GOBLIN, Square(8, 4), 5), damaged(PLAYER, 3), DndEvent.TurnAdvanced,
+        )
+        val expected = events.map { share }
+
+        // When
+        val actual = events.map { fight.after(it).combat?.partyShare }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
