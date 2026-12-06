@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.equipment.armorClass
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** A character as it plays: its build, its species, and what it has on and to hand, with the numbers they give. */
 class Character(private val build: CharacterBuild, private val species: Species, equipped: List<Equipped>) {
@@ -107,6 +108,16 @@ class Character(private val build: CharacterBuild, private val species: Species,
         (if (attack.proficient) proficiency else 0) + build.abilities[attack.ability].modifier,
         listOf(attack.damage),
     )
+
+    /** Something a character has on and to hand, not stowed. */
+    sealed interface Equipped {
+        /** A weapon, named by its content, as its actions are. */
+        class Wielded(val id: ContentId, val weapon: Weapon) : Equipped
+
+        class Worn(val armor: Armor) : Equipped
+
+        class Held(val shield: Shield) : Equipped
+    }
 }
 
 private const val SLOWED = 10

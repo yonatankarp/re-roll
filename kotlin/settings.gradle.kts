@@ -31,8 +31,8 @@
 //                     damage and formula; spellcasting reads damage, dice, formula and progression; feature,
 //                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
 //                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
-//                     action and formula; monster reads ability, action and creature; state reads health, condition
-//                     and treasure. Depends on domain/kernel only.
+//                     action and formula; monster reads ability, action and creature; state reads condition, dice,
+//                     health and treasure. Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   domain/run        Domain: a run's turn loop over the story's and the rule system's frames and events.
 //   application       Use cases and the ports they need (PluginSource, SaveStore): the plugin registry and saves.

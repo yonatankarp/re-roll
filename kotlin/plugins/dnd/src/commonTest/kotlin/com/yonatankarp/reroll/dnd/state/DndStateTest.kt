@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,24 +40,47 @@ class DndStateTest {
     fun `states with the same creatures are equal whatever their order`() {
         // Given
         val expected = DndState(listOf(hero(), foe()))
-        val expectedHash = expected.hashCode()
-        val expectedOther = DndState(listOf(hero(hp = 9), foe()))
 
         // When
         val actual = DndState(listOf(foe(), hero()))
-        val actualHash = actual.hashCode()
 
         // Then
         assertEquals(expected, actual)
-        assertEquals(expectedHash, actualHash)
-        assertNotEquals(expectedOther, actual)
+    }
+
+    @Test
+    fun `states with the same creatures hash alike whatever their order`() {
+        // Given
+        val expected = DndState(listOf(hero(), foe())).hashCode()
+
+        // When
+        val actual = DndState(listOf(foe(), hero())).hashCode()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `states whose creatures differ are not the same`() {
+        // Given
+        val expected = DndState(listOf(hero(hp = 9), foe()))
+
+        // When
+        val actual = DndState(listOf(foe(), hero()))
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 
     @Test
     fun `events on one creature leave another as it was`() {
         // Given
-        val state = DndState(listOf(hero(), foe(tempHp = 2)))
-        val expected = foe(tempHp = 2)
+        val other = foe(
+            tempHp = 2, successes = 1, failures = 2, effects = listOf(conditionFrom(Condition.Prone, caster = HERO)),
+            exhaustion = 1,
+        )
+        val state = DndState(listOf(hero(), other))
+        val expected = other
 
         // When
         val actual = state.after(

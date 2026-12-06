@@ -92,7 +92,7 @@ class CharacterBuildFeaturesTest {
     @Test
     fun `each class is listed once in the order first taken`() {
         // Given
-        val build = buildOf(levels = listOf(level(ROGUE), level(FIGHTER), level(ROGUE))).built()
+        val build = buildOf(levels = listOf(level(ROGUE), level(FIGHTER), level(FIGHTER))).built()
         val expected = listOf(ROGUE.id, FIGHTER.id)
 
         // When

@@ -7,16 +7,40 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CharacterSpellcastingTest {
-    private data class Casting(val ability: Ability?, val saveDc: Int, val attackBonus: Int, val fireBoltBonus: Int)
-
     @Test
-    fun `the cleric casts with wisdom, a save dc of thirteen and plus five to hit`() {
-        // Given: Wisdom 17 and a proficiency bonus of 2
-        val expected = Triple(Ability.Wisdom, 13, 5)
+    fun `the cleric casts with wisdom`() {
+        // Given
+        val character = theCleric()
+        val expected = Ability.Wisdom
 
         // When
-        val cleric = theCleric()
-        val actual = Triple(cleric.spellAbility, cleric.spellSaveDc, cleric.spellAttackBonus)
+        val actual = character.spellAbility
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the clerics spell save dc is eight and its proficiency bonus and wisdom modifier`() {
+        // Given: Wisdom 17 and a proficiency bonus of 2
+        val character = theCleric()
+        val expected = 13
+
+        // When
+        val actual = character.spellSaveDc
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the clerics spell attack bonus is its proficiency bonus and wisdom modifier`() {
+        // Given: Wisdom 17 and a proficiency bonus of 2
+        val character = theCleric()
+        val expected = 5
+
+        // When
+        val actual = character.spellAttackBonus
 
         // Then
         assertEquals(expected, actual)
@@ -25,23 +49,37 @@ class CharacterSpellcastingTest {
     @Test
     fun `the wizard casts with intelligence`() {
         // Given
+        val character = theWizard()
         val expected = Ability.Intelligence
 
         // When
-        val actual = theWizard().spellAbility
+        val actual = character.spellAbility
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `at level five the proficiency bonus raises the save dc and the spell attack`() {
+    fun `at level five the proficiency bonus raises the spell save dc`() {
         // Given: the wizard at level 5, Intelligence 17
-        val expected = 14 to 6
+        val character = theWizard(level = 5)
+        val expected = 14
 
         // When
-        val wizard = theWizard(level = 5)
-        val actual = wizard.spellSaveDc to wizard.spellAttackBonus
+        val actual = character.spellSaveDc
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at level five the proficiency bonus raises the spell attack bonus`() {
+        // Given: the wizard at level 5, Intelligence 17
+        val character = theWizard(level = 5)
+        val expected = 6
+
+        // When
+        val actual = character.spellAttackBonus
 
         // Then
         assertEquals(expected, actual)
@@ -49,12 +87,25 @@ class CharacterSpellcastingTest {
 
     @Test
     fun `of two casting classes the one with more levels gives the ability`() {
-        // Given: one Wizard level, then two Cleric levels; Wisdom 12
+        // Given: one Wizard level, then two Cleric levels
         val character = aWizardWith(listOf(wizardFirstLevel, level(CLERIC), level(CLERIC)))
-        val expected = Triple(Ability.Wisdom, 11, 3)
+        val expected = Ability.Wisdom
 
         // When
-        val actual = Triple(character.spellAbility, character.spellSaveDc, character.spellAttackBonus)
+        val actual = character.spellAbility
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of two casting classes the spell save dc is from the ability of the one with more levels`() {
+        // Given: one Wizard level, then two Cleric levels; Wisdom 12
+        val character = aWizardWith(listOf(wizardFirstLevel, level(CLERIC), level(CLERIC)))
+        val expected = 11
+
+        // When
+        val actual = character.spellSaveDc
 
         // Then
         assertEquals(expected, actual)
@@ -76,11 +127,37 @@ class CharacterSpellcastingTest {
     @Test
     fun `a character who casts nothing and knows no spell has no ability`() {
         // Given
-        val expected = Triple(null, 10, 2)
+        val character = theFighter()
+        val expected = null
 
         // When
-        val fighter = theFighter()
-        val actual = Triple(fighter.spellAbility, fighter.spellSaveDc, fighter.spellAttackBonus)
+        val actual = character.spellAbility
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character with no spellcasting ability has a spell save dc of eight and its proficiency bonus`() {
+        // Given
+        val character = theFighter()
+        val expected = 10
+
+        // When
+        val actual = character.spellSaveDc
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character with no spellcasting ability has its proficiency bonus as its spell attack bonus`() {
+        // Given
+        val character = theFighter()
+        val expected = 2
+
+        // When
+        val actual = character.spellAttackBonus
 
         // Then
         assertEquals(expected, actual)
@@ -89,14 +166,24 @@ class CharacterSpellcastingTest {
     @Test
     fun `a character with no casting class casts what it knows with its best mental ability`() {
         // Given: the fighter answering Fire Bolt, Wisdom 12 its best of Intelligence 8, Wisdom 12 and Charisma 10
-        val fighter = theFighterKnowing(FIRE_BOLT)
-        val expected = Casting(Ability.Wisdom, saveDc = 11, attackBonus = 3, fireBoltBonus = 3)
+        val character = theFighterKnowing(FIRE_BOLT)
+        val expected = Ability.Wisdom
 
         // When
-        val actual = Casting(
-            fighter.spellAbility, fighter.spellSaveDc, fighter.spellAttackBonus,
-            actionOf(fighter, KnownAction.Id.Cast(FIRE_BOLT.id)).attack.bonus,
-        )
+        val actual = character.spellAbility
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character with no casting class hits with what it knows by its best mental ability`() {
+        // Given: the fighter answering Fire Bolt, Wisdom 12 its best of Intelligence 8, Wisdom 12 and Charisma 10
+        val character = theFighterKnowing(FIRE_BOLT)
+        val expected = 3
+
+        // When
+        val actual = actionOf(character, KnownAction.Id.Cast(FIRE_BOLT.id)).attack.bonus
 
         // Then
         assertEquals(expected, actual)

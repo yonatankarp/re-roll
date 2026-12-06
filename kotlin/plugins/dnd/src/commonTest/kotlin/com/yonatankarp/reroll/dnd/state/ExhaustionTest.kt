@@ -35,15 +35,26 @@ class ExhaustionTest {
     }
 
     @Test
-    fun `six levels of exhaustion kill a creature above 0 hit points and five do not`() {
+    fun `a sixth level of exhaustion kills a creature above 0 hit points`() {
         // Given
-        val state = DndState(listOf(hero(exhaustion = 5)))
-        val expected = listOf(true, false)
+        val creature = hero(exhaustion = 5)
+        val expected = true
 
         // When
-        val sixth = state.apply(DndEvent.ExhaustionChanged(HERO, 1))
-        val back = sixth.apply(DndEvent.ExhaustionChanged(HERO, -1))
-        val actual = listOf(sixth, back).map { it.actors.getValue(HERO).isDead }
+        val actual = creature.after(DndEvent.ExhaustionChanged(HERO, 1)).isDead
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature above 0 hit points brought back to five levels of exhaustion is not dead`() {
+        // Given
+        val creature = hero(exhaustion = 6)
+        val expected = false
+
+        // When
+        val actual = creature.after(DndEvent.ExhaustionChanged(HERO, -1)).isDead
 
         // Then
         assertEquals(expected, actual)
