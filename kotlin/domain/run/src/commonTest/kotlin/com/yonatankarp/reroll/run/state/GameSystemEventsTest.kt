@@ -8,12 +8,17 @@ import com.yonatankarp.reroll.run.fixtures.Tale
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aRunOnTheFerry
 import com.yonatankarp.reroll.run.fixtures.crossing
+import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.ended
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.onTheFerry
 import com.yonatankarp.reroll.run.fixtures.own
 import com.yonatankarp.reroll.run.fixtures.told
+import com.yonatankarp.reroll.story.state.EndReason
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.testing.d6.D6State
+import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -66,6 +71,37 @@ class GameSystemEventsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // The party is down on the ferry under the round against the rats, after losing to the rats with nothing left
+    // to play, at the very start of a run with no luck, and once the adventure has already ended in defeat. Being
+    // told of it changes nothing: the run's loop is what reacts to it.
+    @Test
+    fun `being told the party is defeated changes nothing in the run`() {
+        // Given
+        val system = WatchedSystem()
+        val lostToTheRats = { onTheFerry().apply(ended("rats", Encounter.Outcome.Defeat)) }
+        val over = { lostToTheRats().apply(StoryEvent.AdventureEnded(EndReason.Defeat)) }
+        val runs = mapOf(
+            "on the ferry" to { aRunOnTheFerry() },
+            "after losing to the rats" to { aRunOnTheFerry(stack = emptyList(), story = lostToTheRats()) },
+            "at the start" to {
+                aRunOnTheFerry(stack = listOf(enterScene("ferry")), story = crossing.begin(), system = luck())
+            },
+            "after the adventure ended in defeat" to { aRunOnTheFerry(stack = emptyList(), story = over()) },
+        )
+        val expected = runs.mapValues { (_, run) -> run() }
+        val expectedFolded = emptyList<Pair<D6State, LuckChanged>>()
+
+        // When
+        val actual = runs.mapValues { (_, run) ->
+            Game(system, crossing).apply(run(), told(NarrativeEvent.PartyDefeated))
+        }
+        val actualFolded = system.folded
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedFolded, actualFolded)
     }
 
     // What one handler said, in the order it happened: the player gains two luck, the rats are beaten, a companion

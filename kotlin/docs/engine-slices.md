@@ -2069,7 +2069,7 @@ methods touch typed values. What it costs:
 |---|---|---|---|
 | S1 | handlers are handed the state and the dice, `decidePolicy` too (section 15) | 9, built | yes (D13) |
 | S2 | `startEncounter` takes `Encounter.Options` | 9, built | yes (D14) |
-| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: added with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first (it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | D14 or 20 | yes (`PartyDefeated`) |
+| S3 | encounter outcomes: built in slice 8. `PartyDefeated`: in the kernel since its own branch, `claude/kotlin-party-defeated`, for D14 to emit; the fold pins it as changing nothing (`GameSystemEventsTest`), and slice 20 owes the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)` (it was built in slice 10 and removed in its fix round, section 16). `ActorDowned`, `LevelGained`: added by D17 and D25, which emit them; the engine has no reader. `ItemGained`, `ItemLost`: never | built (kernel and fold); 20 (the loop) | yes (`PartyDefeated`, built) |
 | S4 | content at construction. No kernel change: `class DndSystem(rulebook) : GameSystem<…>` compiles today. The factory is `SystemFiles.system(entries)`, in the Later list with D29, the first system that reads content | none / later | nothing to wait for |
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
@@ -2150,14 +2150,15 @@ well; `SystemSetting.options`, `default` and `label` are private; two rules adde
 **Built: section 16, which says where it differs from the lines below** (`NarrativeEvent` is no longer a
 `SystemEvent` nor `SystemEvent` a `GameEvent`; `Occurrence` is a `GameEvent` until slice 14; `Occurrence`'s
 parameter is bounded by `SystemEvent`; the story's `Rules` returns `SystemResult<SystemEvent>`; `CoinSystem` gained
-an event of its own; `PartyDefeated` is not built: it arrives with its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first).
+an event of its own; `PartyDefeated` was not built here: it joined the kernel later, on its own branch, for D14 to
+emit; see slice 20).
 
 - Module `domain/kernel`, packages `event`, `check`, `system`.
 - `GameSystem` gains `OwnEvent : SystemEvent`; `applyEvent(state, event: OwnEvent)`.
 - `Occurrence<out V>` (sealed): `Told(event: NarrativeEvent)`, `Own(event: V)`. `SystemResult<out V>` and
   `CheckResult<out V>` hold `List<Occurrence<V>>`, in the order they happened.
-- `NarrativeEvent.PartyDefeated`: not built here (rule 5: no emitter, no reader, no test). It arrives with
-  its first emitter or reader, D14 on the D&D track or engine slice 20, whichever lands first.
+- `NarrativeEvent.PartyDefeated`: not built here (rule 5: no emitter, no reader, no test). It joined the kernel
+  later, on its own branch, when D14 needed to emit it, with its fold pinned as changing nothing (slice 20).
 - TS: `kernel/events.ts` (`NarrativeEvent`, `NamespacedEvent`), `applyEvent` (`turn.ts` 68-76).
 - Deliberate difference: a narrative event is not folded into the system. TS hands the system both families;
   neither d6 nor the D&D reducer `applyOne` has a case for a narrative one (D&D plan, S5). D&D's settle passes do
@@ -2166,7 +2167,7 @@ an event of its own; `PartyDefeated` is not built: it arrives with its first emi
   returns the same state" row, which can no longer be written.
 - Readers: 14 (the story passes results on), 16 (the fold), D13.
 - Settles: half of the 7a validator's "two families of events behind one marker"; section 2's "`PartyDefeated`:
-  slice 11" is not settled here: it goes with the event, to D14 or slice 20.
+  slice 11" is not settled here: the event went in for D14, and its reaction goes to slice 20.
 
 #### 11. kernel: typed decisions and typed next steps (S6)
 
@@ -2376,8 +2377,14 @@ its setup).
 - With no system frame on top, the loop asks `system.nextDecision(state)`. A decision whose actor is not the player
   is answered by `system.decidePolicy`, with the step's dice recorded; an answer that is none of its options throws
   TS's "Policy chose unknown option".
-- `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`. `NarrativeEvent.PartyDefeated` is added here unless
-  D14 has added it already: it joins the kernel with its first emitter or reader (section 16, fix round).
+- `Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`. `NarrativeEvent.PartyDefeated` is in the kernel
+  already: it went in on its own branch, `claude/kotlin-party-defeated`, for D14 to emit. The fold keeps it as
+  changing nothing, as the old engine's `applyEvent` does from every run its oracle tried (`oracle-party-defeated.ts`,
+  5 rows: on the ferry, after losing to the rats with nothing stacked, at a run's start, after the adventure ended in
+  defeat, told twice; it also hands the event to d6's `applyEvent`, which gives back the state it was handed: slice
+  10's deliberate difference, section 16); `GameSystemEventsTest` `being told the party is defeated changes nothing in
+  the run` pins four of them, and a fold that ends the story or clears the stack on it fails that test. The reaction
+  is this slice's: the loop, not the fold, records `AdventureEnded(Defeat)` after it.
 - TS: `waitingDecision`, the policy branch and `partyDefeated` in `settle`.
 - Tests: a test-only turn-based system in the run's test sources, ported from the inline system of
   `tests/engine.test.ts` "a turn-based system with interrupts". Oracle: that block's first two cases and "party
@@ -2565,7 +2572,7 @@ its setup).
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
-| `PartyDefeated` (2, 13) | D14 or 20, whichever lands first: it arrives with its first emitter or reader (16, fix round) |
+| `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 owes the loop's reaction, `Told(PartyDefeated)` then `AdventureEnded(Defeat)` |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
 | `Decision.text`, `TextAnswer` (2) | Later (S8) |

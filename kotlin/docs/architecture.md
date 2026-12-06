@@ -742,6 +742,9 @@ classDiagram
     class `NarrativeEvent.GmOpportunity` {
         <<data object>>
     }
+    class `NarrativeEvent.PartyDefeated` {
+        <<data object>>
+    }
     class `Next`~out F : Frame, out R : Resume#lt;F#gt;~ {
         <<sealed interface>>
     }
@@ -816,6 +819,7 @@ classDiagram
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `NarrativeEvent` <|.. `NarrativeEvent.PartyDefeated`
     `Next` <|.. `Next.Ask` : Next#lt;F, R#gt;
     `Next` <|.. `Next.Run` : Next#lt;F, Nothing#gt;
     `Occurrence` <|.. `Occurrence.Own` : Occurrence#lt;V#gt;
@@ -1212,14 +1216,15 @@ What the steps rest on:
   list of `Occurrence` (`Told` or `Own`) and a list of `Next` (`Run` or `Ask`); `Rules`; `Adventure.run`, which gives
   a `StoryResult(made, events, frames)` whose `made` comes first by contract; `Adventure.offer`, which gives
   `StoryDecision.Asked`, `Ending` or `DeadEnd`; `StoryState.apply`; `NarrativeEvent.GmOpportunity`;
-  `StoryFrame.Director`; `Game`, holding the system and the adventure, `GameState`, `Stacked` (`Story`, `System`,
-  `Waiting`), `RunEvent`, `Happened` and the fold, `Game.apply` ([16][p16]); `Seed` and the opening,
+  `NarrativeEvent.PartyDefeated`, which the fold keeps as nothing changed; `StoryFrame.Director`; `Game`, holding
+  the system and the adventure, `GameState`, `Stacked` (`Story`, `System`, `Waiting`), `RunEvent`, `Happened` and
+  the fold, `Game.apply` ([16][p16]); `Seed` and the opening,
   `Game.opening`, which gives `RunStarted` with the start scene's entry at the bottom of the stack and each variant's
   frame above it, and settles nothing ([17][p17]).
 - **Planned:** `settle`, `SystemRules`, the
   order of what a piece of work records, the work limit ([18][p18]); `Input`, `pending`, `step`, `start`
-  ([19][p19]); `nextDecision`, the policy and `PartyDefeated` ([20][p20]); `LogEntry`, replay and `Save`
-  ([21][p21]); `Session` and `AnswerDecision` ([22][p22]); `SaveRun` ([23][p23]).
+  ([19][p19]); `nextDecision`, the policy and the loop's reaction to `PartyDefeated` ([20][p20]); `LogEntry`, replay
+  and `Save` ([21][p21]); `Session` and `AnswerDecision` ([22][p22]); `SaveRun` ([23][p23]).
 - **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
   whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
   [Later][s145]).
