@@ -200,4 +200,94 @@ class EffectEventsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an effect added to a creature dead of its failures is on it`() {
+        // Given
+        val state = DndState(listOf(aHeroDeadOfFailures()))
+        val toppled = conditionFrom(Condition.Prone, source = "mastery:topple")
+        val expected = listOf(toppled)
+
+        // When
+        val actual = state.after(DndEvent.EffectAdded(HERO, toppled)).effectsOf(HERO)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ending a source for another caster leaves the effect the creature gave itself`() {
+        // Given
+        val own = conditionFrom(Condition.Invisible, source = "spell:invisibility", caster = HERO)
+        val foes = conditionFrom(Condition.Invisible, source = "spell:invisibility", caster = FOE)
+        val state = DndState(listOf(hero(effects = listOf(own, foes))))
+        val expected = listOf(own)
+
+        // When
+        val actual = state.after(effectEnded(HERO, "spell:invisibility", caster = FOE)).effectsOf(HERO)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `removing a condition ends it when the creature gave it to itself`() {
+        // Given
+        val droppedProne = conditionFrom(Condition.Prone, source = "action:drop-prone", caster = HERO)
+        val state = DndState(listOf(hero(effects = listOf(droppedProne))))
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = state.after(DndEvent.ConditionRemoved(HERO, Condition.Prone)).effectsOf(HERO)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ending a source for a caster leaves that caster's effects from other sources`() {
+        // Given
+        val grapple = conditionFrom(Condition.Grappled, source = "action:grapple", caster = FOE)
+        val bane = conditionFrom(Condition.Frightened, source = "spell:bane", caster = FOE)
+        val state = DndState(listOf(hero(effects = listOf(grapple, bane))))
+        val expected = listOf(bane)
+
+        // When
+        val actual = state.after(effectEnded(HERO, "action:grapple", caster = FOE)).effectsOf(HERO)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ending a source for a caster ends every effect that caster left from it`() {
+        // Given
+        val grappled = conditionFrom(Condition.Grappled, source = "action:grapple", caster = FOE)
+        val restrained = conditionFrom(Condition.Restrained, source = "action:grapple", caster = FOE)
+        val state = DndState(listOf(hero(effects = listOf(grappled, restrained))))
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = state.after(effectEnded(HERO, "action:grapple", caster = FOE)).effectsOf(HERO)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ending a source keeps the other effects in their order`() {
+        // Given
+        val toppled = conditionFrom(Condition.Prone, source = "mastery:topple")
+        val grapple = conditionFrom(Condition.Grappled, source = "action:grapple")
+        val bane = conditionFrom(Condition.Frightened, source = "spell:bane")
+        val poisoned = conditionFrom(Condition.Poisoned, source = "monster:poison-spray")
+        val state = DndState(listOf(hero(effects = listOf(toppled, grapple, bane, poisoned))))
+        val expected = listOf(toppled, bane, poisoned)
+
+        // When
+        val actual = state.after(effectEnded(HERO, "action:grapple")).effectsOf(HERO)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

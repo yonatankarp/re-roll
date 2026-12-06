@@ -75,3 +75,6 @@ fun aStableHero(failures: Int = 0, tempHp: Int = 0) = hero(hp = 0, tempHp = temp
 
 /** The creature after each of [events] in turn. */
 fun Actor.after(vararg events: DndEvent): Actor = DndState(listOf(this)).after(*events).actors.getValue(id)
+
+/** The same creature with these effects on it instead. */
+fun Actor.withEffects(vararg effects: ActiveEffect): Actor = copy(effects = effects.toList())

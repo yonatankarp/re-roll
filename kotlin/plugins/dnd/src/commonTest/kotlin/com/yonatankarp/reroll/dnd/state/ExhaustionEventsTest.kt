@@ -168,4 +168,21 @@ class ExhaustionEventsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the largest gain at five levels kills the creature`() {
+        // Given
+        val worn = hero(exhaustion = 5)
+        val expected = listOf(
+            Occurrence.Own(DndEvent.ExhaustionChanged(HERO, Int.MAX_VALUE)),
+            Occurrence.Own(DndEvent.ExhaustedToDeath(HERO)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(HERO)),
+        )
+
+        // When
+        val actual = worn.exhaustionEvents(Int.MAX_VALUE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

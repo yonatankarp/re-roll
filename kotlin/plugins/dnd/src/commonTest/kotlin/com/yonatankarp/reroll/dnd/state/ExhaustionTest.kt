@@ -112,4 +112,56 @@ class ExhaustionTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `dying of exhaustion keeps the levels the creature had`() {
+        // Given
+        val creature = hero(exhaustion = 3)
+        val expected = 3
+
+        // When
+        val actual = creature.after(DndEvent.ExhaustedToDeath(HERO)).exhaustion.levels
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level of exhaustion leaves a dying creature's death saves`() {
+        // Given
+        val creature = aDyingHero(successes = 1, failures = 2).copy(exhaustion = Actor.Exhaustion.of(2))
+        val expected = aDyingHero(successes = 1, failures = 2).copy(exhaustion = Actor.Exhaustion.of(3))
+
+        // When
+        val actual = creature.after(DndEvent.ExhaustionChanged(HERO, 1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `reaching the sixth level leaves the hit points as they were`() {
+        // Given
+        val creature = hero(exhaustion = 5)
+        val expected = 10
+
+        // When
+        val actual = creature.after(DndEvent.ExhaustionChanged(HERO, 1)).hp
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an enemy above 0 hit points at six levels is dead`() {
+        // Given
+        val spent = foe(exhaustion = 6)
+        val expected = true
+
+        // When
+        val actual = spent.isDead
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

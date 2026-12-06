@@ -1052,6 +1052,23 @@ against D11's own test classes: 62 killed. Three of the validator's no longer ma
 before the merge, and `hashCode` now also lists D12's fields; it was the equivalent survivor), and damage taking one
 Hit Point more is D10's behaviour, caught by D10's `DamageTest`.
 
+After review (D11, rounds 4 and 5): the questions over effects are covered along two more axes, each with an oracle
+value (`oracle-dnd-d11.ts` "round 4"): the creature's state (at 0 Hit Points, stable, dead of its failures) and who
+gave the effect (the creature itself, another caster alone), with two different matching conditions for
+`isIncapacitated` (Stunned and Paralyzed) and `isHeldInPlace` (Grappled and Restrained); at 0 Hit Points without the
+condition, `has(Unconscious)` and `isHeldInPlace` are false and the creature can heal. New event tests: dying of
+exhaustion keeps the levels; a level of exhaustion leaves a dying creature's death saves; reaching six levels leaves
+the Hit Points; an enemy above 0 at six levels is dead; an effect added to a dead creature is on it; ending a source
+for another caster leaves the creature's own; a self-given Prone is removed; ending one source for a caster leaves
+its other sources; a caster's two effects from one source both end; ending a source keeps the rest in order; and at
+five levels the largest gain gives the change, the death and the defeat. Test names fixed ("an unconscious") and the
+test's private vals are camelCase. `mutate-dnd-d11-r4.py` runs the validator's round 5 list (which holds round 4's)
+and, for each question, `&& hp > 0`, `|| isDown`, caster-is-not-self and distinct-count-of-one mutants, against
+D11's own test classes: 89 killed. Survivors: three no longer match the code (as in round 3) and one did not compile
+(`Exhaustion.None`, gone); damage taking one Hit Point more is D10's; the validator's exhaustion change with the same
+branch twice is equivalent by construction; and `(has(Unconscious) && hp > 0) || isDown` is equivalent, since at 0 Hit
+Points `isDown` already answers.
+
 **D12. Resources, turn budget and inventory.** Size S.
 Scope: what an actor has spent (spell slots, hit dice, feature pools), its action/bonus-action/reaction budget and
 once-per-turn marks, what it carries, wears and has stowed, and the party's gold.
