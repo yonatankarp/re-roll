@@ -22,15 +22,16 @@ class StepNearMissTest {
         val floor = game.started("chips")
         val bar = game.answered(floor, "bet")
         val table = listOf(
-            Triple(bar, "scene:bar", "01"),
-            Triple(floor, "scene:floor", "BET"),
-            Triple(floor, "scene:floor", "bet "),
-            Triple(floor, "scene:floor", " bet"),
+            Triple(bar, "scene:bar", "01") to Step.Refused.NotOffered(Option.Id("01")),
+            Triple(floor, "scene:floor", "BET") to Step.Refused.NotOffered(Option.Id("BET")),
+            Triple(floor, "scene:floor", "bet ") to Step.Refused.NotOffered(Option.Id("bet ")),
+            Triple(floor, "scene:floor", " bet") to Step.Refused.NotOffered(Option.Id(" bet")),
         )
-        val expected = table.map { (_, _, option) -> Step.Refused.NotOffered(Option.Id(option)) }
+        val expected = table.map { (_, refused) -> refused }
 
         // When
-        val actual = table.map { (turn, decision, option) ->
+        val actual = table.map { (answer, _) ->
+            val (turn, decision, option) = answer
             game.step(turn.state, Input.Answer(decision, Option.Id(option)))
         }
 
@@ -43,11 +44,17 @@ class StepNearMissTest {
     fun `an answer to a decision id that only comes near the one waiting is refused as another`() {
         // Given
         val floor = game.started("chips")
-        val table = listOf("SCENE:FLOOR", "scene:", "scene:floo", "scene:floor ", " scene:floor")
-        val expected = table.map { decision -> Step.Refused.AnotherWaiting("scene:floor", decision) }
+        val table = listOf(
+            "SCENE:FLOOR" to Step.Refused.AnotherWaiting("scene:floor", "SCENE:FLOOR"),
+            "scene:" to Step.Refused.AnotherWaiting("scene:floor", "scene:"),
+            "scene:floo" to Step.Refused.AnotherWaiting("scene:floor", "scene:floo"),
+            "scene:floor " to Step.Refused.AnotherWaiting("scene:floor", "scene:floor "),
+            " scene:floor" to Step.Refused.AnotherWaiting("scene:floor", " scene:floor"),
+        )
+        val expected = table.map { (_, refused) -> refused }
 
         // When
-        val actual = table.map { decision -> game.step(floor.state, Input.Answer(decision, Option.Id("bet"))) }
+        val actual = table.map { (decision, _) -> game.step(floor.state, Input.Answer(decision, Option.Id("bet"))) }
 
         // Then
         assertEquals(expected, actual)

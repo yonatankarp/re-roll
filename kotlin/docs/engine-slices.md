@@ -2627,7 +2627,7 @@ policy reads the decision, the state and the dice).
 | the copy of the variants (7, 9, 11) | 15 (built, 21: seen through `opening`) |
 | dice handed to a system effect (9) | 9, 18 (built, 25: `SystemRules` hands the piece's dice; `SystemRulesTest`) |
 | first behaviour pin of `startEncounter`'s `options`, `state` and `dice` and of `applyEffect`'s `state` and `dice` (15) | 18 (built, 25: the croupier records what each is handed; `SystemRulesTest`, and the rolls in every trace) |
-| first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | `runFrame`'s `state` and `dice`: 18 (built, 25: `the rule systems own frame is run with the run as it stands`, and the d6 rounds' rolls in the traces). `decidePolicy`'s: 20 (built, 27: the skirmish's policy answers by the state and rolls on the dice it is handed, and records both, `Policed`; every trace compares its rolls) |
+| first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | `runFrame`'s `state` and `dice`: 18 (built, 25: `the rule systems own frame is run with the run as it stands`, and the d6 rounds' rolls in the traces). `decidePolicy`'s: 20 (built, 27: the skirmish's policy answers by the state and rolls on the dice it is handed, and records both, `Policed`; every trace compares its rolls. Settled for every call site in slice 20's validator round, `PolicyCompanionTest`: a companion's turn, asked over the story's frame and with nothing stacked, and the monster's reaction to the companion's blow waiting on top, each come after work that rolled and changed the fight in the same settle, so a policy handed the settle's starting state or dice is seen) |
 | the adventure's `setting` handed to the system (15) | D&D plan: joins `RunSetup` in the slice that first plays a feat with a `campaign` prerequisite (`meetsPrerequisite`, D44 today) |
 | D&D reading a variant setting's "on" option (15) | D13: by its own option ids, not by position |
 | two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14 (built: `StoryResult.events` holds only the story's and the system's whole answer is `made: X?`), 16 (built, 23: the run holds each in a `Happened` of its own family, as it came) |
@@ -2720,7 +2720,7 @@ policy reads the decision, the state and the dice).
 | an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22: `SeedSource` never gives one, and `Seed`'s `parse` refuses it at the driver's edge; 30: the bot never makes one; 28: a save whose seed is empty is refused when read, like any value it cannot build |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26 refuses, as a finding, an adventure whose variant weights (or beat weights) sum past `Int.MAX_VALUE`. No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
-| a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top) |
+| a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
 | the old engine asks `nextDecision` once more before an answer, in `step`'s `pendingDecision` (25) | 19 (built, 26: `pending` asks it, and `step` asks through `pending`; the goblins' count is the old engine's 11, the floor's conditions are asked three times, `WaitingTest` counts each branch) |
 | the test driver `answered` (`run/fixtures/Answering.kt`) pushes the answered decision's frame, over a wait taken off, as the old engine's `answerEvents` does (25) | 19 (built, 26: `step` does it in main code; the driver calls `step` and `start`, and every answered trace gains the answer's own events) |
 | `Input.Answer`'s option is an `Option.Id`, so a blank option cannot be put to `step`; the old engine refuses `""` as `Unknown option ""` (26) | deliberate difference; 22: `Session.answer` takes an option of the pending decision, never a blank one |
@@ -6239,9 +6239,9 @@ through stops on the decision that comes next` added after), d6 21, tools/archit
 | File | Tests |
 |---|---|
 | `turn/PolicyTest.kt` | `a decision for an actor the player does not control is answered by the rule systems policy`; `the rule systems policy is handed each decision with the fight as the work before left it`; `the rule systems policy answers nothing for the player`; `a fight run through to its last round goes on with the rest of the choice`; `a player who waits lets the monster take its turn by its policy`; `each turn of a fight the player attacks through stops on the decision that comes next`; `each turn of a fight the player waits through stops on the decision that comes next` |
-| `turn/PolicyNothingStackedTest.kt` | `a decision the rule system asks for with nothing stacked is answered by its policy with nothing taken off`; `the rule systems policy is handed the fight as it stands with nothing stacked`; `the monster takes a blow when its roll comes no higher than the blows that have hit` |
+| `turn/PolicyNothingStackedTest.kt` | `a decision the rule system asks for with nothing stacked is answered by its policy with nothing taken off`; `the rule systems policy is handed the fight as it stands with nothing stacked`; `the policys answer puts on the frame the decision gives for that answer` |
 | `turn/PolicyRefusedTest.kt` | `an answer the policy gives to the monsters reaction that is none of its options stops the run`; `an answer the policy gives on the monsters turn that is none of its options stops the run` |
-| `turn/PartyDefeatedTest.kt` | `a party defeated as the fight starts ends the adventure in defeat once what comes next is put off`; `a party defeated stops the run with the rest of the choice still stacked`; `a party defeated leaves the run waiting on nothing`; `a party defeated leaves the story in the scene the fight began in`; `a defeat the adventure planned for carries on into what it planned` |
+| `turn/PartyDefeatedTest.kt` | `a party defeated as the fight starts ends the adventure in defeat once what comes next is put off`; `a party defeated stops the run with the rest of the choice still stacked`; `a party defeated leaves the run waiting on nothing`; `a party defeated leaves the story in the scene the fight began in`; `an encounter lost without the party defeated goes on into what the adventure planned for the loss` |
 | `turn/PartyDefeatedCasinoTest.kt` | `a party defeated by an effect ends the adventure once the rest of the effects are put off`; `a party defeated after another event ends the adventure all the same`; `a party defeated before another event ends the adventure all the same`; `a party told defeated twice ends the adventure once`; `a party defeated with an opening for the game master ends the adventure after the director is put off`; `a party defeated where the rule system wants a deal next ends the adventure with the deal never run`; `a party defeated in the rule systems own frame ends the adventure`; `a party defeated on a roll for the house ends the adventure after the check is resolved`; `a party defeated as a brawl starts ends the adventure with its end still awaited` |
 
 Fixtures: `Skirmish.kt` (`Bout`, `Fought`, `Move`, `Cue`, `turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`,
@@ -6300,3 +6300,34 @@ they mutate changed here.
 - Telling `PartyDefeated` ends the adventure in defeat once the piece's pushes are recorded; whether a defeat ends the
   run or the encounter (`defeatContinues`) is the system's to decide, as before.
 - Nothing of the seam changed.
+
+### Slice 20, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator20/`: `oracle.ts`, `m/A.jsonl`, `m/B.jsonl`,
+`mut-oracle.py`) matched the policy with the old engine on 8,197 trace lines of its own (655 cases, 911 policy calls)
+and failed the slice on a gap in the fixture and the section 6 diagram. Fixed in a commit of its own, after the merge of
+the black-box branch and before slice 21; expected values from `slice20v/oracle-v.ts` (slice 20's oracle, its
+skirmish given companions; output `oracle-v.out`, 87 cases, 967 trace lines; slice 20's 55 cases come out as before,
+but for the state's empty `companions`).
+
+- **The policy's state and dice were seen only in the first piece of a settle.** Five mutants lived: the policy asked
+  only for the monster (`P03`); a decision waiting on top handed the settle's starting state (`S07`) or dice (`S10`);
+  one `nextDecision` gives over the story's frame (`S11`) or with nothing stacked (`S12`) handed the settle's starting
+  dice. The skirmish's turn policy rolled nothing, and the only other actor's decision waiting on top came first in
+  its settle. The skirmish now draws the player's companions from `RunSetup.party` (`Bout.companions`) and puts them
+  between the player and the monster; a companion's turn policy rolls a d6 and attacks above 3, and its blow asks for
+  the monster's reaction. The arena's party is the player alone unless given (`Party(1)`), so every earlier trace is
+  unchanged; `anArenaFightWithACompanion` gives one companion. `PolicyCompanionTest`: `a companions turn is answered by
+  the rule systems policy with the dice the work before left`, `the rule systems policy is handed each decision with
+  the fight as the work before it left it`, `a companions turn asked for with nothing stacked is answered with the dice
+  the work before left`. All five die, each only by these (`slice20v/five.out`). The monster's turn policy still rolls
+  nothing: the companion's turn reads each call site's dice, so a second rolling turn would add nothing a test sees.
+- **The section 6 diagram never rendered**: a bare `;` ends a Mermaid sequence statement. Written as `#59;` in the
+  merge of the black-box branch (`bc0869e`); every block of `architecture.md` renders.
+- **The resume from a save made mid-attack** is slice 21's, built there (section 28).
+- **Rule 9**: `StepNearMissTest`'s two tables have an expected column of their own. Renamed for what the engine does:
+  `the monster takes a blow when its roll comes no higher than the blows that have hit` is `the policys answer puts on
+  the frame the decision gives for that answer`; `a defeat the adventure planned for carries on into what it planned`
+  is `an encounter lost without the party defeated goes on into what the adventure planned for the loss`.
+
+Tests: run 163 (was 160).

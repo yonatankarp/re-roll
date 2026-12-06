@@ -35,14 +35,20 @@ internal val BLOCK = Option.Id("block")
 internal val TAKE = Option.Id("take")
 
 /**
- * A skirmish as it stands: who acts in what [order], whose turn it is ([index]), how many [rounds] are left, and how
- * many blows were blocked and how many hit in it.
+ * A skirmish as it stands: who acts in what [order], whose turn it is ([index]), how many [rounds] are left, how
+ * many blows were blocked and how many hit in it, and the player's [companions], who fight beside the player.
  */
-internal data class Bout(val order: List<ActorId>, val index: Int, val rounds: Int, val blocks: Int, val hits: Int) :
-    SystemState
+internal data class Bout(
+    val order: List<ActorId>,
+    val index: Int,
+    val rounds: Int,
+    val blocks: Int,
+    val hits: Int,
+    val companions: List<ActorId> = emptyList(),
+) : SystemState
 
 internal sealed interface Fought : SystemEvent {
-    /** The fight began: the player, then the monster, for two rounds. */
+    /** The fight began: the player, then each companion, then the monster, for two rounds. */
     data object Began : Fought
 
     /** The turn passes to whoever acts next, and a new round begins after the last of them. */
@@ -84,15 +90,16 @@ internal fun reactionOf(actor: ActorId) = Decision(
     Cue.Reaction(actor),
 )
 
-/** What the skirmish answered for the monster: the decision's id, the fight as it stood, and the d6 it rolled. */
+/** What the skirmish answered for an actor it plays: the decision's id, the fight as it stood, and the d6 it rolled. */
 internal data class Policed(val decision: String, val bout: Bout, val rolled: Int?)
 
 /**
  * A rule system for the run's tests that fights in turns, with d6's checks, encounters, effects and predicates for
- * its adventures. An encounter begins a fight of two rounds; on a turn the actor attacks or waits, an attack asks
- * the other side how they meet it, and a blow met rolls a d6. The monster's answers are its policy: on its turn it
- * attacks until two blows have been blocked, and waits after; it rolls a d6 to meet a blow, and blocks it when it
- * rolls above the blows that have hit. It remembers each answer it gave. A skirmish that [routs] the party tells of
+ * its adventures. An encounter begins a fight of two rounds, the player's companions fighting beside the player; on
+ * a turn the actor attacks or waits, an attack asks the other side how they meet it, and a blow met rolls a d6. The
+ * answers of the monster and the companions are its policy: on its turn the monster attacks until two blows have
+ * been blocked, and waits after; it rolls a d6 to meet a blow, and blocks it when it rolls above the blows that have
+ * hit; a companion rolls a d6 on its turn, and attacks when it rolls above 3. It remembers each answer it gave. A skirmish that [routs] the party tells of
  * the party's defeat as an encounter starts, unless the adventure has planned for a defeat, when it ends the
  * encounter in one; a monster that [cheats] answers with none of the options.
  */
@@ -106,10 +113,13 @@ internal class Skirmish(
 ) {
     private val answered = mutableListOf<Policed>()
 
-    /** Each answer the skirmish gave for the monster, in turn. */
+    /** Each answer the skirmish gave for the actors it plays, in turn. */
     val policed: List<Policed> get() = answered.toList()
 
-    override fun createRun(setup: RunSetup) = Bout(emptyList(), 0, 0, 0, 0)
+    override fun createRun(setup: RunSetup) = Bout(
+        emptyList(), 0, 0, 0, 0,
+        setup.party.filter { it.role == RunSetup.Member.Role.Companion }.map { it.id },
+    )
 
     override fun decideCheck(asked: D6Check, state: Bout, dice: Dice): CheckResult<Fought, Move, Cue> =
         error("A skirmish has no checks")
@@ -141,14 +151,15 @@ internal class Skirmish(
     }
 
     override fun applyEvent(state: Bout, event: Fought): Bout = when (event) {
-        Fought.Began -> Bout(listOf(ActorId.PLAYER, MONSTER), 0, 2, state.blocks, state.hits)
+        Fought.Began ->
+            Bout(listOf(ActorId.PLAYER) + state.companions + MONSTER, 0, 2, state.blocks, state.hits, state.companions)
         Fought.NextActor -> if (state.index + 1 >= state.order.size) {
-            Bout(state.order, 0, state.rounds - 1, state.blocks, state.hits)
+            state.copy(index = 0, rounds = state.rounds - 1)
         } else {
-            Bout(state.order, state.index + 1, state.rounds, state.blocks, state.hits)
+            state.copy(index = state.index + 1)
         }
-        Fought.Blocked -> Bout(state.order, state.index, state.rounds, state.blocks + 1, state.hits)
-        Fought.Hit -> Bout(state.order, state.index, state.rounds, state.blocks, state.hits + 1)
+        Fought.Blocked -> state.copy(blocks = state.blocks + 1)
+        Fought.Hit -> state.copy(hits = state.hits + 1)
     }
 
     override fun nextDecision(state: Bout): Decision<Move, Cue>? =
@@ -156,7 +167,11 @@ internal class Skirmish(
 
     override fun decidePolicy(decision: Decision<Move, Cue>, state: Bout, dice: Dice): Option.Id {
         val (answer, rolled) = when (decision.resume) {
-            is Cue.Turn -> (if (state.blocks < 2) ACT else WAIT) to null
+            is Cue.Turn -> if (decision.actor == MONSTER) {
+                (if (state.blocks < 2) ACT else WAIT) to null
+            } else {
+                dice.roll(6).let { (if (it > 3) ACT else WAIT) to it }
+            }
             is Cue.Reaction -> dice.roll(6).let { (if (it > state.hits) BLOCK else TAKE) to it }
         }
         answered += Policed(decision.id, state, rolled)

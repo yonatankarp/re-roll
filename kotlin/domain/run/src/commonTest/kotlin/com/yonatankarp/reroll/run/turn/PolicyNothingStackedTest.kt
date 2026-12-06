@@ -89,7 +89,7 @@ class PolicyNothingStackedTest {
     // Three blows have hit before, and a fourth when the player takes the monster's: its roll of two to meet the
     // player's next attack is no higher, so it takes the blow.
     @Test
-    fun `the monster takes a blow when its roll comes no higher than the blows that have hit`() {
+    fun `the policys answer puts on the frame the decision gives for that answer`() {
         // Given
         val game = anArenaFight()
         val hurt = game.step(

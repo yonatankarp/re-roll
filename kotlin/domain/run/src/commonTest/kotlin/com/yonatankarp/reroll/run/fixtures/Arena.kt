@@ -21,10 +21,12 @@ import com.yonatankarp.reroll.testing.d6.HasLuck
 
 /**
  * The arena: at the start the party may fight, and then goes on to the end, where the adventure ends. What the
- * adventure plans for a defeat in the fight is [onDefeat], nothing unless given.
+ * adventure plans for a defeat in the fight is [onDefeat], nothing unless given; the [party] is the player alone
+ * unless given.
  */
 internal fun anArena(
     onDefeat: Effects<GainLuck>? = null,
+    party: Party = Party(1),
 ): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = when (
     val result = Adventure.of<GainLuck, HasLuck, D6Check, D6Encounter>(
         D6System.definition.outcomes, sceneId("start"), emptyMap(),
@@ -37,7 +39,7 @@ internal fun anArena(
         ),
         emptyList(), emptyList(), emptyList(), emptyList(), emptyList(),
         listOf(EncounterOutcomes(D6Encounter(Encounter.Id("fight"), listOf(GOBLIN)), null, onDefeat, null)),
-        Party(),
+        party,
     )
 ) {
     is AdventureResult.Built -> result.adventure
@@ -47,6 +49,9 @@ internal fun anArena(
 /** The arena played under [skirmish]. */
 internal fun anArenaFight(skirmish: Skirmish = Skirmish(), onDefeat: Effects<GainLuck>? = null) =
     Game(skirmish, anArena(onDefeat))
+
+/** The arena played under [skirmish] by the player and one companion, who fights beside the player. */
+internal fun anArenaFightWithACompanion(skirmish: Skirmish = Skirmish()) = Game(skirmish, anArena(party = Party(2)))
 
 /**
  * A run of the arena at its start, its play dice untouched from the seed arena, waiting on [stack] with the fight at

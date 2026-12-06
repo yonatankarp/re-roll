@@ -96,7 +96,7 @@ class PartyDefeatedTest {
     }
 
     @Test
-    fun `a defeat the adventure planned for carries on into what it planned`() {
+    fun `an encounter lost without the party defeated goes on into what the adventure planned for the loss`() {
         // Given
         val planned = anArenaFight(Skirmish(routs = true), effects(setFlag("routed"), goto("end")))
         val start = planned.started("s")
