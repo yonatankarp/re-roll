@@ -37,7 +37,10 @@ class Monster(
      * Dexterity modifier, since a monster wears no armour the rules know of; each action is known by its place.
      */
     fun stats(): Stats {
-        val known = actions.mapIndexed { index, action -> KnownAction(KnownAction.Id.Printed(index), action.attack) }
+        // Every attack a stat block prints costs its action.
+        val known = actions.mapIndexed { index, action ->
+            KnownAction(KnownAction.Id.Printed(index), action.attack, KnownAction.Cost.Action)
+        }
         return Stats(
             abilities = abilities,
             proficiency = proficiency,

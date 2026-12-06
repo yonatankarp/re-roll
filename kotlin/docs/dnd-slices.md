@@ -1936,6 +1936,51 @@ Owed by later slices (from D16a):
   (until then "unseen" is only Blinded and Invisible). Remarkable Athlete's Initiative and Athletics Advantage: the slice
   that plays level 3 in a run (D25) or the check pipeline's Advantage modifiers, whichever comes first.
 
+Deviations (D16b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d16b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d16b.py`, outputs `mutate-dnd-d16b-*.out`):
+- What the oracle shows (TS `nextDecision` on fights set up by hand and on the roadside fight, `takeAction` with an
+  attack answer and every frame it gives run in turn, and the Heroic Inspiration question with each answer):
+  - The turn offers, before Move and the end of the turn, each action the creature can afford at each foe in the
+    order still standing, in reach or range, not behind Total Cover and not one that has it Charmed: action by
+    action in the order known, foe by foe, as `<action>|<target>` labelled with the target's Hit Points (the party) or
+    wounds (a foe). An Incapacitated creature is offered only the end of its turn; one with its action spent, no attack.
+  - An attack spends the action (`budgetSpent`), then queues `attackRoll`, `checkCombatEnd` and `afterAction`. A hit
+    queues `applyHit` (D17); a miss with nothing that answers it queues nothing.
+  - The player missing while holding Heroic Inspiration is asked `dnd5.5e:inspiration:player` after the report:
+    reroll (`inspirationSpent`, then the attack again, at the creature the attack went to) or keep the miss
+    (nothing). No other creature is asked. The policy rerolls. It is a decision of the turn, not S11's `ask`.
+- Built: `TurnChoice.Use(action, target, looks)` with `Looks` (`HitPoints`, `Hurt(Wounds)`: D3's `Wounds` gets its
+  reader); `KnownAction.Cost` (`Action`, `ActionAndSpellSlot`; owed by D8), a levelled spell costing a slot;
+  `Spell.isCantrip`; the offer (`system/Attacking.kt`); `TakeAction(Use)` spending the action and running the attack
+  and the fight-over check (owed by D14b); `MissedAttack` resume, frames `Reroll` and `KeepTheMiss`, event
+  `InspirationSpent`.
+- Deliberate differences and choices:
+  - Labels name the action by its key and the target by its id (`weapon:srd52:item/longsword: goblin (unhurt)`), as
+    D14a named creatures: names are the UI's.
+  - Not offered until their slices: a levelled spell attack, which spends a slot (Guiding Bolt, Acid Arrow; D21a with
+    casting from slots, the `castLeveled`/`slotSpent` marks and upcasting), and a throw, whose weapon lands where it
+    was thrown (`throwWeapon`, picking up, D18). The once-a-turn marks TS writes for features that wait on them
+    (`castAction` for Battle Magic, `light:` for the Light property's extra attack) come with those features.
+  - `afterAction` is D17's (what keeps a creature acting and ends a turn with nothing left); the turn is simply asked
+    again here. The hit is handed on through the report's outcome, which D17's `ApplyHit` reads; no frame is queued
+    for it yet. Weapon mastery after a hit or miss (`masteryHit`, `masteryMiss`) is D19's.
+  - The policy still ends a creature's turn when it may: choosing an attack and its target is the tactics' (D20), so
+    a monster attacks only once D20 lands. Second Wind, tactics (Dash, Dodge, Disengage, Study, Grapple, Shove,
+    Ready, Hide, Escape) and the fog of war's known foes are their slices'.
+- Earlier slices' tests changed for the attacks now offered: D14's `TurnDecisionTest` (creatures with no square stand
+  0 feet apart, so they may attack) and D15's `MovingTurnTest` (the roadside fighter may shoot both goblins), each
+  with the oracle's options.
+- Tests: 41 new in `AttackChoiceTest` (24), `AttackTurnTest` (7), `InspirationRerollTest` (9) and
+  `InspirationSpentTest` (1), plus the six updated above.
+- Mutation: 53 mutants, the control (D4's Story share) surviving and all 52 others killed by D16b's own new test
+  classes; one survived the first run (allies offered as targets) and `an ally beside the fighter is no target` killed
+  it. Every new test kills at least one; one that killed nothing (inspiration spent leaving another creature) went.
+
+Owed by later slices (from D16b):
+- D17: `ApplyHit` after a hit (reading the report's outcome), `afterAction`, multiattack follow-ups. D18: throws and
+  picking up. D19: mastery. D20: the policy choosing attacks and targets. D21a: levelled spell attacks with their
+  slots.
+
 **D17. Dealing damage, dropping to 0, and the after-action.** Size M.
 Scope: rolling a hit's damage (critical doubles dice), the order a creature's defences apply, the difficulty's
 share for the party, the damaged event, downed vs defeated, the Concentration save, multiattack follow-ups, and

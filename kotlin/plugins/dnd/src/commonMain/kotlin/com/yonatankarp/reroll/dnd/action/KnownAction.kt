@@ -3,8 +3,11 @@ package com.yonatankarp.reroll.dnd.action
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** Something a creature knows how to do, and how it is named among the creature's actions. */
-class KnownAction internal constructor(val id: Id, val attack: Attack) {
+/** Something a creature knows how to do, how it is named among the creature's actions, and what it costs. */
+class KnownAction internal constructor(val id: Id, val attack: Attack, val cost: Cost) {
+    /** What doing it spends: the turn's action, and for a levelled spell a spell slot too. */
+    enum class Cost { Action, ActionAndSpellSlot }
+
     /** Which of a creature's actions it is. */
     sealed interface Id {
         /** The stat block's own action, by its place among the printed ones, the first being 0. */

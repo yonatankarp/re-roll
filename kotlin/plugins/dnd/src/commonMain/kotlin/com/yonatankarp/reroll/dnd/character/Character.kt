@@ -84,18 +84,20 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         for (item in wielded) {
             val proficient = build.classes.any { it.weaponTraining.covers(item.weapon) }
             val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null)
-            add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing)))
+            add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing), KnownAction.Cost.Action))
             item.weapon.thrown(build.abilities, proficient)?.let {
-                add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it)))
+                add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it), KnownAction.Cost.Action))
             }
         }
-        add(KnownAction(KnownAction.Id.UnarmedStrike, attackOf(Weapon.unarmedStrike(build.abilities))))
+        val unarmed = attackOf(Weapon.unarmedStrike(build.abilities))
+        add(KnownAction(KnownAction.Id.UnarmedStrike, unarmed, KnownAction.Cost.Action))
         if (!untrainedArmor) {
             val tier = CantripTier.at(build.level)
             for (spell in build.spells) {
                 val range = Attack.Range(spell.range, normal = null)
                 val cast = Attack(spellAttackBonus, listOf(spell.damageAt(tier)), range)
-                add(KnownAction(KnownAction.Id.Cast(spell.id), cast))
+                val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
+                add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
             }
         }
     }

@@ -24,6 +24,9 @@ class Spell(
         require(range >= TOUCH) { "A spell attack reaches at least $TOUCH feet, not $range" }
     }
 
+    /** A cantrip, cast without a spell slot. */
+    val isCantrip: Boolean get() = level.isCantrip
+
     /** The damage a hit deals at [tier]: the upgrade's dice added once for each time grown, when they are alike. */
     fun damageAt(tier: CantripTier): Damage {
         val grown = upgrade?.takeIf { it.die == dice.die }

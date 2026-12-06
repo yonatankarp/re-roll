@@ -35,8 +35,8 @@
 //                     would.
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
 //                     run, offers the choice of a pregen, grants Heroic Inspiration, rolls the scenes' checks, and
-//                     plays fights from their start to their end, creatures moving on the map and making attack
-//                     rolls. One package for each part of the rules: ability, progression, dice, damage, difficulty,
+//                     plays fights from their start to their end, creatures moving on the map and attacking on their
+//                     turns. One package for each part of the rules: ability, progression, dice, damage, difficulty,
 //                     health, grid, formula, equipment, spellcasting, feature, character, action, creature, monster,
 //                     condition, treasure, check, encounter, state, system. formula reads ability and dice; damage
 //                     reads formula; equipment reads ability, dice, damage and formula; spellcasting reads damage,

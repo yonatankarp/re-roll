@@ -170,7 +170,7 @@ in `domain/story`'s and `domain/run`'s build files, not edges of main code, and 
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `testing/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D16a; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
+| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D16b; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
 | `domain/run` | built in part at `d04d708`: `run.state` (slice 16) and `run.start` (slice 17); the turn and the log, slices 18 to 21, planned; `api` on `domain/story` | [16][p16], [17][p17]; [18][p18] to [21][p21] |
 | `application` | planned, slices 22 and 23; `api` on `domain/run` | [22][p22], [23][p23] |
 | `adapters/content-yaml` | planned, slices 24 to 26; depends on `application` | [24][p24], [25][p25], [26][p26] |
@@ -448,7 +448,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D16a)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D16b)
 
 ```mermaid
 flowchart BT
@@ -531,7 +531,7 @@ flowchart BT
     dnd_system --> dnd_state
 ```
 
-What each D&D package imports from the kernel (built, D16a); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built, D16b); packages not listed import nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|

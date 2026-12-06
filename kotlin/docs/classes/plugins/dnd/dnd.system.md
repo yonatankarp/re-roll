@@ -35,10 +35,20 @@ classDiagram
     class `DndFrame.EndTurn` {
         <<data object>>
     }
+    class `DndFrame.KeepTheMiss` {
+        <<data>>
+        +attacker: ActorId
+    }
     class `DndFrame.Move` {
         <<data>>
         +actor: ActorId
         +to: Square
+    }
+    class `DndFrame.Reroll` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
     }
     class `DndFrame.Stay` {
         <<data>>
@@ -68,6 +78,13 @@ classDiagram
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+    }
+    class `MissedAttack` {
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +options: List#lt;Option#gt;
+        +target: ActorId
     }
     class `MoveTo` {
         +actor: ActorId
@@ -120,6 +137,27 @@ classDiagram
         <<data object>>
         +option: Option
     }
+    class `TurnChoice.Use` {
+        <<data>>
+        +action: KnownAction.Id
+        +looks: TurnChoice.Use.Looks
+        +option: Option
+        +target: ActorId
+    }
+    class `TurnChoice.Use.Looks` {
+        <<sealed interface>>
+        +text: String
+    }
+    class `TurnChoice.Use.Looks.HitPoints` {
+        <<data>>
+        +hp: Int
+        +text: String
+    }
+    class `TurnChoice.Use.Looks.Hurt` {
+        <<data>>
+        +text: String
+        +wounds: Wounds
+    }
     class `TurnOf` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
@@ -130,11 +168,14 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.EndTurn`
+    `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `ChooseCharacter`
+    `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `TurnOf`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
@@ -146,12 +187,16 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.HitPoints`
+    `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.Hurt`
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.Pass`
+    `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndSystem` --> `Rulebook` : rulebook
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
 ```

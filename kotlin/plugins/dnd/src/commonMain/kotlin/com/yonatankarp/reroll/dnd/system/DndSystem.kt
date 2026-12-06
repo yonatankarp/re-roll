@@ -84,6 +84,13 @@ class DndSystem(private val rulebook: Rulebook) :
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
             )
             is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor))))
+            is TurnChoice.Use -> SystemResult(
+                events = listOf(Occurrence.Own(DndEvent.BudgetSpent(frame.actor, Actor.Budget.Part.Action))),
+                next = listOf(
+                    Next.Run(DndFrame.AttackRoll(frame.actor, frame.choice.action, frame.choice.target)),
+                    Next.Run(DndFrame.CheckCombatEnd),
+                ),
+            )
         }
         is DndFrame.Move -> {
             val mover = state.actors.getValue(frame.actor)
@@ -96,9 +103,12 @@ class DndSystem(private val rulebook: Rulebook) :
             )
         }
         is DndFrame.Stay -> SystemResult()
-        is DndFrame.AttackRoll -> SystemResult(
-            events = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice),
+        is DndFrame.AttackRoll -> attackRolled(state, frame, dice)
+        is DndFrame.Reroll -> SystemResult(
+            events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
+            next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target))),
         )
+        is DndFrame.KeepTheMiss -> SystemResult()
         DndFrame.EndTurn -> endTurn(state)
         DndFrame.CheckCombatEnd -> SystemResult(events = fightOver(state, rulebook))
     }
@@ -124,6 +134,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ChooseCharacter -> error("The player chooses their own character")
             is TurnOf -> (asked.choices.find { it == TurnChoice.Pass } ?: asked.choices.first()).option.id
             is MoveTo -> asked.options.first().id
+            is MissedAttack -> asked.options.first().id
         }
 
     /**
@@ -149,7 +160,7 @@ class DndSystem(private val rulebook: Rulebook) :
         } else {
             listOf(TurnChoice.Move(actor.feetLeft(state, rulebook)))
         }
-        val turn = TurnOf(actor.id, moving + TurnChoice.Pass)
+        val turn = TurnOf(actor.id, attacking(actor, state) + moving + TurnChoice.Pass)
         // What is left of the turn tells one decision from the next.
         val left = (if (actor.budget.action) "a" else "") + (if (actor.budget.bonusAction) "b" else "") +
             combat.moved(actor.id)
@@ -163,6 +174,38 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     private fun options(turn: TurnOf) = turn.choices.map { it.option }
+
+    /** The attacks [actor] can make: none while it is Incapacitated. */
+    private fun attacking(actor: Actor, state: DndState): List<TurnChoice> =
+        if (actor.isIncapacitated) emptyList() else actor.attacks(state, rulebook)
+
+    /**
+     * The attack roll, reported; the hit it may be is on the report, for what follows to read. The player missing with
+     * Heroic Inspiration is asked whether to spend it on a reroll.
+     */
+    private fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, dice: Dice): Result {
+        val report = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
+            ?: return SystemResult()
+        val reported = listOf(Occurrence.Own(report))
+        val attacker = state.actors.getValue(frame.attacker)
+        if (report.success || attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
+            return SystemResult(events = reported)
+        }
+        // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
+        val target = when (val against = report.against) {
+            is DndEvent.RollReported.Against.Attack -> against.target
+            is DndEvent.RollReported.Against.Check -> error("An attack roll is reported against its target")
+        }
+        val missed = MissedAttack(frame.attacker, frame.action, target)
+        val asked = Decision(
+            "dnd5.5e:inspiration:${attacker.id.value}",
+            attacker.id,
+            "${attacker.id.value} misses. Spend Heroic Inspiration to reroll?",
+            missed.options,
+            missed,
+        )
+        return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
+    }
 
     /** Where [actor] moves: the squares beside its nearest standing foe first, then the cheapest, or nowhere. */
     private fun whereTo(state: DndState, actor: ActorId): Decision<DndFrame, DndResume> {

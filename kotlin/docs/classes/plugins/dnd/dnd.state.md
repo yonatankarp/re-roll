@@ -200,6 +200,10 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.InspirationSpent` {
+        <<data>>
+        +actor: ActorId
+    }
     class `DndEvent.Moved` {
         <<data>>
         +actor: ActorId
@@ -314,6 +318,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
+    `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`

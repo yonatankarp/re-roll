@@ -47,10 +47,11 @@ private fun DndState.movedTo(to: Square): DndState {
 
 class MovingTurnTest {
     @Test
-    fun `a turn with somewhere to go offers to move the whole speed, then to end it`() {
+    fun `a turn with somewhere to go offers its attacks, to move the whole speed, then to end it`() {
         // Given
         val expected = Question(
-            "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).", listOf(moveOption(30), PASS),
+            "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).",
+            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(30) + PASS,
         )
 
         // When
@@ -64,7 +65,7 @@ class MovingTurnTest {
     fun `a creature held in place is offered no move`() {
         // Given
         val grappled = aRoadsideFight().withPlayer { it.copy(effects = listOf(conditioned(Condition.Grappled))) }
-        val expected = listOf(PASS)
+        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + PASS
 
         // When
         val actual = grappled.turn().options
@@ -123,7 +124,8 @@ class MovingTurnTest {
     fun `after moving 15 feet the turn offers the 15 left`() {
         // Given
         val expected = Question(
-            "dnd5.5e:turn:player:1:ab15", PLAYER, "Round 1: player's turn (12 HP).", listOf(moveOption(15), PASS),
+            "dnd5.5e:turn:player:1:ab15", PLAYER, "Round 1: player's turn (12 HP).",
+            SHOOTING_THE_ROADSIDE_GOBLINS + moveOption(15) + PASS,
         )
 
         // When
@@ -146,9 +148,12 @@ class MovingTurnTest {
     }
 
     @Test
-    fun `after moving its whole speed the turn offers only to end it`() {
+    fun `after moving its whole speed beside both goblins the turn offers no move, only attacks and the end`() {
         // Given
-        val expected = "dnd5.5e:turn:player:1:ab30" to listOf(PASS)
+        val goblins = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)
+        val attacks = listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow", "unarmed-strike")
+            .flatMap { key -> goblins.map { attackOption(key, it, "unhurt") } }
+        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + PASS
 
         // When
         val actual = aRoadsideFight().movedTo(Square(5, 5)).movedTo(Square(8, 5)).turn().let { it.id to it.options }

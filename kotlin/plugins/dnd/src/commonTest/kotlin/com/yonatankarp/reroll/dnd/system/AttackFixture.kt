@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Attack rolls made in a fight set up by hand on open ground of 30 by 30 squares (or the ground a test draws), each
@@ -186,3 +187,12 @@ fun reported(
 val A_HIT = AttackOutcome.Hit(critical = false)
 val A_CRITICAL_HIT = AttackOutcome.Hit(critical = true)
 val A_MISS = AttackOutcome.Miss
+
+/** The turn's option to attack [target] with the action named [key], which looks as [looks] says. */
+fun attackOption(key: String, target: ActorId, looks: String) =
+    Option(Option.Id("$key|${target.value}"), "$key: ${target.value} ($looks)")
+
+/** The fighter's shortbow at each roadside goblin, both unhurt, as a turn offers them. */
+val SHOOTING_THE_ROADSIDE_GOBLINS = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2).map {
+    attackOption("weapon:srd52:item/shortbow", it, "unhurt")
+}

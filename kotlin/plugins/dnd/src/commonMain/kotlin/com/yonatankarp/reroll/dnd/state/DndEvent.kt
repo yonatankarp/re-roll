@@ -163,6 +163,9 @@ sealed interface DndEvent : SystemEvent {
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
 
+    /** The [actor] spent its Heroic Inspiration. */
+    data class InspirationSpent(override val actor: ActorId) : ToActor
+
     /**
      * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
      * [placement] is where each stood, [terrain] the ground it is fought on, [options] what the adventure planned for

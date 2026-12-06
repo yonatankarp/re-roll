@@ -23,6 +23,12 @@ sealed interface DndFrame : SystemFrame {
     /** [attacker] makes an attack roll with its [action] at [target]. */
     data class AttackRoll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
+    /** [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again. */
+    data class Reroll(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+
+    /** [attacker] keeps its miss. */
+    data class KeepTheMiss(val attacker: ActorId) : DndFrame
+
     /** The turn of whoever's turn it is ends, and the next one's begins. */
     data object EndTurn : DndFrame
 

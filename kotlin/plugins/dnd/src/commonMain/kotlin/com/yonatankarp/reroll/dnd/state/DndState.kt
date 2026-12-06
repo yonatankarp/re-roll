@@ -127,6 +127,7 @@ class DndState(
                 inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
             )
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
+            is DndEvent.InspirationSpent -> actor.copy(heroicInspiration = false)
         }
         return actors.values.map { if (it.id == actor.id) changed else it }
     }

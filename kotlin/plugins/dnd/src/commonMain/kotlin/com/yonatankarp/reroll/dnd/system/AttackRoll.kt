@@ -12,10 +12,9 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
-import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
- * [attacker]'s attack roll with its [action] at [target], reported with what came of it. Nothing happens outside a
+ * [attacker]'s attack roll with its [action] at [target], reported with what came of it, or null when none is made. Nothing happens outside a
  * fight, nor when the attacker is down or dead. A target already down is passed over for the attacker's first foe in
  * the Initiative order still standing, and with none the attack is not made.
  *
@@ -32,13 +31,13 @@ internal fun DndState.attackRoll(
     target: ActorId,
     rulebook: Rulebook,
     dice: Dice,
-): List<Occurrence<DndEvent>> {
-    if (combat == null) return emptyList()
+): DndEvent.RollReported? {
+    if (combat == null) return null
     val attacking = actors.getValue(attacker)
-    if (attacking.isDead || attacking.isDown) return emptyList()
+    if (attacking.isDead || attacking.isDown) return null
     val aimed = actors.getValue(target).takeUnless { it.isDown }
         ?: foesOf(attacking).firstOrNull { !it.isDown }
-        ?: return emptyList()
+        ?: return null
     val attack = checkNotNull(attacking.knownActions(rulebook).find { it.id == action }) {
         "${attacker.value} has no action $action"
     }.attack
@@ -64,7 +63,7 @@ internal fun DndState.attackRoll(
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome)
-    return listOf(Occurrence.Own(DndEvent.RollReported(attacker, natural, total, against)))
+    return DndEvent.RollReported(attacker, natural, total, against)
 }
 
 /** The creatures on the other side from [actor] in the fight, in the Initiative order. */
