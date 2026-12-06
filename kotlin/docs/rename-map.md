@@ -579,3 +579,52 @@ storyFrames)` is `Came(made: Made?, events: List<StoryEvent>, frames)`, with `Ma
 `RunFrameTest`'s `Row` has `made`, and its rows of the system's own effect are written `made(…)`;
 `ResolveCheckTest`'s `checked(…)` takes what the system told and the outcome apart; `StartEncounterTest`'s
 `Started.round` is `Started.made`. New: `StoryResultTest.keeps its events and frames when the callers lists change`.
+
+## Slice 14, validator round
+
+| Before | After |
+|---|---|
+| `filterIsInstance<StoryEffect.Goto>()`, `it is StoryEffect.Goto` (`StoryFrame.kt`, `Reachability.kt`) | `com.yonatankarp.reroll.story.scene.destination` (internal extension of `StoryEffect<*>`: the scene a goto leads to, else null) |
+| `RunFrameTest.the frames the rule system asks for come before the storys own` | `RunFrameTest.what the rule system makes of its own effect is handed on whole beside what was still to happen` |
+| `ResolveCheckTest.what the rule system makes of a check comes before the storys own` | `ResolveCheckTest.what the rule system makes of a check is handed on whole beside the storys own event and frame` |
+| `StartEncounterTest.what the rule system asks for comes before the storys wait` | `StartEncounterTest.what the rule system makes of the start of an encounter is handed on whole beside the storys wait` |
+
+Test sources: `WatchedRules.applied`; new
+`RunFrameTest.the rule system is handed its own effect once wherever it stands among the others`.
+
+## Slice 15
+
+The plan is `engine-slices.md` section 14.3 (slice 15); what was built is its section 21.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `kernel.encounter.Encounter { id }` | gains `val references: List<ContentId>` |
+| `kernel.system.SystemEffect` (a marker) | `interface SystemEffect { val references: List<ContentId> }` |
+| `testing.d6.D6Encounter`, `GainLuck` | `references` is the encounter's `foes`; `GainLuck` names nothing |
+| `story.scene.Npc(id, attitude, knows)` | `Npc(id, attitude, knows, statsId: ContentId?)` |
+| `story.scene.Effects`, a class with a public constructor | a data class with a private constructor; `Effects(list)` is the companion's `invoke`, which copies |
+| `story.frame.StoryFrame.ApplyEffects`, `AfterEncounter`, classes with public constructors | data classes with private constructors; `ApplyEffects(effects)` and `AfterEncounter(encounter, effects)` are each companion's `invoke` |
+| `Adventure.of(outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters)` | gains a last parameter, `party: Party` |
+| `Adventure.startScene`, `Adventure.variants` (private) | internal: `story.frame.opening` reads them |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `Adventure.party` (`AdventureInfoSchema.party`, `engine/story/adventure.ts`) | `Adventure.party: Party` |
+| the variant loop of `startRun` and `stack: [enterSceneFrame(startScene), ...variantFrames]` (`engine/run/turn.ts` 429-451) | `fun <E> Adventure<E, *, *, *>.opening(dice: Dice): List<StoryFrame<E>>` (`story.frame`), the first one listed to run first; one variant's roll is `Variant.rolled(dice): Variant.Option<E>` |
+| `AdventureResult.contentReferences` (`validateAdventure`, `engine/story/adventure.ts` 364, 430-455, 571) | `Adventure.references: List<ContentId>` |
+| `EncounterDef.references`, `StoryEffectDef.references` (`engine/kernel/system.ts`) | `Encounter.references`, `SystemEffect.references` |
+| `NpcSchema.statsId` | `Npc.statsId` |
+| a variant option's `id`, `story.variants` | not ported: nothing reads which option was rolled |
+
+### Test sources
+
+New: `fixtures/Caravan.kt` (`caravan`, `theWeather`, `theGuard`, `theCargo`, the options' effects `CLEAR` to `SPICE`,
+`foe`, `lure`, `worldDice`), `fixtures/Lure.kt` (a system effect that names a foe), `frame/OpeningTest.kt`,
+`adventure/AdventureContentTest.kt`, `adventure/AdventurePartyTest.kt`. `Fixtures.kt`: `adventure(…)` takes a
+`party`, `faction(…)` is generic in the effect. `Playing.kt`: `Came.frames` is a `List<StoryFrame<*>>`, with
+`frameOf(effects)` to spell a frame of effects; `Turn.then` and `offered(StoryDecision)` are a `Put` (`Offered`,
+`TheEnd`, `NoWayOn`) where they were `Any`. `Toll` names nothing.

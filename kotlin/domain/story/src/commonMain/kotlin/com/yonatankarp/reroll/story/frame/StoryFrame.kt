@@ -11,14 +11,19 @@ import com.yonatankarp.reroll.story.scene.destination
 
 /** A step of the story a run is waiting on. Running one changes nothing: it says what happened and what is next. */
 sealed interface StoryFrame<out E : SystemEffect> : Frame {
-    /** What is still to happen, the first of [effects] next. */
-    class ApplyEffects<out E : SystemEffect>(effects: Effects<E>) : StoryFrame<E> {
-        // A goto lands only after everything else has happened, and only the last one lands, so the party never
-        // passes through a scene that something later overruled.
-        val effects: Effects<E> = Effects(
-            effects.all.filter { it.destination == null } +
-                effects.all.filter { it.destination != null }.takeLast(1),
-        )
+    /** What is still to happen, the first of [effects] next. Two that hold the same effects are equal. */
+    @ConsistentCopyVisibility
+    data class ApplyEffects<out E : SystemEffect> private constructor(val effects: Effects<E>) : StoryFrame<E> {
+        companion object {
+            // A goto lands only after everything else has happened, and only the last one lands, so the party never
+            // passes through a scene that something later overruled.
+            operator fun <E : SystemEffect> invoke(effects: Effects<E>): ApplyEffects<E> = ApplyEffects(
+                Effects(
+                    effects.all.filter { it.destination == null } +
+                        effects.all.filter { it.destination != null }.takeLast(1),
+                ),
+            )
+        }
     }
 
     data class EnterScene(val scene: Scene.Id) : StoryFrame<Nothing>
@@ -28,11 +33,21 @@ sealed interface StoryFrame<out E : SystemEffect> : Frame {
 
     /**
      * Waits under the rule system's frames for [encounter] to end. [effects] is what the choice that started it
-     * still had to do, in the order written: how the encounter ended decides whether any of it happens.
+     * still had to do, in the order written: how the encounter ended decides whether any of it happens. Two that
+     * wait for the same encounter with the same still to do are equal.
      */
-    class AfterEncounter<out E : SystemEffect>(val encounter: Encounter.Id, effects: List<StoryEffect<E>>) :
-        StoryFrame<E> {
-        val effects: List<StoryEffect<E>> = effects.toList()
+    @ConsistentCopyVisibility
+    data class AfterEncounter<out E : SystemEffect> private constructor(
+        val encounter: Encounter.Id,
+        val effects: List<StoryEffect<E>>,
+    ) : StoryFrame<E> {
+        companion object {
+            /** The wait, with [effects] kept as they are now whatever becomes of the list given. */
+            operator fun <E : SystemEffect> invoke(
+                encounter: Encounter.Id,
+                effects: List<StoryEffect<E>>,
+            ): AfterEncounter<E> = AfterEncounter(encounter, effects.toList())
+        }
     }
 
     /**

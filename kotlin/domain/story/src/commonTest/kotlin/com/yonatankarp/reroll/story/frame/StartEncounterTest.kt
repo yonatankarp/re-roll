@@ -17,12 +17,14 @@ import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.start
 import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.testing.d6.D6Frame
 import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private val AFTER = listOf(setFlag("after"), setFlag("later"))
+private val NOTHING = emptyList<StoryEffect<Nothing>>()
 
 /**
  * One encounter started where a story of the ford stands, with the player's luck: what the rule system is told
@@ -141,7 +143,7 @@ class StartEncounterTest {
         val ford = ford()
         val stories = fordStories()
         val expected = STARTED.associate { row ->
-            val wait = if (row.waits) listOf(Encounter.Id(row.encounter) to emptyList<Nothing>()) else emptyList()
+            val wait = listOfNotNull(StoryFrame.AfterEncounter(Encounter.Id(row.encounter), NOTHING).takeIf { row.waits })
             row.name to Came(row.made, emptyList(), wait)
         }
 
@@ -163,7 +165,7 @@ class StartEncounterTest {
         val ford = ford()
         val stories = fordStories()
         val expected = STARTED.associate { row ->
-            val then = if (row.waits) Encounter.Id(row.encounter) to AFTER else AFTER
+            val then = if (row.waits) StoryFrame.AfterEncounter(Encounter.Id(row.encounter), AFTER) else frameOf(AFTER)
             row.name to Came(row.made, emptyList(), listOf(then))
         }
 
@@ -199,7 +201,7 @@ class StartEncounterTest {
         )
         val expected = fights.map { (encounter, outcome, blow) ->
             val events = listOf(encounterStarted(encounter)) + between.getValue(blow) + toldEnded(encounter, outcome)
-            val wait = listOf(Encounter.Id(encounter) to AFTER)
+            val wait = listOf(StoryFrame.AfterEncounter(Encounter.Id(encounter), AFTER))
             listOf(
                 Came(Made(events, emptyList()), emptyList(), wait),
                 Came(Made(events, ROUND_ASK_ROUND_CAME), emptyList(), wait),

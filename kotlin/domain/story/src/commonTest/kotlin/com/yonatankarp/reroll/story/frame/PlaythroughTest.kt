@@ -128,7 +128,7 @@ private val TURNS = mapOf(
                 log(checkResolved("mixed"), resourceAdjusted("rope", 0), entered("far")),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
-        Turn(log(entered("road")), StoryDecision.Ending),
+        Turn(log(entered("road")), TheEnd),
     ),
     "a won fight said to be won" to listOf(
         Turn(
@@ -140,7 +140,7 @@ private val TURNS = mapOf(
             at("tollgate", "0"),
         ),
         Turn(log(entered("far")), at("far", "0", "hunt", "2", "rats", "4")),
-        Turn(log(entered("road")), StoryDecision.Ending),
+        Turn(log(entered("road")), TheEnd),
     ),
     "beaten" to listOf(
         Turn(
@@ -160,7 +160,7 @@ private val TURNS = mapOf(
         Turn(
             log(flagSet("fought", true)) +
                 log(encounterStarted("keeper"), toldEnded("keeper", Encounter.Outcome.Defeat)),
-            StoryDecision.DeadEnd,
+            NoWayOn,
         ),
     ),
     "beaten by the mob, the rats, the ghost and the wolves" to listOf(
@@ -259,7 +259,7 @@ private val TURNS = mapOf(
                 log(checkResolved("hit"), flagSet("dry", true), entered("far")),
             at("far", "0", "hunt", "2", "rats", "4"),
         ),
-        Turn(log(entered("road")), StoryDecision.Ending),
+        Turn(log(entered("road")), TheEnd),
     ),
     // </turns>
 )

@@ -1,8 +1,13 @@
 package com.yonatankarp.reroll.story.scene
 
+import com.yonatankarp.reroll.story.fixtures.CLEAR
+import com.yonatankarp.reroll.story.fixtures.LoadedDice
+import com.yonatankarp.reroll.story.fixtures.RAIN
+import com.yonatankarp.reroll.story.fixtures.STORM
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.refusal
+import com.yonatankarp.reroll.story.fixtures.theWeather
 import com.yonatankarp.reroll.story.fixtures.variantId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,5 +73,24 @@ class VariantTest {
         assertEquals(expectedCount, actualCount)
         assertSame(expectedFirst, actualFirst)
         assertSame(expectedSecond, actualSecond)
+    }
+
+    // The weather: clear weighs 1, rain 3 and a storm 2, so the die is rolled once below 6, and 0 is clear, 1 to 3
+    // rain, 4 and 5 a storm.
+    @Test
+    fun `a roll below the sum of the weights picks the option it lands in`() {
+        // Given
+        val weather = theWeather()
+        val expected = mapOf(0 to CLEAR, 1 to RAIN, 2 to RAIN, 3 to RAIN, 4 to STORM, 5 to STORM)
+        val expectedAsked = List(6) { listOf(6) }
+
+        // When
+        val dice = expected.keys.map { LoadedDice(it) }
+        val actual = expected.keys.zip(dice).associate { (face, die) -> face to weather.rolled(die).effects.all }
+        val actualAsked = dice.map { it.asked }
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedAsked, actualAsked)
     }
 }

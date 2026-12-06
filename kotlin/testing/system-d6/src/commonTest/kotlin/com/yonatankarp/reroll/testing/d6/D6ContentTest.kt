@@ -39,6 +39,35 @@ class D6ContentTest {
         assertEquals(expected, actual)
     }
 
+    // What an encounter names is its foes, each as often and in the order it lists them.
+    @Test
+    fun `an encounter names its foes`() {
+        // Given
+        val roadside = D6Encounter(
+            Encounter.Id("roadside"),
+            listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/wolf")),
+        )
+        val expected = listOf(id("d6-base:foe/wolf"), id("d6-base:foe/bandit"), id("d6-base:foe/wolf"))
+
+        // When
+        val actual = roadside.references
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `gaining luck names no content`() {
+        // Given
+        val expected = emptyList<ContentId>()
+
+        // When
+        val actual = GainLuck(2).references
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // GainLuck's amount and HasLuck's atLeast are both 1 or more.
     @Test
     fun `luck is counted from one`() {

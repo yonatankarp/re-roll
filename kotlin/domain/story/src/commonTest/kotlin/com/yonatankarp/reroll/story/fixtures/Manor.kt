@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.StoryEffect
@@ -62,6 +63,7 @@ internal fun manor(
             ),
         ),
         secrets, emptyList(), emptyList(), emptyList(),
+        Party(),
     ),
 )
 

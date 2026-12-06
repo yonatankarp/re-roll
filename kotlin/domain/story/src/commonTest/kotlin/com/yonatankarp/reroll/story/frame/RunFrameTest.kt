@@ -271,7 +271,7 @@ class RunFrameTest {
         val stories = manorStories()
         val rules = d6Rules()
         val expected =
-            ROWS.associate { it.name to Came(it.made, it.events, listOfNotNull(it.setsOff.ifEmpty { null })) }
+            ROWS.associate { it.name to Came(it.made, it.events, listOfNotNull(it.setsOff.ifEmpty { null }?.let(::frameOf))) }
 
         // When
         val actual = ROWS.associate { row ->
@@ -291,7 +291,7 @@ class RunFrameTest {
         val manor = manor()
         val stories = manorStories()
         val rules = d6Rules()
-        val expected = ROWS.associate { it.name to Came(it.made, it.events, listOf(listOf(AFTER) + it.setsOff)) }
+        val expected = ROWS.associate { it.name to Came(it.made, it.events, listOf(frameOf(listOf(AFTER) + it.setsOff))) }
 
         // When
         val actual = ROWS.associate { row ->
@@ -311,7 +311,7 @@ class RunFrameTest {
         val stories = manorStories()
         val frame = StoryFrame.ApplyEffects(effects(goto("attic")))
         val from = listOf("fresh", "busy", "ended")
-        val expected = List(3) { Came(null, emptyList(), listOf(sceneId("attic"))) }
+        val expected = List(3) { Came(null, emptyList(), listOf(StoryFrame.EnterScene(sceneId("attic")))) }
 
         // When
         val actual = from.map { came(manor.run(frame, stories.getValue(it), d6Rules(), LoadedDice())) }
@@ -359,7 +359,7 @@ class RunFrameTest {
         )
         val toll = Made(paid, listOf(Wanted.Run(Gate.Raise), Wanted.Waiting(winch, Winch), Wanted.Run(Gate.Lower)))
         val expected =
-            List(2) { listOf(Came(toll, emptyList(), emptyList()), Came(toll, emptyList(), listOf(listOf(AFTER)))) }
+            List(2) { listOf(Came(toll, emptyList(), emptyList()), Came(toll, emptyList(), listOf(frameOf(listOf(AFTER))))) }
 
         // When
         val actual = stories.map { story -> frames.map { came(manor.run(it, story, TollRules, LoadedDice())) } }

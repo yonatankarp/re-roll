@@ -52,7 +52,7 @@ private fun checked(
     result: List<StoryEffect<GainLuck>>,
     rolls: List<Dice.Roll>,
 ) = Checked(
-    answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(result)), rolls,
+    answer, story, seed, Came(Made(told, emptyList()), listOf(checkResolved(outcome)), listOf(frameOf(result))), rolls,
 )
 
 // Checks resolved by the d6 system. The leap from the road is answered by its id: a choice with an id has no place.
@@ -280,7 +280,7 @@ class ResolveCheckTest {
                 Came(
                     Made(listOf(GM_OPPORTUNITY, luckChanged(-1)), frames),
                     listOf(checkResolved(row.outcome)),
-                    listOf(row.result),
+                    listOf(frameOf(row.result)),
                 )
             }
         }

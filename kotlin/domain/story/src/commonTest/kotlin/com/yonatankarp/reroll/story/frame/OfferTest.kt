@@ -64,14 +64,14 @@ class OfferTest {
             "everything open" to atTheGate(LAMPLIGHT, KNOCK, PRY, WAIT, FORCE, LEAVE),
             "everything shut but two" to atTheGate(SHUT, KNOCK, LEAVE),
             "ended at the gate" to atTheGate(SHUT, KNOCK, PRY, LEAVE),
-            "in the yard" to StoryDecision.DeadEnd,
+            "in the yard" to NoWayOn,
             "in the yard, lit" to inTheYard(CROSS),
             "in the yard, gold" to inTheYard(DIG),
             "in the yard, lit, gold" to inTheYard(CROSS, DIG),
-            "ended in the yard" to StoryDecision.DeadEnd,
-            "on the road" to StoryDecision.Ending,
-            "on the road, lit" to StoryDecision.Ending,
-            "ended on the road" to StoryDecision.Ending,
+            "ended in the yard" to NoWayOn,
+            "on the road" to TheEnd,
+            "on the road, lit" to TheEnd,
+            "ended on the road" to TheEnd,
         )
 
         // When
@@ -266,21 +266,21 @@ class OfferTest {
         )
         val expected = mapOf(
             "knock, then stuck in the dark" to
-                listOf(Turn(log(flagSet("knocked", true), entered("yard")), StoryDecision.DeadEnd)),
-            "pry" to listOf(Turn(log(oilSpent, entered("yard")), StoryDecision.DeadEnd)),
+                listOf(Turn(log(flagSet("knocked", true), entered("yard")), NoWayOn)),
+            "pry" to listOf(Turn(log(oilSpent, entered("yard")), NoWayOn)),
             "wait for dusk past the clock's end, then go" to listOf(
                 Turn(log(clockAdvanced("dread", 1)), waiting),
                 Turn(log(clockAdvanced("dread", 2)), waiting),
                 Turn(log(clockAdvanced("dread", 3)), waiting),
                 Turn(log(clockAdvanced("dread", 3)), waiting),
                 Turn(log(flagSet("knocked", true), entered("yard")), inTheYard(CROSS)),
-                Turn(log(entered("road")), StoryDecision.Ending),
+                Turn(log(entered("road")), TheEnd),
             ),
             "lit all the way home" to listOf(
                 Turn(log(oilSpent, entered("yard")), inTheYard(CROSS)),
-                Turn(log(entered("road")), StoryDecision.Ending),
+                Turn(log(entered("road")), TheEnd),
             ),
-            "dig out" to listOf(Turn(log(entered("road")), StoryDecision.Ending)),
+            "dig out" to listOf(Turn(log(entered("road")), TheEnd)),
         )
 
         // When

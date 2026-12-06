@@ -2011,8 +2011,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
-(section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19) and
-slice 14 (section 20).
+(section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19),
+slice 14 (section 20) and slice 15 (section 21).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2265,6 +2265,11 @@ became `made` and `events`; the order "the system's first" is the type's contrac
   a `StoryFrame`"; slice 8's "the test driver folds the end of an encounter with a type test" (test half).
 
 #### 15. story: what a run reads of an adventure at its start
+
+**Built: section 21, which says where it differs from the lines below** (`opening` is an extension in `story.frame`
+and lists its frames in the order they run, the last variant's first; `D6Encounter` names its foes now; `Condition`
+gets no equality, since nothing that waits on a stack holds one; `Adventure.references` lists the ends of encounters
+in the order the encounters are listed, also where TS does not).
 
 - Module `domain/story`, packages `adventure`, `scene`, `frame`.
 - `Adventure.of` takes the `Party`; `Adventure.party`.
@@ -2545,7 +2550,7 @@ became `made` and `events`; the order "the system's first" is the type's contrac
 | `@Serializable`, serializers, names to classes (2) | 25 to 29: each adapter's typed seam |
 | `ContentEntry` (2) | 13 (built: `kernel.content.ContentEntry`, read by `Library.of`) |
 | `Content`, `SystemContext`, `RunSetup.content` (2) | not built (9) |
-| `Encounter.references`, `SystemEffect.references` (2, 8) | 15, with their first reader, `Adventure.references` (19: slice 13 had none); checked in 26, which hands them to `Library.of` as what the adventure's plugin names |
+| `Encounter.references`, `SystemEffect.references` (2, 8) | 15 (built, 21): read by `Adventure.references`; checked in 26, which hands them to `Library.of` as what the adventure's plugin names |
 | d6 `Foe`, `Trick` (2) | 27 |
 | `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
@@ -2574,15 +2579,15 @@ became `made` and `events`; the order "the system's first" is the type's contrac
 | zod defaults supplied by the adapter (6) | 26 |
 | failed constructions and `Int` as issues (6) | 26 |
 | scene `art`, `AssetPath`, "missing asset" (6, 8) | Later (UI) |
-| `Npc.statsId` (6, 8) | 15 |
+| `Npc.statsId` (6, 8) | 15 (built, 21) |
 | `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
-| variant option ids, `story.variants` (6, 7) | not ported (15) |
-| the party (6, 13) | 15, 17 |
+| variant option ids, `story.variants` (6, 7) | not ported (15, 21) |
+| the party (6, 13) | 15 (built, 21: `Adventure.party`), 17 (its first reader in main code) |
 | "must be a list", "file is required", findings rendered (8) | 26 |
 | the check against the system's schema (8) | 26, 27 |
 | blank result name (8, validator) | 26 |
-| value equality of `Condition`, `Effects`, `ApplyEffects` (7, 9) | 15 |
-| the copy of the variants (7, 9, 11) | 15 |
+| value equality of `Condition`, `Effects`, `ApplyEffects` (7, 9) | 15 (built, 21: `Effects`, `StoryFrame.ApplyEffects`, `AfterEncounter`). `Condition`: not built; no frame holds one and nothing compares one, so whoever first does adds it; none planned |
+| the copy of the variants (7, 9, 11) | 15 (built, 21: seen through `opening`) |
 | dice handed to a system effect (9) | 9, 18 |
 | first behaviour pin of `startEncounter`'s `options`, `state` and `dice` and of `applyEffect`'s `state` and `dice` (15) | 18: the `Rules` adapter over a `GameSystem`, tested with a system that reads its state and the options, so a wrong state or wrong options is seen. d6 reads neither and cannot show it |
 | first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | 20: the loop's test system reads them, and the test compares the rolls |
@@ -2597,7 +2602,7 @@ became `made` and `events`; the order "the system's first" is the type's contrac
 | enter the start scene before asking (11, validator) | 17, 18 |
 | `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field went in 14 (20) |
 | a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (the stack holds only that) |
-| `Adventure.of` takes the `Party` (13) | 15 |
+| `Adventure.of` takes the `Party` (13) | 15 (built, 21) |
 | the loop folds `EncounterEnded` into the story (13) | 16 |
 | `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 |
 | `direct` on a dice answer at or above the total weight (13, fix round) | 18: the step's real dice cannot give one; stays a deliberate difference |
@@ -2657,7 +2662,13 @@ became `made` and `events`; the order "the system's first" is the type's contrac
 | `settle` keeps "the system's first" on each path, with a test that fails when the two are swapped (20, validator round) | 18: `settle` folds `made.events` before the result's events and pushes `made.next` above the result's frames. Three tests, one a path: a check (a system event and `CheckResolved`; a system frame and the result's frame), an effect (a system frame and what was still to happen), the start of an encounter (a system frame and the story's wait) |
 | the director's frame after a GM opportunity (20, validator round) | 18: read off `made.events` and pushed under the result's frames, with a test that sees it above them |
 | the `Rules` adapter hands the step's dice (20, validator round) | 18: a test where a system effect rolls and exactly one roll is logged |
-| `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15: real types once the story's frames have equality |
+| `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
+| `Adventure.party` and `opening` have no reader in main code (21) | 17: `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
+| `Adventure.references` has no reader in main code (21) | 26: handed to `Library.of` as `named` under the adventure's plugin. Until then `AdventureContentTest` pins it |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16: `Stacked.Story(frame)` compares by value. Until then every story test that compares a `Came` reads it |
+| a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26: decides whether to keep that. `AdventureResult.Refused` has findings only; to keep it the references would be read off the parts before `Adventure.of` |
+| the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
+| every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
 | `filterIsInstance<StoryEffect.Goto>` and `it is StoryEffect.Goto` in `StoryFrame.kt` and `Reachability.kt`: a type test over a sealed type (20, validator round) | built in the validator round of 14: `StoryEffect.destination`, one exhaustive `when` |
 
 Could not place, because each waits on something no slice here brings:
@@ -4484,3 +4495,267 @@ FAIL, one must-fix, two findings and notes; all taken.
    destinations, the first only, the last only.
 
 Story 114 tests (was 113); kernel 75, d6 19.
+
+## 21. Slice 15 in detail
+
+What a run reads of an adventure at its start: the party, the opening frames, the content it names; and value
+equality for what waits on a stack. `domain/story`, with one member each on the kernel's `Encounter` and
+`SystemEffect` and on d6's implementers. One oracle, `slice15/oracle-caravan.ts` (156 lines; output
+`oracle-caravan.out`, 163 lines), over an adventure of its own, the caravan.
+Scratchpad: `/private/tmp/claude-501/s/881077021664/scratchpad/slice15/`.
+
+### What was built
+
+```kotlin
+// kernel.encounter, kernel.system
+interface Encounter { val id: Id; val references: List<ContentId> }
+interface SystemEffect { val references: List<ContentId> }
+
+// testing.d6
+class D6Encounter            // references = foes
+data class GainLuck          // references = emptyList()
+
+// story.scene
+class Npc(id, attitude, knows, val statsId: ContentId?)
+class Variant<E> { fun rolled(dice: Dice): Option<E> }
+@ConsistentCopyVisibility data class Effects<out E> private constructor(val all: List<StoryEffect<E>>)
+                             // Effects(list) is the companion's invoke, which copies
+
+// story.frame
+sealed interface StoryFrame<out E> {
+    @ConsistentCopyVisibility data class ApplyEffects<out E> private constructor(val effects: Effects<E>)
+    @ConsistentCopyVisibility data class AfterEncounter<out E> private constructor(val encounter: Encounter.Id, val effects: List<StoryEffect<E>>)
+}                            // ApplyEffects(effects) and AfterEncounter(encounter, effects) are each companion's invoke
+fun <E : SystemEffect> Adventure<E, *, *, *>.opening(dice: Dice): List<StoryFrame<E>>
+
+// story.adventure
+class Adventure<E, P, C, N> {
+    val party: Party
+    val references: List<ContentId>
+    companion { fun of(outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters, party: Party) }
+}
+internal fun contentNamedBy(effects: Effects<*>): List<ContentId>      // NamedBy.kt
+```
+
+- **The party.** `Adventure.of` takes a `Party` and the adventure keeps it. There is nothing to find against one:
+  a `Party` cannot be built wrong (slice 8), so TS's three complaints about `party` are refusals of its
+  constructor, which slice 26 turns into issues like any failed construction (14.4).
+- **The opening.** `opening(dice)` rolls once for each variant, in the order the adventure lists them, below the
+  sum of that variant's weights (`Variant.rolled`), and gives a frame of the rolled option's effects for each, then
+  the entry of the start scene. The list is in the order the frames run, the first one listed first, as
+  `StoryResult.frames` is: the last variant's frame, back to the first's, then the entry. TS builds the stack
+  `[enterScene, ...variantFrames]` and runs it from the end.
+- **What it names.** `Adventure.references` is `validateAdventure`'s `contentReferences`: each encounter's (as
+  listed, each as the system orders its own); the system's effects where a clock's threshold, a variant's option or
+  an encounter's end sets them off (clocks faction by faction, variants as listed, encounters as listed and each
+  won, lost, fled); each NPC's `statsId`; the system's effects in each choice of each scene, a check's results in
+  the order written. As often as named: nothing is dropped as a duplicate. It reuses `offstage()` and `branches`,
+  which the findings already walk in that order.
+- **Equality.** `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` are data classes. Their constructors are
+  private and the companion's `invoke` does what the constructor did (the copy; for a frame of effects, the goto
+  last and only the last one), so `copy` cannot get round it and no call site changed. A frame of effects is equal
+  to another after that reordering: where a goto was written makes no other frame.
+
+Packages, derived from the imports after the change (`slice15/job2/packages.out`). The kernel's, with one new edge,
+`encounter -> content`, and no cycle:
+
+```
+actor, dice, frame, version -> (nothing)
+plugin    -> version
+content   -> plugin
+encounter -> content
+decision  -> actor, frame
+event     -> actor, encounter
+check     -> decision, event, frame
+system    -> actor, check, content, decision, dice, encounter, event, frame, plugin, version
+selection -> plugin, system, version
+library   -> content, plugin, selection
+```
+
+The story's, with one new edge, `adventure -> party`, and no cycle:
+
+```
+scene, party -> (nothing)
+state     -> scene
+finding   -> scene
+adventure -> finding, party, scene, state
+frame     -> adventure, scene, state
+```
+
+Of the kernel, `story.scene` now also reads `content` and `dice`, and `story.adventure` reads `content`.
+
+### Callers changed
+
+| Caller | Change |
+|---|---|
+| `Adventure.of`'s callers (the story's fixtures `adventure`, `storyOf`, `manor`, `ford`, `gatehouse`; five places in `AdventureTest`, one in `ReachabilityTest`) | pass a `Party()` last; `adventure(…)` takes one |
+| `Npc(…)`'s callers (`npc`, `npcAt`, `NpcTest`, `AdventureTest`) | pass `null` for `statsId` |
+| `Effects(…)`, `StoryFrame.ApplyEffects(…)`, `StoryFrame.AfterEncounter(…)` | none: the call is the companion's `invoke` |
+| `Adventure.kt` | `startScene` and `variants` are internal, for `opening` |
+| `D6Encounter`, `GainLuck`; the story's test effect `Toll` | say what they name |
+| `plugins/dnd` (other branch) | every `Encounter` and `SystemEffect` there must add `references` (below) |
+
+### Where the plan and the TS disagreed or the plan was open, and what was decided
+
+1. **The order of the opening frames.** The plan reads as the variants' frames in order and then the entry. TS
+   runs the last variant's frame first (the stack runs from its end): for the caravan from seed `wind` its events
+   are the cargo's, the guard's, the weather's, then the entry. That is seen when two variants move one resource
+   (the salt takes 5 water of 2 and the rain then adds 1: water 1; the other way round it would be 0). `opening`
+   lists the frames in the order they run, so slice 17 pushes them last first like any result's frames.
+2. **`opening` is not a member of `Adventure`.** `story.frame` reads `story.adventure`, so a member returning
+   `StoryFrame` would close a cycle. It is an extension in `story.frame`, beside `run` and `offer`. The roll itself
+   is `Variant.rolled(dice)`, a member of the variant (rule 8).
+3. **`D6Encounter` names its foes now**, not "nothing until slice 27": it already holds them, and TS d6 has
+   `references: (encounter) => encounter.foes`. `GainLuck` names nothing, as in TS.
+4. **`Condition` gets no equality.** The plan lists it under "what waits on a stack", but no frame holds a
+   condition and nothing compares one; rule 5. (14.4.)
+5. **The ends of encounters whose ids read as numbers.** TS keeps them in an object keyed by id, and JavaScript
+   lists such keys first, smallest first: encounters listed `10`, `b`, `2` give their ends' references as `2`, `10`,
+   `b` (oracle). Kotlin lists them as the encounters are listed. A deliberate difference: only the order of the
+   list differs, so only the order of the findings `Library.of` gives for such an adventure. No encounter under
+   `plugins/adventures` or `tests/fixtures` has such an id.
+6. **A refused adventure names nothing.** TS returns `contentReferences` beside the issues; Kotlin has them on the
+   built adventure only. Slice 26 decides (14.4).
+7. **`Npc.statsId` keeps its TS name**, as the plan writes it.
+8. **Equality is the data class's**, with the constructor private and `invoke` in its place, not a hand-written
+   `equals`: no type test in main code, and `copy` is as private as the constructor.
+9. **`Turn.then` and `offered(StoryDecision)`** (test sources) are a sealed `Put`: `Offered`, `TheEnd`, `NoWayOn`.
+   `Came.frames` holds the frames themselves; a test spells a frame of effects `frameOf(effects)`.
+
+### Deliberate differences from the TS
+
+- Point 5: the order of the references of encounter ends for ids that read as numbers.
+- Point 6: no references from a refused adventure.
+- Not ported, as planned: a variant option's `id` and `story.variants`.
+
+### Rule 5: readers
+
+Nothing here is pinned by the compiler alone; each has a behaviour test through main code, and three wait for
+their reader in main code (14.4):
+
+| Member | Reader in main code | Behaviour test now |
+|---|---|---|
+| `Encounter.references`, `SystemEffect.references`, `Npc.statsId`, `contentNamedBy` | `Adventure.references` | `AdventureContentTest`; d6's `D6ContentTest` |
+| `Adventure.references` | 26 | `AdventureContentTest` |
+| `Adventure.party` | 17 | `AdventurePartyTest` |
+| `opening`, `Variant.rolled` | 17 | `OpeningTest`, `VariantTest` |
+| equality of `Effects`, `ApplyEffects`, `AfterEncounter` | 16 | `EffectsTest`, `StoryFrameTest`, and every test that compares a `Came` |
+
+### Oracle
+
+`oracle-caravan.ts` builds the caravan as documents, runs `validateAdventure` over them and `startRun` over the
+adventure that gives. The system is the d6 fixture with one story effect more (`d6:lure`, which names the foes it
+lures) and a `createRun` that rolls nothing and hands back the world dice, so every roll recorded is a variant's.
+
+| Rows | What |
+|---|---|
+| 1 | the 24 references of the caravan, in order |
+| 1 | an adventure that names nothing: none |
+| 1 | encounters `10`, `b`, `2` (point 5) |
+| 10 | the opening by seed: the world dice's rolls, the option of each variant, the stack of `runStarted`, the events of settling it. Seeds `gate`, `oasis`, `mirage`, `well`, `wind`, `dune` give the weather's die each of its six faces |
+| 3 | the variants listed cargo, weather, guard |
+| 2 | no variants: only the entry, nothing rolled |
+| 3 | the weather alone |
+| 2 | a party of two that names one companion; the game's own party |
+
+The tests use the references row, seeds `wind`, `gate` and `mirage`, `oasis` with the cargo first, `oasis` with no
+variant, the six faces of the weather, and the party of two.
+
+### Tests
+
+Kernel 75, story 128 (was 114), d6 21 (was 19). Each new test is one scenario in the caravan's words; the two
+tables are a die's faces and the ways two values can differ.
+
+| File (lines) | Tests |
+|---|---|
+| `frame/OpeningTest.kt` (124) | `a run opens with what each variant rolled and then enters the start scene`; `another seed opens on another world`; `the variants are rolled for in the order the adventure lists them`; `an adventure whose world never differs only enters its start scene and rolls nothing`; `an adventure keeps its variants when the callers list changes`. Each compares the frames and the rolls made |
+| `adventure/AdventureContentTest.kt` (32) | `an adventure names the rule systems content in the order it comes to it` |
+| `adventure/AdventurePartyTest.kt` (32) | `an adventure sets out with the party it was given` |
+| `scene/VariantTest.kt` | `a roll below the sum of the weights picks the option it lands in`: the weather's six faces, and the die asked once below 6 |
+| `scene/EffectsTest.kt` | `effects are the same when the same things happen in the same order`; `effects differ when something else happens or in another order` |
+| `frame/StoryFrameTest.kt` | `two frames of the same effects are the same frame`; `a frame of effects is told apart by what happens and not by where its goto was written`; `two waits for the same encounter with the same still to do are the same frame`; `a wait differs from one for another encounter or with something else still to do` |
+| d6 `D6ContentTest.kt` | `an encounter names its foes`; `gaining luck names no content` |
+
+Fixtures: `Caravan.kt` (135 lines: the caravan, its three variants and their options by name, `foe`, `lure`,
+`worldDice`) and `Lure.kt`. Every carried story test that compares a `Came` now compares the frames themselves.
+
+### Mutation pass
+
+One mutant at a time in the worktree, the file restored after its build, one build at a time, `gtimeout 10m` each,
+`:domain:story:jvmTest` (and `:testing:system-d6:jvmTest` for the own list). Runner `slice15/mut.py`; lists
+`job2/own.py` and `job2/carried.py`; verdicts, each with the tests that kill it as the JUnit XML names them, in
+`job2/own.out`, `job2/carried.out` and `job2/carried-survivors.out` (earlier passes kept as `own.first.out` and
+`own.second.out`). The validator round of slice 14 is `job1/list.json` and `job1/mut.out`: 11 of 11 killed.
+
+**Own: 93 mutants, 93 killed.**
+
+- `Adventure.references`, 33: each of its four parts dropped; three pairs of parts swapped and the scenes put
+  first; the whole list reversed, sorted, each name once; each part reversed, its first only, without its first,
+  each name once; the encounters reversed with their foes kept, the foes reversed in each, one foe of each, the
+  first encounter only; the NPCs, the scenes, the choices, the branches reversed; the first choice of each scene,
+  the first branch of each choice. The party replaced by the game's own; the variants not copied, and dropped.
+- `contentNamedBy`, 6: a system effect naming nothing; the effects reversed, the first only, the last only; one
+  name of each effect; each name twice.
+- `opening`, 14: the frames in the order rolled; the last variant rolled first; the entry first, missing, twice;
+  no variant, the first only, without the first, without one frame; each variant rolled twice, never rolled, the
+  first option whatever the roll; another scene entered.
+- `Variant.rolled`, 12: below one more than the weights, below the number of options, below the heaviest; rolled
+  twice; `<= 0`, `< -1`; the last that fits; the options sorted lightest first, heaviest first, read backwards;
+  every weight one; always the first.
+- `Effects`, 5 and `StoryFrame`, 12: no value equality (each of the three classes); the list not copied, reversed,
+  each once, emptied; `Effects` allowed empty; the six ways to get a frame's goto wrong.
+- d6, 4: an encounter naming nothing, its foes backwards, each foe once; `GainLuck` naming something.
+
+**Three gaps, found by the first two passes and closed in the fixture** (the oracle was run again each time):
+"each name once" lived for the offstage effects and for the NPCs, and "one name of each effect" lived, since no
+name came twice in those two places and no effect named two foes. The ambush's flight now lures the scout a second
+time, the porter is one more of what the guide is, and reading the sky lures two foes with one effect. The second
+pass then let "the NPCs reversed" live, because guide, rival, guide reads the same backwards; the porter now stands
+before the rival.
+
+**Carried: 524 mutants, 509 killed, 12 equivalent, 3 that do not compile.** Every entry of
+`slice8/mut-7b-carried.json`, `slice8/mut8.json`, `slice8/mut8-rerun.json`, `rs/M-story.json` (the restructuring
+pass) and slice 14's carried list for `Adventure.kt` (478), `Reachability.kt` (16), `Variant.kt` (13),
+`StoryFrame.kt` (7), `StoryEffect.kt` (7), `Effects.kt` (2) and `Npc.kt` (1) whose text still stands exactly once in
+the file. `NamedBy.kt` has no entry in those lists.
+
+- **Two more gaps, found and closed.** Five entries whose text now also matches the new `references` line lived at
+  first. Three were real: the scenes without the first, without the last, and each scene's choices without the
+  first. The caravan's first scene, its first choices and its last scene named nothing. The inn and "Set out" now
+  lure something and the well is no longer listed last; all three are killed (`carried-survivors.out`).
+- The 12 equivalent: `scenes.distinct()` and `choices.distinct()` in `references` (no scene or choice object is
+  listed twice by a built adventure's fixtures, and two equal by identity are one); `findLast` for `find` over
+  scenes and over encounters (a built adventure has each id once); three comparisons of ids ignoring case (a slug
+  has no upper case); the NPCs reversed, sorted by attitude, and distinct by id before `associate` in `begin` (a
+  map, each id once); the resources that start at 0 left out of the story (a resource the story has not heard of
+  reads 0); a scene's exits without the scene itself (a loop reaches nothing new).
+- The 3 that do not compile: `ResolveChoice` as a plain class under `@ConsistentCopyVisibility` (as in slices 11
+  and 14), and two of the restructuring pass that name `factions` and a two-parameter `Choice.Check`, which the
+  class no longer has.
+- **Not run: 77** (`job2/carried-gone.json`): entries whose text no longer stands in the file as spelt. 44 of
+  `Adventure.kt` are of lines later slices rewrote (the findings are now one function for each check); 18 of
+  `StoryFrame.kt` and 15 of `Effects.kt` are of the public constructors this slice replaced, and their mutants are
+  in the own list respelt (not copied, reversed, each once, the goto's six).
+- The full carried list ran before the last change to the caravan; after it only the 15 that had lived were run
+  again. That change adds names to a test fixture and touches no main code.
+
+Not mutated: the kernel's two interface members and `Npc.statsId` (declarations; their reader `references` is);
+the generated `equals` beyond removing `data`; the lists carried for files this slice did not change.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 16 | `Stacked.Story(frame)` compares by the frames' equality built here. |
+| 17 | `Game.opening`: the companions from `Adventure.party`, then the system's setup, then `Adventure.opening(world dice)`, pushed last first. |
+| 26 | `Adventure.references` to `Library.of` as `named`; whether a refused adventure's references are still checked; `Party`'s refusals as issues. |
+
+### For the D&D track, when it merges this
+
+- `Encounter` and `SystemEffect` each have `val references: List<ContentId>`: every implementer under `plugins/dnd`
+  must say what content it names (an encounter its monsters; an effect what its arguments name), or an empty list.
+  The compiler finds each one.
+- `kernel.encounter` now reads `kernel.content`.
+- An NPC's `statsId` is a `ContentId` of the system's content, held to the adventure plugin's requirements like any
+  reference.
+- Nothing else of the seam changed.

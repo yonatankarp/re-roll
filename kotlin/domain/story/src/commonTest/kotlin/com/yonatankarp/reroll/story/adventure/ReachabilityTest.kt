@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
 import com.yonatankarp.reroll.story.fixtures.unreachable
 import com.yonatankarp.reroll.story.fixtures.variant
+import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Effects
@@ -55,6 +56,7 @@ private fun story(
         Adventure.of(
             D6, sceneId(startScene), mapOf(resourceId("gold") to 1), scenes, emptyList(), factions, emptyList(),
             variants, beats, encounters,
+            Party(),
         ),
     )
 }

@@ -78,6 +78,7 @@ import com.yonatankarp.reroll.story.frame.StoryFrame
 import com.yonatankarp.reroll.story.frame.offer
 import com.yonatankarp.reroll.story.frame.offered
 import com.yonatankarp.reroll.story.frame.run
+import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Bounds
 import com.yonatankarp.reroll.story.scene.Choice
@@ -476,6 +477,7 @@ class AdventureTest {
                 Adventure.of(
                     D6, sceneId("hall"), emptyMap(), listOf(hall, scene("attic")), emptyList(), emptyList(),
                     emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
+                    Party(),
                 ),
             )
         }
@@ -547,6 +549,7 @@ class AdventureTest {
                 Adventure.of(
                     D6, sceneId("hall"), mapOf(resourceId("gold") to 0), scenes, listOf(npc("hale")),
                     listOf(faction("house", clock("dread"))), emptyList(), emptyList(), emptyList(), NO_ENCOUNTERS,
+                    Party(),
                 ),
             )
         }
@@ -581,6 +584,7 @@ class AdventureTest {
                 ),
                 listOf(npc("elder", "goblin-pact")), emptyList(), listOf(secret("goblin-pact", "road", "village")),
                 emptyList(), emptyList<Beat<Nothing>>(), listOf(encounter("roadside")),
+                Party(),
             )
         }
         val dread = Clock(clockId("rising-dread"), 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))))
@@ -619,13 +623,14 @@ class AdventureTest {
                     scene("doors-seal"),
                     scene("escape"),
                 ),
-                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")))),
+                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")), null)),
                 listOf(faction("the-house", dread)),
                 listOf(
                     secret("buried-letter", "hallway", "cellar-door"),
                     secret("what-knocks", "cellar-door", "footsteps-above"),
                 ),
                 listOf(ghostMood), listOf(footsteps), NO_ENCOUNTERS,
+                Party(),
             )
         }
         val expected = listOf(null, null)
@@ -656,6 +661,7 @@ class AdventureTest {
             Adventure.of(
                 D6, sceneId("hall"), resources, scenes, npcs, emptyList(), secrets, emptyList(), emptyList(),
                 NO_ENCOUNTERS,
+                Party(),
             ),
         )
         val expectedOffered = Offered("scene:hall", ActorId.PLAYER, "A room", listOf("0" to "Climb"))
