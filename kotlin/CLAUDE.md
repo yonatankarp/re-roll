@@ -2,7 +2,7 @@
 
 A Kotlin Multiplatform rewrite of the game, self-contained in this folder so it can replace the TypeScript engine, plugins and Tauri app and let them be deleted. Compose Multiplatform is the UI. Saves are a clean break: nothing here loads TypeScript saves or keeps their event names.
 
-The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`.
+The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, and `architecture.md`, which draws the modules, packages, ports and their edges, built and planned.
 
 ## Layout
 
@@ -54,6 +54,8 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`.
 
 - One agent implements the slice from its section in the plan, runs its own mutation pass, commits and pushes.
 - A separate validator agent gets the code and these rules, not the implementer's conclusions. It judges every test by name, plants its own defects, runs its own oracle against the TypeScript, and reports PASS or FAIL. It changes nothing.
+- A slice that adds or changes a module, package, port or dependency edge updates `docs/architecture.md` in the same commit, with the sha its graph was derived from. A planned box the slice built moves to built.
+- The validator derives the import graph itself, from the `import` lines of every main source file, and compares it with `docs/architecture.md`. A difference the document does not record is a FAIL.
 - Findings are fixed in a follow-up commit, and the slice is done when the validator passes and a fresh `./gradlew check --rerun-tasks` is green.
 - A UI slice also sends screenshots of each screen it builds or changes.
 
