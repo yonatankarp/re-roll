@@ -60,6 +60,10 @@ val UNARMED_STRIKE = KnownAction.Id.UnarmedStrike
 val IRONCLAD_ID = requireNotNull(ContentId.parse("test:monster/ironclad"))
 
 val AVATAR_OF_DEATH = requireNotNull(ContentId.parse("srd52:monster/avatar-of-death"))
+val XORN = requireNotNull(ContentId.parse("srd52:monster/xorn"))
+val GUARD_CAPTAIN = requireNotNull(ContentId.parse("srd52:monster/guard-captain"))
+val APPARATUS = requireNotNull(ContentId.parse("srd52:monster/apparatus-of-the-crab"))
+val GIANT_FLY = requireNotNull(ContentId.parse("srd52:monster/giant-fly"))
 
 /** The Avatar of Death, whose Reaping Scythe adds 30 to hit. */
 val AVATAR = ActorId("avatar")
@@ -125,7 +129,9 @@ val ARENA_RULES = DndSystem(
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS,
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS +
+                (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
+                (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
         )
     ) {
         is Rulebook.Result.Built -> result.rulebook

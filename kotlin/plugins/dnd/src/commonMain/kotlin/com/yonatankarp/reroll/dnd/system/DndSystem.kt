@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -85,13 +86,15 @@ class DndSystem(private val rulebook: Rulebook) :
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
             )
             is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor))))
-            is TurnChoice.Use -> SystemResult(
-                events = listOf(Occurrence.Own(DndEvent.BudgetSpent(frame.actor, Actor.Budget.Part.Action))),
-                next = listOf(
-                    Next.Run(DndFrame.AttackRoll(frame.actor, frame.choice.action, frame.choice.target)),
-                    Next.Run(DndFrame.CheckCombatEnd),
-                ),
-            )
+            is TurnChoice.Use -> {
+                val attacker = state.actors.getValue(frame.actor)
+                val rolls = attacker.routineOf(frame.choice.action, rulebook)
+                    .map { Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target)) }
+                SystemResult(
+                    events = listOf(Occurrence.Own(DndEvent.BudgetSpent(frame.actor, Actor.Budget.Part.Action))),
+                    next = rolls + Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.AfterAction(frame.actor)),
+                )
+            }
         }
         is DndFrame.Move -> {
             val mover = state.actors.getValue(frame.actor)
@@ -110,6 +113,7 @@ class DndSystem(private val rulebook: Rulebook) :
             next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target))),
         )
         is DndFrame.KeepTheMiss -> SystemResult()
+        is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state)
         is DndFrame.ApplyHit -> SystemResult(
             events = state.hit(frame.attacker, frame.action, frame.target, frame.critical, frame.edge, rulebook, dice),
             next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
@@ -179,6 +183,15 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     private fun options(turn: TurnOf) = turn.choices.map { it.option }
+
+    /**
+     * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
+     * left with something that costs one, or somewhere to move.
+     */
+    private fun Actor.keepsActing(state: DndState): Boolean {
+        val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
+        return (canAct || squaresToMove(state, rulebook).isNotEmpty()) && !isDown && !isIncapacitated
+    }
 
     /** The attacks [actor] can make: none while it is Incapacitated. */
     private fun attacking(actor: Actor, state: DndState): List<TurnChoice> =

@@ -2062,6 +2062,63 @@ Owed by later slices (from D17a):
   `makeJudge(...).pressure`), written into `CombatStarted.partyShare` where Kotlin's fight start now writes null. D17b: Sneak Attack, `afterAction`, multiattack. D19: mastery. D21: riders,
   Concentration.
 
+Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17b.ts`/`.out` (and
+`oracle-dnd-d17a.ts` "R2" for the share) run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants
+`mutate-dnd-d17b.py`, outputs `mutate-dnd-d17b-*.out`):
+- What the oracle shows (TS `takeAction` with one attack chosen for the Xorn, the Guard Captain, the Apparatus of the
+  Crab, a goblin and the fighter; `afterAction` on fights set up by hand; `applyHit` in fights carrying their own
+  share; and both shipped encounters played to their end by a fixed script):
+  - One attack chosen spends the action and queues every attack its stat block's Multiattack makes, all at the
+    creature chosen (the routine its sentence prints for that attack, else its count of it; a character's one), then
+    `checkCombatEnd`, then `afterAction`.
+  - `afterAction` lets the turn go on while the creature is up and not Incapacitated and can afford something (an
+    action left and something costing one) or move; otherwise the turn of whoever's turn it is ends (once the fight is
+    over, ending a turn does nothing).
+- Built:
+  - The fight's own share of the party's damage, as an outcome agreed with the coordinator: `CombatStarted` and
+    `Combat` hold a `PartyShare?` (`difficulty.PartyShare`, a fraction above 0; null for the difficulty's), kept as
+    turns pass, creatures move and take damage. A party member's damage is `max(1, round(x * share))` with
+    JavaScript's rounding (a half goes up: `floor(x * share + 0.5)`), the party only; `Difficulty` holds its own share
+    (1/3, 1, 3/2) and `partyShare` reads it, so D3's whole-number forms give way to the same rounding (every D3 row
+    still holds). Known divergence of fight start: TS weighs the share as a fight starts (`worth.ts`
+    `damageToPartyFor`, from `makeJudge(...).pressure`, the tactics' threat model) and lowers it in every shipped fight
+    for every pregen and difficulty (roadside: fighter 0.15/0.6/0.75 on Story/Normal/Hard, rogue 0.059/0.236/0.295,
+    cleric 0.156/0.622/0.778); Kotlin's fight start writes null, the difficulty's base, until D20 ports the judge.
+  - `DndFrame.AfterAction(actor)`; `Actor.routineOf` (D8's `Stats.routines` and `multiattack` get their reader).
+  - `ShippedFightReplayTest`: the roadside fight on Normal and Story and the rearguard on Normal and Hard, played by a
+    fixed script with the cleric pregen (the first attack at a foe on offer, else a Death Saving Throw, else the end of
+    the turn), each starting on seed start-0 with TS's weighed share injected into the fight and playing on its own
+    seed; every roll, damage, defeat, turn and the end of the fight equal TS's, line for line (`ShippedFightReplays.kt`,
+    the oracle's logs). The cleric is the pregen whose turns no unported rule touches: the fighter's and the rogue's
+    hits set off weapon mastery (D19), the rogue's Sneak Attack, and the wizard's Shield is a reaction.
+- Deliberate differences and choices:
+  - A turn TS keeps open by what Kotlin does not model yet ends in Kotlin: the fighter's Second Wind and the cleric's
+    Healing Word (Bonus Action features and spells), the goblins' Nimble Escape (`bonusTactics`, D18), and Bonus
+    Action attacks (`keepsActing`, two-weapon fighting). The replays answer TS's extra turn decisions with the end of
+    the turn, which gives the same events.
+  - A levelled spell costing a slot counts as nothing to afford (slots are D21a's); every creature that knows one
+    knows something costing only an action too.
+  - Extra Attack (a character's several attacks from level 5) is not played: a character makes one.
+  - The Concentration save stays owed to D21: no effect needs Concentration yet.
+- The stopgap character `Numbers` of D17a reads the build's abilities and proficiency and the class levels, and gives
+  no class scaling (`scaling` is always null). Its readers still to come: Sneak Attack's `sneakAttackD6` (D17c), Second
+  Wind's `secondWind` uses and its fighter level, Action Surge's and Channel Divinity's uses (the slice that plays
+  feature actions), Divine Spark's `divineSpark` dice (D24, the cleric), Arcane Recovery's wizard level (D23 with
+  rests), the `mod:<ability>` keys (Sear Undead), and companions' `spellDc` and `spellLevel` (D26). Each needs the
+  class's scaling table, which `CharacterClass` does not hold yet; D17c brings it with Sneak Attack.
+- Tests: 38 new in `AfterActionTest` (11), `MultiattackTurnTest` (8), `ShippedFightReplayTest` (4), `PartyShareTest`
+  (6), `HitShareTest` (4 on a fight's share) and `CombatTest` (3 on the share); D16b's `AttackTurnTest` now expects
+  the after-action queued.
+- Mutation: 28 mutants against D17b's own test classes, the control (D15's run-up) surviving; all 27 others killed,
+  one after a new test (a giant fly, with no action to take, ends its turn with its action left). A guard for an
+  after-action outside a fight went: the end of a turn already does nothing then, so it was equivalent.
+
+Owed by later slices (from D17b):
+- D17c: class grants and scaling, Sneak Attack, and the rogue through a shipped encounter. D18: Nimble Escape and the
+  other bonus tactics keeping a turn open; Bonus Action attacks. D20: the fight's share weighed as it starts (above).
+  D21: Concentration saves. The feature-actions slice: Second Wind and Healing Word keeping a turn open. Extra Attack:
+  the level-up slice (D25).
+
 **D18. Opportunity attacks and the common actions.** Size M.
 Scope: leaving a foe's reach provokes; Dash, Disengage, Dodge, Help, Hide (the plain DC 15 form), Stabilise,
 Stand up; picking up and the Flee choice with its escape.

@@ -89,3 +89,13 @@ internal fun Actor.numbers(rulebook: Rulebook): Numbers {
         override fun scaling(key: ScalingKey): Int? = null
     }
 }
+
+/**
+ * The attacks one choice of [action] makes: a stat block's Multiattack routine for it, or its Multiattack's count of
+ * it; a character's one attack (Extra Attack is not played yet).
+ */
+internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> {
+    if (build != null) return listOf(action)
+    val stats = statBlock(rulebook).stats()
+    return stats.routines?.get(action) ?: List(stats.multiattack) { action }
+}

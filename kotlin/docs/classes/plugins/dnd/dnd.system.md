@@ -25,6 +25,10 @@ classDiagram
     class `DndFrame` {
         <<sealed interface>>
     }
+    class `DndFrame.AfterAction` {
+        <<data>>
+        +actor: ActorId
+    }
     class `DndFrame.ApplyHit` {
         <<data>>
         +action: KnownAction.Id
@@ -177,6 +181,7 @@ classDiagram
         +choices: List#lt;TurnChoice#gt;
     }
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.CharacterChosen`

@@ -59,10 +59,11 @@ class AttackTurnTest {
     }
 
     @Test
-    fun `an attack spends the action, then is rolled, then asks whether the fight is over`() {
+    fun `an attack spends the action, then is rolled, then asks whether the fight is over and the turn goes on`() {
         // Given
         val expected = listOf(SPENT) to listOf(
             Next.Run(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN)), Next.Run(DndFrame.CheckCombatEnd),
+            Next.Run(DndFrame.AfterAction(PLAYER)),
         )
 
         // When

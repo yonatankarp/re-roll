@@ -42,6 +42,12 @@ sealed interface DndFrame : SystemFrame {
     /** [attacker] keeps its miss. */
     data class KeepTheMiss(val attacker: ActorId) : DndFrame
 
+    /**
+     * [actor] has done what it chose: whoever's turn it is ends it when nothing is left for it to do, or when it is
+     * down or Incapacitated.
+     */
+    data class AfterAction(val actor: ActorId) : DndFrame
+
     /** The turn of whoever's turn it is ends, and the next one's begins. */
     data object EndTurn : DndFrame
 
