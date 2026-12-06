@@ -2347,6 +2347,11 @@ Deviations (D22 as built, on lane 2; oracle `oracle-dnd-d22.ts`, its sections na
   weakest (mutants 78 to 80). Putting on a shield stows the shield worn, which with the one SRD shield can't be told
   from keeping it.
 
+After review (D22, value equality): every frame and resume D22 adds compares by value, so a seed replayed twice gives
+equal logs: `GearChoice` and `ShopChoice` gain `equals` (the frames, `Shop` and the offers already had it).
+`SameAskedTwiceTest` (5): the same find's gear step and the same wares asked twice are equal, and the same answer is
+the same frame; another discount or another find is not. Each of the two `equals` removed fails it.
+
 Owed by later slices (from D22):
 - S10 (scene actions from the sheet): changing gear, drinking and the TS `changeGear` effect as sheet actions
   (`sceneGearActions`); the `Drink` effect is built and is what the sheet will call.

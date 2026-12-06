@@ -16,6 +16,13 @@ class GearChoice(val step: DndFrame.GearStep, equippable: List<Equippable>) : Dn
         return DndFrame.Equip(chosen.item, step)
     }
 
+    override fun equals(other: Any?): Boolean =
+        other is GearChoice && other.step == step && other.equippable == equippable
+
+    override fun hashCode(): Int = listOf(step, equippable).hashCode()
+
+    override fun toString(): String = "GearChoice(step=$step, equippable=$equippable)"
+
     /** An [item] it can put on, as its [name] is shown. */
     data class Equippable(val item: ContentId, val name: String) {
         val option: Option get() = Option(Option.Id("equip:$item"), "Equip $name")

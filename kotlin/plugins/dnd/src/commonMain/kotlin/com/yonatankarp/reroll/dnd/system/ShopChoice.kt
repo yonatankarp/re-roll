@@ -22,6 +22,13 @@ class ShopChoice(val step: DndFrame.ShopStep, buys: List<Offer>, sells: List<Off
         return DndFrame.Sell(sale.item, step)
     }
 
+    override fun equals(other: Any?): Boolean =
+        other is ShopChoice && other.step == step && other.buys == buys && other.sells == sells
+
+    override fun hashCode(): Int = listOf(step, buys, sells).hashCode()
+
+    override fun toString(): String = "ShopChoice(step=$step, buys=$buys, sells=$sells)"
+
     private fun buying(offer: Offer) = Option(Option.Id("buy:${offer.item}"), "Buy ${offer.name} (${offer.price})")
 
     private fun selling(offer: Offer) = Option(Option.Id("sell:${offer.item}"), "Sell ${offer.name} (${offer.price})")
