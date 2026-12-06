@@ -23,8 +23,8 @@ private class Directed(
 ) {
     val name = "$story, luck $luck, die $die"
     val came = when (fires) {
-        null -> Came(emptyList(), emptyList(), emptyList())
-        else -> Came(listOf(beatFired(fires.first)), emptyList(), listOf(sceneId(fires.second)))
+        null -> Came(null, emptyList(), emptyList())
+        else -> Came(null, listOf(beatFired(fires.first)), listOf(sceneId(fires.second)))
     }
 }
 

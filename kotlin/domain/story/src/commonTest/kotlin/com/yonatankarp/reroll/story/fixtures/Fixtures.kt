@@ -4,9 +4,9 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
@@ -248,19 +248,35 @@ internal fun encounterEnded(encounter: String, outcome: Encounter.Outcome) =
     NarrativeEvent.EncounterEnded(Encounter.Id(encounter), outcome)
 
 /**
+ * One thing that happened in a run a test plays, the story's or the rule system's, so that one list has both in the
+ * order they happened.
+ */
+internal sealed interface Logged {
+    data class Story(val event: StoryEvent) : Logged
+
+    data class System(val occurrence: Occurrence<SystemEvent>) : Logged
+}
+
+internal fun log(vararg events: StoryEvent): List<Logged> = events.map(Logged::Story)
+
+internal fun log(vararg occurrences: Occurrence<SystemEvent>): List<Logged> = occurrences.map(Logged::System)
+
+/**
  * The story after everything in [events] that a story folds, as the run's loop will fold them: its own events, and
  * the end of an encounter.
  */
-internal fun StoryState.afterAll(events: List<GameEvent>): StoryState = events.fold(this) { story, event ->
-    when (event) {
-        is StoryEvent -> story.apply(event)
-        is Occurrence.Told -> when (val told = event.event) {
-            is NarrativeEvent.EncounterEnded -> story.apply(told)
-            is NarrativeEvent.ActorDefeated, is NarrativeEvent.EncounterStarted,
-            NarrativeEvent.GmOpportunity,
-            -> story
+internal fun StoryState.afterAll(events: List<Logged>): StoryState = events.fold(this) { story, logged ->
+    when (logged) {
+        is Logged.Story -> story.apply(logged.event)
+        is Logged.System -> when (val occurrence = logged.occurrence) {
+            is Occurrence.Own -> story
+            is Occurrence.Told -> when (val told = occurrence.event) {
+                is NarrativeEvent.EncounterEnded -> story.apply(told)
+                is NarrativeEvent.ActorDefeated, is NarrativeEvent.EncounterStarted,
+                NarrativeEvent.GmOpportunity,
+                -> story
+            }
         }
-        else -> story
     }
 }
 

@@ -539,3 +539,43 @@ What slice 13 (content entries, replacements, the library) added. Apply it after
 
 New: `kernel.library.LibraryTest`, with `Card` (`Card.kt`: `card`, `content`) and `Packs.kt` (`pack`, `Pack`,
 `Case`, `Seen`, `built`, `refused`, `selected`, `library`, `made`, `expected`).
+
+## Slice 14
+
+What slice 14 (the rule system's answer stays typed) reshaped. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `kernel.event.GameEvent` | deleted: nothing holds the story's events and a system's occurrences together |
+| `sealed interface Occurrence<out V : SystemEvent> : GameEvent` | `sealed interface Occurrence<out V : SystemEvent>` |
+| `sealed interface StoryEvent : GameEvent` | `sealed interface StoryEvent` |
+| `story.scene.Rules<in E, in P, in C, in N>` | `Rules<in E, in P, in C, in N, out X : Any>` |
+| `Rules.apply(effect): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `apply(effect): X` |
+| `Rules.start(encounter, options): SystemResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `start(encounter, options): X` |
+| `Rules.resolve(check, dice): CheckResult<SystemEvent, SystemFrame, Resume<SystemFrame>>` | `resolve(check, dice): Rules.Resolved<X>` |
+| `Condition.holds(story, rules: Rules<*, P, *, *>)`, `Choice.isOpen`, `Scene.text`, `Adventure.offer` | `rules: Rules<*, P, *, *, *>` |
+| `story.frame.StoryResult<out E>(events: List<GameEvent>, systemFrames: List<Next<SystemFrame, Resume<SystemFrame>>>, storyFrames: List<StoryFrame<E>>)` | `StoryResult<out E : SystemEffect, out X : Any>(made: X? = null, events: List<StoryEvent>, frames: List<StoryFrame<E>>)`, the two lists kept as copies |
+| `StoryResult.systemFrames`, and a system's occurrences in `StoryResult.events` | `StoryResult.made`, as the system gave it |
+| `StoryResult.storyFrames` | `StoryResult.frames` |
+| `Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N>, dice): StoryResult<E>` | `fun <E, P, C, N, X : Any> Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N, X>, dice): StoryResult<E, X>` |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `resolveCheck`'s `{ outcome, events, frames }` as the story reads it (`runResolveChoice`, `engine/story/runtime.ts`) | `story.scene.Rules.Resolved<out X : Any>(outcome: Outcomes.Key, made: X)` |
+| `events: [...result.events, …]`, `frames: [...(result.frames ?? []), …]` in `runResolveChoice` and `runApplyEffects` | `StoryResult.made`, which comes before `events` and `frames` by the type's contract |
+
+### Test sources
+
+`D6Rules.kt` gains the alias `D6Made` (the d6 system's `SystemResult`), the `X` of `D6Rules`, `ScriptedRules` and
+`WatchedRules`; `TollRules`'s is `SystemResult<TollPaid, Gate, Winch>`. `Fixtures.kt` gains `Logged` (`Story`,
+`System`) and the two `log(…)`, and `afterAll` folds a `List<Logged>`. In `Playing.kt`: `Came(events, systemFrames,
+storyFrames)` is `Came(made: Made?, events: List<StoryEvent>, frames)`, with `Made(events, next: List<Wanted>)` and
+`Wanted.Run(frame)`, `Wanted.Waiting(asked, resume)` (was the top-level `Waiting`); `Turn.events`, `settle` and
+`play` give a `List<Logged>`; `Playthrough`, `answering` and `play` take `Rules<E, P, C, N, SystemResult<*, *, *>>`.
+`RunFrameTest`'s `Row` has `made`, and its rows of the system's own effect are written `made(…)`;
+`ResolveCheckTest`'s `checked(…)` takes what the system told and the outcome apart; `StartEncounterTest`'s
+`Started.round` is `Started.made`. New: `StoryResultTest.keepsItsEventsAndFramesWhenTheCallersListsChange`.

@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.story.state.StoryState
  * What the scene [story] stands in offers the player: each choice whose condition holds, in the order written. A
  * choice with no condition is always open.
  */
-fun <P : SystemPredicate> Adventure<*, P, *, *>.offer(story: StoryState, rules: Rules<*, P, *, *>): StoryDecision {
+fun <P : SystemPredicate> Adventure<*, P, *, *>.offer(story: StoryState, rules: Rules<*, P, *, *, *>): StoryDecision {
     val scene = scene(checkNotNull(story.scene) { "The run has no current scene" })
     if (scene.isEnding) return StoryDecision.Ending
     val options = scene.choices.withIndex()

@@ -16,27 +16,29 @@ import com.yonatankarp.reroll.story.state.StoryState
  * The first effect of [frame] happens. The rest wait in a frame of their own, so each effect finds the story as
  * the ones before it left it.
  */
-internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter> Adventure<E, P, *, N>.applyFirst(
+internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter, X : Any> Adventure<E, P, *, N>.applyFirst(
     frame: StoryFrame.ApplyEffects<E>,
     story: StoryState,
-    rules: Rules<E, P, *, N>,
-): StoryResult<E> {
+    rules: Rules<E, P, *, N, X>,
+): StoryResult<E, X> {
     val rest = frame.effects.all.drop(1)
     return when (val effect = frame.effects.all.first()) {
         is StoryEffect.SetFlag -> happened(rest, StoryEvent.FlagSet(effect.flag, effect.value))
         // A frame keeps its goto last, so nothing is left to follow it.
-        is StoryEffect.Goto -> StoryResult(storyFrames = listOf(StoryFrame.EnterScene(effect.scene)))
+        is StoryEffect.Goto -> StoryResult(frames = listOf(StoryFrame.EnterScene(effect.scene)))
         is StoryEffect.AdvanceClock -> advance(clock(effect.clock), effect.by, story, rest)
         is StoryEffect.AdjustAttitude -> happened(rest, adjusted(effect, story))
         is StoryEffect.AdjustResource -> happened(rest, adjusted(effect, story))
         is StoryEffect.StartEncounter -> start(effect.encounter, story, rules, rest)
         is StoryEffect.Reveal -> reveal(secret(effect.secret), story, rest)
-        is StoryEffect.System -> rules.apply(effect.effect).let { StoryResult(it.events, it.next, following(rest)) }
+        is StoryEffect.System -> StoryResult(rules.apply(effect.effect), frames = following(rest))
     }
 }
 
-private fun <E : SystemEffect> happened(rest: List<StoryEffect<E>>, vararg events: StoryEvent): StoryResult<E> =
-    StoryResult(events.toList(), storyFrames = following(rest))
+private fun <E : SystemEffect> happened(
+    rest: List<StoryEffect<E>>,
+    vararg events: StoryEvent,
+): StoryResult<E, Nothing> = StoryResult(events = events.toList(), frames = following(rest))
 
 /** The frame in which [effects] wait their turn, or none when nothing is left to happen. */
 internal fun <E : SystemEffect> following(effects: List<StoryEffect<E>>): List<StoryFrame<E>> =
@@ -47,7 +49,7 @@ private fun <E : SystemEffect> advance(
     by: Int,
     story: StoryState,
     rest: List<StoryEffect<E>>,
-): StoryResult<E> {
+): StoryResult<E, Nothing> {
     val before = story.clock(clock.id)
     val after = clock.advanced(before, by)
     // What the thresholds set off joins what was still to happen in one frame, so a threshold's goto replaces the

@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 private fun answer(scene: String, answer: String) = StoryFrame.ResolveChoice(sceneId(scene), Option.Id(answer))
 
 /** A choice made: nothing has happened yet, and its effects wait in one frame. */
-private fun waiting(vararg effects: StoryEffect<GainLuck>) = Came(emptyList(), emptyList(), listOf(effects.toList()))
+private fun waiting(vararg effects: StoryEffect<GainLuck>) = Came(null, emptyList(), listOf(effects.toList()))
 
 // Every expected value is what runResolveChoice in engine/story/runtime.ts gives for the gatehouse of Gatehouse.kt
 // ("resolving a choice" rows of oracle-story7b.ts, each named `scene "answer" @ story`).
@@ -96,6 +96,30 @@ class ResolveChoiceTest {
             Triple("gate", " 1", "at the gate") to "Unknown choice  1",
             Triple("gate", "1e0", "at the gate") to "Unknown choice 1e0",
             Triple("gate", "١", "at the gate") to "Unknown choice ١",
+            // "slice 14: not a place" rows of scratchpad slice14/oracle-places.ts: each is aimed at a choice of the
+            // gate that has no id (places 0 and 2), so only the reading of the answer can refuse it.
+            Triple("gate", "+2", "at the gate") to "Unknown choice +2",
+            Triple("gate", "+2", "everything open") to "Unknown choice +2",
+            Triple("gate", "-0", "at the gate") to "Unknown choice -0",
+            Triple("gate", "-0", "everything open") to "Unknown choice -0",
+            Triple("gate", "+0", "at the gate") to "Unknown choice +0",
+            Triple("gate", "+0", "everything open") to "Unknown choice +0",
+            Triple("gate", "٢", "at the gate") to "Unknown choice ٢",
+            Triple("gate", "٢", "everything open") to "Unknown choice ٢",
+            Triple("gate", "٠", "at the gate") to "Unknown choice ٠",
+            Triple("gate", "٠", "everything open") to "Unknown choice ٠",
+            Triple("gate", "２", "at the gate") to "Unknown choice ２",
+            Triple("gate", "２", "everything open") to "Unknown choice ２",
+            Triple("gate", " 2", "at the gate") to "Unknown choice  2",
+            Triple("gate", " 2", "everything open") to "Unknown choice  2",
+            Triple("gate", "2 ", "at the gate") to "Unknown choice 2 ",
+            Triple("gate", "2 ", "everything open") to "Unknown choice 2 ",
+            Triple("gate", "2.0", "at the gate") to "Unknown choice 2.0",
+            Triple("gate", "2.0", "everything open") to "Unknown choice 2.0",
+            Triple("gate", "2e0", "at the gate") to "Unknown choice 2e0",
+            Triple("gate", "2e0", "everything open") to "Unknown choice 2e0",
+            Triple("gate", "0x2", "at the gate") to "Unknown choice 0x2",
+            Triple("gate", "0x2", "everything open") to "Unknown choice 0x2",
             Triple("gate", "1", "at the gate") to "Unknown choice 1",
             Triple("gate", "1", "oil 1") to "Unknown choice 1",
             Triple("gate", "3", "at the gate") to "Unknown choice 3",

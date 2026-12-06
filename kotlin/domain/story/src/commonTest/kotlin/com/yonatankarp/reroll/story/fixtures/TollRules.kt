@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.story.fixtures
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -34,10 +33,10 @@ internal data object Winch : Resume<Gate> {
  * asked which way to work the winch, and the gate lowered. It answers no predicate, having none, and refuses the
  * checks and encounters of the adventures it is tried on, which hand it neither.
  */
-internal object TollRules : Rules<Toll, Nothing, D6Check, D6Encounter> {
+internal object TollRules : Rules<Toll, Nothing, D6Check, D6Encounter, SystemResult<TollPaid, Gate, Winch>> {
     override fun holds(predicate: Nothing): Boolean = predicate
 
-    override fun resolve(check: D6Check, dice: Dice): CheckResult<TollPaid, Gate, Winch> =
+    override fun resolve(check: D6Check, dice: Dice): Rules.Resolved<SystemResult<TollPaid, Gate, Winch>> =
         error("The toll resolves no check")
 
     override fun start(encounter: D6Encounter, options: Encounter.Options): SystemResult<TollPaid, Gate, Winch> =

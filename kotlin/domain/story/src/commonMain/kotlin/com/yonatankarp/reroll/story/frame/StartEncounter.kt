@@ -13,12 +13,12 @@ import com.yonatankarp.reroll.story.state.StoryState
  * what the choice still had to do: where the story may have its own say once the encounter is over, that waits
  * for the outcome.
  */
-internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter> Adventure<E, P, *, N>.start(
+internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter, X : Any> Adventure<E, P, *, N>.start(
     id: Encounter.Id,
     story: StoryState,
-    rules: Rules<E, P, *, N>,
+    rules: Rules<E, P, *, N, X>,
     rest: List<StoryEffect<E>>,
-): StoryResult<E> {
+): StoryResult<E, X> {
     val planned = requireNotNull(encounter(id)) { "Unknown encounter $id" }
     val plansAnEnd = planned.onVictory != null || planned.onDefeat != null || planned.onFlee != null
     // The default retreat only when the scene still offers a choice: one whose every choice the fight's own choice
@@ -30,7 +30,6 @@ internal fun <E : SystemEffect, P : SystemPredicate, N : Encounter> Adventure<E,
         standOffWins = canFlee && planned.onFlee == null,
         defeatContinues = planned.onDefeat != null,
     )
-    val result = rules.start(planned.encounter, options)
     val after = if (plansAnEnd || canFlee) listOf(StoryFrame.AfterEncounter(id, rest)) else following(rest)
-    return StoryResult(result.events, result.next, after)
+    return StoryResult(rules.start(planned.encounter, options), frames = after)
 }

@@ -2011,7 +2011,8 @@ and `lastEncounter = null` in the fold of those four and of `SceneEntered`, `Fla
 ## 14. Slices 9 onward, re-cut by layer (to milestone A)
 
 Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section 1. Built so far: slice 9
-(section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18) and slice 13 (section 19).
+(section 15), slice 10 (section 16), slice 11 (section 17), slice 12 (section 18), slice 13 (section 19) and
+slice 14 (section 20).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2240,6 +2241,11 @@ own" that is the folder's kind is slice 25's).
   8's "content references: 9".
 
 #### 14. story: the rule system's answer stays typed
+
+**Built: section 20, which says where it differs from the lines below** (`X` is bounded by `Any`, so a null `made`
+only ever means that nothing was asked; the tests are 113 and what they expect is respelt, since one list of events
+became `made` and `events`; the order "the system's first" is the type's contract, pinned in main code by slice
+18).
 
 - Module `domain/story`, packages `scene`, `frame`. No behaviour changes; every oracle row stays.
 - `Rules<E, P, C, N, out X>`: `apply(effect): X`, `start(encounter, options): X`,
@@ -2539,7 +2545,7 @@ own" that is the folder's kind is slice 25's).
 | `Content`, `SystemContext`, `RunSetup.content` (2) | not built (9) |
 | `Encounter.references`, `SystemEffect.references` (2, 8) | 15, with their first reader, `Adventure.references` (19: slice 13 had none); checked in 26, which hands them to `Library.of` as what the adventure's plugin names |
 | d6 `Foe`, `Trick` (2) | 27 |
-| `GameEvent` marker (2) | built in 7a; kept or deleted by 14 |
+| `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
 | `PartyDefeated` (2, 13) | D14 or 20, whichever lands first: it arrives with its first emitter or reader (16, fix round) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
@@ -2580,14 +2586,14 @@ own" that is the folder's kind is slice 25's).
 | first behaviour pin of `runFrame`'s `state` and of `decidePolicy`'s `state` and `dice` (15) | 20: the loop's test system reads them, and the test compares the rolls |
 | the adventure's `setting` handed to the system (15) | D&D plan: joins `RunSetup` in the slice that first plays a feat with a `campaign` prerequisite (`meetsPrerequisite`, D44 today) |
 | D&D reading a variant setting's "on" option (15) | D13: by its own option ids, not by position |
-| two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14, 16 |
+| two families of events; `systemFrames` untyped (9, validator) | 10 (built: the families share no supertype and meet only in an `Occurrence`), 11 (built: `systemFrames` is a list of `Next<SystemFrame, Resume<SystemFrame>>`), 14 (built: `StoryResult.events` holds only the story's and the system's whole answer is `made: X?`), 16 |
 | `tests/scene.test.ts` (9) | D&D plan |
 | `Secret.truth`, `spoilerTerms`; `Npc.name`, `pronouns`, `motive` (9, 13) | Later (UI) |
 | un-nest the ids or cut `state` (10, fix round) | settled by the package pass (12) |
 | `Ending`/`DeadEnd` to `AdventureEnded`; not asking once ended (11) | 18 |
 | the story's frame typed through a decision (11) | 11 (built: `offer` gives a `Decision<StoryFrame.ResolveChoice, …>` and the test driver's type test is gone) |
 | enter the start scene before asking (11, validator) | 17, 18 |
-| `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field itself goes in 14 |
+| `systemFrames` also takes a `StoryFrame` (11, validator) | 11 (built: it takes only a system's frame or a system's decision); the field went in 14 (20) |
 | a lambda resume refused in a wait (11, validator) | 11 (built: a system asks only with a `Decision<OwnFrame, OwnResume>`), 16 (the stack holds only that) |
 | `Adventure.of` takes the `Party` (13) | 15 |
 | the loop folds `EncounterEnded` into the story (13) | 16 |
@@ -2602,8 +2608,8 @@ own" that is the folder's kind is slice 25's).
 | the fold's first test: a result interleaving `Own` and `Told`, and a system whose `OwnEvent` is `Nothing` (16, fix round) | 16 |
 | the cast `as AwaitDecision` in `D6SystemTest.kt` 222 (16, fix round) | 11 (built: `stoppedOn` opens a `Next` by an exhaustive `when`) |
 | first behaviour pin of what `applyEvent` is handed (16) | 16: the fold hands `Own` to `system.applyEvent` and keeps `Told` from it |
-| `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14: the system's answer leaves `StoryResult.events`, `GameEvent` goes and the supertype with it |
-| the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (test half), 16 |
+| `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14 (built, 20): the system's answer left `StoryResult.events`, `GameEvent` went and the supertype with it |
+| the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (built, test half: the driver folds `made.events` and `events` apart, and the tests' one stream is the sealed `Logged`), 16 |
 | `Happened.Told`, `Happened.Own` of slice 16 repeat `Occurrence.Told`, `Occurrence.Own` (16) | 16: `Happened` holds an `Occurrence<V>` |
 | a saved occurrence says which family it is of (16) | 28, 29 |
 | `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16: `Stacked.Waiting` must compare by value; `Decision` gets its equality there and `Next.Ask` with it |
@@ -2641,6 +2647,10 @@ own" that is the folder's kind is slice 25's).
 | a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25: the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration in that plugin, which gives the file; a `NotOwn` is matched the same way, by its place among the plugin's entries of that id. Entries are handed over in listing order, never sorted |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26 |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
+| what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18: `settle` is the first main code to keep it, and its test sees the two swapped, for a check (the system's event and `CheckResolved`), for an effect and for the start of an encounter (the system's `next` and the story's wait) |
+| `StoryResult.made` has no reader in main code (20) | 18: `SystemRules` is the `Rules` whose `X` is the system's `SystemResult<V, F, R>`; a check's is built from the `CheckResult`'s events and `next` beside its outcome (`Rules.Resolved`) |
+| the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 |
+| the tests' `Logged` (the story's event or a system's occurrence, in one stream) repeats slice 16's `Happened` (20) | stays in the story's test sources: `domain/run` is above `domain/story` |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -4186,3 +4196,245 @@ killed**, the three of `reach` by `aPluginRequiresAllThatEachOfItsRequirementsRe
 `aVersionIsExactlyThreeWholeNumbers` alone.
 
 `check`: kernel 75 tests (one added), story 112, d6 19, none failed.
+
+## 20. Slice 14 in detail
+
+The rule system's answer stays typed. `domain/story`, with two lines of the kernel (`GameEvent` deleted,
+`Occurrence` without a supertype) and the story's test sources. No behaviour changed. One oracle was written, for
+a gap in an older test that the carried mutants found (`oracle-places.ts`, 85 lines), and every story oracle of
+sections 11 to 17 was run again and gave, byte for byte, what it gave (below).
+Scratchpad: `/private/tmp/claude-501/s/881077021664/scratchpad/slice14/`.
+
+### What was built
+
+```kotlin
+// kernel.event
+// GameEvent: deleted
+sealed interface Occurrence<out V : SystemEvent>                     // was `: GameEvent`
+
+// story.state
+sealed interface StoryEvent                                          // was `: GameEvent`
+
+// story.scene
+interface Rules<in E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter, out X : Any> {
+    fun holds(predicate: P): Boolean
+    fun apply(effect: E): X
+    fun resolve(check: C, dice: Dice): Resolved<X>
+    fun start(encounter: N, options: Encounter.Options): X
+    class Resolved<out X : Any>(val outcome: Outcomes.Key, val made: X)
+}
+
+// story.frame
+class StoryResult<out E : SystemEffect, out X : Any>(
+    val made: X? = null, events: List<StoryEvent> = emptyList(), frames: List<StoryFrame<E>> = emptyList(),
+)                                                                    // events and frames kept as copies
+fun <E, P, C, N, X : Any> Adventure<E, P, C, N>.run(frame, story, rules: Rules<E, P, C, N, X>, dice): StoryResult<E, X>
+fun <P> Adventure<*, P, *, *>.offer(story, rules: Rules<*, P, *, *, *>): StoryDecision
+```
+
+`X` is what the system made of an effect, a check or the start of an encounter. The story hands it on and has no
+way to look inside: `X` has no member the story could call. A frame asks the system at most once (`resolve` for a
+check; `apply` or `start` for the first effect of a frame), so one optional `made` holds all of it. What the system
+made comes first: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Until this
+slice three lines of the story put them in that order (`result.events + CheckResolved`, `StoryResult(it.events,
+it.next, following(rest))`, `StoryResult(result.events, result.next, after)`); now it is what the type says and
+what its reader does (slice 18).
+
+The story's main code no longer names `Occurrence`, `SystemEvent`, `SystemFrame`, `Next`, `SystemResult` or
+`CheckResult`. `Rules.Resolved` is nested (rule 10): only `Rules.resolve` gives one. It is a plain class: nothing
+compares one.
+
+Packages, derived from the imports after the change (`slice14/packages.out`). The kernel's, with no new edge and no
+cycle:
+
+```
+actor, dice, encounter, frame, version -> (nothing)
+event     -> actor, encounter
+decision  -> actor, frame
+check     -> decision, event, frame
+plugin    -> version
+content   -> plugin
+system    -> actor, check, content, decision, dice, encounter, event, frame, plugin, version
+selection -> plugin, system, version
+library   -> content, plugin, selection
+```
+
+The story's, unchanged:
+
+```
+scene, party -> (nothing)
+state     -> scene
+finding   -> scene
+adventure -> finding, scene, state
+frame     -> adventure, scene, state
+```
+
+Of the kernel, `story.frame` now reads `actor`, `check`, `decision`, `dice`, `encounter`, `frame` and `system`, and
+no longer `event`; `story.state` reads `event` for `NarrativeEvent.EncounterEnded`, as before.
+
+### Callers changed
+
+| Caller | Change |
+|---|---|
+| `resolve` (`ResolveChoice.kt`) | gains `X`; `StoryResult(resolved.made, listOf(CheckResolved(resolved.outcome)), listOf(ApplyEffects(…)))` |
+| `start` (`StartEncounter.kt`) | gains `X`; `StoryResult(rules.start(planned.encounter, options), frames = after)` |
+| `applyFirst` (`ApplyEffects.kt`) | gains `X`; a system effect is `StoryResult(rules.apply(effect.effect), frames = following(rest))`; the story's own effects give a `StoryResult<E, Nothing>` |
+| `direct`, `afterEncounter` | give `StoryResult<Nothing, Nothing>` and `StoryResult<E, Nothing>`: they ask the system nothing |
+| `run` (`RunFrame.kt`) | gains `X` |
+| `Condition.holds`, `Choice.isOpen`, `Scene.text`, `offer` | `Rules<*, P, *, *, *>` |
+| `testing/system-d6`, the kernel's own code | none |
+| the story's fakes | `D6Rules`, `ScriptedRules`, `WatchedRules`: `X` is `D6Made`, the d6 system's `SystemResult<LuckChanged, D6Frame, ChooseCost>`, and a check's is `SystemResult(result.events, result.next)` beside its outcome; `TollRules`: `SystemResult<TollPaid, Gate, Winch>` |
+| the story's test drivers | `Playthrough`, `answering`, `play` take `Rules<E, P, C, N, SystemResult<*, *, *>>` and fold `made.events` and then `events`, each list by its own type; `afterAll` folds a `List<Logged>` by exhaustive `when`s. No type test and no `else` is left in either. `Came` is `Came(made: Made?, events: List<StoryEvent>, frames)` and what the system wants next is a `List<Wanted>` (`Run(frame: SystemFrame)`, `Waiting(asked, resume: Resume<SystemFrame>)`) where it was a `List<Any>` |
+
+### Where the plan and the TS disagreed or the plan was open, and what was decided
+
+1. **`X` is bounded by `Any`.** The plan writes `out X`. With a nullable `X` a null `made` could be the system's
+   own answer or "nothing was asked"; the bound leaves only the second.
+2. **The tests are not "the existing 110, unchanged in what they expect".** They were 112 and are 113
+   (`StoryResultTest`, for the two copies). What each expects is the same events and frames, respelt: where a test
+   compared one list of the system's occurrences followed by the story's events, it compares `Made(events, next)`
+   and the story's events apart; a playthrough's one stream is a `List<Logged>` written `log(…) + log(…)`
+   (`slice14/relog.py` did the respelling, keeping every element in its place). The rows of `ResolveCheckTest`'s
+   `CHECKED`, printed by `slice8/gen-tests8.py`, now give what the system told and the outcome as two arguments.
+3. **The order of the two halves left the story.** TS `StoryResult` is flat, `{ events, frames }`, and
+   `runResolveChoice` and `runApplyEffects` concatenate. Here the story cannot concatenate what it cannot open, so
+   "the system's first" is the contract of `StoryResult` and is kept by whoever reads it. In this slice that is
+   the tests' `came` (which keeps the halves apart) and `Playthrough.settle` (which folds `made.events` first). So
+   the tests named `…ComesBeforeTheStorysOwn` and `…ComeBeforeTheStorysOwn` now pin that the system's answer is
+   handed on whole and that the story's own events and frames are exactly its own; the order itself gets its first
+   pin in main code in slice 18 (14.4). 26 carried mutants of that order can no longer be written (below).
+4. **`GameEvent` is deleted.** Nothing holds a `StoryEvent` and an `Occurrence` together after this slice; slice
+   16's `Happened` will, as a sealed type of the run's own.
+5. **`Came.frames` stays a `List<Any>`.** The owed note was `Came.systemFrames`, which is typed now. `frames` is the
+   story's frames spelt so a test can compare them (a frame of effects by its effects, the wait by its encounter
+   and what was still to happen): `StoryFrame.ApplyEffects` and `AfterEncounter` have no equality, and slice 15
+   owes it (14.4, "value equality of `Condition`, `Effects`, `ApplyEffects`").
+6. **`StoryResult.storyFrames` is `frames`**, as the plan names it.
+7. **A handler called twice is not mutated for `apply`.** `resolve` and `start` called twice are seen by the fakes
+   that remember what they were handed; `apply` is pure and no fake counts its calls, as before this slice.
+
+### Deliberate differences from the TS
+
+None new. The shape differs (point 3); what a run does with it does not, once slice 18 keeps the order.
+
+### Rule 5: what is pinned by the compiler only
+
+| Member | Reader to come | Pinned in slice 14 by | First behaviour pin |
+|---|---|---|---|
+| `StoryResult.made` | 18 (`settle` folds its events and pushes what it wants next) | every story test that compares a `Came` or plays a trail: the story's `run` is between the test and the fake, and a `made` dropped on any of the three paths is killed (below) | slice 14 |
+| the type parameter `X` | 18 (`SystemRules`, whose `X` is the system's `SystemResult<V, F, R>`) | the compiler; the fakes bind it to the d6 system's and the toll's results, read back with their own types and no type test | slice 14 |
+| "the system's first" | 18 | nothing in main code: the contract of `StoryResult` | slice 18 |
+
+No fake-only test was written. `StoryResultTest` constructs the main class itself.
+
+### Oracle reruns
+
+Each script run again from its own folder, its output compared with the output the tests were written from
+(`cmp`; the new outputs are in `slice14/reruns/`). All equal:
+
+| Slice | Script | Lines |
+|---|---|---|
+| 7a | `oracle-story7.ts` | 276 |
+| 7b | `oracle-story7b.ts` | 162 |
+| 8 | `slice8/oracle-story8.ts`, `slice8/oracle-story8b.mts` | 1125, 1184 |
+| 10 | `slice10/oracle-toll.ts`, `oracle-start-own.ts`, `oracle-events.ts`, `oracle-coin-events.ts`, `oracle-coin-frames.ts`, `oracle-d6.ts`, `oracle-d6-more.ts`, `oracle-d6-rolls.ts` | 276, 25, 30, 16, 8, 25, 24, 10 |
+| 11 | `slice11/oracle-ford-next.ts`, `oracle-toll.ts`, `oracle-coin-next.ts`, `oracle-d6.ts`, `oracle-d6-more.ts`, `oracle-d6-rolls.ts` | 38, 276, 8, 25, 24, 10 |
+| 11, validator round | `slice12/job1/oracle-toll.ts`, `oracle-leap-road.ts` | 276, 33 |
+
+The TS did not change, so equal outputs say only that the oracles still run; that the tests still expect them is
+the respelling of point 2, which moved no element, and the mutation pass below.
+
+### Tests
+
+Kernel 75, story 113 (was 112), d6 19.
+
+- `StoryResultTest.keepsItsEventsAndFramesWhenTheCallersListsChange` (new): both lists are copies.
+- `ResolveChoiceTest.anAnswerThatNamesNoChoiceOfTheSceneIsRefused` gained 22 rows (`oracle-places.ts`, the gap of
+  the mutation pass below).
+- Every other test is the one it was. Where the system's answer is compared it is now seen whole and apart from
+  the story's: `RunFrameTest.theFramesTheRuleSystemAsksForComeBeforeTheStorysOwn` (an effect: two events, one the
+  system's own, and a frame, a wait and a frame),
+  `ResolveCheckTest.whatTheRuleSystemMakesOfACheckComesBeforeTheStorysOwn` (a check: two events and a round, a
+  wait, a round) and `StartEncounterTest.whatTheRuleSystemAsksForComesBeforeTheStorysWait` (the start of an encounter: two or three events and the same three). So each path has at least two distinct
+  items of each kind. The story cannot drop, reverse or reorder them any more, only drop the whole answer, which
+  each of the three sees.
+- A frame that asks the system nothing gives `made == null`, which `Came` keeps apart from a system that answered
+  with nothing (`Made(emptyList(), emptyList())`, the d6 system for a check that hits: 16 rows of
+  `aCheckIsRolledByTheRuleSystemAndTheResultNamedForItsOutcomeWaits`).
+
+### Mutation pass
+
+One mutant at a time in the worktree, the file restored after its build, one build at a time, `gtimeout 10m` each,
+`:domain:story:jvmTest` (nothing outside the story reads it). Lists `slice14/lists14.py`, runner `mut14.py`;
+verdicts, each with the tests that kill it as the JUnit XML names them, in `mut14-own.out` and `mut14-carried.out`
+(the first pass of the latter kept as `mut14-carried.first.out`), each build's output under `builds/`.
+
+**Own: 36 mutants, 35 killed, 1 equivalent.**
+
+- `StoryResult`, 2: each list not copied (`StoryResultTest`).
+- A check, 8: `made` dropped; `CheckResolved` dropped, twice, for the first and for the last outcome; the result's
+  frame dropped and twice; a direct choice saying a check was resolved.
+- The start of an encounter, 7: `made` dropped with and without the system asked; the story's frames dropped and
+  twice; the system asked twice; the wait where none is planned, and none where one is.
+- A system effect, 6: `made` dropped with and without the system asked; what was still to happen dropped, short
+  by one, reversed, twice.
+- The story's own effects, 6: events dropped, reversed, the first only; the frame dropped; a goto entering no
+  scene; and the equivalent one.
+- The director, an entry, the end of an encounter, 7: the event or the frame dropped, an event too many, the
+  effects reversed.
+
+The one that lives: `is StoryEffect.Goto -> StoryResult(frames = listOf(EnterScene(…)) + following(rest))`. A frame
+of effects keeps its goto last (`StoryFrame.ApplyEffects`), so when the first effect is a goto nothing is left.
+
+**Carried: 194 mutants, 190 killed, 2 equivalent, 2 that do not compile.** Every entry for `Offer.kt`,
+`ResolveChoice.kt`, `StartEncounter.kt`, `AfterEncounter.kt`, `Director.kt`, `RunFrame.kt`, `ApplyEffects.kt` and
+`StoryFrame.kt` of `slice11/mut11.py` (its carried, new and rerun lists) and of `slice8/mut-7b-carried.json`,
+`mut8.json` and `mut8-rerun.json`, respelt (`storyFrames` to `frames`, `result` to `resolved`, `events =` named)
+and with doubles removed. That is every story file this slice changed, and more than the lists of `offer` and
+`resolve` that slice 11 carried (58).
+
+- By file: `StartEncounter` 46, `Director` 41, `Offer` 32, `AfterEncounter` 31, `ResolveChoice` 28, `RunFrame` 8,
+  `StoryFrame` 5, `ApplyEffects` 3.
+- **A gap, found and closed.** Three of `ResolveChoice` lived at first: `answer.toIntOrNull()` for the run of ASCII
+  digits, `isDigit()` for `in '0'..'9'`, and `any` for `all`. Slice 11 killed all three with
+  `anAnswerThatNamesNoChoiceOfTheSceneIsRefused`; its validator round then made the place of a choice that has an
+  id name nothing, and the rows that told them apart (`+1`, `١`) aim at place 1, the gate's `pry`, which is now
+  refused whatever the answer is read as. `oracle-places.ts` (85 lines, the last 32 its own: `runStoryFrame` over
+  the gatehouse of `oracle-story7b.ts`) gives eleven answers aimed at places 0 and 2, which have no id, from two
+  stories: `+2`, `-0`, `+0`, the Arabic-Indic 2 and 0, a full-width 2, a space before and after, `2.0`, `2e0`,
+  `0x2`, each `Unknown choice …` in TS. The 22 rows joined the test and kill the three.
+- Seven of `Director` and `RunFrame` did not compile as first respelt (the events were passed in the place `made`
+  now has); named `events =`, all seven are killed.
+- The two that do not compile, as in slice 11: `ResolveChoice` as a plain class under `@ConsistentCopyVisibility`
+  (killed with the annotation removed too, in the list), and the scene's resume as a bare lambda, whose type
+  Kotlin cannot infer (killed as `Resume { … }`, in the list).
+- The two equivalent ones, as before: the resume lowercasing an answer that is a slug or digits (section 17); and
+  `plansAnEnd` without `onFlee` (section 13): an encounter with a flight planned can be fled, and the story waits
+  whenever it can be fled.
+
+**No longer written: 26.** Each reorders, drops or doubles a part of what the system made (`result.events`,
+`result.next`): 22 of slice 11's and 4 of slice 8's for `StartEncounter`. The story holds an `X` it cannot open, so
+the compiler refuses every one. What is left of them is "the whole answer dropped", in the own list for each of the
+three paths.
+
+Not mutated: `Rules` and `Rules.Resolved` (an interface and two plain values); the type parameters and bounds,
+which are the compiler's; `Occurrence` and `StoryEvent`, which only lost a supertype; `apply` called twice (point
+7 above). The lists carried for files this slice did not change (`Choice`, `Scene`, `Adventure`, `StoryState`,
+`Party`, `Companion`, the kernel, d6) were not run again.
+
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 15 | Equality of `StoryFrame.ApplyEffects` and `AfterEncounter` (14.4), which lets `Came.frames` hold the frames themselves. |
+| 16 | `Happened` holds the story's event or an `Occurrence<V>`; nothing else joins the families. |
+| 18 | `SystemRules : Rules<E, P, C, N, SystemResult<V, F, R>>`; a check's `Rules.Resolved(result.outcome, SystemResult(result.events, result.next))`. `settle` folds `made.events` before `StoryResult.events` and pushes `made.next` above `StoryResult.frames`: the first pin of that order in main code, with a test that sees the two swapped on each of the three paths. The director's frame after a `GmOpportunity` is read off `made.events`. |
+
+### For the D&D track, when it merges this
+
+- `kernel.event.GameEvent` is gone and `Occurrence` has no supertype. `plugins/dnd` on `claude/kotlin-dnd` names
+  neither, nor the story's `Rules` or `StoryResult` (`git grep` over `kotlin/plugins`), so the merge changes
+  nothing under it.
+- The seam (`GameSystem`, `SystemResult`, `CheckResult`, `Next`, `Decision`, `Resume`) did not change.
+- A system never implements the story's `Rules`: slice 18's `SystemRules` does, over any `GameSystem`.

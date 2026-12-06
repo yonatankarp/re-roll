@@ -26,7 +26,7 @@ private val RESTS: Map<String, List<StoryEffect<GainLuck>>> = mapOf(
 /** The wait for one encounter's end, run where a story of the ford stands: the effects that then wait, if any. */
 private class Ended(val encounter: String, val rest: String, val story: String, effects: List<StoryEffect<GainLuck>>) {
     val name = "$encounter, $rest @ $story"
-    val came = Came(emptyList(), emptyList(), if (effects.isEmpty()) emptyList() else listOf(effects))
+    val came = Came(null, emptyList(), if (effects.isEmpty()) emptyList() else listOf(effects))
 }
 
 private fun ended(encounter: String, rest: String, story: String, vararg effects: StoryEffect<GainLuck>) =
@@ -378,7 +378,7 @@ class AfterEncounterTest {
         // When
         val actual = expected.keys.associateWith { encounter ->
             val frame = StoryFrame.AfterEncounter(Encounter.Id(encounter), RESTS.getValue("one"))
-            came(ford.run(frame, fled, d6Rules(), LoadedDice())).storyFrames
+            came(ford.run(frame, fled, d6Rules(), LoadedDice())).frames
         }
 
         // Then

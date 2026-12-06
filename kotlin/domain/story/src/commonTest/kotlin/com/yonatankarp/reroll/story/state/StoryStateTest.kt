@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.story.state
 
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.kernel.event.GameEvent
+import com.yonatankarp.reroll.story.fixtures.Logged
 import com.yonatankarp.reroll.story.fixtures.after
 import com.yonatankarp.reroll.story.fixtures.afterAll
 import com.yonatankarp.reroll.story.fixtures.attitudeAdjusted
@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.story.fixtures.entered
 import com.yonatankarp.reroll.story.fixtures.flagId
 import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.fordStories
+import com.yonatankarp.reroll.story.fixtures.log
 import com.yonatankarp.reroll.story.fixtures.manor
 import com.yonatankarp.reroll.story.fixtures.npcId
 import com.yonatankarp.reroll.story.fixtures.opening
@@ -222,22 +223,24 @@ class StoryStateTest {
         val onTheFarBank = fordStories().getValue("on the far bank")
         val untouched = Kept(emptyList(), null, ON_THE_FAR_BANK)
         val fled = toldEnded("mob", Encounter.Outcome.Flee)
-        val folds: Map<String, List<GameEvent>> = mapOf(
+        val folds: Map<String, List<Logged>> = mapOf(
             "nothing" to emptyList(),
-            "storm" to listOf(beatFired("storm")),
-            "toll, storm" to listOf(beatFired("toll"), beatFired("storm")),
-            "storm twice" to listOf(beatFired("storm"), beatFired("storm")),
-            "won" to listOf(toldEnded("mob", Encounter.Outcome.Victory)),
-            "beaten" to listOf(toldEnded("mob", Encounter.Outcome.Defeat)),
-            "fled" to listOf(fled),
-            "fled, then beaten" to listOf(fled, toldEnded("rats", Encounter.Outcome.Defeat)),
-            "beaten, then won" to listOf(
+            "storm" to log(beatFired("storm")),
+            "toll, storm" to log(beatFired("toll"), beatFired("storm")),
+            "storm twice" to log(beatFired("storm"), beatFired("storm")),
+            "won" to log(toldEnded("mob", Encounter.Outcome.Victory)),
+            "beaten" to log(toldEnded("mob", Encounter.Outcome.Defeat)),
+            "fled" to log(fled),
+            "fled, then beaten" to log(fled, toldEnded("rats", Encounter.Outcome.Defeat)),
+            "beaten, then won" to log(
                 toldEnded("mob", Encounter.Outcome.Defeat), toldEnded("rats", Encounter.Outcome.Victory),
             ),
-            "a check resolved" to listOf(checkResolved("hit")),
-            "fled, then storm" to listOf(fled, beatFired("storm")),
-            "storm, then fled" to listOf(beatFired("storm"), fled),
-            "storm, fled, then a check resolved" to listOf(beatFired("storm"), fled, checkResolved("hit")),
+            "a check resolved" to log(checkResolved("hit")),
+            "fled, then storm" to log(fled) + log(beatFired("storm")),
+            "storm, then fled" to log(beatFired("storm")) + log(fled),
+            "storm, fled, then a check resolved" to log(beatFired("storm")) +
+                log(fled) +
+                log(checkResolved("hit")),
         )
         val expected = mapOf(
             "nothing" to untouched,

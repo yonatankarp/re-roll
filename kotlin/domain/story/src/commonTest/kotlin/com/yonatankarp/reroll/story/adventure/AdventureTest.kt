@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding
@@ -703,7 +702,7 @@ class AdventureTest {
         val encounters = fordEncounters().toMutableList()
         val ford = ford(beats, encounters)
         val onTheBank = ford.begin().after(entered("bank"))
-        val expectedFired = listOf<GameEvent>(beatFired("toll"))
+        val expectedFired = listOf(beatFired("toll"))
         val expectedAsked = listOf(3)
         val expectedOptions = listOf(Encounter.Options(canFlee = true, standOffWins = false, defeatContinues = true))
 

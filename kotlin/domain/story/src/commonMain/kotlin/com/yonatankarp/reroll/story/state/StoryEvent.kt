@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.story.state
 
 import com.yonatankarp.reroll.kernel.check.Outcomes
-import com.yonatankarp.reroll.kernel.event.GameEvent
 import com.yonatankarp.reroll.story.scene.Beat
 import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.FlagId
@@ -14,7 +13,7 @@ import com.yonatankarp.reroll.story.scene.Secret
  * One thing that happened to the story. An event holds what came of it (the value a clock now has), never what
  * was asked for (advance by 2), so replaying a save never works a rule out again.
  */
-sealed interface StoryEvent : GameEvent {
+sealed interface StoryEvent {
     data class SceneEntered(val scene: Scene.Id) : StoryEvent
 
     data class FlagSet(val flag: FlagId, val value: Boolean) : StoryEvent

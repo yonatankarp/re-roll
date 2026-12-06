@@ -12,11 +12,11 @@ import com.yonatankarp.reroll.story.state.StoryEvent
  * The choice [frame] answers with is made: what it does waits in a frame of its own. A check is resolved by the
  * rule system first, and what waits is the result named for how it came out.
  */
-internal fun <E : SystemEffect, C : Check> Adventure<E, *, C, *>.resolve(
+internal fun <E : SystemEffect, C : Check, X : Any> Adventure<E, *, C, *>.resolve(
     frame: StoryFrame.ResolveChoice,
-    rules: Rules<*, *, C, *>,
+    rules: Rules<*, *, C, *, X>,
     dice: Dice,
-): StoryResult<E> {
+): StoryResult<E, X> {
     val answer = frame.answer.value
     val choices = scene(frame.scene).choices
     // By id first. A place is how a choice without an id is answered, and only such a choice: an id is never a number.
@@ -24,13 +24,13 @@ internal fun <E : SystemEffect, C : Check> Adventure<E, *, C, *>.resolve(
         ?: answer.takeIf { it.all { digit -> digit in '0'..'9' } }?.toIntOrNull()?.let(choices::getOrNull)
             ?.takeIf { it.id == null }
     return when (val made = requireNotNull(choice) { "Unknown choice $answer" }) {
-        is Choice.Direct -> StoryResult(storyFrames = listOf(StoryFrame.ApplyEffects(made.effects)))
+        is Choice.Direct -> StoryResult(frames = listOf(StoryFrame.ApplyEffects(made.effects)))
         is Choice.Check -> {
-            val result = rules.resolve(made.check, dice)
+            val resolved = rules.resolve(made.check, dice)
             StoryResult(
-                result.events + StoryEvent.CheckResolved(result.outcome),
-                result.next,
-                listOf(StoryFrame.ApplyEffects(made.result(result.outcome, outcomes))),
+                resolved.made,
+                listOf(StoryEvent.CheckResolved(resolved.outcome)),
+                listOf(StoryFrame.ApplyEffects(made.result(resolved.outcome, outcomes))),
             )
         }
     }

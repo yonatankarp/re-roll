@@ -14,9 +14,9 @@ import com.yonatankarp.reroll.story.state.StoryState
  */
 internal fun <P : SystemPredicate> Adventure<*, P, *, *>.direct(
     story: StoryState,
-    rules: Rules<*, P, *, *>,
+    rules: Rules<*, P, *, *, *>,
     dice: Dice,
-): StoryResult<Nothing> {
+): StoryResult<Nothing, Nothing> {
     val here = story.scene ?: return StoryResult()
     if (scene(here).isEnding) return StoryResult()
     val ready = beats.filter { !story.fired(it.id) && (it.condition?.holds(story, rules) ?: true) }
@@ -26,5 +26,8 @@ internal fun <P : SystemPredicate> Adventure<*, P, *, *>.direct(
         remaining -= beat.weight
         remaining < 0
     }
-    return StoryResult(listOf(StoryEvent.BeatFired(beat.id)), storyFrames = listOf(StoryFrame.EnterScene(beat.scene)))
+    return StoryResult(
+        events = listOf(StoryEvent.BeatFired(beat.id)),
+        frames = listOf(StoryFrame.EnterScene(beat.scene)),
+    )
 }

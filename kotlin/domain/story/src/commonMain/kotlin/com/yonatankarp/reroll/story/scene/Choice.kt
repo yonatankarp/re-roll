@@ -18,7 +18,7 @@ sealed interface Choice<out E : SystemEffect, out P : SystemPredicate, out C : S
     val branches: List<Effects<E>>
 
     /** Whether it is on offer where [story] stands. A choice with no condition always is. */
-    fun isOpen(story: Story, rules: Rules<*, P, *, *>): Boolean = condition?.holds(story, rules) ?: true
+    fun isOpen(story: Story, rules: Rules<*, P, *, *, *>): Boolean = condition?.holds(story, rules) ?: true
 
     /** Choosing it makes its effects happen. */
     class Direct<out E : SystemEffect, out P : SystemPredicate>(

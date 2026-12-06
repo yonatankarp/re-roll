@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.story.frame
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
-import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.ScriptedRules
 import com.yonatankarp.reroll.story.fixtures.WatchedRules
@@ -39,8 +38,10 @@ private class Started(
     val name = "$encounter @ $story, luck $luck"
 
     /** The d6 system's part: the encounter has started, and its first round is against the one foe. */
-    val round: List<Frame> =
-        listOf(D6Frame.Round(Encounter.Id(encounter), d6Encounter(encounter, foe = encounter).foes))
+    val made = Made(
+        listOf(encounterStarted(encounter)),
+        listOf(Wanted.Run(D6Frame.Round(Encounter.Id(encounter), d6Encounter(encounter, foe = encounter).foes))),
+    )
 }
 
 private fun started(
@@ -142,7 +143,7 @@ class StartEncounterTest {
         val stories = fordStories()
         val expected = STARTED.associate { row ->
             val wait = if (row.waits) listOf(Encounter.Id(row.encounter) to emptyList<Nothing>()) else emptyList()
-            row.name to Came(listOf(encounterStarted(row.encounter)), row.round, wait)
+            row.name to Came(row.made, emptyList(), wait)
         }
 
         // When
@@ -164,7 +165,7 @@ class StartEncounterTest {
         val stories = fordStories()
         val expected = STARTED.associate { row ->
             val then = if (row.waits) Encounter.Id(row.encounter) to AFTER else AFTER
-            row.name to Came(listOf(encounterStarted(row.encounter)), row.round, listOf(then))
+            row.name to Came(row.made, emptyList(), listOf(then))
         }
 
         // When
@@ -200,7 +201,10 @@ class StartEncounterTest {
         val expected = fights.map { (encounter, outcome, blow) ->
             val events = listOf(encounterStarted(encounter)) + between.getValue(blow) + toldEnded(encounter, outcome)
             val wait = listOf(Encounter.Id(encounter) to AFTER)
-            listOf(Came(events, emptyList(), wait), Came(events, ROUND_ASK_ROUND_CAME, wait))
+            listOf(
+                Came(Made(events, emptyList()), emptyList(), wait),
+                Came(Made(events, ROUND_ASK_ROUND_CAME), emptyList(), wait),
+            )
         }
 
         // When
