@@ -808,10 +808,17 @@ above.
 | `settle`'s `worked` | also ends the adventure in defeat when the system told `PartyDefeated` |
 | `takenOff`, `pushed` (`Stepping.kt`), `rolled` (`Settle.kt`), private | internal, shared with `byPolicy` |
 
+### Changed in main code by slice 19's validator round
+
+| Was | Is |
+|---|---|
+| `Step.Refused.AnotherWaiting(waiting, answered)`, built from any two strings | refuses a blank `waiting`, a blank `answered`, and the two equal |
+
 ### Test sources
 
 New in `domain/run`: `fixtures/Skirmish.kt` (the skirmish, a turn-based rule system: `Bout`, `Fought`, `Move`, `Cue`,
 `turnOf`, `reactionOf`, `MONSTER`, `ACT`, `WAIT`, `BLOCK`, `TAKE`, and `Policed`, what its policy was handed),
 `fixtures/Arena.kt` (`anArena`, `anArenaFight`, `aRunInTheArena`), and the tests `turn/PolicyTest.kt`,
 `turn/PolicyNothingStackedTest.kt`, `turn/PolicyRefusedTest.kt`, `turn/PartyDefeatedTest.kt`,
-`turn/PartyDefeatedCasinoTest.kt`.
+`turn/PartyDefeatedCasinoTest.kt`; by slice 19's validator round, `turn/StepNearMissTest.kt` and
+`turn/AnotherWaitingTest.kt`, and `turn/InputTest.kt`'s `an answer naming no decision cannot be made` (renamed).

@@ -66,7 +66,7 @@ class InputTest {
     }
 
     @Test
-    fun `an answer to no decision is refused`() {
+    fun `an answer naming no decision cannot be made`() {
         // Given
         val expected = "An answer needs the id of the decision it answers"
 

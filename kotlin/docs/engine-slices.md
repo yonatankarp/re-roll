@@ -2726,6 +2726,9 @@ policy reads the decision, the state and the dice).
 | `Step.Taken` compares by identity, since `Turn` does (26) | 21, 22: with `Turn`'s equality, if anyone compares a step whole |
 | `Turn` has no equality; its tests compare its parts (25) | 21, 22: whoever first compares a turn whole |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
+| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | 22, or the UI: no slice to milestone A owns it otherwise. The smart bot's use stays milestone B (D30) |
+| a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
+| a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21, 28: loads as a damaged save, not a crash |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -6074,7 +6077,8 @@ one of their killing tests now goes through `step` and `start`: 84 killed, and t
 |---|---|
 | 20 | Built (section 27): `settle` answers a decision for an actor who is not the player by the policy; `pending` stays as it is. |
 | 21 | `LogEntry(input, events)` holds an `Input`; `Step.Taken`'s turn's events are what one entry logs. |
-| 22 | `Session.answer` builds `Input.Answer` from the pending decision's id and an option of it, and renders a refusal. |
+| 22 | `Session.answer` builds `Input.Answer` from the pending decision's id and an option of it, and renders a refusal. The session's confirmation of a choice that surely ends the adventure (the old engine's `wouldEnd(…, true)` in its shell) is 22's, or the UI's (validator round). |
+| 21, 28 | A saved log holding an answer whose decision id or option is blank, which cannot be built, loads as a damaged save, not a crash (validator round). |
 
 ### For the D&D track, when it merges this
 
@@ -6083,6 +6087,31 @@ one of their killing tests now goes through `step` and `start`: 84 killed, and t
 - `pending` asks `nextDecision` before every answer, as settling does: a D&D system's `nextDecision` must give the
   same decision for the same state each time it is asked.
 - Nothing of the seam changed.
+
+### Slice 19, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator19/`: `oracle.ts`, `oracle.out`, `muts2.json`,
+`muts3.json`) matched answering with the old engine on 969 trace lines and 74 refusals of its own and failed the slice
+on one test gap. Fixed after slice 20 (section 27), in a commit of its own; expected values from
+`slice19v/oracle-near.ts` (slice 19's `base.ts`, then `cases.ts`; output `oracle-near.out`, 14 answers).
+
+- **An answer names its decision and its option exactly**: no test saw that. Six mutants loosening `refusal` lived
+  (the decision id compared ignoring case, trimmed, or matched by its start; an option by place with its leading zeros
+  dropped; the option compared ignoring case or trimmed). `StepNearMissTest`: `an option that only comes near one
+  offered is refused as not offered` (`01` on the bar, `BET`, `bet `, ` bet` on the floor) and `an answer to a decision
+  id that only comes near the one waiting is refused as another` (`SCENE:FLOOR`, `scene:`, `scene:floo`,
+  `scene:floor `, ` scene:floor`), two tables of one behaviour each, every row the old engine's refusal. All six die
+  (`slice20/round.out`).
+- **`Step.Refused.AnotherWaiting` cannot be built invalid**: both ids non-blank and different, each with a message of
+  its own (`AnotherWaitingTest`: `a refusal for another decision cannot be made without two decisions`). Its three
+  `require`s, each dropped, die by that test.
+- **Renamed**: `InputTest`'s `an answer to no decision is refused`, which tests a constructor, is `an answer naming no
+  decision cannot be made`.
+- **Recorded** (14.4 and the table above): the old shell's confirmation of a choice that surely ends the adventure
+  (`wouldEnd(…, true)`) is owed to 22 or the UI; a typed text answer is refused as no option until S8 (D26); a saved
+  log holding a blank answer loads as a damaged save in 21 and 28.
+
+Tests: run 159 (156 after slice 20).
 
 ## 27. Slice 20 in detail
 

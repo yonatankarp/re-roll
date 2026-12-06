@@ -25,8 +25,14 @@ sealed interface Step<
         /** The run waits on no decision: its story has ended, or it has not settled. */
         data object NothingWaiting : Refused
 
-        /** The run waits on the decision [waiting], and the answer was to [answered]. */
-        data class AnotherWaiting(val waiting: String, val answered: String) : Refused
+        /** The run waits on the decision [waiting], and the answer was to [answered], another. */
+        data class AnotherWaiting(val waiting: String, val answered: String) : Refused {
+            init {
+                require(waiting.isNotBlank()) { "Another decision waits only where one does" }
+                require(answered.isNotBlank()) { "An answer to another decision names the one it answers" }
+                require(waiting != answered) { "An answer to the decision waiting is not to another" }
+            }
+        }
 
         /** The decision waiting does not offer [option]. */
         data class NotOffered(val option: Option.Id) : Refused
