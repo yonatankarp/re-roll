@@ -44,17 +44,4 @@ class OpeningTest {
         assertEquals(expected, actual)
     }
 
-    // Everything the opening draws comes from the seed, so the same seed opens the same run.
-    @Test
-    fun `a run opened twice from one seed stands in the same place`() {
-        // Given
-        val game = Game(D6System, caravan())
-        val expected = game.opening(Seed("oasis"), emptyMap()).state
-
-        // When
-        val actual = game.opening(Seed("oasis"), emptyMap()).state
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

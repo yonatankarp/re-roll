@@ -5215,8 +5215,8 @@ Kernel 217 (was 214), story 201 (was 198), run 14 (new), d6 21.
 | File (lines) | Tests |
 |---|---|
 | run `state/GameRunEventsTest.kt` (120) | `a run that starts stands where it started`; `rolled dice leave the play dice where the roll stopped and nothing else changed`; `frames pushed wait on top of what was waiting in the order they were pushed`; `a frame popped takes off only what was waiting on top`; `a frame popped when nothing waits leaves nothing waiting`; `a run waiting on a decision is the same as one waiting on the same question` |
-| run `state/GameStoryEventsTest.kt` (40) | `what happens to the story moves the story on and nothing else`; `what happens to the story is not handed to the rule system` |
-| run `state/GameSystemEventsTest.kt` (143) | `the rule systems own event is folded by the rule system into its own state`; `the story keeps how an encounter ended` (each of the three ends); `nothing else the rule system tells of changes the run`; `what the rule system tells of and its own events are each folded where they come`; `a rule system with no events of its own is never handed one to fold` |
+| run `state/GameStoryEventsTest.kt` (40) | `what happens to the story moves the story on and nothing else`; `what happens to the story is not handed to the rule system` (deleted in the validator round) |
+| run `state/GameSystemEventsTest.kt` (143) | `the rule systems own event is folded by the rule system into its own state`; `the story keeps how an encounter ended` (each of the three ends); `nothing else the rule system tells of changes the run`; `what the rule system tells of and its own events are each folded where they come`; `a rule system with no events of its own is never handed one to fold` (renamed in the validator round, its fold count dropped) |
 | run `state/GameStateTest.kt` (26) | `a run keeps what it waits on when the callers list changes` |
 | kernel `decision/DecisionEqualityTest.kt` (65) | `two decisions that ask the same of the same actor are the same decision`; `a decision differs from one that asks anything else or of anyone else` (id, actor, prompt, options reversed, one fewer, resume); `asking for the same decision twice is the same ask` |
 | story `state/StoryStateEqualityTest.kt` (50) | `two stories the same things happened to are the same story`; `a story differs from one where anything else happened` |
@@ -5467,6 +5467,12 @@ For the architecture document when its branch merges (not edited here):
 | 1 | an empty seed |
 | 1 | for slice 18: cargo first with a beat at an ambush when the storm has come, and the events of settling it |
 
+The plan's other oracle, the old engine's tests of starting a run: "the same start for the same seed" and "varies the
+party and the variants between seeds" are the tests here that open several seeds on one `Game` (a state carried from
+one opening to the next would fail them); "a party of four" is `OpeningPartyTest`; "applies the chosen variant's
+effects before the first scene" and "records the whole start in the first event" are settling's and `start`'s, slices
+18 and 19.
+
 Every expected value of the opening tests is a row of it: play dice as four signed words, stacks, parties, settings,
 d6's luck and its setup's rolls. The expected story is `caravan.begin()`: a story can be built no other way, its
 `begin` is held to the old engine by the story's tests, and the oracle prints the same (no scene, two water, the
@@ -5474,12 +5480,12 @@ guide at 1, the cook at 0, the rival at -1).
 
 ### Tests
 
-Kernel 217, story 201, run 37 (was 14), d6 21.
+Kernel 217, story 201, run 36 (was 14), d6 21.
 
 | File (lines) | Tests |
 |---|---|
 | `start/SeedTest.kt` (26) | `a seed needs at least one character` (the empty seed refused; a space, a tab and one letter accepted) |
-| `start/OpeningTest.kt` (60) | `a run plays the dice of its own seed untouched by its opening` (`oasis`, `Oasis`, `wind`, a space, a tab); `a runs story starts where the adventure begins`; `a run opened twice from one seed stands in the same place` |
+| `start/OpeningTest.kt` (47) | `a run plays the dice of its own seed untouched by its opening` (`oasis`, `Oasis`, `wind`, a space, a tab); `a runs story starts where the adventure begins` |
 | `start/OpeningStackTest.kt` (100) | `a run waits on what each variant rolled with the last listed on top and coming to the start scene below` (`gate`, `oasis`, `dune`); `variants listed in another order are rolled for and waited on in that order`; `two variants that roll the same both wait on what they rolled`; `an adventure with one variant waits on what it rolled and then on coming to the start scene`; `an adventure whose world never differs only waits to come to the start scene` |
 | `start/OpeningWorldTest.kt` (101) | `the rule system sets the run up once with the world dice after the companions are drawn` (d6's rolls by three seeds); `a run stands in the rule systems state as it set the run up`; `the variants are rolled for after the rule system has set the run up` (d6 against the house rules from one seed); `a party of one draws no companion before the rule system sets the run up` |
 | `start/OpeningPartyTest.kt` (88) | `the rule system is told of the player first and then each companion in the order they were drawn`; `a party of one is the player alone`; `a party of two draws its one companion from those the adventure names`; `a party of three draws two of the three the adventure names`; `the rule system is set up once a run` |
