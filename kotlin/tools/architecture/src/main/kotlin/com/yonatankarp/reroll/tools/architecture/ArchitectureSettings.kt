@@ -111,6 +111,7 @@ val architectureSettings = Settings(
         "application/port" to "The application's ports",
         "application/usecase" to "The use cases",
         "adapters/output/content-yaml" to "Plugins read from YAML files",
+        "adapters/output/save" to "What a save stores, in no encoding",
         "adapters/output/save-json" to "Saves written as JSON files",
         "adapters/input/bot" to "The random bot",
         "adapters/input/blackbox" to "The black box: a case's commands played",
