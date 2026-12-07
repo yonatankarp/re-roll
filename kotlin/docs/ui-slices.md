@@ -1075,9 +1075,10 @@ two settings of a made-up rule system; `WatchedSettings`):
   (the plate hidden, fix round); no levels where none are named; its cover once read; empty and
   listing; no filter for a handful, a filter past it; typing sends it up; only the matching cards; the message when
   none matches; picking a card sends it up; a phone's column, a tablet's two, a desktop's three.
-- `SetupHolderTest` (10): opening until offered; each setting at its default; no settings; refused; asked for the
+- `SetupHolderTest` (11): opening until offered; each setting at its default; no settings; refused; asked for the
   adventure on the worker; a choice keeps the other settings' choices; choosing again replaces the choice before; a
-  choice while opening changes nothing; the cover shown once read; read from the card's path.
+  choice while opening changes nothing; the cover shown once read; a cover whose reading throws left out, under
+  `runTest`, which fails on what the holder leaves uncaught (fix round); read from the card's path.
 - `SetupTest` (11): the title, levels and blurb; the cover; each setting's heading and options with the chosen one
   selected; a press sends up the setting and option; Begin sends up the options chosen; no settings shows Begin alone;
   no Begin while opening; a refused adventure says so with no Begin; Back sends up; stacked on a phone, side by side

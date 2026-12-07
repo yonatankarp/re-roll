@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.fixtures.Gallery
+import com.yonatankarp.reroll.ui.fixtures.THE_BRIDGE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
@@ -20,6 +21,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -162,6 +164,21 @@ class SetupHolderTest {
             table.advanceUntilIdle()
             holder.screen.value.cover != null
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Run under the test's own runner, which fails on any failure the holder's work leaves uncaught.
+    @Test
+    fun `a cover whose reading fails leaves the setup without one`() = table.runTest {
+        // Given
+        val holder = SetupHolder(cardOf(THE_BRIDGE), theSettings(), theGallery(), this, worker)
+        val expected = null
+
+        // When
+        advanceUntilIdle()
+        val actual = holder.screen.value.cover
 
         // Then
         assertEquals(expected, actual)

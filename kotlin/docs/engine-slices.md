@@ -10653,8 +10653,7 @@ Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `
   is refused by `PicturePath` (the old one let it through; a NUL made the read throw). The sort is case-sensitive,
   capitals first, as the old `<` was. A file of more than 16 MiB (`MOST_BYTES_READ`, one constant beside `fileText`)
   is not read, whether a picture, an art index, an `adventure.yaml`, a manifest or a story's file; the old storage read
-  any size, so a huge file could exhaust the memory. The largest shipped file, the SRD's monsters, is under 1 MiB, and
-  the YAML reader already refuses a document past about 3 million code points.
+  any size, so a huge file could exhaust the memory. The largest shipped file, the SRD's monsters, is under 1 MiB.
 - **Art indexes are read as YAML, so more of them give covers** (a recorded difference). The old game parsed
   `assets/index.json` as strict JSON, so an index with unquoted keys or values, a byte order mark, a `#` comment,
   single quotes, or written as a YAML block list gave no covers; here each of those gives its covers, since every
@@ -10679,8 +10678,9 @@ Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `
 - **Pictures are read through the storage's escape check.** `FilePictureSource` reads through `fileText`, which
   refuses a path whose real path leaves the content folder (a symlink out) and reports a folder or an unreadable file
   as failed; all three are `Missing`. `PicturePath` refuses `..`, absolute-looking parts and control characters
-  before that. Since the fix round `fileText` opens the real path it checked (with no link followed), so a link
-  swapped in between the check and the read is not followed; a name the file system cannot take (a NUL) is `Missing`,
+  before that. Since the fix round `fileText` opens the real path it checked, with no link followed, so the file
+  read is the one checked and a link put in its place in between is not followed (a folder above it swapped for a
+  link in between is not guarded); a name the file system cannot take (a NUL) is `Missing`,
   never thrown; and a file over `MOST_BYTES_READ` is failed before it is read, or while it is read if it grows. No
   test races the check and the read: nothing makes the swap happen between them on demand.
 - **The bot plays in `ListAdventures`' order**, now by title; the old bot sorted ids. For the shipped and d6 packs the
@@ -10762,7 +10762,8 @@ Fixed:
   without a cover instead of ending the holder's work.
 - **A huge file was read whole** (`security.txt`: 3 GiB and 1 GiB sparse files ran out of memory): `fileText` refuses
   a file over `MOST_BYTES_READ` (16 MiB) before reading, and reads at most one byte past it.
-- **The check and the read named different files**: `fileText` now reads the real path it checked.
+- **The check and the read named different files**: `fileText` now opens the real path it checked, not following a
+  link put in that file's place; a folder above it swapped in between is still not guarded.
 - **Docs**: the book art tier and the YAML leniency of art indexes recorded as differences; "as before" and "no JSON"
   corrected; the ports written as `interface`, as the code has them.
 - **Four mutants lived and are killed**: an entry's `treasure` and `chapter` lists not checked (`CoverIndexTest`'s two
@@ -10773,8 +10774,9 @@ Fixed:
 Mutants of the fix (`/private/tmp/claude-501/s/881077021664/scratchpad/u1fix/mutants.py`, results in `mutants.out`),
 each alone against its module's tests, a kill naming a failing test: the four above; `PicturePath` allowing control
 characters (`PicturePathTest`); the `InvalidPathException` catch removed (`FileTextTest`'s NUL test); `bitmap`
-reading outside `runCatching` (`BitmapTest` and `ShelfHolderTest`'s `a cover whose reading fails leaves its card
-without one and the others shown`); no cap at all (`FileTextTest`'s one-byte-over and three-GiB tests); the read
+reading outside `runCatching` (`BitmapTest`, `ShelfHolderTest`'s `a cover whose reading fails leaves its card
+without one and the others shown` and `SetupHolderTest`'s `a cover whose reading fails leaves the setup without one`,
+run under `runTest`); no cap at all (`FileTextTest`'s one-byte-over and three-GiB tests); the read
 bound or the size check off by one (`FileTextTest`'s exactly-the-most test). Two live and are equivalent: the size
 check alone removed, or the read bound alone removed, since either guard refuses an oversized file by itself; the
 check saves reading 16 MiB of a huge file, the bound covers a file that grows while read.

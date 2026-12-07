@@ -159,8 +159,9 @@ internal sealed interface FileText {
 internal const val MOST_BYTES_READ = 16 * 1024 * 1024
 
 // A file is read through a symlink only when what it leads to is inside the storage, and it is read at the real path
-// that was checked, so a link changed after the check is not followed. A symlink that leads nowhere is no file; one
-// that leads back to itself cannot be read. A path the file system cannot name (a NUL in it) names no file. A file
+// that was checked, so a link put in that file's place after the check is not followed (a folder above it swapped for
+// a link in between is not guarded). A symlink that leads nowhere is no file; one that leads back to itself cannot be
+// read. A path the file system cannot name (a NUL in it) names no file. A file
 // larger than the most read is refused before it is read, and one that grows past it while read is refused too.
 internal fun fileText(storage: Path, path: String): FileText = try {
     val real = storage.resolve(path).toRealPath()
