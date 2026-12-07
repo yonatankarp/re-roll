@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
@@ -164,12 +163,19 @@ class DndSystem(private val rulebook: Rulebook) :
             is TurnChoice.Use -> {
                 val attacker = state.actors.getValue(frame.actor)
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
-                val rolls = routine.map { Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target)) }
+                val slot = attacker.slotFor(frame.choice.action, frame.choice.slot)
+                val paid = listOfNotNull(slot?.let { Occurrence.Own(DndEvent.ResourceSpent(frame.actor, spellSlot(it), 1)) })
+                val rolls = routine.map {
+                    Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target, slot = slot))
+                }
                 // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
                 val throws = routine.mapNotNull { it.thrownWeapon }
                     .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it, frame.choice.target)) }
                 val marked = attacker.lightAttackMarks(frame.choice.action, rulebook).map { Occurrence.Own(it) }
-                SystemResult(events = listOf(spentAction(frame.actor)) + marked, next = rolls + throws + doneActing(frame.actor))
+                SystemResult(
+                    events = listOf(spentAction(frame.actor)) + paid + marked,
+                    next = rolls + throws + doneActing(frame.actor),
+                )
             }
         }
         is DndFrame.Move -> {
@@ -218,7 +224,9 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.AttackRoll -> attackRolled(state, frame, dice)
         is DndFrame.Reroll -> SystemResult(
             events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
-            next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier))),
+            next = listOf(
+                Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot)),
+            ),
         )
         // Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
         // openings, though not the attacker's hiding.
@@ -238,8 +246,8 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state)
         is DndFrame.ApplyHit -> {
             val dealt = state.hit(
-                frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, rulebook,
-                dice,
+                frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot,
+                rulebook, dice,
             )
             val damage = dealt.damageTo(frame.target)
             val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null
@@ -376,7 +384,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * off-hand attack to make, a feature it can use, or somewhere to move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
-        val canAct = budget.action && knownActions(rulebook).any { it.cost == KnownAction.Cost.Action }
+        val canAct = budget.action && knownActions(rulebook).any(::canAfford)
         val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
         val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
         val canUseFeature = featureUses(state, rulebook).isNotEmpty()
@@ -415,6 +423,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is AttackOutcome.Hit -> {
                 val hit = DndFrame.ApplyHit(
                     frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
+                    frame.slot,
                 )
                 return SystemResult(events = spent, next = listOf(Next.Run(hit)))
             }
@@ -432,7 +441,7 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         // Asked whether to reroll, nothing the roll would spend is spent yet.
         // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
-        val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier)
+        val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot)
         val asked = Decision(
             "dnd5.5e:inspiration:${attacker.id.value}",
             attacker.id,

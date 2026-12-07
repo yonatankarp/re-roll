@@ -30,6 +30,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the level
 // 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here: skills, expertise, ability
@@ -108,12 +109,18 @@ fun thiefPregen() = buildOf(
     listOf(ROGUE_LEVEL_1, level(ROGUE), level(ROGUE, subclass(THIEF))),
 )
 
-fun clericPregen(count: Int) = buildOf(
+/**
+ * The cleric pregen up to level 5, knowing [attack] for its levelled spell attack; its later levels answer nothing (none
+ * of their spells makes an attack).
+ */
+fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT) = buildOf(
     abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
         count,
         listOf(
-            level(CLERIC, skills(Medicine, Persuasion), spells(GUIDING_BOLT), skills(Perception), feats(ALERT)),
+            level(CLERIC, skills(Medicine, Persuasion), spells(attack), skills(Perception), feats(ALERT)),
+            level(CLERIC),
+            level(CLERIC),
             level(CLERIC),
             level(CLERIC),
         ),

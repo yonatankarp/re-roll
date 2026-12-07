@@ -19,13 +19,17 @@ classDiagram
         value Id(id: ContentId)
         value Level(value: Int)
         +damageAt(tier: CantripTier) Damage
+        +damageWith(slot: Spell.Level) Damage
         +id: Spell.Id
         +isCantrip: Boolean
+        +level: Spell.Level
         +range: Int
+        +upcast: DiceExpression?
     }
     class `SpellSlots` {
         +None: SpellSlots$
         +isEmpty: Boolean
+        +levelsLeft(spent: Function1#lt;Spell.Level, Int#gt;) List#lt;Spell.Level#gt;
         +multiclass(casters: List#lt;SpellSlots.Caster#gt;)$ SpellSlots?
         +of(counts: List#lt;Int#gt;)$ SpellSlots
         +parse(counts: List#lt;Int#gt;)$ SpellSlots?

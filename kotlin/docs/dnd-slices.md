@@ -2758,6 +2758,60 @@ dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tes
 Edge cases: half damage rounds down; one damage roll shared by all targets; a save with cover bonus; a new
 Concentration spell ends the old one; healing capped at the room left; healing a downed ally clears death saves;
 upcast adds dice; a cantrip costs no slot; no slot left → not offered.
+
+Deviations (D21a as built, local branch `claude/kotlin-dnd-rules-lane2`; oracle `oracle-dnd-d21a.ts`/`.out` run from
+the worktree, mutants `mutate-dnd-d21a.py` with `mutants-d21a-*.json`, output `mutate-dnd-d21a.out`):
+- Scope decided at the start (rule 5): only spell slots and upcasting are built, end to end, for the two levelled spell
+  attacks D9b models (Guiding Bolt, Acid Arrow). No modelled content reaches pick-targets or aim-area: the first spells
+  that would are Bless and Magic Missile (several targets or darts, automatic resolution) and Sleep (an area, a save),
+  all D21b's. So `DndResume.PickTargets`, `AimArea`, their frames, `Activation.Targeting.Area/Self`, `targetCount`,
+  `aimsFor`, `pickOptions` and who an area catches past cover and walls (`resolveTargets`' area branch, `caughtBy`)
+  move to D21b, with the spells that first need them. Also no `Activation` type: D9b keeps a spell as its attack.
+- The offer (TS `turnOptions` for a single target): a levelled spell is offered while a slot of its level or higher is
+  left (TS `canAfford` through `slotToSpend`), first at every foe with no slot named (cast with the lowest slot left
+  that will do), then for each higher slot left at every foe again, with `|N` on the option id and ` (level N slot)`
+  on its label. Higher slots are offered only when the spell has upcast dice (TS `upcastSlots`), even dice of another
+  die that add nothing (a made-up 1d8 on a 4d6 spell, as TS does).
+- Casting spends the action, then `ResourceSpent(slot:N)` (TS `payCosts` order); the slot is fixed then and carried
+  as `slot: Spell.Level?` by `TurnChoice.Use`, `AttackRoll`, `ApplyHit`, `MissedAttack` and `Reroll` (TS `slotLevel`),
+  so a reroll and a hit use the slot spent, not the next one left. One type names a spell's level and the level it
+  is cast at, rather than `Actor.Resource.SpellSlot` (1 to 9): `spellcasting` cannot see `state` (that would be a
+  cycle), and `Spell.damageWith` takes it; a slot below the spell's level is refused there. A hit deals `Spell.damageWith(slot)`: the upcast
+  dice once for each level above the spell's own, only when they roll the same die (TS `addDice`). A critical hit
+  doubles them with the rest.
+- Not written: the `slotSpent` and `castLeveled` marks (TS `oncePerTurnUsed`). Their readers are one slot a turn
+  (TS `canAfford`, between an Action and a Bonus Action spell) and Quickened Spell. Neither can be reached: every
+  levelled spell modelled costs the action, and D24a's surged action casts no spell. `castAction` stays owed as D16b
+  left it.
+- `Spell` gains `level` (public), `upcast` (only on a levelled spell: a cantrip has no slot, a deliberate check) and
+  `damageWith`; `Spell.Level` is comparable and also names the level of a slot; `SpellSlots.levelsLeft`. Slot rules in
+  `system/SpellSlotsLeft.kt`: `canAfford`, `spellOf`, `slotToSpend`, `upcastSlots`, `slotFor`. The party's companions
+  keep passing (their policy is D20c's), and monsters know no levelled spell, so no policy change.
+- D20b's owed item: threat counts a levelled spell only while a slot is left for it (TS `canAfford` with a whole
+  turn), at its own level's damage. `keepsActing` reads the same `canAfford`; that is not observable, since every
+  creature that knows a levelled spell knows something costing only an action, so its mutant survives (explained).
+- Earlier slices' tests changed: `AttackChoiceTest`'s "a spell that spends a slot is not offered" now expects the
+  cleric's Guiding Bolt; `clericPregen` goes to level 5 and takes the levelled spell it knows.
+- Tests: 48 new in `SpellSlotOfferTest` (18), `SpellSlotCastTest` (14), `ThreatSlotsTest` (3), `SpellUpcastTest` (6)
+  and `SpellSlotsLeftTest` (7). The lowest slot left is tested first (a fresh caster), in the middle (levels 1 and 3
+  spent) and last (Acid Arrow with level 2 spent); a spent level first, in the middle and last. `levelsLeft` has no TS
+  counterpart; its expected levels are those of the oracle's level 5 cleric offers (level 2 spent offers 3, level 3
+  spent offers 2, levels 1 and 3 spent offer only the lowest slot left).
+- Mutation: 33 mutants against those classes and `AttackChoiceTest`, plus the control (a long rest keeping slots,
+  which only D23's tests may kill): 32 killed, the control and `keepsActing` (above) surviving.
+
+Owed by later slices (from D21a):
+- D21b: pick-targets and aim-area with their resumes and frames, `targetCount`, `aimsFor`, `pickOptions` and who an
+  area catches past cover and walls (above), with Bless, Magic Missile and Sleep; the `slotSpent` and `castLeveled`
+  marks with the first Bonus Action spell (Healing Word, which also keeps a turn open, D17b and D24a's hand-on);
+  Guiding Bolt's Advantage and Acid Arrow's later damage as before (D9b).
+- D20c: the party's policy choosing a spell, a slot and targets; the judge's price of a slot (TS `slotPrice`).
+- Every other item earlier blocks owe to plain "D21" is D21b's: effects ending as a turn starts (D11, D13, D14),
+  `concentrationDc` and Concentration saves (D17), the rest of saving throws (D19c), Dodge's Advantage on Dexterity
+  saves (D18), Mage Armor's Armor Class and `spellMod` (D9b), riders and modifier effects such as Bless and Shield
+  (D16b, D17), `immuneToCondition`'s producers (D13), and the threat of save, automatic and area damage such as Magic
+  Missile's (D20b). A spell's gold cost turned into `Coins` (D12, D22) is D21b's if one of its spells costs gold
+  (none of the pregens' spells through level 3 does), else the first slice that plays one.
 Owed from D10, by way of D11 (which models no ending): `Damaged` ends the effects that end on damage
 (`endsOnDamage`), and those that end with the Temporary Hit Points (`endsWithTempHp`) once damage leaves none, with
 the effects spells leave and their `ends`.

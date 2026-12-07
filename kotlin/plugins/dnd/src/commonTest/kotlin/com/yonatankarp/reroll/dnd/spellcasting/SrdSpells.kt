@@ -5,7 +5,8 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The spell attacks of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3:
-// level, damage on a hit, a cantrip's dice added at each tier, and range. A higher slot's dice are not here.
+// level, damage on a hit, a cantrip's dice added at each tier, range, and a levelled spell's dice added for each level
+// of a higher slot.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -25,7 +26,21 @@ val RAY_OF_FROST = Spell(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
     range = 60,
 )
-val GUIDING_BOLT =
-    Spell(spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120)
-val ACID_ARROW =
-    Spell(spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null, range = 90)
+val GUIDING_BOLT = Spell(
+    spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
+    upcast = DiceExpression.of("1d6"),
+)
+val ACID_ARROW = Spell(
+    spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null, range = 90,
+    upcast = DiceExpression.of("1d4"),
+)
+
+/** Guiding Bolt made up with 1d8 more for each higher slot level, unlike its d6s. */
+val ODD_BOLT = Spell(
+    testSpellId("odd-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
+    upcast = DiceExpression.of("1d8"),
+)
+
+/** Guiding Bolt made up with nothing more for a higher slot. */
+val FLAT_BOLT =
+    Spell(testSpellId("flat-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120)

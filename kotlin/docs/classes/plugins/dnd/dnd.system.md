@@ -69,6 +69,7 @@ classDiagram
         +attacker: ActorId
         +critical: Boolean
         +edge: Edge
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -76,6 +77,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -166,6 +168,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -265,6 +268,7 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
         +options: List#lt;Option#gt;
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -465,6 +469,7 @@ classDiagram
         +action: KnownAction.Id
         +looks: TurnChoice.Use.Looks
         +option: Option
+        +slot: Spell.Level?
         +target: ActorId
     }
     class `TurnChoice.Use.Looks` {

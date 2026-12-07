@@ -8,7 +8,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
 // What a creature is likely to deal: averages only, never the game's dice.
 
 /**
- * The damage a round [actor] is likely to deal the other side with its best action: of each action it knows, its
+ * The damage a round [actor] is likely to deal the other side with its best action: of each action it knows and can
+ * afford whatever it has left of its turn (a levelled spell only while it has a slot left for it), its
  * routine's average damage on each of the first six foes still standing in the Initiative order, spread evenly over
  * them. A foe deals the party's share of it. None with no foe standing.
  */
@@ -17,7 +18,7 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook): Double {
     val foes = combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown }.take(FOES_WEIGHED)
     if (foes.isEmpty()) return 0.0
     val known = actor.knownActions(rulebook)
-    val best = known.fold(0.0) { most, action ->
+    val best = known.filter(actor::canAfford).fold(0.0) { most, action ->
         val routine = actor.routineOf(action.id, rulebook).map { step -> known.single { it.id == step } }
         val each = foes.fold(0.0) { sum, foe ->
             sum + routine.fold(0.0) { total, step -> total + likelyDamage(actor, foe, step, rulebook) }
