@@ -4710,6 +4710,73 @@ Owed by later slices (from D29b1b):
   one `Feature`; Two-Weapon Fighting's passive from its id; every `NotPlayedYet` surfaced.
 - Each slice that plays one: the passive, modifier, effect and choice kinds told here.
 
+Deviations (D29b as built, part 1c, D29b1c; oracles `oracle-dnd-d29b1c-keys.ts` (the keys of every schema a spell
+uses beyond D29b1b's, and the closed sets of the bonus, advantage, lingering damage, armour formula, cure and heal),
+`oracle-dnd-d29b1c.ts` with `oracle-dnd-d29b1c-snippets.json` (each spell the tests read, parsed by the old
+`SpellSchema`: taken or refused), D29b1a's `oracle-dnd-d29b.ts entries` for the shipped spells' decoded values, and a
+census of all 339 read (`census-d29b1c.out`); mutants `mutate-dnd-d29b1c.py`):
+- Spells are read into `SpellEntry`, replacing their `UnplayedEntry`: its name, its `Spell.Level`, the classes that
+  learn it by id (its `references`), and the domain's `Spell` when what it does is a shape the rules play, else none.
+  Every srd52 spell reads (339). Spells refer to no other entry in what they play, so the `Spell` is built here.
+- A spell plays from its `activation`: the cost's one part of the turn (`action`, `bonusAction`, or `reaction` with a
+  trigger of `hitByAttack`) and the slot a levelled spell spends and a cantrip does not; the range in feet (`touch` 5,
+  its caster alone 5, a whole number of 5 or more); whom it reaches (one foe for an attack or a save, a sphere of foes
+  of the caster's choice for a save, `projectiles` darts at one foe, or creatures of a side or the caster for a gift);
+  its resolution (a spell attack of dice alone of one type, what a hit leaves as Guiding Bolt's Advantage or Acid
+  Arrow's later dice, half on a miss; a save against the spell save DC alone with one damage of dice and nothing on a
+  success, or one `applyCondition` shaped as Sleep's; automatic darts of one `Damage`, or one gift: dice to attack
+  rolls or saves under Concentration, healing of dice and the spellcasting modifier, a base Armor Class with
+  Dexterity while unarmoured for minutes, Armor Class raised until the caster's next turn starts or under
+  Concentration, a raised maximum healed by as much, or conditions cured); the cantrip's `perTier` dice, the
+  upcast's dice (an attack, healing of the same die) or targets (darts, creatures); and the spell's Concentration
+  minutes, which must be present exactly when what it leaves lasts. The spell's `castingTime` and `range` words are
+  descriptive, checked and not kept.
+- Two kinds of piece are told, as the earlier slices left them out: riders, told and left off while the spell plays
+  (what a hit, a miss, a failed or a successful save leaves besides its damage or condition, as Ray of Frost's slow,
+  Chill Touch's hold on healing, Vicious Mockery's Disadvantage; a save's `edges`, Sleep's creatures that do not sleep;
+  Shield's `targetedBySpell`; what a cure ends besides conditions, Lesser Restoration's disease; an upcast or cantrip
+  step the spell does not take, Aid's `addBonus`; a ritual, the components, the school by its value, `lasting`,
+  `scene`, `granted`, `spheres`, `companion`, `familiar`), and pieces in what the spell does, told while the spell
+  plays none (any other targeting, area, cost, trigger, resolution, effect kind, amount or duration, `castRounds`,
+  `rolled`, a spell-level `outOfCombat`, and a spell with no `activation`, told whole as `spell`). Where read pieces do
+  not fit together, the place told is the one that does not fit: `activation.targeting`, `activation.projectiles`,
+  `activation.cost` (`slot`, `reaction`, `cost`), `upcast` (healing with no upcast of its die), `duration` or
+  `duration.minutes`. A spell that does not play tells its upcast and cantrip steps too. This differs from D29b1b,
+  where an activation with any piece not played is left out whole: the fixtures play these spells without their
+  riders, so they are read the same way.
+- The census: 22 spells play. The fifteen of the rules' fixtures (`SrdSpells.kt`: Fire Bolt, Ray of Frost, Guiding
+  Bolt, Acid Arrow, Sacred Flame, Cure Wounds, Healing Word, Magic Missile, Bless, Sleep, Shield, Mage Armor, Aid,
+  Lesser Restoration, Shield of Faith) read equal to them through `SpellSeen`; Mass Healing Word, Mass Cure Wounds,
+  Poison Spray, Starry Wisp, Ray of Sickness, Vicious Mockery and Contagion play with their riders told (three checked
+  against the old decoded values in `ShippedSpellsTest`). A spell attack at a touch is a melee spell attack, which the
+  rules do not play apart from a ranged one (no Disadvantage from an adjacent foe, reach rather than range), so it is
+  told at `activation.targeting.range` as `touch` and does not play: Chill Touch and Shocking Grasp, as the
+  coordinator decided. Riders for spells were confirmed by the coordinator. The 24 that first played were
+  compared field by field (level, range, part of the turn, Concentration, damage and type at the first two tiers and
+  one slot up, save ability and radius, condition, side, targets, darts and healing dice) with the old decoded entries:
+  no difference. Contagion's
+  poisoning is a rider, so it plays as its damage alone. The pregens' Guidance, Light and Spare the Dying do not play
+  (a bonus to checks, a zone, stabilising), each told.
+- Deliberate differences: a heal with `full: true` leaves its amount unchecked (two srd52 spells write it empty, which
+  D29b1a's `AMOUNT` refuses); a range, a sphere's radius or Concentration minutes that are not whole or under the least
+  the domain holds are told, not refused. An upcast step with keys of two of the schema's shapes is read by its first
+  key and its others told or refused where the old union refused it. A piece not played inside a told piece (a
+  `lasting` activation, `scene`) is left unchecked, as D29b1a's not-played keys are.
+- Tests (144): `SpellsTest` (15, the fixtures), `ShippedSpellsTest` (5), `SpellsNotPlayedTest` (6), `SpellEntryTest`
+  (11), `SpellCastTest` (28), `SpellAttackReadTest` (13), `SpellSaveReadTest` (16), `SpellGiftReadTest` (28),
+  `SpellStepsTest` (10), `SpellFlawsTest` (12); `UnplayedKindsTest`'s kind not read yet is now a monster. The oracle
+  parses every snippet the tests read with the old `SpellSchema`: each read one is taken and each refused one refused.
+  Mutation: a control and 57 mutants counted by these ten classes alone; the control survived and all 57 were killed,
+  four after new tests (bonuses under Concentration and of rolls only, the deciding effect first, in the middle and
+  last; a base Armor Class held under Concentration; dice added only every so many slots not taken). After the rebase
+  onto D29b3, the two on bonuses were rewritten for the reader without type filters and killed again.
+
+Owed by later slices (from D29b1c):
+- D29b2: a class's spell list from the spells' `classes`, and only the spells that play (`SpellEntry.spell`) in the
+  `Rulebook`; every `NotPlayedYet` surfaced.
+- Each slice that plays one: the riders and the shapes told here (areas of every shape and side, saves for half,
+  upcast saves, triggers, reactions to other things, multiple targets of an attack, durations, concentration attacks).
+
 Deviations (D29b as built, part 3, D29b3; oracles `oracle-dnd-d29b3.ts` (D&D's effect and predicate names, every
 system part of the shipped goblin-ambush as the old loader holds it, and the fog's picture key) and
 `oracle-dnd-d29b3-parse.ts` over `d29b3-snippets-all.txt` (each snippet the tests read, parsed by the old schemas: taken

@@ -32,10 +32,10 @@ class UnplayedKindsTest {
     @Test
     fun `an entry of a kind not read yet is told whole as not played yet`() {
         // Given
-        val expected = listOf(NotPlayedYet("", "spell"))
+        val expected = listOf(NotPlayedYet("", "monster"))
 
         // When
-        val actual = shipped<UnplayedEntry>("srd52:spell/fire-bolt").notPlayed
+        val actual = shipped<UnplayedEntry>("srd52:monster/goblin-warrior").notPlayed
 
         // Then
         assertEquals(expected, actual)

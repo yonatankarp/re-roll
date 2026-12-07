@@ -6,6 +6,21 @@ The classes of `com.yonatankarp.reroll.dnd.yaml`, in `adapters/output/dnd-files`
 
 ```mermaid
 classDiagram
+    class `Aim` {
+        <<sealed interface>>
+    }
+    class `Aim.Area` {
+        +feet: Int
+        +radius: Int
+    }
+    class `Aim.Creatures` {
+        +count: Int
+        +feet: Int
+        +side: Spell.Side
+    }
+    class `Aim.Itself` {
+        <<data object>>
+    }
     class `AmountShapes` {
         <<object>>
         +flat(amount: Yaml?) Int?
@@ -21,6 +36,13 @@ classDiagram
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
         +tool: String?
+    }
+    class `Cast` {
+        +aim: Aim
+        +darts: Int?
+        +resolved: SpellResolved
+        +slot: Boolean
+        +time: Spell.CastingTime
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining
@@ -43,6 +65,10 @@ classDiagram
         +level: Level
         +scaling: Map#lt;ScalingKey, Int#gt;
         +slots: SpellSlots
+    }
+    class `DiceDamage` {
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `DndEntry` {
         <<sealed interface>>
@@ -109,6 +135,42 @@ classDiagram
         +flaws: List#lt;Flaw#gt;
         +notPlayed: List#lt;NotPlayedYet#gt;
     }
+    class `Gift` {
+        <<sealed interface>>
+    }
+    class `Gift.Bonuses` {
+        +bonuses: List#lt;RollBonus#gt;
+    }
+    class `Gift.Cures` {
+        +cure: Spell.Resolution.Automatic.Cure
+    }
+    class `Gift.Darts` {
+        +damage: Damage
+    }
+    class `Gift.Heals` {
+        +dice: DiceExpression
+    }
+    class `Gift.Toughens` {
+        +toughness: Spell.Resolution.Automatic.Toughness
+    }
+    class `Gift.Wards` {
+        +ward: Spell.Resolution.Automatic.Ward
+    }
+    class `Given` {
+        <<sealed interface>>
+    }
+    class `Given.ArmorBonus` {
+        +bonus: Int
+    }
+    class `Given.BaseArmor` {
+        +base: Int
+    }
+    class `Given.MaxHp` {
+        +points: Int
+    }
+    class `Given.Roll` {
+        +bonus: RollBonus
+    }
     class `Gold` {
         <<object>>
         +price: Function3#lt;Yaml?, String, Found, Coins?#gt;
@@ -138,6 +200,26 @@ classDiagram
         +modifiers: Set#lt;String#gt;
         +passives: Set#lt;String#gt;
         +resolutions: Set#lt;String#gt;
+    }
+    class `Lasts` {
+        <<sealed interface>>
+    }
+    class `Lasts.Concentration` {
+        <<data>>
+        +minutes: Double
+    }
+    class `Lasts.Described` {
+        <<data object>>
+    }
+    class `Lasts.Instant` {
+        <<data object>>
+    }
+    class `Lasts.Minutes` {
+        <<data object>>
+    }
+    class `Lasts.Until` {
+        <<data>>
+        +moment: String
     }
     class `Leaf` {
         <<sealed interface>>
@@ -175,6 +257,22 @@ classDiagram
         <<data object>>
         +references: List#lt;ContentId#gt;
     }
+    class `Part` {
+        <<sealed interface>>
+    }
+    class `Part.Cure` {
+        +conditions: Set#lt;Condition#gt;
+    }
+    class `Part.FlatHeal` {
+        +points: Int
+    }
+    class `Part.Heal` {
+        +dice: DiceExpression
+    }
+    class `Part.Lasting` {
+        +lasts: Lasts
+        +modifier: Given
+    }
     class `Resolved` {
         <<sealed interface>>
     }
@@ -192,6 +290,59 @@ classDiagram
         +replaces: ContentId?
         +speed: Int
         +traits: List#lt;ContentId#gt;
+    }
+    class `SpellAmounts` {
+        <<object>>
+        +baseAndDexterity(formula: Yaml) Int?
+        +diceAlone(amount: Yaml) DiceExpression?
+        +diceAndSpellcastingModifier(amount: Yaml) DiceExpression?
+    }
+    class `SpellEntry` {
+        +classes: List#lt;ContentId#gt;
+        +id: ContentId
+        +level: Spell.Level
+        +name: String
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +spell: Spell?
+    }
+    class `SpellResolved` {
+        <<sealed interface>>
+    }
+    class `SpellResolved.Attack` {
+        +damage: DiceDamage
+        +halvesOnAMiss: Boolean
+        +onHit: Spell.Resolution.Attack.OnHit?
+    }
+    class `SpellResolved.Automatic` {
+        +gives: Gift
+    }
+    class `SpellResolved.SaveAffliction` {
+        +ability: Ability
+        +afflicts: Spell.Resolution.Save.OnFail.Afflicts
+    }
+    class `SpellResolved.SaveDamage` {
+        +ability: Ability
+        +damage: DiceDamage
+    }
+    class `Step` {
+        <<sealed interface>>
+        +word: String
+    }
+    class `Step.AddDice` {
+        +dice: DiceExpression
+        +word: String
+    }
+    class `Step.AddTargets` {
+        +count: Int
+        +word: String
+    }
+    class `Steps` {
+        +cantripDice(level: Spell.Level) DiceExpression?
+        +tellUntaken(keys: Keys) Unit
+        +upcastDice(level: Spell.Level) DiceExpression?
+        +upcastTargets(level: Spell.Level) Int
     }
     class `SubclassEntry` {
         +characterClass: ContentId
@@ -225,6 +376,7 @@ classDiagram
         <<object>>
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
+        +conditions: Map#lt;String, Condition#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
@@ -233,6 +385,9 @@ classDiagram
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
     }
+    `Aim` <|.. `Aim.Area`
+    `Aim` <|.. `Aim.Creatures`
+    `Aim` <|.. `Aim.Itself`
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
@@ -240,11 +395,27 @@ classDiagram
     `DndEntry` <|.. `FeatEntry`
     `DndEntry` <|.. `FeatureEntry`
     `DndEntry` <|.. `SpeciesEntry`
+    `DndEntry` <|.. `SpellEntry`
     `DndEntry` <|.. `SubclassEntry`
     `DndEntry` <|.. `UnplayedEntry`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
+    `Gift` <|.. `Gift.Bonuses`
+    `Gift` <|.. `Gift.Cures`
+    `Gift` <|.. `Gift.Darts`
+    `Gift` <|.. `Gift.Heals`
+    `Gift` <|.. `Gift.Toughens`
+    `Gift` <|.. `Gift.Wards`
+    `Given` <|.. `Given.ArmorBonus`
+    `Given` <|.. `Given.BaseArmor`
+    `Given` <|.. `Given.MaxHp`
+    `Given` <|.. `Given.Roll`
+    `Lasts` <|.. `Lasts.Concentration`
+    `Lasts` <|.. `Lasts.Described`
+    `Lasts` <|.. `Lasts.Instant`
+    `Lasts` <|.. `Lasts.Minutes`
+    `Lasts` <|.. `Lasts.Until`
     `Leaf` <|.. `Leaf.ExtraAction`
     `Leaf` <|.. `Leaf.Heal`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
@@ -252,11 +423,23 @@ classDiagram
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
+    `Part` <|.. `Part.Cure`
+    `Part` <|.. `Part.FlatHeal`
+    `Part` <|.. `Part.Heal`
+    `Part` <|.. `Part.Lasting`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `SpellResolved` <|.. `SpellResolved.Attack`
+    `SpellResolved` <|.. `SpellResolved.Automatic`
+    `SpellResolved` <|.. `SpellResolved.SaveAffliction`
+    `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `Step` <|.. `Step.AddDice`
+    `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `BackgroundEntry` --> `NotPlayedYet` : notPlayed
+    `Cast` --> `Aim` : aim
+    `Cast` --> `SpellResolved` : resolved
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels
     `ClassEntry` --> `NotPlayedYet` : notPlayed
     `DndEntry` --> `NotPlayedYet` : notPlayed
@@ -270,9 +453,16 @@ classDiagram
     `Gold` --> `Found` : price
     `Keys` --> `Found` : found
     `Keys` --> `NotPlayedYet` : notPlayedSoFar
+    `Part.Lasting` --> `Given` : modifier
+    `Part.Lasting` --> `Lasts` : lasts
     `Resolved.Effects` --> `Leaf` : leaves
     `SpeciesEntry` --> `NotPlayedYet` : notPlayed
     `SpeciesEntry` --> `OriginQuestion` : questions
+    `SpellEntry` --> `NotPlayedYet` : notPlayed
+    `SpellResolved.Attack` --> `DiceDamage` : damage
+    `SpellResolved.Automatic` --> `Gift` : gives
+    `SpellResolved.SaveDamage` --> `DiceDamage` : damage
+    `Steps` --> `Step` : cantrip, taken, upcast
     `SubclassEntry` --> `NotPlayedYet` : notPlayed
     `UnplayedEntry` --> `NotPlayedYet` : notPlayed
     `Values` --> `Found` : contentId, dice, text, trueOrFalse, words

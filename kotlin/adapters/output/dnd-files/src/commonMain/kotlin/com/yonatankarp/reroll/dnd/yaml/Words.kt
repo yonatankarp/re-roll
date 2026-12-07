@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Weapon
@@ -21,6 +22,8 @@ internal object Words {
     val skills: Map<String, Skill> = Skill.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
 
     val damageTypes: Map<String, DamageType> = DamageType.entries.associateBy { it.name.lowercase() }
+
+    val conditions: Map<String, Condition> = Condition.entries.associateBy { it.name.lowercase() }
 
     val hitDice: Map<String, CharacterClass.HitDie> = CharacterClass.HitDie.entries.associateBy { it.name.lowercase() }
 

@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * do not play yet told. Each kind is a map of the keys the content knows of, read in the order its kind lists them; a
  * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
  * that plays as another reaches D&D only once the reader has filled it from that entry. An entry of a kind not read
- * yet (spells, monsters and pregens) and one of a kind the rules do not play (conditions and
+ * yet (monsters and pregens) and one of a kind the rules do not play (conditions and
  * companions) is kept by its id and told whole as not played yet. An adventure's effects, predicates, checks and
  * encounters are read into D&D's own, and one the rules do not play yet, or with a piece they do not play, is refused.
  */
@@ -27,6 +27,7 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "features" -> readFeature(item)
         "feats" -> readFeat(item)
         "species" -> readSpecies(item)
+        "spells" -> readSpell(item)
         // Kinds the rules play, whose entries are not read into what they play yet, and kinds they do not play.
         else -> readUnplayed(item)
     }
