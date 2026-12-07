@@ -166,6 +166,7 @@ flowchart BT
     json --> run
     json --> story
     json --> kernel
+    json -.->|"tests only"| usecase
     bot --> port
     bot --> run
     bot --> story
@@ -207,7 +208,8 @@ dependencies in `domain/story`'s, `domain/run`'s, `application/usecase`'s, `adap
 loads them through its `SaveRun` and `LoadRun`, and has the random bot play them, its runs compared with those
 recorded; its main code reads no type of the application, which reaches it only through the adapters' `api`), not
 edges of main code, and are outside the derived graph.
-`adapters/output/save-json`'s tests do the same with a rule system of their own, so it draws no arrow to a fixture.
+`adapters/output/save-json`'s tests do the same with a rule system of their own, so it draws no arrow to a fixture; they
+play through `application/usecase`, its one dashed arrow.
 
 | Module | Status | Plan |
 |---|---|---|

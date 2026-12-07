@@ -144,7 +144,7 @@
     },
     {
       "id": "save-checked-against-its-log",
-      "what": "A save whose seed is not the one its log was played from, whose answer names another decision than the one the run waited on, whose start lost the event of entering its first scene (so its first answer was not asked, or, with none, it has not settled), or that holds a blank answer, a blank decision id or an empty seed is refused as it is loaded; the old game loads each, the blank ones and the empty seed as they are, another seed or decision to diverge later.",
+      "what": "A save whose seed is not the one its log was played from (the dice its start holds are not the ones its seed gives), whose answer names another decision than the one the run waited on, whose start lost the event of entering its first scene (so its first answer was not asked, or, with none, it has not settled), or that holds a blank answer, a blank decision id or an empty seed is refused as it is loaded; the old game loads each, the blank ones and the empty seed as they are, another seed or decision to diverge later.",
       "visible": "no",
       "tolerate": "Nothing: a session saves only the seed and the answers its run played, and the corpus loads only saves the game wrote.",
       "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"

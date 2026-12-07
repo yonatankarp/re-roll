@@ -93,9 +93,9 @@ class FileSaveStoreLimitsTest {
     @Test
     fun `a save whose link leads to itself is there and is not read`() {
         // Given
-        val slot = root.resolve("the-ring").createDirectories().resolve("slot.json")
-        slot.createSymbolicLinkPointingTo(slot)
-        val expected = SaveStore.Read.NotRead("$slot: Too many levels of symbolic links or unable to access attributes of symbolic link")
+        val link = root.resolve("the-ring").createDirectories().resolve("slot.json")
+        link.createSymbolicLinkPointingTo(link)
+        val expected = SaveStore.Read.NotRead("$link: Too many levels of symbolic links or unable to access attributes of symbolic link")
 
         // When
         val actual = saves.read(slot("slot"))
@@ -112,10 +112,9 @@ class FileSaveStoreLimitsTest {
         val expected = SaveStore.Read.NotRead("${folder.resolve("slot.json")}: Permission denied")
 
         // When
-        val actual = saves.read(slot("slot"))
+        val actual = saves.read(slot("slot")).also { Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwx------")) }
 
         // Then
-        Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwx------"))
         assertEquals(expected, actual)
     }
 
