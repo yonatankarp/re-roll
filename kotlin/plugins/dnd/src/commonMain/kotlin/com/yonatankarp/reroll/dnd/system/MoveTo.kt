@@ -43,6 +43,6 @@ private val Walk.dragging: String
 internal val Square.option: Option.Id get() = Option.Id("$x,$y")
 
 /** A square as a map names it: its column as a letter, A to Z and round again, and its row counted from 1. */
-internal val Square.name: String get() = "${'A' + x % LETTERS}${y + 1}"
+val Square.name: String get() = "${'A' + x % LETTERS}${y + 1}"
 
 private const val LETTERS = 26

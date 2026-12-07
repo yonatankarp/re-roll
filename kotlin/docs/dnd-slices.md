@@ -5205,6 +5205,56 @@ experience: `an ally earns none of the experience shown on the heros sheet`). Ea
 tested with the deciding element first, in the middle and last: the pregen a build is (the cleric, the fighter, the
 wizard) and the one action that groups a turn.
 
+Deviations (D29d1b as built, the words of the remaining decisions; the small print is split off as D29d1c):
+- Every option the rules offer is worded by the view; the rules' own label is never shown. `Choices` looks each option
+  up by id and fails loudly if it has no words. Outside a turn, `AskedWords` pairs each resume's options, in order,
+  with words built from what the resume holds. `BuildWords` words a level's or the sheet's picks and the sheet's
+  changes. Skills and the abilities' three letters are in `words/Abilities.kt`.
+- Read from `plugins/dnd`, made public for the view (reads only): `Square.name` (a square as the map names it) and
+  `Feat.Id.content`. `PickTargets` now lists what each option does (`offered`: done, add a candidate with the darts
+  aimed at it, take one back, choose something else), and its options are built from that list. Both the rules'
+  options and the view's words come from that one list, so the view does not copy its conditions.
+- Names: a creature on the move, picked or dragged, by `Names.of`; a spell picked for, an item at the shop, a mastery
+  weapon, a feat, a species, a class and a background by `ContentWords.name`; a subclass, a feature picked for, a
+  lineage and a variant by the name their rules data carries (a `Feature.Variant` has no id).
+- Sleight of Hand: the old level-up label wrote "Sleight Of Hand" (its label maker put a space before each capital).
+  The view writes "Sleight of Hand", as the old sheet and turn words did. This is a deliberate difference.
+- The sheet: the old game offered only Next and Begin as options and took every other change as typed text, so there
+  are no old words for those. They are worded from the rules' own templates with names ("Species: Orc", "Class:
+  Rogue", "Go to class", "Scores: STR 14, ...", "+2 STR, +1 CON", "Take Animal Handling, Perception", "Take High
+  Elf", "Take Intelligence").
+- Aiming an area: the square is worded by the view ("I6: ..."), but whom the area catches is still the phrase the
+  rules build from the creatures' ids ("catches roadside:goblin-warrior-1 and roadside:goblin-warrior-2"; the old game
+  said "catches Goblin Warrior 1 and Goblin Warrior 2"). `AimArea.Aim` holds that phrase and not the creatures, and a
+  resume is stored in a save, so the ids are owed to D29d3. The old game also named the caster's own side caught
+  ("and also you", "only your side"). The rules' area pool holds foes only, which is a rules difference and not the
+  view's.
+- The old game added " (story only)" to spells it could not play. The rules never offer such a spell, so the view
+  never shows it.
+
+Oracle: `<scratchpad>/d29d1b/oracle-dnd-d29d1b.ts` (the run harness) and `scenes.ts` (`oracle-dnd-d29d1b.out`): the old
+`optionGroups` of each decision reached on seeded goblin-ambush runs. Moving is the cleric's first turn at the
+roadside on replay-0, and so is Bless picked, added and taken back. Magic Missile's darts and Sleep's aim are the
+wizard's first turn there. A miss with Heroic Inspiration is the fighter on replay-2. Tam's shop is reached with no
+gold and with 30 gp, and a short rest by the fighter at 3 HP. The cleric, fighter, wizard and rogue are each levelled
+with 900 XP, and the sheet is reached by building a hero. Every label of those decisions on what the rules offer
+matches, but for the area's caught creatures, and every detail there is null. Kotlin reaches the same decisions
+through `Playing`, a run played by hand in the tests. A throwaway test dumped them (`kotlin.out`), and `compare.py`
+(`compare.out`) checked 293 labels by decision and option id, and their order, with no difference. The wizard's
+Scholar pick is checked by eye, as the rules key it differently. Not run through the old game, and taken from its label
+templates with names instead: the walk dragging a held goblin (built by hand), a feature picked for, a cantrip as a
+level's pick, a rest with gear to change, and the choice of a character with no class to build from.
+
+Tests (`adapters/output/dnd-view`, 23 new, 166 in all): `PickChoicesTest` (6), `MoveChoicesTest` (2),
+`AskedBetweenFightsTest` (5), `LevelChoicesTest` (4), `SheetChoicesTest` (4), `AreaChoicesTest` (1), and one more in
+`OtherChoicesTest`.
+
+Mutation: `<scratchpad>/d29d1b/mutate-dnd-d29d1b.py` (`mutants.out`). 44 mutants and a control, each run alone
+against the slice's own test classes. 41 were killed at once. Two lived and were killed by new tests: a Build option
+offered with no class (`with no class to make a ready hero of only the pregens are offered`) and the gear word (`a
+hero with no hit die left and gear to put on may finish or change gear`). One is equivalent: putting back the
+`?: label` fallback changes nothing while every option has words, which `AskedWords`' size check makes sure of.
+
 D29d2, the difficulty: no code. `DndSystem` already declares `difficulty` with Story, Normal and Hard, the old labels,
 Normal by default. Owed to U10, when `detail` exists and the setup screen reads it: each option's words, from the old
 setting ("Your party takes a third of the damage, less in a fight far beyond it, and you can undo your last choice. For
@@ -5213,11 +5263,16 @@ winnable."; "Your party takes half as much damage again, softened only in a figh
 undo, and the variant rules the old setup listed after it.
 
 Owed by later slices (from D29d1):
-- D29d1b: each option's small print (an action's numbers, what a higher slot adds and its content's text, through a
-  text lookup in `ContentWords`; the fixed words of each tactic), and words for the decisions the view still shows in
-  the rules' own labels (levelling, the hero's sheet, a missed attack, moving, picking targets, the shop, a short rest,
-  aiming an area).
-- D29d3: optional, append-only fields on `RollReported` (what was rolled), `Damaged` (the damage type), `BudgetSpent`
+- D29d1b: done, see its Deviations above.
+- D29d1c (proposed, split from D29d1b): each option's small print, through a text lookup in `ContentWords` built per run
+  from the content in D30. It covers an action's numbers (to hit, damage dice and type, a save's DC, a cantrip's tier),
+  what a higher slot adds, the content's text, and the fixed words of each tactic, on the grouped turn only, a plain
+  list keeping none, as the old game did. It also fixes the old "adds 2d4 damage" said of a healing spell's higher
+  slot, and the feature text the old lookup never found (its id kept ":0"). It needs public reads of the rules'
+  known actions, the spell save DC and the cantrip tier, and `ShownFightChoicesTest` and `TurnWordsTest` to expect
+  the oracle's details.
+- D29d3: the creatures an aimed area catches (`AimArea.Aim`, from D29d1b), and optional, append-only fields on
+  `RollReported` (what was rolled), `Damaged` (the damage type), `BudgetSpent`
   (the reaction's name), `CharacterChosen` (the pregen's id) and `DeathSaveRolled` (the natural roll), with their
   emitters, `EventRecords` and the golden save; the view then words them as the old game did.
 - D30: build `DndView(rulebook, words)` in the table callback, `ContentWords` answered from the run's content; the

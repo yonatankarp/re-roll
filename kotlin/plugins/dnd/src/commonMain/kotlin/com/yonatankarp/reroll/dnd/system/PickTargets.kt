@@ -22,29 +22,23 @@ class PickTargets(
     private val full: Boolean get() = picked.size >= count
 
     /**
-     * Casting it, with as many as are picked; then for each candidate in turn, adding it while there is room (a dart
-     * at it, or the creature itself when not yet picked), and taking one back once it is picked; then choosing
-     * something else.
+     * What each option does, in the order offered: casting it, with as many as are picked; then for each candidate in
+     * turn, adding it while there is room (a dart at it, or the creature itself when not yet picked), and taking one
+     * back once it is picked; then choosing something else.
      */
-    val options: List<Option>
+    val offered: List<Offered>
         get() = buildList {
-            if (picked.isNotEmpty() && (!darts || full)) {
-                add(Option(CAST, "Cast ${picking.name} (${picked.size} of $count)"))
-            }
+            if (picked.isNotEmpty() && (!darts || full)) add(Offered.Done)
             for (candidate in candidates) {
                 val times = picked.count { it == candidate.id }
-                val name = candidate.id.value
-                if (!full && (darts || times == 0)) {
-                    val aimed = if (times > 0) ", $times aimed" else ""
-                    val label = if (darts) "One at $name (${candidate.hp} HP$aimed)" else "Add $name (${candidate.hp} HP)"
-                    add(Option(Option.Id("$ADD$name"), label))
-                }
-                if (times > 0) {
-                    add(Option(Option.Id("$REMOVE$name"), if (darts) "Take one back from $name" else "Remove $name"))
-                }
+                if (!full && (darts || times == 0)) add(Offered.Add(candidate, times))
+                if (times > 0) add(Offered.TakeBack(candidate))
             }
-            add(BACK)
+            add(Offered.Back)
         }
+
+    /** An option for each of [offered], in its order. */
+    val options: List<Option> get() = offered.map(::optionOf)
 
     /** Casting it at those picked, picking again with one more or one fewer (the last of it picked), or turning back. */
     override fun answered(answer: Option.Id): DndFrame {
@@ -60,6 +54,21 @@ class PickTargets(
         }
     }
 
+    /** What an option of picking does. */
+    sealed interface Offered {
+        /** Casting it, or using the feature, at those picked. */
+        data object Done : Offered
+
+        /** Picking [candidate], [aimed] times picked already. */
+        data class Add(val candidate: Candidate, val aimed: Int) : Offered
+
+        /** Taking back the last of [candidate] picked. */
+        data class TakeBack(val candidate: Candidate) : Offered
+
+        /** Choosing something else. */
+        data object Back : Offered
+    }
+
     /** A creature that can be picked, with the Hit Points it has. */
     data class Candidate(val id: ActorId, val hp: Int)
 
@@ -71,6 +80,21 @@ class PickTargets(
 
     override fun toString(): String = "PickTargets(actor=$actor, picking=$picking, candidates=$candidates, " +
         "count=$count, darts=$darts, picked=$picked)"
+
+    private fun optionOf(offered: Offered): Option = when (offered) {
+        Offered.Done -> Option(CAST, "Cast ${picking.name} (${picked.size} of $count)")
+        is Offered.Add -> {
+            val name = offered.candidate.id.value
+            val aimed = if (offered.aimed > 0) ", ${offered.aimed} aimed" else ""
+            val hp = offered.candidate.hp
+            Option(Option.Id("$ADD$name"), if (darts) "One at $name ($hp HP$aimed)" else "Add $name ($hp HP)")
+        }
+        is Offered.TakeBack -> {
+            val name = offered.candidate.id.value
+            Option(Option.Id("$REMOVE$name"), if (darts) "Take one back from $name" else "Remove $name")
+        }
+        Offered.Back -> BACK
+    }
 
     private companion object {
         val CAST = Option.Id("cast")

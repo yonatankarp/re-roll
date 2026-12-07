@@ -6,6 +6,23 @@ The classes of `com.yonatankarp.reroll.dnd.view.choice`, in `adapters/output/dnd
 
 ```mermaid
 classDiagram
+    class `AskedWords` {
+        +of(resume: AimArea) Map#lt;Option.Id, String#gt;
+        +of(resume: ChooseCharacter) Map#lt;Option.Id, String#gt;
+        +of(resume: GearChoice) Map#lt;Option.Id, String#gt;
+        +of(resume: LevelChoice) Map#lt;Option.Id, String#gt;
+        +of(resume: MakeHero) Map#lt;Option.Id, String#gt;
+        +of(resume: MissedAttack) Map#lt;Option.Id, String#gt;
+        +of(resume: MoveTo) Map#lt;Option.Id, String#gt;
+        +of(resume: PickTargets) Map#lt;Option.Id, String#gt;
+        +of(resume: ShopChoice) Map#lt;Option.Id, String#gt;
+        +of(resume: ShortRestChoice) Map#lt;Option.Id, String#gt;
+    }
+    class `BuildWords` {
+        +of(change: SheetChange) String
+        +of(pick: OriginPick) String
+        +of(pick: Pick) String
+    }
     class `Choices` {
         +of(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
     }
@@ -18,4 +35,5 @@ classDiagram
     class `TurnWords` {
         +of(choice: TurnChoice) String
     }
+    `AskedWords` --> `BuildWords` : build
 ```
