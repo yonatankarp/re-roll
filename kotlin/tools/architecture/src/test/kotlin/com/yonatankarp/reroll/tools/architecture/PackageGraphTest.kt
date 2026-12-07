@@ -6,6 +6,10 @@ import kotlin.test.assertFailsWith
 
 // The packages and modules the sources refer to, and what of it is refused.
 class PackageGraphTest {
+    private companion object {
+        const val THE_ENCODINGS = "[adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json]"
+    }
+
     @Test
     fun `a reference to its own package is no edge`() {
         // Given
@@ -200,6 +204,79 @@ class PackageGraphTest {
 
         // When
         val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the save adapter that names kotlinx serialization is refused`() {
+        // Given
+        val game = mapOf(
+            "adapters/output/save" to listOf(
+                aSourceFile("save.record", "import kotlinx.serialization.json.JsonObject"),
+                aSourceFile("save.run", "val json = kotlinx\n    .serialization.json.Json"),
+            ),
+        )
+        val expected = "Only $THE_ENCODINGS may name a serialization library: " +
+            "$ROOT.save.record -> kotlinx.serialization; $ROOT.save.run -> kotlinx.serialization"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule system that names snakeyaml is refused`() {
+        // Given
+        val game = mapOf(
+            "plugins/tavern" to listOf(aSourceFile("tavern.menu", "import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings")),
+        )
+        val expected = "Only $THE_ENCODINGS may name a serialization library: " +
+            "$ROOT.tavern.menu -> it.krzeminski.snakeyaml"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the yaml content adapter the json save format and the bots command line may name a serialization library`() {
+        // Given
+        val game = mapOf(
+            "adapters/output/content-yaml" to listOf(aSourceFile("yaml.plugin", "import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings")),
+            "adapters/output/save-json" to listOf(aSourceFile("json.save", "import kotlinx.serialization.json.Json")),
+            "adapters/input/bot" to listOf(aSourceFile("bot", "import kotlinx.serialization.json.JsonObject")),
+        )
+        val expected = mapOf(
+            "adapters/input/bot" to emptySet<String>(),
+            "adapters/output/content-yaml" to emptySet(),
+            "adapters/output/save-json" to emptySet(),
+        )
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a module whose comments and text alone name a serialization library is not refused`() {
+        // Given
+        val game = mapOf(
+            "adapters/output/save" to listOf(
+                aSourceFile("save.record", "// not kotlinx.serialization\nval note = \"written with snakeyaml\""),
+            ),
+        )
+        val expected = mapOf("adapters/output/save" to emptySet<String>())
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
 
         // Then
         assertEquals(expected, actual)

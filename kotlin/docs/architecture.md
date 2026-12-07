@@ -131,7 +131,7 @@ flowchart BT
         bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
         bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["adapters/input/ui-compose<br/>module · planned<br/>the Compose UI, a driver of use cases"]
-        dndyaml["adapters/output/dnd-files<br/>module · planned, D&D track<br/>D&D entries and adventure parts from YAML"]
+        dndfiles["adapters/output/dnd-files<br/>module · planned, D&D track<br/>D&D entries and adventure parts from YAML, and D&D stored in a save"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
         dnd["plugins/dnd<br/>module · built<br/>the D&D 5.5e rule system"]
@@ -186,10 +186,9 @@ flowchart BT
     d6files --> save
     d6files -.->|"tests only"| json
     d6files -.->|"tests only"| bot
-    dndyaml -.-> dnd
-    dndyaml -.-> yaml
-    dndsave -.-> dnd
-    dndsave -.-> save
+    dndfiles -.-> dnd
+    dndfiles -.-> yaml
+    dndfiles -.-> save
     bbx --> port
     bbx --> run
     bbx --> story
@@ -208,7 +207,7 @@ flowchart BT
     desktop -.->|"wires"| ui
 
     classDef planned stroke-dasharray: 5 5
-    class ui,dndyaml,dndsave,desktop planned
+    class ui,dndfiles,desktop planned
 ```
 
 The forty-six solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
@@ -236,8 +235,7 @@ play through `application/usecase`, its one dashed arrow.
 | `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `api` on `fixtures/system-d6`, `adapters/output/content-yaml` and `adapters/output/save`, and `adapters/output/save-json` in its tests only | [27][p27], [28][p28] |
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
 | `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` will not depend on a fixture | [31][p31] |
-| `adapters/output/dnd-files` | planned, owned by the D&D track: D&D's `SystemFiles` and `StoryFiles` (`DndFiles`, slice D29b) only, depending on `plugins/dnd` and `adapters/output/content-yaml`. The D&D plan called it "e.g. `adapters/dnd-yaml`" | [D&D 5.2][dyaml] |
-| `plugins/dnd-save` | built (D29c), owned by the D&D track: `dnd.save`, `DndRecords`, D&D's `SystemRecords`, which stores content by id and finds it again in the run's `Rulebook`; a D&D save module beside `plugins/dnd`, `api` on `plugins/dnd` and `adapters/output/save` alone, never on `save-json`. Its tests share the D&D rules' SRD and replay fixtures as sources | [32][p32], [D&D 5.2][dyaml] |
+| `adapters/output/dnd-files` | planned, the D&D track's: D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
 | `adapters/input/ui-compose`, `app/desktop` | planned, not sliced. The UI module's name under `adapters/input/` is open: `ui-compose` in #239, `compose-ui` in the Later list | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 
 Where the plugin rules live (manifests, selection, replacements, the reference check) is
@@ -587,7 +585,11 @@ module. Same-package references need no import and give no edge. Test source set
 packages or between modules fails the generator and `./gradlew check`. The use cases are a module of their own,
 `application/usecase`, on which no adapter's build file depends, so the compiler keeps an adapter to the ports; the
 generator checks it again from the code, a second check that fails when a package of an adapter (a module under
-`adapters/`) refers to a package of the `application/usecase` module. The result is the baseline in section 3.7,
+`adapters/`) refers to a package of the `application/usecase` module. A third fails when the main code of any module
+but `adapters/output/content-yaml`, `adapters/output/save-json` and `adapters/input/bot` (whose command line writes
+its report as JSON) names a serialization library, kotlinx-serialization or snakeyaml: the build files keep it off
+`adapters/output/save` and every rule system's save code, and this says so again of the code as written (slice 32's
+validator round). The result is the baseline in section 3.7,
 which `check` compares with the code.
 
 The package diagrams of sections 3.2 to 3.6 are drawn by hand from that baseline, at the sha or slice in their headings.
@@ -1267,9 +1269,9 @@ Driven side:
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` in `adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole | built | [23][p23], [28][p28] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
-| `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (built, 27); D&D's `DndFiles` (D29b, `adapters/output/dnd-files`); the adapter tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
-| `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (built, 27); D&D's `DndFiles` (D29b); the adapter tests' `D6Story`, which records what it is asked | built (26a) | [26][p26], [27][p27] |
-| `SystemRecords` (`writeState`, `readState`, and a write and a read of each of a system's frames, resumes, effects and events) | typed seam of the save adapter, `save.system`, shared by every save format: each of a system's things stored as a `Kinded` name and fields, which the save namespaces with the system's id, and read back from the `Fields` of the record it was stored as; it was `SystemJson` of `json.save` before slice 32 | `D6Records` (built, 28 and 32); the JSON adapter's tests' `BoutRecords`; D&D's `DndRecords` (built, D29c, `plugins/dnd-save`) | built (32) | [28][p28], [32][p32] |
+| `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (built, 27); D&D's `DndFiles` in `adapters/output/dnd-files` (D29); the adapter tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
+| `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (built, 27); D&D's `DndFiles` in `adapters/output/dnd-files` (D29); the adapter tests' `D6Story`, which records what it is asked | built (26a) | [26][p26], [27][p27] |
+| `SystemRecords` (`writeState`, `readState`, and a write and a read of each of a system's frames, resumes, effects and events) | typed seam of the save adapter, `save.system`, shared by every save format: each of a system's things stored as a `Kinded` name and fields, which the save namespaces with the system's id, and read back from the `Fields` of the record it was stored as; it was `SystemJson` of `json.save` before slice 32 | `D6Records` (built, 28 and 32); the JSON adapter's tests' `BoutRecords`; D&D's `DndRecords` in `adapters/output/dnd-files`, beside its `DndFiles` | built (32) | [28][p28], [32][p32] |
 
 Changes to the seam are the plan's S1 to S12 ([14.2][s142]). S1, S2, S3 (the outcomes of an encounter), S5, S6 and
 the kernel half of S9 are built; the others are planned or Later. Seam parameters whose only reader is a rule system
@@ -2984,13 +2986,14 @@ only writer of D&D slices D13 to D28.
 
 | Track | Owns | Branch | Tracker |
 |---|---|---|---|
-| Engine, on this Mac | `domain/*`, `application`, `adapters/*`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
-| D&D | `plugins/dnd`, `adapters/output/dnd-files` (D29b) and `plugins/dnd-save` (D29c). The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
+| Engine, on this Mac | `domain/*`, `application`, `adapters/*` but `adapters/output/dnd-files`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
+| D&D | `plugins/dnd`, and `adapters/output/dnd-files`, D&D's file and save adapter. The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
 | UI, when it starts | `adapters/input/ui-*`, `app/desktop` | not yet | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
-The D&D file adapter ([D&D 5.2][dyaml]) is a module under `adapters/` that names D&D classes, so "the engine owns
-`adapters/*`" does not cover it: `adapters/output/dnd-files` is the D&D track's, built in slice D29b. D&D's save
-module, `plugins/dnd-save` (slice D29c), sits beside `plugins/dnd` on `adapters/output/save` alone (slice 32).
+Settled by slice 32's validator round: the D&D file adapter ([D&D 5.2][dyaml]) is `adapters/output/dnd-files`, a
+module under `adapters/` that names D&D classes, and the D&D track builds it. It holds `DndFiles` and, beside it,
+`DndRecords`, D&D's save mapping, which is an adapter too. It depends on `plugins/dnd`, `adapters/output/content-yaml`
+and `adapters/output/save`, never on `save-json`. A module under `plugins/` never depends on an adapter.
 
 ### 7.1 Shared hot spots
 
@@ -3054,13 +3057,11 @@ Decisions the owner has open, each built or planned on its recommendation until 
 Gaps in the plans, with no issue yet:
 
 - The UI module's name under `adapters/input/` (`ui-compose` or `compose-ui`).
-- Settled by D29a's plan and slice 32: the D&D file adapter is `adapters/output/dnd-files`, holding only `DndFiles`
-  (D29b), and D&D's `SystemRecords` (`DndRecords`, D29c) is in a D&D save module, `plugins/dnd-save`, on
-  `adapters/output/save` alone. Both are the D&D track's.
 - Settled by slice 31: the module dependencies of `app/headless`, the application, both file adapters, both drivers
   and `fixtures/system-d6-files` (section 3). Settled by slice 32: `fixtures/system-d6-files` has an `api`
   dependency on `adapters/output/save`, whose `SystemRecords` its `D6Records` implements, and on `save-json` in its
-  tests only.
+  tests only. Settled by slice 32's validator round: the D&D file adapter's name and owner, `adapters/output/dnd-files`
+  of the D&D track, holding `DndFiles` and `DndRecords` (section 7).
 - How the planned packages of the adapters depend on each other.
 - Settled by slice 22: an option becomes `Input.Answer(the pending decision's id, option)`, and `BoundSession` holds
   the log, the state, the decision the turn stopped on and what the last input told. Settled by slice 20: a decision

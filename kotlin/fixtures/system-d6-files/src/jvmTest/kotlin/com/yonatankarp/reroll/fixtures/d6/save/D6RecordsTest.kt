@@ -91,6 +91,18 @@ class D6RecordsTest {
     }
 
     @Test
+    fun `luck changing for an ally is stored with the ally`() {
+        // Given
+        val expected = Kinded("luckChanged", mapOf("actor" to Text("ally"), "by" to Whole(2)))
+
+        // When
+        val actual = D6Records.writeEvent(LuckChanged(ActorId("ally"), 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a save holding each of d6s things stored as records reads back as it was`() {
         // Given
         val expected = SaveFormat.Read.Saved(everyD6Kind)

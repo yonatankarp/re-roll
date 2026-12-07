@@ -132,7 +132,12 @@ class Fields internal constructor(private val record: Stored.Record, private val
     }
 
     companion object {
-        /** What [record], read as the top of a save, reads as by [read], or the first flaw found in it. */
+        /**
+         * What [record], read as the top of a save, reads as by [read], or the first flaw found in it. A value a
+         * reader refuses with an `IllegalArgumentException` (or a subclass of it) is a flaw, malformed where it stands;
+         * anything else a reader throws, such as an `IllegalStateException`, is a bug in that reader and is thrown on,
+         * never taken for a damaged save.
+         */
         fun <T> read(record: Stored.Record, read: (Fields) -> T): Read<T> = try {
             Read.Value(built(record, TOP, read))
         } catch (flawed: Flawed) {

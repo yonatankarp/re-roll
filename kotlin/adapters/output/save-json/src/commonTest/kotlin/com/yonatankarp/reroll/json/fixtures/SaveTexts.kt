@@ -30,14 +30,14 @@ internal fun anEntry(input: String, events: List<String>) = """{"input":$input,"
 
 /**
  * The ring's run start as a save's JSON says it, nothing stacked and its story empty but for [story], each a field of
- * the story's and the JSON it holds.
+ * the story's and the JSON it holds, and one left out where it is given as none.
  */
-internal fun aRunStartWith(vararg story: Pair<String, String>): String {
+internal fun aRunStartWith(vararg story: Pair<String, String?>): String {
     val empty = mapOf(
         "visits" to "{}", "flags" to "{}", "clocks" to "{}", "attitudes" to "{}", "resources" to "{}",
         "revealed" to "[]", "fired" to "[]",
     )
-    val fields = (empty + story).entries.joinToString(",", "{", "}") { (key, json) -> "\"$key\":$json" }
+    val fields = (empty + story).mapNotNull { (key, json) -> json?.let { "\"$key\":$it" } }.joinToString(",", "{", "}")
     return """{"kind":"runStarted","state":{"dice":{"a":1,"b":2,"c":3,"d":4},"stack":[],"story":$fields,""" +
         """"system":{"breath":3}}}"""
 }

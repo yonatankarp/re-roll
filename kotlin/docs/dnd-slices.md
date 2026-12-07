@@ -4762,8 +4762,11 @@ they are the UI's concern later.
 - Derived item versions (TS `deriveItem`, ids `<id>--<n>`): either the adapter expands them or `Rulebook` derives
   on lookup; decide in D36.
 - Hand D&D a `Rulebook` (through S4's factory) and the kernel its generic view (ids, for references and the hash).
-- Because this adapter must name D&D classes, it is a D&D-specific adapter module (e.g. `adapters/dnd-yaml`,
-  depending on `plugins/dnd` and the generic YAML adapter), not part of the generic one. The engine track's E14
+- Because this adapter must name D&D classes, it is a D&D-specific adapter module, `adapters/output/dnd-files`,
+  which this track builds, depending on `plugins/dnd` and the generic YAML adapter (`adapters/output/content-yaml`),
+  not part of the generic one. D&D's save mapping, `DndRecords : SystemRecords<…>`, is an adapter too and sits in the
+  same module beside `DndFiles`, on `adapters/output/save` and never on `save-json` ([engine plan, section 40](engine-slices.md#40-slice-32-in-detail)), as
+  d6's `D6Records` sits beside `D6Files`. No module under `plugins/` depends on an adapter. The engine track's E14
   should leave that seam: "a system's entry decoders are supplied to the content adapter".
 
 ### 5.3 Growing the model: the burn-down list

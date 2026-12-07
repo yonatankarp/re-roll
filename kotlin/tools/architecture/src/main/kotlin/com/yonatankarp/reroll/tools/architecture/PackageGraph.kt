@@ -10,13 +10,21 @@ const val ROOT = "com.yonatankarp.reroll"
 private const val USE_CASES = "application/usecase"
 
 /**
+ * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
+ * adapter, the JSON save format, and the bot's command line, which writes its report as JSON. Everything else, a
+ * rule system's save code above all, stores and reads through the save adapter's records in no encoding.
+ */
+private val ENCODINGS = setOf("adapters/output/content-yaml", "adapters/output/save-json", "adapters/input/bot")
+
+/**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
  *
  * [sources] are the texts of every main source file, by module. A file refers to a package of ours by naming it in
  * an import or in code, on one line or split across several; the longest declared package a name starts with is the
  * one meant. Comments are not read, nor what a text or a character in quotes holds, but for the code in a template.
  * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
- * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module.
+ * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module, and a
+ * package of a module outside [ENCODINGS] that names a serialization library. Test sources are not read.
  */
 class PackageGraph(sources: Map<String, List<String>>) {
     val packagesOf: Map<String, Set<String>>
@@ -24,7 +32,8 @@ class PackageGraph(sources: Map<String, List<String>>) {
     val moduleEdges: Map<String, Set<String>>
 
     init {
-        val files = sources.mapValues { (_, texts) -> texts.map(::parse) }
+        val codes = sources.mapValues { (_, texts) -> texts.map(::code) }
+        val files = codes.mapValues { (_, read) -> read.map(::parse) }
         packagesOf = files.mapValues { (_, parsed) -> parsed.map { it.first }.toSortedSet() }
         val moduleOf = packagesOf.flatMap { (module, packages) -> packages.map { it to module } }
             .groupBy({ it.first }, { it.second })
@@ -51,21 +60,32 @@ class PackageGraph(sources: Map<String, List<String>>) {
         check(intoUseCases.isEmpty()) {
             "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
         }
+        val serializing = codes.filterKeys { it !in ENCODINGS }.values.flatten().flatMap { code ->
+            serialization.findAll(code).map { "${parse(code).first} -> ${it.value}" }
+        }.distinct().sorted()
+        check(serializing.isEmpty()) {
+            "Only ${ENCODINGS.sorted()} may name a serialization library: ${serializing.joinToString("; ")}"
+        }
     }
 }
 
 private val reference = Regex("""\b${Regex.escape(ROOT)}(?:\.\w+)+""")
+
+// A name of kotlinx-serialization's, or of a package with a snakeyaml segment, such as snakeyaml-engine-kmp's.
+private val serialization = Regex("""\bkotlinx\.serialization\b|\b(?:\w+\.)*snakeyaml\b""")
 
 private val declaration = Regex("""^\s*package\s+([\w.]+)""", RegexOption.MULTILINE)
 
 // A dot with spaces or line breaks around it, as a name split across lines is written.
 private val splitDot = Regex("""\s*\.\s*(?=\w)""")
 
-/** A file's package and the names of ours its code mentions, each whole however its lines split it. */
-private fun parse(text: String): Pair<String, List<String>> {
-    val code = Code(text).read()
+/** The code of a source [text], with each name whole however its lines split it. */
+private fun code(text: String): String = Code(text).read().replace(splitDot, ".")
+
+/** A file's package and the names of ours its [code] mentions. */
+private fun parse(code: String): Pair<String, List<String>> {
     val name = requireNotNull(declaration.find(code)) { "A source file declares no package" }.groupValues[1]
-    return name to reference.findAll(code.replaceFirst(declaration, "").replace(splitDot, ".")).map { it.value }.toList()
+    return name to reference.findAll(code.replaceFirst(declaration, "")).map { it.value }.toList()
 }
 
 /**
