@@ -56,7 +56,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         is TurnChoice.Cast -> castWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
-        is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple,
+        is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.PickUp, is TurnChoice.Grapple,
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
         -> null
     }
@@ -132,6 +132,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                     val target = state.actors.getValue(aim.target)
                     hurtWorth(target, likelySaveDamage(actor, target, spell, resolves, rulebook))
                 }
+                TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell)
                 is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes one foe")
             }
             is Spell.Resolution.Automatic -> {
@@ -145,11 +146,35 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                         spread(actor, cast.spell, resolves, reached, targets)
                     }
                     TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, cast.spell, resolves, reached, targets)
+                    TurnChoice.Cast.Aim.Area -> error("${cast.spell} is aimed at creatures")
                 }
             }
         }
         if (gained <= 0) return gained
         return gained - (level?.let { slotPrice * it.value } ?: 0.0) * reference(actor)
+    }
+
+    /**
+     * What [actor]'s [spell], aimed at an area, is worth aimed where it catches the most standing foes it knows of: for
+     * each foe caught, the chance its save fails times what being afflicted takes from it.
+     */
+    private fun areaWorth(actor: Actor, spell: Spell.Id): Double {
+        val area = actor.areaSpell(spell)
+        val caught = state.aimsFor(actor, area.spell, area.sphere, rulebook).firstOrNull()?.caught.orEmpty()
+        val dc = actor.numbers(rulebook).spellSaveDc
+        return caught.sumOf { foe ->
+            (1 - foe.saveChance(area.ability, dc, rulebook)) * afflictedWorth(foe, area.afflicts)
+        }
+    }
+
+    /**
+     * What [afflicts] takes from [foe]: most of its turn ([INCAPACITATED]) for about a round, as damage or its next save
+     * likely ends it, of its round or a quarter of an average foe's, over the fight's likely rounds. Nothing on a foe
+     * already so afflicted.
+     */
+    private fun afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts): Double {
+        if (foe.has(afflicts.condition)) return 0.0
+        return INCAPACITATED * maxOf(threat(foe), QUARTER * meanFoeThreat) * minOf(1.0, horizon) / horizon
     }
 
     /**
@@ -312,6 +337,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private companion object {
         const val DODGED = 0.4
         const val BLESSED = 0.12
+        const val INCAPACITATED = 0.9
         const val OPENED = 0.15
         const val BARE_HANDED = 0.75
         const val THROWN_ONE_OF_MORE = 0.1

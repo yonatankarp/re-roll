@@ -6,6 +6,30 @@ The classes of `com.yonatankarp.reroll.dnd.system`, in `plugins/dnd`. Generated 
 
 ```mermaid
 classDiagram
+    class `AimArea` {
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +spell: Spell.Id
+        +squares: List#lt;AimArea.Aim#gt;
+    }
+    class `AimArea.Aim` {
+        <<data>>
+        +catches: String
+        +square: Square
+    }
+    class `AreaAim` {
+        +caught: List#lt;Actor#gt;
+        +score: Int
+        +square: Square
+    }
+    class `AreaSpell` {
+        +ability: Ability
+        +afflicts: Spell.Resolution.Save.OnFail.Afflicts
+        +spell: Spell
+        +sphere: Spell.Resolution.Save.Sphere
+    }
     class `AttackRolled` {
         +edge: Edge
         +report: DndEvent.RollReported
@@ -69,6 +93,12 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndFrame.AimingArea` {
+        <<data>>
+        +actor: ActorId
+        +slot: Spell.Level?
+        +spell: Spell.Id
+    }
     class `DndFrame.ApplyHit` {
         <<data>>
         +action: KnownAction.Id
@@ -107,6 +137,13 @@ classDiagram
         +slot: Spell.Level?
         +spell: Spell.Id
     }
+    class `DndFrame.CastInArea` {
+        <<data>>
+        +actor: ActorId
+        +slot: Spell.Level?
+        +spell: Spell.Id
+        +square: Square
+    }
     class `DndFrame.CharacterChosen` {
         <<data>>
         +pregen: Pregen
@@ -129,6 +166,11 @@ classDiagram
     }
     class `DndFrame.CompanionsSpend` {
         <<data object>>
+    }
+    class `DndFrame.ConcentrationSave` {
+        <<data>>
+        +actor: ActorId
+        +dc: Dc
     }
     class `DndFrame.Dart` {
         <<data>>
@@ -446,6 +488,11 @@ classDiagram
         +id: String
         +words: String
     }
+    class `TurnChoice.Cast.Aim.Area` {
+        <<data object>>
+        +id: String
+        +words: String
+    }
     class `TurnChoice.Cast.Aim.At` {
         <<data>>
         +id: String
@@ -551,6 +598,11 @@ classDiagram
         <<data object>>
         +option: Option
     }
+    class `TurnChoice.Shake` {
+        <<data>>
+        +ally: ActorId
+        +option: Option
+    }
     class `TurnChoice.Shove` {
         <<data>>
         +dc: Dc
@@ -639,18 +691,21 @@ classDiagram
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.LowestHitPoints`
     `DndFrame` <|.. `DndFrame.AfterAction`
+    `DndFrame` <|.. `DndFrame.AimingArea`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.ApplyMiss`
     `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CastAt`
+    `DndFrame` <|.. `DndFrame.CastInArea`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.ChooseSomethingElse`
     `DndFrame` <|.. `DndFrame.ChooseTargets`
     `DndFrame` <|.. `DndFrame.ChoosingGear`
     `DndFrame` <|.. `DndFrame.CompanionsSpend`
+    `DndFrame` <|.. `DndFrame.ConcentrationSave`
     `DndFrame` <|.. `DndFrame.Dart`
     `DndFrame` <|.. `DndFrame.EndTurn`
     `DndFrame` <|.. `DndFrame.Equip`
@@ -674,6 +729,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
+    `DndResume` <|.. `AimArea`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `MissedAttack`
@@ -693,6 +749,7 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Area`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.At`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Choose`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.LowestHitPoints`
@@ -715,11 +772,13 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Pass`
     `TurnChoice` <|.. `TurnChoice.PickUp`
     `TurnChoice` <|.. `TurnChoice.Search`
+    `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.UseFeature`
     `TurnChoice` <|.. `TurnChoice.Use`
+    `AimArea` *-- `AimArea.Aim` : squares
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step

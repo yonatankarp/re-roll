@@ -19,6 +19,7 @@ classDiagram
         value Id(id: ContentId)
         value Level(value: Int)
         +castingTime: Spell.CastingTime
+        +concentration: Int?
         +damageAt(tier: CantripTier) Damage
         +damageWith(slot: Spell.Level) Damage
         +id: Spell.Id
@@ -60,7 +61,20 @@ classDiagram
         +diceAbove(levelsAbove: Int) DiceExpression
     }
     class `Spell.Resolution.Save` {
+        value Sphere(radius: Int)
         +ability: Ability
+        +area: Spell.Resolution.Save.Sphere?
+        +onFail: Spell.Resolution.Save.OnFail
+    }
+    class `Spell.Resolution.Save.OnFail` {
+        <<sealed interface>>
+    }
+    class `Spell.Resolution.Save.OnFail.Afflicts` {
+        <<data>>
+        +condition: Condition
+        +worse: Condition
+    }
+    class `Spell.Resolution.Save.OnFail.Damages` {
         ~dice: DiceExpression
         ~type: DamageType
         ~upgrade: DiceExpression?
@@ -95,6 +109,8 @@ classDiagram
         +level: Level
         +slots: SpellSlots
     }
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution` <|.. `Spell.Resolution.Attack`
     `Spell.Resolution` <|.. `Spell.Resolution.Automatic`
     `Spell.Resolution` <|.. `Spell.Resolution.Save`
@@ -104,6 +120,7 @@ classDiagram
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
+    `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Resolution` : resolves

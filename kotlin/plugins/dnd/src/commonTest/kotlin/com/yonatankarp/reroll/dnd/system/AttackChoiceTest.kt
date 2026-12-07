@@ -73,13 +73,13 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its cantrips or magic missile`() {
+    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its cantrips, magic missile or sleep`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin(
             "weapon:srd52:item/dagger", "throw:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
             "spell:srd52:spell/ray-of-frost",
-        ) + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
+        ) + magicMissileOffers(GOBLIN) + SLEEP_OFFER + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
         val actual = fight.offered()

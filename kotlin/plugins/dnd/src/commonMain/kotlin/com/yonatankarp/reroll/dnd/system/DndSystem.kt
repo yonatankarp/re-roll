@@ -125,6 +125,10 @@ class DndSystem(private val rulebook: Rulebook) :
                 ),
                 next = doneActing(frame.actor),
             )
+            is TurnChoice.Shake -> SystemResult(
+                events = listOf(spentAction(frame.actor)) + state.actors.getValue(frame.choice.ally).shakenAwake(),
+                next = doneActing(frame.actor),
+            )
             is TurnChoice.Stabilise -> SystemResult(
                 events = listOf(spentAction(frame.actor)) +
                     state.stabilised(state.actors.getValue(frame.actor), frame.choice.ally, rulebook, dice),
@@ -175,6 +179,8 @@ class DndSystem(private val rulebook: Rulebook) :
                         casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }, frame.actor)
                     TurnChoice.Cast.Aim.LowestHitPoints ->
                         casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }, frame.actor)
+                    TurnChoice.Cast.Aim.Area ->
+                        SystemResult(next = listOf(Next.Run(DndFrame.AimingArea(frame.actor, choice.spell, choice.slot))))
                 }
             }
             is TurnChoice.Use -> {
@@ -198,7 +204,10 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.ChooseTargets -> SystemResult(next = listOf(Next.Ask(state.targetsToPick(frame, rulebook))))
         is DndFrame.CastAt -> casting(state.cast(frame.actor, frame.spell, frame.slot, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }, frame.actor)
         is DndFrame.Dart -> SystemResult(events = state.dartStruck(frame, rulebook, dice))
+        is DndFrame.AimingArea -> SystemResult(next = listOf(Next.Ask(state.aimToChoose(frame, rulebook))))
+        is DndFrame.CastInArea -> SystemResult(events = state.castInArea(frame, rulebook, dice), next = doneActing(frame.actor))
         DndFrame.ChooseSomethingElse -> SystemResult()
+        is DndFrame.ConcentrationSave -> SystemResult(events = state.concentrationSaved(frame, rulebook, dice))
         is DndFrame.Move -> {
             val mover = state.actors.getValue(frame.actor)
             val walk = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
@@ -268,7 +277,7 @@ class DndSystem(private val rulebook: Rulebook) :
             val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook)
             if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
         }
-        is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state)
+        is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state, dice)
         is DndFrame.ApplyHit -> {
             val dealt = state.hit(
                 frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot,
@@ -281,9 +290,11 @@ class DndSystem(private val rulebook: Rulebook) :
             } else {
                 emptyList()
             }
-            SystemResult(events = dealt, next = mastery + Next.Run(DndFrame.CheckCombatEnd))
+            // Keeping Concentration through the hit comes before the hit's mastery.
+            val kept = listOfNotNull(state.concentrationTested(frame.target, damage)).map { Next.Run(it) }
+            SystemResult(events = dealt, next = kept + mastery + Next.Run(DndFrame.CheckCombatEnd))
         }
-        DndFrame.EndTurn -> endTurn(state)
+        DndFrame.EndTurn -> endTurn(state, dice)
         // Grapples that no longer hold end first, as the fight is looked at.
         DndFrame.CheckCombatEnd -> {
             val over = fightOver(state, rulebook)
@@ -334,7 +345,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. The policy draws no dice in a fight.
-     * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does.
+     * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id {
         val monster = state.actors[decision.actor]?.side == Actor.Side.Enemy
@@ -344,6 +355,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> asked.options.first().id
             is PickTargets -> state.pickPolicy(asked, rulebook)
+            is AimArea -> state.aimPolicy(asked, rulebook)
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -509,13 +521,17 @@ class DndSystem(private val rulebook: Rulebook) :
         )
     }
 
-    /** The turn passes on; a fight whose tenth round in a row with no one hurt has just begun ends as a stand-off. */
-    private fun endTurn(state: DndState): Result {
+    /**
+     * The creature whose turn ends saves again against what holds it ([savedAgain]), then the turn passes on; a fight
+     * whose tenth round in a row with no one hurt has just begun ends as a stand-off.
+     */
+    private fun endTurn(state: DndState, dice: Dice): Result {
         val combat = state.combat ?: return SystemResult()
+        val saved = state.savedAgain(state.actors.getValue(combat.current), rulebook, dice).map { Occurrence.Own(it) }
         val passed = Occurrence.Own(DndEvent.TurnAdvanced)
         val calm = state.apply(DndEvent.TurnAdvanced).combat?.calmRounds ?: 0
-        if (calm < STAND_OFF_ROUNDS) return SystemResult(listOf(passed))
-        return SystemResult(listOf(passed) + standOff(combat))
+        if (calm < STAND_OFF_ROUNDS) return SystemResult(saved + passed)
+        return SystemResult(saved + passed + standOff(combat))
     }
 
     private companion object {

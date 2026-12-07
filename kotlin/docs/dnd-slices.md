@@ -2868,6 +2868,9 @@ Owed by later slices (from D20c):
    and being shaken awake; `endsOnDamage` and `endsWithTempHp`; the rest of Concentration (the save on damage, ending
    when the caster drops or is Incapacitated, Bless's minute); Mage Armor and Shield; Acid Arrow's later damage and its
    half on a miss.
+ - **D21e. Mage Armor, Shield and Acid Arrow's rider.** Size S. Split from D21d as built (below): Mage Armor's Armor
+   Class, Shield as a reaction taken unasked, Acid Arrow's later damage and its half on a miss, each with the party's
+   worth of it; Shield of Faith and Aid if the pregens' level-ups play them by then.
 Depends: D17, D9b, D11.
 Oracle: each SRD spell the cleric and wizard pregens have at levels 1 to 3, cast through `settle` with scripted
 dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tests/areas.test.ts`.
@@ -3118,6 +3121,97 @@ Owed by later slices (from D21c):
   Ray of Frost's slow, Spare the Dying (`stabilize`), Guidance (a bonus to checks) and Light (a zone, D28); a healing
   worth for raising the dead.
 - D24c: Channel Divinity in the cleric's threat and choices (the level 3 oracle cases spend it to match).
+
+Deviations (D21d as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles `oracle-dnd-d21d.ts`/`.out`,
+`oracle-dnd-d21d-offers.ts`/`.out` and `oracle-dnd-d21d-policy.ts`/`.out` run from the worktree with
+`RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d21d.py` with `mutants-d21d-c*.json`, output `mutate-dnd-d21d.out`):
+- Scope: Sleep with its area and its condition, the rest of Concentration, Bless's minute, and the party's worth of
+  Sleep. Mage Armor, Shield and Acid Arrow's rider are split off to D21e. The wizard pregen fixture now knows Sleep
+  (`wizardPregen`), so its offers gain `spell:srd52:spell/sleep|aim` after Magic Missile and before Acid Arrow
+  (`AttackChoiceTest`, `DrinkOfferedTest`, `MagicMissileOfferTest`, from `oracle-dnd-d21d-offers.out`).
+- Model: `Spell.concentration` (the most minutes a spell held with Concentration lasts; Bless and Sleep 1, required
+  exactly when what it leaves lasts). `Resolution.Save` now holds `onFail` (`OnFail.Damages`, Sacred Flame's dice;
+  `OnFail.Afflicts(condition, worse)`, Sleep's) and an optional `area` (`Save.Sphere(radius)`). `ActiveEffect` gains
+  `runsOut` (`RunsOut(actor, round)`, TS `lasts` with `at: start`, the only kind a played spell makes),
+  `endsOnDamage`, `shaken` (TS `shake`) and `repeats` (`RepeatedSave(ability, dc, worse)`, TS `repeatSave` with
+  `secondFailure`, which Sleep always has together). No new event: TS `saveRolled` is `RollReported` with
+  `Against.Save`, and the repeat save, waking and the worse condition are `EffectEnded` and `EffectAdded`.
+- Durations (TS `lastsFor`, `expiredEvents` at a turn's start): ten rounds a minute, running out as the caster's turn
+  in that round starts, or as any later round starts once its turn was passed over. TS names the creature whose turn
+  it is rather than the caster; they are the same for every cast played (no reaction casts yet). The fold of
+  `TurnAdvanced` ends them as it ends the other durations, rather than with `EffectEnded` events. Bless's effects now
+  carry it (`blessedBy`'s default, `BlessCastTest`); Concentration is kept once they run out, as TS keeps it.
+- Areas (TS `turnOptions`' area branch, `aimFrame`, `runAimArea`, `aimsFor`, `caughtBy`, `aimScore`, `describeCaught`,
+  `resolveTargets`' area branch): offered as `|aim` while the slot and the action are left and a foe is in reach, as
+  any spell aimed at foes; then `DndFrame.AimingArea` asks (`AimArea`, a `DndResume`) every square within range on the
+  map, row by row, the squares catching the most foes the party knows of first (the fog: an unseen foe is neither
+  named nor counted), labelled "F2: catches g1 and g2" or "catches nobody", and back. The answer runs
+  `DndFrame.CastInArea`. Creatures are named by id, as D21b's picks are. The policy (TS's aim answer) takes the first
+  square that catches a foe, else back. Left out as unreachable: a caster with no square (TS aims at the whole side),
+  areas aimed by direction, the caster's own side (Sleep's `choice` catches only foes), the score of a downed foe
+  (a foe at 0 Hit Points is dead and out of the pool) and Total Cover from the sphere's centre (a sphere of 5 feet
+  reaches only the squares beside its centre, which no wall square can cover wholly; a goblin walled off from the
+  caster is still caught, as in TS). `walledApart` needs zones, sealed creatures or winds, none played.
+- Casting Sleep (TS `castAction`, the save branch of `resolveAction`, leaf `applyCondition`): the action, the slot, the
+  turn's slot mark and hiding given away; Concentration ended if any and begun on Sleep; then each foe caught, alive and
+  within 5 feet of the square in the Initiative order, seen or not, makes its Wisdom save (cover added to Dexterity
+  only, so none); a failure leaves Incapacitated, while concentrating and a minute at most, ended by damage or a shake,
+  saved against again. Not modelled, none reachable: the creature types that never sleep (no shipped monster is an elf,
+  construct or undead), condition immunities, Legendary Resistance and the other rescues of a save.
+- Afflictions (TS `runFinishTurn`'s repeated saves, `shakeable`, `shakeEvents`, the Damaged reducer): at the end of
+  its turn the sleeper saves again (`savedAgain`, before `TurnAdvanced`): a success ends Sleep's effects on it, a
+  failure ends them and adds Unconscious with no `runsOut` and no more saves, ended by Concentration, damage or a shake
+  as before (TS's worse effect keeps `endsOnDamage` from `secondFailure` and `shake` from the first; Sleep has both).
+  TS's guards for a creature down, a fresh effect (`FRESH`), several effects of one source and a worse condition it is
+  immune to are left out: an enemy down is dead, Sleep is cast on the wizard's turn, a recast ends the old one first,
+  and no goblin is immune. Any damage above 0 ends the effects that end on damage (the fold of `Damaged`). With its
+  action a creature may shake an ally within 5 feet held by such an effect (`TurnChoice.Shake`, "Shake g1 out of it",
+  offered after Dodge as TS does), ending each such effect. No policy chooses it: TS's monster policy shoots or
+  strikes instead (oracle K4), and no foe can put the party to sleep.
+- Concentration (TS `concentrationFrame`, `runConcentrationSave`, `concentrationDc`): a hit that hurts a concentrating
+  creature is followed by `DndFrame.ConcentrationSave` (DC half the damage dealt, rounded down, 10 to 30), before the
+  hit's mastery and the look at the fight. The damage is what the party member takes after the difficulty's share, as
+  TS's `dealt`; no shipped hit gets past the floor of 10 either way, so no test tells them apart. A creature down by then loses it with no roll; else a Constitution save,
+  Bless's die added, loses it on a failure. Only `ApplyHit` raises it: only the party concentrates, and nothing else
+  hurts the party (no foe casts, darts and Sacred Flame strike foes, masteries are the party's). Left out: Mage
+  Slayer's Disadvantage, Boon of the Iron Mind, War Caster and the Ring of Dedicated Focus. Losing Concentration to a
+  condition (TS `focusLost`) has no producer: nothing the foes do Incapacitates the party.
+- Party (TS `worth`'s `AIM_AREA` branch, `worthOn`'s save case, `effectWorth`'s `applyCondition`, `saveChance`): Sleep
+  is worth, aimed as the policy aims it, for each foe caught the chance its save fails times 0.9 of the greater of its
+  round and a quarter of an average foe's, lasting a round (it ends on damage) over the fight's likely rounds; nothing
+  on a foe already Incapacitated by name (an Unconscious one still counts, as TS's `hasCondition` reads the name), less
+  the slot's price. `saveChance` is now shared with the threat of a save. It begins Concentration, so it is not weighed
+  while what the caster concentrates on holds a foe up (`concentrates` now reads `Spell.concentration`). Its threat is
+  0, as TS counts only damage. Every oracle case has Magic Missile beat it (2.598 against 2.235 for three goblins in a
+  row). Not built, unreachable: Magic Resistance's Advantage on the save, and a harmful area catching friends.
+- Not built (rule 5), for the coordinator: half and full damage on a save and one damage roll shared by several
+  targets, `tempHp` and `endsWithTempHp`, and the `castAction` and `castLeveled` marks. No shipped monster makes a
+  save attack (the adventures field only goblin warriors and commoners), no pregen spell through level 3 deals save
+  damage to several or gives Temporary Hit Points (Aid raises the maximum), and the marks' readers (Battle Magic,
+  Quickened Spell) are not modelled.
+- Tests: 63 new in `SleepCastTest` (8), `SleepAimTest` (11), `SleepingTest` (19), `ConcentrationSaveTest` (12) and
+  `PartySleepTest` (13), and the offers in three earlier tests; `wizardPregen` takes the `levelled` spells it knows. The
+  aim is tested with the best square first and the dead and unseen goblins left out; the worth with the goblin already
+  asleep first, in the middle and last, and a harmless goblin second; Sleep among a goblin's effects first and last
+  (Prone before it) for the shake, waking and the save at the end of its turn; Concentration held and let go for a
+  wizard knowing only Sleep, which casts it on three goblins in a row (`oracle-dnd-d21d-policy.out` S13 to S15).
+- Mutation, counted by D21d's five classes and the four earlier ones it changed (`AttackChoiceTest`,
+  `DrinkOfferedTest`, `MagicMissileOfferTest`, `BlessCastTest`) only: 51 mutants and the control (D22's shop refusing
+  an item at exactly the gold left), which survives. An earlier run found two survivors that showed unreachable code,
+  removed (a downed foe's score and worth: a foe at 0 Hit Points is dead and out of the pool), and four killed by new
+  tests (shaking an awake ally, a shake ending only Sleep, the frames after a hit on a creature not concentrating, a
+  harmless goblin's quarter of an average foe). On the final run 48 are killed, one that no longer applied was rewritten
+  and killed, and Concentration not read by the party's policy was killed by the wizard knowing only Sleep. One is
+  explained: a save raised on 0 damage, as a hit always hurts a concentrating party member.
+
+Owed by later slices (from D21d):
+- D21e: Mage Armor (an Armor Class of 13 and the Dexterity modifier while unarmoured, 8 hours) and its worth; Shield as
+  a reaction to being hit, +5 Armor Class until the caster's next turn starts, taken unasked as the player's other
+  reactions are, and its worth; Acid Arrow's 2d4 at the end of the target's next turn and its half damage on a miss;
+  Shield of Faith and Aid, and the wizard's Comprehend Languages, if the pregens' level-ups learn them by then (D25).
+- Still unreached, whichever slice first plays them: Sleep's creature types that never sleep, condition immunities
+  (D13's `immuneToCondition`), Total Cover inside an area larger than 5 feet, the turn's creature rather than the caster
+  in `runsOut` (a reaction cast), Concentration lost to a condition (`focusLost`), and the items above.
 
 **D22. Treasure, gear, potions and the shop.** Size M.
 Scope: the `treasure` effect and the gear decision after it (equip, stow), drinking a potion in and out of a

@@ -10,7 +10,11 @@ classDiagram
         <<data>>
         value Source(name: String)
         +caster: ActorId
+        +endsOnDamage: Boolean
         +lasts: ActiveEffect.Lasts
+        +repeats: ActiveEffect.RepeatedSave?
+        +runsOut: ActiveEffect.RunsOut?
+        +shaken: Boolean
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
     }
@@ -21,6 +25,17 @@ classDiagram
         UntilCastersTurnEnds
         UntilEnded
         WhileConcentrating
+    }
+    class `ActiveEffect.RepeatedSave` {
+        <<data>>
+        +ability: Ability
+        +dc: Dc
+        +worse: Condition
+    }
+    class `ActiveEffect.RunsOut` {
+        <<data>>
+        +actor: ActorId
+        +round: Int
     }
     class `ActiveEffect.What` {
         <<sealed interface>>
@@ -500,6 +515,8 @@ classDiagram
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
     `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
+    `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
+    `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
     `ActiveEffect` *-- `ActiveEffect.What` : what
     `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget

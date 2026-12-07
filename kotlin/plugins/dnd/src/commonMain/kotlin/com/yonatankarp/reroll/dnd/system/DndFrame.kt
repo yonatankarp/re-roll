@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
@@ -122,6 +123,12 @@ sealed interface DndFrame : SystemFrame {
         override fun toString(): String = "CastAt(actor=$actor, spell=$spell, slot=$slot, picked=$picked)"
     }
 
+    /** [actor] aims its [spell]'s area, cast with the higher [slot] chosen or else the lowest that will do. */
+    data class AimingArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?) : DndFrame
+
+    /** [actor] casts its [spell] with its area aimed at [square], with the higher [slot] chosen or else the lowest that will do. */
+    data class CastInArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, val square: Square) : DndFrame
+
     /** One dart of [caster]'s [spell] strikes where it is [aimed], dealing the spell's damage. */
     data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {
         /** Where a dart goes. */
@@ -136,6 +143,9 @@ sealed interface DndFrame : SystemFrame {
             data object LowestHitPoints : Aimed
         }
     }
+
+    /** [actor] makes a Constitution save against [dc] to keep its Concentration through the damage it just took. */
+    data class ConcentrationSave(val actor: ActorId, val dc: Dc) : DndFrame
 
     /** The creature whose turn it is chose to do something else after all. */
     data object ChooseSomethingElse : DndFrame

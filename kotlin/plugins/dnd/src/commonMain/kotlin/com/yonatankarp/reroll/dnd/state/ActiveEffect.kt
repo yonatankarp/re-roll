@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -7,11 +8,34 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.jvm.JvmInline
 
 /**
- * An effect on a creature: what gave it ([source]), who did ([caster]), [what] it does, and how long it [lasts]. A
- * source may leave several effects, and two casters may leave effects from the same source; they end together by their
- * source.
+ * An effect on a creature: what gave it ([source]), who did ([caster]), [what] it does, and how long it [lasts]: at most
+ * until it [runsOut], ended by any damage the creature takes when it [endsOnDamage], by another creature's action when it
+ * can be [shaken] off, and by the creature's own save at the end of each of its turns when it [repeats] one. A source
+ * may leave several effects, and two casters may leave effects from the same source; they end together by their source.
  */
-data class ActiveEffect(val source: Source, val caster: ActorId, val what: What, val lasts: Lasts) {
+data class ActiveEffect(
+    val source: Source,
+    val caster: ActorId,
+    val what: What,
+    val lasts: Lasts,
+    val runsOut: RunsOut? = null,
+    val endsOnDamage: Boolean = false,
+    val shaken: Boolean = false,
+    val repeats: RepeatedSave? = null,
+) {
+    /** It runs out as [actor]'s turn in [round] starts, or as any later round starts. */
+    data class RunsOut(val actor: ActorId, val round: Int) {
+        init {
+            require(round >= 1) { "A fight's rounds count from 1, not $round" }
+        }
+    }
+
+    /**
+     * A saving throw of [ability] against [dc] the creature makes at the end of each of its turns: a success ends the
+     * source's effects on it, a failure leaves it [worse] instead, with no more saves.
+     */
+    data class RepeatedSave(val ability: Ability, val dc: Dc, val worse: Condition)
+
     /** What an effect came from, as a spell, a feature or an action. */
     @JvmInline
     value class Source private constructor(private val name: String) {

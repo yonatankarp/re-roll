@@ -138,7 +138,7 @@ class MagicMissileOfferTest {
             "spell:srd52:spell/ray-of-frost|goblin", "spell:srd52:spell/ray-of-frost|goblin-2",
             "$MAGIC_MISSILE_KEY|goblin", "$MAGIC_MISSILE_KEY|goblin-2", "$MAGIC_MISSILE_KEY|pick", "$MAGIC_MISSILE_KEY|all",
             "$MAGIC_MISSILE_KEY|goblin|2", "$MAGIC_MISSILE_KEY|goblin-2|2", "$MAGIC_MISSILE_KEY|pick|2",
-            "$MAGIC_MISSILE_KEY|all|2",
+            "$MAGIC_MISSILE_KEY|all|2", "$SLEEP_KEY|aim",
             "$ACID_ARROW_KEY|goblin", "$ACID_ARROW_KEY|goblin-2",
         ).map(Option::Id)
 

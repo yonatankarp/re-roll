@@ -107,7 +107,7 @@ class DndState(
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
     // until the end of its caster's turn as that turn ends, and either when the caster's turn was passed over or, as a
-    // round begins, when the caster has no place in the order.
+    // round begins, when the caster has no place in the order. One that runs out ends as its turn starts.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
@@ -126,8 +126,11 @@ class DndState(
         val passed = List(minOf(maxOf(steps - 1, 0), count)) { combat.order[(combat.index + 1 + it) % count] }.toSet()
         val missed = { caster: ActorId -> caster in passed || (round > combat.round && caster !in combat.order) }
         val ending = combat.current
+        val runOut = { effect: ActiveEffect ->
+            effect.runsOut?.let { (actor, last) -> (actor == turn.current && turn.round >= last) || turn.round > last } ?: false
+        }
         val ends = { effect: ActiveEffect ->
-            when (effect.lasts) {
+            runOut(effect) || when (effect.lasts) {
                 ActiveEffect.Lasts.UntilCastersNextTurn -> effect.caster == turn.current || missed(effect.caster)
                 ActiveEffect.Lasts.UntilCastersTurnEnds -> effect.caster == ending || missed(effect.caster)
                 ActiveEffect.Lasts.UntilCastersNextTurnEnds -> missed(effect.caster)
@@ -253,7 +256,8 @@ private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
 )
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
-// two on a critical hit, and one that was Stable starts its count again from nothing.
+// two on a critical hit, and one that was Stable starts its count again from nothing. Any damage ends the effects that
+// end on damage.
 private fun Actor.damaged(event: DndEvent.Damaged): Actor {
     val absorbed = minOf(tempHp, event.amount)
     val remaining = event.amount - absorbed
@@ -261,6 +265,7 @@ private fun Actor.damaged(event: DndEvent.Damaged): Actor {
     val hitWhileDown = if (wasDown && remaining > 0 && side == Actor.Side.Party) (if (event.critical) 2 else 1) else 0
     val counted = if (hitWhileDown > 0 && isStable) Actor.DeathSaves.None else deathSaves
     return copy(
+        effects = if (event.amount > 0) effects.filterNot { it.endsOnDamage } else effects,
         tempHp = tempHp - absorbed,
         hp = maxOf(0, hp - remaining),
         deathSaves = if (event.massive) counted.copy(failures = MOST) else counted.plus(0, hitWhileDown),

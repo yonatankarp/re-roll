@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
@@ -39,13 +40,16 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
 /**
  * The damage [caster]'s [spell] is likely to deal [foes] when cast without an attack roll, spread evenly over them: with
  * darts, a dart's damage on average as each foe takes it, times its darts as cast with a slot of its own level; with a
- * saving throw, what one foe likely takes of it ([likelySaveDamage]). None for any other spell.
+ * saving throw that deals damage, what one foe likely takes of it ([likelySaveDamage]). None for any other spell.
  */
 private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook, reckoning: Reckoning): Double =
     when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> 0.0
-        is Spell.Resolution.Save ->
-            foes.sumOf { likelySaveDamage(caster, it, spell, resolves, rulebook, reckoning) } / foes.size
+        is Spell.Resolution.Save -> when (resolves.onFail) {
+            is Spell.Resolution.Save.OnFail.Damages ->
+                foes.sumOf { likelySaveDamage(caster, it, spell, resolves, rulebook, reckoning) } / foes.size
+            is Spell.Resolution.Save.OnFail.Afflicts -> 0.0
+        }
         is Spell.Resolution.Automatic -> {
             val damage = resolves.damage
             if (damage == null) {
@@ -75,12 +79,16 @@ internal fun likelySaveDamage(
     val saved = when (reckoning) {
         Reckoning.Sure -> 0.0
         Reckoning.Likely, Reckoning.Free ->
-            ((D20_PLUS_ONE + target.saveBonus(save.ability, rulebook) - numbers.spellSaveDc) / D20_FACES).coerceIn(0.0, 1.0)
+            target.saveChance(save.ability, numbers.spellSaveDc, rulebook)
     }
     val damage = spell.damageAt(CantripTier.at(checkNotNull(caster.build) { "${caster.id.value} casts no spell" }.level))
     val dealt = target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
     return (1 - saved) * dealt
 }
+
+/** The chance [this] creature's saving throw of [ability] reaches [dc]: a d20 plus its save bonus, kept to 0 to 1. */
+internal fun Actor.saveChance(ability: Ability, dc: Int, rulebook: Rulebook): Double =
+    ((D20_PLUS_ONE + saveBonus(ability, rulebook) - dc) / D20_FACES).coerceIn(0.0, 1.0)
 
 /**
  * How a creature's threat is reckoned: [Likely] with every action it knows and the chance each hits, [Free] with only

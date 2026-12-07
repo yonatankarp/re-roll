@@ -51,7 +51,10 @@ class SpellSaveTest {
         val actual = assertFailsWith<IllegalArgumentException> {
             Spell(
                 testSpellId("levelled-flame"), Spell.Level.of(1), 60,
-                Spell.Resolution.Save(Ability.Dexterity, DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
+                Spell.Resolution.Save(
+                    Ability.Dexterity,
+                    Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
+                ),
             )
         }.message
 

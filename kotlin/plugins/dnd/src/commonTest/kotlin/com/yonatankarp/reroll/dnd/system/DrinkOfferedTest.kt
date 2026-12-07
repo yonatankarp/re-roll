@@ -50,6 +50,7 @@ class DrinkOfferedTest {
             "spell:srd52:spell/magic-missile|goblin",
             "spell:srd52:spell/magic-missile|pick",
             "spell:srd52:spell/magic-missile|all",
+            "spell:srd52:spell/sleep|aim",
         )
 
         // When

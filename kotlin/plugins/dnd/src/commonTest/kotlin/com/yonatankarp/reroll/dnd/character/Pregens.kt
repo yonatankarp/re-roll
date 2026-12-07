@@ -35,6 +35,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
+import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the level
@@ -151,19 +152,25 @@ fun clericPregen(
 
 val wizardScores = abilityScores(8, 14, 13, 15, 12, 10)
 val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
-val wizardFirstLevel =
-    level(WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE), skills(Perception), feats(ALERT))
+/** The wizard pregen's first level, knowing the [levelled] spells (Magic Missile and Sleep). */
+fun wizardFirstLevelKnowing(levelled: List<Spell> = listOf(MAGIC_MISSILE, SLEEP)) = level(
+    WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(*levelled.toTypedArray()), skills(Perception),
+    feats(ALERT),
+)
+
+val wizardFirstLevel = wizardFirstLevelKnowing()
 
 /**
- * The wizard pregen up to level 5, knowing Magic Missile at level 1. Level 4 takes the Ability Score Improvement's +2
- * Strength; its cantrip (Acid Splash, a save) and the spells of levels 4 and 5, none of which plays yet, are left out.
+ * The wizard pregen up to level 5, knowing Magic Missile and Sleep at level 1 (Shield and Mage Armor, which don't play
+ * yet, are left out), or the [levelled] spells named. Level 4 takes the Ability Score Improvement's +2 Strength; its
+ * cantrip (Acid Splash, a save) and the spells of levels 4 and 5, none of which plays yet, are left out.
  */
-fun wizardPregen(count: Int) = buildOf(
+fun wizardPregen(count: Int, levelled: List<Spell> = listOf(MAGIC_MISSILE, SLEEP)) = buildOf(
     wizardScores, SAGE, wizardIncrease,
     upTo(
         count,
         listOf(
-            wizardFirstLevel,
+            wizardFirstLevelKnowing(levelled),
             level(WIZARD, expertise(Arcana)),
             level(WIZARD, spells(ACID_ARROW)),
             level(WIZARD, increase(Strength to 2)),
