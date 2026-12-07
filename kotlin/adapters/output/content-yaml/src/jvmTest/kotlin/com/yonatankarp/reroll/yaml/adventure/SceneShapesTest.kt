@@ -20,7 +20,8 @@ class SceneShapesTest {
                 "- { id: fine, text: F, title: T, art: assets/a.png, ambience: cave, rest: false }\n" +
                 "- { id: bare, text: B, art: 'assets/' }\n- { id: colon, text: C, art: 'assets/a:b' }\n" +
                 "- { id: dot, text: D, art: 'assets/./x' }\n" +
-                "- { id: said, text: S, textVariants: [{ when: { kind: flag, flag: f }, text: '' }] }\n",
+                "- { id: said, text: S, textVariants: [{ when: { kind: flag, flag: f }, text: '' }] }\n" +
+                "- { id: slash, text: B, art: 'assets/a\\b' }\n",
         )
         val expected = inAdventure(
             "scenes.yaml",
@@ -41,9 +42,61 @@ class SceneShapesTest {
             "7.art: must be a relative path inside assets/",
             "8.art: must not contain . or .. segments",
             "9.textVariants.0.text: Too small: expected string to have >=1 characters",
+            "10.art: must be a relative path inside assets/",
             "scene \"fine\": missing asset \"assets/a.png\"",
             "scene \"fine\" is unreachable",
         )
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A key that may be left out is told its shape when it is written as nothing.
+    @Test
+    fun `a key that may be left out is not left out by writing nothing under it`() {
+        // Given
+        val storage = anAdventureWith(
+            "scenes.yaml",
+            "- { id: start, text: S, textVariants: ~ }\n- { id: b, text: S, choices: ~ }\n- { id: c, text: S, rest: ~ }\n" +
+                "- { id: d, text: S, title: ~ }\n- { id: e, text: S, art: ~ }\n",
+        )
+        val expected = inAdventure(
+            "scenes.yaml",
+            "0.textVariants: Invalid input: expected array, received null",
+            "1.choices: Invalid input: expected array, received null",
+            "2.rest: Invalid input: expected boolean, received null",
+            "3.title: Invalid input: expected string, received null",
+            "4.art: Invalid input: expected string, received null",
+        ) + inAdventure("adventure.yaml", "unknown scene \"start\"") +
+            inAdventure("scenes.yaml", "no reachable ending: at least one scene must have no choices")
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A record's names may be empty, and an empty name keeps its place in what is told: after a dot, before the next.
+    @Test
+    fun `an empty name in a map of names keeps its place in what is told`() {
+        // Given
+        val storage = anAdventure(
+            mapOf(
+                "adventure.yaml" to "title: T\nstartScene: start\nresources: { '': 2 }\n",
+                "scenes.yaml" to aSceneOfChoices(
+                    listOf(
+                        "{ label: L, check: { risk: low }, results: { '': [{ kind: goto, scene: Bad }], " +
+                            "hit: [$TO_END], mixed: [$TO_END], miss: [$TO_END] } }",
+                    ),
+                ),
+            ),
+        )
+        val expected = inAdventure("adventure.yaml", "resources.: Invalid key in record") +
+            inAdventure("scenes.yaml", "0.choices.0.results..0.scene: must be lowercase words with dashes")
 
         // When
         val actual = storage.read().issues()

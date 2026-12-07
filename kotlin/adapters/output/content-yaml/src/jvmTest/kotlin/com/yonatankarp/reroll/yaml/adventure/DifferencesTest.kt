@@ -55,10 +55,13 @@ class DifferencesTest {
             "- { id: b$place, scene: start, weight: $weight }\n"
         }
         val heavy = "$beats- { id: c, scene: start }\n"
-        val expected = listOf(emptyList(), inAdventure("beats.yaml", "beats weigh more than 2147483647 in all"))
+        // Three such weights would come round to less than the most a roll can be if counted in a roll's numbers.
+        val heaviest = (1..3).joinToString("") { "- { id: h$it, scene: start, weight: 2000000000 }\n" }
+        val tooHeavy = inAdventure("beats.yaml", "beats weigh more than 2147483647 in all")
+        val expected = listOf(emptyList(), tooHeavy, tooHeavy)
 
         // When
-        val actual = listOf(beats, heavy).map { anAdventureWith("beats.yaml", it).read().issues() }
+        val actual = listOf(beats, heavy, heaviest).map { anAdventureWith("beats.yaml", it).read().issues() }
 
         // Then
         assertEquals(expected, actual)

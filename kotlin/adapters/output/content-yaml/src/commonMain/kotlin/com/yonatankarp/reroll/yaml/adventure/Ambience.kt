@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.adventure
 
-/** How a scene may sound, as its file names it; `None` keeps it quiet. Kept for the screen. */
+/** The sounds a scene's file may name; `none` keeps it quiet. Only the words are read, to check what is written. */
 internal enum class Ambience(val word: String) {
     Wind("wind"),
     Cave("cave"),

@@ -2661,7 +2661,7 @@ what a refused choice tells.
 | failed constructions and `Int` as issues (6) | 26a (built, 33: what a part's constructor refuses is read first as the old schema reads it, or stands in for itself; a whole number past `Int` is refused, a recorded difference, `NumbersTest`) |
 | scene `art`, `AssetPath`, "missing asset" (6, 8) | "missing asset": 26a (built, 33: `art` read against the old schema and looked for among the plugin's files; `SceneShapesTest`). Keeping the picture for the screen: Later (UI) |
 | `Npc.statsId` (6, 8) | 15 (built, 21) |
-| `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | the adventure's `title` and `blurb`, and each scene's `title`, `art` and `ambience`: 26a (built, 33) reads them and keeps them in its drafts (`Info`, `SceneDraft`; `Ambience` an enum) for the UI slice U1, which carries them out of the adapter (the title cards `ListAdventures` sorts by title). The rest: Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
+| `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | 26a (built, 33) reads each against the old schema and keeps none: the adventure's `title` and `blurb` and each scene's `title` and `ambience` were kept in its drafts until its validator round dropped them for want of a reader in main code (rule 5). Keeping them is the UI slice U1's (the UI plan, on its own branch), which adds them with their reader, the title cards `ListAdventures` sorts by title. A scene's `art` is kept: the check for a missing asset reads it. The rest: Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
 | variant option ids, `story.variants` (6, 7) | not ported (15, 21) |
 | the party (6, 13) | 15 (built, 21: `Adventure.party`), 17 (built, 24: its first reader in main code) |
 | "must be a list", "file is required", findings rendered (8) | 26a (built, 33: `StoryFilesTest`, `StoryFindingsTest`) |
@@ -2787,6 +2787,8 @@ what a refused choice tells.
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
+| a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b |
+| `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 |
 | `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
@@ -7775,8 +7777,9 @@ rows is `slice25fix/oracle-roots.ts` (`oracle-roots` printed to the console) and
    root is the folder its path leads to (`y/`, `y//`, `./y`, `z/../y` are `y`), and the same root written two ways
    holds its plugins twice; a root, or a `rules/` or `adventures/` folder, that is a file holds no plugin, and so does
    a root that is not there. The old engine cuts each listed path by the length of the root as written, so under
-   `y/`, `./y` or `z/../y` it finds no plugin and tells of a stray file under a garbled name (`gin.yaml`,
-   `plugin.yaml`), and it throws `ENOTDIR` for a root or a kind folder that is a file: each a recorded difference,
+   `y//`, `./y` or `z/../y` it finds no plugin and tells of a stray file under a garbled name (`gin.yaml`,
+   `plugin.yaml`), and under `y/` of `missing plugin.yaml` under the plugin `""` at `y//rules//plugin.yaml` (and
+   `y//adventures//plugin.yaml`; corrected in slice 26a's validator round), and it throws `ENOTDIR` for a root or a kind folder that is a file: each a recorded difference,
    `odd-plugin-roots` in `differences.json`. A root outside the storage stays 26's.
 2. **True and false could not be told apart**: `Yaml.TrueOrFalse` is a data class with its `value`, and every `when`
    names it with `is`. `ContentValuesTest`: the coins decoder reads a card's `shiny` (`false`, `true`, absent,
@@ -7951,7 +7954,9 @@ adapter box, the new `StoryFiles` box and edges, the rows of `ContentSource`, `S
 7. **"missing asset" is reported** (it was Later, with `AssetPath`): the adapter reads `art` against the old schema
    and holds the plugin's files, so the old check costs one stand-in; without it an adventure the old engine refuses
    would load.
-11. **What only a screen shows is kept, on the adapter's side** (asked for by the UI plan): the adventure's `title` and
+11. **What only a screen shows was kept, on the adapter's side** (asked for by the UI plan; undone in the validator
+    round below, for want of a reader in main code, rule 5, so only the picture is kept, which the missing asset's
+    check reads): the adventure's `title` and
     `blurb` in `Info`, and each scene's `title`, `art` and `ambience` (`Ambience`, a closed set) in `SceneDraft`,
     each as written. No domain member gains them, and nothing of 26 reads them past the drafts: `ShippedStoriesTest`
     pins them (the shipped D&D adventures' titles, blurbs, scene titles and pictures, and a scene's sound). The UI
@@ -7982,6 +7987,8 @@ adapter box, the new `StoryFiles` box and edges, the rows of `ContentSource`, `S
 - **Result names, encounters' ends and undeclared results are in the order written** (slices 6 and 21): the old
   engine lists names that read as numbers first.
 - **The words after "cannot read: "** are the YAML library's or Java's, as in slices 24 and 25.
+- **An encounter listed twice** has each listing's ends read and the system asked of each (validator round, below);
+  the old engine keeps only the last listing's ends and never asks of the first's.
 - **What the test system's decoders do not read**: `D6Story` and `D6Entries` are the tests' d6, not d6's own
   (27); where they read less than d6's schemas (an entry's name and menace), no test depends on it.
 
@@ -8017,7 +8024,7 @@ round), d6 21, tools/architecture 29.
 | `OpeningTest` | the haunted house's variant by its weights; a party of the size and companions written; an NPC's attitude, written or not |
 | `PlayedPartsTest` | the director's pick of a beat by the weights written (a default 1); an encounter's three ends; a clock's thresholds |
 | `ShippedAdventuresTest` | the d6 packs' two adventures: scenes, choices, branches, references, an NPC's attitude; the haunted house's beat (fired when the dread has risen and the player has luck) and clock (sealing the doors at 3) |
-| `ShippedStoriesTest` | the shipped D&D adventures' story files read whole; what only a screen shows of them kept as written; a scene's sound |
+| `ShippedStoriesTest` | the shipped D&D adventures' story files read whole; each scene's picture read as written (validator round: the title, blurb and sound rows went with what they pinned) |
 | `DifferencesTest` | a blank label; variant and beat weights past `Int` |
 | `GotTest`, `StoryReadTest` | a flawed value and a refused adventure cannot be made of nothing, and keep copies |
 
@@ -8084,9 +8091,9 @@ above.
 
 | Slice | What |
 |---|---|
-| 26b | `ContentSource`: `adventures()` (`Catalog.adventures`), `open(adventure)`: scan, select, `readContent`, the requested adventure's `Game`, a table per adventure; each `Selection.Finding` rendered and the scan's issues where the old engine puts them (in place of "missing plugin", repeated per visit; after the load order's findings, before the SDK's); `InstalledTwice` with the first copy's folder, not doubled; a root outside the storage; `Seed.parse` is not read in 26 (no seed is read as text there). |
+| 26b | `ContentSource`: `adventures()` (`Catalog.adventures`), `open(adventure)`: scan, select, `readContent`, the requested adventure's `Game`, a table per adventure; each `Selection.Finding` rendered and the scan's issues where the old engine puts them (in place of "missing plugin", repeated per visit; after the load order's findings, before the SDK's); `InstalledTwice` with the first copy's folder, not doubled; a root outside the storage, an absolute one too; `Seed.parse` is not read in 26 (no seed is read as text there). From the validator round: a run whose plugins the scan found something wrong with is refused, as the old engine refuses it, though `readContent` reads it (a story file that is a symlink leading nowhere is no file there). |
 | 27 | `D6Files` implements `SystemFiles` and `StoryFiles` for d6, and makes `UnknownKeys` public; `D6Story` and `D6Entries` in the tests give way to it. A decoder never throws: what d6's old schema takes and a d6 class refuses (an encounter's `id: ''`, which `Encounter.Id` refuses) is a flaw it returns, as the tests' `D6Story` does (`Problem.Blank`), or a recorded difference. |
-| U1 (UI plan) | Carries what only a screen shows out of the adapter: the adventure's title and blurb (`Info`) and each scene's title, picture and sound (`SceneDraft`), read and kept since 26a, for `ListAdventures`' title cards sorted by title. |
+| U1 (UI plan) | Keeps what only a screen shows, with its reader: the adventure's title and blurb and each scene's title and sound, read and checked since 26a and kept by none (validator round), and each scene's picture, kept in `SceneDraft`; for `ListAdventures`' title cards sorted by title. |
 | Later | World kinds. |
 
 ### For the D&D track, when it merges this
@@ -8109,6 +8116,61 @@ above.
 - The adapter now has zod's words for a number out of range (`TooSmall`, `TooBig`, `NotPositive`), not whole
   (`NotWhole`), past `Int` (`AboveWhole`, `BelowWhole`), a value not one of a list (`NotOneOf`), text too short
   (`TooShort`), a list too short (`TooFew`) and a slug; `UnknownKeys` stays internal until 27 makes it public.
+
+### Slice 26a, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator26/`: `oracle.ts` over `cases.ts`,
+`oracle.out`, `ValidatorProbeTest.kt`, `muts.py`, `muts.out1`, `roots.ts`) matched the old engine on 468 issues and 129
+calls of the system and found what follows. Fixed after the restructure (section 34), each with a test whose expected
+values are the old engine's (`slice26b/round/oracle-round.ts`, `oracle-conditions.ts`, `oracle-two-outcomes.ts`, each
+with its `.out`):
+
+1. **An empty name in a map of names lost its place**: `resources: { "": 2 }` was told at `resources`, and a flaw under
+   a check's result named `""` at `results.0.scene`. A record's name is now placed after a dot whatever it is
+   (`resources.: Invalid key in record`, `0.choices.0.results..0.scene: …`), as the old engine places it; other places
+   still leave out an empty part. `SceneShapesTest.an empty name in a map of names keeps its place in what is told`.
+2. **What only a screen shows is no longer kept** (rule 5, reversing decision 11): `Info.title`, `Info.blurb`,
+   `SceneDraft.title` and `SceneDraft.ambience` had no reader in main code. Each is still read and checked as the old
+   schema reads it; `Ambience` stays, read for its words. Keeping them is U1's, with the reader (14.4).
+   `ShippedStoriesTest` keeps its first test and pins each scene's picture, which the missing asset's check reads.
+3. **Six gaps, each a mutant that lived**:
+   - an effect or predicate named `""` is one the system does not have, `system d6 has no story effect ""` (a name read
+     as text of one letter or more lived): `SystemPartsTest.a part of the system named with nothing is one it does not
+     have`;
+   - `~` under a key that may be left out is told its shape (`0.textVariants: … received null`, and `choices`, `rest`,
+     `title`, `art`), not read as left out: `SceneShapesTest.a key that may be left out is not left out by writing
+     nothing under it`;
+   - a picture's path with a backslash (`assets/a\b`) is outside `assets/`: a row of `SceneShapesTest`'s first test;
+   - a condition with a least and a most is open only between them: `ConditionsTest` gains a fourth place, above both
+     bounds (a clock at 3, an attitude at 1), where the old engine closes them and `AtLeast` would open them;
+   - beats whose weights come round past the largest `Int` to a positive sum (three of 2000000000) are refused:
+     `DifferencesTest`'s beats test gains them (a recorded difference; the old engine takes them);
+   - a blank result's stand-in passes over every name of the system's outcomes, not only the first:
+     `SystemPartsTest.a blank result never stands in as one of the systems outcomes` gives the system the first two
+     names a stand-in would take.
+4. `architecture.md`'s container view said adventures as YAML were planned.
+5. **The odd roots' record** (section 32, validator round, point 1, and `odd-plugin-roots`): under `y/` the old engine
+   tells `missing plugin.yaml` under the plugin `""` at `y//rules//plugin.yaml`, not a stray file (`roots.ts`).
+6. **An encounter listed twice**, recorded below as a difference.
+7. **Owed**, in 14.4 and the table above: to 26b, a run whose plugins the scan found something wrong with is refused
+   (`readContent` reads one: a story file that is a symlink leading nowhere), and an absolute root is refused; to 27,
+   `UnknownKeys`' public constructor, and `D6Files` refusing a blank encounter id with a flaw, since `Encounter.Id`
+   refuses it where the old d6 schema takes it.
+
+Deliberate difference added: **an encounter listed twice** has the ends of each listing read here, the system asked
+of each listing's effects and each refusal told; the old engine keeps the last listing's ends alone (its ends are a
+map by id), so it never asks the system of the first listing's and tells nothing of them. The story's findings of a
+part listed twice are slice 4's (each listing checked); what differs is the system's calls and the refusals of the
+first listing's ends.
+
+Mutants (`slice26b/round-muts.json`, `round-muts.out`, one at a time in `slice26b/mutclone`, `nice -n 15 gtimeout
+10m`, `:adapters:output:content-yaml:jvmTest`): **7, all killed**: the record's place through `placeOf` (by the empty
+name test), an effect's name of one letter or more (the nameless parts), `~` under a defaulted key read as left out
+(nothing written), the backslash allowed (the scene shapes), `Between` read as `AtLeast` (the conditions), the beats'
+weights summed as an `Int` and checked below 0 (the beats test), and the stand-in's `while` as an `if` (the stand-in
+outcomes).
+
+adapters/output/content-yaml 139 tests (was 137: three added, one removed).
 
 ## 34. Restructure by role
 

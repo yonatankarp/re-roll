@@ -85,7 +85,7 @@ flowchart TB
     blackbox["Black-box runner<br/>JVM test · planned<br/>replays the recorded cases, compares each screen"]
     cases["Black-box cases<br/>JSON in testing/blackbox · recorded<br/>commands and the screens the old game showed"]
     core["Game core<br/>Kotlin library in each app · partly built<br/>rules, story, the turn and the use cases (playing and saves built)"]
-    content["Content folders<br/>rules/ and adventures/ under each root · scanned, read in part<br/>manifests and entries read; adventures as YAML planned"]
+    content["Content folders<br/>rules/ and adventures/ under each root · scanned, read in part<br/>manifests, entries and adventures read; opening a run planned"]
     store["Save store<br/>one file a save · planned<br/>keeps saved runs, replaced atomically"]
 
     player -.->|"plays"| desktop

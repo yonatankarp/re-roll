@@ -8,13 +8,11 @@ private val ASSET_PATH = Regex("assets/[^\\\\:]+")
 
 /**
  * A scene as a story file writes it, and the picture it shows, if any, which must be one of the plugin's own. Its
- * [title], [art] and [ambience] are kept for the screen; whether the party may rest there is checked and not kept.
+ * title, its sound and whether the party may rest there are checked and not kept: no part of a run reads them.
  */
 internal class SceneDraft(
     val id: Scene.Id,
-    val title: String?,
     val art: String?,
-    val ambience: Ambience?,
     val text: String,
     val textVariants: List<Pair<ConditionDraft, String>>,
     val choices: List<ChoiceDraft>,
@@ -41,20 +39,14 @@ internal class SceneDraft(
 
         val scene: Reads<SceneDraft> = Read.map {
             val id = required("id", Read.slug)
-            val title = optional("title", Read.text(least = 1))
+            optional("title", Read.text(least = 1))
             val text = required("text", Read.text(least = 1))
             val textVariants = defaulted("textVariants", emptyList(), Read.list(item = textVariant))
             val art = optional("art", art)
-            val ambience = optional("ambience", Read.word(Ambience.entries.map { it.word }))
+            optional("ambience", Read.word(Ambience.entries.map { it.word }))
             defaulted("rest", true, Read.truth)
             val choices = defaulted("choices", emptyList(), Read.list(item = ChoiceDraft.choice))
-            done {
-                SceneDraft(
-                    Scene.Id(id.read), title.read, art.read,
-                    ambience.read?.let { word -> Ambience.entries.first { it.word == word } },
-                    text.read, textVariants.read, choices.read,
-                )
-            }
+            done { SceneDraft(Scene.Id(id.read), art.read, text.read, textVariants.read, choices.read) }
         }
     }
 }

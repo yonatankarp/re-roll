@@ -45,11 +45,16 @@ class ConditionsTest {
                 flags = setOf("f"), clocks = mapOf("c" to 2), resources = mapOf("gold" to 3),
                 visits = mapOf("start" to 2), attitudes = mapOf("n" to -2),
             ) to Luck(3),
+            Standing(
+                flags = setOf("f"), clocks = mapOf("c" to 3), resources = mapOf("gold" to 3),
+                visits = mapOf("start" to 3), attitudes = mapOf("n" to 1),
+            ) to Luck(1),
         )
         val expected = listOf(
             listOf(false, true, false, true, false, false, false, false, false, true, false, false, false),
             listOf(false, true, false, true, true, false, true, false, true, true, false, false, true),
             listOf(true, false, true, false, true, true, true, true, true, true, false, true, true),
+            listOf(true, false, true, false, false, true, true, true, false, false, true, true, false),
         )
 
         // When

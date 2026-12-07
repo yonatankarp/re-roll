@@ -174,11 +174,30 @@ class SystemPartsTest {
 
     // The one outcome of this system is called as a blank result would stand in, as no adventure's text can be.
     @Test
+    fun `a part of the system named with nothing is one it does not have`() {
+        // Given
+        val storage = anAdventureWith(
+            "scenes.yaml",
+            aSceneOfChoices(
+                listOf("{ label: L, when: { kind: system, predicate: '', args: 1 }, effects: [{ kind: system, effect: '', args: 1 }, $TO_END] }"),
+            ),
+        )
+        val expected = inAdventure("scenes.yaml", "system d6 has no predicate \"\"", "system d6 has no story effect \"\"")
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a blank result never stands in as one of the systems outcomes`() {
         // Given
-        val outcome = Outcomes.Key("xxxxxxxxxxx-0")
+        // The first two names a stand-in would take, so the second is passed over too.
+        val outcomes = listOf(Outcomes.Key("xxxxxxxxxxx-0"), Outcomes.Key("xxxxxxxxxxx-1"))
         val system = SystemDefinition(
-            D6System.definition.id, D6System.definition.version, CaretRange.of("^1"), Outcomes(listOf(outcome)),
+            D6System.definition.id, D6System.definition.version, CaretRange.of("^1"), Outcomes(outcomes),
             D6System.definition.contentKinds,
         )
         val storage = anAdventure(
@@ -192,6 +211,7 @@ class SystemPartsTest {
             "scenes.yaml",
             "scene \"s\": undeclared outcome \" \"",
             "scene \"s\": outcome \"xxxxxxxxxxx-0\" is not covered",
+            "scene \"s\": outcome \"xxxxxxxxxxx-1\" is not covered",
         )
 
         // When

@@ -91,13 +91,16 @@ internal object Read {
         }
     }
 
-    /** A map from names that pass [named] to values read by [item], in the order written. */
+    /**
+     * A map from names that pass [named] to values read by [item], in the order written. A name may be empty, and
+     * still has its place: `resources.` is the place of the empty name in `resources`.
+     */
     fun <T> record(named: (String) -> Boolean = { true }, item: Reads<T>): Reads<List<Pair<String, T>>> = { value, at ->
         val map = value?.mapping()
         if (map == null) flawed(at, Problem.NotRecord(value?.shape ?: Shape.Absent))
         else {
             val got = map.entries.map { (name, each) ->
-                val place = placeOf(at, name)
+                val place = if (at.isEmpty()) name else "$at.$name"
                 name to if (named(name)) item(each, place) else flawed(place, Problem.InvalidKey)
             }
             gotUnless(got.flatMap { it.second.flaws }) { got.map { (name, each) -> name to each.read } }
