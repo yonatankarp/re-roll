@@ -138,7 +138,9 @@ adventure, name or milestone than the corpus does, and a case file the corpus do
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
    back to the screen of section 1.3. A command the adapter cannot play yet (`saves`, `delete`) is played as owed,
    never as a screen, so a case that holds one cannot pass by accident.
-3. Compares each step: the refusal code, and the screen's core fields. From the gate on, also `shown` and `saves`.
+3. Compares each step: the refusal code, the screen's core fields, and of `shown` the `log`, `details`, `party` and
+   `playerDied`, which the black box fills from the session's `lines`, `choices`, `party` and `playerDied` (U7,
+   `engine-slices.md` section 42). From the gate on, also the rest of `shown` and `saves`.
 4. Tolerates only what `kotlin/testing/blackbox/differences.json` lists, as each entry says. Anything else fails the
    case at its first differing step. No entry there tolerates anything yet, so the runner compares every step whole.
 
@@ -146,7 +148,7 @@ The milestone a case is marked with says when it must pass:
 
 | Milestone | Cases | Compared |
 |---|---|---|
-| A: engine slice 31 | every `d6` case marked `A` | core and refusals |
+| A: engine slice 31 | every `d6` case marked `A` | core and refusals; since U7 also `shown`'s `log`, `details`, `party` and `playerDied` |
 | B: D30 | every `dnd/goblin-ambush` case marked `B` | core and refusals |
 | gate: before deleting the old game (#240) | the whole corpus, and the book goldens (section 6) | everything |
 
@@ -160,7 +162,8 @@ list the saves as recorded (an autosave and the player's own, each with its name
 whether it ended, no paths or times), and delete a save so that loading it is `noSuchSave`.
 
 **Milestone A is reached** (slice 31): all 17 d6 cases marked `A`, 11 of `goblin-ambush` and 6 of `haunted-house`,
-show every recorded core screen and refusal.
+show every recorded core screen and refusal. Since U7 they also show every recorded `log`, `details`, `party` and
+`playerDied`: for d6 the log is the scenes told, with no words of d6's own, no small print, no sheets and no death.
 
 ## 3. The corpus
 

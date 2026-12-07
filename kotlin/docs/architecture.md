@@ -2960,6 +2960,7 @@ and `adapters/output/save`, never on `save-json`. A module under `plugins/` neve
 | `engine-slices.md` | the engine track | each session writes under its own slice's section |
 | `dnd-slices.md` | the D&D track | the same |
 | `kotlin/CLAUDE.md` | either track, with the owner's say for a new rule | its own commit, so a merge conflict is small |
+| `Session`, `BoundTable` and the composition root's `installed(...)` | the UI track for the members its screens read (U7 to U9), the D&D track for D&D's root line | claimed as 7.2 says before the change, and the change announced to the other track. U7's change (claimed by the U7 session, `claude/kotlin-u7`): `Session` gained `lines`, `choices`, `party` and `playerDied`, `told` being the scene lines of `lines`; `BoundTable` takes a `SystemView<S, F, R, V>` as its fourth argument; `installed(...)` takes the view as its last parameter ([U7][u7]) |
 | This document | the track whose slice changes a module, package, port or edge | in the same commit as that change: the hand-drawn parts by hand, the `generated` regions and `docs/classes` by `./gradlew :tools:architecture:generate`; `./gradlew check` fails when those differ from the code |
 
 ### 7.2 Claiming a slice

@@ -639,7 +639,9 @@ Story-side members are filled by `domain/run` and need no rule system. System-si
 typed driven port, `SystemView`, generic in the system's types it reads (the encounter among them, for the board's
 map), held by `BoundTable` exactly as `SaveFormat` is and bound in the
 composition root's one line per system. Its view types are plain data in a new `application` package, `shown`, with no
-rule system's name in them. D&D implements it in a new driven adapter, `adapters/output/dnd-view` (depending on
+rule system's name in them. As built (U7): the package is `application.port.input.shown` in `application/port`, since
+the application splits by role first (rule 11) and these are what the driving ports carry, so the UI may name them;
+`SystemView` is in `application.port.output` beside `SaveFormat`. `engine-slices.md` section 42 has the API. D&D implements it in a new driven adapter, `adapters/output/dnd-view` (depending on
 `plugins/dnd` and `application`); d6 implements it beside `D6Files` and `D6Records` in `fixtures/system-d6-files`, saying
 nothing, as today's d6 stub does.
 
@@ -652,7 +654,7 @@ nothing, as today's d6 stub does.
 | `leads: List<String>` | the clues revealed so far | story (`ClueRevealed`) | not in `blackbox/1` (journal) | U4 |
 | `lines: List<Line>` | every line told since the last input: scenes and the system's events in words | story and `SystemView.line` (`describe`) | `log` | U7 |
 | `choices: List<ChoiceGroup>` | the pending decision's options grouped under headings, each with its small print | `SystemView.choices` (`optionGroups`) | `details` | U7 |
-| `party: List<Sheet>` | the player's sheet first, then the party's: summary, tags, sections of rows | `SystemView.party` (`sheets`) | `party` | U7 |
+| `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows come with the sheet drawer, their first reader | `SystemView.party` (`sheets`) | `party` | U7 (sections U8) |
 | `playerDied: Boolean` | the hero is dead, for the defeat's title | `SystemView.playerDied` | `playerDied` | U7 |
 | `card: Card?` | a moment above the choices, such as treasure found | `SystemView.card` | `card` | U8 |
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8 |
@@ -1023,7 +1025,8 @@ has and iOS has not. `kotlin/CLAUDE.md` gains section 8's UI rules.
   as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7),
   at desktop and phone widths: the scene's painting, its text, what was told, the choices by click, tap and number
   key, a refused answer said in plain words; the early-ending confirmation; the ending screen with Play again. After
-  a load the scene itself is shown, since `told` is then empty (slice 23's owed note). Today's keys (decision 8),
+  a load the scene itself is shown, since `told` is then empty (slice 23's owed note). U7's owed drawing: the log
+  lines and the grouped choices from `Session.lines` and `Session.choices`, and the sheet drawer hidden for d6 (U7). Today's keys (decision 8),
   the text size's among them (Ctrl or ⌘ with `=`, `-` and `0`). Esc in the window goes back, through Compose
   Desktop's window, which turns it into the platform's back (U0's tests send that back straight to the dispatcher,
   having no window); a test in `app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
@@ -1081,6 +1084,18 @@ has and iOS has not. `kotlin/CLAUDE.md` gains section 8's UI rules.
 - **Hot spots**: `Session`, `BoundTable`, the composition root, shared with the D&D Mac: announce the claim (7.2 of
   `architecture.md`).
 - **Owner gets**: screenshots of the game screen with log lines and grouped choices from a fake.
+- **Claimed**: by the U7 session on `claude/kotlin-u7` (2026-12-07), for the engine side below. The claim on tracker
+  #239 is the coordinating session's to write; this session did not edit the issue.
+- **As built, the engine side** (`engine-slices.md` section 42): `SystemView` (`line`, `choices`, `party`,
+  `playerDied`), the `shown` types (`Line`, `ChoiceGroup`, `Sheet`), `Session.lines`, `choices`, `party` and
+  `playerDied`; `BoundTable` takes the view and `installed(...)` takes it last; d6's `D6View` in
+  `fixtures/system-d6-files`; the black box fills `shown`'s `log`, `details`, `party` and `playerDied`, and all 17 d6
+  cases match them. `Sheet` holds what `shown.party` compares (actor, title, subtitle, summary rows, tags); its
+  sections wait for the sheet drawer (U8).
+- **Owed to U2**, since the game screen does not exist yet: the game screen draws `Session.lines` (a scene line as the
+  scene's text, a system's line as a smaller line under it) and `Session.choices` (a heading over each titled group,
+  numbered across groups in the order drawn); the sheet drawer for a d6 run, whose `party` is empty, is hidden; and
+  the screenshots of both from a fake `Session`. U7 is ticked when they land.
 
 ### U8. D&D's screens against recorded data
 
@@ -1191,7 +1206,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U4 The journal, notices and errors
 - [ ] U5 Sound (starting with the audio library spike), narration clips and preferences
 - [ ] U6 Installers for macOS, Windows and Linux, and free automatic updates
-- [ ] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31)
+- [ ] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31) (claimed: U7 session; engine side built on `claude/kotlin-u7`, drawing owed to U2)
 - [ ] U8 D&D's screens against recorded data: sheets, creation, card, shop, camp, level-up, rolls
 - [ ] U9 The board against recorded data: map, tokens, move by click, tap or drag, actions, die (starting with the 3D die spike), keyboard
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
