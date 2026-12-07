@@ -36,6 +36,7 @@ classDiagram
         +half: Set#lt;Square#gt;
         +isDifficult(square: Square) Boolean
         +light(square: Square) Light
+        ~lineOfSight(from: Square) Set#lt;Square#gt;
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
         +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;

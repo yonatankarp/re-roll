@@ -247,6 +247,7 @@ classDiagram
     class `MonsterEntry` {
         +id: ContentId
         +monster: Monster?
+        +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -314,6 +315,7 @@ classDiagram
         +backgroundIncrease: Map#lt;Ability, Int#gt;
         +base: AbilityScores
         +equipment: List#lt;ContentId#gt;
+        +hero: String?
         +id: ContentId
         +levels: List#lt;PregenEntry.Level#gt;
         +name: String

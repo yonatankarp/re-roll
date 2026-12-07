@@ -115,9 +115,21 @@ class PregensTest {
     }
 
     @Test
-    fun `each srd pregen's own name is told as not played yet`() {
+    fun `each srd pregen names the hero it is played as`() {
         // Given
-        val expected = pregens.map { listOf(NotPlayedYet("hero", "hero")) }
+        val expected = listOf("Hollis Brand", "Nell Tanner", "Dara Wynn", "Corin Vale")
+
+        // When
+        val actual = pregens.map { read(it.id).hero }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each srd pregen plays all it holds`() {
+        // Given
+        val expected = pregens.map { emptyList<NotPlayedYet>() }
 
         // When
         val actual = pregens.map { read(it.id).notPlayed }

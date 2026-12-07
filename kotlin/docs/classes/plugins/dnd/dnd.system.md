@@ -366,6 +366,7 @@ classDiagram
         <<sealed interface>>
     }
     class `DndSystem` {
+        +DEFINITION: SystemDefinition$
         +applyEffect(effect: DndEffect, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +applyEvent(state: DndState, event: DndEvent) DndState
         +createRun(setup: RunSetup) DndState

@@ -595,23 +595,24 @@ class DndSystem(private val rulebook: Rulebook) :
         return SystemResult(saved + passed + standOff(combat))
     }
 
-    private companion object {
-        val SUCCESS = Outcomes.Key("success")
-        val FAILURE = Outcomes.Key("failure")
+    companion object {
+        private val SUCCESS = Outcomes.Key("success")
+        private val FAILURE = Outcomes.Key("failure")
 
-        val DIFFICULTY_OPTIONS = mapOf(
+        private val DIFFICULTY_OPTIONS = mapOf(
             Difficulty.Story to Option(Option.Id("story"), "Story"),
             Difficulty.Normal to Option(Option.Id("normal"), "Normal"),
             Difficulty.Hard to Option(Option.Id("hard"), "Hard"),
         )
 
-        val DIFFICULTY = SystemSetting(
+        private val DIFFICULTY = SystemSetting(
             SystemSetting.Id("difficulty"),
             "Difficulty",
             Difficulty.entries.map { DIFFICULTY_OPTIONS.getValue(it) },
             DIFFICULTY_OPTIONS.getValue(Difficulty.Normal).id,
         )
 
+        /** What D&D is: its id and version, the SDK it plays, its outcomes, the kinds of content it reads and its settings. */
         val DEFINITION = SystemDefinition(
             id = PluginId.of("dnd5.5e"),
             version = Version.of("1.0.0"),
@@ -621,7 +622,7 @@ class DndSystem(private val rulebook: Rulebook) :
             settings = listOf(DIFFICULTY),
         )
 
-        const val CHOOSE_CHARACTER = "dnd5.5e:chooseCharacter"
+        private const val CHOOSE_CHARACTER = "dnd5.5e:chooseCharacter"
     }
 }
 

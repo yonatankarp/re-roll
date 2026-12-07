@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.fog
 
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
-import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.sight.SensesOf
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.sees
@@ -18,31 +17,6 @@ internal class PartySight(val squares: Set<Square>, val foes: Set<ActorId>)
 
 /** Whether this fight hides from the party what it has not seen: one on a map cropped from a picture. */
 internal val DndState.fogged: Boolean get() = combat?.picture != null
-
-/**
- * The squares in line of sight from [from], walls and all, found outward from it: a square counts unless it has Total
- * Cover from there, and only open squares lead on.
- */
-private fun Terrain.lineOfSight(from: Square): Set<Square> {
-    val seen = mutableSetOf(from)
-    val tried = mutableSetOf(from)
-    val open = ArrayDeque(listOf(from))
-    while (open.isNotEmpty()) {
-        val at = open.removeLast()
-        for (dy in -1..1) {
-            for (dx in -1..1) {
-                val x = at.x + dx
-                val y = at.y + dy
-                if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue
-                val next = Square(x, y)
-                if (!tried.add(next) || cover(from, next, emptySet()) == Cover.Total) continue
-                seen += next
-                if (next !in walls.squares) open.addLast(next)
-            }
-        }
-    }
-    return seen
-}
 
 /** The squares [viewer] sees standing on [at]: those in line of sight, and of them only those it sees by the light. */
 internal fun DndState.seenFrom(viewer: Actor, at: Square, senses: SensesOf): Set<Square> {

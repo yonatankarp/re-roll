@@ -17,10 +17,15 @@ classDiagram
     class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +issues: List#lt;Issue#gt;
     }
+    class `LibraryWords` {
+        +hero(pregen: Pregen.Id) String?
+        +name(entry: ContentId) String?
+    }
     class `NumberedSeeds` {
         +next() Seed
     }
     `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
     `Bound` <|.. `Bound.Refused` : Bound#lt;S, C, N, F, E, P, V, R#gt;
+    `ContentWords` <|.. `LibraryWords`
     `SeedSource` <|.. `NumberedSeeds`
 ```

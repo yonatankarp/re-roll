@@ -16,6 +16,9 @@ kotlin {
             implementation(project(":adapters:input:bot"))
             implementation(project(":adapters:input:blackbox"))
             implementation(project(":fixtures:system-d6-files"))
+            // D&D, read from its files, saved through its records and shown through its view.
+            implementation(project(":adapters:output:dnd-files"))
+            implementation(project(":adapters:output:dnd-view"))
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
@@ -25,14 +28,14 @@ kotlin {
     }
 }
 
-// The repository, whose tests/fixtures holds the d6 packs, whose kotlin/testing/blackbox holds the cases recorded from
+// The repository, whose tests/fixtures holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose kotlin/testing/blackbox holds the cases recorded from
 // the old game, and whose kotlin/testing/bot holds the dice its bot's runs rolled.
 val repository: File = rootDir.parentFile
 
 tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
-    listOf("tests/fixtures/rules", "tests/fixtures/adventures", "kotlin/testing/blackbox", "kotlin/testing/bot").forEach { inputs.dir(repository.resolve(it)) }
+    listOf("tests/fixtures/rules", "tests/fixtures/adventures", "plugins/rules", "plugins/adventures", "kotlin/testing/blackbox", "kotlin/testing/bot").forEach { inputs.dir(repository.resolve(it)) }
 }
 
 // The random bot over the d6 packs: ./gradlew :app:headless:bot --args="[runs] [adventure] [--seed-prefix=<prefix>]".
