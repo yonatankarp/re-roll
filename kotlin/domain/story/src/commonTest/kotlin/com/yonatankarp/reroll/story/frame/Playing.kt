@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.Cost
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -23,9 +26,6 @@ import com.yonatankarp.reroll.story.scene.Rules
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.Cost
-import com.yonatankarp.reroll.testing.d6.D6Frame
 
 /**
  * What running a frame came to, as a test can compare it: what the rule system made of what it was handed, or null

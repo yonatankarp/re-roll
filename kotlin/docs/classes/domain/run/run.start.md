@@ -8,5 +8,6 @@ The classes of `com.yonatankarp.reroll.run.start`, in `domain/run`. Generated fr
 classDiagram
     class `Seed` {
         <<value>>
+        +parse(text: String)$ Seed?
     }
 ```

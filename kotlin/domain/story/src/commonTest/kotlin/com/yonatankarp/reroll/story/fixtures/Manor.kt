@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Clock
@@ -8,8 +10,6 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
 
 private fun threshold(value: Int, vararg effects: StoryEffect<Nothing>) = Clock.Threshold(value, effects(*effects))
 

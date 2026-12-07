@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.fixtures.taken
 import com.yonatankarp.reroll.run.fixtures.toDo
+import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Step
@@ -31,7 +32,7 @@ import kotlin.test.assertEquals
 class ResumeDefeatTest {
     // The arena from s under a skirmish that routs the party as the fight starts, saved once the fight is chosen.
     private val routed = anArenaFight(Skirmish(routs = true))
-    private val theRout = aSaveOf(routed.logOf("s", "0"), system = PluginId.of("turns"))
+    private val theRout = aSaveOf(routed.logOf("s", "0"), system = PluginId.of("turns"), seed = Seed("s"))
 
     @Test
     fun `a run saved after its partys defeat is taken up ended in defeat with the rest of the choice stacked`() {
@@ -75,7 +76,7 @@ class ResumeDefeatTest {
     fun `a run taken up after its party was defeated by an effect keeps the rest of the effects stacked`() {
         // Given
         val game = Game(Croupier(onEffect = Call(listOf(Occurrence.Told(NarrativeEvent.PartyDefeated)))), casino)
-        val save = aSaveOf(game.logOf("chips", "bet"), system = PluginId.of("croupier"))
+        val save = aSaveOf(game.logOf("chips", "bet"), system = PluginId.of("croupier"), seed = Seed("chips"))
         val expected = Triple(
             EndReason.Defeat,
             listOf(toDo(gainLuck(2), goto("bar"))),

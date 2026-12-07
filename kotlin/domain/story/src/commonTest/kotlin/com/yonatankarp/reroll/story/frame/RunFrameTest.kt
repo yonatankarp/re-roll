@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.story.fixtures.GM_OPPORTUNITY
@@ -20,7 +21,6 @@ import com.yonatankarp.reroll.story.fixtures.sceneId
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.fixtures.system
 import com.yonatankarp.reroll.story.scene.Effects
-import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

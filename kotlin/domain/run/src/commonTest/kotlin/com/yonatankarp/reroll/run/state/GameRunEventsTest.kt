@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.run.state
 
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.run.fixtures.D6Run
@@ -10,10 +14,6 @@ import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.round
 import com.yonatankarp.reroll.run.fixtures.theRatsCost
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.D6State
-import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

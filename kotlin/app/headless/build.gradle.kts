@@ -1,0 +1,45 @@
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+}
+
+kotlin {
+    jvmToolchain(libs.versions.jdk.get().toInt())
+    jvm()
+    sourceSets {
+        // The composition root: the one place that names use cases, adapters and a rule system together. It wires d6,
+        // the test rule system, so this program is a harness for the engine and never ships.
+        jvmMain.dependencies {
+            implementation(project(":application:usecase"))
+            implementation(project(":adapters:output:content-yaml"))
+            implementation(project(":adapters:output:save-json"))
+            implementation(project(":adapters:input:bot"))
+            implementation(project(":adapters:input:blackbox"))
+            implementation(project(":fixtures:system-d6-files"))
+        }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            // The black-box cases are JSON, which the YAML reader reads as it is.
+            implementation(libs.snakeyaml.engine.kmp)
+        }
+    }
+}
+
+// The repository, whose tests/fixtures holds the d6 packs, whose kotlin/testing/blackbox holds the cases recorded from
+// the old game, and whose kotlin/testing/bot holds the dice its bot's runs rolled.
+val repository: File = rootDir.parentFile
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+    systemProperty("reroll.repository", repository.path)
+    listOf("tests/fixtures/rules", "tests/fixtures/adventures", "kotlin/testing/blackbox", "kotlin/testing/bot").forEach { inputs.dir(repository.resolve(it)) }
+}
+
+// The random bot over the d6 packs: ./gradlew :app:headless:bot --args="[runs] [adventure] [--seed-prefix=<prefix>]".
+tasks.register<JavaExec>("bot") {
+    description = "Plays the d6 adventures with the random bot and reports what it found."
+    group = "application"
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath = main.output.allOutputs + main.runtimeDependencyFiles
+    mainClass = "com.yonatankarp.reroll.headless.BotKt"
+    workingDir = repository
+}

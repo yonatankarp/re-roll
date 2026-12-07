@@ -9,6 +9,7 @@ classDiagram
     class `Selection` {
         <<sealed interface>>
         +of(installed: List#lt;PluginManifest#gt;, requested: PluginId, systems: List#lt;SystemDefinition#gt;)$ Selection
+        +order: List#lt;PluginManifest#gt;
     }
     class `Selection.Finding` {
         <<sealed interface>>
@@ -58,6 +59,7 @@ classDiagram
     }
     class `Selection.Refused` {
         +findings: List#lt;Selection.Finding#gt;
+        +order: List#lt;PluginManifest#gt;
     }
     class `Selection.Selected` {
         +order: List#lt;PluginManifest#gt;

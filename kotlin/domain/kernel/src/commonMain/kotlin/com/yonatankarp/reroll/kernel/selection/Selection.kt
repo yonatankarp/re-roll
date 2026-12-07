@@ -9,11 +9,18 @@ import com.yonatankarp.reroll.kernel.version.Version
 
 /** What comes of choosing the plugins of a run: the plugins and their rule system, or everything in the way. */
 sealed interface Selection {
-    /** [order] is the order the plugins load in: each one after every plugin it requires. */
-    class Selected internal constructor(val order: List<PluginManifest>, val system: SystemDefinition) : Selection
+    /**
+     * The plugins that load, in the order they load in: each one after every plugin it requires that is installed.
+     * A refused run's too, so whoever tells of it can tell what else is wrong with the plugins it would have read.
+     */
+    val order: List<PluginManifest>
+
+    class Selected internal constructor(override val order: List<PluginManifest>, val system: SystemDefinition) :
+        Selection
 
     /** [findings] is never empty. */
-    class Refused internal constructor(val findings: List<Finding>) : Selection
+    class Refused internal constructor(override val order: List<PluginManifest>, val findings: List<Finding>) :
+        Selection
 
     /** One thing that keeps a run from being played with the plugins asked for. [plugin] is whose problem it is. */
     sealed interface Finding {
@@ -70,8 +77,8 @@ sealed interface Selection {
             for (plugin in order) {
                 if (!plugin.sdk.accepts(SDK_VERSION)) findings += Finding.SdkNotMet(plugin.id, plugin.sdk)
             }
-            val system = systemOf(order, systems, findings) ?: return Refused(findings.toList())
-            return if (findings.isEmpty()) Selected(order.toList(), system) else Refused(findings.toList())
+            val system = systemOf(order, systems, findings) ?: return Refused(order.toList(), findings.toList())
+            return if (findings.isEmpty()) Selected(order.toList(), system) else Refused(order.toList(), findings.toList())
         }
     }
 }

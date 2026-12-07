@@ -43,6 +43,12 @@ sealed interface Resumption<out S : SystemState, out F : SystemFrame, out R : Re
         /** The log starts its run more than once. */
         data object StartedTwice : Finding
 
+        /** The run the log starts stands at other play dice than a run started from the seed the save names. */
+        data object AnotherSeed : Finding
+
+        /** An answer in the log names another decision than the one the run waited on when it was given. */
+        data object AnsweredUnasked : Finding
+
         /**
          * The log holds what cannot have happened under the rules and the adventure as they are now, such as a scene
          * entered that the adventure no longer has: taking it up was refused on the way.

@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.story.frame.offer
  * The decision the run at [state] waits on, read off the state alone, so a run brought back to it waits on the same:
  * none once its story has ended; the rule system's decision waiting on top; none under the system's own frame; with
  * the story's frame on top, or nothing, a decision the system asks for by its own rules; and with nothing on top,
- * what the scene offers. A run that has not settled may wait on none.
+ * what the scene offers, none while the run stands in no scene. A run that has not settled may wait on none.
  */
 fun <
     S : SystemState,
@@ -36,7 +36,7 @@ fun <
         is Stacked.Waiting -> Pending.OfSystem(top.decision)
         is Stacked.System -> null
         is Stacked.Story -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) }
-        null -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) } ?: offered(state)
+        null -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) } ?: state.story.scene?.let { offered(state) }
     }
 }
 

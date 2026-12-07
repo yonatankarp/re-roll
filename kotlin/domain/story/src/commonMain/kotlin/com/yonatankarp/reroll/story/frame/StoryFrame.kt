@@ -52,9 +52,8 @@ sealed interface StoryFrame<out E : SystemEffect> : Frame {
 
     /**
      * The player's [answer] to what [scene] offered: the choice's own id, or its place among the scene's choices when
-     * it has none.
-     * Only the decision a scene offers makes one, so no answer reaches a choice that was not on offer.
+     * it has none. A run makes one only from the decision a scene offers, so no answer it plays reaches a choice that
+     * was not on offer; one read back from a save says what was answered then.
      */
-    @ConsistentCopyVisibility
-    data class ResolveChoice internal constructor(val scene: Scene.Id, val answer: Option.Id) : StoryFrame<Nothing>
+    data class ResolveChoice(val scene: Scene.Id, val answer: Option.Id) : StoryFrame<Nothing>
 }

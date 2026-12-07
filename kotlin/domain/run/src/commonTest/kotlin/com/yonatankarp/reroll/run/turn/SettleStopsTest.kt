@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -29,7 +30,6 @@ import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.story.state.EndReason
-import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.fixtures.Skirmish
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
@@ -9,8 +10,8 @@ import com.yonatankarp.reroll.run.fixtures.anArenaFightWithACompanion
 import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
+import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,7 +32,7 @@ class ResumeUnsettledTest {
         val expected = UNSETTLED
 
         // When
-        val actual = arena.resume(aSaveOf(cut, system = THE_SKIRMISH))
+        val actual = arena.resume(aSaveOf(cut, system = THE_SKIRMISH, seed = Seed("mid")))
 
         // Then
         assertEquals(expected, actual)
@@ -46,7 +47,7 @@ class ResumeUnsettledTest {
         val expected = UNSETTLED
 
         // When
-        val actual = arena.resume(aSaveOf(cut, system = THE_SKIRMISH))
+        val actual = arena.resume(aSaveOf(cut, system = THE_SKIRMISH, seed = Seed("mid")))
 
         // Then
         assertEquals(expected, actual)
@@ -63,20 +64,21 @@ class ResumeUnsettledTest {
         val expected = UNSETTLED
 
         // When
-        val actual = fight.resume(aSaveOf(cut, system = THE_SKIRMISH))
+        val actual = fight.resume(aSaveOf(cut, system = THE_SKIRMISH, seed = Seed("t")))
 
         // Then
         assertEquals(expected, actual)
     }
 
-    // The house from hallway after its first answer: the run waits on the scene's choice, and the rule system is asked
-    // once whether it wants a decision of its own first.
+    // The house from hallway after its first answer: the run waits on the scene's choice. The rule system is asked
+    // whether it wanted a decision of its own first once before the answer, to see it answered what was asked, and
+    // once where the run stands.
     @Test
-    fun `taking up a save of a run waiting on the player asks the rule system once what it waits on`() {
+    fun `taking up a save asks the rule system what the run waited on before each answer and where it stands`() {
         // Given
         val system = WatchedSystem()
         val save = aSaveOf(Game(D6System, hauntedHouse).logOf("hallway", "0"))
-        val expected = 1
+        val expected = 2
 
         // When
         Game(system, hauntedHouse).resume(save)
@@ -96,7 +98,7 @@ class ResumeUnsettledTest {
         val expected = UNSETTLED
 
         // When
-        val actual = goblins.resume(aSaveOf(cut))
+        val actual = goblins.resume(aSaveOf(cut, seed = Seed("road")))
 
         // Then
         assertEquals(expected, actual)
@@ -112,7 +114,7 @@ class ResumeUnsettledTest {
         val expected = UNSETTLED
 
         // When
-        val actual = cheat.resume(aSaveOf(cut, system = THE_SKIRMISH))
+        val actual = cheat.resume(aSaveOf(cut, system = THE_SKIRMISH, seed = Seed("mid")))
 
         // Then
         assertEquals(expected, actual)

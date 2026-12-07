@@ -29,4 +29,28 @@ class SeedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an empty text names no seed`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = Seed.parse("")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a text of one character or more names the seed it reads as`() {
+        // Given
+        val expected = listOf(Seed(" "), Seed("w"), Seed("bot-4"))
+
+        // When
+        val actual = listOf(" ", "w", "bot-4").map { Seed.parse(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

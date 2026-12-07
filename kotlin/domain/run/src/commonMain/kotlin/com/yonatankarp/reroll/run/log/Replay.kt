@@ -18,8 +18,8 @@ import com.yonatankarp.reroll.run.turn.step
 /**
  * The run started from [seed] played again from [inputs]: the start first, then each answer in turn, each logged with
  * what it brought about. Played again, a run rolls again, so the same seed and inputs give the same run only while
- * the rules stay the same. Inputs that could not have been played are a mistake of whoever gives them: a replay that
- * does not begin with one start, a second start, or an answer the run refuses, which is named as it was refused.
+ * the rules stay the same. An answer the run refuses ends the replay, refused as the answer was. Inputs that do not
+ * begin with one start are a mistake of whoever gives them, since every run's inputs do.
  */
 fun <
     S : SystemState,
@@ -44,9 +44,9 @@ fun <
         }
         turn = when (val step = step(turn.state, answer)) {
             is Step.Taken -> step.turn
-            is Step.Refused -> throw IllegalArgumentException(step.said)
+            is Step.Refused -> return Replayed.Refused(step)
         }
         log += LogEntry(answer, turn.events)
     }
-    return Replayed(turn.state, log)
+    return Replayed.Played(turn.state, log)
 }

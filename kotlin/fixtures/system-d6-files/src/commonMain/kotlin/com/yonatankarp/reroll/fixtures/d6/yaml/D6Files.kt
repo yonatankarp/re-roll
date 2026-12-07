@@ -1,0 +1,77 @@
+package com.yonatankarp.reroll.fixtures.d6.yaml
+
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6Entry
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.fixtures.d6.Risk
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.yaml.adventure.StoryFiles
+import com.yonatankarp.reroll.yaml.content.SystemFiles
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
+
+/**
+ * How the d6 rule system is read from YAML files: its foes and tricks, and its parts of an adventure. Each is a map
+ * of the keys d6 knows, read in the order it lists them, and of no other key but in an encounter, which may hold
+ * keys of the story's. A foe has a `name` and a `menace` from 1 to 6, and a `trick` it may play; a trick, a `name`.
+ * Every entry has its `id` and may name what it `replaces`; it may also name an older edition's entry it reprints and
+ * the library headings it describes, each checked and not kept, since nothing d6 plays reads them; nor are a name or
+ * a menace kept. An entry that plays as another (`playsAs`) reaches d6 only once the reader has filled it from that
+ * entry, which the reader has found by that name, so here it is checked only as text.
+ */
+object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
+    override fun entry(folder: String, item: Yaml): Decoded<D6Entry> = when (folder) {
+        "foes" -> Item.read(item, strict = true) {
+            val (id, replaces) = base()
+            required("name", Values.text)
+            required("menace", Values.whole(least = 1, most = 6))
+            val trick = optional("trick", Values.contentId)
+            id?.let { D6Entry.Foe(it, replaces, trick) }
+        }
+        "tricks" -> Item.read(item, strict = true) {
+            val (id, replaces) = base()
+            required("name", Values.text)
+            id?.let { D6Entry.Trick(it, replaces) }
+        }
+        // The adapter hands over only the folders d6 names, so another is no entry of d6's.
+        else -> Decoded.Refused(listOf(Flaw("", Problem.NoSuchKind(D6System.definition.contentKinds.keys.toList()))))
+    }
+
+    override fun effect(name: String, args: Yaml): Decoded<GainLuck>? = when (name) {
+        "d6:gainLuck" -> Item.read(args, strict = true) { required("amount", Values.whole(least = 1))?.let(::GainLuck) }
+        else -> null
+    }
+
+    override fun predicate(name: String, args: Yaml): Decoded<HasLuck>? = when (name) {
+        "d6:hasLuck" -> Item.read(args, strict = true) { required("atLeast", Values.whole(least = 1))?.let(::HasLuck) }
+        else -> null
+    }
+
+    override fun check(check: Yaml): Decoded<D6Check> =
+        Item.read(check, strict = true) { required("risk", Values.oneOf(RISKS))?.let(::D6Check) }
+
+    // An encounter's id names it, so one of nothing or of spaces only is refused rather than built.
+    override fun encounter(encounter: Yaml.Mapping): Decoded<D6Encounter> = Item.read(encounter, strict = false) {
+        val id = required("id", Values.text)?.let { text -> text.takeIf { it.isNotBlank() } ?: refuse("id", Problem.Blank) }
+        val foes = required("foes", Values.list(Values.contentId, atLeastOne = true))
+        if (id != null && foes != null) D6Encounter(Encounter.Id(id), foes) else null
+    }
+
+    // What every entry may write before its kind's own keys: its id, and what it replaces.
+    private fun Item.base(): Pair<ContentId?, ContentId?> {
+        val id = required("id", Values.contentId)
+        val replaces = optional("replaces", Values.contentId)
+        optional("playsAs", Values.text)
+        optional("reprint", Values.contentId)
+        optional("library", Values.list(Values.text))
+        return id to replaces
+    }
+}

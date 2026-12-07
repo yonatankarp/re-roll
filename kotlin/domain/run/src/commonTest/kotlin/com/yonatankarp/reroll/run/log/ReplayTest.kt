@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -21,6 +22,7 @@ import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
+import com.yonatankarp.reroll.run.fixtures.played
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
 import com.yonatankarp.reroll.run.fixtures.reactionOf
@@ -38,7 +40,6 @@ import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.story.state.EndReason
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -94,7 +95,7 @@ class ReplayTest {
         )
 
         // When
-        val actual = house.replay(Seed("hallway"), inputs).log
+        val actual = house.replay(Seed("hallway"), inputs).played?.log
 
         // Then
         assertEquals(expected, actual)
@@ -123,7 +124,7 @@ class ReplayTest {
         )
 
         // When
-        val actual = arena.replay(Seed("mid"), inputs).log.last().events
+        val actual = arena.replay(Seed("mid"), inputs).played?.log?.last()?.events
 
         // Then
         assertEquals(expected, actual)
@@ -140,7 +141,7 @@ class ReplayTest {
             "pines" to arrayOf("0", "0"),
         )
         val expected = plays.mapValues { (seed, options) ->
-            Replayed(goblins.turnsOf(seed, *options).last().state, goblins.logOf(seed, *options))
+            Replayed.Played(goblins.turnsOf(seed, *options).last().state, goblins.logOf(seed, *options))
         }
 
         // When
@@ -171,8 +172,8 @@ class ReplayTest {
 
         // When
         val actual = plays.mapValues { (seed, options) ->
-            val end = goblins.replay(Seed(seed), goblins.logOf(seed, *options).map { it.input }).state
-            Triple(end.dice, end.story.scene, end.story.ended)
+            val end = goblins.replay(Seed(seed), goblins.logOf(seed, *options).map { it.input }).played?.state
+            Triple(end?.dice, end?.story?.scene, end?.story?.ended)
         }
 
         // Then

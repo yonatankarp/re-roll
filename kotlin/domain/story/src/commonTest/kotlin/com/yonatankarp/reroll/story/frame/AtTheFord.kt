@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
@@ -7,7 +8,6 @@ import com.yonatankarp.reroll.story.fixtures.ScriptedRules
 import com.yonatankarp.reroll.story.fixtures.ford
 import com.yonatankarp.reroll.story.fixtures.fordStories
 import com.yonatankarp.reroll.story.fixtures.sceneId
-import com.yonatankarp.reroll.testing.d6.D6Check
 
 // What each scene of the ford reads as, and each of its choices by the id an answer names it by.
 private val PLACES = mapOf(
