@@ -65,7 +65,7 @@ fun theFighterWho(vararg effects: Condition): Actor = thePlayer(SRD_FIGHTER, eff
 
 /** A dragonborn's trait: Darkvision with a range of 60 feet. */
 private val DRAGONBORN = Species(
-    srdSpecies("dragonborn"),
+    srdSpecies("sighted-dragonborn"),
     30,
     listOf(Feature(featureId("dragonborn-darkvision"), "Darkvision", listOf(Passive.Darkvision(60)), null, emptyList())),
 )

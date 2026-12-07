@@ -4285,6 +4285,13 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
   the tests of the best first, last and tied. Best-of questions are tested with the deciding background first,
   middle and last, and the first of equals.
 
+- Equality (follow-up commit "D26b, equality", mutants `mutate-dnd-d26b-equality.py`/`.out`): `Species`, `Background`
+  and `Feat` compare by id, as `Pregen` does, so the sheet's frames and decision replayed on the same content read again
+  compare equal. Fixtures that reused an id for other content now have their own (`skilled-acolyte`, the sight tests'
+  `sighted-dragonborn`). `CharacterClass` stays by identity: eleven test classes share the default id
+  `test:class/plain`. Tests: 7 in `ContentSamenessTest`; 6 mutants (each by identity, each all alike) killed, the
+  control surviving.
+
 Owed by later slices (from D26b):
 - S8: the name step's typed name, `heroName`'s suggestion, and typed changes (`scores:` and `pick:` lists in one go).
 - The content adapter: class, species and background names for the labels; `Feat.teachesSpells` from the content.

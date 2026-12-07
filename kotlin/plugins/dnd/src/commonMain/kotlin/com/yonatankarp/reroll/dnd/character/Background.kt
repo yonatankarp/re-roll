@@ -24,4 +24,11 @@ class Background(
         require(abilities.size == 3) { "A background lists three abilities, not ${abilities.size}" }
         require(skills.size <= 2) { "A background gives at most two skills, not ${skills.size}" }
     }
+
+    /** The content names each background once, so two with the same id are the same background. */
+    override fun equals(other: Any?): Boolean = other is Background && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Background($id)"
 }

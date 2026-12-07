@@ -17,4 +17,11 @@ class Species(
     val traits: List<Feature> = traits.toList()
 
     val choices: List<OriginChoice> = choices.toList()
+
+    /** The content names each species once, so two with the same id are the same species. */
+    override fun equals(other: Any?): Boolean = other is Species && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Species($id)"
 }

@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.character.SOLDIER
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.character.WIZARD
+import com.yonatankarp.reroll.dnd.character.srdBackground
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.srdSpecies
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -201,7 +202,7 @@ val THE_RULEBOOK_WITH_EVERY_SPECIES = aRulebookWithCompanions(species = EVERY_SR
 val THE_RULES_WITH_EVERY_SPECIES = DndSystem(THE_RULEBOOK_WITH_EVERY_SPECIES)
 
 /** An acolyte whose feat is Skilled, which asks its three skills as a character with it is made. */
-val A_SKILLED_ACOLYTE = Background(ACOLYTE.id, ACOLYTE.abilities, ACOLYTE.skills, SKILLED, srdItem("calligrapher-s-supplies"))
+val A_SKILLED_ACOLYTE = Background(srdBackground("skilled-acolyte"), ACOLYTE.abilities, ACOLYTE.skills, SKILLED, srdItem("calligrapher-s-supplies"))
 
 /** The four classes, the elf alone, and the SRD's backgrounds with the acolyte's feat Skilled. */
 val THE_RULES_WITH_SKILLED_ACOLYTE_ELVES = DndSystem(

@@ -15,6 +15,13 @@ class Feat(
 ) {
     val choices: List<OriginChoice> = choices.toList()
 
+    /** The content names each feat once, so two with the same id are the same feat. */
+    override fun equals(other: Any?): Boolean = other is Feat && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Feat($id)"
+
     @JvmInline
     value class Id(private val id: ContentId) {
         /** Its name within its plugin's content, the same in every book that prints it. */
