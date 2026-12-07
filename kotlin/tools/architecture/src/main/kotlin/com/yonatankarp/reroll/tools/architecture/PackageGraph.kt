@@ -9,6 +9,15 @@ const val ROOT = "com.yonatankarp.reroll"
  */
 private const val USE_CASES = "application/usecase"
 
+/** The kernel, the one module a rule system (a module under `plugins/`) may name beside its own. */
+private const val KERNEL = "domain/kernel"
+
+/**
+ * The JSON save format, which only a composition root (a module under `app/`) wires: an adapter or a rule system
+ * stores through the save adapter's records, never through one encoding of them.
+ */
+private const val SAVE_JSON = "adapters/output/save-json"
+
 /**
  * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
  * adapter, the JSON save format, the bot's command line, which writes its report as JSON, and the Compose UI, whose
@@ -42,7 +51,10 @@ private const val DRIVING_PORTS = "$ROOT.application.port.input"
  * one meant. Comments are not read, nor what a text or a character in quotes holds, but for the code in a template.
  * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
  * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module, a
- * package of a module outside [ENCODINGS] that names a serialization library, and so is a package of the [UI]:
+ * package of a rule system (a module under `plugins/`) that refers to a package of any module but its own and the
+ * [KERNEL], a package of any module but [SAVE_JSON] itself and a composition root (a module under `app/`) that refers
+ * to a package of [SAVE_JSON], a package of a module outside [ENCODINGS] that names a serialization library, and so is
+ * a package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
  * - that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages they refer to;
  * - that names Java the shared code may not use, there being none of it on a phone: the desktop's windows and drawing
@@ -85,6 +97,20 @@ class PackageGraph(sources: Map<String, List<String>>) {
             .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == USE_CASES }.map { "$from -> $it" } }
         check(intoUseCases.isEmpty()) {
             "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
+        }
+        val beyondKernel = packageEdges.filterKeys { moduleOf.getValue(it).startsWith("plugins/") }
+            .flatMap { (from, to) ->
+                to.filter { moduleOf.getValue(it) != moduleOf.getValue(from) && moduleOf.getValue(it) != KERNEL }
+                    .map { "$from -> $it" }
+            }
+        check(beyondKernel.isEmpty()) {
+            "A rule system may name only its own packages and the kernel's: ${beyondKernel.joinToString("; ")}"
+        }
+        val intoJson = packageEdges
+            .filterKeys { moduleOf.getValue(it) != SAVE_JSON && !moduleOf.getValue(it).startsWith("app/") }
+            .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == SAVE_JSON }.map { "$from -> $it" } }
+        check(intoJson.isEmpty()) {
+            "Only a composition root (a module under app/) may name the JSON save format: ${intoJson.joinToString("; ")}"
         }
         val serializing = named(codes.filterKeys { it !in ENCODINGS }.values.flatten(), serialization)
         check(serializing.isEmpty()) {

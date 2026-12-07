@@ -16,12 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -38,10 +34,7 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Subheading
 import com.yonatankarp.reroll.ui.look.paper
 
-/**
- * One sheet of the look: every colour of the palette, every typeface and every style of type, and the buttons, the one to
- * prefer wearing its ring as if the keyboard had stepped to it.
- */
+/** One sheet of the look: every colour of the palette, every typeface and every style of type, and the buttons. */
 @Composable
 fun aTypeSheet() {
     BookTheme {
@@ -71,10 +64,8 @@ fun aTypeSheet() {
                 Text("What is read: Two dead horses block the trail, and the crows have been at them.", style = MaterialTheme.typography.bodyLarge)
                 Text("A hint or a credit, quieter.", style = MaterialTheme.typography.bodyMedium)
                 Text("A small label in capitals", style = MaterialTheme.typography.labelMedium)
-                val focus = remember { FocusRequester() }
-                LaunchedEffect(focus) { focus.requestFocus() }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookButton("The button to prefer", {}, Modifier.focusRequester(focus), look = ButtonLook.Filled)
+                    BookButton(PREFERRED, {}, look = ButtonLook.Filled)
                     BookButton("Any other button", {})
                     BookButton("Not now", {}, enabled = false)
                     Box(Modifier.background(Palette.leather).padding(8.dp)) { BookButton("On the bar", {}, look = ButtonLook.Leather) }
@@ -83,6 +74,9 @@ fun aTypeSheet() {
         }
     }
 }
+
+/** The sheet's button to prefer, by what it says. */
+const val PREFERRED = "The button to prefer"
 
 @Composable
 private fun Swatch(name: String, colour: Color) {

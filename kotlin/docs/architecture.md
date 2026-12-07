@@ -528,7 +528,10 @@ but `adapters/output/content-yaml`, `adapters/output/save-json`, `adapters/input
 its report as JSON) and `adapters/input/ui-compose` (whose navigation library knows each screen by a `@Serializable`
 route, since U0) names a serialization library, kotlinx-serialization or snakeyaml: the build files keep it off
 `adapters/output/save` and every rule system's save code, and this says so again of the code as written (slice 32's
-validator round). Three more keep the UI, `adapters/input/ui-compose`, to its place (U0's fix round): it may name
+validator round). Two more refuse an edge by where its modules sit: a package of a rule system (a module under
+`plugins/`) that refers to a package of any module but its own and `domain/kernel`, and a package of any module but
+`adapters/output/save-json` itself and a composition root (a module under `app/`) that refers to a package of
+`adapters/output/save-json`, which only a root wires (the D&D track's review, in U0's fix round). Three more keep the UI, `adapters/input/ui-compose`, to its place (U0's fix round): it may name
 kotlinx-serialization only in `ui.frame`, where its routes are declared; a package of it may refer to no package of
 ours but its own, the application's driving ports (`application.port.input`) and the packages those refer to, since
 `application/port` hands `domain/run` on as an `api` and the compiler would let it name a run's state; and it may not

@@ -3,10 +3,12 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PREFERRED
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
@@ -16,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inASheetWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
@@ -164,12 +167,14 @@ class PicturesTest {
     }
 
     @Test
-    fun `the colour and type sheet`() = inASheetWindow {
+    fun `the colour and type sheet with the keyboard on the button to prefer`() = inASheetWindow {
         // Given
         setContent { aTypeSheet() }
         val expected = "type-sheet"
 
         // When
+        settled()
+        onNodeWithText(PREFERRED).requestFocus()
         val actual = window()
 
         // Then
