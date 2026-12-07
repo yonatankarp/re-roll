@@ -3843,6 +3843,56 @@ seeds; hp after.
 Edge cases: a class with no data for the next level stays put; the dead do not advance; XP that crosses two
 levels advances twice; hp rises by the gain and by a raised CON for all levels.
 
+Deviations (D25a as built, XP, levelUp, advancing, the choices and companions, in worktree re-roll-dnd-d13; oracle
+`oracle-dnd-d25.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, with `-truncated.out` (TRUNCATE=fighter)
+and `-unfiltered.out` (UNFILTERED=1); mutants `mutate-dnd-d25.py`, outputs `mutate-dnd-d25-1.out` to `-5.out`):
+- Kernel: `NarrativeEvent.LevelGained(actor)` added (owner-approved, as D17a added `ActorDowned`), with
+  `kernel/event/LevelGainedTest`, and the exhaustive `when`s in `domain/run` `Game.kt`, its `GameSystemEventsTest`, the
+  story's test `Fixtures.kt` and the dnd `ReplayFixture` told of it.
+- What the oracle shows: goblin-ambush's `levelUp` from each pregen with every option path at level 2 and the first at
+  level 3; `awardXp` across thresholds and two levels at once; milestone amounts at levels 1, 19 and 20; companions by
+  the policy on seeds with every draw; downed, Stable, dead and exhausted allies; a class cut to two levels.
+- The oracle filters the content to the spells and subclasses the Kotlin rules model, so the TS offers and the dice
+  drawn over them equal Kotlin's. Unfiltered, the TS offers every class spell, "(story only)" ones last: the cleric's
+  level 2 offers Bane to Shield of Faith, the wizard's Burning Hands onward. Kotlin offers only the spells its content
+  models (D21e's Mage Armor and Shield included), so a cleric pregen's levels 2 and 3 ask no spell yet (Shield of Faith
+  and Aid are D25b), and the wizard pregen, which knows all four of its level 1 spells, is asked none at level 2. The
+  decision remains the coordinator's whether spells the rules can't play should be offered as story-only picks.
+- Where the data lives: the class carries what each level asks (`CharacterClass.choicesAt`, stated, as the content
+  loader will later infer from grants and the `preparedSpells` table), its `subclasses` and its `spellList`, in the
+  content's order. Three choice kinds are reached at levels 2 and 3 of the four classes: the subclass, one spell up to
+  the highest slot at that class level, and Scholar's expertise among proficient skills. Each asks one pick, so there is
+  no count (none above 1 is reached); a choice offering nothing is passed over, as with no subclass in the content.
+- XP lives on `DndState.xp`, not on the player actor; `XpAwarded` carries only the amount.
+- The next level is checked against the class's own level (`CharacterBuild.then` refuses `NoLevelData` or a 21st
+  level), not the character's: the TS checks `levels.length + 1` of the last class, so a multiclass character is asked
+  its subclass at rogue level 2 (oracle's multiclass section, which then folds to NaN hit points).
+- Decision ids are `dnd5.5e:build:<actor>:<level>:<kind>-0` with the kinds `subclass`, `spells` and `expertise`: the TS
+  names the stated Scholar choice `scholar`. Spells have no names yet, so a spell's option reads
+  `srd52:spell/acid-arrow (level 2)` (TS "Acid Arrow (level 2)"); a skill's reads its name, as `Arcana`.
+- A build now has value equality over what it is made of (scores, species, background, increase, levels), so a run
+  replayed through the same `CharacterAdvanced` folds to an equal state.
+- The draft is the answers so far (`DndFrame.BuildStep(actor, answered)`); the decision's resume (`LevelChoice`) gives
+  the next `BuildStep` itself, so there is no answer frame. The policy picks `dice.below(picks)` among all picks, a lone
+  one too: every modelled spell plays, so the TS's preference for spells that work picks among the same.
+- Not modelled, unreached: feature items granted on a level (no srd52 feature has `items`), Constitution raised by a
+  level (the first increase is at level 4: the fold recomputes every level's hit points from the build, so a raise counts
+  for all levels once one is reached), options, variants and feats asked at a level, and a subclass's own choices.
+- Tests: 54 new in `XpAwardTest` (4), `MilestoneTest` (5), `PlayerLevelUpTest` (6), `WizardLevelUpTest` (6),
+  `PartyAdvanceTest` (6), `LevelPolicyTest` (5), `LevelOffersTest` (7), `CharacterBuildThenTest` (6),
+  `LevelAdvancedTest` (4) and `LevelChoiceSamenessTest` (5), 3 more in `XpTest` and `LevelTest`, and the kernel's 2.
+  Known spells left out first and last, Scholar's expert skill first.
+- Mutation: 40 mutants against these classes, the control (a Short Rest label) surviving and 39 killed (the spell and
+  policy ones run again after merging D21e's spells, `-6.out`; the build's equality, `-7.out`). One kill is by the test run failing: a level that forgets its earlier answers asks its second choice forever and runs out of memory.
+
+Owed by later slices (from D25a):
+- D25b: the spells and features the level-ups reach that earlier slices handed here (Shield of Faith, Aid, Lesser
+  Restoration, Preserve Life and the rest; see its block).
+- The content loader: inferring a class's choices from its grants and its `cantrips`/`preparedSpells` table, and the
+  count of picks a choice asks once a level asks more than one.
+- The first level-up slice past level 3: the Ability Score Improvement and feats as level choices, Constitution raised
+  by one, options and variants asked at a level, and feature items granted on a level.
+
 **D26. Creating a character.** Size L → split.
  - **D26a. Step-by-step creation and companions.** Size M. Origin steps (class, background, species, scores,
    increase), name, `finishedCharacter`, starting gear, `buildCompanion` in `createRun`. TS: `character.ts`

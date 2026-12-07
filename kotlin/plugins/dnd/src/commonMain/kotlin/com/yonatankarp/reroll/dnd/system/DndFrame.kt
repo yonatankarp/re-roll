@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -244,4 +245,22 @@ sealed interface DndFrame : SystemFrame {
 
     /** The party's [rest] ends, and gives back what it gives. */
     data class FinishRest(val rest: Rest) : DndFrame
+
+    /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
+    data object AdvanceParty : DndFrame
+
+    /**
+     * The player's character goes up a level, having [answered] the level's choices so far, in the order asked: the next
+     * is asked, or the level is taken once nothing is left to ask.
+     */
+    class BuildStep(val actor: ActorId, answered: List<CharacterBuild.Answer>) : DndFrame {
+        val answered: List<CharacterBuild.Answer> = answered.toList()
+
+        override fun equals(other: Any?): Boolean =
+            other is BuildStep && other.actor == actor && other.answered == answered
+
+        override fun hashCode(): Int = listOf(actor, answered).hashCode()
+
+        override fun toString(): String = "BuildStep(actor=$actor, answered=$answered)"
+    }
 }

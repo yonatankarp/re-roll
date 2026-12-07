@@ -96,7 +96,7 @@ class ChooseCharacterTest {
             DndFrame.ShortRestStep, DndFrame.SpendHitDie, DndFrame.GearWhileResting, DndFrame.CompanionsSpend,
             is DndFrame.FinishRest, is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart,
             is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.ConcentrationSave,
-            DndFrame.ChooseSomethingElse,
+            DndFrame.ChooseSomethingElse, DndFrame.AdvanceParty, is DndFrame.BuildStep,
             -> null
         }
 

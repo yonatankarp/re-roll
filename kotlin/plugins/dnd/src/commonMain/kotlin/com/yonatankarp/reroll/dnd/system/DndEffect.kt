@@ -59,6 +59,20 @@ sealed interface DndEffect : SystemEffect {
         override val references: List<ContentId> get() = emptyList()
     }
 
+    /** The player's character earns [amount] Experience Points, and the party goes up a level for each level it reaches. */
+    data class AwardXp(val amount: Int) : DndEffect {
+        init {
+            require(amount >= 1) { "An award is 1 Experience Point or more, not $amount" }
+        }
+
+        override val references: List<ContentId> get() = emptyList()
+    }
+
+    /** A milestone: the player's character earns the points that reach its next level, at least 1, as [AwardXp] would. */
+    data object LevelUp : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+    }
+
     /** The player's character drinks the [potion] it carries. */
     data class Drink(val potion: ContentId) : DndEffect {
         override val references: List<ContentId> get() = listOf(potion)

@@ -48,12 +48,21 @@ classDiagram
     class `DndEffect` {
         <<sealed interface>>
     }
+    class `DndEffect.AwardXp` {
+        <<data>>
+        +amount: Int
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.Drink` {
         <<data>>
         +potion: ContentId
         +references: List#lt;ContentId#gt;
     }
     class `DndEffect.GrantInspiration` {
+        <<data object>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.LevelUp` {
         <<data object>>
         +references: List#lt;ContentId#gt;
     }
@@ -89,6 +98,9 @@ classDiagram
     class `DndFrame` {
         <<sealed interface>>
     }
+    class `DndFrame.AdvanceParty` {
+        <<data object>>
+    }
     class `DndFrame.AfterAction` {
         <<data>>
         +actor: ActorId
@@ -123,6 +135,10 @@ classDiagram
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
+    }
+    class `DndFrame.BuildStep` {
+        +actor: ActorId
+        +answered: List#lt;CharacterBuild.Answer#gt;
     }
     class `DndFrame.Buy` {
         <<data>>
@@ -356,6 +372,17 @@ classDiagram
         +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
         +dodgeWorth(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
+    }
+    class `LevelChoice` {
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +answered: List#lt;CharacterBuild.Answer#gt;
+        +choice: CharacterClass.Choice
+        +key: String
+        +level: Level
+        +options: List#lt;Option#gt;
+        +picks: List#lt;Pick#gt;
+        +prompt: String
     }
     class `MasteryPlayed` {
         +events: List#lt;DndEvent#gt;
@@ -716,8 +743,10 @@ classDiagram
         +actor: ActorId
         +to: Square
     }
+    `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndEffect` <|.. `DndEffect.LevelUp`
     `DndEffect` <|.. `DndEffect.LongRest`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
@@ -728,11 +757,13 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.LowestHitPoints`
+    `DndFrame` <|.. `DndFrame.AdvanceParty`
     `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.AimingArea`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.ApplyMiss`
     `DndFrame` <|.. `DndFrame.AttackRoll`
+    `DndFrame` <|.. `DndFrame.BuildStep`
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CastAt`
@@ -772,6 +803,7 @@ classDiagram
     `DndResume` <|.. `AimArea`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `LevelChoice`
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`

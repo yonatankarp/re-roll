@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Picture
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
@@ -14,8 +16,8 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
- * player chose, the [combat] going on, if any, what each merchant has sold the party, and how long since it last had a
- * Long Rest.
+ * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
+ * Long Rest, and the player's [xp].
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -29,6 +31,8 @@ class DndState(
     /** The side the story caught unaware in the next fight: null when neither. */
     val surprise: Actor.Side? = null,
     revealed: Map<Picture.Id, Set<Square>> = emptyMap(),
+    /** The Experience Points the player's character has earned. */
+    val xp: Xp = Xp.of(0),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -51,6 +55,7 @@ class DndState(
             Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
         }
         is DndEvent.RollReported -> this
+        is DndEvent.XpAwarded -> copy(xp = xp + event.amount)
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
         // The surprise was for this fight, so it is spent as the fight begins.
         is DndEvent.CombatStarted -> copy(
@@ -102,7 +107,8 @@ class DndState(
         sinceLongRest: Int? = this.sinceLongRest,
         surprise: Actor.Side? = this.surprise,
         revealed: Map<Picture.Id, Set<Square>> = this.revealed,
-    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed)
+        xp: Xp = this.xp,
+    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
@@ -231,6 +237,14 @@ class DndState(
                 hp = event.hp,
                 inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
             )
+            is DndEvent.CharacterAdvanced -> {
+                val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
+                when (val advanced = build.then(event.entry)) {
+                    is CharacterBuild.Result.Built -> actor.copy(build = advanced.build, hp = event.hp)
+                    is CharacterBuild.Result.Refused ->
+                        error("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
+                }
+            }
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
             is DndEvent.InspirationSpent -> actor.copy(heroicInspiration = false)
         }
@@ -239,14 +253,15 @@ class DndState(
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
-        other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed
+        other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
+        other.xp == xp
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
-            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed)"
+            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp)"
 }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.

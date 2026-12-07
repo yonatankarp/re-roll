@@ -119,7 +119,7 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is NarrativeEvent.ActorDefeated -> "defeated ${told.actor.value}"
         NarrativeEvent.PartyDefeated -> "party defeated"
         is NarrativeEvent.EncounterEnded -> "encounter ended ${told.outcome.name.lowercase()}"
-        is NarrativeEvent.EncounterStarted, NarrativeEvent.GmOpportunity -> null
+        is NarrativeEvent.EncounterStarted, NarrativeEvent.GmOpportunity, is NarrativeEvent.LevelGained -> null
     }
     is Occurrence.Own -> when (val event = occurrence.event) {
         is DndEvent.RollReported -> when (val against = event.against) {
@@ -145,7 +145,8 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.SquaresSeen,
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
-        is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded,
+        is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
+        is DndEvent.XpAwarded,
         -> null
     }
 }

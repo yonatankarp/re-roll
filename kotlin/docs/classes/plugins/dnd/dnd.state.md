@@ -188,6 +188,12 @@ classDiagram
         +actor: ActorId
         +part: Actor.Budget.Part
     }
+    class `DndEvent.CharacterAdvanced` {
+        <<data>>
+        +actor: ActorId
+        +entry: CharacterBuild.LevelEntry
+        +hp: Int
+    }
     class `DndEvent.CharacterChosen` {
         +actor: ActorId
         +build: CharacterBuild
@@ -411,6 +417,10 @@ classDiagram
         +by: ActorId
         +item: ContentId
     }
+    class `DndEvent.XpAwarded` {
+        <<data>>
+        +amount: Int
+    }
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +apply(event: DndEvent) DndState
@@ -422,6 +432,7 @@ classDiagram
         +sinceLongRest: Int?
         +surprise: Actor.Side?
         ~unweighed() DndState
+        +xp: Xp
     }
     class `Modifier` {
         <<sealed interface>>
@@ -480,6 +491,7 @@ classDiagram
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
     `DndEvent.ToActor` <|.. `DndEvent.ConcentrationStarted`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
@@ -517,6 +529,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
+    `DndEvent` <|.. `DndEvent.XpAwarded`
     `Modifier` <|.. `Modifier.Adds`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`

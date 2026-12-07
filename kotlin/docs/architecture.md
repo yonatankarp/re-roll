@@ -378,6 +378,7 @@ flowchart BT
             package_dnd_state --> package_dnd_grid
             package_dnd_state --> package_dnd_health
             package_dnd_state --> package_dnd_monster
+            package_dnd_state --> package_dnd_progression
             package_dnd_state --> package_dnd_rest
             package_dnd_state --> package_dnd_shop
             package_dnd_state --> package_dnd_treasure
@@ -397,6 +398,7 @@ flowchart BT
             package_dnd_system --> package_dnd_grid
             package_dnd_system --> package_dnd_health
             package_dnd_system --> package_dnd_monster
+            package_dnd_system --> package_dnd_progression
             package_dnd_system --> package_dnd_rest
             package_dnd_system --> package_dnd_shop
             package_dnd_system --> package_dnd_spellcasting
@@ -760,13 +762,13 @@ dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kern
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
-             dnd.encounter, dnd.feature, dnd.grid, dnd.health, dnd.monster, dnd.rest, dnd.shop, dnd.treasure,
-             kernel.actor, kernel.content, kernel.encounter, kernel.event, kernel.system
+             dnd.encounter, dnd.feature, dnd.grid, dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
+             dnd.treasure, kernel.actor, kernel.content, kernel.encounter, kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
               dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.monster,
-              dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
-              kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
-              kernel.version
+              dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check,
+              kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin,
+              kernel.system, kernel.version
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -1027,6 +1029,10 @@ classDiagram
     class `NarrativeEvent.GmOpportunity` {
         <<data object>>
     }
+    class `NarrativeEvent.LevelGained` {
+        <<data>>
+        +actor: ActorId
+    }
     class `NarrativeEvent.PartyDefeated` {
         <<data object>>
     }
@@ -1105,6 +1111,7 @@ classDiagram
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `NarrativeEvent` <|.. `NarrativeEvent.LevelGained`
     `NarrativeEvent` <|.. `NarrativeEvent.PartyDefeated`
     `Next` <|.. `Next.Ask` : Next#lt;F, R#gt;
     `Next` <|.. `Next.Run` : Next#lt;F, Nothing#gt;

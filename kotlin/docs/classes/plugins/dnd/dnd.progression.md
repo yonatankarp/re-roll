@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.progression`, in `plugins/dnd`. Gener
 classDiagram
     class `Level` {
         <<value>>
+        +next: Level?
         +of(value: Int)$ Level
         +parse(value: Int)$ Level?
         +proficiencyBonus: Int
@@ -18,6 +19,8 @@ classDiagram
         +level: Level
         +of(value: Int)$ Xp
         +parse(value: Int)$ Xp?
+        +plus(points: Int) Xp
+        +toReach(level: Level) Int
     }
     `Xp` --> `Level` : level
 ```

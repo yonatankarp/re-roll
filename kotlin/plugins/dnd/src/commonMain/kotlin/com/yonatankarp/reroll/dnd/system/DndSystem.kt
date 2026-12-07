@@ -323,6 +323,8 @@ class DndSystem(private val rulebook: Rulebook) :
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
         DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
         is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
+        DndFrame.AdvanceParty -> state.partyAdvanced(dice)
+        is DndFrame.BuildStep -> state.buildStepped(frame)
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -339,6 +341,8 @@ class DndSystem(private val rulebook: Rulebook) :
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
         is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
+        is DndEffect.AwardXp -> state.xpAwarded(effect.amount)
+        DndEffect.LevelUp -> state.levelledUp()
     }
 
     override fun holds(predicate: DndPredicate, state: DndState): Boolean = when (predicate) {
@@ -353,7 +357,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
-     * gear when that makes its character better. The policy draws no dice in a fight.
+     * gear when that makes its character better. Going up a level, it picks among what each choice offers with a die.
+     * The policy draws no dice in a fight.
      * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id {
@@ -368,6 +373,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
+            is LevelChoice -> levelPolicy(asked, dice)
         }
     }
 

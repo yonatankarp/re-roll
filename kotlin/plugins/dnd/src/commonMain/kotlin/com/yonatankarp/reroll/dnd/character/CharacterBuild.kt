@@ -19,15 +19,26 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * with the answers given there. Holds what follows from those without any feature. Built only by [CharacterBuild.of].
  */
 class CharacterBuild private constructor(
-    base: AbilityScores,
+    private val base: AbilityScores,
     val species: Species,
-    background: Background,
+    private val background: Background,
     backgroundIncrease: Map<Ability, Int>,
     levels: List<LevelEntry>,
 ) {
+    private val backgroundIncrease: Map<Ability, Int> = backgroundIncrease.toMap()
+
+    private val levels: List<LevelEntry> = levels.toList()
+
     /** One level taken, in a class, with the answers given at it. */
     class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>) {
         val answers: List<Answer> = answers.toList()
+
+        override fun equals(other: Any?): Boolean =
+            other is LevelEntry && other.characterClass == characterClass && other.answers == answers
+
+        override fun hashCode(): Int = listOf(characterClass, answers).hashCode()
+
+        override fun toString(): String = "LevelEntry(${characterClass.id}, $answers)"
     }
 
     /** What a player picked at a level. The build checks the numbers in them. */
@@ -40,15 +51,27 @@ class CharacterBuild private constructor(
         /** Skills to be proficient in with expertise, which doubles the proficiency bonus with them. */
         class Expertise(values: Set<Skill>) : Answer {
             val values: Set<Skill> = values.toSet()
+
+            override fun equals(other: Any?): Boolean = other is Expertise && other.values == values
+
+            override fun hashCode(): Int = values.hashCode()
+
+            override fun toString(): String = "Expertise($values)"
         }
 
         /** Spells learned or prepared. */
         class Spells(spells: List<Spell>) : Answer {
             val spells: List<Spell> = spells.toList()
+
+            override fun equals(other: Any?): Boolean = other is Spells && other.spells == spells
+
+            override fun hashCode(): Int = spells.hashCode()
+
+            override fun toString(): String = "Spells(${spells.map { it.id }})"
         }
 
         /** The subclass chosen for the class of the level it is answered at, as the Fighter's Champion. */
-        class Subclass(val subclass: com.yonatankarp.reroll.dnd.character.Subclass) : Answer
+        data class Subclass(val subclass: com.yonatankarp.reroll.dnd.character.Subclass) : Answer
 
         /** Feats taken, as a Fighting Style or the human's Versatile. */
         class Feats(feats: List<Feat>) : Answer {
@@ -194,7 +217,8 @@ class CharacterBuild private constructor(
     val spells: List<Spell>
         get() = (answeredSpells + passives.filterIsInstance<Passive.PreparedSpells>().flatMap { it.spells }).distinctBy { it.id }
 
-    private val answeredSpells: List<Spell> = levels.flatMap { entry ->
+    /** Every spell answered, in the order answered: not those its features keep prepared. */
+    internal val answeredSpells: List<Spell> = levels.flatMap { entry ->
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Spells -> answer.spells
@@ -206,6 +230,12 @@ class CharacterBuild private constructor(
         }
     }
 
+    /** The class of the last level taken, which a character going up a level goes up in. */
+    internal val lastClass: CharacterClass get() = levels.last().characterClass
+
+    /** The build with [entry] taken as its next level, or everything wrong with that, as [of] finds it. */
+    internal fun then(entry: LevelEntry): Result = of(base, species, background, backgroundIncrease, levels + entry)
+
     /** Each class taken, in the order first taken. */
     val classes: List<CharacterClass> = levels.map { it.characterClass }.distinctBy { it.id }
 
@@ -214,6 +244,13 @@ class CharacterBuild private constructor(
         get() = (classes.map { it.armorTraining } + passives.filterIsInstance<Passive.ArmorTraining>().map {
             ArmorTraining(it.types, shields = false)
         }).reduce { all, next -> all + next }
+
+    /** Two builds are the same when made of the same scores, species, background, increase and levels. */
+    override fun equals(other: Any?): Boolean = other is CharacterBuild && other.base == base &&
+        other.species == species && other.background == background &&
+        other.backgroundIncrease == backgroundIncrease && other.levels == levels
+
+    override fun hashCode(): Int = listOf(base, species, background, backgroundIncrease, levels).hashCode()
 
     /** The species' speed in feet, 10 less in any of [armour] the character is too weak for, and never below 0. */
     fun speedIn(armour: List<Armor>): Int =

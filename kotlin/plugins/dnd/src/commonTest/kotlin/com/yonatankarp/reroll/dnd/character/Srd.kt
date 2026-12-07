@@ -30,9 +30,22 @@ import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
+import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.FULL_CASTER
+import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HALF_CASTER
+import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.PACT_MAGIC
+import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -56,7 +69,13 @@ fun characterClass(
     spellcasting: Ability? = null,
     grants: Map<Level, List<Feature>> = emptyMap(),
     scaling: Map<Level, Map<ScalingKey, Int>> = emptyMap(),
-) = CharacterClass(classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting, grants, scaling)
+    choices: Map<Level, List<CharacterClass.Choice>> = emptyMap(),
+    subclasses: List<Subclass> = emptyList(),
+    spellList: List<Spell> = emptyList(),
+) = CharacterClass(
+    classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting, grants, scaling, choices,
+    subclasses, spellList,
+)
 
 private val SIMPLE_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple), null)
 private val ALL_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null)
@@ -87,19 +106,27 @@ private val FIGHTER_SCALING = (1..20).associate { level ->
     ).toMap()
 }
 
-/** The Fighter, granting Second Wind at level 1, and Action Surge and Tactical Mind at level 2. */
+/**
+ * The Fighter, granting Second Wind at level 1, and Action Surge and Tactical Mind at level 2, and asking for its
+ * subclass, the Champion, at level 3.
+ */
 val FIGHTER = characterClass(
     "srd52:class/fighter", D10, setOf(Strength, Constitution),
     weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM, HEAVY), shields = true),
     grants = mapOf(Level.of(1) to listOf(SECOND_WIND), Level.of(2) to listOf(ACTION_SURGE, TACTICAL_MIND)),
     scaling = FIGHTER_SCALING,
+    choices = mapOf(Level.of(3) to listOf(CharacterClass.Choice.Subclass)),
+    subclasses = listOf(CHAMPION),
 )
 /** The Rogue's sneakAttackD6 at each of its 20 levels: one more d6 every odd level. */
 private val ROGUE_SCALING = (1..20).associate { level ->
     Level.of(level) to mapOf(ScalingKey.of("sneakAttackD6") to (level + 1) / 2)
 }
 
-/** The Rogue, granting Sneak Attack at level 1, Cunning Action at level 2 and Steady Aim at level 3. */
+/**
+ * The Rogue, granting Sneak Attack at level 1, Cunning Action at level 2 and Steady Aim at level 3, and asking for its
+ * subclass, the Thief, at level 3.
+ */
 val ROGUE = characterClass(
     "srd52:class/rogue", D8, setOf(Dexterity, Intelligence),
     weapons = WeaponTraining(
@@ -113,6 +140,8 @@ val ROGUE = characterClass(
         Level.of(3) to listOf(STEADY_AIM),
     ),
     scaling = ROGUE_SCALING,
+    choices = mapOf(Level.of(3) to listOf(CharacterClass.Choice.Subclass)),
+    subclasses = listOf(THIEF),
 )
 /** The Cleric's divineSpark and channelDivinity, at the levels its table names them. */
 private val CLERIC_SCALING = (2..20).associate { level ->
@@ -129,20 +158,43 @@ private val CLERIC_SCALING = (2..20).associate { level ->
 }
 
 /**
- * The Cleric, granting Divine Order at level 1 and Channel Divinity at level 2. Spellcasting and the subclass feature
- * play nothing.
+ * The Cleric, granting Divine Order at level 1 and Channel Divinity at level 2, asking for a spell at level 2, and for
+ * its subclass, the Life Domain, then a spell at level 3. Its list holds the cleric spells the rules play, in the
+ * content's order. Spellcasting and the subclass feature play nothing.
  */
 val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),
     armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
     grants = mapOf(Level.of(1) to listOf(DIVINE_ORDER), Level.of(2) to listOf(CHANNEL_DIVINITY)),
     scaling = CLERIC_SCALING,
+    choices = mapOf(
+        Level.of(2) to listOf(CharacterClass.Choice.Spells),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells),
+    ),
+    subclasses = listOf(LIFE_DOMAIN),
+    spellList = listOf(BLESS, CURE_WOUNDS, GUIDING_BOLT, HEALING_WORD, SACRED_FLAME),
 )
-/** The Wizard, granting Arcane Recovery at level 1. Ritual Adept, Scholar and the subclass feature play nothing yet. */
+/** Scholar's expertise: one of the wizard's studies it is proficient in. */
+val SCHOLAR = CharacterClass.Choice.Expertise(
+    listOf(Skill.Arcana, Skill.History, Skill.Investigation, Skill.Medicine, Skill.Nature, Skill.Religion),
+)
+
+/**
+ * The Wizard, granting Arcane Recovery at level 1, asking for Scholar's expertise and a spell at level 2, and for its
+ * subclass, the Evoker, then a spell at level 3. Its list holds the wizard spells the rules play, in the content's
+ * order. Ritual Adept, Scholar and the subclass feature play nothing yet.
+ */
 val WIZARD = characterClass(
     "srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER), spellcasting = Intelligence,
     grants = mapOf(Level.of(1) to listOf(ARCANE_RECOVERY)),
+    choices = mapOf(
+        Level.of(2) to listOf(SCHOLAR, CharacterClass.Choice.Spells),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells),
+    ),
+    subclasses = listOf(EVOKER),
+    spellList = listOf(ACID_ARROW, FIRE_BOLT, MAGE_ARMOR, MAGIC_MISSILE, RAY_OF_FROST, SHIELD, SLEEP),
 )
+
 val PALADIN = characterClass(
     "srd52:class/paladin", D10, setOf(Wisdom, Charisma), byLevel(HALF_CASTER),
     weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM, HEAVY), shields = true), spellcasting = Charisma,

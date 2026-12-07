@@ -212,6 +212,24 @@ sealed interface DndEvent : SystemEvent {
         override fun toString(): String = "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp)"
     }
 
+    /** The [actor] went up a level, taking [entry], and now has [hp] Hit Points: what it had and what the level added. */
+    data class CharacterAdvanced(
+        override val actor: ActorId,
+        val entry: CharacterBuild.LevelEntry,
+        val hp: Int,
+    ) : ToActor {
+        init {
+            require(hp >= 0) { "Hit Points can't be $hp" }
+        }
+    }
+
+    /** The player's character earned [amount] Experience Points. */
+    data class XpAwarded(val amount: Int) : DndEvent {
+        init {
+            require(amount >= 1) { "An award is 1 Experience Point or more, not $amount" }
+        }
+    }
+
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
 

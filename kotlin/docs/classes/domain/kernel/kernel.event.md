@@ -29,6 +29,10 @@ classDiagram
     class `NarrativeEvent.GmOpportunity` {
         <<data object>>
     }
+    class `NarrativeEvent.LevelGained` {
+        <<data>>
+        +actor: ActorId
+    }
     class `NarrativeEvent.PartyDefeated` {
         <<data object>>
     }
@@ -51,6 +55,7 @@ classDiagram
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `NarrativeEvent` <|.. `NarrativeEvent.LevelGained`
     `NarrativeEvent` <|.. `NarrativeEvent.PartyDefeated`
     `Occurrence` <|.. `Occurrence.Own` : Occurrence#lt;V#gt;
     `Occurrence` <|.. `Occurrence.Told` : Occurrence#lt;Nothing#gt;
