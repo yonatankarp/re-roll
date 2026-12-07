@@ -4629,6 +4629,37 @@ Owed by later slices (from D29c1):
 - D29b: content must hold every class, species and background a pregen's build names in the rulebook's lists, since a
   saved build finds them there.
 
+Deviations (D29c as built, part 2, D29c2: the golden save, damaged saves, and fights saved and played on):
+- The golden save is `plugins/dnd-save/src/jvmTest/resources/every-dnd-kind.json`: `EVERY_KIND`, a save holding the
+  state of every kind and one of every frame, question, story effect and event (`EVERY_*`), written through
+  `JsonSaveFormat(DndRecords)` in the tests only, as d6's is; the module itself names no JSON. `DndSavedAsJsonTest`
+  (2): the save is written as the golden, and the golden reads as the save. Only one `ChangeSheet` of each kind of change
+  is in it, to keep it some 6,800 lines.
+- `DamagedDndSaveTest` (13): an unknown kind in each of the four kinds' slots is `UnknownKind` where it stands; an
+  unknown alternative of a nested record (`is`) is `Malformed` at its `is`; a field of another shape is `Malformed` at
+  the field, and a value the rules refuse at the record that holds it; a pregen, a class, a species, a spell and a
+  monster the content does not hold are each `Malformed` where they are named; a sheet whose scores its method does
+  not allow is `Malformed` at the sheet.
+- The replay check plays the shipped roadside fight on Normal and the rearguard fight on Hard by the rules' policy for
+  everyone, step by step as a run does (the stack of steps and waiting decisions, the dice, the state), and saves the
+  fight before each of its steps, stores and loads it, and plays it on: every one logs every answer and event the fight
+  that never stopped logs, and ends in the same state, stack and dice (`ContinuedFightTest`, 3; the third checks the
+  fight is saved at points where a question waits, so resumes are among what is played on). It is the system-level
+  check: a run of `goblin-ambush` through the use cases waits for D29b's YAML, and is D30's.
+- Test fixtures stay shared as sources, filtered in `plugins/dnd-save`'s build file. Gradle's `java-test-fixtures` does
+  not apply to a Kotlin Multiplatform module, and an associated compilation only joins compilations of one project. A
+  fixtures module of its own (the SRD content, pregens and fights moved out of `plugins/dnd`'s tests, which would then
+  depend on it) is the clean form, but it moves some thirty files both lanes edit now, and some of the fight fixtures
+  read the rules' internals and could not move; it is owed for a quiet moment between lanes.
+- Mutation: 11 on the codec against the module's tests with a control, all killed: three keys and names renamed on both
+  write and read (killed by the golden alone, among them D29c1's survivor), a monster not checked, a pregen, a species,
+  a class, a spell or a nested alternative falling back to the first, and an optional caster read as required; a
+  twelfth, coins written as copper times one, is equivalent.
+
+Owed by later slices (from D29c2):
+- A fixtures module shared by `plugins/dnd` and `plugins/dnd-save` tests, when both lanes are quiet (above).
+- D30: a run of `goblin-ambush` saved and loaded through the use cases, once D29b reads it from YAML.
+
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content
 adapter (section 5), D13 to D28.

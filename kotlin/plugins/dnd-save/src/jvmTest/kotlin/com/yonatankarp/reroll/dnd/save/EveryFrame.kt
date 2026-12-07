@@ -72,7 +72,7 @@ val EVERY_FRAME: List<DndFrame> = listOf(
     DndFrame.CharacterChosen(SRD_CLERIC),
     DndFrame.StartSheet(CLERIC),
     DndFrame.StartSheet(null),
-) + A_HERO_BEING_MADE.changes.map { DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, it) } + listOf(
+) + A_HERO_BEING_MADE.changes.distinctBy { it::class }.map { DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, it) } + listOf(
     DndFrame.TakeAction(PLAYER, TurnChoice.Pass),
     DndFrame.Move(PLAYER, Square(3, 6)),
     DndFrame.FinishMove(PLAYER, Square(3, 6), 10, listOf(Walk.Dragged(THE_GOBLIN, Square(4, 6)))),

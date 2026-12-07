@@ -26,6 +26,10 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            // The golden save is the JSON a D&D save is written as, so the tests write and read it through the JSON
+            // format; the module itself never names it.
+            implementation(project(":adapters:output:save-json"))
+            implementation(libs.kotlinx.serialization.json)
         }
         jvmTest {
             kotlin.srcDir(dndFixtures)
