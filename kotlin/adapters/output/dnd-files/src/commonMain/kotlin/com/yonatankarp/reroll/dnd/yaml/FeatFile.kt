@@ -17,14 +17,14 @@ private val CATEGORIES = mapOf(
  */
 internal fun readFeat(item: Yaml): Decoded<FeatEntry> = Keys.entry(item) {
     val (id, replaces) = base()
-    required("name", Values.words)
+    val name = required("name", Values.words)
     val category = required("category", Values.oneOf(CATEGORIES, setOf("darkGift", "dragonmark", "racial")))
     required("text", Values.words)
     val grants = optional("grants", Values.list(Values.contentId)).orEmpty()
     val teachesSpells = asksSpells(written("choices"))
     val questions = optional("choices", Values.list(ORIGIN_QUESTION)).orEmpty()
     notPlayed("abilityIncrease", "requires", "prerequisite", "spellAbility")
-    id?.let { FeatEntry(it, replaces, category, grants, questions, teachesSpells, notPlayedSoFar) }
+    if (id != null && name != null) FeatEntry(id, replaces, name, category, grants, questions, teachesSpells) else null
 }
 
 // Whether a list of choices holds one of spells.

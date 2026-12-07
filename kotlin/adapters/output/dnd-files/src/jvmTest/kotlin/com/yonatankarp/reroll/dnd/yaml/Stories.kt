@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.content.Content
 import java.nio.file.Path
 
@@ -44,6 +45,18 @@ fun Path.told(): List<String> = when (val read = content()) {
     is Content.Read -> emptyList()
     is Content.Refused -> read.issues.map { it.message }
 }
+
+/**
+ * Each piece of the adventure a in this storage that D&D does not play yet, as its file, place and piece, once the
+ * adventure reads well.
+ */
+fun Path.toldNotPlayed(): List<String> = when (val read = content()) {
+    is Content.Read -> read.notPlayed.filter { it.plugin == PluginId.of("a") }.map { "${it.file.removePrefix(A_FOLDER)} ${it.at}: ${it.piece}" }
+    is Content.Refused -> error("Refused: ${read.issues}")
+}
+
+// Where the adventure a's files are in the storage.
+private const val A_FOLDER = "plugins/adventures/a/"
 
 /** D&D's parts of the adventure a in this storage, as it read them, once the adventure reads well. */
 fun Path.parts(): RecordedParts = RecordedParts().also { parts ->

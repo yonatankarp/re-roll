@@ -33,3 +33,21 @@ const val BEGIN = "Begin the adventure"
 
 /** What the setup of an adventure that cannot be played says. */
 const val CANNOT_BE_PLAYED = "This adventure can't be played: something in its files is wrong."
+
+/** The game screen's button that opens the party's sheets, and the drawer's own title. */
+const val PARTY = "Party"
+
+/** The ending's button that starts the adventure again. */
+const val PLAY_AGAIN = "Play again"
+
+/** The way back to the shelf once a run has ended, or cannot be played. */
+const val BACK_TO_THE_MENU = "Back to the menu"
+
+/** The answer to prefer when asked whether to end the adventure early, or to leave it. */
+const val KEEP_PLAYING = "Keep playing"
+
+/** The answer that takes a choice that ends the adventure early. */
+const val END_HERE = "End the adventure here"
+
+/** The answer that leaves a run under way for the shelf. */
+const val LEAVE = "Leave the adventure"

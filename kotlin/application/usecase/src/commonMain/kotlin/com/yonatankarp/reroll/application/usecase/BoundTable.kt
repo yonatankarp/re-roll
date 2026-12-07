@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.kernel.check.Check
@@ -31,8 +32,9 @@ import com.yonatankarp.reroll.run.turn.start
 
 /**
  * The table of [game], the [adventure] it names under one rule system, whose classes it is typed by; nothing it hands
- * on is. Its runs are saved in [saves] and shown through the system's [view]. The start is logged with the settings
- * as chosen, so playing it again chooses them again.
+ * on is. Its runs are saved in [saves] and shown through the system's [view], its scenes with the titles and
+ * paintings of its [presentation]. The start is logged with the settings as chosen, so playing it again chooses them
+ * again.
  */
 class BoundTable<
     S : SystemState,
@@ -48,6 +50,7 @@ class BoundTable<
     internal val game: Game<S, C, N, F, E, P, V, R>,
     internal val saves: SaveFormat<S, F, R, E, V>,
     internal val view: SystemView<S, F, R, V>,
+    internal val presentation: Presentation,
 ) : Table {
     override val settings: List<SystemSetting> get() = game.settings
 

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

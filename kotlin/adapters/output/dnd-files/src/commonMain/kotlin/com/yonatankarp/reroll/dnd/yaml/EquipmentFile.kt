@@ -44,7 +44,7 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     }
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, notPlayedSoFar)
+        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, tool = type == Type.Tool)
     } else {
         null
     }

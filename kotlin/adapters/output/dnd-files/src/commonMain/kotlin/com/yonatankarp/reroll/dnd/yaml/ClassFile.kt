@@ -22,7 +22,7 @@ private val ARMOR_TRAINED: Map<String, Armor.Type?> = Words.armorTypes + ("shiel
  */
 internal fun readClass(item: Yaml): Decoded<ClassEntry> = Keys.entry(item) {
     val (id, replaces) = base()
-    required("name", Values.words)
+    val name = required("name", Values.words)
     val hitDie = required("hitDie", Values.oneOf(Words.hitDice))
     val primary = required("primaryAbilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))
     val saves = required("savingThrows", Values.list(Values.oneOf(Words.abilities)))
@@ -37,11 +37,13 @@ internal fun readClass(item: Yaml): Decoded<ClassEntry> = Keys.entry(item) {
     val tools = optional("tools", Values.list(Values.contentId)).orEmpty()
     notPlayed("spellList")
     val levels = required("levels", Values.list(CLASS_LEVEL, atLeastOne = true))
-    if (id != null && hitDie != null && primary != null && saves != null && weapons != null && armor != null && levels != null) {
+    if (id != null && name != null && hitDie != null && primary != null && saves != null && weapons != null && armor != null &&
+        levels != null
+    ) {
         // A limit whose every property is not played yet limits nothing the rules can tell.
         val training = WeaponTraining(weapons.toSet(), martial?.toSet()?.takeIf { it.isNotEmpty() })
         val armorTraining = ArmorTraining(armor.mapNotNull { it.type }.toSet(), shields = armor.any { it.type == null })
-        ClassEntry(id, replaces, hitDie, primary, saves, training, armorTraining, spellcasting, tools, levels, notPlayedSoFar)
+        ClassEntry(id, replaces, name, hitDie, primary, saves, training, armorTraining, spellcasting, tools, levels)
     } else {
         null
     }
@@ -54,10 +56,25 @@ private class Trained(val type: Armor.Type?)
 private val CLASS_LEVEL: Reads<ClassEntry.AtLevel> = Keys.map {
     val level = required("level", Values.whole(least = 1, most = HIGHEST_LEVEL))?.let(Level::of)
     val grants = optional("grants", Values.list(Values.contentId)).orEmpty()
+    val stated = statedIds(written("choices"))
     val choices = optional("choices", Values.list(CLASS_CHOICE)).orEmpty()
     val slots = optional("slots", Values.list(Values.whole(least = 0)))
         ?.let { counts -> SpellSlots.parse(counts) ?: refuse("slots", Problem.InvalidInput) }
         ?: SpellSlots.None
     val scaling = optional("scaling", SCALING).orEmpty()
-    level?.let { ClassEntry.AtLevel(it, grants, choices, slots, scaling) }
+    level?.let { ClassEntry.AtLevel(it, grants, choices, stated, slots, scaling) }
+}
+
+// The id of each choice a level states, played or not, in the order written.
+private fun statedIds(choices: Yaml?): List<String> = when (choices) {
+    is Yaml.Sequence -> choices.items.mapNotNull { choice ->
+        when (choice) {
+            is Yaml.Mapping -> when (val id = choice["id"]) {
+                is Yaml.Text -> id.text
+                null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+            }
+            is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+        }
+    }
+    null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> emptyList()
 }

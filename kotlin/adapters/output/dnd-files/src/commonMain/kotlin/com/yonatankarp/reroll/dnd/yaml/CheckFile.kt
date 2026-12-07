@@ -21,20 +21,21 @@ internal fun readCheck(check: Yaml): Decoded<DndCheck> {
 }
 
 // A check with a skill against a DC. Paired with another ability, said to act on something or made with a creature,
-// it is not played yet.
+// it is not played yet, and does not play, since each changes the roll.
 private val withSkill: Reads<DndCheck> = Keys.map {
     val skill = required("skill", Values.oneOf(Words.skills))
-    optional("ability", Values.oneOf(Words.abilities))?.let { tellAt("ability", "ability") }
+    optional("ability", Values.oneOf(Words.abilities))?.let { refuseAt("ability", "ability") }
     val dc = required("dc", difficulty)
-    notPlayed("about", "with")
+    refusingNotPlayed("about", "with")
     if (skill != null && dc != null) DndCheck.OfSkill(skill, dc) else null
 }
 
-// A plain check of an ability against a DC. Said to act on something, it is not played yet.
+// A plain check of an ability against a DC. Said to act on something, which what deals with it helps, it is not played
+// yet and does not play.
 private val ofAbility: Reads<DndCheck> = Keys.map {
     val ability = required("ability", Values.oneOf(Words.abilities))
     val dc = required("dc", difficulty)
-    notPlayed("about")
+    refusingNotPlayed("about")
     if (ability != null && dc != null) DndCheck.OfAbility(ability, dc) else null
 }
 

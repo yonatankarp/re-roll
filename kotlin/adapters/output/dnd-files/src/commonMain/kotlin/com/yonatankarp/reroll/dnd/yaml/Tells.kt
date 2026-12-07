@@ -7,9 +7,9 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * it does, as a rider on a hit, but not without one told in what it does, which this tells apart.
  */
 internal fun Keys.tells(block: Keys.() -> Unit): Boolean {
-    val before = notPlayedSoFar.size
+    val before = told
     block()
-    return notPlayedSoFar.size != before
+    return told != before
 }
 
 /** Each item of a list as [item] reads it, or nothing when any of them reads as nothing, as one not played does. */

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
@@ -30,6 +31,7 @@ import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Pending
 import com.yonatankarp.reroll.run.turn.Step
+import com.yonatankarp.reroll.run.turn.endsForCertain
 import com.yonatankarp.reroll.run.turn.pending
 import com.yonatankarp.reroll.run.turn.sceneText
 import com.yonatankarp.reroll.run.turn.step
@@ -91,6 +93,20 @@ internal data class BoundSession<
     override val party: List<Sheet> get() = table.view.party(state.system)
 
     override val playerDied: Boolean get() = table.view.playerDied(state.system)
+
+    // Tried among the choices as drawn: when every one would end the adventure, there is nothing to warn of.
+    override val endsEarly: Set<Option.Id>
+        get() {
+            val decision = pending ?: return emptySet()
+            val offered = choices.flatMap { group -> group.choices.map { it.option } }
+            val ending = offered.filter { game.endsForCertain(state, Input.Answer(decision.id, it)) }
+            return if (ending.size < offered.size) ending.toSet() else emptySet()
+        }
+
+    override val ending: String?
+        get() = state.story.scene?.takeIf { ended == EndReason.Ending }?.let(table.presentation::title)
+
+    override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
 
     override fun answer(option: Option.Id): Answered {
         val decision = pending ?: return Answered.Refused(Step.Refused.NothingWaiting)

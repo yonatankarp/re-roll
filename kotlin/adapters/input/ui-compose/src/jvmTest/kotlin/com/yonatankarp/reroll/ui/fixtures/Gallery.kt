@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
-import com.yonatankarp.reroll.application.port.input.content.Picture
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.output.PictureSource
 import java.nio.file.Path
 import kotlin.io.path.readBytes
@@ -10,12 +10,13 @@ import kotlin.io.path.readBytes
 private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
 
 /**
- * Pictures held in memory: the shipped adventures' covers, as their files hold them, and at [TORN_COVER] bytes that
- * are no picture; reading [JAMMED_COVER] throws. Every path asked for is kept, in order, with the thread it was asked
- * on.
+ * Pictures held in memory: the shipped adventures' covers and two of the old road's paintings, as their files hold
+ * them, and at [TORN_COVER] bytes that are no picture; reading [JAMMED_COVER] throws. Every path asked for is kept, in
+ * order, with the thread it was asked on.
  */
 class Gallery : PictureSource {
-    private val hung = listOf(OLD_ROAD_COVER, MERE_LANE_COVER).associateWith { repository.resolve(it.value).readBytes() } +
+    private val hung = listOf(OLD_ROAD_COVER, MERE_LANE_COVER, ROAD_PAINTED, SAFE_ROAD_PAINTED)
+        .associateWith { repository.resolve(it.value).readBytes() } +
         (TORN_COVER to "not a picture".encodeToByteArray())
 
     val asked = mutableListOf<Pair<PicturePath, String>>()

@@ -106,10 +106,13 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
         +playerDied: Boolean
         +replayed()* Replayed
         +saved()* SavedText

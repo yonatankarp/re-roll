@@ -10,14 +10,15 @@ import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A class as its file holds it: its hit die, the abilities it relies on most and the saving throws it gives, each in
- * the order written, its weapon and armour training, the ability it casts with, if any, the tools it gives, by id,
- * whether its slots are Pact Magic's (a level grants a feature named for it), and what each level it has data for
- * gives, in the order written.
+ * A class as its file holds it: its [name], which a class of a book of higher precedence may print again, its hit die,
+ * the abilities it relies on most and the saving throws it gives, each in the order written, its weapon and armour
+ * training, the ability it casts with, if any, the tools it gives, by id, whether its slots are Pact Magic's (a level
+ * grants a feature named for it), and what each level it has data for gives, in the order written.
  */
 class ClassEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    val name: String,
     val hitDie: CharacterClass.HitDie,
     primaryAbilities: List<Ability>,
     savingThrows: List<Ability>,
@@ -26,7 +27,6 @@ class ClassEntry(
     val spellcastingAbility: Ability?,
     tools: List<ContentId>,
     levels: List<AtLevel>,
-    notPlayed: List<NotPlayedYet>,
 ) : DndEntry {
     val primaryAbilities: List<Ability> = primaryAbilities.toList()
 
@@ -35,8 +35,6 @@ class ClassEntry(
     val tools: List<ContentId> = tools.toList()
 
     val levels: List<AtLevel> = levels.toList()
-
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
 
     /** Its slots are Pact Magic's: one of its levels grants the feature that gives them. */
     val pactMagic: Boolean get() = levels.any { level -> level.grants.any { it.name.endsWith(PACT_MAGIC) } }
@@ -51,12 +49,16 @@ class ClassEntry(
         val level: Level,
         grants: List<ContentId>,
         choices: List<CharacterClass.Choice>,
+        stated: List<String>,
         val slots: SpellSlots,
         scaling: Map<ScalingKey, Int>,
     ) {
         val grants: List<ContentId> = grants.toList()
 
         val choices: List<CharacterClass.Choice> = choices.toList()
+
+        /** The id of each choice the level states, played or not, so a choice of the same id is not asked again. */
+        val stated: List<String> = stated.toList()
 
         val scaling: Map<ScalingKey, Int> = scaling.toMap()
     }

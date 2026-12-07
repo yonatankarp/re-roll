@@ -13,11 +13,8 @@ class SubclassEntry(
     val name: String,
     val characterClass: ContentId,
     grants: Map<Level, List<ContentId>>,
-    notPlayed: List<NotPlayedYet>,
 ) : DndEntry {
     val grants: Map<Level, List<ContentId>> = grants.mapValues { (_, features) -> features.toList() }
-
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
 
     override val references: List<ContentId> get() = listOf(characterClass) + grants.values.flatten()
 }

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.json.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -64,7 +65,7 @@ private val theRing: Adventure<Breathe, Nothing, Nothing, Ring> = when (
 }
 
 /** The table the ring is set out at, its runs saved as JSON. */
-internal val ringTable = BoundTable(THE_RING, Game(Bout, theRing), boutSaves, BoutUnseen)
+internal val ringTable = BoundTable(THE_RING, Game(Bout, theRing), boutSaves, BoutUnseen, Presentation(emptyMap(), emptyMap()))
 
 /** A run of the ring from [seed], each of [answers] given in turn. */
 internal fun aBout(seed: String, vararg answers: String): Session =

@@ -13,9 +13,6 @@ class MonsterEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
     val monster: Monster?,
-    notPlayed: List<NotPlayedYet>,
 ) : DndEntry {
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
-
     override val references: List<ContentId> get() = emptyList()
 }

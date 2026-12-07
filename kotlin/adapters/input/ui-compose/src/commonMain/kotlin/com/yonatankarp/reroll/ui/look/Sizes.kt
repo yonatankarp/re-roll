@@ -55,6 +55,12 @@ object Sizes {
     /** The height of the cover across the top of the setup screen. */
     val banner = 180.dp
 
+    /** The height of the scene's painting across the top of a tablet's one page. */
+    val tabletBanner = 260.dp
+
+    /** The width of the number before a choice. */
+    val number = 28.dp
+
     /** How far a card stands off the page. */
     val cardLift = 2.dp
 

@@ -47,9 +47,9 @@ internal class Lands(val places: Map<String, Ground>, val party: List<Sheet> = e
             is Ground.Crossing -> Screen(
                 ground.text, told, "scene:$name", ActorId.PLAYER, ground.prompt,
                 ground.ways.map { Option(Option.Id(it.id), it.label) }, null,
-                log, ground.ways.mapNotNull { way -> way.detail?.let { Option.Id(way.id) to it } }.toMap(), party, false,
+                log, ground.ways.mapNotNull { way -> way.detail?.let { Option.Id(way.id) to it } }.toMap(), party, false, emptySet(), null,
             )
-            is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason, log, emptyMap(), party, ground.playerDied)
+            is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason, log, emptyMap(), party, ground.playerDied, emptySet(), null)
         }
     }
 }

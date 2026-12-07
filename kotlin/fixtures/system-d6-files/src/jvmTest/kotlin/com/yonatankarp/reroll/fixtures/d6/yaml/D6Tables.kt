@@ -30,6 +30,6 @@ internal class D6Tables {
     ): Opened {
         adventures += adventure
         contents += content
-        return Opened.Ready(BoundTable(id, Game(D6System, adventure), JsonSaveFormat(D6Records), D6View))
+        return Opened.Ready(BoundTable(id, Game(D6System, adventure), JsonSaveFormat(D6Records), D6View, content.presentations.getValue(id)))
     }
 }

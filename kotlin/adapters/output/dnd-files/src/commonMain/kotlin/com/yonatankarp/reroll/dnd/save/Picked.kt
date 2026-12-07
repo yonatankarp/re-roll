@@ -10,21 +10,21 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.Rulebook
 
 /**
- * Everything a character's answers can pick in the [rulebook]'s classes, species and backgrounds, found by the id a
- * save names it by: the classes' spells, subclasses, Fighting Styles and features with variants, the species'
+ * Everything a character's answers can pick in every class, species and background of the [rulebook], offered or not,
+ * found by the id a save names it by: the classes' spells, subclasses, Fighting Styles and features with variants, the species'
  * lineages and origin feats, and the backgrounds' feats. The first of each id is the one found.
  */
 internal class Picked(rulebook: Rulebook) {
     private val choices: List<CharacterClass.Choice> =
-        rulebook.classes.flatMap { characterClass -> (1..LEVELS).flatMap { characterClass.choicesAt(Level.of(it)) } }
+        rulebook.everyClass.flatMap { characterClass -> (1..LEVELS).flatMap { characterClass.choicesAt(Level.of(it)) } }
 
-    private val originChoices: List<OriginChoice> = rulebook.species.flatMap { it.choices }
+    private val originChoices: List<OriginChoice> = rulebook.everySpecies.flatMap { it.choices }
 
-    private val spells: List<Spell> = rulebook.classes.flatMap { it.spellList }
+    private val spells: List<Spell> = rulebook.everyClass.flatMap { it.spellList }
 
-    private val subclasses: List<Subclass> = rulebook.classes.flatMap { it.subclasses }
+    private val subclasses: List<Subclass> = rulebook.everyClass.flatMap { it.subclasses }
 
-    private val feats: List<Feat> = rulebook.backgrounds.mapNotNull { it.feat } + originChoices.flatMap { choice ->
+    private val feats: List<Feat> = rulebook.everyBackground.mapNotNull { it.feat } + originChoices.flatMap { choice ->
         when (choice) {
             is OriginChoice.Feat -> choice.feats
             is OriginChoice.Skills, is OriginChoice.Lineage, is OriginChoice.SpellAbility -> emptyList()

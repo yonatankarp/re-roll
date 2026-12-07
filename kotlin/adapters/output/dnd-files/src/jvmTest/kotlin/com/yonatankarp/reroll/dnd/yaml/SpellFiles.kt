@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+
 /** What every spell of these tests writes before its own keys: an id, a name, a school, classes and its words. */
 private const val A_SPELL = "id: 'a:spell/x', name: X, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
     "range: 60 feet, components: V, text: T, automation: full"

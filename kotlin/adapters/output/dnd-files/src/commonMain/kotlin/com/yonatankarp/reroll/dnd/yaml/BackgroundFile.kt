@@ -15,7 +15,7 @@ private const val MOST_SKILLS = 2
  */
 internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(item) {
     val (id, replaces) = base()
-    required("name", Values.words)
+    val name = required("name", Values.words)
     val abilities = required("abilities", Values.list(Values.oneOf(Words.abilities)))?.let { abilities ->
         when (abilities.size) {
             INCREASED -> abilities.takeIf { it.distinct().size == INCREASED } ?: refuse("abilities", Problem.InvalidInput)
@@ -28,8 +28,8 @@ internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(i
         ?.let { skills -> if (skills.size > MOST_SKILLS) refuse("skills", Problem.InvalidInput) else skills }
     val tool = optional("tool", Values.words)
     notPlayed("choices", "featOr")
-    if (id != null && abilities != null && skills != null) {
-        BackgroundEntry(id, replaces, abilities, skills, feat, tool, notPlayedSoFar)
+    if (id != null && name != null && abilities != null && skills != null) {
+        BackgroundEntry(id, replaces, name, abilities, skills, feat, tool)
     } else {
         null
     }

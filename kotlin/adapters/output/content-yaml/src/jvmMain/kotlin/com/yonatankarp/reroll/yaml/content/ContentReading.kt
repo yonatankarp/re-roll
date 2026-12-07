@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
+import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.StoryFile
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
+import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
@@ -55,6 +57,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val twins = mutableListOf<Twin>()
     val named = linkedMapOf<PluginId, List<ContentId>>()
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
+    val presentations = linkedMapOf<PluginId, Presentation>()
     val notPlayed = mutableListOf<Content.NotPlayed>()
     for (manifest in selected.order) {
         val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
@@ -68,6 +71,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         when (read) {
             is StoryRead.Built -> {
                 adventures[manifest.id] = read.adventure
+                presentations[manifest.id] = presentationOf(plugin.root, read.scenes)
                 notPlayed += read.notPlayed.map {
                     Content.NotPlayed.of(manifest.id, "${plugin.root}/${it.file.fileName}", it.piece)
                 }
@@ -90,7 +94,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())
             if (issues.isNotEmpty()) Content.Refused(issues)
-            else Content.Read(library.library, adventures, entriesOf(library.library, handed, precedence), notPlayed)
+            else Content.Read(library.library, adventures, presentations, entriesOf(library.library, handed, precedence), notPlayed)
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }

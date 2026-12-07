@@ -11,8 +11,9 @@ How to read it:
 
 - **The owner** answered the decisions in section 1 on 2026-12-07 (also on their own in
   [`ui-decisions.md`](ui-decisions.md)) and, per slice, looks at the before and after pictures named in section 6.
-  Beyond that, the owner sees the 3D die spike's result before the die is built (decision 9), and decides sound again
-  if U5's spike finds no library (decision 11). Nothing else here asks anything of the owner.
+  The two spikes that followed are done and decided: the die trial (decision 9, our own Compose die) and U5's audio
+  spike (decision 11, re-decided: our own sound port with each platform's Opus decoder). Nothing else here asks
+  anything of the owner.
 - **Today's app** is in [`ui-reference/`](ui-reference/README.md): every screen captured, with what the player can do
   there and a critique. It is the list of what each screen must let the player do. It is not the look to copy:
   where a screen can be better, the Kotlin one will be (section 3).
@@ -29,8 +30,8 @@ restructure moves it.
 Each block below is one choice for the owner: what is being decided, two or three options in plain words, and a
 recommendation. They are ordered by how early each one blocks work. Answer with a letter each (or "recommended").
 All fifteen are answered (the owner, 2026-12-07), so U0, which needed decisions 1 to 5 and 15, can start. Three
-answers leave work before their slice builds: a spike for 9 (U2 or U9) and for 11 (U5), and the updater's design
-for 14 (U6).
+answers left work before their slice builds: a spike for 9 and for 11, both done and decided (the die is our own
+Compose die; sound is our own port, decision 11 re-decided), and the updater's design for 14 (U6).
 Improvements that are plainly better and not a matter of taste need no answer: they are listed in section 3 of
 [`ui-slices.md`](ui-slices.md).
 
@@ -83,9 +84,9 @@ one will be.
 | 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | **Decided: B** (owner, 2026-12-07) | U1 |
 | 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | **Decided: B** (owner, 2026-12-07) | U2 |
 | 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
-| 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B** (owner, 2026-12-07) | U2, U9 |
+| 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B**, the die our own Compose die after the trial (owner, 2026-12-07) | U2, U9 |
 | 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | **Decided: A** (owner, 2026-12-07) | U4, U8 |
-| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Decided: B** (owner, 2026-12-07) | U5 |
+| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Re-decided: A**, Ogg Opus decoded by each platform (after U5's spike; was B) | U5 |
 | 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | **Decided: A** (owner, 2026-12-07) | U7 |
 | 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
 | 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | **Decided: A** (owner, 2026-12-07) | U6 |
@@ -347,8 +348,16 @@ announcements of the board can follow if wanted.
 
 ### Decision 9. Motion and dice
 
+**The die: our own Compose die** (the owner, 2026-12-07, after the die trial; option 1 of the three it showed). A d20
+drawn in 3D by our own code on a Compose canvas, in shared code with no library: it runs wherever Compose runs, adds
+no library to the app, and its licence is ours. The trial also tried a 3D engine embedded in Compose (Filament) and a
+roll rendered ahead of time in Blender and played back as frames. U9 builds the die. More in
+[`ui-decisions.md`](ui-decisions.md), decision 9.
+
+What was decided before the trial, kept as history:
+
 **Decided: B, a rich 3D die** (the owner, 2026-12-07), "ideally from an already existing implementation". What
-follows from it:
+followed from it (the spike below is done: it was the die trial):
 
 - The slice that first draws the die, U2 or U9, starts with a spike that compares existing ways to show a 3D die in
   Compose Multiplatform on desktop, Android and iOS: an existing 3D library or engine that can be embedded in
@@ -395,8 +404,18 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 
 ### Decision 11. Sound and narration
 
+**Re-decided: A, our own sound port, with each platform's own decoder** (the owner, 2026-12-07, after the U5
+spike's two trials). The sound assets and the content format use Ogg Opus alone. Ours: the mixer, the speaker output
+on each platform (`expect`/`actual`) and one small Ogg demuxer in `commonMain`. Decoding: Concentus, the BSD Java
+port of libopus, vendored from upstream as a third-party module on desktop; `MediaExtractor` and `MediaCodec` on
+Android; our demuxer feeding `AudioConverter` with `kAudioFormatOpus` on iOS. Narration stays clip-only. The reasons,
+the trial's evidence and what is owed to U5 and the mobile work are in [`ui-decisions.md`](ui-decisions.md),
+decision 11.
+
+What was decided before the spike, kept as history:
+
 **Decided: B, ideally** (the owner, 2026-12-07): a multiplatform audio library, narration from recorded clips only;
-"if not possible we'd rethink". What follows from it:
+"if not possible we'd rethink". What followed from it:
 
 - U5 starts with a spike that tries the candidates in a build: Gadulka, Soundscape, and any newer one found by then.
   A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
@@ -829,7 +848,7 @@ rendered by the screenshot tests.
 | U2 | The game screen: a d6 adventure in a window | U1, 28, 29; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `app/desktop` | after U1 and 29 | this | **a build to play** |
 | U3 | Saves | U2; `ListSaves`, `DeleteSave`, `Autosave`, `RestartRun`, save cards | after U2 | this | a build |
 | U4 | The journal, notices and errors | U2; `story`, `leads` | after U2 | this | screenshots |
-| U5 | Sound and preferences | U2; `ReadSound`, the narration index | after U2 | this | a build |
+| U5 | Sound and preferences | U2; `ReadSound`, the narration index; the audio spike is done (decision 11 re-decided) | after U2 | this | a build |
 | U6 | Installers and updates for the three desktop systems | U2 | after U2 | this | installers and an update |
 | U7 | The shown seam | 31; `SystemView`, `lines`, `choices`, `party`, `playerDied`; the black-box adapter's `shown` | after 31 | this | screenshots |
 | U8 | D&D's screens against recorded data | U7; `card`, `shop`, `creation`, `rolls`, `UndoAnswer` | after U7 | this | screenshots |
@@ -1124,10 +1143,103 @@ retakes them):
   Desktop's window, which turns it into the platform's back (U0's tests send that back straight to the dispatcher,
   having no window); a test in `app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
   which needs a scene's text.
-- **The die**: if this slice draws a roll as a die, it starts with U9's 3D die spike (decision 9) instead.
+- **The die**: not drawn here. It is our own Compose die (decision 9, decided after the die trial), and U9 builds it.
 - **Before**: `09`, `17`, `33`, `48`.
 - **Owner gets**: **the first build to play**, d6 `goblin-ambush` and `haunted-house` from start to ending.
 - **Owner's question**: "does reading and choosing feel right?" (answers go to U4's polish, not to code).
+
+### U2 in detail
+
+Built on `claude/kotlin-rewrite` as U2a: the engine side (`f16fd15`, `engine-slices.md` section 44), the game screen
+and `app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
+owed (below). The owner plays it from this folder with `./gradlew :app:desktop:run`.
+
+**The engine side** (section 44). `Session.endsEarly` (the choices that surely end the adventure while another
+carries it on), `Session.ending` (the title of the ending come to) and `Session.picture` (the scene's painting); the
+content adapter keeps each scene's title and art as a `Presentation`; `ReadPicture`, `Picture` and `PicturePath`
+move to `port.input.picture`.
+
+**The game screen** (`ui.table`). Begin on the setup navigates to `Route.Play`, which carries the card in words as
+`Route.Setup` does and the settings chosen as two lists, the settings' ids and the options at the same places (a
+route carries words and lists of words, never a map or a nested class), and takes the setup off the back stack, so
+the way back from a run is the shelf. `PlayHolder` starts the run through `StartRun` and answers each choice through
+`AnswerDecision`, both on its worker; the page is worked out there too (`Page.of`: the lines told, the choices, those
+that end early, the closing and the party), since finding the choices that end early tries each. A scene's painting,
+or else the adventure's cover, is read before the page is shown, so its words and its painting arrive together, and
+is read again only when it changes. While the game works on one answer a second press is dropped, so a double press
+answers once. `Play` draws an open book on a desktop (decision 7): the painting on the left page, cut to fill it, a
+gold rule, and the right page with the adventure's title, a Party button when the run has a party, the scene's lines
+(the first scene's first letter large in the title face, a system's lines smaller and in italics under it), then the
+choices, which take at most 60% of the page before they scroll, so they stay in view under a long scene whose lines
+scroll in the rest. On a tablet or a phone it is one page with the painting across its top (260dp tall on a tablet,
+180dp on a phone). With neither a painting nor a cover, the leather plate shows the adventure's title.
+
+- **Choices**: each a card with its number, its label, its small print and, for one that ends the adventure early,
+  "Ends the adventure"; titled groups under a subheading; numbered across the groups in the order drawn. A press,
+  a tap, or the digit 1 to 9 picks one: the page takes the keyboard's focus each time it changes, so the digits work
+  with nothing clicked first.
+- **Ending early**: a choice in `endsEarly` is put to the player first ("End the adventure here? “…” ends this
+  adventure. Other choices carry the story on."), Keep playing preferred; nothing else is taken meanwhile.
+- **A refused answer** is told in the game's words above the choices, in a polite live region, and goes once an
+  answer is taken.
+- **The closing**: the ending's title, or "The end" with none; a dead end; the hero's death; or the party's fall
+  (the old game's words), then Play again (a new run with the same settings, from a new seed) and Back to the menu.
+- **The party's drawer** (decision 10): each sheet's title, its line under it, its figures as label and value, and its
+  words joined by " · ". No button when the party is empty, as for d6.
+- **Back**: the platform's back (a gesture, Back, Esc on desktop) asks first while the story goes on, since a run
+  is not kept until U3 ("Leave this adventure? It isn't saved, so it can't be taken up again."); once it has ended,
+  back goes straight to the shelf.
+- **Text size by keyboard** (decision 8): Ctrl, or ⌘, with `=` or `+`, `-` and `0`, in the frame, so it works on
+  every screen once something in the window has the keyboard's focus.
+- **An adventure that cannot be played** says so in plain words, with Back to the menu.
+
+**`app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
+over the d6 packs in `tests/fixtures` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
+`FilePictureSource` over the same folder, and `RandomSeeds` (the first eight characters of a random UUID, a seed a
+player can read out). Its test plays both d6 adventures from the shelf to their end through that wiring, each answer
+the first choice offered, and keeps pictures of the start, the next page and the end when given a folder
+(`-Preroll.shots=<folder>`). The d6 packs carry no art and no scene titles, so a d6 run shows the plate, and its
+ending's title is the scene's id in words ("Safe road").
+
+**Decision 7's question**, a tall crop or the wide painting at the top of the left page: U2 rendered both on the old
+road's paintings; whole, the painting fills the top third and leaves the rest bare, so U2 crops (`ui-decisions.md`,
+decision 7). The owner may still choose the other.
+
+**Differences from the plan, and why**:
+
+- `RandomSeeds` is in `app/desktop`, not the application: a seed source is an adapter, and only the window needs a
+  random one.
+- The d6 wiring comes from `app/headless` rather than a line of `app/desktop`'s own, until a shipped rule system is
+  wired there.
+- The game screen's state names where the run stands (`Opening`, `Refused`, `Playing` with its page) rather than
+  holding the session: a session is the holder's, the screen draws plain data.
+- The old game's ending with no scene ("Adventure complete") has no Kotlin form: a story that ends always stands in
+  a scene.
+
+**Visible differences from today's screens** (`09`, `17`, `33`, `48`):
+
+- The painting takes the left page beside the story on a desktop, never above it, so the choices are never pushed
+  below the window (decision 7).
+- The ending is drawn on the page under the last scene, with Play again filled and Back to the menu beside it, not
+  as a separate panel; a dead end, a death and the party's fall each have their words.
+- The early-ending question is a confirmation over the page (`17`), its preferred answer Keep playing; each choice
+  that ends early says so on its card before it is pressed.
+- A choice's number is on its card, and the digits pick it without a click first.
+- Leaving a run asks first; today's Menu leaves at once.
+
+**Owed** (U2b, or the slice named):
+
+- Transitions between pages (decision 9's quiet motion), the ending's tally of what the run came to (no session
+  member gives it yet), the window's title naming the adventure, and the window's size kept across launches (U5's
+  preferences).
+- A true two-line drop cap; U2a raises the first letter on the first line.
+- A test that sees a real window turn Esc into the platform's back; the tests have no window, and send that back
+  straight to the dispatcher. Run by hand once, the window opened on the shelf with the d6 adventures.
+- The text-size keys before anything in the window has the keyboard's focus, as on the shelf just opened.
+- On a phone, a decision with many choices scrolls them inside 60% of the page even when the page has room under
+  them (`play-fight-phone`).
+- An adventure that cannot be played shows the plate, not its cover (`play-refused-desktop`): the cover is read only
+  once a run starts.
 
 ### U3. Saves
 
@@ -1144,12 +1256,15 @@ retakes them):
 
 ### U5. Sound and preferences
 
-- **First, the audio spike** (decision 11): Gadulka, Soundscape and any newer multiplatform audio library tried in
-  a build. One passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
-  runs on Android and iOS; and is maintained. If none passes, the slice stops and the owner decides again, with A,
-  our own sound port, as the fallback put to them.
-- **Scope**: ambience per adventure, music, effects, recorded narration (decision 11), through the library the spike
-  picks; the Sound panel; the preferences store (4.2), desktop's `actual` only, which keeps the text size across
+- **The audio spike is done** (decision 11, re-decided after its two trials): no library; our own sound port. U5
+  builds it: the content's sounds as Ogg Opus only (the shipped OGG and M4A files converted once); one small Ogg
+  demuxer in `commonMain`; the mixer; the speaker output for each platform (`expect`/`actual`), the desktop's now;
+  and Concentus, vendored from its upstream source as a third-party module with its BSD licence, decoding on desktop.
+  Android's `MediaExtractor` and `MediaCodec` and iOS's `AudioConverter` are written with the mobile port. Owed by
+  the trials: a real iPhone and the oldest iOS that works; Android at runtime (`MediaCodec` may apply the codec delay
+  itself, so pre-skip is not trimmed twice); the converter's priming read from its prime info; CRC checks and chained
+  Ogg streams. The trials' code stays out of the repository; U5 writes its own.
+- **Scope**: ambience per adventure, music, effects, recorded narration (decision 11), through that port; the Sound panel; the preferences store (4.2), desktop's `actual` only, which keeps the text size across
   launches. The dark scheme: today's page follows the system's dark mode (`style.css`'s
   `prefers-color-scheme: dark` colours), a second `Palette` that U0 left out, following the system as today's
   does.
@@ -1188,7 +1303,9 @@ retakes them):
 - **Owed to U2**, since the game screen does not exist yet: the game screen draws `Session.lines` (a scene line as the
   scene's text, a system's line as a smaller line under it) and `Session.choices` (a heading over each titled group,
   numbered across groups in the order drawn); the sheet drawer for a d6 run, whose `party` is empty, is hidden; and
-  the screenshots of both from a fake `Session`. U7 is ticked when they land.
+  the screenshots of both from a fake `Session`. U7 is ticked when they land. **Landed with U2** ("U2 in detail"):
+  the pictures `play-fight-desktop` and `play-fight-phone` show the log lines and the grouped choices, and the d6
+  runs in `app/desktop` show no Party button.
 
 ### U8. D&D's screens against recorded data
 
@@ -1201,9 +1318,8 @@ retakes them):
 
 ### U9. The board against recorded data
 
-- **First, the 3D die spike** (decision 9), unless U2 ran it: existing ways to show a 3D die in Compose
-  Multiplatform on desktop, Android and iOS, judged on weight, battery and heat on phones, licence, and whether they
-  run on all three. The owner sees the result before the die is built.
+- **The die is decided** (decision 9): our own Compose die, a d20 drawn in 3D on a Compose canvas in shared code,
+  chosen by the owner from the die trial. No spike is left; U9 builds it.
 - **Scope**: the battle map or bare grid, tokens with initials or pictures, lit squares and risky squares, walls and
   terrain, the turn order, moving by click, tap and drag, the token's menu, acting on a foe, the die (decision 9),
   cues played in order and skippable, the actions beside the map (decision 13), the keyboard cursor (decision 8),
@@ -1211,7 +1327,7 @@ retakes them):
   48dp, a drag on the hero's token moves it and a drag elsewhere moves the map, a tap previews and a second tap or
   Confirm acts; on a phone the actions in a sheet pulled up below the map.
 - **Before**: `19` to `26`, `44` to `46b`.
-- **Owner's question**: the die spike's result, before the die is built; nothing else beyond decision 13.
+- **Owner's question**: none beyond decision 13; the die is decided.
 
 ### U10. D&D in the window
 
@@ -1291,17 +1407,17 @@ an Android and iOS port can follow the desktop release. Plan: `kotlin/docs/ui-sl
 screens with a critique: `kotlin/docs/ui-reference/`.
 
 - [x] Plan the UI slices against the application layer's use cases
-- [x] Owner answers decisions 1 to 15 (`ui-decisions.md`), 2026-12-07; follow-ups: the spikes for 9 (a 3D die) and 11 (an audio library), and the updater's design for 14
+- [x] Owner answers decisions 1 to 15 (`ui-decisions.md`), 2026-12-07; follow-ups: the spikes for 9 (done: our own Compose die) and 11 (done: re-decided, our own sound port with each platform's Opus decoder), and the updater's design for 14
 - [x] U0 The look and the frame, in shared code with a phone layout
 - [x] U1 Menu and setup: cards with covers, a filter past a handful, the setup screen (`SettingsFor`, `ReadPicture`)
-- [ ] U2 The game screen: a d6 adventure in a window — first playable build (after 28, 29: a table needs a save format)
+- [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a; U2b's polish owed: transitions, the ending's tally, the window's title and size)
 - [ ] U3 Saves: save, load, continue, autosave, delete, restart
 - [ ] U4 The journal, notices and errors
-- [ ] U5 Sound (starting with the audio library spike), narration clips and preferences
+- [ ] U5 Sound (our own port, Ogg Opus; the spike is done), narration clips and preferences
 - [ ] U6 Installers for macOS, Windows and Linux, and free automatic updates
-- [ ] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31) (claimed: U7 session; engine side built on `claude/kotlin-u7`, drawing owed to U2)
+- [x] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31); the drawing landed with U2
 - [ ] U8 D&D's screens against recorded data: sheets, creation, card, shop, camp, level-up, rolls
-- [ ] U9 The board against recorded data: map, tokens, move by click, tap or drag, actions, die (starting with the 3D die spike), keyboard
+- [ ] U9 The board against recorded data: map, tokens, move by click, tap or drag, actions, die (our own Compose die), keyboard
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate

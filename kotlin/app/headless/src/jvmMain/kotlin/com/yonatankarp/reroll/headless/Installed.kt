@@ -37,6 +37,6 @@ fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffec
     story: StoryFiles<E, P, C, N>,
     records: SystemRecords<S, F, R, E, V>,
     view: SystemView<S, F, R, V>,
-): ContentSource = YamlContentSource(storage, roots, system.definition, files, story) { id, adventure, _ ->
-    Opened.Ready(BoundTable(id, Game(system, adventure), JsonSaveFormat(records), view))
+): ContentSource = YamlContentSource(storage, roots, system.definition, files, story) { id, adventure, content ->
+    Opened.Ready(BoundTable(id, Game(system, adventure), JsonSaveFormat(records), view, content.presentations.getValue(id)))
 }

@@ -1,0 +1,81 @@
+package com.yonatankarp.reroll.dnd.rulebook
+
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
+import com.yonatankarp.reroll.dnd.yaml.ClassEntry
+import com.yonatankarp.reroll.dnd.yaml.DndEntry
+import com.yonatankarp.reroll.dnd.yaml.EquipmentEntry
+import com.yonatankarp.reroll.dnd.yaml.FeatEntry
+import com.yonatankarp.reroll.dnd.yaml.FeatureEntry
+import com.yonatankarp.reroll.dnd.yaml.MonsterEntry
+import com.yonatankarp.reroll.dnd.yaml.PregenEntry
+import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
+import com.yonatankarp.reroll.dnd.yaml.SpellEntry
+import com.yonatankarp.reroll.dnd.yaml.SubclassEntry
+import com.yonatankarp.reroll.dnd.yaml.UnplayedEntry
+import com.yonatankarp.reroll.kernel.content.ContentId
+
+/**
+ * The entries a run read, each kind by id in the order the content lists them, with what is found wrong as they are
+ * put together. Content one entry names is looked up here; what the rules do not play as what it is named for is
+ * found, and nothing is made in its place.
+ */
+internal class Shelf(entries: List<DndEntry>) {
+    val classes = LinkedHashMap<ContentId, ClassEntry>()
+    val subclasses = LinkedHashMap<ContentId, SubclassEntry>()
+    val backgrounds = LinkedHashMap<ContentId, BackgroundEntry>()
+    val equipment = LinkedHashMap<ContentId, EquipmentEntry>()
+    val features = LinkedHashMap<ContentId, FeatureEntry>()
+    val feats = LinkedHashMap<ContentId, FeatEntry>()
+    val species = LinkedHashMap<ContentId, SpeciesEntry>()
+    val spells = LinkedHashMap<ContentId, SpellEntry>()
+    val monsters = LinkedHashMap<ContentId, MonsterEntry>()
+    val pregens = LinkedHashMap<ContentId, PregenEntry>()
+
+    /** The entries of the kinds the rules do not play at all. */
+    val unplayed = mutableSetOf<ContentId>()
+
+    /** What is found wrong so far, in the order found. */
+    val findings = mutableListOf<Assembled.Finding>()
+
+    private val made = mutableMapOf<ContentId, Feature>()
+
+    init {
+        for (entry in entries) {
+            when (entry) {
+                is ClassEntry -> classes[entry.id] = entry
+                is SubclassEntry -> subclasses[entry.id] = entry
+                is BackgroundEntry -> backgrounds[entry.id] = entry
+                is EquipmentEntry -> equipment[entry.id] = entry
+                is FeatureEntry -> features[entry.id] = entry
+                is FeatEntry -> feats[entry.id] = entry
+                is SpeciesEntry -> species[entry.id] = entry
+                is SpellEntry -> spells[entry.id] = entry
+                is MonsterEntry -> monsters[entry.id] = entry
+                is PregenEntry -> pregens[entry.id] = entry
+                is UnplayedEntry -> unplayed += entry.id
+            }
+        }
+    }
+
+    /** Nothing, with [reference], named by [from] (the adventure when null), found not played as what it is named for. */
+    fun notPlayed(reference: ContentId, from: ContentId?): Nothing? =
+        null.also { findings += Assembled.Finding.NotPlayed(reference, from) }
+
+    /** The feature [id], which [from] names, made once and shared by all that name it. */
+    fun feature(id: ContentId, from: ContentId): Feature? =
+        features[id]?.let { entry -> made.getOrPut(id) { featureOf(entry) } } ?: notPlayed(id, from)
+
+    /** The spell [id] as the rules play it, or null when they do not play it yet; its pieces are told as it is read. */
+    fun playedSpell(id: ContentId): Spell? = spells[id]?.spell
+
+    // A feature's spells always prepared are those the rules play of the first level that gives any; the rules hold
+    // them for every level the feature is had at.
+    private fun featureOf(entry: FeatureEntry): Feature {
+        val prepared = entry.spells.minByOrNull { (level, _) -> level.value }?.value.orEmpty().mapNotNull(::playedSpell)
+        val passives = listOfNotNull(prepared.takeIf { it.isNotEmpty() }?.let(Passive::PreparedSpells)) + entry.passives
+        return Feature(Feature.Id(entry.id), entry.name, passives, entry.uses, entry.activations, entry.variants.values.toList())
+    }
+}

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.content
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 
 /**

@@ -162,6 +162,7 @@ classDiagram
         +scene: Function2#lt;Yaml?, String, Got#lt;SceneDraft#gt;#gt;$
         +text: String
         +textVariants: List#lt;Pair#lt;ConditionDraft, String#gt;#gt;
+        +title: String?
     }
     class `ScenePart`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
         +choices: List#lt;ChoicePart#lt;E, P, C#gt;#gt;
@@ -211,6 +212,7 @@ classDiagram
         +adventure: Adventure#lt;E, P, C, N#gt;
         +notPlayed: List#lt;StoryRead.NotPlayed#gt;
         +references: List#lt;ContentId#gt;
+        +scenes: List#lt;SceneDraft#gt;
     }
     class `StoryRead.Finding` {
         <<sealed interface>>
@@ -376,6 +378,7 @@ classDiagram
     `StoryDrafts` --> `SceneDraft` : scenes
     `StoryDrafts` --> `StoryRead.Finding` : findings
     `StoryDrafts` --> `VariantDraft` : variants
+    `StoryRead.Built` --> `SceneDraft` : scenes
     `StoryRead.Built` --> `StoryRead.NotPlayed` : notPlayed
     `StoryRead.Finding.AboveMax` --> `StoryFile` : file
     `StoryRead.Finding.BeatsTooHeavy` --> `StoryFile` : file

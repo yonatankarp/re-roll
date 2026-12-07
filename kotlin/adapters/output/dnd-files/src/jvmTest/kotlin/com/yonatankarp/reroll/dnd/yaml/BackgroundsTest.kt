@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.SAGE
 import com.yonatankarp.reroll.dnd.character.SOLDIER
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

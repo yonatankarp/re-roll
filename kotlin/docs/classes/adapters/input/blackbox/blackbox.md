@@ -83,6 +83,8 @@ classDiagram
         +decision: String?
         +details: Map#lt;Option.Id, String#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +log: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +playerDied: Boolean

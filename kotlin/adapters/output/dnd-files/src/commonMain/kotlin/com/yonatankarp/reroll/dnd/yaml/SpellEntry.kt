@@ -14,11 +14,8 @@ class SpellEntry(
     val level: Spell.Level,
     classes: List<ContentId>,
     val spell: Spell?,
-    notPlayed: List<NotPlayedYet>,
 ) : DndEntry {
     val classes: List<ContentId> = classes.toList()
-
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
 
     override val references: List<ContentId> get() = classes
 }

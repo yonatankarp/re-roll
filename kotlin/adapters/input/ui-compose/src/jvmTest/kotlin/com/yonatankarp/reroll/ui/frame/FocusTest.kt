@@ -11,6 +11,10 @@ import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.PARTY
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
+import com.yonatankarp.reroll.ui.table.ENDS_HERE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -86,6 +90,26 @@ class FocusTest {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val expected = listOf(SMALLER, LARGER, ABOUT, BACK, "Slow", "Steady", "Swift", "None", "Some", BEGIN)
+
+        // When
+        val actual = expected.map {
+            stepByKeyboard()
+            focusedLabel().joinToString()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the game screen the keyboard steps from the page to the party then each choice`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        val expected = listOf(PARTY, "1, Take the hill path", "2, $TURNING_HOME, $ENDS_HERE")
 
         // When
         val actual = expected.map {

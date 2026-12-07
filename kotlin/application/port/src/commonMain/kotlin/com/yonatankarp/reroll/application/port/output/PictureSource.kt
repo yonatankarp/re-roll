@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.application.port.output
 
-import com.yonatankarp.reroll.application.port.input.content.Picture
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 
 /** Where the content's pictures are read from. */
 interface PictureSource {

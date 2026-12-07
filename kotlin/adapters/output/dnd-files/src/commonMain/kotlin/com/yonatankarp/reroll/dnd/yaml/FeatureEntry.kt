@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * A feature as its file holds it: its [name], what it does all the time, the [uses] it counts, if any, the ways it can
- * be used on a turn and the variants a character picks one of, each in the order written, and the spells it always
- * gives from each level, by id.
+ * be used on a turn and the variants a character picks one of, by their ids, each in the order written, the spells it
+ * always gives from each level, by id, and whether it [follows] another feature's pick, so asks for none of its own.
  */
 class FeatureEntry(
     override val id: ContentId,
@@ -17,19 +17,17 @@ class FeatureEntry(
     passives: List<Passive>,
     val uses: Feature.Uses?,
     activations: List<Feature.Activation>,
-    variants: List<Feature.Variant>,
+    variants: Map<String, Feature.Variant>,
     spells: Map<Level, List<ContentId>>,
-    notPlayed: List<NotPlayedYet>,
+    val follows: Boolean,
 ) : DndEntry {
     val passives: List<Passive> = passives.toList()
 
     val activations: List<Feature.Activation> = activations.toList()
 
-    val variants: List<Feature.Variant> = variants.toList()
+    val variants: Map<String, Feature.Variant> = variants.toMap()
 
     val spells: Map<Level, List<ContentId>> = spells.mapValues { (_, ids) -> ids.toList() }
-
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
 
     override val references: List<ContentId> get() = spells.values.flatten()
 }

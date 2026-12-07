@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.application.port.input.content
+package com.yonatankarp.reroll.application.port.input.picture
 
 /** A picture of the content, such as an adventure's cover, read from where [invoke]'s path says it is. */
 interface ReadPicture {
