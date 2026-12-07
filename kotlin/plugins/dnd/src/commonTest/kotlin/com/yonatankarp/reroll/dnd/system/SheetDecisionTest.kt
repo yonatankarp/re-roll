@@ -123,7 +123,7 @@ class SheetDecisionTest {
         val expected = theSheetAfter(readyHero(ROGUE))
 
         // When
-        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=insight|stealth")
+        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=insight|acrobatics")
 
         // Then
         assertNotEquals(expected, actual)

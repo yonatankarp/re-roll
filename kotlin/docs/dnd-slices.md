@@ -4109,9 +4109,28 @@ outputs `mutate-dnd-d26-1.out` to `-5.out`, and `-6.out`, `-7.out` all again aft
   that offers nothing. D25a's level-ups now go through it, and the player's level-up decision gains which pick of the
   choice it is (`nth`: key `...:skills-1`, prompt "Choose a skill (2 of 4)."). Nothing in levels 2 and 3 asks a second
   pick, so D25a's decisions are unchanged.
-- Expertise is offered among the skills the character is proficient in and was not expert in at an earlier level, as
-  the TS offers it: a rogue's second expertise pick may repeat its first (seed `comp-27` takes Investigation twice).
-  Kept so the dice match; flagged to the coordinator as a TS bug to fix or keep.
+- Expertise is offered among the skills the character is proficient in and has no expertise in yet, the level's own
+  picks counted. Deliberately different from the TS, which counts only earlier levels' expertise, so a rogue's second
+  expertise pick may repeat its first (seed `comp-27` takes Investigation twice): a TS bug, fixed in Kotlin by the
+  owner's decision (follow-up "Kotlin dnd D26a1 follow-up: a skill can't take Expertise twice"); the TS fix is a
+  separate decision on main. The second pick now draws among one fewer, so every rogue companion's fifth pick draw
+  changes (`x/6` to `y/5`, the draws after it unchanged): with the halfling and the orc the seeds `comp-0`, `comp-2`,
+  `comp-4`, `comp-8`, `comp-10`, `comp-11`, `comp-14`, `comp-20`, `comp-22`, `comp-27`, `comp-30`, `comp-32`,
+  `comp-34`, `comp-36` and `five`; with every species also `comp-40`, `comp-41`, `comp-45`, `comp-47`, `comp-48`,
+  `comp-53`, `comp-58` and `comp-59`. The ready rogue's sheet (D26b) recommends Stealth and Acrobatics, no longer
+  Stealth twice, and its review offers 94 changes (105 with every species), the expertise swaps that repeated a skill
+  gone. Expected values from the same oracles run with the TS offer patched in memory only (`node --import
+  patch-expertise-once.mjs`, which also counts the level's picks of the same choice; repo TS untouched), into
+  `fix-exp-<oracle>-after.out`, `oracle-dnd-d26a1-expertise.ts`/`.out` (D26b's oracle with its two scripted expertise
+  changes moved to ones the fixed sheet offers: `insight|acrobatics`, and `insight|sleightOfHand` after the skill
+  change) and `oracle-dnd-d26a1-expertise-offer.ts`/`.out` (a rogue's second expertise offer with its first taken
+  first, in the middle and last). Only Expertise had the flaw: every other choice with a count (skills, cantrips,
+  spells, masteries, fighting styles, variants, origin choices) already counted the level's own picks. Tests: the
+  comp-0 and comp-27 rogues, the rogue draws in `CompanionDrawsTest` and `OriginDrawsTest`, three `OriginBuildTest`
+  rogues, the ready rogue in `ReadyHeroTest` and `SheetOriginTest`, its expertise swaps and option count in
+  `SheetOptionsTest`, and the two expertise changes in `SheetChangesTest` and `SheetDecisionTest` take the fixed values;
+  three new `LevelOffersTest` cases. Mutation (`mutate-dnd-d26a1-expertise.py`/`.out`): the control survives; the
+  exclusion removed, only earlier levels counted, and only the level's own counted are each killed.
 - The policy prefers the weapons it would start with for a mastery, and a feature's first variant. The TS prefers the
   variant that boosts cantrips for a class with cantrips, else one that doesn't; no played variant boosts cantrips, so
   that is always the first (Protector). The TS lists spells that work first and prefers them; every played spell works,
@@ -4206,7 +4225,7 @@ acolyte's feat made Skilled) into `oracle-dnd-d26a2-skilled-acolyte.out`, and `o
   fight until they play.
 - Not modelled: a Repeatable feat. Versatile never offers a feat taken again, where the TS offers Skilled again. No SRD
   background gives Skilled, so no companion meets it.
-- The TS bug D26a1 flagged stays matched: a rogue's second expertise may repeat its first.
+- The TS bug D26a1 flagged was kept here, then fixed in Kotlin by D26a1's follow-up (see D26a1's deviations).
 - Tests: 47 new in `OriginDrawsTest` (10), `OriginBuildTest` (8), `OriginOffersTest` (10), `OriginPolicyTest` (7),
   `InfernalLegacyTest` (3), `SpeciesTraitsTest` (8) and `DwarvenToughnessTest` (1), on a rulebook of all nine species
   (`THE_RULES_WITH_EVERY_SPECIES`) beside D26a1's two, whose tests and dice stay as they were. No SRD background's feat
@@ -4256,7 +4275,7 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
   each ability up then down by 1 within the table and budget with points), the background's other increases, and for
   each pick, the class's then the origin's, each other option its choice offered at its first pick
   (`pick:<slot>=<whole list>`). Every sheet TS's typed answers reach is reached by a chain of these. A ready rogue's
-  review offers 96 with the halfling and the orc, 107 with every species. A change not on offer is refused by the
+  review offers 96 with the halfling and the orc, 107 with every species (94 and 105 since D26a1's expertise follow-up). A change not on offer is refused by the
   decision, so TS's "ignores a change the rules don't allow" has no Kotlin case, and completion takes the scores and
   increase a draft holds as given (the TS re-checks them for typed answers).
 - Slot keys: a class choice's as the level-up decision keys it (`skills`, `weapon-mastery`, `variant:<feature>`); an

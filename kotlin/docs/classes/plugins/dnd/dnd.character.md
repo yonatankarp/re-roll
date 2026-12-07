@@ -46,7 +46,6 @@ classDiagram
         ~background: Background
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
-        ~earlierExpertise: Set#lt;Skill#gt;
         +expertise: Set#lt;Skill#gt;
         ~feats: List#lt;Feat#gt;
         +features: List#lt;Feature#gt;

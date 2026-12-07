@@ -183,7 +183,7 @@ class SheetOriginTest {
             listOf(
                 level(
                     ROGUE, skills(Acrobatics), skills(Perception), skills(Insight), skills(Persuasion),
-                    expertise(Stealth), expertise(Stealth), weaponMastery("rapier"), weaponMastery("light-crossbow"),
+                    expertise(Stealth), expertise(Acrobatics), weaponMastery("rapier"), weaponMastery("light-crossbow"),
                     lineage(DROW), skills(Survival), spellAbility(Wisdom),
                 ),
             ),

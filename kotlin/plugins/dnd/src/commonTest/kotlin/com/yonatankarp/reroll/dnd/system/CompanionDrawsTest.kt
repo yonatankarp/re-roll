@@ -8,9 +8,9 @@ import kotlin.test.assertEquals
 // first level asks, among what it prefers when any is on offer.
 class CompanionDrawsTest {
     @Test
-    fun `a rogue's skills draw among fewer each time, its expertise among the same six, its masteries among those it starts with`() {
+    fun `a rogue's skills draw among fewer each time, its expertise too, its masteries among those it starts with`() {
         // Given
-        val expected = rollsOf("2/4 1/2 0/4 0/1 0/1 0/1 0/1 0/1 0/1 8/9 5/8 1/7 5/6 4/6 1/6 0/2 0/1")
+        val expected = rollsOf("2/4 1/2 0/4 0/1 0/1 0/1 0/1 0/1 0/1 8/9 5/8 1/7 5/6 4/6 0/5 0/2 0/1")
 
         // When
         val actual = drawsMakingTheAllyOn("comp-0")

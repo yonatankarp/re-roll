@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * What [choice] offers this character as it goes up to [level] of [characterClass], in the order offered, every answer
  * given so far counted, those of the level too: the class's subclasses; the cantrips of its list, or its spells from
  * level 1 to the highest it has a slot for at that level, the character hasn't answered already; the skills of the
- * choice it isn't proficient in, or for expertise, those it is proficient in and was not expert in at an earlier level;
+ * choice it isn't proficient in, or for expertise, those it is proficient in and has no expertise in yet, at any level;
  * the [weapons] the class is proficient with whose mastery it hasn't taken; the choice's fighting styles it hasn't
  * taken; or the feature's variants it hasn't picked. An offer can be empty, and the choice is then passed over.
  */
@@ -31,7 +31,7 @@ fun CharacterBuild.offered(
                 .map(Pick::LearnedSpell)
         }
         is CharacterClass.Choice.Skills -> choice.from.filter { it !in skills }.map(Pick::Proficiency)
-        is CharacterClass.Choice.Expertise -> choice.from.filter { it in skills && it !in earlierExpertise }
+        is CharacterClass.Choice.Expertise -> choice.from.filter { it in skills && it !in expertise }
             .map(Pick::Expertise)
         is CharacterClass.Choice.WeaponMastery -> weapons
             .filter { (item, weapon) -> characterClass.weaponTraining.covers(weapon) && item !in masteredWeapons }

@@ -237,18 +237,6 @@ class CharacterBuild private constructor(
         get() = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.lineage } })
             .flatMap { it.passives }.flatMap { it.preparedSpells }.map { it.id }.toSet()
 
-    /** The skills answered with expertise at every level but the last. */
-    internal val earlierExpertise: Set<Skill> = levels.dropLast(1).flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.Expertise -> answer.values
-                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
-                -> emptySet()
-            }
-        }
-    }.toSet()
-
     /** The weapons whose mastery property the character can use, answered at any level. */
     val masteredWeapons: Set<ContentId> = levels.flatMap { entry ->
         entry.answers.flatMap { answer ->

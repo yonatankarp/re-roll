@@ -126,7 +126,7 @@ class CharacterClass(
             override fun toString(): String = "Skills($count of $from)"
         }
 
-        /** Expertise in skills of [from] the character is proficient in and was not expert in at an earlier level. */
+        /** Expertise in skills of [from] the character is proficient in and has no expertise in yet. */
         class Expertise(override val count: Int, from: List<Skill>) : Choice {
             val from: List<Skill> = from.toList()
 
