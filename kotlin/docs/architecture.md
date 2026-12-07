@@ -1277,12 +1277,13 @@ dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, 
               kernel.version
 dnd.view -> application.port.input.shown, application.port.output, dnd.state, dnd.system, dnd.view.choice, dnd.view.line,
             dnd.view.sheet, dnd.view.words, kernel.actor, kernel.event, run.turn
-dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
-                   dnd.system, dnd.view.words, kernel.actor, kernel.decision, run.turn
+dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
+                   dnd.feature, dnd.formula, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words, kernel.actor,
+                   kernel.decision, run.turn
 dnd.view.line -> dnd.state, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
 dnd.view.sheet -> application.port.input.shown, dnd.character, dnd.state, dnd.system, dnd.view.words, kernel.actor
-dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.fog, dnd.state, dnd.system, dnd.treasure,
-                  kernel.actor, kernel.content
+dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.fog, dnd.state, dnd.system,
+                  dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
             dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression,
             dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,

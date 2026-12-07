@@ -5255,6 +5255,56 @@ offered with no class (`with no class to make a ready hero of only the pregens a
 hero with no hit die left and gear to put on may finish or change gear`). One is equivalent: putting back the
 `?: label` fallback changes nothing while every option has words, which `AskedWords`' size check makes sure of.
 
+Deviations (D29d1c as built, each option's small print):
+- The view words each option of a grouped turn's small print in `choice/SmallPrint.kt`: an attack's bonus to hit and
+  its damage, each part's dice and bonus for the creature and its type ("+5 to hit, 1d8+3 slashing damage on a hit."),
+  a save's DC, ability and damage ("DC 13 DEX save, 1d8 radiant damage on a failure."), "No roll needed." or an
+  automatic spell's damage ("1d4+1 force damage, no roll."), then what each higher slot adds, then the content's own
+  text, each a paragraph; and the fixed words of Dash, Disengage, Dodge, Hide, Search, Study, every Help (an ally's
+  check and stabilizing too), Grapple, Shove, standing up and the off-hand attack. A tactic taken with a Bonus Action,
+  shaking an ally, an escape, moving, picking up, fleeing, a death save and ending the turn have none, as in the old
+  game. A plain list has none: the old game also gave a quick question's known actions their small print, but no
+  decision of the rules but a turn offers an action (an opportunity attack is taken by the rules, not asked).
+- The text lookup is `ContentWords.text(entry)`, the entry's rules text, null for an entry with none (every shipped
+  weapon). A weapon's text is shown when it has one, as the old lookup did. Headless's `LibraryWords` (D30a) answers it
+  with null for now, as `dnd-files` does not read an entry's `text` yet; owed below.
+- Numbers are the action's at the spell's own level, a higher slot's option showing the same as the spell's own, as the
+  old game did: the creature's known action for an attack (a cantrip's tier included), `saveDamageOf` for a save
+  cantrip's tier, the caster's spell save DC.
+- Read from `plugins/dnd`, made public for the view (reads only): `Actor.knownActions`, `Actor.numbers` (whose
+  `spellSaveDc` is the DC), `Actor.saveDamageOf` (a save cantrip's damage at the caster's tier), the spell attack's
+  `upcast` dice, `Healing.upcast`, `Feature.Id.content`, and on `Amount` two new reads, `diceFor` and `bonusFor`, the
+  dice and bonus it comes to for a creature, which `Rolled`'s rolling now goes through (`AmountReadTest`, 6).
+- A healing spell's higher slot: the old game said "Each slot level above 1 adds 2d4 damage." of Healing Word and Cure
+  Wounds. The view says "adds 2d4 healing". This is a deliberate difference, a fixed bug.
+- A feature's text: the old lookup asked for the feature's id with its activation's place still on it
+  ("srd52:feature/second-wind:0"), found nothing, and showed only "No roll needed.". The view shows the feature's own
+  text after its numbers. This is a deliberate difference, a fixed bug. Divine Spark at a foe is "DC 14 CON save, 1d8+3
+  radiant damage on a failure, half on a success." as in the old game.
+- Aid: the old game said "Each slot level above 2 adds 5 to its number."; the rules don't play Aid's higher slots, so
+  the view says nothing of them. The old game's other upcast words (a radius, durations, slots at given levels, every
+  so many levels, initial damage, Hit Point Dice) belong to spells the rules don't play and are not ported.
+- A negative bonus is written "-1", as the old game did; no shipped character reaches one, so no test shows it.
+
+Oracle: `<scratchpad>/d29d/oracle-dnd-d29d.out` (D29d1's four fights, whose details the old game already printed), and
+in `<scratchpad>/d29d1c/`: `oracle-dnd-d29d1c.ts` (each pregen's first turn at the roadside), `oracle-dnd-d29d1c-turns.ts`
+(made-up turns of the fighter's: every tactic, a potion, a quick question), `oracle-dnd-d29d1c-spells.ts` (made-up turns
+of the cleric and wizard at levels 1, 5, 11 and 17, their builds grown by levels with no answers, as the Kotlin
+pregens' are to the fifth but the wizard's Strength increase, which no tested number reads), `probe-feature.ts` (Divine
+Spark's ways at a foe) and `texts.ts` (the shipped texts, generated into `ShippedTexts.kt`). A throwaway test dumped
+the view's details over the four fights (`kotlin-fights.out`), and `compare.py` (`compare.out`) checked all 1146
+options the old game also offered against the oracle, with the two fixes above applied to the old text: no difference.
+
+Tests (`adapters/output/dnd-view`, 26 new): `AttackSmallPrintTest` (6), `SpellSmallPrintTest` (9),
+`FeatureSmallPrintTest` (2), `TacticSmallPrintTest` (9); `ShownFightChoicesTest` now expects the cleric's first turn and
+a goblin's with their small print. In `plugins/dnd`, `AmountReadTest` (6).
+
+Mutation: `<scratchpad>/d29d1c/mutate-dnd-d29d1c.py` (`mutants.out`), 37 mutants and a control, each run alone against
+the slice's own test classes (the `Amount` ones against the amount tests). 34 were killed at once. One lived and is
+killed by a new test (a weapon's own text dropped: `a weapon with rules text of its own shows it under its numbers`);
+one did not compile and was rewritten, then killed. One is equivalent: putting a healing spell's dice before its added
+targets changes nothing, as no spell the rules play both heals and adds targets.
+
 D29d2, the difficulty: no code. `DndSystem` already declares `difficulty` with Story, Normal and Hard, the old labels,
 Normal by default. Owed to U10, when `detail` exists and the setup screen reads it: each option's words, from the old
 setting ("Your party takes a third of the damage, less in a fight far beyond it, and you can undo your last choice. For
@@ -5264,13 +5314,8 @@ undo, and the variant rules the old setup listed after it.
 
 Owed by later slices (from D29d1):
 - D29d1b: done, see its Deviations above.
-- D29d1c (proposed, split from D29d1b): each option's small print, through a text lookup in `ContentWords` built per run
-  from the content in D30. It covers an action's numbers (to hit, damage dice and type, a save's DC, a cantrip's tier),
-  what a higher slot adds, the content's text, and the fixed words of each tactic, on the grouped turn only, a plain
-  list keeping none, as the old game did. It also fixes the old "adds 2d4 damage" said of a healing spell's higher
-  slot, and the feature text the old lookup never found (its id kept ":0"). It needs public reads of the rules'
-  known actions, the spell save DC and the cantrip tier, and `ShownFightChoicesTest` and `TurnWordsTest` to expect
-  the oracle's details.
+- D29d1c: done, see its Deviations above. Owed from it: `dnd-files` reads the rules `text` of spell, feature and
+  equipment entries, and headless's `LibraryWords.text` answers from it, so the played game shows the small print's text.
 - D29d3: the creatures an aimed area catches (`AimArea.Aim`, from D29d1b), and optional, append-only fields on
   `RollReported` (what was rolled), `Damaged` (the damage type), `BudgetSpent`
   (the reaction's name), `CharacterChosen` (the pregen's id) and `DeathSaveRolled` (the natural roll), with their

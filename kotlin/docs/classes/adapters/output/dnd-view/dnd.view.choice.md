@@ -32,6 +32,9 @@ classDiagram
         +of(choice: TurnChoice, level: Function1#lt;Spell.Id, Spell.Level#gt;)$ Heading
         +title: String
     }
+    class `SmallPrint` {
+        +of(choice: TurnChoice) String?
+    }
     class `TurnWords` {
         +of(choice: TurnChoice) String
     }

@@ -48,7 +48,7 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
 }
 
 /** The actions it knows: its character's with its gear at hand, or its stat block's. */
-internal fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
+fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
     character(rulebook)?.actions ?: statBlock(rulebook).stats().actions
 
 /**
@@ -106,7 +106,7 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */
-internal fun Actor.numbers(rulebook: Rulebook): Numbers {
+fun Actor.numbers(rulebook: Rulebook): Numbers {
     val character = character(rulebook) ?: return statBlock(rulebook).stats()
     val build = checkNotNull(build)
     return object : Numbers {

@@ -17,16 +17,18 @@ import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.spells
+import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
- * A decision's options as the player sees them: a full turn in a fight grouped under headings, anything else one plain
- * list, each option in the words of what it does and naming who and what it is about.
+ * A decision's options as the player sees them: a full turn in a fight grouped under headings, each option with its
+ * small print, anything else one plain list, each option in the words of what it does and naming who and what it is
+ * about.
  */
-internal class Choices(private val rulebook: Rulebook, private val names: Names) {
+internal class Choices(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> = when (pending) {
         is Pending.OfStory -> plain(pending.decision.options.map { it.id to it.label })
         is Pending.OfSystem -> ofSystem(pending.decision, state)
@@ -73,8 +75,11 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names)
         if (turn.choices.none(Heading::isAction)) return null
         val levels = actor.spells(rulebook).associate { it.id to it.level }
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
-        return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }
-            .map { (heading, chosen) -> ChoiceGroup(heading.title, chosen.map(::choice)) }
+        val print = SmallPrint(rulebook, words, actor)
+        val details = turn.choices.associate { it.option.id to print.of(it) }
+        return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }.map { (heading, chosen) ->
+            ChoiceGroup(heading.title, chosen.map { (id, label) -> ChoiceGroup.Choice(id, label, details.getValue(id)) })
+        }
     }
 
     private fun plain(options: List<Pair<Option.Id, String>>): List<ChoiceGroup> =

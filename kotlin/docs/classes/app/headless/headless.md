@@ -20,6 +20,7 @@ classDiagram
     class `LibraryWords` {
         +hero(pregen: Pregen.Id) String?
         +name(entry: ContentId) String?
+        +text(entry: ContentId) String?
     }
     class `NumberedSeeds` {
         +next() Seed
