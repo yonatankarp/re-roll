@@ -122,6 +122,38 @@ class ContentPrecedenceTest {
     }
 
     @Test
+    fun `a plugin the adventure's precedence names that is installed but outside the run is told`() {
+        // Given
+        val storage = aShelfOfBooks(taleSays = "precedence: [other]\n") {
+            plugin("plugins/rules/other")
+        }
+        val expected = listOf(Issue("tale", null, "precedence names \"other\", which this run doesn't load"))
+
+        // When
+        val actual = storage.read("tale").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an entry that plays as another is listed in its place among its plugin's entries`() {
+        // Given
+        val storage = aShelfOfBooks {
+            file("plugins/adventures/tale/foes/a.yaml", "- { id: tale:foe/twin, playsAs: zed:foe/m }\n")
+        }
+        val expected = listOf(
+            "tale:foe/twin", "tale:trick/x", "tale:trick/y", "amber:trick/c", "amber:trick/z", "zed:foe/m", "zed:trick/a",
+        )
+
+        // When
+        val actual = storage.read("tale").entryIds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `what is wrong with the precedence is told before what reading the files finds`() {
         // Given
         val storage = aShelfOfBooks(zedSays = "precedence: []\n") {

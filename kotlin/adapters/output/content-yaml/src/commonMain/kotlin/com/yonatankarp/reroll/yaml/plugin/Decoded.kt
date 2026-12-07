@@ -4,7 +4,8 @@ package com.yonatankarp.reroll.yaml.plugin
 sealed interface Decoded<out T> {
     /**
      * The [value] the system plays, and each piece of what was written that it reads and does not play yet, in the
-     * order the system found them, each at its place in the value. Those pieces are told, and refuse nothing.
+     * order the system found them, each at its place in the value. Those pieces are told, and refuse nothing; a part
+     * of a story the system cannot play at all is [Refused], never read as something else in its place.
      */
     class Read<out T>(val value: T, notPlayed: List<NotPlayedYet> = emptyList()) : Decoded<T> {
         val notPlayed: List<NotPlayedYet> = notPlayed.toList()

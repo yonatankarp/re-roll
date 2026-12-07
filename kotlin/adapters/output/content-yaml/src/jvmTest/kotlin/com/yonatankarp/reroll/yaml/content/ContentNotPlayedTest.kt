@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.yaml.adventure.anAdventure
 import com.yonatankarp.reroll.yaml.adventure.read
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // What the rule system reads and does not play yet is told with the content, at its place in its file, and refuses
 // nothing. The d6 stand-ins tell a foe's menace, and a key `later` in any of the system's parts of a story.
@@ -138,6 +139,62 @@ class ContentNotPlayedTest {
 
         // When
         val actual = storage.read().notPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a piece of the story is told of the adventure's plugin and file whatever plugin loads first`() {
+        // Given
+        val storage = aShelfOfBooks {
+            file(
+                "plugins/adventures/tale/scenes.yaml",
+                "- id: start\n  text: S\n  choices:\n" +
+                    "    - { label: Roll, check: { risk: low, later: 1 }, results: { notMiss: [{ kind: goto, scene: end }], " +
+                    "miss: [{ kind: goto, scene: end }] } }\n" +
+                    "- { id: end, text: E }\n",
+            )
+        }
+        val expected = listOf(
+            notPlayed("zed", "plugins/rules/zed/foes/a.yaml", "0.menace", "menace"),
+            notPlayed("tale", "plugins/adventures/tale/scenes.yaml", "start.check.later", "later"),
+        )
+
+        // When
+        val actual = storage.read("tale").notPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a piece of the system's predicate in a beat is told in the beats file`() {
+        // Given
+        val storage = anAdventure(
+            mapOf(
+                "beats.yaml" to "- { id: b, scene: start, when: { kind: system, predicate: 'd6:hasLuck', " +
+                    "args: { atLeast: 1, later: 1 } } }\n",
+            ),
+        )
+        val expected = listOf(notPlayed("a", "$A/beats.yaml", "d6:hasLuck.later", "later"))
+
+        // When
+        val actual = storage.read().notPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a piece not played yet cannot go unnamed`() {
+        // Given
+        val expected = "A piece not played yet is named"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Content.NotPlayed(PluginId.of("a"), "$A/scenes.yaml", "start.check", " ")
+        }.message
 
         // Then
         assertEquals(expected, actual)

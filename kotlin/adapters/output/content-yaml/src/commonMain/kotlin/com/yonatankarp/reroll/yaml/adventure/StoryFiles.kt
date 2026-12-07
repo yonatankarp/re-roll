@@ -10,7 +10,9 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 /**
  * What a rule system supplies for its parts of an adventure to be read from YAML files: its own effects, predicates,
  * checks and encounters. Each is asked once for each part the story files hold, of the story's parts that read well.
- * A flaw is at its place inside the part; the adapter says where the part is.
+ * A flaw is at its place inside the part; the adapter says where the part is. A part the system cannot play at all is
+ * refused, never read as something else in its place, so the adventure plays as written or not at all; only a piece
+ * of a part whose rest plays as written is told as not played yet.
  */
 interface StoryFiles<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter> {
     /** The system's effect called [name], with [args] as written, or null when the system has no such effect. */

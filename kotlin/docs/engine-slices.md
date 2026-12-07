@@ -10095,7 +10095,9 @@ not play yet, and a way to build a system's content from what a run loaded. Unti
 and a read dropped an unplayed piece unseen. `Library` answered for one id only, `Content.Read` could not list its
 entries, and `YamlContentSource` handed its table an adventure and nothing of its run. The owner's standing rule
 (rule 5): content the game cannot play yet is reported as a typed `NotPlayedYet` finding, the burn-down list of later
-rule families, never a failure and never silently dropped.
+rule families, never a failure and never silently dropped. That holds for library entries and for pieces of a part
+whose rest plays as written; a story part the system cannot play at all is refused, since nothing may play in place of
+what the content says (the validator round, below).
 
 Two commits: the interface, with d6 using it and its tests (pushed first, so the D&D track could code against it),
 then these docs and the mutation round. Nothing in the domain, the application or the kernel changes.
@@ -10145,11 +10147,13 @@ How it reads:
 
 - **A piece not played yet** is `NotPlayedYet(at, piece)`: the content's own word for it (a key, as `weightLb`, or a
   value of a closed set, as a weapon's `heavy`), at its place in the value the system was handed, "" for all of it. A
-  system gives it with the value it plays: `Decoded.Read(value, notPlayed)`. Nothing refuses for it.
+  system gives it with the value it plays: `Decoded.Read(value, notPlayed)`. A piece refuses nothing; a story part
+  the system cannot play at all is no piece, and is `Decoded.Refused`.
 - **Placed in its file.** `Content.NotPlayed` is the piece where its author finds it: an entry's at its item's index
   (`3.levels.0`, as `Told.Malformed` places a flaw); a story part's as its refusal is placed: an effect or predicate
   under its name (`d6:gainLuck.later`), a check under `scene.check` (`start.check.later`), an encounter under its index
-  in `encounters.yaml` (`1.later`).
+  in `encounters.yaml` (`1.later`). A twin's piece that it inherits from the entry it plays as is told at the twin's
+  own item, at a key its author did not write.
 - **The order told**: plugin by plugin as they load; each one's entries file by file and item by item; then its
   adventure's story, in the order the system is asked for its parts (what happens away from the scenes, the
   encounters, the beats, then scene by scene, a choice's condition before its effects and its check); then the
@@ -10168,7 +10172,8 @@ How it reads:
   reading the files finds.
 - **The table** is handed the adventure, its id and the run's `Content.Read`, and gives `Opened`: `Ready(table)`,
   kept for every later opening, or `Refused(issues)`, for what the system finds wrong with the content (D&D's
-  `NoPregen`), read again each time the adventure is opened.
+  `NoPregen`, or an encounter that names an entry the system does not play), read again each time the adventure is
+  opened.
 
 ### Decisions
 
@@ -10180,8 +10185,13 @@ How it reads:
    `yaml.content`; rule 5 keeps them out of the port until a screen or a use case reads them. When one does (a
    "not played yet" list in the UI), the port gains a type of its own and this adapter maps to it.
 2. **One channel, no third outcome.** `Decoded` stays two outcomes; `Read` carries the pieces. A third,
-   "not played at all", would put rule semantics in the engine (what an unplayed predicate holds, what an unplayed
-   check rolls). A part not played at all is the system's own stand-in value with a piece at `""`.
+   "not played at all", is not needed: a story part the system cannot play at all (an effect, a predicate, a check or
+   an encounter) is `Decoded.Refused`, as D29b3 does, so the run does not open and its author reads why. Nothing
+   plays in its place: a stand-in that played would change the adventure (the owner's rule: never change what the
+   content says), and its only trace would be a note nothing reads. The notes channel is for library entries and for
+   the pieces of a part whose rest plays as written, never for a whole story part. Leaving unplayed library entries
+   out of what plays is the rule system's rulebook builder's, handed `entries` and `notPlayed` by the table callback,
+   which refuses (`Opened.Refused`) when, say, an encounter names an entry that does not play.
 3. **Entries by id, not by file.** The brief said "plugin precedence, then file order". The TS loader's
    `contentIds()` sorts by the owner's place in the precedence, then by `compareText` of the id (code units, as
    Kotlin's `String.compareTo`), and leaves out every replaced id; D&D's own D29b text asks for the same ("each
@@ -10212,18 +10222,21 @@ How it reads:
 system ranking zed first and one ranking tale last; a rules plugin's empty precedence; rules precedences and an
 unloaded name together; a precedence issue with a file's, with the scan's and with a duplicate id; a chain that loads
 out of id order; a run of a rules plugin; and the shipped d6 runs of goblin-ambush
-and haunted-house: `registry.precedence`, `registry.contentIds()` or the issues.
+and haunted-house: `registry.precedence`, `registry.contentIds()` or the issues. The validator round added two rows:
+tale's precedence naming `other`, installed and outside the run (`precedence-names-installed-outside-run`), and a twin
+of tale's playing as zed's foe (`twin-in-entries`).
 
 ### Tests
 
-- `ContentPrecedenceTest` (11): the adventure's entries first, then each book's by id, none replaced; the books the
+- `ContentPrecedenceTest` (13): the adventure's entries first, then each book's by id, none replaced; the books the
   adventure names next, in its order; a book named twice where first named; the system's rank; the adventure first
   whatever its rank; the rest by id whatever order they load in; a run of a rules plugin puts none first; a rules
-  plugin's precedence told, an empty one too; rules plugins' then unloaded names; the precedence's issues before a
-  file's and before the library's.
-- `ContentNotPlayedTest` (6): an entry's piece at its place; plugin by plugin, file by file, item by item; a twin's
+  plugin's precedence told, an empty one too; rules plugins' then unloaded names; a name installed but outside the
+  run told; a twin listed in its place; the precedence's issues before a file's and before the library's.
+- `ContentNotPlayedTest` (9): an entry's piece at its place; plugin by plugin, file by file, item by item; a twin's
   after every plugin's own; a predicate's, an effect's and a check's in the order asked; an encounter's at its index
-  before its outcome's effects; the story's after its plugin's entries'.
+  before its outcome's effects; the story's after its plugin's entries'; the story's of the adventure's plugin when
+  another loads first; a beat's predicate's in `beats.yaml`; an unnamed piece refused.
 - `TableContentTest` (3): the table handed the entries by precedence and the pieces; a refusal of the table told; a
   refused adventure read and handed again.
 - `NotPlayedYetTest` (4), `DecodedTest` (+2), `ManifestKeptTest` (+3, the old "precedence not kept" test split).
@@ -10237,11 +10250,14 @@ and haunted-house: `registry.precedence`, `registry.contentIds()` or the issues.
   `require`. `DndEntry`'s own `notPlayed` list goes: `DndFiles.entry` returns
   `Decoded.Read(entry, found.notPlayed)` and the adapter places each piece in its file.
 - An `UnplayedEntry` that stands for a whole folder or entry not played gives its value and
-  `NotPlayedYet("", "<kind>")`, as now, through `Decoded.Read`.
-- D29b3's workaround ends: an unplayed story piece is no longer refused with `InvalidInput`. `effect`, `predicate`,
-  `check` and `encounter` return `Decoded.Read(standIn, listOf(NotPlayedYet(at, piece)))`; a wholly unplayed check or
-  effect is D&D's own stand-in value (one that plays as nothing) with a piece at `""`, which is placed as
-  `scene.check` or under the effect's name. Which stand-in is safe to play is D&D's to decide.
+  `NotPlayedYet("", "<kind>")`, as now, through `Decoded.Read`. It is a library entry, not a story part, and plays
+  nothing: D29b2's rulebook builder leaves it out of what plays, and refuses the run (`Opened.Refused`) when an
+  encounter or anything else the adventure plays names it.
+- D29b3's refusal stays: a story part D&D cannot play at all (an `effect`, a `predicate`, a `check` or an
+  `encounter`) is `Decoded.Refused`, so the run does not open and the author reads why. None is read as a stand-in
+  value that plays in its place, which would change the adventure. Only a part whose rest plays as written returns
+  `Decoded.Read(part, listOf(NotPlayedYet(at, piece)))` for what it leaves unplayed (a key D&D reads and does not
+  play yet), placed under the effect's or predicate's name, as `scene.check`, or at the encounter's index.
 - `override fun rank(plugin: PluginId): Int = precedence(plugin)` in `DndFiles`, D29a's `dnd.system.precedence`: the
   books after the adventure and what it names go by that rank, then by id.
 - D29b2 wires D&D as headless wires d6, with the content:
@@ -10256,7 +10272,8 @@ and haunted-house: `registry.precedence`, `registry.contentIds()` or the issues.
   ```
 
   `content.notPlayed` is the burn-down list, each with its plugin, file, place and piece; D29b2 decides where it is
-  shown (logged, counted, or later `check-pack`). `content.library.entry(id)` still follows replacements for a lookup
+  shown (logged, counted, or later `check-pack`). `Rulebook.of` is where an entry that plays nothing is left out, and
+  where the run is refused when the adventure needs one. `content.library.entry(id)` still follows replacements for a lookup
   by id. A manifest's `precedence:` is kept and applied; nothing more is owed by the engine for the order.
 - `Content.Read`'s constructor stays internal: tests build one by reading a storage through `readContent`, as D29b1a's
   tests already do.
@@ -10284,3 +10301,36 @@ not told; a named plugin ignored; the adventure not first; the played plugin of 
 dropped and deduplicated; the scan's precedence dropped; a ready table not kept; a table's refusal not passed on; d6's
 menace not told, and told unchecked.
 
+
+### Validator round
+
+The validator passed the order and the issues against the old loader in 17 scenarios, where the pieces are placed,
+the table callback (a refusal never kept), the boundaries (domain, application and plugins untouched) and a fresh
+full check, and found:
+
+- **Five mutants lived**, each now killed by a new test (the reruns in
+  `/private/tmp/claude-501/s/881077021664/scratchpad/seams/vr-mutate.py`, results in `vr-mutate.out`, each a failing
+  test and not a compile error):
+  - a named plugin checked against the catalog rather than the run (`a plugin the adventure's precedence names that is
+    installed but outside the run is told`, oracle row `precedence-names-installed-outside-run`);
+  - twins left out of `entries` (`an entry that plays as another is listed in its place among its plugin's entries`,
+    oracle row `twin-in-entries`); a book's copy of an SRD entry is a twin, so D&D's rulebook depends on it;
+  - a story's pieces told of the run's first plugin (`a piece of the story is told of the adventure's plugin and file
+    whatever plugin loads first`);
+  - a predicate's piece told in `scenes.yaml` wherever it is (`a piece of the system's predicate in a beat is told in
+    the beats file`);
+  - `Content.NotPlayed`'s `require` dropped (`a piece not played yet cannot go unnamed`). It stays: the data class's
+    constructor and `copy` are public, so rule 2 needs it even though `NotPlayedYet` checks the piece first.
+
+  The two story tests have no oracle row: the old loader has no notes channel, so their expected values come from
+  the placement this section sets.
+- **Stand-ins contradicted the owner's rule.** Decision 2 and the D&D notes said a story part the system does not play
+  at all is read as the system's stand-in value with a piece. A stand-in that plays changes the adventure, and its only
+  trace is a note nothing reads. Rewritten: such a part is `Decoded.Refused`, as D29b3 does, and the run does not
+  open; the notes channel is for library entries and for pieces of a part whose rest plays as written; leaving
+  unplayed entries out of what plays is the rule system's rulebook builder's, which may refuse the run through the
+  table callback's `Opened.Refused`. Decision 2, "How it reads", "The table", "For the D&D track", `architecture.md`,
+  `kotlin/CLAUDE.md` and the KDoc of `StoryFiles`, `Decoded.Read` and `NotPlayedYet` say so. No code changes: the
+  adapter never asked for a stand-in, and it does not police a story part's piece at `""`; the contract is the
+  system's, in `StoryFiles`' KDoc.
+- **A twin's pieces point at keys nobody wrote.** "Placed in its file" now says so.
