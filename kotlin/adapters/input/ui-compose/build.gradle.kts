@@ -1,0 +1,58 @@
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.kotlin.compose)
+    // The navigation library's typed routes are @Serializable classes.
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.roborazzi)
+}
+
+kotlin {
+    jvmToolchain(libs.versions.jdk.get().toInt())
+    // Every line of the UI is shared code in commonMain. The desktop is the JVM target; Android is compiled as a check
+    // that nothing desktop-only creeps in. An iOS target is added beside them, with no file moved.
+    jvm()
+    android {
+        namespace = "com.yonatankarp.reroll.ui"
+        // Compose Multiplatform 1.13 compiles against Android 37.1; 24 is the oldest Android it runs on.
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
+        minSdk = 24
+    }
+    sourceSets {
+        commonMain.dependencies {
+            // The UI drives the game through the application's use cases, and reads only their ports.
+            api(project(":application:port"))
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.material3.adaptive)
+            implementation(libs.navigation.compose)
+            // The platform's back (a gesture, the Back button, Esc on desktop), which a drawer answers before the screens.
+            implementation(libs.navigationevent.compose)
+        }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            // The real ListAdventures over a fake ContentSource. Main code reads the ports alone.
+            implementation(project(":application:usecase"))
+            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.ui.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.roborazzi.compose.desktop)
+        }
+    }
+}
+
+compose.resources {
+    // Outside every package a main source declares, so the generated accessors give the package graph no edge.
+    packageOfResClass = "com.yonatankarp.reroll.ui.look.resources"
+}
+
+tasks.withType<Test> { useJUnitPlatform() }
+
+// The Android compile check runs with every check, though Android has no tests of its own.
+tasks.named("check") { dependsOn("compileAndroidMain") }

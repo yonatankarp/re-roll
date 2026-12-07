@@ -139,7 +139,16 @@
 //                     (./gradlew :app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
 //                     d6, so it is a harness and never ships. Depends on application/usecase, the file adapters and
 //                     the save adapter, both drivers and fixtures/system-d6-files.
-//   adapters/input    To come: the Compose UI.
+//   adapters/input/ui-compose
+//                     Driving adapter: the Compose Multiplatform UI, all of it shared code in commonMain, built for the
+//                     desktop (JVM) and compiled for Android as a check that nothing desktop-only creeps in.
+//                     look: the Player's Handbook page over Material 3, its palette, the Solbera fonts (CC BY-SA 4.0,
+//                     credited in About), its type, a button that darkens when pressed in place of Material's ripple.
+//                     frame: the leather bar with the text size and About, the screens moved between by the navigation
+//                     library by typed routes, the platform's back going back a screen, the window's width class
+//                     (phone, tablet, desktop), a drawer (a sheet from below on a phone) and a confirmation.
+//                     shelf: the menu's shelf of adventures, listed by ListAdventures, its state held by a holder.
+//                     Depends on application/port; kotlinx-serialization is its own, for the routes.
 // To come, in this order, each with the tests that prove it:
 //   app/desktop       Compose Multiplatform UI, and the composition root of the game that ships.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
@@ -151,10 +160,16 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenCentral()
+        // The Android Gradle plugin, for the UI's Android compile check.
+        google()
     }
 }
 dependencyResolutionManagement {
-    repositories { mavenCentral() }
+    repositories {
+        mavenCentral()
+        // The AndroidX libraries the UI's Android target compiles against.
+        google()
+    }
 }
 rootProject.name = "re-roll"
 include(":domain:kernel")
@@ -167,6 +182,7 @@ include(":adapters:output:save")
 include(":adapters:output:save-json")
 include(":adapters:input:bot")
 include(":adapters:input:blackbox")
+include(":adapters:input:ui-compose")
 include(":plugins:dnd")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")

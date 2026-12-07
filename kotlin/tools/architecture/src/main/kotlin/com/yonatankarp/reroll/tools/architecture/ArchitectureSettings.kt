@@ -117,6 +117,7 @@ val architectureSettings = Settings(
         "adapters/output/save-json" to "Saves written as JSON files",
         "adapters/input/bot" to "The random bot",
         "adapters/input/blackbox" to "The black box: a case's commands played",
+        "adapters/input/ui-compose" to "The Compose UI: the look, the frame and the screens",
         "app/headless" to "The headless game: d6 wired, the bot's command line",
         "plugins/dnd" to "The D&D 5.5e rule system",
         "fixtures/system-d6" to "The d6 rule system for tests",
@@ -132,6 +133,8 @@ val architectureSettings = Settings(
         Regex("""entries: EnumEntries<.*>"""),
         Regex("""values\(\): Array<.*>"""),
         Regex("""valueOf\(value: String\): .*"""),
+        // What the serialization plugin writes for a @Serializable class, such as a UI route.
+        Regex("""serializer\(\): KSerializer<.*>"""),
     ),
     hiddenVisibilities = setOf(KVisibility.PRIVATE),
     foldValueClasses = true,

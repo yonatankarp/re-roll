@@ -784,10 +784,10 @@ Kotlin version (`2.5.0`, published), Roborazzi desktop `1.81.0`. U0's first act 
 repository's Kotlin and JDK 21; if they do not build together, U0 records the versions that do. No view-model library
 (decision 3); the navigation library is decision 4's.
 
-Not checked yet, and checked by the slice that first needs them: JetBrains' multiplatform `material3-adaptive` for
-the width classes (the Kotlin documentation names `1.2.0`; U0); JetBrains' multiplatform navigation library, the
-version that goes with Compose `1.13.0`, and whether its typed routes need kotlinx-serialization (decision 4; U0);
-the Android Gradle plugin version that goes with Compose `1.13.0` and Kotlin `2.5.0` (decision 15; U0); and the audio
+Checked and chosen by U0 (its section below, "U0 in detail", gives the sources): Compose Multiplatform `1.13.0` with
+the Compose compiler plugin `2.5.0`; Material 3 `1.13.0`; `material3-adaptive` `1.3.0` for the width classes; the
+navigation library `2.10.0`, whose typed routes do need kotlinx-serialization; `navigationevent-compose` `1.1.0`; the
+Android Gradle plugin `9.4.1`; Roborazzi `1.81.0`; `kotlinx-coroutines-test` `1.11.0`. Not checked yet: the audio
 library, if U5's spike finds one (decision 11). Compose's shared `BackHandler` library is not needed: the navigation
 library turns each platform's back gesture into "go back".
 
@@ -846,6 +846,113 @@ rendered by the screenshot tests.
 - **Owner gets**: the menu and the frame rendered at desktop and phone sizes, beside `01-menu`; the colour and type
   sheet (one picture of every colour, font and heading style).
 - **Owner's question**: none; decisions 1 to 5 and 15 are answered.
+
+### U0 in detail
+
+Built on `claude/kotlin-rewrite`. What follows is what U0 did, the versions it chose and why, and every visible
+difference from today's menu (rule 7 in the table of section 2).
+
+**The module.** `adapters/input/ui-compose`, all of its code in `commonMain`, with two targets: `jvm()` (the desktop)
+and `android { }`, from the Android Gradle plugin's Kotlin Multiplatform library plugin
+(`com.android.kotlin.multiplatform.library`), compiled as a check. An iOS target is added beside them with no file
+moved. `check` depends on `compileAndroidMain`, since Android has no tests of its own, so CI's kotlin job compiles it
+on every push (decision 15). Decision 15's open question is answered: the engine's modules, which declare only
+`jvm()`, are read by the Android target as they are (Kotlin lets an Android compilation take a JVM library), and the
+shared `commonMain` metadata compiles against them; the engine needs no change for Android. `settings.gradle.kts` adds
+`google()` for the Android plugin and AndroidX. The SDK is found through `ANDROID_HOME` (`local.properties` is
+ignored by git); the plugin installs the Android 37.1 platform on first use, here and on CI's runner, whose Android SDK
+is used as it comes.
+
+**Versions**, each in `gradle/libs.versions.toml` only, checked on 2026-12-07:
+
+| What | Version | Why, and the source |
+|---|---|---|
+| Compose Multiplatform (runtime, foundation, ui, Material 3, resources, ui-test) and its Gradle plugin | `1.13.0` | The current stable release (December 2026), from its changelog (`CHANGELOG.md` in JetBrains/compose-multiplatform), which lists Material 3 `1.13.0`, Navigation `2.10.0`, Navigation Event `1.1.0` and Material 3 Adaptive `1.4.0-alpha01` as its companions; it is built with Kotlin 2.4.20 and needs `compileSdk` 37.1 on Android, minimum SDK 24 |
+| The Compose compiler plugin | `2.5.0` | It ships with Kotlin, at the repository's Kotlin version |
+| The Android Gradle plugin | `9.4.1` | The newest release inside Kotlin 2.5.0's tested range (kotlinlang.org, "Configure a Gradle project": KGP 2.5.0 takes Gradle 8.14 to 9.8.1 and AGP 8.8.2 to 9.4.1). AGP 9.4's notes give API level 37 as its maximum and Gradle 9.6 as its minimum, so it takes Compose's 37.1 and the repository's Gradle 9.8. AGP 9.5.3 is newer but outside Kotlin's tested range |
+| Navigation (`org.jetbrains.androidx.navigation:navigation-compose`) | `2.10.0` | Decision 4's library, at the version Compose `1.13.0` names. Its typed routes are `@Serializable` classes, so the module applies the serialization compiler plugin (`2.5.0`, with Kotlin) and is the fourth module the architecture check lets name kotlinx-serialization. Navigation 3 (`1.2.0`) exists too; it is a different library with a back stack of our own, not the one decision 4 describes |
+| Navigation Event (`navigationevent-compose`) | `1.1.0` | The platform's back, which the navigation library already uses; the drawer answers it before the screens. The version Compose `1.13.0` names |
+| Material 3 Adaptive (`adaptive`) | `1.3.0` | The width classes (decision 6). The newest stable; Compose `1.13.0` names `1.4.0-alpha01`, an alpha |
+| Roborazzi (`roborazzi-compose-desktop` and its Gradle plugin) | `1.81.0` | The current release (2 December 2026, GitHub releases of takahirom/roborazzi), with Compose Desktop support (its `compose_multiplatform.md`) |
+| `kotlinx-coroutines-test` | `1.11.0` | The current release on Maven Central, for the holder's tests |
+
+**The look** (`ui.look`, section 5.3). `Palette`: today's colours by role, parchment, panel, ink, muted, gold, edge,
+accent and the leather's, with a pressed shade for each surface a button sits on, and the page's glow and age.
+`Faces`: the Solbera fonts, copied unchanged (renamed with underscores, which Compose resources need) into
+`composeResources/font/`, with their CC BY-SA 4.0 licence and an attribution in `composeResources/files/fonts/`, and
+credited in About; `app/desktop/fonts/` keeps its copies, which the Tauri app still loads. `bookType`: the book's type
+in Material's slots (the game's name, a page's heading, a section's heading, what is read, a hint, a button, a small
+label in capitals). `BookTheme`: Material 3 with our colour scheme, type and shapes, Material's ripple off. `BookButton`
+with `ButtonLook` (filled, plain, on the leather): at least 48dp tall, darker while pressed. `Heading`, `Subheading`
+over a gold rule, and `paper`, the page's gradient. Every text colour is checked against its ground for WCAG AA.
+
+**The frame** (`ui.frame`). `Frame` puts the leather `TopBar` (the name, A− and A+, About) above the screen the
+navigation library has on top. `Route` is the closed set of screens, typed; U0's one screen is `Route.Shelf`. The
+platform's back goes back a screen: Android's Back and the phones' gestures through the library, and Esc in a desktop
+window through Compose Desktop's own window, which turns Esc into a back; no key handler of ours. `WidthClass` (phone,
+tablet, desktop) is read once from `material3-adaptive` at Material's breakpoints, 600dp and 840dp (a window of
+exactly 840dp is a desktop), and handed to the screens. `TextSize` has today's five steps (100% to 175%), applied as
+a font scale on top of the system's own, so the system's text size counts too. `Drawer`: a sheet from below on a
+phone; on a tablet or desktop a narrow panel from the right, below the bar, as tall as what it holds, the page left in
+view and undimmed, and back closes it before it reaches the screen. `Confirmation`: the question and two answers,
+the safe one filled; putting the question away answers the safe one. `About` holds the game's line and the fonts'
+credit.
+
+**The shelf** (`ui.shelf`), decision 3's pattern: `ShelfScreen` is the one immutable state (`Listing`, then `Listed`
+with the adventures, possibly none), `ShelfHolder` asks `ListAdventures` once, on a worker off the drawing thread, and
+publishes the state as a `StateFlow`, and `Shelf` draws it. Each adventure is a card with its id until U1 gives cards
+titles and covers: on a phone a column of rows, two to a row on a tablet, three on a desktop, in a 760dp reading
+column. The shelf has no event yet: picking an adventure comes with U1's setup screen. `ReRoll` (package `ui`) is the
+screens in the frame in the book's look, the entry `app/desktop` will call.
+
+**Visible differences from today's menu** (`01-menu`):
+
+- The shelf shows ids, not titles and covers (U1), and no filter (U1 shows it only past a handful of adventures).
+- No "Shipped (2)" heading over the cards (section 3, words for players).
+- About is a button on the bar opening a drawer, since there is no journal yet; today it is in the journal drawer.
+- A− and A+ cannot be pressed at their ends; today they stay pressable and do nothing. Ctrl or ⌘ with `=`, `-` and
+  `0` are not built yet; they come with decision 8's keys.
+- The text size is kept while the app runs, not across launches: keeping preferences is U5's.
+- No dark scheme. Today's page follows the system's dark mode; section 5.3 does not ask for it, so it waits for a
+  slice that does (the owner may want it before the release).
+- No drop cap: it needs a scene's text (U2).
+
+**Tests** (`src/jvmTest`, rule 9; fakes in `ui.fixtures`: `Bookcase`, a `ContentSource` in memory read through the
+real `ListAdventuresService`, and `WatchedListing`, a `ListAdventures` that notes the thread it is asked on):
+
+- `ShelfHolderTest` (5): listing until listed; the adventures in the order the game lists them; an empty bookcase;
+  listed once however often the state is read; listed on the worker, off the drawing thread.
+- `ShelfTest` (6): each adventure by its id; an empty shelf says so; while listing it does not; a phone's column, a
+  tablet's two to a row, a desktop's three.
+- `FrameNavigationTest` (3), with a second screen of the tests' own: the frame opens on its start; going to another
+  screen; the platform's back, sent through the navigation-event dispatcher as Android, a phone's gesture and a
+  desktop window's Esc send it, goes back. Esc's own translation is Compose Desktop's window's, which a test scene
+  does not have; it is seen in `app/desktop` (U2).
+- `FrameWidthTest` (2): the frame reads a phone's window and a desktop's and lays the shelf out for each.
+- `WidthClassTest` (1): the width class at 360, 599, 600, 839, 840 and 1280dp.
+- `TextSizeTest` (4): a step up scales the page's text by a step; down again restores it; neither end can be passed.
+- `DrawerTest` (5): About opens the credit; on a desktop at the right with the page in view; on a phone from below;
+  Close; the platform's back closes it and stays on the screen.
+- `ConfirmationTest` (3): each answer by its button; the question shown with both. That putting it away keeps
+  playing is Material's dialog's, whose Esc a test scene cannot send.
+- `TouchTargetTest` (2): every control of the frame, the shelf and the open drawer is at least 48dp both ways, on a
+  phone and on a desktop.
+- `ContrastTest` (1): every text colour on its ground at AA (4.5:1).
+- `PicturesTest` (7): the screenshot tests, below.
+
+**Screenshots.** `PicturesTest` renders the shelf (three adventures, and none) and About's drawer at 1280 by 800 and
+400 by 860, and the colour and type sheet (every colour, typeface and style, and the buttons) at 1280 by 1500. Each
+takes the whole window, sheets included, once the fonts have loaded, and passes it to Roborazzi under an explicit name
+in `src/jvmTest/screenshots/`. A local `check` sets no Roborazzi mode, so it renders and compares nothing. CI's kotlin
+job runs `check -Proborazzi.test.verify=true`: a picture that differs from the committed one, or has none, fails the
+job, and the job keeps what it rendered as the `ui-screenshots` artifact (`<name>_actual.png`, and `<name>_compare.png`
+beside a committed one). A picture is accepted by looking at it and committing `<name>_actual.png` as
+`src/jvmTest/screenshots/<name>.png`; U0's first pictures were accepted that way from CI's first run.
+
+**Architecture.** The module depends on `application/port` (and through it the kernel's `PluginId`); its tests on
+`application/usecase`. `tools/architecture` names it in `ArchitectureSettings`, hides the serializer that the plugin
+writes for a route, and lets it name kotlinx-serialization (`ENCODINGS`); `kotlin/CLAUDE.md` gains section 8's UI
+rules.
 
 ### U1. Menu and setup
 
@@ -975,8 +1082,9 @@ rendered by the screenshot tests.
 
 ## 8. Proposed rules for `kotlin/CLAUDE.md` (UI code)
 
-Proposed, not yet in `kotlin/CLAUDE.md`; added by U0, now that the owner has answered decisions 1 to 5 and 15
-(2026-12-07).
+Added to `kotlin/CLAUDE.md` ("UI code") by U0, after the owner answered decisions 1 to 5 and 15 (2026-12-07), with
+what U0 settled: the width class's breakpoints, the Android compile, and how a screenshot baseline is accepted. The
+proposal as it was:
 
 > ### UI code
 >
@@ -1016,7 +1124,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 
 - [x] Plan the UI slices against the application layer's use cases
 - [x] Owner answers decisions 1 to 15 (`ui-decisions.md`), 2026-12-07; follow-ups: the spikes for 9 (a 3D die) and 11 (an audio library), and the updater's design for 14
-- [ ] U0 The look and the frame, in shared code with a phone layout (can start now)
+- [x] U0 The look and the frame, in shared code with a phone layout
 - [ ] U1 Menu and setup (after engine slices 26, 27)
 - [ ] U2 The game screen: a d6 adventure in a window — first playable build (after 28, 29: a table needs a save format)
 - [ ] U3 Saves: save, load, continue, autosave, delete, restart

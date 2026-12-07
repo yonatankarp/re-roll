@@ -11,10 +11,16 @@ private const val USE_CASES = "application/usecase"
 
 /**
  * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
- * adapter, the JSON save format, and the bot's command line, which writes its report as JSON. Everything else, a
- * rule system's save code above all, stores and reads through the save adapter's records in no encoding.
+ * adapter, the JSON save format, the bot's command line, which writes its report as JSON, and the Compose UI, whose
+ * navigation library knows each screen by a @Serializable route. Everything else, a rule system's save code above all,
+ * stores and reads through the save adapter's records in no encoding.
  */
-private val ENCODINGS = setOf("adapters/output/content-yaml", "adapters/output/save-json", "adapters/input/bot")
+private val ENCODINGS = setOf(
+    "adapters/output/content-yaml",
+    "adapters/output/save-json",
+    "adapters/input/bot",
+    "adapters/input/ui-compose",
+)
 
 /**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
