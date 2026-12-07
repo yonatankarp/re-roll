@@ -28,12 +28,15 @@ val SECOND_WIND = Feature(
     usesBy("second-wind", "secondWind", mapOf(Rest.Short to Feature.Uses.Recharge.One, Rest.Long to Feature.Uses.Recharge.All)),
     Feature.Activation(
         Feature.Activation.Cost.BonusAction,
+        Pool.of("second-wind"),
         Feature.Activation.Effect.Heal(
             Amount(
                 Amount.Rolled(DiceExpression.of("1d10"), null),
                 Formula(0, listOf(Formula.Term.ClassLevel(FIGHTER_CLASS, Formula.Term.ClassLevel.Portion.Whole, 1)), null),
             ),
         ),
+        null,
+        Feature.Activation.Reach.Itself,
     ),
 )
 
@@ -46,7 +49,10 @@ val ACTION_SURGE = Feature(
     "Action Surge",
     emptyList(),
     usesBy("action-surge", "actionSurge", mapOf(Rest.Short to Feature.Uses.Recharge.All, Rest.Long to Feature.Uses.Recharge.All)),
-    Feature.Activation(Feature.Activation.Cost.Free, Feature.Activation.Effect.ExtraAction),
+    Feature.Activation(
+        Feature.Activation.Cost.Free, Pool.of("action-surge"), Feature.Activation.Effect.ExtraAction, null,
+        Feature.Activation.Reach.Itself,
+    ),
 )
 
 /** Tactical Mind: a use of Second Wind adds 1d10 to a failed check, kept when the check still fails. */

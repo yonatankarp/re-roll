@@ -3628,6 +3628,64 @@ outputs `mutate-dnd-d24c-1.out` to `-3.out`):
 - Mutation: 29 mutants against these classes, the control (D22's resale rounding) surviving and all 28 others killed,
   one after a new test (an ally beside the cleric is no one to study).
 
+Deviations (D24c as built, part 2, Channel Divinity and the Life Domain; oracle `oracle-dnd-d24c-cd.ts`/`.out`, mutants
+`mutate-dnd-d24c2.py`, output `mutate-dnd-d24c2-1.out`):
+- Built: `Feature.Activation` gains `spends` (the pool of uses it spends, read in place of the feature's own `uses`),
+  `label` (Channel Divinity's "Divine Spark", so the option reads "Channel Divinity (Divine Spark): ally (3 HP)"),
+  `reaches` (`Reach.Itself`, or `Reach.Ally(feet)`: each creature of its side in reach) and `Cost.Action`;
+  `TurnChoice.UseFeature` gains its `target` (option `feature:<id>:0|<target>`); passives `SlotHealing(bonus)` and
+  `PreparedSpells(spells)`. The test fixtures' Cleric grants Channel Divinity at level 2 with the channelDivinity and
+  divineSpark scaling at the levels the class table names them; `LIFE_DOMAIN` grants Disciple of Life and Life Domain
+  Spells at 3 (`clericPregen`'s `domain`).
+- Channel Divinity (owed by D17a and D20c): uses as the channelDivinity number (2 from level 2), one back on a Short
+  Rest and all on a Long Rest (D24a's recharges). Divine Spark is offered with the action and a use left, the turn's
+  slot mark no bar, at each creature of the cleric's side within 30 feet in the Initiative order, itself and the dying
+  included, the dead and any behind Total Cover not, among the features (after the items, before the Unarmed Strike).
+  Taking it spends the action, then a use, then gives away the cleric's hiding, then heals 1d8 for each of the
+  divineSpark number plus the Wisdom modifier, worked out from the cleric, kept to the target's room (a dying one's
+  from 0) and reported even at 0; nothing and no die for a creature that can't regain Hit Points.
+- Hiding (a fix to D24a and D24b): TS gives a hidden creature away for every feature used, once its costs are paid and
+  before the effect, so Second Wind, Action Surge and Steady Aim now end their user's Hide too (`FeatureHidingTest`).
+- The party's choices (owed by D20c): Divine Spark is weighed as healing (TS `healWorth`) of the target by the
+  cleric's average (dice at `(sides + 1) / 2` plus Wisdom), less 0.15 of the reference for the use, and planned as an
+  action. With the player at 3 a fresh level 2 cleric casts Healing Word first and sparks with its action after; with
+  its slots spent it sparks the player, or itself at 4, or the downed player; with no one hurt, or the player out of
+  reach, or both uses spent, it calls down Sacred Flame. The values come from TS with Channel Divinity's other
+  activations taken off its content (as D20c's oracle took off Guiding Bolt's rider), since they don't play here.
+- Disciple of Life: a healing spell cast with a slot heals 2 more and the slot's level (Cure Wounds with a level 1 slot
+  +3, level 2 +4, Healing Word too), added before the room caps it; Divine Spark is no spell and gets nothing. TS's
+  `healWorth` reads the heal without it, so the policy is unchanged.
+- Life Domain Spells: Bless and Cure Wounds are prepared from level 3, after the spells answered and each once.
+- Earlier slices' tests changed: the cleric fixtures of levels 2 and up in `SpellSlotsFixture`, `PartySpellTest` and
+  `PartyHealTest` now have Channel Divinity spent (`withChannelDivinitySpent`), as their oracles had it; every value
+  stays. Feature fixtures name their activation's pool, label and reach.
+- Deliberate differences and choices, for the coordinator:
+  - Not played, for the coordinator: Divine Spark's Radiant and Necrotic sparks (a Constitution save for half damage,
+    TS options `channel-divinity:1` and `:2` at each foe), since half damage on a save is still unbuilt (D21d, merged
+    here, left it for the coordinator), and Turn Undead (`:3`, an emanation of 30 feet at Undead, Frightened and
+    Incapacitated with `endsOnDamage` and a flight), which no shipped fight reaches (no shipped monster is Undead). They are not offered, so where TS's cleric with a use left and no
+    one to heal sparks a foe (worth 1.2 against Sacred Flame's 0.49), Kotlin's casts Sacred Flame, and a cleric's
+    threat leaves the sparks out (the reference of a cleric with uses left is a little lower than TS's: the spark on the
+    player at 3 is 4.0173 here and 3.9930 in TS with them).
+  - Not played, for the coordinator to place: Preserve Life (TS `preserve-life:0|pick`: a pick of up to 20 Bloodied
+    creatures of the cleric's side within 30 feet, then five times the Cleric level shared out, the most room first, each
+    up to half its maximum, spending a use of Channel Divinity), which needs the pick decision of D21b made for a
+    feature, a `divided` heal and the policy's spread for it; Aid and Lesser Restoration from Life Domain Spells (TS
+    offers Aid as a pick to the Life cleric; neither spell is modelled).
+  - Sear Undead's `mod:wis` dice (owed by D17a) come at Cleric level 5: D25 or later.
+- Tests: 45 new in `ChannelDivinityOfferTest` (11), `DivineSparkTest` (6), `FeatureHidingTest` (3),
+  `ChannelDivinityRestTest` (3), `DiscipleOfLifeTest` (5), `LifeDomainSpellsTest` (4) and `PartyChannelDivinityTest`
+  (13, four of them the judge's worth compared exactly with the oracle's). The creature sparked is tested first and
+  last in the order, and a use left at one and at two.
+- Mutation: 29 mutants against these classes, the control (D22's resale rounding) surviving and all 28 others killed.
+
+Owed by later slices (from D24c):
+- The slice that builds half damage on a save: Divine Spark's Radiant and Necrotic sparks, with their threat and worth;
+  the first slice with an Undead foe: Turn Undead.
+- The slice that makes the pick decision serve features: Preserve Life. The slice that models Aid and Lesser
+  Restoration: the Life cleric's always-prepared ones.
+- D25: the Divine Order and domain answers as level-up choices; Sear Undead and the Life Domain's later spells.
+
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
 as decisions (the choice kinds levels 2 and 3 of the four SRD classes ask), companions levelling by policy.

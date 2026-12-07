@@ -30,21 +30,38 @@ val CAST_ACID_ARROW = KnownAction.Id.Cast(ACID_ARROW.id)
 fun slotsSpent(vararg levels: Pair<Int, Int>): Actor.Spent =
     Actor.Spent(levels.associate { (level, count) -> Actor.Resource.SpellSlot(level) to count })
 
-/** The cleric pregen at [level], 1 to 5, having spent [spent], with Heroic Inspiration if [inspired]. */
+/**
+ * [spent], and from level 2 both uses of Channel Divinity, so its Divine Spark stays out of the spell and policy choices
+ * these tests weigh.
+ */
+fun withChannelDivinitySpent(level: Int, spent: Actor.Spent): Actor.Spent =
+    if (level >= 2) spent.plus(Actor.Resource.of("cleric-channel-divinity"), 2) else spent
+
+/**
+ * The cleric pregen at [level], 1 to 5, having spent [spent] and Channel Divinity, with Heroic Inspiration if
+ * [inspired].
+ */
 fun aCleric(level: Int, spent: Actor.Spent = Actor.Spent.Nothing, inspired: Boolean = false): Actor =
-    thePlayer(SRD_CLERIC).copy(build = clericPregen(level).built(), spent = spent, heroicInspiration = inspired)
+    thePlayer(SRD_CLERIC)
+        .copy(build = clericPregen(level).built(), spent = withChannelDivinitySpent(level, spent), heroicInspiration = inspired)
 
 /** The wizard pregen at [level], 1 to 5, having spent [spent]. */
 fun aWizard(level: Int, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
     thePlayer(SRD_WIZARD).copy(build = wizardPregen(level).built(), spent = spent)
 
-/** The cleric pregen at [level] knowing only Bless and Guiding Bolt, no cantrip and no healing, having spent [spent]. */
+/**
+ * The cleric pregen at [level] knowing only Bless and Guiding Bolt, no cantrip and no healing, having spent [spent] and
+ * Channel Divinity.
+ */
 fun aClericKnowingOnlyBlessAndGuidingBolt(level: Int, spent: Actor.Spent = Actor.Spent.Nothing): Actor = thePlayer(SRD_CLERIC)
-    .copy(build = clericPregen(level, levelled = listOf(BLESS, GUIDING_BOLT), cantrips = emptyList()).built(), spent = spent)
+    .copy(
+        build = clericPregen(level, levelled = listOf(BLESS, GUIDING_BOLT), cantrips = emptyList()).built(),
+        spent = withChannelDivinitySpent(level, spent),
+    )
 
-/** The cleric pregen at [level] knowing [spell] instead of Guiding Bolt, having spent [spent]. */
+/** The cleric pregen at [level] knowing [spell] instead of Guiding Bolt, having spent [spent] and Channel Divinity. */
 fun aClericKnowing(spell: Spell, level: Int, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
-    thePlayer(SRD_CLERIC).copy(build = clericPregen(level, spell).built(), spent = spent)
+    thePlayer(SRD_CLERIC).copy(build = clericPregen(level, spell).built(), spent = withChannelDivinitySpent(level, spent))
 
 /** The turn's option to cast the spell named [key] at [target], unhurt, with a higher [slot] when one is chosen. */
 fun castingOption(key: String, target: ActorId, slot: Int? = null, looks: String = "unhurt") = Option(

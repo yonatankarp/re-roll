@@ -347,6 +347,7 @@ flowchart BT
             package_dnd_feature --> package_dnd_equipment
             package_dnd_feature --> package_dnd_formula
             package_dnd_feature --> package_dnd_rest
+            package_dnd_feature --> package_dnd_spellcasting
             package_dnd_formula --> package_dnd_ability
             package_dnd_formula --> package_dnd_dice
             package_dnd_health --> package_dnd_dice
@@ -569,8 +570,10 @@ flowchart BT
     dnd_feature --> dnd_ability
     dnd_feature --> dnd_action
     dnd_feature --> dnd_dice
+    dnd_feature --> dnd_equipment
     dnd_feature --> dnd_formula
     dnd_feature --> dnd_rest
+    dnd_feature --> dnd_spellcasting
     dnd_formula --> dnd_ability
     dnd_formula --> dnd_dice
     dnd_health --> dnd_dice
@@ -746,7 +749,7 @@ dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
 dnd.encounter -> dnd.grid, dnd.treasure, kernel.content, kernel.encounter
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.treasure
-dnd.feature -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.formula, dnd.rest, kernel.content
+dnd.feature -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.formula, dnd.rest, dnd.spellcasting, kernel.content
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid -> kernel.actor
 dnd.health -> dnd.dice

@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.dice.face
+import com.yonatankarp.reroll.dnd.feature.DISCIPLE_OF_LIFE
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.LIFE_DOMAIN_SPELLS
 import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
@@ -46,3 +48,6 @@ val THIEF = Subclass(mapOf(Level.of(3) to listOf(SECOND_STORY_WORK)))
 
 /** The Wizard's Evoker: Potent Cantrip at level 3. Evocation Savant changes nothing the rules play. */
 val EVOKER = Subclass(mapOf(Level.of(3) to listOf(POTENT_CANTRIP)))
+
+/** The Cleric's Life Domain: Disciple of Life, then Life Domain Spells, at level 3. Preserve Life plays nothing yet. */
+val LIFE_DOMAIN = Subclass(mapOf(Level.of(3) to listOf(DISCIPLE_OF_LIFE, LIFE_DOMAIN_SPELLS)))

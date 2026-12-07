@@ -20,7 +20,10 @@ import kotlin.test.assertEquals
 // damage and the Advantage its hit gives the next attack. The cleric pregen on 5,5 at the level the test names, in its
 // gear.
 
-/** The cleric pregen at [level] as a companion, at [hp], with [budget] of its turn left, carrying [carrying]. */
+/**
+ * The cleric pregen at [level] as a companion, having spent Channel Divinity, at [hp], with [budget] of its turn left,
+ * carrying [carrying].
+ */
 private fun aCleric(
     level: Int = 1,
     hp: Int? = null,
@@ -31,6 +34,7 @@ private fun aCleric(
     build = clericPregen(level).built(),
     hp = hp,
     budget = budget,
+    spent = withChannelDivinitySpent(level, Actor.Spent.Nothing),
     carrying = if (carrying) thePlayer(SRD_CLERIC).inventory.items + SrdItems.potionOfHealing else null,
 )
 

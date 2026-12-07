@@ -31,5 +31,7 @@ val STEADY_AIM = Feature(
     "Steady Aim",
     emptyList(),
     null,
-    Feature.Activation(Feature.Activation.Cost.BonusAction, Feature.Activation.Effect.SteadyAim),
+    Feature.Activation(
+        Feature.Activation.Cost.BonusAction, null, Feature.Activation.Effect.SteadyAim, null, Feature.Activation.Reach.Itself,
+    ),
 )

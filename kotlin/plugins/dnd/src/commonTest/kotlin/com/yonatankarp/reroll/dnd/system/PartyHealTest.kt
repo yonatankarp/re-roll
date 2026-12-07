@@ -22,13 +22,19 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val THE_GOBLIN = aGoblin() to Square(5, 4)
 
-/** The cleric pregen at [level] as a companion, at [hp], with [budget] of its turn left, having spent [spent]. */
+/**
+ * The cleric pregen at [level] as a companion, at [hp], with [budget] of its turn left, having spent [spent] and Channel
+ * Divinity.
+ */
 private fun aCleric(
     level: Int = 1,
     hp: Int? = null,
     budget: Actor.Budget = Actor.Budget.Whole,
     spent: Actor.Spent = Actor.Spent.Nothing,
-) = aCompanion(pregen = SRD_CLERIC, build = clericPregen(level).built(), hp = hp, budget = budget, spent = spent)
+) = aCompanion(
+    pregen = SRD_CLERIC, build = clericPregen(level).built(), hp = hp, budget = budget,
+    spent = withChannelDivinitySpent(level, spent),
+)
 
 /** The cleric pregen at level 1 as a companion knowing only the [levelled] spells and Sacred Flame, having spent [spent]. */
 private fun aClericKnowing(vararg levelled: Spell, spent: Actor.Spent) =

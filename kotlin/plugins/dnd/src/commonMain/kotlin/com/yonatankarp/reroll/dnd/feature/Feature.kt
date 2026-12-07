@@ -58,16 +58,34 @@ class Feature(
     }
 
     /**
-     * Using a feature on a turn: the part of the turn it takes, and what it does. It spends one of the feature's uses,
-     * when the feature counts any.
+     * Using a feature on a turn: the part of the turn it takes, the pool of uses it [spends] one of, if any (Second
+     * Wind's own), what it does, the [label] it is known by among the feature's ways of being used, if any (Channel
+     * Divinity's Divine Spark), and whom it [reaches].
      */
-    class Activation(val cost: Cost, val effect: Effect) {
-        /** The part of the turn using it takes: the Bonus Action, as Second Wind's, or none, as Action Surge's. */
-        enum class Cost { BonusAction, Free }
+    class Activation(val cost: Cost, val spends: Pool?, val effect: Effect, val label: String?, val reaches: Reach) {
+        /**
+         * The part of the turn using it takes: the action, as Divine Spark's, the Bonus Action, as Second Wind's, or
+         * none, as Action Surge's.
+         */
+        enum class Cost { Action, BonusAction, Free }
 
-        /** What using it does to the one using it. */
+        /** Whom it works on: the one using it, or one creature of its side within [Ally.feet], itself included. */
+        sealed interface Reach {
+            data object Itself : Reach
+
+            data class Ally(val feet: Int) : Reach {
+                init {
+                    require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
+                }
+            }
+        }
+
+        /** What using it does to the creature it reaches. */
         sealed interface Effect {
-            /** It regains Hit Points, as Second Wind's 1d10 plus the Fighter level. */
+            /**
+             * It regains Hit Points, as Second Wind's 1d10 plus the Fighter level or Divine Spark's 1d8 plus the
+             * cleric's Wisdom modifier, worked out from the one using it.
+             */
             class Heal(val amount: Amount) : Effect
 
             /** It takes one more action this turn, as Action Surge gives, once a turn. */

@@ -668,7 +668,13 @@ classDiagram
         +feature: Feature.Id
         +name: String
         +option: Option
+        +target: TurnChoice.UseFeature.Target?
         +user: ActorId
+    }
+    class `TurnChoice.UseFeature.Target` {
+        <<data>>
+        +id: ActorId
+        +looks: TurnChoice.Use.Looks
     }
     class `TurnOf` {
         +actor: ActorId
@@ -813,6 +819,8 @@ classDiagram
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
     `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
+    `TurnChoice.UseFeature.Target` --> `TurnChoice.Use.Looks` : looks
+    `TurnChoice.UseFeature` *-- `TurnChoice.UseFeature.Target` : target
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
     `Walk` *-- `Walk.Dragged` : dragged

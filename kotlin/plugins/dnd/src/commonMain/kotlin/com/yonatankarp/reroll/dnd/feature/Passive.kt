@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 /** Something a feature does all the time, without being used. */
 sealed interface Passive {
@@ -80,6 +81,14 @@ sealed interface Passive {
 
     /** Proficiency with every weapon, as Protector's Martial weapon training. */
     data object MartialTraining : Passive
+
+    /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */
+    class SlotHealing(val bonus: Formula) : Passive
+
+    /** The [spells] always prepared, as the Life Domain's Bless and Cure Wounds from Cleric level 3. */
+    class PreparedSpells(spells: List<Spell>) : Passive {
+        val spells: List<Spell> = spells.toList()
+    }
 
     /** Training with armour of the [types], as Protector's Heavy armour training. */
     class ArmorTraining(types: Set<Armor.Type>) : Passive {

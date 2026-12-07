@@ -240,18 +240,22 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     }
 
     /**
-     * A feature's worth: what it does, less a little for the use it spends. One more action (offered only once the
-     * actor's own is spent) is worth a round of what it deals.
+     * A feature's worth: what it does to the creature it reaches, less a little for the use it spends. Healing is worked
+     * out from the one using it; one more action (offered only once the actor's own is spent) is worth a round of what
+     * it deals.
      */
     private fun featureWorth(actor: Actor, use: TurnChoice.UseFeature): Double {
         val feature = checkNotNull(actor.build?.features?.find { it.id == use.feature })
-        val gained = when (val effect = checkNotNull(feature.activation).effect) {
-            is Feature.Activation.Effect.Heal -> healWorth(actor, effect.amount)
+        val activation = checkNotNull(feature.activation)
+        val target = use.target?.let { state.actors.getValue(it.id) } ?: actor
+        val gained = when (val effect = activation.effect) {
+            is Feature.Activation.Effect.Heal ->
+                healWorth(target, effect.amount.doubledAverage(actor.numbers(rulebook)) / 2.0)
             Feature.Activation.Effect.ExtraAction -> rate * threat(actor)
             Feature.Activation.Effect.SteadyAim -> steadyAimWorth(actor)
         }
         if (gained <= 0) return gained
-        val used = if (feature.uses == null) 0.0 else A_USE
+        val used = if (activation.spends == null) 0.0 else A_USE
         return gained - used * reference(actor)
     }
 

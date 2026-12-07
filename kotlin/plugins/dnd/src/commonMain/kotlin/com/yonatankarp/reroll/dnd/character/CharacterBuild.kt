@@ -179,7 +179,7 @@ class CharacterBuild private constructor(
             is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
             is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining,
+            is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
             is Passive.ArmorTraining,
             is Passive.Darkvision,
             -> 0
@@ -187,8 +187,14 @@ class CharacterBuild private constructor(
         }
     }
 
-    /** Every spell answered, once each, in the order answered. */
-    val spells: List<Spell> = levels.flatMap { entry ->
+    /**
+     * Every spell answered, in the order answered, then those its features keep prepared, as the Life Domain's: each
+     * once.
+     */
+    val spells: List<Spell>
+        get() = (answeredSpells + passives.filterIsInstance<Passive.PreparedSpells>().flatMap { it.spells }).distinctBy { it.id }
+
+    private val answeredSpells: List<Spell> = levels.flatMap { entry ->
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Spells -> answer.spells
@@ -198,7 +204,7 @@ class CharacterBuild private constructor(
                     emptyList()
             }
         }
-    }.distinctBy { it.id }
+    }
 
     /** Each class taken, in the order first taken. */
     val classes: List<CharacterClass> = levels.map { it.characterClass }.distinctBy { it.id }

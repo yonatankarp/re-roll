@@ -63,7 +63,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                 Passive.TwoWeaponFighting,
                 is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
                 is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-                is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining,
+                is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
                 is Passive.ArmorTraining,
                 is Passive.Darkvision,
                 -> 0

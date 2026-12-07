@@ -138,6 +138,7 @@ private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
     }
     is TurnChoice.Drink -> Spends.BonusAction
     is TurnChoice.UseFeature -> when (checkNotNull(actor.build?.features?.find { it.id == choice.feature }?.activation).cost) {
+        Feature.Activation.Cost.Action -> Spends.Action
         Feature.Activation.Cost.BonusAction -> Spends.BonusAction
         Feature.Activation.Cost.Free -> Spends.Nothing
     }

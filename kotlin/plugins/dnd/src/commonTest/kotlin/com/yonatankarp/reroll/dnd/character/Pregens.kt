@@ -127,8 +127,9 @@ fun thiefPregen() = buildOf(
 /**
  * The cleric pregen up to level 5, knowing the [cantrips] (Sacred Flame) and the [levelled] spells at level 1 (Bless,
  * Cure Wounds, Healing Word and [attack] for its levelled spell attack), and answering [order] (Thaumaturge) to Divine
- * Order, with a base Wisdom of [wisdom] (15) before the background's +2; its other cantrips, Thaumaturge's Spare the
- * Dying among them, which don't play, are left out, and its later levels answer nothing.
+ * Order, with a base Wisdom of [wisdom] (15) before the background's +2, and [domain] (none) at level 3; its other
+ * cantrips, Thaumaturge's Spare the Dying among them, which don't play, are left out, and its later levels answer
+ * nothing else.
  */
 fun clericPregen(
     count: Int,
@@ -137,6 +138,7 @@ fun clericPregen(
     cantrips: List<Spell> = listOf(SACRED_FLAME),
     order: Feature.Variant = THAUMATURGE,
     wisdom: Int = 15,
+    domain: Subclass? = null,
 ) = buildOf(
     abilityScores(13, 10, 14, 8, wisdom, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
@@ -148,7 +150,7 @@ fun clericPregen(
                 feats(ALERT),
             ),
             level(CLERIC),
-            level(CLERIC),
+            level(CLERIC, *listOfNotNull(domain?.let(::subclass)).toTypedArray()),
             level(CLERIC),
             level(CLERIC),
         ),

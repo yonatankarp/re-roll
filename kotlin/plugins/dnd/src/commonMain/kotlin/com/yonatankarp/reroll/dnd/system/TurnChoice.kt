@@ -154,9 +154,20 @@ sealed interface TurnChoice {
         override val option get() = Option(Option.Id("item:$potion|${drinker.value}"), "Drink $name")
     }
 
-    /** [user] uses its [feature], named [name], as its first way of being used. */
-    data class UseFeature(val user: ActorId, val feature: Feature.Id, val name: String) : TurnChoice {
-        override val option get() = Option(Option.Id("feature:$feature:0|${user.value}"), name)
+    /**
+     * [user] uses its [feature], named [name], as its first way of being used: on itself, or on [target], which looks as
+     * it does to the one choosing.
+     */
+    data class UseFeature(val user: ActorId, val feature: Feature.Id, val name: String, val target: Target? = null) :
+        TurnChoice {
+        override val option
+            get() = Option(
+                Option.Id("feature:$feature:0|${(target?.id ?: user).value}"),
+                target?.let { "$name: ${it.id.value} (${it.looks.text})" } ?: name,
+            )
+
+        /** The creature a feature is used on, and how it looks. */
+        data class Target(val id: ActorId, val looks: Use.Looks)
     }
 
     /** What taking a tactic spends: the turn's action, or its Bonus Action where a feature allows. */

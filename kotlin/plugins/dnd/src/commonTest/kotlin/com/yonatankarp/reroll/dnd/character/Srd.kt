@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
+import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -113,11 +114,29 @@ val ROGUE = characterClass(
     ),
     scaling = ROGUE_SCALING,
 )
-/** The Cleric, granting Divine Order at level 1. Spellcasting and the subclass feature play nothing. */
+/** The Cleric's divineSpark and channelDivinity, at the levels its table names them. */
+private val CLERIC_SCALING = (2..20).associate { level ->
+    val channelDivinity = when {
+        level >= 18 -> 4
+        level >= 6 -> 3
+        else -> 2
+    }
+    val divineSpark = mapOf(2 to 1, 7 to 2, 13 to 3, 18 to 4)[level]
+    Level.of(level) to listOfNotNull(
+        ScalingKey.of("channelDivinity") to channelDivinity,
+        divineSpark?.let { ScalingKey.of("divineSpark") to it },
+    ).toMap()
+}
+
+/**
+ * The Cleric, granting Divine Order at level 1 and Channel Divinity at level 2. Spellcasting and the subclass feature
+ * play nothing.
+ */
 val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),
     armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
-    grants = mapOf(Level.of(1) to listOf(DIVINE_ORDER)),
+    grants = mapOf(Level.of(1) to listOf(DIVINE_ORDER), Level.of(2) to listOf(CHANNEL_DIVINITY)),
+    scaling = CLERIC_SCALING,
 )
 /** The Wizard, granting Arcane Recovery at level 1. Ritual Adept, Scholar and the subclass feature play nothing yet. */
 val WIZARD = characterClass(

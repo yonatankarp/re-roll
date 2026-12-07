@@ -22,9 +22,13 @@ classDiagram
     class `Feature.Activation` {
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
+        +label: String?
+        +reaches: Feature.Activation.Reach
+        +spends: Pool?
     }
     class `Feature.Activation.Cost` {
         <<enum>>
+        Action
         BonusAction
         Free
     }
@@ -38,6 +42,16 @@ classDiagram
         +amount: Amount
     }
     class `Feature.Activation.Effect.SteadyAim` {
+        <<data object>>
+    }
+    class `Feature.Activation.Reach` {
+        <<sealed interface>>
+    }
+    class `Feature.Activation.Reach.Ally` {
+        <<data>>
+        +feet: Int
+    }
+    class `Feature.Activation.Reach.Itself` {
         <<data object>>
     }
     class `Feature.Uses` {
@@ -101,6 +115,9 @@ classDiagram
     class `Passive.PotentCantrip` {
         <<data object>>
     }
+    class `Passive.PreparedSpells` {
+        +spells: List#lt;Spell#gt;
+    }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
     }
@@ -111,6 +128,9 @@ classDiagram
     }
     class `Passive.SavageAttacker` {
         <<data object>>
+    }
+    class `Passive.SlotHealing` {
+        +bonus: Formula
     }
     class `Passive.SlotRecovery` {
         +budget: Formula
@@ -131,6 +151,8 @@ classDiagram
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Itself`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
@@ -144,15 +166,19 @@ classDiagram
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
+    `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.SavageAttacker`
+    `Passive` <|.. `Passive.SlotHealing`
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
     `Feature.Activation` *-- `Feature.Activation.Cost` : cost
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
+    `Feature.Activation` *-- `Feature.Activation.Reach` : reaches
+    `Feature.Activation` --> `Pool` : spends
     `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
     `Feature.Uses` --> `Pool` : pool
     `Feature.Variant` --> `Passive` : passives

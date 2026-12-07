@@ -170,7 +170,7 @@ internal fun DndState.cast(
             is Spell.Targets.Creatures -> {
                 val healing = resolves.healing
                 val struck = if (healing != null) {
-                    chosenTargets().flatMap { healedBy(casting, healing, levels, it, rulebook, dice) }
+                    chosenTargets().flatMap { healedBy(casting, healing, levels, slot, it, rulebook, dice) }
                 } else {
                     blessed(casting, known, resolves, chosenTargets())
                 }
