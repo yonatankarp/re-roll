@@ -82,12 +82,14 @@ classDiagram
         +files: List#lt;String#gt;
         +folder: KindFolder
         +manifest: PluginManifest
+        +precedence: List#lt;PluginId#gt;?
         +root: String
     }
     class `Decoded`~out T~ {
         <<sealed interface>>
     }
     class `Decoded.Read`~out T~ {
+        +notPlayed: List#lt;NotPlayedYet#gt;
         +value: T
     }
     class `Decoded.Refused` {
@@ -138,9 +140,16 @@ classDiagram
     class `ManifestRead.Written` {
         +kind: Kind
         +manifest: PluginManifest
+        +precedence: List#lt;PluginId#gt;?
     }
     class `ManifestReader` {
         +read(yaml: Yaml) ManifestRead
+    }
+    class `NotPlayedYet` {
+        <<data>>
+        +at: String
+        +piece: String
+        ~within(place: String) NotPlayedYet
     }
     class `Problem` {
         <<sealed interface>>
@@ -413,6 +422,7 @@ classDiagram
     `Catalog.Plugin` --> `KindFolder` : folder
     `Catalog` *-- `Catalog.Finding` : findings
     `Catalog` *-- `Catalog.Plugin` : met
+    `Decoded.Read` --> `NotPlayedYet` : notPlayed
     `Decoded.Refused` --> `Flaw` : flaws
     `Flaw` --> `Problem` : problem
     `KindFolder` --> `Kind` : kind

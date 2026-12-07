@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.yaml.adventure
 
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -19,10 +21,13 @@ internal class D6Entry(
 /**
  * The adapter tests' stand-in for d6's own reader of its content (`D6Files`), laxer than it: a foe of an id alone is
  * read. It reads, as far as these tests need it, a map with a content `id`, a `replaces`
- * that may be left out, and, for a foe, a `trick` that may be left out, which is what it names. The rest of what a
- * foe or a trick holds is d6's own to check.
+ * that may be left out, and, for a foe, a `trick` that may be left out, which is what it names. A `menace`, which d6
+ * reads and does not play, is told as not played yet. The rest of what a foe or a trick holds is d6's own to check.
+ * Each plugin ranks as [ranks] says, by id, and any other as d6 ranks every plugin.
  */
-internal class D6Entries : SystemFiles<D6Entry> {
+internal class D6Entries(private val ranks: Map<String, Int> = emptyMap()) : SystemFiles<D6Entry> {
+    override fun rank(plugin: PluginId): Int = ranks[plugin.value] ?: super.rank(plugin)
+
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> {
         val map = when (item) {
             is Yaml.Mapping -> item
@@ -33,7 +38,10 @@ internal class D6Entries : SystemFiles<D6Entry> {
         val replaces = map["replaces"]?.let(::contentId)
         val trick = map["trick"]?.let(::contentId)
         return if (id == null) Decoded.Refused(listOf(Flaw("id", Problem.NotContentId)))
-        else Decoded.Read(D6Entry(id, replaces, listOfNotNull(trick)))
+        else Decoded.Read(
+            D6Entry(id, replaces, listOfNotNull(trick)),
+            listOfNotNull(map["menace"]?.let { NotPlayedYet("menace", "menace") }),
+        )
     }
 
     private fun contentId(value: Yaml?): ContentId? = when (value) {

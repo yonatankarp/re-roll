@@ -15,6 +15,7 @@ classDiagram
         +predicate(name: String, args: Yaml) Decoded#lt;HasLuck#gt;?
     }
     class `Item` {
+        +notPlayed(key: String, reads: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;) Unit
         +optional(key: String, reads: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;) T?
         +read(value: Yaml, strict: Boolean, keys: Function1#lt;Item, T?#gt;)$ Decoded#lt;T#gt;
         +refuse(key: String, problem: Problem) Nothing?

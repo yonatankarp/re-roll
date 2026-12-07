@@ -23,11 +23,12 @@ import java.nio.file.Path
 
 /**
  * The adventures in the plugins under the [roots] of [storage], played under one rule [system], whose content is read
- * through [files] and whose parts of an adventure through [story]. An adventure that opens is handed, with its id,
- * to [table], which sets it out under the system; whoever wires the source gives it, knowing the system's classes.
- * Each adventure is set out once, the first time it opens, so every run of it is played at the one table; one that
- * cannot be played is read again each time it is opened. The roots are checked as the source is built, so a root
- * that would read outside the storage is refused before any adventure is listed or opened.
+ * through [files] and whose parts of an adventure through [story]. An adventure that opens is handed, with its id and
+ * all the content of its run, to [table], which sets it out under the system, or refuses it for what the system finds
+ * wrong with that content; whoever wires the source gives it, knowing the system's classes. Each adventure is set out
+ * once, the first time it opens, so every run of it is played at the one table; one that cannot be played is read
+ * again each time it is opened. The roots are checked as the source is built, so a root that would read outside the
+ * storage is refused before any adventure is listed or opened.
  */
 class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
     private val storage: Path,
@@ -35,7 +36,7 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
     private val system: SystemDefinition,
     private val files: SystemFiles<T>,
     private val story: StoryFiles<E, P, C, N>,
-    private val table: (PluginId, Adventure<E, P, C, N>) -> Table,
+    private val table: (PluginId, Adventure<E, P, C, N>, Content.Read<T, E, P, C, N>) -> Opened,
 ) : ContentSource {
     private val tables = mutableMapOf<PluginId, Table>()
 
@@ -56,14 +57,20 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
             is Selection.Selected -> selection
         }
         val scanned = catalog.issuesOf(selected.order.map { it.id })
-        val read = when (val content = readContent(storage, catalog, selected, files, story)) {
+        val content = when (val content = readContent(storage, catalog, selected, files, story)) {
             is Content.Refused -> return Opened.Refused(scanned + content.issues)
-            is Content.Read -> content.adventures[adventure]
+            is Content.Read -> content
         }
+        val read = content.adventures[adventure]
         return when {
             scanned.isNotEmpty() -> Opened.Refused(scanned)
             read == null -> Opened.Refused(listOf(Issue(adventure.value, null, "Adventure \"$adventure\" is not loaded")))
-            else -> Opened.Ready(table(adventure, read).also { tables[adventure] = it })
+            else -> table(adventure, read, content).also { opened ->
+                when (opened) {
+                    is Opened.Ready -> tables[adventure] = opened.table
+                    is Opened.Refused -> Unit
+                }
+            }
         }
     }
 }

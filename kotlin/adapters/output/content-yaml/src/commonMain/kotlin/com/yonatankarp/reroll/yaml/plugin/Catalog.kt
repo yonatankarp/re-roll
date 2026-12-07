@@ -24,13 +24,14 @@ class Catalog internal constructor(
 
     /**
      * A plugin as the scan met it: in a [folder] of a root, at [root], with its [manifest] and every file it holds,
-     * named from its own folder, in the order listed.
+     * named from its own folder, in the order listed, and its manifest's [precedence], as written, or null.
      */
     internal class Plugin(
         val folder: KindFolder,
         val root: String,
         val manifest: PluginManifest,
         val files: List<String>,
+        val precedence: List<PluginId>?,
     )
 
     /** What is wrong with a [file] of a [plugin], named by its folder, which may be no valid id. */

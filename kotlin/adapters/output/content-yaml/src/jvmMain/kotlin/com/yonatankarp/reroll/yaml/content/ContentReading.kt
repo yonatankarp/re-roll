@@ -40,7 +40,8 @@ private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
  * adventure, from the story files in its own folder, its rule system's parts read through [story]. Plugins are read
  * in the order they load, each one's files in the order the scan listed them, and each file's items in the order
  * written; an adventure is put together once its plugin's files are read, and the content it names is held to what
- * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin].
+ * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin]. What is
+ * wrong with the precedence the plugins' manifests set is told before all that reading the files finds.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
     storage: Path,
@@ -49,37 +50,71 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     files: SystemFiles<T>,
     story: StoryFiles<E, P, C, N>,
 ): Content<T, E, P, C, N> {
+    val precedence = Precedence.of(catalog, selected, files)
     val told = mutableListOf<Told<T>>()
     val twins = mutableListOf<Twin>()
     val named = linkedMapOf<PluginId, List<ContentId>>()
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
+    val notPlayed = mutableListOf<Content.NotPlayed>()
     for (manifest in selected.order) {
         val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
         val documents = linkedMapOf<StoryFile, Yaml?>()
-        for (file in plugin.files) told += told(storage, plugin, file, selected.system, files, documents, twins)
+        val own = plugin.files.flatMap { file -> told(storage, plugin, file, selected.system, files, documents, twins) }
+        told += own
+        notPlayed += notPlayedOf(own)
         if (plugin.folder != KindFolder.Adventures) continue
         val read = readAdventure(documents, plugin.files.toSet(), selected.system, story)
         named[manifest.id] = read.references
         when (read) {
-            is StoryRead.Built -> adventures[manifest.id] = read.adventure
+            is StoryRead.Built -> {
+                adventures[manifest.id] = read.adventure
+                notPlayed += read.notPlayed.map {
+                    Content.NotPlayed.of(manifest.id, "${plugin.root}/${it.file.fileName}", it.piece)
+                }
+            }
             is StoryRead.Refused ->
                 told += read.findings.map { Told.InStory(manifest.id, "${plugin.root}/${it.file.fileName}", it) }
         }
     }
-    told += twinsRead(twins, told, selected, files)
-    val declared = told.mapNotNull { each ->
+    val twinsTold = twinsRead(twins, told, selected, files)
+    told += twinsTold
+    notPlayed += notPlayedOf(twinsTold)
+    val handed = told.mapNotNull { each ->
         when (each) {
             is Told.Handed -> each
             is Told.Found -> null
         }
-    }.groupBy({ it.plugin }, { it.entry })
+    }
+    val declared = handed.groupBy({ it.plugin }, { it.entry })
     return when (val library = Library.of(selected, declared, named)) {
         is Library.Result.Built -> {
-            val issues = issuesOf(told, emptyList())
-            if (issues.isEmpty()) Content.Read(library.library, adventures) else Content.Refused(issues)
+            val issues = precedence.issues + issuesOf(told, emptyList())
+            if (issues.isNotEmpty()) Content.Refused(issues)
+            else Content.Read(library.library, adventures, entriesOf(library.library, handed, precedence), notPlayed)
         }
-        is Library.Result.Refused -> Content.Refused(issuesOf(told, library.findings))
+        is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }
+}
+
+// Each piece not played yet of the entries [told] hands over, in their order, each in its own file.
+private fun notPlayedOf(told: List<Told<*>>): List<Content.NotPlayed> = told.flatMap { each ->
+    when (each) {
+        is Told.Handed -> each.notPlayed.map { Content.NotPlayed.of(each.plugin, each.file, it) }
+        is Told.Found -> emptyList()
+    }
+}
+
+// The entries of [library] that play under their own ids, out of those [handed] to it, by [precedence] and then by id.
+// An entry another replaces is not the one its library gives for its id.
+private fun <T : ContentEntry> entriesOf(
+    library: Library<T>,
+    handed: List<Told.Handed<T>>,
+    precedence: Precedence,
+): List<T> {
+    val rank = precedence.order.withIndex().associate { (place, plugin) -> plugin to place }
+    return handed.map { it.entry }
+        .filter { library.entry(it.id) === it }
+        .sortedWith(compareBy({ rank.getValue(it.id.plugin) }, { "${it.id}" }))
 }
 
 // What one file of [plugin] gives: its entries, or what is wrong with it. A story file of an adventure is read into

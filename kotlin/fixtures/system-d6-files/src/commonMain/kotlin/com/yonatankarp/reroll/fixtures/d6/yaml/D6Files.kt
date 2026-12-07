@@ -23,16 +23,17 @@ private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
  * of the keys d6 knows, read in the order it lists them, and of no other key but in an encounter, which may hold
  * keys of the story's. A foe has a `name` and a `menace` from 1 to 6, and a `trick` it may play; a trick, a `name`.
  * Every entry has its `id` and may name what it `replaces`; it may also name an older edition's entry it reprints and
- * the library headings it describes, each checked and not kept, since nothing d6 plays reads them; nor are a name or
- * a menace kept. An entry that plays as another (`playsAs`) reaches d6 only once the reader has filled it from that
- * entry, which the reader has found by that name, so here it is checked only as text.
+ * the library headings it describes, each checked and not kept, since nothing d6 plays reads them; nor is a name
+ * kept. A foe's menace is checked and told as not played yet, since no rule of d6 reads it. An entry that plays as
+ * another (`playsAs`) reaches d6 only once the reader has filled it from that entry, which the reader has found by
+ * that name, so here it is checked only as text.
  */
 object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> = when (folder) {
         "foes" -> Item.read(item, strict = true) {
             val (id, replaces) = base()
             required("name", Values.text)
-            required("menace", Values.whole(least = 1, most = 6))
+            notPlayed("menace", Values.whole(least = 1, most = 6))
             val trick = optional("trick", Values.contentId)
             id?.let { D6Entry.Foe(it, replaces, trick) }
         }
