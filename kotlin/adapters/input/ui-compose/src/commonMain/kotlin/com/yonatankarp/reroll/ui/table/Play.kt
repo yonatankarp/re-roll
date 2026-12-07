@@ -74,7 +74,8 @@ fun Play(
     LaunchedEffect(page) { focus.requestFocus() }
     val keys = Modifier.onPreviewKeyEvent { event ->
         val choice = DIGITS.indexOf(event.key).takeIf { it >= 0 }?.let { page?.numbered?.getOrNull(it) }
-        if (event.type == KeyEventType.KeyDown && choice != null && screen.asking == null) onChoose(choice)
+        // While a choice is asked about, its dialog holds the keyboard, so no digit reaches the page.
+        if (event.type == KeyEventType.KeyDown && choice != null) onChoose(choice)
         choice != null
     }
     val leaf: @Composable ColumnScope.() -> Unit = {
