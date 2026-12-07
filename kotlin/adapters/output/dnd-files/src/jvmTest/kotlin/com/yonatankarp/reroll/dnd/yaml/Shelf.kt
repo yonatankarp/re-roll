@@ -1,11 +1,16 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.dnd.system.DndPredicate
 import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
+import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
@@ -47,7 +52,7 @@ private val DEFINITION = when (val rulebook = Rulebook.of(listOf(SRD_FIGHTER), e
     is Rulebook.Result.Refused -> error("Refused: ${rulebook.findings}")
 }
 
-/** What a run of D&D reads: its library, and its adventures with no parts of the rules in them. */
+/** What a run of D&D reads: its library, and its adventures. */
 typealias DndContent = Content<DndEntry, *, *, *, *>
 
 /** A storage holding the SRD 5.2 as it ships, beside the adventure a, which requires it, with [files] by their path in its folder. */
@@ -63,11 +68,14 @@ fun aShelf(files: Map<String, String> = emptyMap()): Path {
     return storage
 }
 
-/** What a run of the adventure a reads under D&D from this storage. */
-fun Path.content(): DndContent {
+/** What a run of the [adventure] reads under D&D from this storage, its story's parts through [story]. */
+fun Path.content(
+    story: StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> = DndFiles,
+    adventure: String = "a",
+): DndContent {
     val catalog = scanPlugins(this, listOf("plugins"))
-    return when (val selection = Selection.of(catalog.installed, PluginId.of("a"), listOf(DEFINITION))) {
-        is Selection.Selected -> readContent(this, catalog, selection, DndFiles, NoStoryParts)
+    return when (val selection = Selection.of(catalog.installed, PluginId.of(adventure), listOf(DEFINITION))) {
+        is Selection.Selected -> readContent(this, catalog, selection, DndFiles, story)
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
 }

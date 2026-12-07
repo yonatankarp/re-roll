@@ -4710,6 +4710,62 @@ Owed by later slices (from D29b1b):
   one `Feature`; Two-Weapon Fighting's passive from its id; every `NotPlayedYet` surfaced.
 - Each slice that plays one: the passive, modifier, effect and choice kinds told here.
 
+Deviations (D29b as built, part 3, D29b3; oracles `oracle-dnd-d29b3.ts` (D&D's effect and predicate names, every
+system part of the shipped goblin-ambush as the old loader holds it, and the fog's picture key) and
+`oracle-dnd-d29b3-parse.ts` over `d29b3-snippets-all.txt` (each snippet the tests read, parsed by the old schemas: taken
+with its defaults, or refused with each issue at its place); mutants `mutate-dnd-d29b3.py`):
+- `DndFiles` is D&D's `StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter>`, each part read in a file of its
+  own: `StoryEffectFile` (grant inspiration, treasure, spend gold, shop, the two rests, surprise, award XP, level up,
+  drink), `StoryPredicateFile` (has inspiration, has gold), `CheckFile`, `EncounterFile` with `BattlemapFile` and
+  `LootFile`, `Gold` (an amount in gold pieces into `Coins`: whole ones times 100, a stock price rounded to the copper
+  with a half up), and `StoryPart` (a part's `Found` into `Decoded`). Every part of goblin-ambush reads and its values
+  match the old loader's and the rules' fixtures: its seven effects, its two checks, and the roadside and rearguard
+  against `ROADSIDE_FIGHT` and `REARGUARD_FIGHT`, map with every start it writes, picture (`Picture.of` from `image` and `crop`, the key the fog
+  uses, `assets/road-map.webp@100x100`) and loot. Its own monster, `goblin-ambush:monster/chief`, is still an
+  `UnplayedEntry` until D29b1d. The other shipped D&D adventure, haunted-house, opens too, its one effect and one check
+  matching. Neither uses a part the rules do not play.
+- No channel for a part not played: `StoryFiles` hands the domain's own types to the system, so no part can carry a
+  `notPlayed` list as a `DndEntry` does, and `Decoded` is only read or refused. Until the engine adds one (owed since
+  D29b1a), a piece not played refuses its part with `InvalidInput` at the piece's place, so an adventure holding it does
+  not open rather than play other than written: the thirteen effects the rules do not play (`castBetween`,
+  `changeGear`, `coat`, `contagion`, `environment`, `grantOption`, `pickItemSkill`, `replicate`, `replicateMenu`,
+  `sceneDamage`, `storeSpell`, `study`, `swap`) and the predicate `understands` whole, at the part; a dungeon feature's
+  check and a check with a tool whole; a check's paired `ability`, `about` and `with`; an encounter's `lair: true` and
+  `sunlight: true`; a map's own `light`, `dim` or `dark` (`bright`, as without one, writes nothing; D28's owed light).
+  The reader keeps each as a `NotPlayedYet` and turns it into the flaw in one place (`StoryPart.refusal`), so the
+  channel is a one-line change. Coordinator decision asked; this is the recommended option.
+- A check is one of four shapes, as the old union: the first that reads well is taken; else the one shape whose flaws
+  all leave it that shape (`Problem.stops` false) is told them; else the whole check is `Invalid input`. Checked against
+  the old schema on each shape and edge.
+- Deliberate differences, each a value the domain cannot hold or a word `Problem` lacks: a DC below 1 is refused
+  (`TooSmall(1)`; the old schema took any whole number); a merchant, an encounter id or a map's image of spaces only
+  (`Blank`); a potion
+  drunk is a content id, and the effect's other keys refused (the old schema took any text and dropped other keys);
+  gold above 21474836 gold pieces, the most `Coins` count, in treasure, loot, prices and gold asked for (`TooBig`); one
+  monster fielded on two lines, the domain's `NameFieldedTwice` (`InvalidInput` at `monsters`); a loot or treasure item
+  of another kind is `InvalidInput` (the old "must be an item id"), and text that is no content id is told only that;
+  `sunlight: false` is `InvalidInput` (the old "expected true"); a start square of three numbers or more is
+  `InvalidInput` (the old "Too big") and one that is no list "expected array" (the old "expected tuple"); the map's own
+  checks are `InvalidInput` at the map (the crop past the picture's edge, the rows' count and lengths, a start off the
+  map or in a wall, the party unable to reach a monster), a code no square has at `walls.<row>`, and too few monster
+  starts `TooFew(monsters)` at `battlemap.monsters`. A map is checked as a whole only once every key of it reads, and an
+  encounter only once its map reads, where the old schema also checked after flaws that do not stop (so `imageWidth: 0`
+  with a crop past it told both); with an unknown key in a map, its rows and starts are told before the unknown key.
+- `NoStoryParts`, the tests' stand-in for a system with no story parts, is gone: the shelf reads with `DndFiles`.
+- Tests (68): `ShippedAdventureTest` (8, the shipped goblin-ambush opens, its effects, checks, encounters and maps,
+  its own monster; haunted-house opens, its effect and check), `StoryEffectsTest` (13), `StoryEffectFlawsTest` (15), `ChecksTest` (8), `EncountersTest` (8),
+  `BattlemapsTest` (10), `StoryPartsNotPlayedTest` (6). Parts are read through `readContent` with `RecordedParts`, a
+  `StoryFiles` that keeps what `DndFiles` read well. Mutation: a control and 48 mutants, counted by these seven classes
+  alone; the control survived and all 48 were killed, three after new tests (a price's bound, a crop past the picture's
+  bottom, a side with no start told before the crop) and one rewritten so it compiled. Two guards that left a check or
+  a map unread when a piece of it was not played were removed: with every such part refused they changed nothing.
+
+Owed by later slices (from D29b3):
+- Engine track: a channel for `NotPlayedYet` in `Decoded`, so a part not played can be told without refusing its
+  adventure; then `StoryPart.refusal` hands it there.
+- Each slice that plays one: the effects, predicate, check shapes and pieces told here; a map's own light (D28).
+- D29b1d: goblin-ambush's chief read as a monster.
+
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
 (owner: the D&D track; a rule system's save mapping is an adapter, and no module under `plugins/` depends on one),

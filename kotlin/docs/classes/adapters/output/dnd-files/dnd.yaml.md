@@ -50,7 +50,11 @@ classDiagram
     }
     class `DndFiles` {
         <<object>>
+        +check(check: Yaml) Decoded#lt;DndCheck#gt;
+        +effect(name: String, args: Yaml) Decoded#lt;DndEffect#gt;?
+        +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
+        +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
     }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
@@ -104,6 +108,11 @@ classDiagram
     class `Found` {
         +flaws: List#lt;Flaw#gt;
         +notPlayed: List#lt;NotPlayedYet#gt;
+    }
+    class `Gold` {
+        <<object>>
+        +price: Function3#lt;Yaml?, String, Found, Coins?#gt;
+        +whole(least: Int) Function3#lt;Yaml?, String, Found, Coins?#gt;
     }
     class `Keys` {
         +allPlayed: Boolean
@@ -245,6 +254,7 @@ classDiagram
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `BackgroundEntry` --> `NotPlayedYet` : notPlayed
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels
@@ -257,6 +267,7 @@ classDiagram
     `FeatEntry` --> `OriginQuestion` : questions
     `FeatureEntry` --> `NotPlayedYet` : notPlayed
     `Found` --> `NotPlayedYet` : notPlayed
+    `Gold` --> `Found` : price
     `Keys` --> `Found` : found
     `Keys` --> `NotPlayedYet` : notPlayedSoFar
     `Resolved.Effects` --> `Leaf` : leaves

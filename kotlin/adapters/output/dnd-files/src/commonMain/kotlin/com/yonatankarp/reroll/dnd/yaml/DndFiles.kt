@@ -1,5 +1,10 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.dnd.system.DndPredicate
+import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -10,9 +15,10 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
  * that plays as another reaches D&D only once the reader has filled it from that entry. An entry of a kind not read
  * yet (spells, monsters and pregens) and one of a kind the rules do not play (conditions and
- * companions) is kept by its id and told whole as not played yet.
+ * companions) is kept by its id and told whole as not played yet. An adventure's effects, predicates, checks and
+ * encounters are read into D&D's own, and one the rules do not play yet, or with a piece they do not play, is refused.
  */
-object DndFiles : SystemFiles<DndEntry> {
+object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
     override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
         "classes" -> readClass(item)
         "subclasses" -> readSubclass(item)
@@ -24,4 +30,12 @@ object DndFiles : SystemFiles<DndEntry> {
         // Kinds the rules play, whose entries are not read into what they play yet, and kinds they do not play.
         else -> readUnplayed(item)
     }
+
+    override fun effect(name: String, args: Yaml): Decoded<DndEffect>? = readStoryEffect(name, args)
+
+    override fun predicate(name: String, args: Yaml): Decoded<DndPredicate>? = readStoryPredicate(name, args)
+
+    override fun check(check: Yaml): Decoded<DndCheck> = readCheck(check)
+
+    override fun encounter(encounter: Yaml.Mapping): Decoded<DndEncounter> = readEncounter(encounter)
 }
