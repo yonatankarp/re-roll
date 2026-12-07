@@ -21,6 +21,20 @@ Notes on the set:
   "You have died" or "Your party has fallen"); the library of books (it needs `books/`); a dead end (no shipped scene
   can dead-end); narration playing (it downloads a voice model).
 
+**Phones and tablets.** The Kotlin UI targets desktop first but must also work on phones and tablets by touch
+(`../ui-decisions.md`, "Already decided"). Today's app was made for a mouse in a wide window, and the critique below
+also reads for touch. Where it touches phones:
+
+- **Small targets.** The text size buttons in the bar (`01`), "All the ways in" (`06`), "Not now" (`15`), the
+  steppers (`32`) and the board's squares at full zoom-out (`21`) are well under a fingertip's 48dp.
+- **Hover-only information.** The token's label shows on hover and hides part of its menu (`23`); the path to a
+  square, a foe's reach and a spell's area show only while the pointer is over the board. A phone has no hover, so a
+  tap must show them.
+- **Mouse words.** "Click a square to move" (`20`) and "click, or press Enter" (`24`) mean nothing on a phone.
+- **Width.** At 820 wide the bar already wraps and the actions drop out of sight (`26`); a phone is half that width.
+  The scene picture that pushes the choices off the screen (`09`, `41`, `49`) is worse on a phone held upright.
+- **Full-height drawers** (`08`, `11`, `12`) become sheets from the bottom on a phone.
+
 Today's app has no separate settings screen: the run's settings are on the setup screen (`03`, `04`), and the
 app's own are the Sound and Dice panels (`13`, `14`) and the text size buttons in the top bar.
 

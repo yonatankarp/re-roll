@@ -1,9 +1,11 @@
 # Re-roll in Kotlin: the UI track
 
 The plan for the player-facing half of the Kotlin rewrite (issue
-[#239](https://github.com/yonatankarp/re-roll/issues/239)): a Compose Multiplatform desktop app that replaces the Vite
-UI and the Tauri shell, reaching a window the owner can play as early as the engine allows, and then parity with
-today's app, screen by screen.
+[#239](https://github.com/yonatankarp/re-roll/issues/239)): a Compose Multiplatform app that replaces the Vite UI and
+the Tauri shell, reaching a window the owner can play as early as the engine allows, and then parity with today's
+app, screen by screen. It targets desktop first and is mobile compatible from the start: the screens are shared code
+with a phone layout and touch input, so a port to Android and iOS after the desktop release adds platforms without
+moving code (section 1, "Already decided", and section 4.4).
 
 How to read it:
 
@@ -24,9 +26,12 @@ restructure moves it.
 
 Each block below is one choice for the owner: what is being decided, two or three options in plain words, and a
 recommendation. They are ordered by how early each one blocks work. Answer with a letter each (or "recommended").
-The first slice, U0, needs decisions 1 to 5; each later one is needed only by the slice named beside it.
+The first slice, U0, needs decisions 1 to 5 and 15; each later one is needed only by the slice named beside it.
 Improvements that are plainly better and not a matter of taste need no answer: they are listed in section 3 of
 [`ui-slices.md`](ui-slices.md).
+
+Every decision was weighed again for phones and tablets (the "mobile compatible" rule below). Each one ends with a
+**Mobile** line that says what that changed, or that nothing did. Where a recommendation moved, the line says so.
 
 The screens of today's app, with a critique of each, are in [`ui-reference/`](ui-reference/README.md). Today's app is
 the list of what each screen must let the player do, not a look to copy: where a screen can be better, the Kotlin
@@ -42,58 +47,85 @@ one will be.
 - **The UI never names D&D.** It draws generic views (rows, cards, a grid with tokens) that any rule system fills.
 - **Versions only in `gradle/libs.versions.toml`**; hexagonal modules; one concept per file; the test layout of
   rule 9; tests of behaviour, not of pixels for their own sake.
-- **No dependence on one OS.** macOS, Windows and Linux, with the same features.
+- **No dependence on one OS.** macOS, Windows and Linux now, Android and iOS later, with the same features.
+- **Desktop first, mobile compatible from the start.** The first release is for desktop computers. A port to phones
+  and tablets (Android and iOS, by touch) follows a successful desktop release, and nothing built now may block it.
+  Concretely:
+  - **Shared code.** The screens are written once, in Compose Multiplatform's common code, which uses no desktop-only
+    API (no desktop windows, no Java sound, files or preferences). Only the desktop app's own module holds desktop
+    code.
+  - **A phone layout for every screen.** Each screen has a narrow layout for a phone held upright, not only a wide one
+    for a desktop window (decision 6).
+  - **Touch is first-class.** Everything is done by tap and drag. Every touch target is at least 48dp (about a
+    fingertip; a dp is a size that looks the same on every screen). Nothing is reachable only by hover, right-click
+    or a key. The keyboard stays, as an addition for desktop players.
+  - **Sound, files and settings** go through multiplatform libraries or through Kotlin's `expect`/`actual` (one
+    shared question, one answer per platform), never straight to a desktop API.
+  - **Desktop-only work stays desktop-only.** Installers and signing are for desktop now; phone app stores are a
+    separate decision when the port starts.
 - **The direction in the root `CLAUDE.md`, "UI direction", stays** unless the owner changes it: it feels like playing
   D&D, a Player's Handbook page (parchment, the Solbera fonts, a leather top bar), only what the moment needs, the
-  rest in drawers or tabs, transitions, acting on the map by click or drag, the option list kept for the keyboard.
+  rest in drawers or tabs, transitions, acting on the map by click, tap or drag, the option list kept for the keyboard.
 
 ### Answer sheet
 
 | # | Decision | Options | Recommended | Needed by |
 |---|---|---|---|---|
-| 1 | The UI toolkit | A Compose desktop · B a web page in a window · C JavaFX | A | U0 |
+| 1 | The UI toolkit | A Compose Multiplatform · B a web page in a window · C JavaFX | A | U0 |
 | 2 | How UI slices are checked | A behaviour tests and screenshot tests · B behaviour tests only · C by hand | A | U0 |
 | 3 | How a screen holds its state | A one state a screen, events up · B each widget asks the game · C a reducer framework | A | U0 |
 | 4 | Moving between screens | A our own small stack · B Compose's navigation library · C a third-party library | A | U0 |
 | 5 | Building the look | A Material underneath, parchment on top · B our own widgets from scratch | A | U0 |
-| 6 | The window | A one layout that scales · B resizable, with a wide and a narrow layout · C full screen first | B | U1 |
-| 7 | The game screen's layout | A today's single column · B an open book, two pages · C a stage with a dock below | B | U2 |
+| 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | B | U1 |
+| 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | B | U2 |
 | 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | B | U2, U9 |
 | 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | A | U2, U9 |
-| 10 | Where the journal and sheets live | A drawers, as today, made better · B a side rail always there · C full pages of a book | A | U4, U8 |
-| 11 | Sound and narration | A Java audio, narration from recorded clips only · B A and narration made on the device · C no sound at first | A | U5 |
+| 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | A | U4, U8 |
+| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | A | U5 |
 | 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | A | U7 |
 | 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | B | U9 |
-| 14 | Packaging and signing | A the platform installers, built on each OS · B a packaging service that cross-builds and updates | A | U6 |
+| 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | A | U6 |
+| 15 | Checking for desktop-only code | A an Android build from U0, compile only · B Android and iOS builds from U0 · C desktop only until the port | A | U0 |
 
 ### Decision 1. The UI toolkit
 
 What we build the screens with. The Kotlin rewrite's `CLAUDE.md` already names Compose Multiplatform; this confirms
 it.
 
-- **A. Compose Multiplatform for desktop.** Kotlin all the way down, the same language as the game, one build. A
+- **A. Compose Multiplatform, desktop first.** Kotlin all the way down, the same language as the game, one build. A
   real desktop window on macOS, Windows and Linux. Everything is drawn by us, so the parchment look is fully ours.
-  Costs: today's CSS is redrawn by hand; the app ships its own Java runtime (about 80 to 120 MB).
+  The same screens run on Android, where Compose is Google's own toolkit, and on iOS, which JetBrains declared stable
+  in Compose Multiplatform 1.8.0 (May 2025). Costs: today's CSS is redrawn by hand; the desktop app ships its own
+  Java runtime (about 80 to 120 MB). Phones need no Java runtime from us.
 - **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
   two languages (Kotlin for the game, TypeScript or Kotlin compiled to JavaScript for the page) and a bridge between
   them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
-  reads would have to become asynchronous, a large change to the core.
+  reads would have to become asynchronous, a large change to the core. On phones the page would sit in each phone's
+  web view, as Tauri 2 does it, and the bridge would have to be built and kept on every platform.
 - **C. JavaFX.** A mature Java desktop toolkit, but its look is old-fashioned to restyle, and it is not Kotlin-first.
+  It reaches phones only through a third-party toolchain (Gluon), not a route Google or Apple support.
 
 **Recommended: A.** One language, one build, no browser, and the look is entirely in our hands.
+
+**Mobile:** makes A stronger. It is the only option whose same screens run on phones without a second toolkit or a
+bridge. Recommendation unchanged.
 
 ### Decision 2. How UI slices are checked
 
 The owner wants to see screens, not read code. Something must check each slice before the owner does.
 
-- **A. Behaviour tests and screenshot tests.** Tests drive each screen (click a choice, press a key) against a fake
-  game and check what happens; screenshot tests render each screen and compare it with a committed picture, so a
-  change to a screen shows up as a picture diff. Baselines are made on Linux in CI only (fonts render differently per
+- **A. Behaviour tests and screenshot tests.** Tests drive each screen (click or tap a choice, press a key) against a
+  fake game and check what happens; screenshot tests render each screen and compare it with a committed picture, so
+  a change to a screen shows up as a picture diff. Each screen is rendered at a desktop size and at a phone size, on
+  the desktop, with no phone or emulator needed. Baselines are made on Linux in CI only (fonts render differently per
   OS), as today's `visual.e2e.ts` does. A validator agent judges a slice from these, and the owner gets the pictures.
-- **B. Behaviour tests only.** Cheaper, but a broken layout passes.
+  Costs: twice the pictures to look at and keep.
+- **B. Behaviour tests only.** Cheaper, but a broken layout passes, and a phone layout nobody looks at breaks first.
 - **C. By hand.** The owner becomes the test suite.
 
 **Recommended: A.**
+
+**Mobile:** each screen gets a phone-size picture beside its desktop one. Recommendation unchanged.
 
 ### Decision 3. How a screen holds its state
 
@@ -109,17 +141,26 @@ The pattern every screen follows. It decides how easy screens are to test and ch
 
 **Recommended: A.**
 
+**Mobile:** unchanged. A phone may close the app in the background or rebuild a screen when it is turned. With A
+that loses nothing: the game lives in the session and the autosave (U3), so a holder is simply rebuilt from them.
+
 ### Decision 4. Moving between screens
 
 The game has about seven screens (menu, setup, creation, game, load, ending, settings) and a few drawers.
 
 - **A. Our own small stack.** A short list of screens, the current one on top; Back or Esc goes down one. A sealed
-  Kotlin type, no library.
+  Kotlin type, no library. On phones it must also answer Android's Back gesture and iOS's swipe from the left edge,
+  through Compose's shared `BackHandler` (a small separate library). Forum reports say the iOS swipe has had bugs;
+  not checked by us.
 - **B. Compose's navigation library.** Built for apps with many screens, deep links and back stacks per tab; more
-  than a game needs.
+  than a game needs. It is multiplatform now, and its documentation says it turns each platform's back gesture into
+  "go back" for us.
 - **C. A third-party library** (Voyager, Decompose). Same as B, plus a dependency outside JetBrains.
 
 **Recommended: A.** It is the smallest thing that does the job, and nothing is ruled out later.
+
+**Mobile:** adds a real point for B, which handles the phones' back gestures itself. A stays recommended: a game
+with seven screens needs one back handler, and the choice can be looked at again when the port starts.
 
 ### Decision 5. Building the look
 
@@ -127,30 +168,48 @@ How the parchment, the Solbera fonts and the leather bar become Kotlin.
 
 - **A. Material underneath, parchment on top.** Compose's ready-made buttons, dialogs, text fields and focus handling,
   with our colours, fonts and shapes in place of Material's. Keyboard focus, screen readers and text fields come for
-  free. Some Material habits (the ripple on press) are turned off.
-- **B. Our own widgets from scratch.** Total control, but every button, dialog and text field, with its focus and
-  accessibility, is ours to write and maintain.
+  free, and so do a 48dp touch area on every control and the phones' own on-screen keyboards. Material's ripple on
+  press is turned off and replaced by our own pressed look (the parchment darkens), since on touch the press is the
+  only feedback a player gets.
+- **B. Our own widgets from scratch.** Total control, but every button, dialog and text field, with its focus,
+  accessibility and touch handling, is ours to write and maintain.
 
 **Recommended: A.** It looks the same to the player and is much less to maintain.
 
-### Decision 6. The window
+**Mobile:** makes A stronger (touch areas and phone keyboards come with it). Recommendation unchanged.
 
-- **A. One layout that scales.** Designed for one size and zoomed to fit. Simple; looks blurry or tiny on unusual
-  screens.
-- **B. Resizable, with a wide and a narrow layout.** A wide window shows the two-page layout (decision 7); below about
-  1000 pixels wide it folds to one column. A minimum of about 800 by 600. Text size can be raised and lowered, as
-  today.
-- **C. Full screen first**, like a console game, with a window as an option.
+### Decision 6. Screen sizes
 
-**Recommended: B**, starting windowed at 1280 by 800, remembering the last size.
+Was "the window". A phone is a window too, so this decision now covers every size the game is shown at.
+
+Sizes are in dp, which look the same whatever the screen's pixel density. The usual widths, and the ones Compose's
+own multiplatform layout library (`material3-adaptive`) names, are: a phone below 600dp, a tablet from 600 to 840dp,
+and a large tablet held sideways or a desktop window above 840dp.
+
+- **A. One layout that scales.** Designed for one size and zoomed to fit. Simple, but it fails on a phone: a page
+  drawn for 1280 wide and shrunk to 400 has text a third of its size.
+- **B. A layout for each width: phone, tablet, desktop.** Above 840dp, the two pages of decision 7. On a tablet, two
+  pages held sideways and one held upright. On a phone, one page, the choices at the bottom, and drawers that come up
+  from below (decision 10). Turning a phone or tablet is just a change of width, so it needs no rule of its own. On
+  desktop the window can be made as narrow as a phone, which is how the phone layout is checked before there is a
+  phone build. Text size can be raised and lowered, as today.
+- **C. Full screen first**, like a console game, with a window as an option. On phones every app is full screen
+  anyway, so this only answers the desktop question and still needs B's layouts for phones.
+
+**Recommended: B**, starting windowed at 1280 by 800 on desktop, remembering the last size.
+
+**Mobile:** changed the content of B. It was "a wide and a narrow layout, folding to one column below about 1000
+pixels, with a minimum window of 800 by 600". It is now three widths in dp, and the desktop window may go as narrow
+as a phone. The letter recommended is the same.
 
 ### Decision 7. The game screen's layout
 
 The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
 (`09`, `41`, `49`), and fights switch to a different layout (`21`).
 
-- **A. Today's single column, tidied.** Picture, text, choices, top to bottom; in a fight, map on the left, choices on
-  the right.
+- **A. A single column, tidied.** Picture, text, choices, top to bottom; in a fight, map on the left, choices on the
+  right. On a phone: the same column, but the picture must shrink to a band, or today's flaw (choices pushed off the
+  screen) is worse on a small screen.
 
 ```
   +------------------------------------------------+
@@ -165,7 +224,7 @@ The screen the player spends nearly all their time on. Today the picture pushes 
 
 - **B. An open book, two pages.** The left page holds the picture, or the map in a fight; the right page holds the
   text, what just happened and the choices. Nothing moves when a fight starts: the map simply takes the left page.
-  The choices are always in view. On a narrow window the pages stack (decision 6).
+  The choices are always in view.
 
 ```
   +------------------------------------------------+
@@ -181,8 +240,31 @@ The screen the player spends nearly all their time on. Today the picture pushes 
   +-----------------------+------------------------+
 ```
 
+  On a phone, one page: the picture as a band at the top (a tap enlarges it), the text below it, and the choices
+  pinned to the bottom edge, so they stay in view. That is close to A's column with the picture held small. Swiping
+  between the two pages was weighed and dropped: on the picture page the choices would be out of view, and in a fight
+  the player needs the map and the actions together. In a fight on a phone held upright, the map fills the screen
+  and the actions sit in a sheet pulled up from the bottom (half height, higher if pulled). The map and the full list
+  cannot both be in view at once there; held sideways, the phone has room for both.
+
+```
+  +--------------------+     +--------------------+
+  | RE-ROLL  HP 12  ≡  |     | RE-ROLL  HP 12  ≡  |
+  +--------------------+     +--------------------+
+  | [ scene painting ] |     |                    |
+  |  AMBUSH ON THE ... |     |    battle map      |
+  |  Two dead horses   |     |                    |
+  |  block the trail...|     +--------------------+
+  +--------------------+     | ‾‾ Hollis's turn   |
+  | 1 Check treeline   |     | 1 Longsword · G1   |
+  | 2 Turn back        |     | 2 Shortbow  · G2 … |
+  +--------------------+     +--------------------+
+     a story scene              a fight
+```
+
 - **C. A stage with a dock below,** like a computer role-playing game: the picture or map fills the window, the text
-  and choices sit in a panel along the bottom.
+  and choices sit in a panel along the bottom. On a phone it is nearly the same as on desktop, which is how many
+  phone games look. On desktop, long story text in a short dock is cramped.
 
 ```
   +------------------------------------------------+
@@ -200,62 +282,101 @@ The screen the player spends nearly all their time on. Today the picture pushes 
 **Recommended: B.** It is the most "Player's Handbook" of the three, keeps the choices always in view, and is one
 layout for story and fight.
 
+**Mobile:** on a phone the three options come to nearly the same thing: picture or map above, text and choices
+below. They differ on desktop and tablets, where the first release is, and there B is still the best. So mobile
+closes most of the gap to C, but the recommendation is unchanged. B's phone form is now part of the option.
+
 ### Decision 8. Playing by keyboard
 
 Today: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves.
 
+Whatever is chosen here, touch is the main way to play on phones and tablets: every action can be done by tap or
+drag. The keyboard is an addition for desktop players (and tablets with a keyboard), never the only way to do
+something.
+
 - **A. Today's keys.**
 - **B. Today's keys, and the whole board by keyboard.** Arrow keys move a cursor over the squares, Enter acts on the
-  square under it, Tab steps through the tokens. A player never needs the mouse.
+  square under it, Tab steps through the tokens. A desktop player never needs the mouse.
 - **C. B, and the same for screen readers.** Every square and token announced. Compose's screen-reader support is good
-  on macOS and Windows and limited on Linux, so this costs more and is uneven across systems.
+  on macOS and Windows and limited on Linux, so this costs more and is uneven across systems. On phones it would use
+  Android's TalkBack and iOS's VoiceOver; how well Compose supports VoiceOver is not checked.
 
 **Recommended: B.** Screen-reader labels are still given to every control (see "Improvements" in the plan); full
 announcements of the board can follow if wanted.
+
+**Mobile:** makes touch the primary input on phones and tablets; the keys stay for desktop. Recommendation unchanged.
 
 ### Decision 9. Motion and dice
 
 Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 
 - **A. Quiet transitions and a flat animated die.** Scenes fade or turn like a page (about a quarter of a second),
-  tokens slide, the die is a drawn d20 that spins and lands on its number. Cheap, smooth on every computer.
+  tokens slide, the die is a drawn d20 that spins and lands on its number. Cheap, smooth on every computer and on
+  modest phones.
 - **B. Rich: a 3D die and card flips.** Closest to today's die. Compose has no 3D, so the die is a pre-rendered
-  animation or a separate 3D library: more weight and work.
+  animation or a separate 3D library: more weight and work, and on a phone more battery, heat and app size.
 - **C. No motion.** Fastest to build; feels flat, against the "UI direction".
 
-**Recommended: A**, with an option to turn motion down for players who prefer it.
+**Recommended: A**, with an option to turn motion down for players who prefer it, and following the system's own
+"reduce motion" setting where the platform has one.
+
+**Mobile:** makes A stronger (phones are slower and run on battery). Recommendation unchanged.
 
 ### Decision 10. Where the journal and sheets live
 
 Today both are full-height drawers over the page (`11`, `12`) that dim the story and are mostly empty.
 
 - **A. Drawers, as today, made better.** A narrower drawer that does not dim the story, sized to its content, with
-  tabs for Story, Rolls and Leads, and the party's sheets as tabs; Ctrl+J and a key for the sheet.
+  tabs for Story, Rolls and Leads, and the party's sheets as tabs; Ctrl+J and a key for the sheet on desktop. On a
+  phone the drawer becomes a sheet that comes up from the bottom (half or full height, swiped down to close), the
+  usual place for one on phones.
 - **B. A side rail always there.** A thin strip on the right with the party's portraits and HP; clicking one opens its
-  sheet in the rail. Always in view, but it takes room from the two pages.
+  sheet in the rail. Always in view, but it takes room from the two pages, and on a phone there is no room beside the
+  one page at all, so it would need a different form there anyway.
 - **C. Full pages of the book.** The journal and the sheet are pages the player turns to, replacing the scene. Very
-  bookish; the story is out of sight while reading them.
+  bookish, and it works on a phone as full screens; the story is out of sight while reading them.
 
 **Recommended: A**, with the party's HP kept in the top bar as today.
 
+**Mobile:** rules B out on phones and gives A its phone form, the sheet from below. Recommendation unchanged.
+
 ### Decision 11. Sound and narration
 
-Today: ambience, music and effects (OGG, M4A, MP3 files), and narration that is either a recorded clip or made on the
-device by a downloaded voice model.
+Today: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
+and narration that is either a recorded clip or made on the device by a downloaded voice model.
 
-- **A. Java's own audio, with small decoders written in Java; narration from recorded clips only.** The files play
-  as they are, with no native parts, so it behaves the same on every system. Narration plays the clips an adventure
-  ships (`narration/`). What the player loses against today: a scene without a clip is not read aloud (today the
-  app reads it with the voice model), and the narrator picker offers only the voices clips were recorded in (the
-  shipped clips are one voice, `af_heart`). No download, no voice model.
-- **B. A, and narration made on the device too.** The voice model runs inside the app, as today. About 100 MB more
-  (downloaded once), and one more native runtime to keep working on three systems.
-- **C. No sound at first**, added later.
+Two facts shape this decision for phones. Java's own sound (the plan's old option A) exists only in desktop Java:
+Android does not have it and iOS does not run Java. And each phone has its own player (Android's media player,
+Apple's AVFoundation). As far as we know Apple's player does not play OGG files, so for iOS those files would be
+converted to M4A or decoded by our own code. That is to be checked when the port starts.
+
+- **A. A sound port of our own; narration from recorded clips only.** The screens ask one shared question, "play
+  this sound"; each platform answers with its own player (Kotlin's `expect`/`actual`). Desktop now: Java's audio,
+  with small decoders written in Java, no native parts, the same on every desktop system. Android and iOS: their own
+  players, written when the port starts. Narration plays the clips an adventure ships (`narration/`). What the player
+  loses against today: a scene without a clip is not read aloud (today the app reads it with the voice model), and
+  the narrator picker offers only the voices clips were recorded in (the shipped clips are one voice, `af_heart`).
+  Costs: one small player for each platform to keep, and the OGG question on iOS.
+- **B. A multiplatform audio library; narration from recorded clips only.** Less code of ours, if a good one exists.
+  Found in December 2026, none tried in a build: Gadulka (1.14.0) plays on Android, iOS and desktop, but uses JavaFX
+  on desktop (a large extra runtime that, as far as we know, does not play OGG either) and its examples play from an
+  address, while our sounds arrive as bytes; Soundscape (0.4.0) lists Android, iOS and desktop, but is young (5 stars
+  on GitHub, last active about six months ago). Neither is one we would rely on yet.
+- **C. A, and narration made on the device too.** The voice model runs inside the app, as today. On desktop, about
+  100 MB more (downloaded once), and one more native runtime to keep working on three systems. On a phone it is far
+  harder: a model that size competes for the phone's memory and battery, and the runtime and the part that turns
+  words into sounds must each be built for Android and for iOS.
+- **D. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
 of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
 (#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
 after it.
+
+**Mobile:** changed the recommendation. It was "Java's own audio", which works on desktop only. It is now our own
+sound port, with Java's audio behind it on desktop and each phone's own player added at the port. Option B is new;
+the old C (no sound at first) is now D. Clip-only narration is still recommended, more firmly, since narration made
+on the device is far harder on a phone.
 
 ### Decision 12. How D&D's views reach the UI
 
@@ -271,15 +392,23 @@ The sheet, the board, the shop, the treasure card and character creation are D&D
 **Recommended: A.** D&D is the only system with a board; B can be done later if a second system ever needs a
 different board.
 
+**Mobile:** unchanged by mobile.
+
 ### Decision 13. The board and the actions in a fight
 
 Today the turn's actions hide behind three buttons (Attacks, Actions, Other, in `21`), and the hero's token opens a
 menu on the map (`23`).
 
-- **A. Today's grouped buttons**, tidied.
+On touch, whichever option is chosen: fingers are fatter than a mouse pointer, and there is no hover. So a square
+on the map is at least 48dp once zoomed (two fingers pinch to zoom); a drag that starts on the hero's token moves
+it, and a drag anywhere else moves the map; a tap on a square or a foe shows what would happen (the path to a
+square, a foe's reach, a spell's area: today shown on hover), and a second tap or a Confirm button does it.
+
+- **A. Today's grouped buttons**, tidied. On a phone three buttons save room, but they still hide the actions.
 - **B. The full action list, numbered,** on the right page under whose turn it is, grouped by headings (Attacks,
-  Actions, Move), with the same number keys as story choices. Clicking the map still moves and attacks; the token's
-  menu stays.
+  Actions, Move), with the same number keys as story choices. Clicking or tapping the map still moves and attacks;
+  the token's menu stays. On a phone the list is in the sheet pulled up below the map (decision 7); its rows are wide,
+  easy targets, and the numbers matter only with a keyboard.
 
 ```
   +-----------------------+------------------------+
@@ -294,29 +423,64 @@ menu on the map (`23`).
   +-----------------------+------------------------+
 ```
 
-- **C. An action bar under the map,** icons in a row, like many tactics games. Compact; needs an icon for every action.
+- **C. An action bar under the map,** icons in a row, like many tactics games. Compact, and suits a phone held
+  sideways; needs an icon for every action, and on touch a label under each icon (no hover to say what it is), so
+  the row fills up fast.
 
 **Recommended: B.** Everything the player can do is in view, and it works the same way as every other choice.
 
+**Mobile:** adds the touch rules above to every option and gives B its phone form. Recommendation unchanged.
+
 ### Decision 14. Packaging and signing
 
-- **A. The platform installers, built on each OS.** Compose's own packaging makes a DMG on macOS, an MSI on Windows
+This decision is about the desktop release only. Builds for the phones' app stores (Google Play, Apple's App Store)
+are a separate decision when the mobile port starts; nothing chosen here blocks them.
+
+- **A. The desktop installers, built on each OS.** Compose's own packaging makes a DMG on macOS, an MSI on Windows
   and DEB and RPM packages on Linux, each built by CI on that OS. Free; no automatic updates.
 - **B. A packaging service** (Hydraulic Conveyor) that builds all three from one machine and updates the app
   automatically. A paid tool, with a free licence offered to some open-source projects (to be checked before
-  choosing it); one more tool.
+  choosing it); one more tool. Desktop only.
 
 **Recommended: A** now; B if automatic updates are wanted later.
 
 **The one question that is truly the owner's:** whether to sign the app. Unsigned, macOS and Windows warn on first
 launch ("unidentified developer"). Signing needs an Apple Developer account (99 USD a year) and a Windows code-signing
-certificate, both in the owner's name.
+certificate, both in the owner's name. The same Apple account is the one Apple's App Store would need later.
+
+**Mobile:** unchanged for the desktop; app stores are left to their own decision later.
+
+### Decision 15. Checking for desktop-only code
+
+New, for the mobile rule. The screens are written in shared code from U0 either way, laid out so that an Android or
+iOS build can be added without moving code. The question is whether a build checks, from the start, that no
+desktop-only code creeps into it. "Compile only" means CI builds the shared code for the phone on every push: no
+app is made or shipped, and no phone is needed.
+
+- **A. An Android build from U0, compile only.** Catches the likeliest slips: desktop windows and menus, Java's
+  desktop drawing and sound, and any library we pick that has no Android version. Costs: Google's Android build
+  plugin and the Android SDK enter the build (CI's Linux machines carry the SDK; a computer that builds the UI needs
+  it installed once); builds get somewhat slower; one more version to keep in step with Compose and Kotlin. Limit:
+  Android has Java's own file and settings APIs too, so A does not catch those; the UI rules (section 8 of the plan)
+  forbid them in shared code, and review catches them. The engine's modules build for desktop Java only today;
+  Android should be able to use them as they are, to be checked in U0.
+- **B. Android and iOS builds from U0, compile only.** As A, plus an iOS build on CI's macOS machine. Catches
+  everything, Java's file and settings APIs included, since iOS has no Java. Costs: the engine's core modules
+  (`domain`, `application`) must build for iOS now too, which is engine work outside the UI; Kotlin's iOS compiler is
+  slow (minutes); every library the UI picks must have an iOS version from day one.
+- **C. Desktop only until the port starts.** Nothing extra in the build now. The honest cost: with only one platform,
+  Kotlin lets the shared code use any Java API without a word, so nothing stops desktop-only calls creeping in. They
+  show up only when the port starts, all at once, as rework across screens built months earlier, along with any
+  library chosen that has no phone version.
+
+**Recommended: A.** It is cheap insurance against the likeliest slips and leaves the engine alone. B's iOS check
+becomes the mobile port's first step.
 
 ## 2. How the project's rules apply to UI code
 
 | Rule (`kotlin/CLAUDE.md`) | In the UI |
 |---|---|
-| 1 Hexagonal | `adapters/input/ui-compose` depends on `application` only, and calls use cases. It never imports `domain/run`, a rule system or another adapter; `tools/architecture`'s edge check enforces it. `app/desktop` is the only module that sees everything, and only wires. |
+| 1 Hexagonal | `adapters/input/ui-compose` depends on `application` only, and calls use cases. It never imports `domain/run`, a rule system or another adapter; `tools/architecture`'s edge check enforces it. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
 | 2 DDD | The UI holds no game state. Its screen states are plain immutable data classes built from a `Session`; a new session gives a new state. What the player has chosen goes through `AnswerDecision`, never into a field of the UI. |
 | 3 Plugin pattern | The UI never names D&D or d6, in code or in tests. It draws the generic views of section 4.1; a D&D-only word appears only as text a rule system supplied. |
 | 4 SRP | One screen, one state holder, one file each; a reusable piece (the top bar, a choice list, a card) is its own file. |
@@ -353,6 +517,20 @@ slice that builds its screen.
 - **Every control is reachable by keyboard, has a visible focus ring and a screen-reader label, and meets WCAG AA
   contrast** (4.5:1 for text) against the parchment.
 - **Autosave and manual saves look different** on the load screen, and Delete is not where the eye lands first (`28`).
+
+Ready for phones and tablets (the mobile rule in section 1), and better on desktop too:
+
+- **Touch targets of at least 48dp** on every control: today's text size buttons (`01`), "All the ways in" (`06`),
+  "Not now" (`15`) and the steppers (`32`) are small even for a mouse.
+- **Nothing only on hover, right-click or a key.** Whatever a hover shows today (the token's label in `23`, the path
+  to a square, a foe's reach) is also shown by a tap, and every shortcut has a button or a choice beside it.
+- **A layout that adapts to width** (decision 6): no row of buttons that wraps onto two lines when the window narrows
+  (`26`), and no panel pushed out of sight below the map.
+- **A pressed look on every control**, since on touch there is no hover state to say "this is a button".
+- **Prompts that say what to do on any device**: "click, or press Enter" (`24`) reads "tap, click or press Enter",
+  or simply names the act ("Roll").
+- **Text follows the system's text size** as well as the game's own buttons, so a player who has set larger text on
+  their phone or computer gets it.
 
 ## 4. What the UI needs from the core
 
@@ -408,8 +586,11 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | text answers (S8) | a typed character name | seam change, D26 | U8 | Later (S8) |
 | `ReadSound(path)` and the narration index | ambience, music, effects and recorded narration clips | use case over `PictureSource`'s sibling, `SoundSource` | U5 | none |
 
-Preferences that are not game state (volume, text size, dice skin, window size) are kept by the UI adapter itself in
-Java's own preferences store (`java.util.prefs`), which works the same on every system. They never enter a save.
+Preferences that are not game state (volume, text size, dice skin, window size) are kept by the UI adapter itself,
+behind one small `expect`/`actual` store, so the shared code never names a desktop API. On desktop it is Java's own
+preferences store (`java.util.prefs`), which works the same on every desktop system. At the port, Android and iOS
+get their own stores, or a multiplatform settings library replaces all three (candidates: `multiplatform-settings`,
+Jetpack DataStore; neither checked yet). They never enter a save.
 
 ### 4.3 What the engine and D&D plans are asked to change
 
@@ -428,14 +609,39 @@ Java's own preferences store (`java.util.prefs`), which works the same on every 
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
   line. They are D&D's because they read D&D's state.
 
+### 4.4 Known items for the mobile port (not work for now)
+
+Recorded so the port is not a surprise; none of it is done before the desktop release. Paths are as on
+`claude/kotlin-rewrite` at `11c0bc2`.
+
+- **The engine's modules build for desktop Java only.** `domain/*`, `application/*` and `plugins/dnd` put their code
+  in shared `commonMain`, and none of it imports a Java API today, but each declares only the `jvm()` target, so
+  nothing proves it compiles for iOS. Adding iOS targets to them is the port's first check (decision 15's B).
+- **Reading content and keeping saves are desktop Java code.** `adapters/output/content-yaml` scans plugin folders in
+  `src/jvmMain`, and `FileSaveStore` is in `adapters/output/save-json/src/jvmMain`. Android runs Java code, so they
+  should work there, pointed at the app's own storage instead of a user folder. iOS is Kotlin/Native, not Java, and
+  needs other file adapters behind the same ports (`ContentSource`, `SaveStore`, `PictureSource`, `SoundSource`). The
+  hexagon makes them swappable; the core does not change. The parsers are multiplatform already:
+  `kotlinx-serialization` supports iOS, and `snakeyaml-engine-kmp` lists Kotlin/Native among its targets (which iOS
+  targets exactly, not checked).
+- **`app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
+  root beside it (`app/android`, `app/ios`), and `RandomSeeds` moves to shared code or gets a phone twin.
+- **Sound** needs an Android and an iOS player behind the sound port (decision 11), and an answer for OGG files on
+  iOS.
+- **Desktop-only features of U11 need a phone form**: "Open content folder" and "Install from a zip" become a file
+  picker or the share sheet (iOS has no folder the player browses); printing goes through each phone's print or share
+  sheet; the Store's token goes to Android's Keystore and iOS's Keychain.
+- **App-store builds and their signing** are a decision of their own (decision 14).
+- `app/headless` never ships, so it stays desktop Java.
+
 ## 5. Modules and how the code is built
 
 ### 5.1 Modules
 
 | Module | Kind | Depends on | Holds |
 |---|---|---|---|
-| `adapters/input/ui-compose` | driving adapter | `application` | the theme, the screens, their state holders, the board renderer; Compose Multiplatform, desktop (JVM) target |
-| `app/desktop` | composition root and app | everything it wires | `main`: the window, the content roots, the systems' lines, `RandomSeeds`, the file save store; packaging |
+| `adapters/input/ui-compose` | driving adapter | `application` | the theme, the screens, their state holders, the board renderer; Compose Multiplatform, all of it in `commonMain`; the desktop (JVM) target, and an Android target compiled as a check if decision 15 says so |
+| `app/desktop` | composition root and app | everything it wires | `main`: the window, the content roots, the systems' lines, `RandomSeeds`, the file save store; packaging. The only desktop-only UI module |
 | `adapters/output/dnd-view` | driven adapter | `plugins/dnd`, `application` | `DndView : SystemView` (D&D track) |
 | `fixtures/system-d6-files` | test rule system's adapters | as planned | `D6View : SystemView` beside `D6Files` and `D6Json` |
 
@@ -447,6 +653,11 @@ screen: scene, choices, confirmations, the ending), `making` (character creation
 `saves`, `sound`. Each screen has a state (`data class …Screen`), a holder (`class …Holder`) that calls use cases off
 the UI thread and publishes the state as a `StateFlow`, and a composable that draws the state and sends events up.
 
+All of it is shared code (`commonMain`): no desktop window, file, sound or preference API. A screen picks its layout
+from the width class (decision 6), read once in `frame` through Compose's multiplatform `material3-adaptive`, and
+passed down. What a platform must answer (playing a sound, keeping preferences) is an `expect`/`actual` pair, the
+desktop's `actual` written now, the phones' at the port.
+
 ### 5.3 The look
 
 `app/desktop/style.css` is ported into one theme, not copied rule by rule:
@@ -457,17 +668,20 @@ the UI thread and publishes the state as a `StateFlow`, and a composable that dr
   Nodesto Caps Condensed for titles, Scaly Sans and Scaly Sans Caps for the interface), moved under the new module's resources with their CC BY-SA licence and
   credited in the app's About panel, as today.
 - **The leather top bar**, the parchment gradient, the gold rules under headings, the drop cap.
-- **Material 3 underneath** (decision 5): its components restyled with these tokens, ripple off.
+- **Material 3 underneath** (decision 5): its components restyled with these tokens, ripple off and a pressed look
+  of our own in its place; Material's 48dp minimum touch area kept on.
 
 ### 5.4 Testing, so a validator can judge a slice without the owner
 
 - **State holders**: plain JVM tests with hand-written fakes of the use cases' ports and of `Session` (rule 9). A
   holder test checks what state follows an event: answering a choice, a refusal, a load.
-- **Screens**: Compose UI tests (`runComposeUiTest`, desktop) that click and type as a player would and check what the
-  screen then shows, by text and by semantics (role, label, focus), never by pixel.
-- **Screenshot tests**: Roborazzi on desktop renders each screen in its states at 1280 by 800 (and the narrow layout)
-  and compares with a committed image. Baselines are made by CI on Linux only, as `visual.e2e.ts` does today; a
-  slice that changes a screen on purpose commits the new images from the failed job's artifact after looking at each.
+- **Screens**: Compose UI tests (`runComposeUiTest`, desktop) that click, tap and type as a player would and check
+  what the screen then shows, by text and by semantics (role, label, focus), never by pixel. Each screen's tests run
+  at a desktop and at a phone width, and a test checks that every control can be reached without a key or a hover.
+- **Screenshot tests**: Roborazzi on desktop renders each screen in its states at 1280 by 800 and at a phone's 400 by
+  860 (and at a tablet width where a screen differs there), and compares with a committed image. Baselines are made
+  by CI on Linux only, as `visual.e2e.ts` does today; a slice that changes a screen on purpose commits the new images
+  from the failed job's artifact after looking at each.
 - **Parity data**: the view data of D&D's screens is checked against today's app by the black-box `shown` goldens
   (`kotlin/testing/blackbox/cases/dnd`) and, for what `blackbox/1` does not hold (sheets in full, creation, shop,
   board), against fixtures recorded once from the old app's `SystemUi` for the shipped adventures.
@@ -480,6 +694,11 @@ Checked against Maven Central on 2026-12-06: Compose Multiplatform `1.13.0`, the
 Kotlin version (`2.5.0`, published), Roborazzi desktop `1.81.0`. U0's first act is to build that pair with the
 repository's Kotlin and JDK 21; if they do not build together, U0 records the versions that do. No navigation or
 view-model library (decisions 3 and 4).
+
+Not checked yet, and checked by the slice that first needs them: JetBrains' multiplatform `material3-adaptive` for
+the width classes (the Kotlin documentation names `1.2.0`; U0), Compose's shared `BackHandler` library (needed only
+at the port), and, if decision 15 is A or B, the Android Gradle plugin version that goes with Compose `1.13.0` and
+Kotlin `2.5.0` (U0).
 
 ## 6. The slices
 
@@ -498,7 +717,8 @@ D30 and the D&D adapters land (U10), and the book features last (U11, U12).
 ```
 
 Each slice ends as any slice does (`kotlin/CLAUDE.md`, "How a slice is done"), and sends the owner its screenshots:
-each new or changed screen beside its reference in `ui-reference/`, at 1280 by 800, rendered by the screenshot tests.
+each new or changed screen beside its reference in `ui-reference/`, at 1280 by 800 and at a phone's 400 by 860,
+rendered by the screenshot tests.
 
 | # | Slice | Needs | Can start | Mac | Owner gets |
 |---|---|---|---|---|---|
@@ -508,7 +728,7 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 | U3 | Saves | U2; `ListSaves`, `DeleteSave`, `Autosave`, `RestartRun`, save cards | after U2 | this | a build |
 | U4 | The journal, notices and errors | U2; `story`, `leads` | after U2 | this | screenshots |
 | U5 | Sound and preferences | U2; `ReadSound`, the narration index | after U2 | this | a build |
-| U6 | Installers for three systems | U2 | after U2 | this | installers |
+| U6 | Installers for the three desktop systems | U2 | after U2 | this | installers |
 | U7 | The shown seam | 31; `SystemView`, `lines`, `choices`, `party`, `playerDied`; the black-box adapter's `shown` | after 31 | this | screenshots |
 | U8 | D&D's screens against recorded data | U7; `card`, `shop`, `creation`, `rolls`, `UndoAnswer` | after U7 | this | screenshots |
 | U9 | The board against recorded data | U7; `combat`, `cues` | after U7 | this | screenshots |
@@ -522,11 +742,16 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
   top bar with text size, the screen stack (decision 4), a drawer and a confirmation component; the state-holder
   pattern; Compose UI tests and the Roborazzi pipeline with Linux CI baselines. The one screen is the menu's shelf,
   drawn from `ListAdventures` with a fake `ContentSource` in tests (ids only until U1).
+- **Ready for phones from the first line**: all of the module's code in `commonMain`, with the desktop (JVM) target
+  only in the build's target list, so an Android or iOS target is added later without moving a file. The Android
+  compile check, if decision 15 is A or B (B also adds iOS targets to the core modules). The frame reads the width
+  class (decision 6) and the shelf has its phone layout; the theme carries the 48dp touch area and the pressed look;
+  the screenshot pipeline renders the desktop and the phone sizes from the start.
 - **Not**: `app/desktop` (nothing to wire before 26 to 29: content, and a save format to build a table with; no
   throwaway root).
-- **Owner gets**: the menu and the frame rendered, beside `01-menu`; the colour and type sheet (one picture of every
-  colour, font and heading style).
-- **Owner's question**: none, beyond decisions 1 to 5.
+- **Owner gets**: the menu and the frame rendered at desktop and phone sizes, beside `01-menu`; the colour and type
+  sheet (one picture of every colour, font and heading style).
+- **Owner's question**: none, beyond decisions 1 to 5 and 15.
 
 ### U1. Menu and setup
 
@@ -541,10 +766,10 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 - **Needs 29**: the composition root's d6 line builds each table with `JsonSaveFormat(D6Json)`; no stand-in format
   is made for the window.
 - **Scope**: `app/desktop` with `main`, a window (decision 6) and the composition root for d6 (the d6 fixture packs
-  as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7):
-  the scene's painting, its text, what was told, the choices by click and number key, a refused answer said in plain
-  words; the early-ending confirmation; the ending screen with Play again. After a load the scene itself is shown,
-  since `told` is then empty (slice 23's owed note).
+  as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7),
+  at desktop and phone widths: the scene's painting, its text, what was told, the choices by click, tap and number
+  key, a refused answer said in plain words; the early-ending confirmation; the ending screen with Play again. After
+  a load the scene itself is shown, since `told` is then empty (slice 23's owed note).
 - **Before**: `09`, `17`, `33`, `48`.
 - **Owner gets**: **the first build to play**, d6 `goblin-ambush` and `haunted-house` from start to ending.
 - **Owner's question**: "does reading and choosing feel right?" (answers go to U4's polish, not to code).
@@ -564,14 +789,15 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 
 ### U5. Sound and preferences
 
-- **Scope**: ambience per adventure, music, effects, recorded narration (decision 11); the Sound panel; the
-  preferences store (4.2).
+- **Scope**: ambience per adventure, music, effects, recorded narration (decision 11); the sound port in shared code
+  with its desktop player only; the Sound panel; the preferences store (4.2), desktop's `actual` only.
 - **Before**: `13`.
 
-### U6. Installers for three systems
+### U6. Installers for the three desktop systems
 
 - **Scope**: Compose's packaging (decision 14) on a CI matrix of macOS, Windows and Linux runners (hosted only), on
-  tags and on demand; the app's icon and name; signing only if the owner says so.
+  tags and on demand; the app's icon and name; signing only if the owner says so. Desktop only: app-store builds for
+  phones are a separate decision when the port starts.
 - **Owner gets**: an installer for each system.
 - **Owner's question**: the signing question of decision 14.
 
@@ -597,9 +823,11 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 ### U9. The board against recorded data
 
 - **Scope**: the battle map or bare grid, tokens with initials or pictures, lit squares and risky squares, walls and
-  terrain, the turn order, moving by click and by drag, the token's menu, acting on a foe, the die (decision 9),
+  terrain, the turn order, moving by click, tap and drag, the token's menu, acting on a foe, the die (decision 9),
   cues played in order and skippable, the actions beside the map (decision 13), the keyboard cursor (decision 8),
-  zoom and fit, the foe's first sight.
+  zoom and fit, the foe's first sight. Touch as decision 13 sets it out: pinch to zoom until a square is at least
+  48dp, a drag on the hero's token moves it and a drag elsewhere moves the map, a tap previews and a second tap or
+  Confirm acts; on a phone the actions in a sheet pulled up below the map.
 - **Before**: `19` to `26`, `44` to `46b`.
 - **Owner's question**: none beyond decisions 9 and 13.
 
@@ -614,9 +842,11 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 ### U11. Library, store, content folder, printing
 
 - **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip; the
-  Store (GitHub repositories, a token in the OS keychain, through a library that works on all three systems);
-  printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the Later list
-  model, so their exact scope is fixed when U10 lands.
+  Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
+  systems); printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the
+  Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
+  phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
+  sit behind ports the phones can answer differently.
 - **Before**: none captured (they need `books/` or the desktop shell); the slice captures today's from the main
   checkout first, without committing any book text.
 
@@ -638,7 +868,7 @@ each new or changed screen beside its reference in `ui-reference/`, at 1280 by 8
 
 ## 8. Proposed rules for `kotlin/CLAUDE.md` (UI code)
 
-Proposed, not yet in `kotlin/CLAUDE.md`; added by U0 once the owner has answered decisions 1 to 5.
+Proposed, not yet in `kotlin/CLAUDE.md`; added by U0 once the owner has answered decisions 1 to 5 and 15.
 
 > ### UI code
 >
@@ -652,25 +882,31 @@ Proposed, not yet in `kotlin/CLAUDE.md`; added by U0 once the owner has answered
 >   as a `StateFlow`, one composable that draws the state and sends events up. Composables hold no logic beyond
 >   layout.
 > - Colours, fonts, sizes and shapes come from the theme in `look`, never as literals in a screen.
-> - Every control is reachable by keyboard in a sensible order, has a screen-reader label and a visible focus ring,
->   and text meets WCAG AA contrast.
+> - Every screen has a phone layout as well as a desktop one, chosen by the width class.
+> - The UI's code is shared (`commonMain`): no desktop window, AWT, Java sound, `java.io.File` or `java.util.prefs`
+>   in it. Sound, files and preferences go through ports or `expect`/`actual`; only `app/desktop` holds desktop code.
+> - Every control is reachable by touch (a target of at least 48dp, nothing only on hover or right-click) and by
+>   keyboard in a sensible order, has a screen-reader label and a visible focus ring, and text meets WCAG AA
+>   contrast.
 > - Tests: holder tests and Compose UI tests by rule 9, with hand-written fakes of `Session` and the ports; a
 >   screenshot test for each screen state a slice builds. Screenshot baselines come from Linux CI only.
 > - A UI slice sends the owner each new or changed screen beside its reference in `docs/ui-reference/`.
-> - Nothing depends on one OS: no system voices, no native-only API without an equivalent on the other two.
+> - Nothing depends on one OS: no system voices, no native-only API without an equivalent on the other platforms
+>   (macOS, Windows and Linux now, Android and iOS later).
 
 ## 9. Tracker body for #239
 
 To paste over the issue's body:
 
 ```markdown
-Tracks the player-facing half of the Kotlin rewrite: a Compose Multiplatform desktop app that replaces the Vite UI
-and the Tauri shell. Plan: `kotlin/docs/ui-slices.md`; owner decisions: `kotlin/docs/ui-decisions.md`; today's
+Tracks the player-facing half of the Kotlin rewrite: a Compose Multiplatform app that replaces the Vite UI and the
+Tauri shell, desktop first and mobile compatible from the start (shared code, a phone layout, touch first-class), so
+an Android and iOS port can follow the desktop release. Plan: `kotlin/docs/ui-slices.md`; owner decisions: `kotlin/docs/ui-decisions.md`; today's
 screens with a critique: `kotlin/docs/ui-reference/`.
 
 - [x] Plan the UI slices against the application layer's use cases
-- [ ] Owner answers decisions 1 to 14 (`ui-decisions.md`)
-- [ ] U0 The look and the frame (can start now)
+- [ ] Owner answers decisions 1 to 15 (`ui-decisions.md`)
+- [ ] U0 The look and the frame, in shared code with a phone layout (can start now)
 - [ ] U1 Menu and setup (after engine slices 26, 27)
 - [ ] U2 The game screen: a d6 adventure in a window — first playable build (after 28, 29: a table needs a save format)
 - [ ] U3 Saves: save, load, continue, autosave, delete, restart
@@ -679,7 +915,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U6 Installers for macOS, Windows and Linux
 - [ ] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31)
 - [ ] U8 D&D's screens against recorded data: sheets, creation, card, shop, camp, level-up, rolls
-- [ ] U9 The board against recorded data: map, tokens, move by click or drag, actions, die, keyboard
+- [ ] U9 The board against recorded data: map, tokens, move by click, tap or drag, actions, die, keyboard
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndJson`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
@@ -689,7 +925,8 @@ format holds a save's card, and runs beside 26 so the first playable build comes
 `DndJson`, `adapters/output/dnd-view` and the D&D composition root; a Kotlin narration tool is owed before #240 if
 narration stays clip-only.
 
-Constraints carried over from the current app: it must not depend on any one OS; the look stays a Player's Handbook
+Constraints carried over from the current app: it must not depend on any one OS (Android and iOS included, for the
+port); the look stays a Player's Handbook
 page (parchment, the Solbera fonts, a leather top bar), improved where today's screens are weak; every player action
 goes through decisions and events, never hidden UI state. Each UI slice ships with screenshots of the screens it
 builds or changes, beside today's.
