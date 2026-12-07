@@ -63,18 +63,19 @@
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
 //                     run, offers the choice of a pregen, grants Heroic Inspiration, rolls the scenes' checks, and
 //                     plays fights from their start to their end, creatures moving on the map, attacking on their
-//                     turns and dealing their hits. One package for each part of the rules: ability, progression,
-//                     dice, damage, difficulty, health, grid, formula, equipment, spellcasting, feature, character,
-//                     action, creature, monster, condition, treasure, check, encounter, state, system. formula reads
-//                     ability and dice; damage reads formula; equipment reads ability, dice, damage and formula;
-//                     spellcasting reads damage, dice, formula and progression; feature and health read dice;
-//                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
-//                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
-//                     action and formula; monster reads ability, action, creature, damage and dice; check reads
-//                     ability; encounter reads grid and treasure; state reads ability, action, character, check,
-//                     condition, dice, difficulty, encounter, grid, health, monster and treasure; system reads
-//                     ability, action, character, check, condition, damage, dice, difficulty, encounter, equipment,
-//                     feature, formula, grid, health, monster and state.
+//                     turns and dealing their hits. One package for each part of the rules: ability, progression, dice,
+//                     damage, difficulty, health, grid, formula, equipment, spellcasting, feature, character, action,
+//                     creature, monster, condition, treasure, check, encounter, rest, shop, state, system. ability,
+//                     condition, dice, difficulty, grid, progression, rest and treasure read nothing; formula reads
+//                     ability and dice; damage reads formula; health reads dice; check reads ability; action reads
+//                     damage and spellcasting; equipment reads ability, damage, dice, formula and treasure;
+//                     spellcasting reads ability, condition, damage, dice, formula and progression; feature reads
+//                     ability, action, damage, dice, equipment, formula, rest and spellcasting; character reads
+//                     ability, action, dice, equipment, feature, formula, progression and spellcasting; creature reads
+//                     ability, action, formula and grid; monster reads ability, action, creature, damage and dice;
+//                     encounter reads grid and treasure; shop reads equipment and treasure; state reads ability,
+//                     action, character, check, condition, damage, dice, difficulty, encounter, feature, grid, health,
+//                     monster, progression, rest, shop and treasure; system reads every other package.
 //                     Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and

@@ -3489,7 +3489,7 @@ Owed by later slices (from D23):
 
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
-Action, Expertise, subclass), D24c cleric (Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
+Action, Expertise, subclass), D24c cleric (Divine Order's Thaumaturge, Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
 casting, subclass), and D24e, a follow-up to D24c: half damage on a save, one damage roll for every target, Divine
 Spark's sparks at foes, and Preserve Life if it fits. Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
 those levels and the passive/leaf/modifier kinds they use.
