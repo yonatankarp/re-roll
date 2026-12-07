@@ -97,6 +97,12 @@
 //                     save, replaced whole. JVM code.
 //                     Depends on application/port and adapters/output/save; kotlinx-serialization-json is its own,
 //                     part of no seam.
+//   adapters/output/dnd-files
+//                     Driven adapter, the D&D track's: D&D's files and saves. dnd.save: DndRecords, D&D's
+//                     SystemRecords, its state, frames, resumes, effects and events as stored values, content written
+//                     by id and found again in the run's Rulebook. DndFiles, D&D read from YAML, comes with D29b.
+//                     Depends on plugins/dnd and adapters/output/save, never on save-json; its tests write the golden
+//                     save through save-json.
 //   adapters/input/bot
 //                     Driving adapter: the random bot. RandomBot plays runs of an adventure, each started through
 //                     the StartRun its wiring gives for a prefix (the seeds bot-0, bot-1, ...), answers
@@ -134,9 +140,6 @@
 //                     grid, grid.ground, sight and state; system reads every other package but
 //                     grid.area, which nothing in main code reads yet.
 //                     Depends on domain/kernel only.
-//   plugins/dnd-save  The D&D rules' saves: DndRecords, D&D's SystemRecords, its state, frames, resumes, effects and
-//                     events as stored values, content written by id and found again in the run's Rulebook. Depends
-//                     on plugins/dnd and adapters/output/save.
 //   fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
 //                     tricks they play. Depends on domain/kernel only, as a plugin would.
@@ -180,10 +183,10 @@ include(":application:usecase")
 include(":adapters:output:content-yaml")
 include(":adapters:output:save")
 include(":adapters:output:save-json")
+include(":adapters:output:dnd-files")
 include(":adapters:input:bot")
 include(":adapters:input:blackbox")
 include(":plugins:dnd")
-include(":plugins:dnd-save")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
 include(":app:headless")

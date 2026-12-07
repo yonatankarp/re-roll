@@ -4562,8 +4562,8 @@ Deviations (D29a as built; the plan's D29, oracle `oracle-dnd-d29a.ts`):
   checking the SRD after the leading books, which is equivalent since the SRD is none of them.
 
 **D29b. DndFiles: D&D read from YAML.** Size M.
-Scope: module `adapters/output/dnd-files` (owner: the D&D track), depending on `plugins/dnd` and `content-yaml`
-only; it holds `DndFiles` alone, D&D's saves being D29c's module. `DndFiles`, D&D's `SystemFiles` and `StoryFiles`: each of D29a's content kinds decoded into its domain
+Scope: module `adapters/output/dnd-files` (owner: the D&D track), depending on `plugins/dnd`, `content-yaml` and
+`adapters/output/save`; it holds `DndFiles` beside D29c's `DndRecords` (engine slice 32's validator round). `DndFiles`, D&D's `SystemFiles` and `StoryFiles`: each of D29a's content kinds decoded into its domain
 class, an adventure's encounters, checks, effects and predicates into D&D's; an unplayed piece dropped and reported
 as `NotPlayedYet` (Q3); the `Rulebook` built from the library in precedence order with its findings told as issues. That
 order is the played adventure first, then the plugins its manifest's `precedence:` list names, then the rest by
@@ -4576,9 +4576,9 @@ Depends: D29a; the engine's `content-yaml` (built, engine slices 25 to 27). Orac
 `goblin-ambush`, and every shipped entry decoded or reported.
 
 **D29c. DndRecords: D&D saved as records.** Size M.
-Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in a D&D save module beside `plugins/dnd`,
-`plugins/dnd-save` (owner: the D&D track), depending on `plugins/dnd` and `adapters/output/save` alone, never on
-`save-json`: five slots (state, frames, resumes, effects, events), each kind stored `Kinded` as `"dnd:<name>"` and
+Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
+(owner: the D&D track; a rule system's save mapping is an adapter, and no module under `plugins/` depends on one),
+on `plugins/dnd` and `adapters/output/save`, never on `save-json`: five slots (state, frames, resumes, effects, events), each kind stored `Kinded` as `"dnd:<name>"` and
 read through `Fields`; fields added later are optional; one golden save holding every kind; a save that cannot be
 read is a `SaveFlaw`, never an exception. Worked example: `D6Records` (`fixtures.d6.save`).
 Depends: D29a; the engine's `adapters/output/save` (built, engine slice 32). Oracle: a run of `goblin-ambush` saved and loaded to the same
@@ -4589,7 +4589,9 @@ Deviations (D29c as built, part 1, D29c1: all of `DndRecords`, with round trips)
   round-trip tests through stored values; D29c2 is the golden save, the corrupt and unknown cases, and the replay check.
 - First written against `SystemJson` with optional readers added inside `save-json`; that edit was dropped at the
   owner's word, and the code was ported name for name onto slice 32's seam (`Stored`, `Fields` and its `…OrNull`
-  readers, `Kinded`), in `plugins/dnd-save` on `adapters/output/save` alone.
+  readers, `Kinded`), in `plugins/dnd-save` on `adapters/output/save` alone. After engine slice 32's validator
+  round (a rule system's save mapping is an adapter) the module moved, unchanged, to `adapters/output/dnd-files`,
+  package `dnd.save`.
 - Built before it, its own commit: plugins/dnd gained public reads of what a save holds (`CharacterBuild`'s base,
   background, increase and levels; `Combat.moved`; `Terrain`'s and `Walls`' squares; `Actor.Spent.counts`;
   `Xp.value`; `ChooseCharacter`'s pregens and classes; `Rulebook`'s classes, species and backgrounds), validated
@@ -4609,7 +4611,7 @@ Deviations (D29c as built, part 1, D29c1: all of `DndRecords`, with round trips)
 - A nested alternative (an effect's `what`, a modifier, a turn choice, an answer, a pick...) is a record whose `is`
   names it; an optional value is left out when absent. A share of damage is stored as the text of its fraction, since
   `Stored` holds no fractions; it reads back as the very same number. Coins are stored as copper.
-- Tests: `plugins/dnd-save` shares the D&D rules' test fixtures as jvmTest sources (SRD content, pregens, shipped
+- Tests: `adapters/output/dnd-files` shares the D&D rules' test fixtures as jvmTest sources (SRD content, pregens, shipped
   fights and replays), all of them but those under `system` and `state`, of which only the seven that reach no
   internal are listed in its build file; `FightFixture.placed` now builds through `Placement.parse`. Round trips go
   through `StoredSaves`, so through `Fields.read`: `EveryKindSavedTest` (5) a state of every kind the state keeps and
@@ -4630,7 +4632,7 @@ Owed by later slices (from D29c1):
   saved build finds them there.
 
 Deviations (D29c as built, part 2, D29c2: the golden save, damaged saves, and fights saved and played on):
-- The golden save is `plugins/dnd-save/src/jvmTest/resources/every-dnd-kind.json`: `EVERY_KIND`, a save holding the
+- The golden save is `adapters/output/dnd-files/src/jvmTest/resources/every-dnd-kind.json`: `EVERY_KIND`, a save holding the
   state of every kind and one of every frame, question, story effect and event (`EVERY_*`), written through
   `JsonSaveFormat(DndRecords)` in the tests only, as d6's is; the module itself names no JSON. `DndSavedAsJsonTest`
   (2): the save is written as the golden, and the golden reads as the save. Only one `ChangeSheet` of each kind of change
@@ -4646,7 +4648,7 @@ Deviations (D29c as built, part 2, D29c2: the golden save, damaged saves, and fi
   that never stopped logs, and ends in the same state, stack and dice (`ContinuedFightTest`, 3; the third checks the
   fight is saved at points where a question waits, so resumes are among what is played on). It is the system-level
   check: a run of `goblin-ambush` through the use cases waits for D29b's YAML, and is D30's.
-- Test fixtures stay shared as sources, filtered in `plugins/dnd-save`'s build file. Gradle's `java-test-fixtures` does
+- Test fixtures stay shared as sources, filtered in `adapters/output/dnd-files`' build file. Gradle's `java-test-fixtures` does
   not apply to a Kotlin Multiplatform module, and an associated compilation only joins compilations of one project. A
   fixtures module of its own (the SRD content, pregens and fights moved out of `plugins/dnd`'s tests, which would then
   depend on it) is the clean form, but it moves some thirty files both lanes edit now, and some of the fight fixtures
@@ -4657,7 +4659,7 @@ Deviations (D29c as built, part 2, D29c2: the golden save, damaged saves, and fi
   twelfth, coins written as copper times one, is equivalent.
 
 Owed by later slices (from D29c2):
-- A fixtures module shared by `plugins/dnd` and `plugins/dnd-save` tests, when both lanes are quiet (above).
+- A fixtures module shared by `plugins/dnd` and `adapters/output/dnd-files` tests, when both lanes are quiet (above).
 - D30: a run of `goblin-ambush` saved and loaded through the use cases, once D29b reads it from YAML.
 
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
