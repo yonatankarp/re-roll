@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
+import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
@@ -33,6 +34,21 @@ class SetupRouteTest {
         onNodeWithText(titleOf(MERE_LANE)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = listOf(CHOOSE_AN_ADVENTURE, titleOf(MERE_LANE), "Steady").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the setup opened from the shelf shows the adventure's levels and blurb`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, THE_LIGHTHOUSE), theSettings()) }
+        val expected = listOf(1, 1)
+
+        // When
+        onNodeWithText(titleOf(THE_LIGHTHOUSE)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        val actual = listOf("Levels 1-3", "The lamp has gone dark.").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)

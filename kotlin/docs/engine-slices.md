@@ -2687,7 +2687,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | failed constructions and `Int` as issues (6) | 26a (built, 33: what a part's constructor refuses is read first as the old schema reads it, or stands in for itself; a whole number past `Int` is refused, a recorded difference, `NumbersTest`) |
 | scene `art`, `AssetPath`, "missing asset" (6, 8) | "missing asset": 26a (built, 33: `art` read against the old schema and looked for among the plugin's files; `SceneShapesTest`). Keeping the picture for the screen: Later (UI) |
 | `Npc.statsId` (6, 8) | 15 (built, 21) |
-| `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | 26a (built, 33) reads each against the old schema and keeps none: the adventure's `title` and `blurb` and each scene's `title` and `ambience` were kept in its drafts until its validator round dropped them for want of a reader in main code (rule 5). Keeping them is the UI slice U1's (the UI plan, on its own branch), which adds them with their reader, the title cards `ListAdventures` sorts by title. A scene's `art` is kept: the check for a missing asset reads it. The rest: Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
+| `Clock.label`, faction `name`/`goal`, `levels`, `blurb`, `ambience`, `title` (6, 11) | 26a (built, 33) reads each against the old schema and keeps none: the adventure's `title` and `blurb` and each scene's `title` and `ambience` were kept in its drafts until its validator round dropped them for want of a reader in main code (rule 5). The adventure's `title`, `blurb` and `levels` are kept by U1 (built, section 43) with their reader, the cards `ListAdventures` sorts by title, read from `adventure.yaml` alone as the old menu read it; a scene's `title` and `ambience` wait for their readers, U2 and U5. A scene's `art` is kept: the check for a missing asset reads it. The rest: Later (UI). Section 6 sent `title` to slice 10; nothing in `engine/run` reads it |
 | variant option ids, `story.variants` (6, 7) | not ported (15, 21) |
 | the party (6, 13) | 15 (built, 21: `Adventure.party`), 17 (built, 24: its first reader in main code) |
 | "must be a list", "file is required", findings rendered (8) | 26a (built, 33: `StoryFilesTest`, `StoryFindingsTest`) |
@@ -8003,6 +8003,8 @@ adapter box, the new `StoryFiles` box and edges, the rows of `ContentSource`, `S
     pins them (the shipped D&D adventures' titles, blurbs, scene titles and pictures, and a scene's sound). The UI
     slice U1 carries them out to `ListAdventures`' title cards; how (a cover beside `StoryRead`'s adventure, or a
     reading of `adventure.yaml` alone, which a list of adventures needs before any run is chosen) is U1's to decide.
+    (U1 built it, section 43: `adventure.yaml` read alone, laxly, as the old menu read it, with levels; scene titles,
+    pictures and sounds wait for the game screen, U2, and sound, U5.)
     Levels, a scene's `rest`, a faction's name and goal, a clock's label, an NPC's name, pronouns and motive, and a
     secret's truth and words to hide are still checked and not kept.
 8. **Nothing a constructor refuses throws**: the story's parts are built from values the old schema has read, and
@@ -8134,7 +8136,7 @@ above.
 |---|---|
 | 26b (built, 35) | `ContentSource`: `adventures()` (`Catalog.adventures`), `open(adventure)`: scan, select, `readContent`, the requested adventure's `Game`, a table per adventure; each `Selection.Finding` rendered and the scan's issues where the old engine puts them (in place of "missing plugin", repeated per visit; after the load order's findings, before the SDK's); `InstalledTwice` with the first copy's folder, not doubled; a root outside the storage, an absolute one too; `Seed.parse` is not read in 26 (no seed is read as text there). From the validator round: a run whose plugins the scan found something wrong with is refused, as the old engine refuses it, though `readContent` reads it (a story file that is a symlink leading nowhere is no file there). |
 | 27 (built, 36) | `D6Files` implements `SystemFiles` and `StoryFiles` for d6, and makes `UnknownKeys` public; `D6Story` and `D6Entries` in the tests give way to it. A decoder never throws: what d6's old schema takes and a d6 class refuses (an encounter's `id: ''`, which `Encounter.Id` refuses) is a flaw it returns, as the tests' `D6Story` does (`Problem.Blank`), or a recorded difference. |
-| U1 (UI plan) | Keeps what only a screen shows, with its reader: the adventure's title and blurb and each scene's title and sound, read and checked since 26a and kept by none (validator round), and each scene's picture, kept in `SceneDraft`; for `ListAdventures`' title cards sorted by title. |
+| U1 (UI plan, built, 43) | Keeps what only a screen shows, with its reader: the adventure's title, blurb and levels, read for `ListAdventures`' cards, sorted by title, from `adventure.yaml` alone as the old menu read it, with each adventure's cover from the art index. Each scene's title, sound and picture move to the game screen (U2) and sound (U5), their readers. |
 | Later | World kinds. |
 
 ### For the D&D track, when it merges this
@@ -8464,7 +8466,7 @@ Not mutated: `LaidTable`, `Tables` (test fakes), and `told`'s `Issue` with no fi
 |---|---|
 | 27 (built, 36) | `D6Files` implements `SystemFiles` and `StoryFiles` for d6; a `YamlContentSource` over the d6 packs takes it for both seams. |
 | 31 | Wires `YamlContentSource(storage, roots, D6System.definition, D6Files, D6Files) { id, adventure -> BoundTable(id, Game(D6System, adventure), JsonSaveFormat(D6Json)) }`, the roots as `tests/fixtures` (open question 4). |
-| U1 (UI plan) | The title cards: an adventure's title and blurb, read with their reader (section 33's validator round). |
+| U1 (UI plan, built, 43) | The cards: an adventure's title, blurb, levels and cover, read with their reader, `ListAdventures` (section 33's validator round). |
 | Later | A source of several rule systems; an author's edits picked up during play (the session layer). |
 
 ### For the D&D track, when it merges this
@@ -10511,3 +10513,164 @@ the d6 corpus), `told` with the system's words, no party, never dead. Two lived,
 with those tests. The 32nd, the black box reading the small print of the first group only, which no fake with one
 group could catch, is killed by the duel's test (`the small print of a choice under a later heading is shown`). A kill
 was checked to name failing tests (the load keeping the log's lines fails nine of `LoadRunTest`'s and its siblings').
+
+## 43. U1, the shelf's cards, settings and pictures, in detail
+
+The engine side of the menu and the setup of a new run (`ui-slices.md` 4.2 and U1): `ListAdventures` gives a card
+for each adventure in place of its id; a new use case, `SettingsFor`, offers the settings of the rule system an
+adventure is played under; a new use case, `ReadPicture`, over a new driven port, `PictureSource`, reads a
+picture of the content folder. `adapters/output/content-yaml` implements both driven ports. The UI's half (the
+shelf's cards and filter, the setup screen) is in `ui-slices.md`'s "U1 in detail".
+
+Commits: the code, the UI and the generated docs (`e36fc88`), then these docs and the mutation round.
+
+### The API
+
+```kotlin
+// application/port: application.port.input.content
+data class AdventureCard(val id: PluginId, val title: String, val blurb: String?, val levels: String?, val cover: PicturePath?)
+    // title not blank; blurb and levels null or not blank
+@JvmInline value class PicturePath private constructor(val value: String) {
+    companion object { fun parse(value: String): PicturePath?; fun of(value: String): PicturePath }
+}   // a relative path, no empty, `.` or `..` part, no `\` or `:`, ending .png, .jpg, .jpeg, .webp or .gif in any case
+sealed interface Picture {
+    class Found(bytes: ByteArray) : Picture { val bytes: ByteArray }   // copied in and out
+    data object Missing : Picture
+}
+sealed interface Offered {
+    class Settings(settings: List<SystemSetting>) : Offered { val settings: List<SystemSetting> }   // copied
+    class Refused(issues: List<Issue>) : Offered { val issues: List<Issue> }                        // copied, not empty
+}
+fun interface ListAdventures { operator fun invoke(): List<AdventureCard> }   // was List<PluginId>; sorted by title
+fun interface SettingsFor { operator fun invoke(adventure: PluginId): Offered }
+fun interface ReadPicture { operator fun invoke(path: PicturePath): Picture }
+
+// application.port.input.play
+interface Table { /* … as before */ val settings: List<SystemSetting> }
+
+// application/port: application.port.output
+interface ContentSource { fun adventures(): List<AdventureCard> /* was List<PluginId> */; fun open(adventure: PluginId): Opened }
+fun interface PictureSource { fun read(path: PicturePath): Picture }
+
+// application.usecase
+class ListAdventuresService(content: ContentSource)   // by title, letter by letter as written, then by id
+class SettingsForService(content: ContentSource)      // Ready: its table's settings; Refused: its issues
+class ReadPictureService(pictures: PictureSource)
+class BoundTable<…> { override val settings: List<SystemSetting> get() = game.settings }
+
+// domain/run: run.state
+class Game<…> { val settings: List<SystemSetting> get() = system.definition.settings }
+
+// domain/kernel: kernel.system
+class SystemSetting(val id: Id, val label: String, options: List<Option>, val default: Option.Id) { val options: List<Option> }   // label, options, default now public
+
+// adapters/output/content-yaml
+class FilePictureSource(storage: Path) : PictureSource   // yaml.art, JVM
+internal fun coversIn(index: Yaml): List<Pair<String, String>>                       // yaml.art: (plugin, file) in order
+internal fun covers(storage: Path, catalog: Catalog): Map<String, PicturePath>      // yaml.art, JVM
+internal fun cardOf(id: PluginId, info: Yaml?, cover: PicturePath?): AdventureCard  // yaml.adventure
+internal val Catalog.plugins: List<Plugin>       // every plugin met, once each, in scan order
+internal fun yamlAt(storage: Path, path: String): Yaml?
+internal data class FileText.Read(val bytes: ByteArray) { val text: String }   // held the text before
+```
+
+Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `parse`, `of`), `Picture`,
+`Picture.Found` (`bytes`), `Picture.Missing`, `Offered`, `Offered.Settings` (`settings`), `Offered.Refused`
+(`issues`), `SettingsFor`, `ReadPicture` (new, `port.input.content`); `ListAdventures`' result; `Table.settings`
+(new); `ContentSource.adventures`' result; `PictureSource` (new, `port.output`); `ListAdventuresService`'s order;
+`SettingsForService` and `ReadPictureService` (new); `BoundTable.settings` (new); `Game.settings` (new);
+`SystemSetting.label`, `options` and `default` (public, were private); `YamlContentSource.adventures` (cards);
+`FilePictureSource`, `coversIn`, `covers` (new, `yaml.art`); `cardOf` (new, `yaml.adventure`); `Catalog.plugins`,
+`yamlAt` (new) and `FileText.Read`'s bytes (`yaml.plugin`); the bot's command line taking the cards' ids, in
+`ListAdventures`' order.
+
+### Decisions
+
+- **A card is read as the old menu read it, not through the story's `Info`.** The brief and 4.3 said to keep the
+  title, blurb and levels in the adventure read by 26a. The old menu did not read them that way: it read each
+  `adventure.yaml` on its own with a lax schema (a title of text, a blurb and levels of text where present, any other
+  key ignored), and fell back to the id with no blurb or levels when the file was missing, broken, not a map, or any
+  of the three of another kind, so an adventure whose story fails still has its card, and its saves stay in reach.
+  `cardOf` does the same over `yamlAt`, before any run is chosen; `Info` keeps nothing. 26a's strict reading of the
+  same file still refuses a broken adventure when it is opened.
+- **Recorded differences from the old menu.** A blank title is the id (the old menu drew an empty title, which
+  `AdventureCard` refuses); a blank blurb or levels is none. Adventures of one title are listed by id (the old
+  comparator never returned 0, so their order was the sort's). A cover's file name with a `:` is refused by
+  `PicturePath` (the old one let it through). The sort is case-sensitive, capitals first, as the old `<` was.
+- **Covers come from the art index, as before.** Each scanned plugin's `assets/index.json`, rules before adventures
+  and then by path (the scan's order); the first picture an entry tags `cover` for a plugin keeps it. An entry counts
+  only with a bare file name and a picture's extension. An index any entry of which does not read as an entry (a
+  `file` of text; a `monster` of text; `subjects`, `cover`, `chapter`, `items`, `treasure` lists of text; a `face` of
+  three numbers) gives no covers at all, as the old schema dropped it; so does one that is no JSON. No new content
+  key.
+- **Settings through the opened table**, not a new `ContentSource` member: `SettingsFor` opens the adventure as
+  `StartRun` does and reads `Table.settings`, which `BoundTable` takes from its `Game`'s system. `Table` rather than
+  `Opened.Ready`, since the content adapter's tests have the one fake table (`LaidTable`). A refused adventure offers
+  its issues; the setup screen says it cannot be played and leaves the notices to U4.
+- **Pictures are read through the storage's escape check.** `FilePictureSource` reads through `fileText`, which
+  refuses a path whose real path leaves the content folder (a symlink out) and reports a folder or an unreadable file
+  as failed; all three are `Missing`. `PicturePath` refuses `..` and absolute-looking parts before that.
+- **The bot plays in `ListAdventures`' order**, now by title; the old bot sorted ids. For the shipped and d6 packs the
+  two orders are the same, so its test, "played in the order listed", keeps its meaning; with books they may differ.
+- **Levels are shown only where an adventure declares them**; no shipped or d6 adventure does.
+- **Deferred** (rule 5, no reader yet): an option's description (`detail`) and the old setup's folded variant rules
+  (`04`), since `SystemSetting` has neither and no rule system declares a setting yet; the art index's other tags
+  (`subjects`, `face`, `chapter`) beyond checking their shape, U2's and U9's readers; a duplicate key in an index, which
+  JSON parsers take differently.
+
+### Oracle
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/oracle/cards.ts` and `indexes.ts` (outputs `cards.json`,
+`indexes.json`): the old menu's `AdventureInfoSchema` and `listAdventures`, and its art index schema and cover
+lookup, run with Node over the shipped plugins, the d6 packs and a table of made-up files: a missing file, broken
+YAML, an empty file, a list, a title of a number, `levels: 3`, `blurb: ~`, blank strings, extra keys; and art
+indexes with each kind of bad entry, broken JSON, a file in a folder, a non-picture, upper-case extensions, two
+plugins claiming one cover. `AdventureCardsTest` and `CoverIndexTest` expect its values, except the recorded
+differences above.
+
+### Tests
+
+- `ListAdventuresTest` (4): by title whatever the shelf's order; capitals first; one title by id; the shelf read once.
+- `SettingsForTest` (4): the house rules' pace with its options and steady chosen; d6 offers none; a refused
+  adventure offers nothing and says why; the settings of the adventure asked for.
+- `ReadPictureTest` (3): the bytes of a picture there; missing; the path asked for.
+- `PictureTest` (2), `PicturePathTest` (3, a table of paths), `AdventureCardTest` (3), `OfferedTest` (1),
+  `RefusedTest` (+2): the copies, the refusals and the invariants.
+- `AdventureCardsTest` (`content-yaml`, 5): the shipped adventures' titles, blurbs and covers and no levels; the d6
+  packs by title alone; the lax table of `adventure.yaml`s from the oracle; a blank title, blurb and levels; covers
+  across plugins, the first claim keeping it.
+- `CoverIndexTest` (1, a table of 21 indexes from the oracle).
+- `FilePictureSourceTest` (5): the bytes; missing; a symlink out of the storage missing; one inside read; a folder
+  missing.
+- `SourceRootsTest`, `OpenTablesTest`, `SavedToFilesTest`, the bot's `Shelf`: read the cards' ids; the bot's tests
+  unchanged in meaning.
+- `ArchitectureSettings` names the new types in a "content" view (`architecture.md` 5.9).
+
+### For the D&D track
+
+- `SystemSetting`'s `label`, `options` and `default` are public, so a driver can draw a setting. D&D declares no
+  setting yet; its difficulty (Story, Normal, Hard) becomes a `SystemSetting` in its `definition.settings`, which the
+  setup screen then draws with no change. Its words for each option, and the variant rules the old setup folded under
+  it, need a `detail` on `Option` or on `SystemSetting` that does not exist yet: add it with its reader, the setup
+  screen, when D&D declares its settings (U10).
+- `Game.settings` and `Table.settings` are the system's `definition.settings`; nothing else to bind.
+- `ContentSource.adventures()` gives `AdventureCard`s; a fake `ContentSource` in a D&D test gives cards (`AdventureCard(id,
+  title, null, null, null)` is enough).
+- `FileText.Read` holds bytes; read `text` for a file's text.
+- Book adventures' covers come from their `assets/index.json` as for the shipped ones; a book whose index has one
+  bad entry loses all its covers, as before.
+
+### Mutation round
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/u1-mutants.py` (results in `u1-mutants.first.out` and
+`u1-mutants.second.out`): 31 mutants, each alone, against the tests of the module it is in, a kill being a failing
+test and not a compile error. 29 were killed at once: the sort without its tie-break by id, in any case, or by id;
+`SettingsForService` offering none and `BoundTable` holding none; `Picture`'s bytes not copied in or out;
+`PicturePath` allowing `..` or any file; `Offered`'s settings or issues not copied; the last claim to a cover winning;
+an index with a bad entry kept; a file in a folder taken as a cover; a face of any values; levels of a number read as
+text; a blank title or blurb kept; a link out of the storage read; and, in the UI, a filter from five adventures, not
+trimmed or matching case, covers read on the drawing thread, two cards to a desktop's row, a choice replacing the
+others, nothing chosen at first, a refusal offering no settings, Begin sending the defaults, a desktop's options
+stacked. Two lived: filtering forgetting the covers read, and the setup's route losing the blurb on the way;
+`ShelfHolderTest`'s `filtering keeps the covers already read` and `SetupRouteTest`'s `the setup opened from the shelf
+shows the adventure's levels and blurb` now kill them.

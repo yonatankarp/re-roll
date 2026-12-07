@@ -148,6 +148,21 @@ class ShelfHolderTest {
     }
 
     @Test
+    fun `filtering keeps the covers already read`() {
+        // Given
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, THE_MILL, MERE_LANE), theGallery(), table, worker)
+        table.advanceUntilIdle()
+        val expected = setOf(THE_OLD_ROAD, MERE_LANE).map(PluginId::of).toSet()
+
+        // When
+        holder.filter("mill")
+        val actual = holder.screen.value.covers.keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a filter typed while the shelf is listing changes nothing`() {
         // Given
         val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(), table, worker)

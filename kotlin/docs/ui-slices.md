@@ -669,9 +669,9 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 
 | Use case or port | What | Kind | First reader | Today |
 |---|---|---|---|---|
-| `ListAdventures` gives cards | each adventure's id, title, blurb, levels and cover, sorted by title | use case change | U1 | lists ids, sorted by id (slice 22's owed "by title") |
-| `SettingsFor(adventure)` | the run's settings with their words: the system's difficulty, variant rules | use case, new | U1 | Later list, "session layer" |
-| `ReadPicture(path)` over `PictureSource` | the bytes of a content picture: covers, scene art, portraits, tokens | use case and driven port, new; `adapters/output/content-yaml` implements the port | U1 | none |
+| `ListAdventures` gives cards | each adventure's id, title, blurb, levels and cover, sorted by title | use case change | U1 | built (U1, engine-slices 43) |
+| `SettingsFor(adventure)` | the run's settings with their words: the system's difficulty, variant rules | use case, new | U1 | built (U1): the system's settings; their words wait for a `detail` (D&D's, U10) |
+| `ReadPicture(path)` over `PictureSource` | the bytes of a content picture: covers, scene art, portraits, tokens | use case and driven port, new; `adapters/output/content-yaml` implements the port | U1 | built (U1): covers; scene art and portraits read through it later |
 | `RandomSeeds : SeedSource` | a fresh seed for each run a player starts | driven adapter, new, in `app/desktop` | U2 | Later list |
 | `ListSaves`, `DeleteSave` | the save cards of every adventure, newest first; delete one | use cases, new; `SaveStore` gains `list` and `delete` | U3 | Later list |
 | `Autosave` | keep the run under its adventure's autosave after each answer | use case, new | U3 | Later list |
@@ -692,7 +692,9 @@ Jetpack DataStore; neither checked yet). They never enter a save.
 - **Slice 26 keeps what only the UI reads instead of dropping it**: the adventure's `title`, `blurb`, `levels`,
   `ambience`, `art`; each scene's `art` and title; NPC names; clock labels. They go into an adventure's
   presentation, held beside the `Table` by the content adapter, not into the story's domain model (no rule reads
-  them). Doing it in 26 avoids a second pass over the same files. If 26 has already landed, U1 adds it.
+  them). Doing it in 26 avoids a second pass over the same files. If 26 has already landed, U1 adds it. (U1 kept the
+  title, blurb and levels, read for the cards from `adventure.yaml` alone as the old menu read it; the rest wait for
+  their readers.)
 - **Slice 28's format holds a save's card** (4.2), so U3 can list saves without resuming each one.
 - **The composition root's one line per system takes a `SystemView`** beside its files and JSON seams (31 for d6,
   with d6's silent view; the D&D root for D&D).
@@ -1017,6 +1019,83 @@ has and iOS has not. `kotlin/CLAUDE.md` gains section 8's UI rules.
 - **Before**: `01`, `02`, `03`, `04`, `52`.
 - **Owner's question**: none.
 
+### U1 in detail
+
+Built on `claude/kotlin-rewrite` (`e36fc88`). The engine side, `ListAdventures`' cards, `SettingsFor`, `ReadPicture`
+and `PictureSource`, is `engine-slices.md` section 43.
+
+**The shelf** (`ui.shelf`). `ShelfHolder` lists the adventures once on its worker, publishes them, then reads their
+covers through `ReadPicture` on the worker and decodes each into an `ImageBitmap` (`Pictures.kt`; a missing cover or
+bytes that are no picture leave the card without one). `ShelfScreen.Listed` holds the cards, the covers read so far
+and the filter typed. Each card (`BookCard`, new in `ui.look`: a panel at least a fingertip tall that darkens when
+pressed and wears the plain button's ring when focused) holds the cover, then the title, "Levels …" where the
+adventure declares them, and the blurb. Without a cover a leather plate shows the title; it is hidden from screen
+readers, which read the title beside it. One card to a row on a phone with a 80 by 120dp cover, two on a tablet and
+three on a desktop with a 120 by 180dp one; the desktop's shelf takes the page's width. Past five adventures a filter
+by title appears above the cards: it matches the title in any case, without the spaces around what is typed, and when
+nothing matches says so in a polite live region ("No adventure's title has “…” in it. Try a shorter word.").
+
+**The setup** (`ui.shelf`). Picking a card navigates to `Route.Setup`, a typed route holding the card (id, title,
+blurb, levels, cover path), so the screen draws at once. `SetupHolder` asks `SettingsFor` on its worker, with each
+setting at its default chosen, then reads the cover. `Setup` draws Back, the cover as a banner, the title, the levels
+and the blurb, then each setting under its name as a group of options to choose one of (radio buttons to a screen
+reader; stacked on a phone, side by side wider), then Begin the adventure. With no settings, as d6 has, it shows the
+adventure and Begin. While the adventure opens it shows no Begin; if it cannot be opened it says so in plain words.
+Begin sends up the options chosen and does nothing yet: starting the run is U2's. Back and the platform's back both
+return to the shelf.
+
+**Visible differences from today's screens** (`01`, `02`, `03`, `04`, `52`):
+
+- A card puts its cover beside the title and blurb, not above the title alone, so a phone shows them in a column of
+  rows; the blurb is on the card (today it is on the setup only). Levels show where declared.
+- The filter appears only past five adventures (decision 6's plan); today it is always there. It has no clear button.
+- No "Shipped (2)" heading (U0's difference stands).
+- The setup screen is shown even when the system has no settings (U1's scope); today the menu skips it. Its way back
+  is a Back button on the page, not "Menu" in the bar.
+- An option shows its label only: an option's words (today's "Your party takes a third of the damage…") and the
+  folded "Variant rules" (`04`) need a description the engine does not have yet (section 43, for the D&D track).
+- An adventure that cannot be opened says so on its setup; the issues themselves are U4's notices.
+- The title's heading uses the page's heading style, not the display face of today's setup.
+
+**Tests** (`src/jvmTest`, rule 9; fakes in `ui.fixtures`: `Bookcase`, a `ContentSource` in memory whose tables offer
+the settings it is given or refuse; `Gallery`, a `PictureSource` holding the shipped covers and bytes that are no
+picture, noting the thread it is read on; `TheGame`, the game over the real use cases, with `PACE` and `OMENS`,
+two settings of a made-up rule system; `WatchedSettings`):
+
+- `ShelfHolderTest` (10): listing until listed; the order the game lists them, by title; empty; listed once; the
+  adventures and covers read on the worker; once listed each cover that is a picture shown (a missing or broken one
+  left out); each cover read once from its card's path; the filter kept and what it matches shown; filtering keeps the
+  covers read; a filter typed while listing changes nothing.
+- `ShelfScreenTest` (2): a filter only past a handful; matching in any case without the spaces around it.
+- `ShelfTest` (14): a card's title, levels and blurb; no levels where none are named; its cover once read; empty and
+  listing; no filter for a handful, a filter past it; typing sends it up; only the matching cards; the message when
+  none matches; picking a card sends it up; a phone's column, a tablet's two, a desktop's three.
+- `SetupHolderTest` (10): opening until offered; each setting at its default; no settings; refused; asked for the
+  adventure on the worker; a choice keeps the other settings' choices; choosing again replaces the choice before; a
+  choice while opening changes nothing; the cover shown once read; read from the card's path.
+- `SetupTest` (11): the title, levels and blurb; the cover; each setting's heading and options with the chosen one
+  selected; a press sends up the setting and option; Begin sends up the options chosen; no settings shows Begin alone;
+  no Begin while opening; a refused adventure says so with no Begin; Back sends up; stacked on a phone, side by side
+  on a desktop.
+- `SetupRouteTest` (5): picking a card on the game's shelf opens its setup with its settings, and its levels and
+  blurb; a choice stays chosen;
+  Back and the platform's back return to the shelf.
+- `TouchTargetTest` (+3): the filter and cards on a phone, the setup on a phone and on a desktop, every control at
+  least 48dp both ways.
+- `FocusTest` (+2): the setup's keyboard order, A−, A+, About, Back, each option, Begin; a focused card wears a ring.
+- `ContrastTest`: a heading on a pressed panel at AA; a card's ring on a chosen card and a chosen card's red edge on
+  its card and on the page at 3:1.
+- `FrameWidthTest` compares the shelf by title.
+
+**Screenshots** (`PicturesTest`, 19, once their covers are drawn): the shelf's pictures redrawn with cards and covers;
+`shelf-filter-desktop` (six adventures with the filter), `shelf-filter-phone` ("the" typed), `shelf-filter-empty-desktop`
+("dragon", none matching); `setup-desktop`, `setup-tablet`, `setup-phone` (the old road with two settings);
+`setup-plain-desktop` (an adventure with levels and no cover, no settings) and `setup-plain-phone` (the old road, no
+settings).
+
+**Mutants** (with the engine's, section 43): of the UI's twelve, ten were killed at once; filtering forgetting the
+covers and the route losing the blurb lived and are killed by the two tests named there.
+
 ### U2. The game screen: a d6 adventure in a window
 
 - **Needs 29**: the composition root's d6 line builds each table with `JsonSaveFormat(D6Records)`; no stand-in format
@@ -1200,7 +1279,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] Plan the UI slices against the application layer's use cases
 - [x] Owner answers decisions 1 to 15 (`ui-decisions.md`), 2026-12-07; follow-ups: the spikes for 9 (a 3D die) and 11 (an audio library), and the updater's design for 14
 - [x] U0 The look and the frame, in shared code with a phone layout
-- [ ] U1 Menu and setup (after engine slices 26, 27)
+- [x] U1 Menu and setup: cards with covers, a filter past a handful, the setup screen (`SettingsFor`, `ReadPicture`)
 - [ ] U2 The game screen: a d6 adventure in a window — first playable build (after 28, 29: a table needs a save format)
 - [ ] U3 Saves: save, load, continue, autosave, delete, restart
 - [ ] U4 The journal, notices and errors

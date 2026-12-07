@@ -48,10 +48,11 @@
 //                     story ended, its seed and inputs. Answering gives the next
 //                     session or a refusal in the words a player is told; a session replays itself from its seed and
 //                     inputs; a table loads a session's SavedText, taking the run up where it stood, or refuses it.
-//                     The use cases: AnswerDecision and ReplayRun (play), ListAdventures and StartRun (content),
+//                     The use cases: AnswerDecision and ReplayRun (play), ListAdventures (a card each, by title),
+//                     SettingsFor (a rule system's settings), ReadPicture and StartRun (content),
 //                     SaveRun and LoadRun (save, with SaveName and Restored).
 //                     port/output: what the application needs from outside: ContentSource (the adventures there are,
-//                     and opening one onto its table), SeedSource, SaveStore (texts kept under an adventure and a
+//                     and opening one onto its table), PictureSource (a content picture's bytes), SeedSource, SaveStore (texts kept under an adventure and a
 //                     name) and SaveFormat (a session written as text by its table). They name port/input's types,
 //                     never the other way.
 //                     usecase: each use case's implementation, named for its interface with Service after it, and
@@ -67,7 +68,9 @@
 //                     the adventures there are; and a typed finding, in words its author reads, for each file a plugin
 //                     may not hold and each manifest that is not one of its folder. The file scan is JVM code.
 //                     content: a run's content entries, read through the rule system's SystemFiles into its Library.
-//                     adventure: each adventure plugin's story files, the system's parts read through its StoryFiles.
+//                     adventure: each adventure plugin's story files, the system's parts read through its StoryFiles,
+//                     and its card, read laxly from adventure.yaml. art: each plugin's cover from the art indexes,
+//                     and FilePictureSource, the application's PictureSource, reading nothing outside the storage.
 //                     run: YamlContentSource, the application's ContentSource for one rule system: a run's plugins
 //                     chosen, a refused choice told in its author's words with what the scan found wrong with them,
 //                     and an adventure that opens handed, with its id, to a function its wiring gives, which sets it
@@ -147,7 +150,8 @@
 //                     frame: the leather bar with the text size and About, the screens moved between by the navigation
 //                     library by typed routes, the platform's back going back a screen, the window's width class
 //                     (phone, tablet, desktop), a drawer (a sheet from below on a phone) and a confirmation.
-//                     shelf: the menu's shelf of adventures, listed by ListAdventures, its state held by a holder.
+//                     shelf: the menu's shelf of adventure cards, listed by ListAdventures, with covers read by
+//                     ReadPicture and a filter past a handful; the setup of a new run, its settings from SettingsFor.
 //                     Depends on application/port; kotlinx-serialization is its own, for the routes.
 // To come, in this order, each with the tests that prove it:
 //   app/desktop       Compose Multiplatform UI, and the composition root of the game that ships.
