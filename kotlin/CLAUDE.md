@@ -17,6 +17,7 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, 
 - `adapters/input` (to come): the driving adapters: the headless runner, the bot, the black-box runner, the Compose UI. `adapters/output` (to come): JSON saves.
 - `plugins/dnd`: the D&D 5.5e rule system. It depends on `domain/kernel` only.
 - `fixtures/system-d6`: a small rule system for tests. `fixtures/` holds test-only rule systems; nothing that ships depends on it.
+- `fixtures/system-d6-files`: d6 read from YAML (`fixtures.d6.yaml`: `D6Files`, d6's `SystemFiles` and `StoryFiles`), so the d6 fixture packs open through `YamlContentSource` and play. Tests only.
 - `testing/blackbox`: the black-box cases recorded from the old game; data, no module.
 - `tools/architecture`: generates the class diagrams and the package graph in `docs/` from every other module. Outside the hexagon; nothing depends on it.
 - `domain/` is a folder, not a module. Each layer is its own Gradle module so the compiler enforces which way dependencies point.

@@ -171,11 +171,22 @@ sealed interface Problem {
         override val stops: Boolean get() = true
     }
 
-    /** Keys a map may not have, in the order written. */
-    @ConsistentCopyVisibility
-    data class UnknownKeys internal constructor(val keys: List<String>) : Problem {
+    /** Keys a map may not have, in the order written: one or more, kept as they were handed over. */
+    class UnknownKeys(keys: List<String>) : Problem {
+        val keys: List<String> = keys.toList()
+
+        init {
+            require(this.keys.isNotEmpty()) { "A map has a key it may not have, or nothing is wrong with its keys" }
+        }
+
         override val message: String
             get() = "Unrecognized key${if (keys.size > 1) "s" else ""}: ${keys.joinToString(", ") { "\"$it\"" }}"
         override val stops: Boolean get() = false
+
+        override fun equals(other: Any?): Boolean = other is UnknownKeys && other.keys == keys
+
+        override fun hashCode(): Int = keys.hashCode()
+
+        override fun toString(): String = "UnknownKeys($keys)"
     }
 }

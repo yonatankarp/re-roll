@@ -93,4 +93,20 @@ class D6ContentTest {
         assertEquals(expectedGains, actualGains)
         assertEquals(expectedAsks, actualAsks)
     }
+
+    @Test
+    fun `a foe names the trick it plays and nothing when it plays none and a trick names nothing`() {
+        // Given
+        val expected = listOf(listOf(id("a:trick/dirty")), emptyList(), emptyList())
+
+        // When
+        val actual = listOf(
+            D6Entry.Foe(id("a:foe/goblin"), null, id("a:trick/dirty")),
+            D6Entry.Foe(id("a:foe/ghost"), null, null),
+            D6Entry.Trick(id("a:trick/dirty"), null),
+        ).map { it.references }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

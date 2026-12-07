@@ -129,6 +129,11 @@ What the player can observe after the command, in two parts:
 
 The Kotlin runner (owed: `engine-slices.md` 14.4) does, for each case file:
 
+(Until it is built, `fixtures/system-d6-files`' `BlackBoxTest` plays the d6 cases marked `A` that answer one option at
+a time, by id, number or label, from the d6 packs as they ship, and compares their core screens: the read and the
+play the runner needs are there; the adapter's own work, resolving every command, `act`, the refusal codes and saves,
+is not. `engine-slices.md` section 36.)
+
 1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
    until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets

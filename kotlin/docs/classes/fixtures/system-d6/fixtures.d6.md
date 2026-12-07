@@ -27,6 +27,22 @@ classDiagram
         +id: Encounter.Id
         +references: List#lt;ContentId#gt;
     }
+    class `D6Entry` {
+        <<sealed interface>>
+    }
+    class `D6Entry.Foe` {
+        <<data>>
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +trick: ContentId?
+    }
+    class `D6Entry.Trick` {
+        <<data>>
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `D6Frame` {
         <<sealed interface>>
     }
@@ -76,6 +92,9 @@ classDiagram
         High
     }
     `Check` <|.. `D6Check`
+    `ContentEntry` <|.. `D6Entry`
+    `D6Entry` <|.. `D6Entry.Foe`
+    `D6Entry` <|.. `D6Entry.Trick`
     `D6Frame` <|.. `D6Frame.PayCost`
     `D6Frame` <|.. `D6Frame.Round`
     `Encounter` <|.. `D6Encounter`

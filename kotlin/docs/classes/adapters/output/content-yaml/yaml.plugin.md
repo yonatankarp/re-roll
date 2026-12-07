@@ -285,7 +285,6 @@ classDiagram
         +stops: Boolean
     }
     class `Problem.UnknownKeys` {
-        <<data>>
         +keys: List#lt;String#gt;
         +message: String
         +stops: Boolean

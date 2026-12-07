@@ -1177,3 +1177,34 @@ New in `adapters/output/content-yaml`'s `jvmTest`, package `yaml.run`: `LaidTabl
 (`D6Source`, `Storage.source`, `Storage.manifest`, `Storage.story`, `D6Source.issuesOf`, `D6Source.tableOf`, `told`),
 and the tests `RefusedChoiceTest`, `ChosenRunTest`, `OpenTablesTest`. `ScanRootsTest` gains two tests. In
 `domain/kernel`: `SelectionRefusedOrderTest`.
+
+## Slice 27
+
+What slice 27 (d6 read from YAML) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Problem.UnknownKeys` (`yaml.plugin`), a data class with an internal constructor | a public class of one key or more, its keys a copy of the list handed over; equal by its keys |
+| `kotlin/settings.gradle.kts`'s note that the content adapter owes d6 its `Foe` and `Trick` | gone: settled |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the d6 fixture's `FoeSchema` and `TrickSchema` (`tests/fixtures/system-d6/index.ts`), their entries and `references` | `sealed interface D6Entry : ContentEntry` with `D6Entry.Foe(id, replaces, trick)` and `D6Entry.Trick(id, replaces)` (`fixtures.d6`, `fixtures/system-d6`); a foe's name and menace, and an entry's `playsAs`, `reprint` and `library`, are read and checked, not kept |
+| the d6 fixture's `contentKinds` schemas, `checkSchema`, `encounters.schema`, and the schemas of `d6:gainLuck` and `d6:hasLuck` | `object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter>` (`fixtures.d6.yaml`, new module `fixtures/system-d6-files`), with its readers `Item` and `Values` (internal) |
+
+### Test sources
+
+New module `fixtures/system-d6-files`, `jvmTest`, package `fixtures.d6.yaml`: fixtures `Storages.kt` (`anAdventure`,
+`anAdventureWith`, `items`, `inAdventure`), `Scenes.kt` (`gainingLuck`, `askingLuck`, `checking`, `fighting`),
+`D6Shelf.kt` (`D6Tables`, `d6Adventures`, `shippedTable`, `contentOf`, `told`), `NoSaves.kt`, `AskedLuck.kt`,
+`Rolls.kt` (a copy of the adapter tests' own), `Screen.kt` and `Recorded.kt` (a black-box case read); tests
+`FoesTest`, `TricksTest`, `EncountersTest`, `StoryPartsTest`, `PartsReadTest`, `DifferencesTest`, `ShippedPacksTest`,
+`ShippedTablesTest`, `BlackBoxTest`. Moved from `adapters/output/content-yaml`'s `jvmTest`: `ShippedAdventuresTest`
+(was `yaml.adventure`, now read through `D6Files`, its rule system's stand-in `Luck` now `AskedLuck`), and
+`OpenTablesTest`'s `the adventures the d6 packs ship open each at its table` (now `ShippedTablesTest`). New in the
+adapter's `commonTest`: `UnknownKeysTest`. In `fixtures/system-d6`, `D6ContentTest` gains a test of what a foe and a
+trick name.

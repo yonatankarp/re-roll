@@ -73,14 +73,18 @@
 //   adapters/input    Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI): none
 //                     built yet.
 //   fixtures/system-d6
-//                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Depends on domain/kernel
-//                     only, as a plugin would.
+//                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
+//                     tricks they play. Depends on domain/kernel only, as a plugin would.
+//   fixtures/system-d6-files
+//                     d6 read from YAML: D6Files reads its foes and tricks and its parts of an adventure through the
+//                     YAML adapter's SystemFiles and StoryFiles, each refusal in the words its author is told, so the
+//                     d6 fixture packs open through YamlContentSource and play. Tests only; never shipped. Depends on
+//                     fixtures/system-d6 and adapters/output/content-yaml.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   adapters/output/* Driven adapters for application's ports: JSON saves. The only place a file format appears.
 //                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
-//                     manifest's precedence and drops it. The content adapter owes fixtures/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
-//                     foe-to-trick and encounter-to-foes references.
+//                     manifest's precedence and drops it.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
 // Outside the hexagon:
 //   tools/architecture Generates docs/classes and the generated parts of docs/architecture.md from every other module,
@@ -101,4 +105,5 @@ include(":domain:run")
 include(":application")
 include(":adapters:output:content-yaml")
 include(":fixtures:system-d6")
+include(":fixtures:system-d6-files")
 include(":tools:architecture")

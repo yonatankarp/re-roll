@@ -90,6 +90,7 @@ val architectureSettings = Settings(
         "application" to "Use cases and their ports",
         "adapters/output/content-yaml" to "Plugins read from YAML files",
         "fixtures/system-d6" to "The d6 rule system for tests",
+        "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
     ),
     hiddenMembers = listOf(
         // What the compiler writes for a data class, a value class and an enum.

@@ -68,7 +68,7 @@ flowchart TB
 | Element | Status | From |
 |---|---|---|
 | The game | partly built: the kernel, the story, a run of the game with its log, a test rule system, and the application's playing (starting, answering and replaying a run through use cases) and saves, and the reading of content packs: plugins, entries, adventures, and opening a run of one; nothing a player can run yet, since no driver is built | [section 14][s14] |
-| Reading content packs | built: the scan of the plugin roots and each plugin's manifest (slice 24), a run's content entries (25), its adventures, from their story files (26a), and opening a run of an adventure, `ContentSource` (26b); d6's own files (27) planned | [24][p24], [25][p25], [26][p26], [27][p27] |
+| Reading content packs | built: the scan of the plugin roots and each plugin's manifest (slice 24), a run's content entries (25), its adventures, from their story files (26a), and opening a run of an adventure, `ContentSource` (26b); d6's own files (27), with which the d6 packs open and play | [24][p24], [25][p25], [26][p26], [27][p27] |
 | Save files | planned, slice 28; the application's saving and loading, through two ports, built (slice 23) | [23][p23], [28][p28]; what a save holds: [#242](https://github.com/yonatankarp/re-roll/issues/242) |
 | The player's way in | planned: the desktop app | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
@@ -106,7 +106,7 @@ flowchart TB
 | Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
 | Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`) | section 3 |
-| Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b) | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
+| Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
 ## 3. Components (C4 level 3): the Gradle modules
@@ -137,7 +137,7 @@ flowchart BT
     end
     subgraph layer_fixtures["Fixtures (test-only rule systems)"]
         d6["fixtures/system-d6<br/>module · built<br/>a small rule system for tests"]
-        d6files["fixtures/system-d6-files<br/>module · planned<br/>d6 read from YAML and written to JSON"]
+        d6files["fixtures/system-d6-files<br/>module · built in part<br/>d6 read from YAML; written to JSON planned"]
     end
     subgraph layer_apps["Apps"]
         headless["app/headless<br/>module · planned<br/>composition root for milestone A"]
@@ -162,8 +162,10 @@ flowchart BT
     json -.-> app
     bot -.-> app
     ui -.-> app
-    d6files -.-> d6
-    d6files -.-> yaml
+    d6files --> d6
+    d6files --> yaml
+    d6files --> kernel
+    d6files -.->|"tests only"| app
     d6files -.->|"not stated"| json
     dndyaml -.-> dnd
     dndyaml -.-> yaml
@@ -174,12 +176,13 @@ flowchart BT
     desktop -.->|"wires"| ui
 
     classDef planned stroke-dasharray: 5 5
-    class json,bot,ui,dndyaml,d6files,headless,desktop planned
+    class json,bot,ui,dndyaml,headless,desktop planned
 ```
 
-The eleven solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test dependencies
-in `domain/story`'s, `domain/run`'s, `application`'s and `adapters/output/content-yaml`'s build files, not edges of main
-code, and are outside the derived graph.
+The fourteen solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test
+dependencies in `domain/story`'s, `domain/run`'s, `application`'s, `adapters/output/content-yaml`'s and
+`fixtures/system-d6-files`' build files (the last plays the d6 packs at the application's `BoundTable`), not edges of
+main code, and are outside the derived graph.
 
 | Module | Status | Plan |
 |---|---|---|
@@ -190,7 +193,7 @@ code, and are outside the derived graph.
 | `adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes; JVM file access. It depends on `domain/kernel`, `domain/story` and `application`, whose ports alone it reads | [24][p24], [25][p25], [26][p26] |
 | `adapters/output/save-json` | planned, slice 28; depends on `application` | [28][p28] |
 | `adapters/input/bot` | planned, slice 30; depends on `application` | [30][p30] |
-| `fixtures/system-d6-files` | planned, slices 27 and 29; depends on `fixtures/system-d6` and `adapters/output/content-yaml`. Slice 29 gives it a `SystemJson`, which is `adapters/output/save-json`'s, but names no dependency on that module | [27][p27], [29][p29] |
+| `fixtures/system-d6-files` | built in part: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `api` on `fixtures/system-d6` and `adapters/output/content-yaml`. Slice 29 gives it a `SystemJson`, which is `adapters/output/save-json`'s, but names no dependency on that module | [27][p27], [29][p29] |
 | `app/headless` | planned, slice 31: installs d6, a `YamlContentSource` with `D6Files` whose tables are `BoundTable`s with `JsonSaveFormat(D6Json)`, and runs the bot. The slice lists no Gradle dependencies; the arrows above are what it wires | [31][p31] |
 | D&D file adapter | planned by the D&D plan, "e.g. `adapters/dnd-yaml`" (under `adapters/output/` now), depending on `plugins/dnd` and the YAML adapter. Its name, its owner and a D&D `SystemJson` are not planned anywhere yet | [D&D 5.2][dyaml] |
 | `adapters/input/ui-compose`, `app/desktop` | planned, not sliced. The UI module's name under `adapters/input/` is open: `ui-compose` in #239, `compose-ui` in the Later list | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
@@ -314,6 +317,9 @@ flowchart BT
         subgraph module_fixtures_system_d6["The d6 rule system for tests — fixtures/system-d6"]
             package_fixtures_d6["d6"]
         end
+        subgraph module_fixtures_system_d6_files["The d6 rule system read from YAML, for tests — fixtures/system-d6-files"]
+            package_fixtures_d6_yaml["d6.yaml"]
+        end
     end
     module_adapters_output_content_yaml --> module_application
     module_adapters_output_content_yaml --> module_domain_kernel
@@ -325,6 +331,9 @@ flowchart BT
     module_domain_run --> module_domain_story
     module_domain_story --> module_domain_kernel
     module_fixtures_system_d6 --> module_domain_kernel
+    module_fixtures_system_d6_files --> module_adapters_output_content_yaml
+    module_fixtures_system_d6_files --> module_domain_kernel
+    module_fixtures_system_d6_files --> module_fixtures_system_d6
 ```
 <!-- end generated: components -->
 
@@ -424,6 +433,12 @@ What each story package imports from the kernel (built, `e226e90`):
 One package, `fixtures.d6` (the d6 rule system: its state, checks, frames, effect, predicate, event and resume). It
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
+
+### 3.4.1 `fixtures/system-d6-files`: packages (built in part, slice 27)
+
+One package, `fixtures.d6.yaml`: `D6Files`, the one object that is d6's `SystemFiles` and `StoryFiles`, and the
+readers it reads d6's maps with (`Item`, `Values`, internal). It imports `fixtures.d6`, `kernel.content`,
+`kernel.encounter`, `yaml.plugin`, `yaml.content` and `yaml.adventure`.
 
 ### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, `9070256`)
 
@@ -604,7 +619,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/output/content-yaml, application, domain/kernel, domain/run, domain/story, fixtures/system-d6
+modules: adapters/output/content-yaml, application, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files
 module: adapters/output/content-yaml -> application
 module: adapters/output/content-yaml -> domain/kernel
 module: adapters/output/content-yaml -> domain/story
@@ -615,6 +630,9 @@ module: domain/run -> domain/kernel
 module: domain/run -> domain/story
 module: domain/story -> domain/kernel
 module: fixtures/system-d6 -> domain/kernel
+module: fixtures/system-d6-files -> adapters/output/content-yaml
+module: fixtures/system-d6-files -> domain/kernel
+module: fixtures/system-d6-files -> fixtures/system-d6
 application.port.input.content -> application.port.input.play, kernel.content, kernel.decision, kernel.plugin,
                                   kernel.system
 application.port.input.play -> kernel.decision, kernel.plugin, kernel.system, run.log, run.start, run.turn, story.state
@@ -626,6 +644,7 @@ application.usecase -> application.port.input.content, application.port.input.pl
                        kernel.frame, kernel.plugin, kernel.system, run.log, run.start, run.state, run.turn, story.state
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
+fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -733,7 +752,8 @@ flowchart LR
         seeds["NumberedSeeds<br/>adapters/input/bot · planned"]
         d6["D6System<br/>fixtures/system-d6, rule system · built"]
         dndsys["DndSystem<br/>rule system · planned, D13"]
-        d6io["D6Files, D6Json<br/>d6's typed seams · planned"]
+        d6files["D6Files<br/>fixtures/system-d6-files · built<br/>d6's YAML seams"]
+        d6json["D6Json<br/>d6's JSON seam · planned"]
     end
 
     bbr -.-> bbd
@@ -768,12 +788,12 @@ flowchart LR
     jsonf -.-> sysjson
     seam ---|"implemented by"| d6
     seam -.-|"implemented by"| dndsys
-    sysfiles -.-|"implemented by"| d6io
-    storyfiles -.-|"implemented by"| d6io
-    sysjson -.-|"implemented by"| d6io
+    sysfiles ---|"implemented by"| d6files
+    storyfiles ---|"implemented by"| d6files
+    sysjson -.-|"implemented by"| d6json
 
     classDef planned stroke-dasharray: 5 5
-    class botd,uid,bbd,bbr,jsonf,sysjson,files,seeds,dndsys,d6io,root planned
+    class botd,uid,bbd,bbr,jsonf,sysjson,files,seeds,dndsys,d6json,root planned
 ```
 
 Driving side:
@@ -796,8 +816,8 @@ Driven side:
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` (planned) | built | [23][p23], [28][p28] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
-| `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (planned, 27); D&D's file adapter (D29); the tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
-| `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (planned, 27); D&D's file adapter (D29); the tests' `D6Story` | built (26a) | [26][p26], [27][p27] |
+| `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (built, 27); D&D's file adapter (D29); the adapter tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
+| `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (built, 27); D&D's file adapter (D29); the adapter tests' `D6Story`, which records what it is asked | built (26a) | [26][p26], [27][p27] |
 | `SystemJson` | typed seam of the JSON adapter | `D6Json`; D&D's is not planned | planned | [28][p28], [29][p29] |
 
 Changes to the seam are the plan's S1 to S12 ([14.2][s142]). S1, S2, S3 (the outcomes of an encounter), S5, S6 and
@@ -852,6 +872,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `fixtures/system-d6` | [`fixtures.d6`](classes/fixtures/system-d6/fixtures.d6.md) |
+| `fixtures/system-d6-files` | [`fixtures.d6.yaml`](classes/fixtures/system-d6-files/fixtures.d6.yaml.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
 <!-- end generated: index -->
 

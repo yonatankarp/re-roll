@@ -2015,7 +2015,8 @@ Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
 slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30),
 slice 24 (section 31), slice 25 (section 32) and slice 26a (section 33). The application and adapters were then
-split by role (section 34); the module paths below are as they are since.
+split by role (section 34); the module paths below are as they are since. Then slice 26b (section 35) and slice 27
+(section 36).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2567,6 +2568,13 @@ what a refused choice tells.
 
 #### 27. testing/system-d6-files: d6 read from YAML
 
+**Built: section 36, which says where it differs from the lines below** (the module is `fixtures/system-d6-files`,
+package `fixtures.d6.yaml`; `D6Files` is one object, both seams; d6's entries are `D6Entry.Foe` and `D6Entry.Trick`, and
+a foe's name and menace are read and checked, not kept, for want of a reader; `{risk: low}` and the rest are read with
+d6's own small readers, not the adapter's internal ones; a blank encounter id, an entry that plays as another and
+numbers past `Int` are recorded differences; the shipped packs play to the d6 black-box goldens that answer by id,
+number or label).
+
 - Module `fixtures/system-d6-files` (new; depends on `fixtures/system-d6` and `adapters/output/content-yaml`). It also adds
   d6's two content classes to `fixtures/system-d6`: `Foe` (menace 1 to 6, an optional trick) and `Trick`, and
   `D6Encounter.references` (its foes).
@@ -2636,7 +2644,7 @@ what a refused choice tells.
 | `ContentEntry` (2) | 13 (built: `kernel.content.ContentEntry`, read by `Library.of`) |
 | `Content`, `SystemContext`, `RunSetup.content` (2) | not built (9) |
 | `Encounter.references`, `SystemEffect.references` (2, 8) | 15 (built, 21): read by `Adventure.references`; 26a (built, 33): `readContent` hands them to `Library.of` as what the adventure's plugin names |
-| d6 `Foe`, `Trick` (2) | 27 |
+| d6 `Foe`, `Trick` (2) | 27 (built, 36: `D6Entry.Foe`, `D6Entry.Trick`; their references, a foe's trick, `D6ContentTest`, `FoesTest`) |
 | `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
 | `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
 | `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 (built, 27: `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, last of the piece; `PartyDefeatedTest`, `PartyDefeatedCasinoTest`) |
@@ -2669,7 +2677,7 @@ what a refused choice tells.
 | variant option ids, `story.variants` (6, 7) | not ported (15, 21) |
 | the party (6, 13) | 15 (built, 21: `Adventure.party`), 17 (built, 24: its first reader in main code) |
 | "must be a list", "file is required", findings rendered (8) | 26a (built, 33: `StoryFilesTest`, `StoryFindingsTest`) |
-| the check against the system's schema (8) | 26a (built, 33: `StoryFiles.check`, `start.check.…` at its place, `SystemPartsTest`), 27 (d6's) |
+| the check against the system's schema (8) | 26a (built, 33: `StoryFiles.check`, `start.check.…` at its place, `SystemPartsTest`), 27 (built, 36: d6's, `D6Files.check`, `StoryPartsTest`) |
 | blank result name (8, validator) | 26a (built, 33: a stand-in name, told in the written words where the story finds it undeclared; `StoryFindingsTest`) |
 | value equality of `Condition`, `Effects`, `ApplyEffects` (7, 9) | 15 (built, 21: `Effects`, `StoryFrame.ApplyEffects`, `AfterEncounter`). `Condition`: not built; no frame holds one and nothing compares one, so whoever first does adds it; none planned |
 | the copy of the variants (7, 9, 11) | 15 (built, 21: seen through `opening`) |
@@ -2739,7 +2747,7 @@ what a refused choice tells.
 | a finding names its entry by id, which is not unique for `DeclaredTwice` and `NotOwn` (19, validator round) | 25 (built, 32): the k-th `DeclaredTwice` of an id under a plugin is that id's (k+1)-th declaration handed over in that plugin, the k-th `NotOwn` its k-th; an item refused for its shape or its kind is no declaration (`ContentDeclaringTest`). Entries are handed over in listing order, never sorted (`ContentOrderTest`) |
 | a file in a plugin's own folder: "unknown file" for one that is not its manifest, or, in an adventure, not one of its story files (25) | 26a (built, 33: `readContent` reads the story files where they are listed, `AdventurePluginTest`) |
 | a `Library.Finding` of what an adventure names (`from` null) told with no file: no caller of 25 hands `named` (25) | 26a (built, 33: `AdventurePluginTest`) |
-| what every system's decoder needs of the adapter: zod's words for a number out of range, one not whole, a value not one of a list (`Problem` is sealed in the adapter), and a public way to make `Problem.UnknownKeys` (25) | the words: 26a (built, 33: `TooSmall`, `TooBig`, `NotPositive`, `NotWhole`, `AboveWhole`, `BelowWhole`, `NotOneOf`, `TooShort`, `TooFew`). `UnknownKeys`' public constructor: 27 (`D6Files` is the first decoder outside the module). D29 asks for what D&D's kinds need beyond these. True and false: built in slice 25's validator round, `Yaml.TrueOrFalse(value)` (`ContentValuesTest`) |
+| what every system's decoder needs of the adapter: zod's words for a number out of range, one not whole, a value not one of a list (`Problem` is sealed in the adapter), and a public way to make `Problem.UnknownKeys` (25) | the words: 26a (built, 33: `TooSmall`, `TooBig`, `NotPositive`, `NotWhole`, `AboveWhole`, `BelowWhole`, `NotOneOf`, `TooShort`, `TooFew`). `UnknownKeys`' public constructor: 27 (built, 36: public, of one key or more, its keys a copy; `UnknownKeysTest`). D29 asks for what D&D's kinds need beyond these. True and false: built in slice 25's validator round, `Yaml.TrueOrFalse(value)` (`ContentValuesTest`) |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26a (built, 33: every adventure plugin of the run is read; `a required adventure is checked first and held to what it requires itself`) |
 | a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
 | what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18 (built, 25: `worked` in `Settle.kt`; `SettleOrderTest`'s three paths) |
@@ -2783,7 +2791,7 @@ what a refused choice tells.
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
-| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, after 24 to 27 (it needs content read from the packs); by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; what the adapter itself owes is listed in sections 29 and 30 |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; 27 (built, 36) reads the packs, and its `BlackBoxTest` plays the twelve d6 cases that answer one option at a time (by id, number or label) to their core screens from the packs as they ship. What the adapter itself owes is listed in sections 29 and 30, and section 36: resolving a command to an option (a number, an id, a label without case, `choose`), an `act` of several answers, the refusal codes, saves |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
@@ -2795,7 +2803,7 @@ what a refused choice tells.
 | the old engine reads the content of a refused choice's plugins whenever their one system is installed, and tells it after the choice's issues (35) | deliberate difference (35): a refused choice is not read further |
 | the old shell reads an adventure again when its plugins' files change; a source here sets an adventure out once (35) | deliberate difference (35); the session layer (Later) decides whether an author's edits are picked up during play |
 | a content source of several rule systems: the old `loadRun` takes every installed system (35) | Later: the shipped game has one; a source of several is a list of what each system's line wires, when a second ships |
-| `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 |
+| `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 (built, 36: `0.id: must not be blank`, a recorded difference, `blank-encounter-id`; `DifferencesTest`) |
 | `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
@@ -7740,7 +7748,7 @@ Not mutated: `Content`'s two classes and `Told.Handed`, plain holders a test com
 | Slice | What |
 |---|---|
 | 26 | Files in a plugin's own folder: the story files, "unknown file"; what an adventure names handed to `Library.of` and its findings told with no file; the adventure's issues after its plugin's content issues; `open` reading the catalog's first copy as here. |
-| 27 | `D6Files`: d6's decoder of `foes/` and `tricks/`, with the `Problem`s d6's schema needs (`menace` a whole number from 1 to 6). |
+| 27 (built, 36) | `D6Files`: d6's decoder of `foes/` and `tricks/`, with the `Problem`s d6's schema needs (`menace` a whole number from 1 to 6). |
 | Later | World kinds and lore folders; the system factory that reads `Library.entry` (S4). |
 
 ### For the D&D track, when it merges this
@@ -8100,7 +8108,7 @@ above.
 | Slice | What |
 |---|---|
 | 26b (built, 35) | `ContentSource`: `adventures()` (`Catalog.adventures`), `open(adventure)`: scan, select, `readContent`, the requested adventure's `Game`, a table per adventure; each `Selection.Finding` rendered and the scan's issues where the old engine puts them (in place of "missing plugin", repeated per visit; after the load order's findings, before the SDK's); `InstalledTwice` with the first copy's folder, not doubled; a root outside the storage, an absolute one too; `Seed.parse` is not read in 26 (no seed is read as text there). From the validator round: a run whose plugins the scan found something wrong with is refused, as the old engine refuses it, though `readContent` reads it (a story file that is a symlink leading nowhere is no file there). |
-| 27 | `D6Files` implements `SystemFiles` and `StoryFiles` for d6, and makes `UnknownKeys` public; `D6Story` and `D6Entries` in the tests give way to it. A decoder never throws: what d6's old schema takes and a d6 class refuses (an encounter's `id: ''`, which `Encounter.Id` refuses) is a flaw it returns, as the tests' `D6Story` does (`Problem.Blank`), or a recorded difference. |
+| 27 (built, 36) | `D6Files` implements `SystemFiles` and `StoryFiles` for d6, and makes `UnknownKeys` public; `D6Story` and `D6Entries` in the tests give way to it. A decoder never throws: what d6's old schema takes and a d6 class refuses (an encounter's `id: ''`, which `Encounter.Id` refuses) is a flaw it returns, as the tests' `D6Story` does (`Problem.Blank`), or a recorded difference. |
 | U1 (UI plan) | Keeps what only a screen shows, with its reader: the adventure's title and blurb and each scene's title and sound, read and checked since 26a and kept by none (validator round), and each scene's picture, kept in `SceneDraft`; for `ListAdventures`' title cards sorted by title. |
 | Later | World kinds. |
 
@@ -8426,7 +8434,7 @@ Not mutated: `LaidTable`, `Tables` (test fakes), and `told`'s `Issue` with no fi
 
 | Slice | What |
 |---|---|
-| 27 | `D6Files` implements `SystemFiles` and `StoryFiles` for d6; a `YamlContentSource` over the d6 packs takes it for both seams. |
+| 27 (built, 36) | `D6Files` implements `SystemFiles` and `StoryFiles` for d6; a `YamlContentSource` over the d6 packs takes it for both seams. |
 | 31 | Wires `YamlContentSource(storage, roots, D6System.definition, D6Files, D6Files) { id, adventure -> BoundTable(id, Game(D6System, adventure), JsonSaveFormat(D6Json)) }`, the roots as `tests/fixtures` (open question 4). |
 | U1 (UI plan) | The title cards: an adventure's title and blurb, read with their reader (section 33's validator round). |
 | Later | A source of several rule systems; an author's edits picked up during play (the session layer). |
@@ -8438,3 +8446,195 @@ Not mutated: `LaidTable`, `Tables` (test fakes), and `told`'s `Issue` with no fi
   DndCheck, DndEncounter>`, is handed to a `YamlContentSource` with `DndSystem.definition`; its root line builds
   `BoundTable(id, Game(DndSystem, adventure), …)`.
 - Nothing of the seam changed.
+
+## 36. Slice 27 in detail
+
+New module `fixtures/system-d6-files`, package `fixtures.d6.yaml`: the d6 rule system read from YAML. `D6Files` is
+d6's `SystemFiles` and `StoryFiles`, so the d6 fixture packs (`d6-base`, `d6-override`, `goblin-ambush`,
+`haunted-house`) open through `YamlContentSource` with the real d6 system and play. `fixtures/system-d6` gains d6's
+content classes, and the adapter's `Problem.UnknownKeys` a public constructor.
+
+Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice27/`, run with Node 26 over the old engine's
+source: `oracle-cases.ts` (output `oracle-cases.out`) writes, through slice 26a's `harness.ts`, the storages the
+Kotlin tests write, file for file (the adventure `a` of d6 with its foes, tricks, encounters and scenes), and runs
+`scanPlugins` and `loadRun` (`engine/run/loader.ts`) with the d6 fixture system (`tests/fixtures/system-d6/index.ts`:
+`FoeSchema`, `TrickSchema`, the encounter, check, `d6:gainLuck` and `d6:hasLuck` schemas); `oracle-packs.ts` loads each
+of the four shipped packs and prints what plays for every content id of its run and the adventure's encounters;
+`oracle-replace.ts` a foe that replaces another of its plugin; `oracle-d6.ts` was the first look; `kt.py` prints a case
+as Kotlin. The black-box goldens under `kotlin/testing/blackbox/cases/d6/` are the old game's screens, recorded.
+
+### What was built
+
+```kotlin
+// fixtures.d6 (fixtures/system-d6)
+sealed interface D6Entry : ContentEntry {
+    data class Foe(id, replaces, trick: ContentId?) : D6Entry     // references: its trick
+    data class Trick(id, replaces) : D6Entry                      // references: none
+}
+
+// fixtures.d6.yaml (fixtures/system-d6-files, common)
+object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter>
+internal class Item(map)                // a map's keys read in schema order, every flaw at its place; strict or not
+internal object Values                  // text, contentId, whole(least, most), oneOf(options), list(item, atLeastOne)
+internal typealias Reads<T> = (value: Yaml?, at: String, flaws: MutableList<Flaw>) -> T?
+
+// yaml.plugin, changed
+class Problem.UnknownKeys(keys: List<String>)   // public; one key or more, a copy; was an internal data constructor
+```
+
+How d6 reads, each as the old schema reads it and each refusal in zod's words and order:
+
+- **An entry**, by folder: `foes/` a foe, `tricks/` a trick, any other folder (which the adapter never hands over) is
+  refused as `NoSuchKind(["tricks", "foes"])` at the item. Not a map: `Invalid input: expected object, received …`.
+  The keys are read in the schema's order whatever order they are written in: `id` (a content id), `replaces`,
+  `playsAs`, `reprint` (each an optional content id), `library` (an optional list of text), then a foe's `name` (text),
+  `menace` (a whole number from 1 to 6) and `trick` (an optional content id), or a trick's `name`; then the keys it
+  does not read, as one `Unrecognized key(s): …` at the item, in the order written. `~` under a key that may be left
+  out is told its shape. Every flaw of an item is told, none stops the rest.
+- **A check**: a map of `risk`, `low` or `high` (`Invalid option: expected one of "low"|"high"` for anything else, a
+  number or nothing too), and no other key.
+- **`d6:gainLuck`, `d6:hasLuck`**: a map of `amount` (`atLeast`), a whole number of 1 or more, and no other key; any
+  other name is no effect (predicate) of d6's, so the adapter tells it.
+- **An encounter**: `id` (text, and not blank: a difference) and `foes` (a list of one content id or more; empty text
+  in its place is told too short as well, as zod tells it), and whatever else it holds passed over.
+- **A whole number**: not a number (`NaN` and the infinities are told as such), not whole, below its least, above its
+  most; past what an `Int` holds only where no bound of its own refused it (a difference).
+
+Nothing is built that a constructor could refuse: `GainLuck` and `HasLuck` of 1 or more, a `D6Encounter` of a foe or
+more under an id that is not blank. A decoder never throws.
+
+### Architecture changes
+
+New module `fixtures/system-d6-files` (in `settings.gradle.kts`, its header, `ArchitectureSettings.kt`'s `domains`,
+`kotlin/CLAUDE.md`'s layout), `api` on `fixtures/system-d6` and `adapters/output/content-yaml`; its tests use
+snakeyaml-engine-kmp, from the version catalog, to read the black-box cases, which are JSON. Generated: the module and
+its package in the component view and the baseline, its class page, and `yaml.plugin`'s page (`UnknownKeys`) and
+`fixtures.d6`'s (`D6Entry`). In `architecture.md`: sections 1 and 2's rows, section 3's module box (built in part,
+three solid edges and a test edge to `application`, fourteen solid arrows), its row and section 3.4.1, section 4's
+`D6Files` built and implementing both seams, and `D6Json` planned on its own, and the seam rows.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **The module is `fixtures/system-d6-files`, package `fixtures.d6.yaml`** (the plan's `testing/` predates section
+   34). Slice 29's JSON seam goes beside it in a package of its own.
+2. **`D6Files` is one object**, both seams, as 14.1 and slice 31's line want it (`D6Files, D6Files`).
+3. **A foe keeps its trick, not its name or its menace** (rule 5): nothing in main code reads a name or a menace (d6's
+   rounds never ask a foe's menace, and the system factory that would read the library is Later, S4). Both are read
+   and checked as the old schema reads them, as slice 26a's validator round decided for what only a screen shows. The
+   plan's "`Foe` (menace 1 to 6)" is the decoder's rule, not a field.
+4. **d6 reads with readers of its own** (`Item`, `Values`), not the adapter's internal `Read` and `Fields`: making
+   those public would widen the adapter's API for one reader. They are small, and D29's decoder can copy them (below).
+   The adapter gave `UnknownKeys` a public constructor, which now refuses an empty list and copies its keys, since it
+   can be built outside the module.
+5. **The test stand-ins stay where what they record is the test**: the adapter's tests' `D6Story` and `D6Entries`
+   record each part they are asked for and read entries laxly (a foe of an id alone), which the adapter's tests are
+   written for; `CardFiles` is the test system coins. What was about the d6 packs moved to the new module and reads
+   through `D6Files`: `ShippedAdventuresTest`, and `OpenTablesTest`'s test of the packs' two adventures
+   (`ShippedTablesTest`). The adapter's tests do not depend on the new module, which depends on the adapter.
+6. **The black-box cases are compared here** before the runner exists (31): the twelve d6 cases marked `A` that answer
+   one option a command (`bot-*`, `answer-by-id`, `answer-by-number`, `answer-by-label`), each command resolved to the
+   option it names on the screen before it. Saves (`save-load`) wait for 28; `act`, `act-partly-refused` and
+   `not-a-choice` need the adapter's refusals and several answers a command, the runner's.
+
+### Deliberate differences from the old engine
+
+Each registered in `differences.json`, `notWithShippedContent`:
+
+- **`blank-encounter-id`**: an encounter whose id is empty or spaces is refused, `0.id: must not be blank`, so the story
+  cannot start it (`unknown encounter …`); the old d6 schema takes it, and `Encounter.Id` cannot hold it.
+- **`d6-plays-as`**: an entry that plays as another is read alone, as any entry; twins are the D&D track's (section
+  32). The old engine puts it aside and fills what it leaves out from the other.
+- **`d6-number-bounds`**: a whole number past `Int` that d6's bounds take (`amount: 3000000000`) is refused, `Too big:
+  expected int to be <=2147483647`; one d6's own bound refuses is told only that bound, where the old engine, past
+  9007199254740991, tells its own bound too. Beside `story-number-bounds` (26a).
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `D6Entry`, `Foe`, `Trick` | `D6Files.entry`; `references` by the kernel's `Library.of` | `ShippedPacksTest`, `FoesTest` (a trick not held), `D6ContentTest` |
+| `D6Files` | the composition root (31) | every test of the module |
+| `Item`, `Values`, `Reads` | `D6Files` | every shape test |
+| `UnknownKeys`' public constructor | `Item` | `UnknownKeysTest` |
+
+### Tests
+
+Kernel 219, story 202, run 243, application 111, adapters/output/content-yaml 155 (156: 4 moved out, `UnknownKeysTest`'s 3
+added), fixtures/system-d6 22 (21), fixtures/system-d6-files 34 (new), tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `FoesTest` | an item no map, an empty map; every key flawed, written in two orders, unknown keys last; the menace over 16 values; keys a foe may leave out, written wrong; names; unknown keys in the order written; 14 ids; a trick not held, told in the foes' file |
+| `TricksTest` | every flaw of a trick; an entry read as its folder's kind; a folder d6 does not name |
+| `EncountersTest` | every flaw of eleven encounters, keys passed over; foes as often and in the order listed; a foe not held |
+| `StoryPartsTest` | checks (11), luck gained (16), luck asked for (8); names d6 does not have |
+| `PartsReadTest` | the amount gained and the luck asked for as written; a check rolled at the risk written, played |
+| `DifferencesTest` | the three differences above |
+| `ShippedPacksTest` | every pack reads whole; what plays for each id in the ambush (the override's trick for the base's) and the house; a foe replacing another of its plugin |
+| `ShippedAdventuresTest` (moved) | the two adventures' scenes, references, an attitude; the house's beat and clock |
+| `ShippedTablesTest` | the packs' two adventures open, each at a table, naming their foes |
+| `BlackBoxTest` | the goblin ambush's seven cases and the haunted house's five, screen by screen |
+| `UnknownKeysTest` (adapter) | the keys told in the order written, a copy; none refused; equal by keys |
+
+Every expected issue is the oracle's, but for the recorded differences, which are the decision; every screen is the
+recorded golden's. Test files are under 240 lines.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
+(`slice27/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:fixtures:system-d6-files:jvmTest` (with
+`:fixtures:system-d6:jvmTest` for `D6Entry`, and `:adapters:output:content-yaml:jvmTest` for `Problem`). Runner `mut.py`
+(slice 26b's), list `gen-muts.py` (`muts27.json`), verdicts with the killing tests in `muts27.out`; the four that lived,
+run again after the tests they called for, in `muts27b.json` and `muts27b.out`.
+
+**77 mutants, all killed** (73 in the first run, 4 more once the tests they called for were added).
+
+- `D6Files`, 42: each map strict or lax the wrong way (foes, tricks, the encounter, the check, both effects' args);
+  the menace's bounds off by one or its most dropped; a name unread (foe, trick); a foe's trick, a foe's or a trick's
+  `replaces` dropped; the keys read out of the schema's order (the trick before the menace, `reprint` before
+  `playsAs`); `library` read as content ids or unread; `playsAs` or `reprint` unread; `replaces` read as text; the
+  kinds' words reversed; the folders swapped; the effect's and the predicate's names misspelt; the bounds of `amount`
+  and `atLeast` off; `amount` read under `atLeast`'s key; luck gained or asked for always 1; the risk always low or
+  always high; the risks' words in capitals, reversed; a blank id let through as spaces, or always; foes of none
+  allowed, reversed, made distinct, the last put first; the encounter's foes read before its id; the blank id told
+  at the item.
+- `Values`, 22: text told missing; a content id's words, unchecked; `NaN` read as a number; not whole never; the least
+  and the most counted inclusive; past `Int` dropped, before the bounds, off by one; the least checked before
+  wholeness; an enum's options reversed, read without case; a list's items reversed, counted from 1, short of the
+  last; too few and too short dropped, too short always, too short for a list that may be empty; a list read whole
+  despite its flaws; text where a list is asked not told its shape.
+- `Item`, 8: an optional key read as required; a required key not noted as read; unknown keys sorted, first, one flaw
+  each; strict always; not a map told `undefined`; a refusal that adds no flaw.
+- `D6Entry`, 2: a foe naming nothing; a trick naming itself. `Problem.UnknownKeys`, 3: an empty list allowed, the keys
+  not copied, any two equal.
+- **Lived at first and killed by a test added for it**: the risk always low (no test played a check: `PartsReadTest`'s
+  `a check is rolled at the risk written`, seeds from the oracle where low and high differ, `oracle-risk.ts`); the
+  least checked before wholeness (`amount: 0.5` and `-1.5`, both `expected int` in the old engine); too short told for
+  empty text where a list that may be empty is asked (`library: ''`); a list read whole despite its flaws, which built
+  an encounter of no foes and threw (`{ id: e7, foes: [] }`).
+
+Not mutated: `UnknownKeys.hashCode` (any constant is a lawful hash) and `toString`, `D6Files`' `when (name)` returning
+null for other names (the adapter's words for it are the adapter's, `StoryPartsTest` pins them), and the test fixtures.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 29 | `D6Json`, in a package of its own in this module. |
+| 31 | Wires `YamlContentSource(storage, roots, D6System.definition, D6Files, D6Files) { … }`; the black-box runner and adapter, which resolve every command (`act`, refusals, saves) where `BlackBoxTest` resolves one option a command. |
+| Later | The system factory that reads the library (S4) is the first reader a foe's name or menace would have. |
+
+### For the D&D track, when it merges this
+
+- **D29's decoder can copy `D6Files`' shape**: one object for both seams; an `Item` that reads a map's keys in the
+  schema's order, notes each key it reads, and tells the rest as one `UnknownKeys` at the item after every other flaw,
+  only for a strict schema (`z.object` without `.strict()` passes them over, as d6's encounter does); `Values`' readers
+  that add each flaw at its place and give null, so nothing a constructor refuses is built; and the zod details d6
+  met: `~` under an optional key is told its shape, `NaN` and the infinities are no number, a whole number is checked
+  for being whole before its bounds, empty text where a list of one or more is asked is told too short as well, an
+  enum is told its options for any value, missing included.
+- **Base keys**: every entry may write `id`, `replaces`, `playsAs`, `reprint`, `library` before its own; d6 reads the
+  last three and keeps none. Twins (`playsAs` read after every plugin) stay D29's.
+- **Numbers past `Int`**: tell `AboveWhole` only where the schema's own bound has not refused the number, so a bounded
+  number is told what zod tells it.
+- `Problem.UnknownKeys(keys)` is public; it refuses an empty list.

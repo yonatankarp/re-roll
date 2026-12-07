@@ -1,14 +1,9 @@
-package com.yonatankarp.reroll.yaml.adventure
+package com.yonatankarp.reroll.fixtures.d6.yaml
 
-import com.yonatankarp.reroll.fixtures.d6.D6Check
-import com.yonatankarp.reroll.fixtures.d6.D6Encounter
-import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
-import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryFrame
 import com.yonatankarp.reroll.story.frame.run
@@ -23,13 +18,8 @@ import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.yaml.content.Content
-import com.yonatankarp.reroll.yaml.content.readContent
-import com.yonatankarp.reroll.yaml.plugin.scanPlugins
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
-
-private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
 
 private fun slug(text: String) = requireNotNull(Slug.parse(text))
 private fun goto(scene: String) = StoryEffect.Goto(Scene.Id(slug(scene)))
@@ -43,19 +33,12 @@ private fun Adventure<GainLuck, *, *, *>.seen(scene: String): List<Pair<String, 
 /** What the story tells and what it does next. */
 private typealias Played = Pair<List<StoryEvent>, List<StoryFrame<*>>>
 
-// The two adventures the d6 packs ship, read where they are: each loads with no issue, and holds what the story's
-// own tests build of it by hand, as far as an adventure lets its parts be seen.
+// The two adventures the d6 packs ship, read where they are through d6's own files: each loads with no issue, and
+// holds what the story's own tests build of it by hand, as far as an adventure lets its parts be seen.
 class ShippedAdventuresTest {
-    private fun shipped(id: String): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> {
-        val catalog = scanPlugins(repository, listOf("tests/fixtures"))
-        val selected = when (val selection = Selection.of(catalog.installed, PluginId.of(id), listOf(D6System.definition))) {
-            is Selection.Selected -> selection
-            is Selection.Refused -> error("Refused: ${selection.findings}")
-        }
-        return when (val content = readContent(repository, catalog, selected, D6Entries(), D6Story())) {
-            is Content.Read -> content.adventures.getValue(PluginId.of(id))
-            is Content.Refused -> error("Refused: ${content.issues}")
-        }
+    private fun shipped(id: String): D6Adventure = when (val content = contentOf(repository, PACKS, id)) {
+        is Content.Read -> content.adventures.getValue(PluginId.of(id))
+        is Content.Refused -> error("Refused: ${content.issues}")
     }
 
     @Test
@@ -134,9 +117,9 @@ class ShippedAdventuresTest {
         )
 
         // When
-        val fired = house.run(StoryFrame.Director, hallway.apply(StoryEvent.ClockAdvanced(dread, 1)), Luck(1), dice)
+        val fired = house.run(StoryFrame.Director, hallway.apply(StoryEvent.ClockAdvanced(dread, 1)), AskedLuck(1), dice)
         val advance = StoryFrame.ApplyEffects(effects(StoryEffect.AdvanceClock(dread, 3)))
-        val sealed = house.run(advance, hallway, Luck(1), Rolls(0))
+        val sealed = house.run(advance, hallway, AskedLuck(1), Rolls(0))
         val actual = Triple(fired.events to fired.frames, dice.asked, sealed.events to sealed.frames)
 
         // Then

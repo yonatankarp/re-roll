@@ -120,6 +120,27 @@
       "visible": "no",
       "tolerate": "Nothing: a run is saved only among its own adventure's saves, and the corpus loads only saves the game wrote that way.",
       "plan": "engine-slices.md#30-slice-23-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "d6-number-bounds",
+      "what": "A whole number d6 reads (a foe's menace, the amount of d6:gainLuck, the atLeast of d6:hasLuck) is one an Int holds: one past 2147483647 that d6's own bounds take is refused, \"Too big: expected int to be <=2147483647\", where the old game takes any up to 9007199254740991; and one that d6's own bound refuses is told only that bound, where the old game, past 9007199254740991 (or below its negative), also tells its own.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no d6 pack under tests/fixtures writes such a number.",
+      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "d6-plays-as",
+      "what": "A d6 entry that plays as another (playsAs) is read alone, as d6 reads any entry, so a key it leaves out for the other to fill is told missing; the old game puts it aside until every plugin is read and fills what it leaves out from the other entry.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no d6 pack under tests/fixtures has an entry that plays as another.",
+      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "blank-encounter-id",
+      "what": "An encounter of d6 whose id is empty or only spaces is refused, \"must not be blank\" at its id, so the story cannot start it; the old game takes it under that id.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every encounter under tests/fixtures has an id of words.",
+      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine)"
     }
   ]
 }

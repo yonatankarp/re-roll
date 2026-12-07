@@ -1,16 +1,10 @@
 package com.yonatankarp.reroll.yaml.run
 
-import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.yaml.adventure.D6Entries
-import com.yonatankarp.reroll.yaml.adventure.D6Story
 import com.yonatankarp.reroll.yaml.plugin.aStorage
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
-
-private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
 
 private fun content(id: String) = requireNotNull(ContentId.parse(id))
 
@@ -101,26 +95,6 @@ class OpenTablesTest {
 
         // When
         val actual = storage.source("main", "extra").adventures()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the adventures the d6 packs ship open each at its table`() {
-        // Given
-        val tables = Tables()
-        val source = YamlContentSource(
-            repository, listOf("tests/fixtures"), D6System.definition, D6Entries(), D6Story(), tables,
-        )
-        val shipped = listOf("goblin-ambush", "haunted-house")
-        val expected = shipped.mapIndexed { place, id -> LaidTable(PluginId.of(id), place + 1) } to listOf(
-            listOf(content("d6-base:foe/goblin"), content("goblin-ambush:foe/chief")),
-            listOf(content("d6-base:foe/ghost")),
-        )
-
-        // When
-        val actual = shipped.map { source.tableOf(it) } to tables.handed.map { it.references }
 
         // Then
         assertEquals(expected, actual)
