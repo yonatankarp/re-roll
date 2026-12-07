@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.blackbox.fixtures.named
 import com.yonatankarp.reroll.blackbox.fixtures.playedAfterAStart
 import com.yonatankarp.reroll.blackbox.fixtures.said
 import com.yonatankarp.reroll.blackbox.fixtures.scene
+import com.yonatankarp.reroll.blackbox.fixtures.theDuel
 import com.yonatankarp.reroll.blackbox.fixtures.theWatch
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
@@ -123,6 +124,18 @@ class ShownTest {
 
         // When
         val actual = playedAtTheWatch().details
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the small print of a choice under a later heading is shown`() {
+        // Given
+        val expected = mapOf(Option.Id("dodge") to "Until your next turn")
+
+        // When
+        val actual = aBlackBox(Opening(theDuel())).playedAfterAStart().last().screen.details
 
         // Then
         assertEquals(expected, actual)

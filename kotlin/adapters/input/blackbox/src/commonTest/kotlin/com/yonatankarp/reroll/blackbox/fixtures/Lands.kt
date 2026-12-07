@@ -9,9 +9,16 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A way on from a crossing: the option [id] with its [label] and its small print, if any ([detail]), to the place
- * [to], telling [telling] on the way.
+ * [to], telling [telling] on the way, drawn under the heading [group], none for a plain list.
  */
-internal data class Way(val id: String, val label: String, val to: String, val telling: List<Line>, val detail: String? = null)
+internal data class Way(
+    val id: String,
+    val label: String,
+    val to: String,
+    val telling: List<Line>,
+    val detail: String? = null,
+    val group: String? = null,
+)
 
 /** A place a made-up run can stand: what its scene reads, and what comes next. */
 internal sealed interface Ground {
@@ -146,4 +153,22 @@ internal fun theWatch(): Lands = Lands(
         "grave" to Ground.End(GRAVE, EndReason.Defeat, playerDied = true),
     ),
     listOf(HOLLIS),
+)
+
+/**
+ * A duel whose ways are drawn under two headings: striking and shoving under Attacks, neither with small print, and
+ * dodging under Actions, whose small print says how long it lasts. Each way leads to the inn.
+ */
+internal fun theDuel(): Lands = Lands(
+    linkedMapOf(
+        "duel" to Ground.Crossing(
+            "Steel rings in the yard.", "Your move?",
+            listOf(
+                Way("strike", "Strike", "inn", listOf(scene(INN)), group = "Attacks"),
+                Way("shove", "Shove", "inn", listOf(scene(INN)), group = "Attacks"),
+                Way("dodge", "Dodge", "inn", listOf(scene(INN)), "Until your next turn", "Actions"),
+            ),
+        ),
+        "inn" to Ground.End(INN, EndReason.Ending),
+    ),
 )

@@ -10462,10 +10462,11 @@ groups, sheets and deaths. d6's own view is checked against the black-box golden
 - `SheetTest` (2) and `ChoiceGroupTest` (1): each keeps its lists as given.
 - `D6ViewTest` (`fixtures/system-d6-files`, 6, over the shipped goblin ambush): the road's and the cost's options in a
   plain list as offered; no words for luck spent or foes falling, nor for a fight beginning; no sheet; no death.
-- `ShownTest` (`adapters/input/blackbox`, 12, the watch, a made-up adventure with words, small print, a sheet and a
-  death): a start's log; the system's words and the scene in order; the words not among `told`; an act's lines in
-  turn; an act refused half way; a refusal and a save logging nothing; only the choices with small print; the party; the
-  hero alive and dead; a restart's own start.
+- `ShownTest` (`adapters/input/blackbox`, 13, the watch, a made-up adventure with words, small print, a sheet and a
+  death, and the duel, whose ways are under two headings): a start's log; the system's words and the scene in order;
+  the words not among `told`; an act's lines in turn; an act refused half way; a refusal and a save logging nothing;
+  only the choices with small print; the small print of a choice under a later heading; the party; the hero alive and
+  dead; a restart's own start.
 - `PackageGraphUiTest` (+1): the UI may name what a session shows.
 - `BlackBoxCorpusTest`: all 17 d6 cases of milestone A match their recorded `log`, `details`, `party` and `playerDied`
   as well as their core screens and refusals; the `restart` and `saves-listing` tests compare them too.
@@ -10497,7 +10498,7 @@ groups, sheets and deaths. d6's own view is checked against the black-box golden
 
 ### Mutation round
 
-`/private/tmp/claude-501/s/881077021664/scratchpad/mutants.py` (results in `mutants.out`): 31 mutants, each alone,
+`/private/tmp/claude-501/s/881077021664/scratchpad/mutants.py` (results in `mutants.out`): 32 mutants, each alone,
 against the tests of the module it is in (the black box's corpus too), a kill being a failing test and not a compile
 error. Of the first 30, 28 were killed at once: what the system said read against the state after it, or never told; scenes dropped;
 the system's words logged as scenes, or dropped; lines in reverse order; `told` holding the system's words; a replay
@@ -10506,5 +10507,7 @@ dropping or reordering an option, adding a heading, listing nothing for its own 
 print, wording every event, giving a sheet; the black box showing an empty small print for none, the label as small
 print, an act logging only its last answer, a refusal and a save logging the session's lines (in `ShownTest` and in
 the d6 corpus), `told` with the system's words, no party, never dead. Two lived, the copies of `Sheet`'s summary and
-`ChoiceGroup`'s choices; `SheetTest` and `ChoiceGroupTest` now kill them, and the 31st, `Sheet`'s tags not copied,
-planted with those tests.
+`ChoiceGroup`'s choices; `SheetTest` and `ChoiceGroupTest` now kill them, and `Sheet`'s tags not copied, planted
+with those tests. The 32nd, the black box reading the small print of the first group only, which no fake with one
+group could catch, is killed by the duel's test (`the small print of a choice under a later heading is shown`). A kill
+was checked to name failing tests (the load keeping the log's lines fails nine of `LoadRunTest`'s and its siblings').

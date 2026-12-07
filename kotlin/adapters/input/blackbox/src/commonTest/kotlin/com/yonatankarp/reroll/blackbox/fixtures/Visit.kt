@@ -27,8 +27,8 @@ internal val LANDS: PluginId = PluginId.of("lands")
 
 /**
  * A session of a run through [lands] from [seed], standing at [at], having told [lines] with the last input: the
- * start of the run, or the way it took to get there. Its choices are its ways in one plain list, each with its small
- * print; its party is the lands' party, and its hero dies where the lands say.
+ * start of the run, or the way it took to get there. Its choices are its ways under their headings, each with its
+ * small print; its party is the lands' party, and its hero dies where the lands say.
  */
 internal data class Visit(val lands: Lands, override val seed: Seed, val at: String, override val lines: List<Line>) : Session {
     override val adventure: PluginId get() = LANDS
@@ -61,7 +61,9 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
 
     override val choices: List<ChoiceGroup>
         get() = when (val ground = lands.at(at)) {
-            is Ground.Crossing -> listOf(ChoiceGroup(null, ground.ways.map { ChoiceGroup.Choice(Option.Id(it.id), it.label, it.detail) }))
+            is Ground.Crossing -> ground.ways.groupBy { it.group }.map { (heading, ways) ->
+                ChoiceGroup(heading, ways.map { ChoiceGroup.Choice(Option.Id(it.id), it.label, it.detail) })
+            }
             is Ground.End -> emptyList()
         }
 
