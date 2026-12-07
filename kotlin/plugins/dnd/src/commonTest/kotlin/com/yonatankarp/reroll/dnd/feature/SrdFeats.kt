@@ -28,14 +28,14 @@ val SAVAGE_ATTACKER = Feat(
 /** What each version of Magic Initiate grants, which changes nothing the rules read yet. */
 private val MAGIC_INITIATE = Feature(featureId("magic-initiate"), "Magic Initiate", emptyList(), null, emptyList())
 
-/** Magic Initiate (Cleric), the Acolyte's feat. */
-val MAGIC_INITIATE_CLERIC = Feat(featId("magic-initiate-cleric"), MAGIC_INITIATE)
+/** Magic Initiate (Cleric), the Acolyte's feat, which teaches spells. */
+val MAGIC_INITIATE_CLERIC = Feat(featId("magic-initiate-cleric"), MAGIC_INITIATE, teachesSpells = true)
 
-/** Magic Initiate (Druid). */
-val MAGIC_INITIATE_DRUID = Feat(featId("magic-initiate-druid"), MAGIC_INITIATE)
+/** Magic Initiate (Druid), which teaches spells. */
+val MAGIC_INITIATE_DRUID = Feat(featId("magic-initiate-druid"), MAGIC_INITIATE, teachesSpells = true)
 
-/** Magic Initiate (Wizard), the Sage's feat. */
-val MAGIC_INITIATE_WIZARD = Feat(featId("magic-initiate-wizard"), MAGIC_INITIATE)
+/** Magic Initiate (Wizard), the Sage's feat, which teaches spells. */
+val MAGIC_INITIATE_WIZARD = Feat(featId("magic-initiate-wizard"), MAGIC_INITIATE, teachesSpells = true)
 
 /** Skilled, which asks three skills as it is taken. */
 val SKILLED = Feat(

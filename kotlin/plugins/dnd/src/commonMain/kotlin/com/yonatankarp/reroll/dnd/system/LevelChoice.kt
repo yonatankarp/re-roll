@@ -54,7 +54,7 @@ class LevelChoice(
         "LevelChoice(actor=$actor, answered=$answered, level=${level.value}, choice=$choice, picks=$picks, nth=$nth)"
 }
 
-private val CharacterClass.Choice.key: String
+internal val CharacterClass.Choice.key: String
     get() = when (this) {
         CharacterClass.Choice.Subclass -> "subclass"
         is CharacterClass.Choice.Cantrips -> "cantrips"
@@ -78,7 +78,7 @@ private val CharacterClass.Choice.what: String
     }
 
 /** A subclass by its id and name, a spell by its id and level, a skill by its name, a weapon, a feat and a variant. */
-private val Pick.option: Option
+internal val Pick.option: Option
     get() = when (this) {
         is Pick.Subclass -> Option(Option.Id(subclass.id.toString()), subclass.name)
         is Pick.LearnedSpell -> Option(Option.Id(spell.id.toString()), spell.label)

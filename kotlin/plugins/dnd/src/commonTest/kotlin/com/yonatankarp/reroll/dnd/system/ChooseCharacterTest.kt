@@ -97,7 +97,8 @@ class ChooseCharacterTest {
             is DndFrame.FinishRest, is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart,
             is DndFrame.ChooseFeatureTargets, is DndFrame.UseFeatureOn,
             is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.ConcentrationSave,
-            DndFrame.ChooseSomethingElse, DndFrame.AdvanceParty, is DndFrame.BuildStep,
+            DndFrame.ChooseSomethingElse, DndFrame.AdvanceParty, is DndFrame.BuildStep, is DndFrame.StartSheet,
+            is DndFrame.ChangeSheet,
             -> null
         }
 
@@ -110,7 +111,7 @@ class ChooseCharacterTest {
         // Given
         val choice = requireNotNull(THE_RULES.nextDecision(aNewRun()))
         val notOffered = Option.Id("srd52:pregen/bard")
-        val expected = "Not a pregen on offer: srd52:pregen/bard"
+        val expected = "Not a character on offer: srd52:pregen/bard"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { choice.resume.answered(notOffered) }.message

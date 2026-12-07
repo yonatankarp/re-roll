@@ -4,14 +4,22 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
- * A feat a character takes, named by its [id], the feature it grants, if any, and the [choices] it asks when taken as
- * a character is made, as Skilled's three skills.
+ * A feat a character takes, named by its [id], the feature it grants, if any, the [choices] it asks when taken as a
+ * character is made, as Skilled's three skills, and whether it [teachesSpells], as Magic Initiate does.
  */
-class Feat(val id: Id, val grant: Feature?, choices: List<OriginChoice> = emptyList()) {
+class Feat(
+    val id: Id,
+    val grant: Feature?,
+    choices: List<OriginChoice> = emptyList(),
+    val teachesSpells: Boolean = false,
+) {
     val choices: List<OriginChoice> = choices.toList()
 
     @JvmInline
     value class Id(private val id: ContentId) {
+        /** Its name within its plugin's content, the same in every book that prints it. */
+        internal val name: String get() = id.name
+
         override fun toString(): String = id.toString()
     }
 }

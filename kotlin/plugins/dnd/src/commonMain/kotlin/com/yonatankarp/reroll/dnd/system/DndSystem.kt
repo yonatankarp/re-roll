@@ -339,6 +339,8 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
+        is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
+        is DndFrame.ChangeSheet -> rulebook.sheetChanged(frame.sheet, frame.change)
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -367,7 +369,7 @@ class DndSystem(private val rulebook: Rulebook) :
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
 
     /**
-     * The choice of character is never the policy's: only the player chooses one. A monster plays its turn and its moves
+     * The choice of character and the making of a hero are never the policy's: only the player makes them. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
@@ -379,6 +381,7 @@ class DndSystem(private val rulebook: Rulebook) :
         val monster = state.actors[decision.actor]?.side == Actor.Side.Enemy
         return when (val asked = decision.resume) {
             is ChooseCharacter -> error("The player chooses their own character")
+            is MakeHero -> error("The player makes their own hero")
             is TurnOf -> (if (monster) state.monsterTurn(asked, rulebook) else state.partyTurn(asked, rulebook)).option.id
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> asked.options.first().id
@@ -392,7 +395,7 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     /**
-     * Until the player has a character, choosing one is all there is to do. In a fight, whoever's turn it is acts: a
+     * Until the player has a character, choosing one, a pregen or a hero the content makes, is all there is to do. In a fight, whoever's turn it is acts: a
      * dying creature rolls its Death Saving Throw, and any other may attack, drink a potion it has at hand while hurt,
      * use a feature, move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
      * (the player alone, and not while Incapacitated), or end its turn.
@@ -400,7 +403,7 @@ class DndSystem(private val rulebook: Rulebook) :
     override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
         val player = state.actors[ActorId.PLAYER] ?: return null
         if (player.build == null) {
-            val choice = ChooseCharacter(rulebook.pregens)
+            val choice = ChooseCharacter(rulebook.pregens, if (rulebook.makesHeroes) rulebook.classes else emptyList())
             return Decision(CHOOSE_CHARACTER, ActorId.PLAYER, "Choose your character.", choice.options, choice)
         }
         val combat = state.combat ?: return null

@@ -27,6 +27,7 @@ val RED_DRAGON_ANCESTRY =
 
 /** A dragonborn, who sees 60 feet in the dark and chooses one of ten ancestries, each resisting its damage. */
 val DRAGONBORN = Species(
+    srdSpecies("dragonborn"),
     30,
     listOf(trait("dragonborn-darkvision", "Darkvision", Passive.Darkvision(60))),
     listOf(
@@ -51,6 +52,7 @@ val DRAGONBORN = Species(
 
 /** A dwarf, who sees 120 feet in the dark, resists Poison, has a Hit Point more at each level and chooses nothing. */
 val DWARF = Species(
+    srdSpecies("dwarf"),
     30,
     listOf(
         trait(
@@ -72,6 +74,7 @@ val WOOD_ELF = trait("elf-wood-elf-lineage", "Wood Elf", Passive.SpeedBonus(5))
  * lineage's spells are cast with.
  */
 val ELF = Species(
+    srdSpecies("elf"),
     30,
     listOf(trait("elf-traits", "Elf Traits", Passive.Darkvision(60))),
     listOf(
@@ -85,6 +88,7 @@ val FOREST_GNOME = trait("gnome-forest-gnome-lineage", "Forest Gnome")
 
 /** A gnome, who sees 60 feet in the dark, and chooses its lineage, then the ability its lineage's spells are cast with. */
 val GNOME = Species(
+    srdSpecies("gnome"),
     30,
     listOf(trait("gnome-darkvision", "Darkvision", Passive.Darkvision(60))),
     listOf(OriginChoice.Lineage(listOf(FOREST_GNOME, trait("gnome-rock-gnome-lineage", "Rock Gnome"))), MENTAL_SPELLCASTING),
@@ -94,6 +98,7 @@ val FIRE_GIANT_ANCESTRY = trait("goliath-fire-giant-ancestry", "Fire’s Burn")
 
 /** A goliath, who walks 35 feet and chooses one of six giant ancestries. */
 val GOLIATH = Species(
+    srdSpecies("goliath"),
     35,
     choices = listOf(
         OriginChoice.Lineage(
@@ -122,6 +127,7 @@ val INFERNAL_LEGACY = trait(
  * with.
  */
 val TIEFLING = Species(
+    srdSpecies("tiefling"),
     30,
     listOf(trait("tiefling-darkvision", "Darkvision", Passive.Darkvision(60))),
     listOf(

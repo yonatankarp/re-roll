@@ -161,6 +161,11 @@ classDiagram
         +spell: Spell.Id
         +square: Square
     }
+    class `DndFrame.ChangeSheet` {
+        <<data>>
+        +change: SheetChange
+        +sheet: Sheet
+    }
     class `DndFrame.CharacterChosen` {
         <<data>>
         +pregen: Pregen
@@ -299,6 +304,10 @@ classDiagram
     class `DndFrame.SpendHitDie` {
         <<data object>>
     }
+    class `DndFrame.StartSheet` {
+        <<data>>
+        +ready: CharacterClass?
+    }
     class `DndFrame.Stay` {
         <<data>>
         +actor: ActorId
@@ -354,6 +363,16 @@ classDiagram
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
     }
+    class `Draft` {
+        <<data>>
+        +background: Background?
+        +base: AbilityScores?
+        +characterClass: CharacterClass?
+        +increase: Map#lt;Ability, Int#gt;?
+        +originPicks: Map#lt;String, List#lt;OriginPick#gt;#gt;
+        +picks: Map#lt;String, List#lt;Pick#gt;#gt;
+        +species: Species?
+    }
     class `GearChoice` {
         +CARRY_ON: Option$
         +DONE: Option$
@@ -396,6 +415,12 @@ classDiagram
         +options: List#lt;Option#gt;
         +picks: List#lt;Pick#gt;
         +prompt: String
+    }
+    class `MakeHero` {
+        +answered(answer: Option.Id) DndFrame
+        +changes: List#lt;SheetChange#gt;
+        +options: List#lt;Option#gt;
+        +sheet: Sheet
     }
     class `MasteryPlayed` {
         +events: List#lt;DndEvent#gt;
@@ -494,6 +519,7 @@ classDiagram
         ~classes: List#lt;CharacterClass#gt;
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
+        ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
         +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
@@ -540,6 +566,94 @@ classDiagram
     class `SavingThrow` {
         +rolled: DndEvent.RollReported?
         +saved: Boolean
+    }
+    class `Sheet` {
+        ~answers: List#lt;CharacterBuild.Answer#gt;
+        +at: Sheet.Section
+        +background: Background
+        +base: AbilityScores
+        +characterClass: CharacterClass
+        ~draft() Draft
+        +increase: Map#lt;Ability, Int#gt;
+        ~lookingAt(section: Sheet.Section) Sheet
+        +method: ScoreMethod
+        ~offers: Map#lt;String, List#lt;Pick#gt;#gt;
+        ~originOffers: Map#lt;String, List#lt;OriginPick#gt;#gt;
+        +originPicks: Map#lt;String, List#lt;OriginPick#gt;#gt;
+        +picks: Map#lt;String, List#lt;Pick#gt;#gt;
+        +species: Species
+    }
+    class `Sheet.Section` {
+        <<enum>>
+        Species
+        Class
+        Background
+        Abilities
+        Skills
+        Name
+        Review
+        +label: String
+        +next: Sheet.Section?
+    }
+    class `SheetChange` {
+        <<sealed interface>>
+        +option: Option
+    }
+    class `SheetChange.Accept` {
+        <<data object>>
+        +option: Option
+    }
+    class `SheetChange.ChooseBackground` {
+        <<data>>
+        +background: Background
+        +option: Option
+    }
+    class `SheetChange.ChooseClass` {
+        <<data>>
+        +characterClass: CharacterClass
+        +option: Option
+    }
+    class `SheetChange.ChooseIncrease` {
+        <<data>>
+        +increase: Map#lt;Ability, Int#gt;
+        +option: Option
+    }
+    class `SheetChange.ChooseMethod` {
+        <<data>>
+        +method: ScoreMethod
+        +option: Option
+    }
+    class `SheetChange.ChooseOriginPicks` {
+        <<data>>
+        +option: Option
+        +picks: List#lt;OriginPick#gt;
+        +slot: String
+    }
+    class `SheetChange.ChoosePicks` {
+        <<data>>
+        +option: Option
+        +picks: List#lt;Pick#gt;
+        +slot: String
+    }
+    class `SheetChange.ChooseScores` {
+        <<data>>
+        +option: Option
+        +scores: AbilityScores
+    }
+    class `SheetChange.ChooseSpecies` {
+        <<data>>
+        +option: Option
+        +species: Species
+    }
+    class `SheetChange.Look` {
+        <<data>>
+        +option: Option
+        +section: Sheet.Section
+    }
+    class `SheetChange.Next` {
+        <<data>>
+        +option: Option
+        +section: Sheet.Section
     }
     class `ShopChoice` {
         +LEAVE: Option$
@@ -840,6 +954,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CastAt`
     `DndFrame` <|.. `DndFrame.CastInArea`
+    `DndFrame` <|.. `DndFrame.ChangeSheet`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.ChooseFeatureTargets`
@@ -866,6 +981,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.ShopStep`
     `DndFrame` <|.. `DndFrame.ShortRestStep`
     `DndFrame` <|.. `DndFrame.SpendHitDie`
+    `DndFrame` <|.. `DndFrame.StartSheet`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
     `DndFrame` <|.. `DndFrame.TakeAction`
@@ -878,6 +994,7 @@ classDiagram
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `LevelChoice`
+    `DndResume` <|.. `MakeHero`
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`
@@ -896,6 +1013,17 @@ classDiagram
     `Rulebook.Result` <|.. `Rulebook.Result.Refused`
     `SavedDamage` <|-- `SavedDamage.Half`
     `SavedDamage` <|-- `SavedDamage.None`
+    `SheetChange` <|.. `SheetChange.Accept`
+    `SheetChange` <|.. `SheetChange.ChooseBackground`
+    `SheetChange` <|.. `SheetChange.ChooseClass`
+    `SheetChange` <|.. `SheetChange.ChooseIncrease`
+    `SheetChange` <|.. `SheetChange.ChooseMethod`
+    `SheetChange` <|.. `SheetChange.ChooseOriginPicks`
+    `SheetChange` <|.. `SheetChange.ChoosePicks`
+    `SheetChange` <|.. `SheetChange.ChooseScores`
+    `SheetChange` <|.. `SheetChange.ChooseSpecies`
+    `SheetChange` <|.. `SheetChange.Look`
+    `SheetChange` <|.. `SheetChange.Next`
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
@@ -936,6 +1064,8 @@ classDiagram
     `Walked` <|.. `Walked.Through` : Walked#lt;Nothing, Nothing#gt;
     `AimArea` *-- `AimArea.Aim` : squares
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
+    `DndFrame.ChangeSheet` --> `SheetChange` : change
+    `DndFrame.ChangeSheet` --> `Sheet` : sheet
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
@@ -946,12 +1076,17 @@ classDiagram
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
     `Judge` --> `Rulebook` : rulebook
+    `MakeHero` --> `SheetChange` : changes
+    `MakeHero` --> `Sheet` : sheet
     `MasteryPlayed` --> `DndFrame` : next
     `MoveTo` --> `Walk` : walks
     `PickTargets` *-- `PickTargets.Candidate` : candidates
     `PickTargets` --> `Picking` : picking
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `SheetChange.Look` --> `Sheet.Section` : section
+    `SheetChange.Next` --> `Sheet.Section` : section
+    `Sheet` *-- `Sheet.Section` : at
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
     `ShopChoice` --> `DndFrame.ShopStep` : step
     `SpellCast` --> `DndFrame.Dart` : darts

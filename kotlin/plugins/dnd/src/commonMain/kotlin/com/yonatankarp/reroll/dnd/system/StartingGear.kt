@@ -50,3 +50,7 @@ internal fun Rulebook.startingGear(characterClass: CharacterClass, abilities: Ab
  */
 internal fun Rulebook.startingTools(characterClass: CharacterClass, background: Background): List<ContentId> =
     (characterClass.tools.filter { item(it) != null } + listOfNotNull(background.tool)).distinct()
+
+/** What a new character of [characterClass] with [background] and [abilities] sets out with: its gear, then its tools. */
+internal fun Rulebook.startingKit(characterClass: CharacterClass, background: Background, abilities: AbilityScores): List<ContentId> =
+    startingGear(characterClass, abilities) + startingTools(characterClass, background)

@@ -23,7 +23,7 @@ class BackgroundTest {
 
         // When
         val actual = table.map { (abilities, _) ->
-            assertFailsWith<IllegalArgumentException> { Background(abilities, setOf(Athletics), null) }.message
+            assertFailsWith<IllegalArgumentException> { Background(srdBackground("sage"), abilities, setOf(Athletics), null) }.message
         }
 
         // Then
@@ -37,7 +37,7 @@ class BackgroundTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Background(setOf(Strength, Dexterity, Constitution), setOf(Athletics, Arcana, History), null)
+            Background(srdBackground("sage"), setOf(Strength, Dexterity, Constitution), setOf(Athletics, Arcana, History), null)
         }.message
 
         // Then
@@ -52,7 +52,7 @@ class BackgroundTest {
         val expected = table
 
         // When
-        val actual = table.map { Background(abilities, it, null).skills }
+        val actual = table.map { Background(srdBackground("sage"), abilities, it, null).skills }
 
         // Then
         assertEquals(expected, actual)
@@ -66,7 +66,7 @@ class BackgroundTest {
         val expected = Pair(setOf(Strength, Dexterity, Constitution), setOf(Athletics))
 
         // When
-        val background = Background(abilities, skills, null)
+        val background = Background(srdBackground("sage"), abilities, skills, null)
         abilities += Charisma
         skills += History
         val actual = Pair(background.abilities, background.skills)

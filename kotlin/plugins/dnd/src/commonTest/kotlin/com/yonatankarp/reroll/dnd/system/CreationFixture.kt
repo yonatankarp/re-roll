@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.character.srdSpecies
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -152,10 +153,11 @@ val SRD_PRICES = mapOf(
 )
 
 /** A halfling, as far as making a companion reads it: it walks 30 feet. */
-val HALFLING = Species(30)
+val HALFLING = Species(srdSpecies("halfling"), 30)
 
 /** An orc, as far as the rules read it: it walks 30 feet and sees 120 feet in the dark. */
 val ORC = Species(
+    srdSpecies("orc"),
     30,
     listOf(Feature(featureId("orc-darkvision"), "Darkvision", listOf(Passive.Darkvision(120)), null, emptyList())),
 )
@@ -199,7 +201,7 @@ val THE_RULEBOOK_WITH_EVERY_SPECIES = aRulebookWithCompanions(species = EVERY_SR
 val THE_RULES_WITH_EVERY_SPECIES = DndSystem(THE_RULEBOOK_WITH_EVERY_SPECIES)
 
 /** An acolyte whose feat is Skilled, which asks its three skills as a character with it is made. */
-val A_SKILLED_ACOLYTE = Background(ACOLYTE.abilities, ACOLYTE.skills, SKILLED, srdItem("calligrapher-s-supplies"))
+val A_SKILLED_ACOLYTE = Background(ACOLYTE.id, ACOLYTE.abilities, ACOLYTE.skills, SKILLED, srdItem("calligrapher-s-supplies"))
 
 /** The four classes, the elf alone, and the SRD's backgrounds with the acolyte's feat Skilled. */
 val THE_RULES_WITH_SKILLED_ACOLYTE_ELVES = DndSystem(

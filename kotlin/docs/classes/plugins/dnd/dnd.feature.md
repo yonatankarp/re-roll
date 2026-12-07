@@ -11,6 +11,7 @@ classDiagram
         +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
         +id: Feat.Id
+        +teachesSpells: Boolean
     }
     class `Feature` {
         value Id(id: ContentId)

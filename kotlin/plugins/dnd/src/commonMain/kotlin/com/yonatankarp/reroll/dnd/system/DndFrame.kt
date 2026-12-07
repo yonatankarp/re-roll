@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -9,9 +10,9 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Shop
-import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
@@ -20,6 +21,12 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 sealed interface DndFrame : SystemFrame {
     /** The player chose to play [pregen]. */
     data class CharacterChosen(val pregen: Pregen) : DndFrame
+
+    /** The player starts making a hero on the sheet: a ready hero of [ready]'s class, or with none, from nothing. */
+    data class StartSheet(val ready: CharacterClass?) : DndFrame
+
+    /** The player makes [change] to [sheet]. */
+    data class ChangeSheet(val sheet: Sheet, val change: SheetChange) : DndFrame
 
     /** [actor] does what it chose with its turn. */
     data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame

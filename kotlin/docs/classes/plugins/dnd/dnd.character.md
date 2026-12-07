@@ -9,6 +9,7 @@ classDiagram
     class `Background` {
         +abilities: Set#lt;Ability#gt;
         +feat: Feat?
+        +id: ContentId
         +skills: Set#lt;Skill#gt;
         +tool: ContentId?
     }
@@ -287,6 +288,7 @@ classDiagram
     }
     class `Species` {
         +choices: List#lt;OriginChoice#gt;
+        +id: ContentId
         +speed: Int
         +traits: List#lt;Feature#gt;
     }

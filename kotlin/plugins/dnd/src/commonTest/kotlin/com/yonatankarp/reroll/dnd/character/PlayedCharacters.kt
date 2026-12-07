@@ -25,8 +25,8 @@ import com.yonatankarp.reroll.dnd.feature.ORIGIN_FEATS
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.featureId
-import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.formula.FakeNumbers
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
  * skill of Skillful and an origin feat of Versatile.
  */
 val HUMAN = Species(
+    srdSpecies("human"),
     30,
     listOf(
         Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, emptyList()),
@@ -48,6 +49,10 @@ val HUMAN = Species(
 )
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))
+
+fun srdSpecies(name: String) = requireNotNull(ContentId.parse("srd52:species/$name"))
+
+fun srdBackground(name: String) = requireNotNull(ContentId.parse("srd52:background/$name"))
 
 fun wielded(name: String, weapon: Weapon) = Equipped.Wielded(srdItem(name), weapon)
 

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregen
+import com.yonatankarp.reroll.dnd.character.srdSpecies
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -64,6 +65,7 @@ fun theFighterWho(vararg effects: Condition): Actor = thePlayer(SRD_FIGHTER, eff
 
 /** A dragonborn's trait: Darkvision with a range of 60 feet. */
 private val DRAGONBORN = Species(
+    srdSpecies("dragonborn"),
     30,
     listOf(Feature(featureId("dragonborn-darkvision"), "Darkvision", listOf(Passive.Darkvision(60)), null, emptyList())),
 )

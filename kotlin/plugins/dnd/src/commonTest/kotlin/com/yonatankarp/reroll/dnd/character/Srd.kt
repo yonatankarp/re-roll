@@ -35,11 +35,10 @@ import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
-import com.yonatankarp.reroll.dnd.feature.DEFENSE
-import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
@@ -49,6 +48,7 @@ import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
 import com.yonatankarp.reroll.dnd.feature.STEADY_AIM
 import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
+import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
@@ -286,18 +286,22 @@ val WARLOCK = characterClass(
 )
 
 val SOLDIER = Background(
+    srdBackground("soldier"),
     setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation), SAVAGE_ATTACKER,
     srdItem("gaming-set"),
 )
 val CRIMINAL = Background(
+    srdBackground("criminal"),
     setOf(Dexterity, Constitution, Intelligence), setOf(Skill.SleightOfHand, Skill.Stealth), ALERT,
     srdItem("thieves-tools"),
 )
 val ACOLYTE = Background(
+    srdBackground("acolyte"),
     setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion), MAGIC_INITIATE_CLERIC,
     srdItem("calligrapher-s-supplies"),
 )
 val SAGE = Background(
+    srdBackground("sage"),
     setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History), MAGIC_INITIATE_WIZARD,
     srdItem("calligrapher-s-supplies"),
 )

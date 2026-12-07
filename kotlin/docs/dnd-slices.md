@@ -4175,6 +4175,79 @@ Owed by later slices (from D26a2):
 - The content loader: the origin feats list for Versatile, a feat's versions in place of the feat, `Repeatable`.
 - Each slice that plays one: the traits and lineage spells listed above as not read.
 
+Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-roll-dnd-lane2; oracle
+`oracle-dnd-d26b.ts` run from the worktree with `RE_ROLL_ROOTS=plugins`, content filtered as D26a1's, into
+`oracle-dnd-d26b.out` (halfling and orc) and with `SPECIES` set to all nine into `oracle-dnd-d26b-every.out`; mutants
+`mutate-dnd-d26b.py`, outputs `mutate-dnd-d26b-1.out` to `-4.out`):
+- What the oracle shows (TS `startSheet`, `changeSheet`, `completeDraft`, `recommend`, `pointsSpent`, `validScores`,
+  `heroOptions` and `finishedCharacter`; every change the Kotlin sheet offers applied by TS's `changeSheet` from nine
+  sheets, each test's path of answers, and made-up backgrounds and class orders): beside the pregens the player may take
+  a ready hero of each class (`ready:<class>`, opening on the review) or build one (`build`, opening on the species, as
+  the fighter, else the first class). Every part starts on the recommendation: the class's species (cleric and rogue an
+  elf, fighter a dwarf, wizard a human; else the first), the background whose abilities stand highest in the class's
+  priority, weighed squared, +20 for a caster whose feat teaches spells, the first of equals, only one with a feat; its
+  increase +2 and +1 by priority and the standard array by priority (the companion's own, now shared); each pick the
+  one a newcomer gets most from (a weapon the class starts with, in gear order; spells and feats by a curated order of
+  names; skills by the priority of their ability, then a curated order; a species' spellcasting ability its highest;
+  else the first). The class's picks come first, then the species' and origin feats' (D26a2's walk). The sheet draws no
+  dice. Accepting emits `CharacterChosen` with the build, starting gear and tools, at maximum Hit Points.
+- Point buy: costs 0 to 9 for 8 to 15 (two a step past 13), a budget of 27, any score outside 8 to 15 unbuyable. The
+  standard array allows only its six values, in any order. Switching method drops the scores for the class's
+  recommendation, which costs exactly 27.
+- Changes as TS makes them: a species, background (its increase dropped), method (its scores dropped), scores,
+  increase or pick change keeps the part looked at and refills only what no longer fits; a class change drops scores
+  and increase, and a species or background still on the old class's recommendation; picks the new class still offers
+  are kept in the order taken, origin picks too (a rogue elf's Survival stays when it becomes a cleric). Next walks
+  species, class, background, abilities, skills, name, review: species-first order plays, settling D26a1's owed item.
+- No typed answers (S8 not landed, `Decision` takes only offered options), decided here: the sheet's one decision
+  (`dnd5.5e:build:player:sheet`, "Make your hero.") offers every change the rules allow from where it stands, each in
+  TS's answer grammar so the ids read alike: `next` before the review, `accept` always (TS hides it before the review;
+  `Option.hidden` doesn't exist), `at:` each other part, each other species, class and background in the content's
+  order, the other method, the scores one step away (each pair swapped on the standard array, whose six all differ;
+  each ability up then down by 1 within the table and budget with points), the background's other increases, and for
+  each pick, the class's then the origin's, each other option its choice offered at its first pick
+  (`pick:<slot>=<whole list>`). Every sheet TS's typed answers reach is reached by a chain of these. A ready rogue's
+  review offers 96 with the halfling and the orc, 107 with every species. A change not on offer is refused by the
+  decision, so TS's "ignores a change the rules don't allow" has no Kotlin case, and completion takes the scores and
+  increase a draft holds as given (the TS re-checks them for typed answers).
+- Slot keys: a class choice's as the level-up decision keys it (`skills`, `weapon-mastery`, `variant:<feature>`); an
+  origin choice's by its owner's name and kind (`elf-lineage`, `elf-skills`, `elf-spellcasting`, `human-skills`,
+  `human-feat`, `skilled-skills`), where the TS uses the content's choice ids (`species-keen-senses`, `feat1-skilled`);
+  Kotlin's `OriginChoice` has no id, and each species and feat asks at most one choice of each kind. Per species, so a
+  new species carries none of the old one's picks, as in the TS. An origin choice never offers what it took (D26a2), so
+  completion's "not taken yet" test is the class's only. This settles D26a2's owed origin choices on the sheet, worded
+  by their options; a choice's prompt (TS `sheetSlots`'s, for the UI's card) waits for the UI.
+- The sheet reaches D26a2's one-casting-ability difference from the player's own choice: it offers a species'
+  spellcasting ability below the best or other than the class's (`pick:tiefling-spellcasting=cha` for a tiefling
+  wizard), and the Kotlin character casts its legacy's Fire Bolt with Intelligence where the TS uses Charisma. Still
+  owed to whichever slice first lets a character cast with two abilities.
+- `SPELL_ORDER` and `FEAT_ORDER` keep only the played names, in TS's order (a later slice adding a spell or feat adds
+  its name where TS lists it); `SPECIES_FOR` only the played classes'.
+- Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name). Labels use
+  content ids where TS uses names (class, species, background); the content adapter brings names.
+- Model added: `Species.id`, `Background.id` (options name them), `Feat.teachesSpells` (TS matches the slug
+  `magic-initiate`; set on the three Magic Initiate fixtures), `name` on `CharacterClass.Id`, `Spell.Id` and `Feat.Id`
+  (the curated orders go by name). `ScoreMethod` (ability) holds the standard array, the cost table and the budget.
+  `Rulebook.Finding.NoPregen` now refuses only content with no pregen and nothing to make a hero from; `ChooseCharacter`
+  offers the heroes only then. The policy never answers the sheet, as with the pregens.
+- Tests: 100 new in `ScoreMethodTest` (10), `ReadyHeroTest` (7), `HeroAcceptedTest` (9), `SheetClassChangeTest` (6),
+  `SheetChangesTest` (12), `SheetOptionsTest` (12), `SheetDecisionTest` (8), `ChooseHeroTest` (9),
+  `RecommendedBackgroundTest` (9), `RecommendedPickTest` (5) and `SheetOriginTest` (13, on every species); the refusal
+  message in `ChooseCharacterTest` reads "Not a character on offer".
+- Mutation: 75 mutants against these classes only, the control (a Short Rest label) surviving, 73 killed, and one
+  equivalent: the standard array compared as a set (six scores whose set is the array's six distinct values are the
+  array). Earlier rounds' survivors (worth not squared, feats by offer order, picks replacing every slot, a change moving
+  to the review, sheet equality without picks or origin picks, an origin pick no longer offered kept) are killed by
+  tests added for them; four were unreachable and their code removed (the scores and increase re-checked, swapping
+  equal standard scores, an origin pick taken twice). A spellcasting ability taken from the last of equals is killed by
+  the tests of the best first, last and tied. Best-of questions are tested with the deciding background first,
+  middle and last, and the first of equals.
+
+Owed by later slices (from D26b):
+- S8: the name step's typed name, `heroName`'s suggestion, and typed changes (`scores:` and `pick:` lists in one go).
+- The content adapter: class, species and background names for the labels; `Feat.teachesSpells` from the content.
+- The UI: grouping the sheet's options by part, and hiding Accept before the review if wanted.
+
 **D27. Surprise, hiding and searching.** Size S-M. The `surprise` effect and Disadvantage on initiative; Hide and
 Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
 `actions/hide.ts`, `fog.ts` (`unseenFoe`, `searchStep`). Depends: D18. Oracle: `tests/senses.test.ts` shipped cases.

@@ -6,11 +6,17 @@ import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A background as a build reads it: the three abilities its increase may raise, up to two
- * skills it gives, the [feat] it gives, if any, which the character takes without answering for it, and the [tool] a
- * character with it starts with, if any.
+ * A background as a build reads it: its [id], the three abilities its increase may raise, in the order it lists them,
+ * up to two skills it gives, the [feat] it gives, if any, which the character takes without answering for it, and the
+ * [tool] a character with it starts with, if any.
  */
-class Background(abilities: Set<Ability>, skills: Set<Skill>, val feat: Feat?, val tool: ContentId? = null) {
+class Background(
+    val id: ContentId,
+    abilities: Set<Ability>,
+    skills: Set<Skill>,
+    val feat: Feat?,
+    val tool: ContentId? = null,
+) {
     val abilities: Set<Ability> = abilities.toSet()
     val skills: Set<Skill> = skills.toSet()
 

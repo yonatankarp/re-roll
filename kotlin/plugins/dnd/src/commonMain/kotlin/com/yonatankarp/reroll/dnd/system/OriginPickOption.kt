@@ -1,0 +1,37 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.character.OriginPick
+import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
+import com.yonatankarp.reroll.kernel.decision.Option
+
+// How the sheet names an origin pick and the choice it answers.
+
+/** A skill by its name, a lineage and a feat by their id and name, a spellcasting ability by its first three letters. */
+internal val OriginPick.option: Option
+    get() = when (this) {
+        is OriginPick.Proficiency -> Option(Option.Id(skill.name.replaceFirstChar { it.lowercase() }), skill.name)
+        is OriginPick.Lineage -> Option(Option.Id(lineage.id.toString()), lineage.name)
+        is OriginPick.OriginFeat -> Option(Option.Id(feat.id.toString()), feat.grant?.name ?: feat.id.toString())
+        is OriginPick.SpellAbility -> Option(Option.Id(ability.code), ability.name)
+    }
+
+/**
+ * The key of [choice], asked of a character of [species] taking [feats]: the name of its owner, the species or the
+ * feat whose choices hold it, and what it asks. Each species and feat asks at most one choice of each kind.
+ */
+internal fun originKey(choice: OriginChoice, species: Species, feats: List<Feat>): String {
+    val owner = if (choice in species.choices) {
+        species.id.name
+    } else {
+        checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species or feat asks $choice" }.id.name
+    }
+    val kind = when (choice) {
+        is OriginChoice.Skills -> "skills"
+        is OriginChoice.Lineage -> "lineage"
+        is OriginChoice.Feat -> "feat"
+        is OriginChoice.SpellAbility -> "spellcasting"
+    }
+    return "$owner-$kind"
+}

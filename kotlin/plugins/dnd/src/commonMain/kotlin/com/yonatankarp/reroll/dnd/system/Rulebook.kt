@@ -42,6 +42,9 @@ class Rulebook private constructor(
 
     internal val backgrounds: List<Background> = backgrounds.toList()
 
+    /** Whether the content has what a hero is made from on the sheet. */
+    internal val makesHeroes: Boolean = makesHeroes(classes, species, backgrounds)
+
     private val monsters: Map<Monster.Id, Monster> = monsters.toMap()
 
     private val items: Map<ContentId, Item> = items.toMap()
@@ -66,7 +69,7 @@ class Rulebook private constructor(
 
     /** Something in the run's content that keeps the rules from playing it. */
     sealed interface Finding {
-        /** No pregen to choose: the player could never have a character. */
+        /** No pregen to choose and no hero to make: the player could never have a character. */
         data object NoPregen : Finding
 
         /** Two pregens share [pregen]'s id, so a choice between them can't tell them apart. */
@@ -81,7 +84,10 @@ class Rulebook private constructor(
     }
 
     companion object {
-        /** The rulebook, or everything wrong with the content: no pregen, then each pregen id given again, once. */
+        /**
+         * The rulebook, or everything wrong with the content: no pregen and nothing to make a hero from, then each
+         * pregen id given again, once.
+         */
         fun of(
             pregens: List<Pregen>,
             armour: Map<ContentId, Armor>,
@@ -94,7 +100,7 @@ class Rulebook private constructor(
             backgrounds: List<Background> = emptyList(),
         ): Result {
             val findings = buildList {
-                if (pregens.isEmpty()) add(Finding.NoPregen)
+                if (pregens.isEmpty() && !makesHeroes(classes, species, backgrounds)) add(Finding.NoPregen)
                 pregens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add(Finding.PregenTwice(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
@@ -102,6 +108,10 @@ class Rulebook private constructor(
         }
     }
 }
+
+/** Whether a hero can be made from [classes], [species] and [backgrounds]: a class, a species and a background with a feat. */
+private fun makesHeroes(classes: List<CharacterClass>, species: List<Species>, backgrounds: List<Background>): Boolean =
+    classes.isNotEmpty() && species.isNotEmpty() && backgrounds.any { it.feat != null }
 
 /** What [item] is: the content names every item a run's rules read. */
 internal fun Rulebook.itemNamed(item: ContentId): Item = checkNotNull(item(item)) { "No item $item in the content" }
