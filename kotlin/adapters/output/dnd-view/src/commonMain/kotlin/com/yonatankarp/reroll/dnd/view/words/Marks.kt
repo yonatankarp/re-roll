@@ -1,0 +1,42 @@
+package com.yonatankarp.reroll.dnd.view.words
+
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Modifier
+
+/** How a condition reads on a creature: "prone". */
+internal val Condition.reads: String get() = name.lowercase()
+
+/** How a tactic taken reads on a creature: "dodging". */
+internal val Tactic.reads: String
+    get() = when (this) {
+        Tactic.Dash -> "dashing"
+        Tactic.Disengage -> "disengaging"
+        Tactic.Dodge -> "dodging"
+        Tactic.Hide -> HIDDEN
+    }
+
+/**
+ * The word an effect marks its creature with: a tactic taken, having hidden, being slowed, or a condition; null for
+ * any other change, which is told by where it came from.
+ */
+internal val ActiveEffect.mark: String?
+    get() = when (val what = what) {
+        is ActiveEffect.What.Took -> what.tactic.reads
+        is ActiveEffect.What.Hidden -> HIDDEN
+        is ActiveEffect.What.Has -> what.condition.reads
+        is ActiveEffect.What.Changes -> when (what.modifier) {
+            Modifier.Slowed -> "slowed"
+            Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks,
+            Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.CannotMove,
+            is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
+            is Modifier.DamageAtTurnEnd,
+            -> null
+        }
+    }
+
+/** What an effect leaves its creature: its mark, or affected by where it came from. */
+internal fun ActiveEffect.reads(names: Names): String = mark ?: "affected by ${names.sourceOf(source)}"
+
+private const val HIDDEN = "hidden"

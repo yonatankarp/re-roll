@@ -55,7 +55,7 @@ internal fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
  * better of that and each base its effects give it, as Mage Armor's. Then what its effects raise it by.
  */
-internal fun Actor.armorClass(rulebook: Rulebook): Int {
+fun Actor.armorClass(rulebook: Rulebook): Int {
     val character = character(rulebook)
     val own = character?.armorClass ?: statBlock(rulebook).stats().armorClass
     val modifiers = effects.mapNotNull { it.modifier }
@@ -87,7 +87,7 @@ internal fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?
  * Its maximum Hit Points: its character's, or its stat block's, raised by what its effects add, once for each source
  * however many such effects that source leaves.
  */
-internal fun Actor.maxHp(rulebook: Rulebook): Int {
+fun Actor.maxHp(rulebook: Rulebook): Int {
     val own = build?.maxHp ?: statBlock(rulebook).stats().maxHp
     val raised = effects.filter { it.modifier?.maxHpBonus != null }.distinctBy { it.source }
         .sumOf { it.modifier?.maxHpBonus ?: 0 }
@@ -132,7 +132,7 @@ internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<K
 }
 
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
-internal fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
+fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
 
 /** The Armor Class this modifier sets as a base; null for any other modifier. */
 private val Modifier.armorClassBase: Int?

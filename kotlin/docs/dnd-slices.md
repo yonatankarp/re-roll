@@ -5003,6 +5003,104 @@ Owed by later slices (from D29c2):
 - A fixtures module shared by `plugins/dnd` and `adapters/output/dnd-files` tests, when both lanes are quiet (above).
 - D30: a run of `goblin-ambush` saved and loaded through the use cases, once D29b reads it from YAML.
 
+**D29d. DndView: what D&D shows of its runs, and its difficulty as a setting.** Size M. Claimed by this machine.
+
+`DndView`, D&D's `SystemView` (engine plan, section 42, "For the D&D track"), in a new module
+`adapters/output/dnd-view` that depends on `plugins/dnd` and `application/port` only: the old `describe` as
+`line(occurrence, before)`, `optionGroups` as `choices(pending, state)`, `sheets` as `party(state)`, and `playerDied`.
+The rules name nothing (D14a, D16b, D26: "names are the UI's"), so the view words everything from typed data and two
+lookups the run's content answers: `DndView(rulebook, words)`, where `ContentWords` gives an entry's name and a pregen's
+hero. Labels the rules give are never parsed. The difficulty becomes a `SystemSetting` (engine plan, section 43, U1).
+Split: D29d1 (the view without small print), D29d1b (proposed, for the coordinator to confirm: small print through a
+text lookup, and the remaining decisions' words), D29d2 (the setting), D29d3 (the event fields and ids the view still
+lacks).
+
+Deviations (D29d1 as built, coordinator's decisions of 2026-12-07):
+- Wiring: the view is built for each run from its `Rulebook` and its `ContentWords`, as `DndSystem` is, by D30's
+  composition root in the table callback beside `Rulebook.of`; no engine signature changed. `ContentWords` is an
+  interface of the view (`name(entry)`, `hero(pregen)`), so the composition root answers it from the run's
+  `Content.Read`; Species and Background stay without names.
+- Read from `plugins/dnd`, made public for the view (reads only): `Actor.armorClass`, `Actor.maxHp`, `Actor.spells`,
+  `Monster.actions`, the `content` id of `Monster.Id`, `Pregen.Id`, `Spell.Id` and `CharacterClass.Id`, and
+  `DndState.unseenFoe` (new, `dnd.fog`, with `UnseenFoeTest`).
+- Names: a monster is its stat block's name, numbered by its place among the run's actors of the same stat block when
+  there is more than one, which is the old numbering for every shipped fight (the old game numbered by the fielded
+  line, so two lines of one monster in an encounter would differ; none ships). A character is the hero of the pregen
+  its build is, or grew from by taking levels (same base, species, background and increase, its levels the pregen's
+  and more), else the pregen's own name when it names no hero, else the actor's id. The old game kept the chosen name
+  on the actor; until D29d3 gives the actor its pregen's id, a hero built on the sheet and a companion read as their
+  ids (typed names are S8's).
+- Lines the events cannot word yet, owed to D29d3: an attack roll names no weapon ("Hollis Brand attacks Goblin Warrior
+  1: rolled ..." where the old line said "uses Shortbow on"), a check names no skill ("Check: rolled 14, total 16
+  against DC 12, success." for "Perception check: ..."), damage has no type ("takes 7 damage"), a reaction taken on its
+  own (Interception) is not told, and a Death Saving Throw tells what the die counts as, not the natural roll.
+- Not worded, as the rules have no such event or effect: the old lines for a form, a shape and its end, a zone, an area
+  immunity, lethargy, an obstacle cleared, deception sensed, a tool missing, a die rolled, a turn repeated, a clue and a
+  saving throw reported with its label; a scroll crumbling to dust (no item category yet).
+- "Something unseen" is gone: the old `describe` named an unseen foe so only in lines it had already left out (any line
+  about an unseen foe is left out unless done against the party, and the attack roll, the one line done against
+  someone, names both sides plainly), so it could never show. The gate itself is kept; `UnseenFoeLinesTest` takes its
+  expected values from the old gate's rule, with no oracle run, since the old fog needs a battle map built by hand.
+- Found gold is worded as coins ("12 gp, 5 sp"); the old game's gold was whole gold pieces, which read the same.
+- Experience is the party's (`DndState.xp`, D25), shown on the player's sheet; an ally's sheet shows 0 XP, as the old
+  game's only earner was the player.
+- A feature used is drawn under Other; the old game drew one that makes an attack roll under Attacks, which no feature
+  use does yet.
+- Sheets are the title, subtitle, HP and AC rows and the tags; sections, level, kind and a row's meter are U8's.
+- The decisions D29d1 does not word yet (levelling, the hero's sheet, a missed attack, moving, picking targets, the
+  shop, a short rest, aiming an area) show the rules' own labels, ids where the old game said names, until D29d1b;
+  the text lookup for small print is not in `ContentWords` yet either, as nothing reads it before D29d1b.
+- The view's options are compared with the old game's on what the rules offer: the old game also offered "Create a new
+  character", Guidance, Light and the Ready tactic, which the rules do not yet.
+
+Oracle: `<scratchpad>/d29d/oracle-dnd-d29d.ts` (`.out`): the old `describe`, `optionGroups`, `sheets` and
+`playerDied` over four goblin-ambush fights played by a fixed script from the choice of a pregen (roadside and rearguard,
+the cleric on Normal, the fighter on Story and Hard, seeds replay-0 to replay-3). The view's lines match line for line
+but for the weapon and the damage type above, every decision's groups and labels match option for option on what the
+rules offer, and every sheet matches. `<scratchpad>/d29d/oracle-dnd-d29d-events.ts` (`.out`): each event's line, the
+sheets dying, stable, dead, marked, with experience, at the third level and beside an ally and a rival, the deaths, and
+the headings of made-up turns. Names in the tests' `ShippedWords` were read from the shipped files through the old loader
+(`names.ts`). `ShownFightLines.kt`'s two lists are the oracle's lines for those fights with the two substitutions above
+(an attack's "uses <weapon> on" read as "attacks", damage without its type), checked line for line by a script.
+`TurnWordsTest`'s labels for options the four fights never offer (help, shake, stabilize, pick up, grapple, shove,
+escape, off-hand with Nick, flee, drink, a feature at a creature or several, a throw, an Unarmed Strike, a higher slot,
+the darts and an area) were not run through the old game: they are the old option labels' templates
+(`core/actions/options.ts`, `core/actions/bonus-attacks.ts`, `core/combat/decisions.ts` and the turn's own) with
+names, the same templates the rules' labels were checked against with ids in D14 to D21.
+
+Tests (`adapters/output/dnd-view`, 143, all in `jvmTest`, which shares `plugins/dnd`'s SRD and fight fixtures as sources
+the way `dnd-files` does; plus `UnseenFoeTest`, 5, in `plugins/dnd`): `ShownFightTest` and `ShownFightChoicesTest` over
+the four fights (whole fights' lines, the cleric's first turn under five headings, a goblin's turn, a turn with no action
+left as a plain list, the gear found, every decision showing each of its options once and no other), `FightLinesTest`,
+`EffectLinesTest`, `CharacterLinesTest`, `GoodsLinesTest`, `UnseenFoeLinesTest`, `TurnHeadingsTest`, `TurnWordsTest`,
+`OtherChoicesTest`, `PartyTest`, `PlayerDiedTest`.
+
+Mutation: `<scratchpad>/d29d/mutate-dnd-d29d.py` (`mutants.out`), 50 mutants and a control, each alone against the
+view's tests (the two in `dnd.fog` against `UnseenFoeTest`): 47 killed at once; three lived and are killed by new tests
+(a feature not counted as an action: `a turn whose only action is a feature is grouped with the rest`; an enemy with a
+character given a sheet: `a rival playing a character has no sheet in the party`; every sheet showing the party's
+experience: `an ally earns none of the experience shown on the heros sheet`). Each "first" and "any" question is
+tested with the deciding element first, in the middle and last: the pregen a build is (the cleric, the fighter, the
+wizard) and the one action that groups a turn.
+
+D29d2, the difficulty: no code. `DndSystem` already declares `difficulty` with Story, Normal and Hard, the old labels,
+Normal by default. Owed to U10, when `detail` exists and the setup screen reads it: each option's words, from the old
+setting ("Your party takes a third of the damage, less in a fight far beyond it, and you can undo your last choice. For
+enjoying the story."; "The book's monsters as written. A fight far beyond your party hits it softer, so it stays
+winnable."; "Your party takes half as much damage again, softened only in a fight it couldn't hope to win."), Story's
+undo, and the variant rules the old setup listed after it.
+
+Owed by later slices (from D29d1):
+- D29d1b: each option's small print (an action's numbers, what a higher slot adds and its content's text, through a
+  text lookup in `ContentWords`; the fixed words of each tactic), and words for the decisions the view still shows in
+  the rules' own labels (levelling, the hero's sheet, a missed attack, moving, picking targets, the shop, a short rest,
+  aiming an area).
+- D29d3: optional, append-only fields on `RollReported` (what was rolled), `Damaged` (the damage type), `BudgetSpent`
+  (the reaction's name), `CharacterChosen` (the pregen's id) and `DeathSaveRolled` (the natural roll), with their
+  emitters, `EventRecords` and the golden save; the view then words them as the old game did.
+- D30: build `DndView(rulebook, words)` in the table callback, `ContentWords` answered from the run's content; the
+  pregen's `hero` is read (`PregenFile` tells it as not played today). Check the D&D black-box cases' option order.
+
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content
 adapter (section 5), D13 to D28.

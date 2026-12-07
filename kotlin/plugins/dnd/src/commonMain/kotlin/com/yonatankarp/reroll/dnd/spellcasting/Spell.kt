@@ -302,6 +302,9 @@ class Spell(
 
     @JvmInline
     value class Id(private val id: ContentId) {
+        /** The content entry it names. */
+        val content: ContentId get() = id
+
         /** Its name within its plugin's content, the same in every book that prints it. */
         internal val name: String get() = id.name
 

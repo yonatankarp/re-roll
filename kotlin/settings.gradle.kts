@@ -106,6 +106,11 @@
 //                     by id and found again in the run's Rulebook. DndFiles, D&D read from YAML, comes with D29b.
 //                     Depends on plugins/dnd and adapters/output/save, never on save-json; its tests write the golden
 //                     save through save-json.
+//   adapters/output/dnd-view
+//                     Driven adapter, the D&D track's: what D&D shows of its runs. dnd.view: DndView, D&D's
+//                     SystemView, made for a run from its Rulebook and the ContentWords its content names things in:
+//                     the line for each event, each decision's options in words, the party's sheets, the hero's death.
+//                     Depends on plugins/dnd and application/port only.
 //   adapters/input/bot
 //                     Driving adapter: the random bot. RandomBot plays runs of an adventure, each started through
 //                     the StartRun its wiring gives for a prefix (the seeds bot-0, bot-1, ...), answers
@@ -203,6 +208,7 @@ include(":adapters:output:content-yaml")
 include(":adapters:output:save")
 include(":adapters:output:save-json")
 include(":adapters:output:dnd-files")
+include(":adapters:output:dnd-view")
 include(":adapters:input:bot")
 include(":adapters:input:blackbox")
 include(":adapters:input:ui-compose")

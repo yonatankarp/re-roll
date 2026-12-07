@@ -1,0 +1,23 @@
+# `dnd.view.words`
+
+The classes of `com.yonatankarp.reroll.dnd.view.words`, in `adapters/output/dnd-view`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `ContentWords` {
+        <<interface>>
+        +hero(pregen: Pregen.Id)* String?
+        +name(entry: ContentId)* String?
+    }
+    class `Names` {
+        +heroOf(build: CharacterBuild) String?
+        +kindOf(build: CharacterBuild) String
+        +nameOf(entry: ContentId) String
+        +of(id: ActorId, state: DndState) String
+        +sourceOf(source: ActiveEffect.Source) String
+        +unseen(id: ActorId, state: DndState) Boolean
+    }
+    `Names` --> `ContentWords` : words
+```

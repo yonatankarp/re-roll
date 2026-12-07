@@ -137,6 +137,7 @@ flowchart BT
         bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["adapters/input/ui-compose<br/>module · built in part<br/>the Compose UI, a driver of use cases: the look, the frame and the menu's shelf"]
         dndfiles["adapters/output/dnd-files<br/>module · built in part, D&D track<br/>D&D entries and adventure parts from YAML, and D&D stored in a save"]
+        dndview["adapters/output/dnd-view<br/>module · built in part, D&D track<br/>what D&D shows of its runs: a line for each event, the options in words, the party's sheets, the hero's death"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
         dnd["plugins/dnd<br/>module · built<br/>the D&D 5.5e rule system"]
@@ -197,6 +198,8 @@ flowchart BT
     dndfiles --> yaml
     dndfiles --> save
     dndfiles -.->|"tests only"| json
+    dndview --> dnd
+    dndview --> port
     bbx --> port
     bbx --> run
     bbx --> story
@@ -246,6 +249,7 @@ the driving ports and the kernel types they name.
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
 | `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` will not depend on a fixture | [31][p31] |
 | `adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built in part (D29b1a to D29b1d, package `dnd.yaml`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told as a `NotPlayedYet`, conditions and companions kept by id and told whole as not played; the `Rulebook` built from the library in D29b2; `StoryFiles` built in D29b3, an adventure's effects, predicates, checks and encounters read into D&D's own, a part with a piece the rules do not play refused at its place); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
+| `adapters/output/dnd-view` | built in part (D29d1), the D&D track's: `dnd.view`, `DndView`, D&D's `SystemView`, made for a run from its `Rulebook` and the `ContentWords` (`dnd.view.words`) its content names entries and pregens' heroes in, since the rules name nothing: `dnd.view.line`, the line for each shared and D&D event, from the state before it, a foe the party does not see left out; `dnd.view.choice`, each decision's options in words from the typed choices it offers, a full turn in a fight grouped under headings; `dnd.view.sheet`, the party's sheets; and whether the hero died. The small print of each option, and the words of the decisions not yet worded, are owed (D29d2). It depends on `plugins/dnd` and `application/port` only; the composition root (D30) builds it beside the `Rulebook` for each run | [D&D plan][dnd] |
 | `adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`; `ui.shelf`, the menu's shelf (`ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`); `ui`, `ReRoll`. All of it in `commonMain`, for the JVM and, compiled as a check, Android. `api` on `application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own | [UI plan][ui], [U0][u0] |
 | `app/desktop` | planned (U2): the window and the composition root of the game that ships | [UI plan][ui] |
 
@@ -307,6 +311,20 @@ flowchart BT
         subgraph module_adapters_output_dnd_files["The D&D rule system's files and saves — adapters/output/dnd-files"]
             package_dnd_save["save"]
             package_dnd_yaml["yaml"]
+        end
+        subgraph module_adapters_output_dnd_view["What the D&D rule system shows of its runs — adapters/output/dnd-view"]
+            package_dnd_view["view"]
+            package_dnd_view_choice["view.choice"]
+            package_dnd_view_line["view.line"]
+            package_dnd_view_sheet["view.sheet"]
+            package_dnd_view_words["view.words"]
+            package_dnd_view --> package_dnd_view_choice
+            package_dnd_view --> package_dnd_view_line
+            package_dnd_view --> package_dnd_view_sheet
+            package_dnd_view --> package_dnd_view_words
+            package_dnd_view_choice --> package_dnd_view_words
+            package_dnd_view_line --> package_dnd_view_words
+            package_dnd_view_sheet --> package_dnd_view_words
         end
         subgraph module_adapters_output_save["What a save stores, in no encoding — adapters/output/save"]
             package_save_record["record"]
@@ -581,6 +599,10 @@ flowchart BT
     module_adapters_output_dnd_files --> module_adapters_output_save
     module_adapters_output_dnd_files --> module_domain_kernel
     module_adapters_output_dnd_files --> module_plugins_dnd
+    module_adapters_output_dnd_view --> module_application_port
+    module_adapters_output_dnd_view --> module_domain_kernel
+    module_adapters_output_dnd_view --> module_domain_run
+    module_adapters_output_dnd_view --> module_plugins_dnd
     module_adapters_output_save --> module_application_port
     module_adapters_output_save --> module_domain_kernel
     module_adapters_output_save --> module_domain_run
@@ -1074,7 +1096,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/input/blackbox, adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/dnd-files, adapters/output/save, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
+modules: adapters/input/blackbox, adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/dnd-files, adapters/output/dnd-view, adapters/output/save, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
 module: adapters/input/blackbox -> application/port
 module: adapters/input/blackbox -> domain/kernel
 module: adapters/input/blackbox -> domain/run
@@ -1092,6 +1114,10 @@ module: adapters/output/dnd-files -> adapters/output/content-yaml
 module: adapters/output/dnd-files -> adapters/output/save
 module: adapters/output/dnd-files -> domain/kernel
 module: adapters/output/dnd-files -> plugins/dnd
+module: adapters/output/dnd-view -> application/port
+module: adapters/output/dnd-view -> domain/kernel
+module: adapters/output/dnd-view -> domain/run
+module: adapters/output/dnd-view -> plugins/dnd
 module: adapters/output/save -> application/port
 module: adapters/output/save -> domain/kernel
 module: adapters/output/save -> domain/run
@@ -1182,6 +1208,14 @@ dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, 
               dnd.sight, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
               kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
               kernel.version
+dnd.view -> application.port.input.shown, application.port.output, dnd.state, dnd.system, dnd.view.choice, dnd.view.line,
+            dnd.view.sheet, dnd.view.words, kernel.actor, kernel.event, run.turn
+dnd.view.choice -> application.port.input.shown, dnd.action, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words,
+                   kernel.actor, kernel.decision, run.turn
+dnd.view.line -> dnd.state, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
+dnd.view.sheet -> application.port.input.shown, dnd.character, dnd.state, dnd.system, dnd.view.words, kernel.actor
+dnd.view.words -> dnd.action, dnd.character, dnd.condition, dnd.fog, dnd.state, dnd.system, dnd.treasure, kernel.actor,
+                  kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
             dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression,
             dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,
@@ -1370,7 +1404,7 @@ Driven side:
 | `PictureSource` (`read`) | driven port, `port.output` | `FilePictureSource` in `adapters/output/content-yaml` (built, U1): a picture's bytes at a `PicturePath` under the content folder, or `Missing` for a file that is not there, is a folder, or lies outside the folder through a link | built | [U1][u1] |
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `app/headless` (built, 30; moved from `adapters/input/bot` in its validator round): `<prefix>-0`, `<prefix>-1`, …, handed to `StartRunService` by the composition root, a fresh one for each adventure the bot plays; a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `adapters/output/save-json` (built, 28; JSON only since 32), encoding the records `StoredSaves` lays out with the rule system's `SystemRecords`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
-| `SystemView` (typed: `line`, `choices`, `party`, `playerDied`) | driven port, `port.output`, held by the `BoundTable` | `D6View` in `fixtures/system-d6-files` (built, U7), which shows nothing of d6's own; D&D's `DndView` in `adapters/output/dnd-view`, owed by the D&D track. What it gives is plain data of `port.input.shown`, which `Session` carries to the UI and the black box | built | [U7][u7] |
+| `SystemView` (typed: `line`, `choices`, `party`, `playerDied`) | driven port, `port.output`, held by the `BoundTable` | `D6View` in `fixtures/system-d6-files` (built, U7), which shows nothing of d6's own; D&D's `DndView` in `adapters/output/dnd-view` (built in part, D29d1). What it gives is plain data of `port.input.shown`, which `Session` carries to the UI and the black box | built | [U7][u7] |
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` in `adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole | built | [23][p23], [28][p28] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
@@ -1442,6 +1476,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
 | `adapters/output/dnd-files` | [`dnd.save`](classes/adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/adapters/output/dnd-files/dnd.yaml.md) |
+| `adapters/output/dnd-view` | [`dnd.view`](classes/adapters/output/dnd-view/dnd.view.md), [`dnd.view.choice`](classes/adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.line`](classes/adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.sheet`](classes/adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.words`](classes/adapters/output/dnd-view/dnd.view.words.md) |
 | `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
 <!-- end generated: index -->
@@ -3284,8 +3319,8 @@ only writer of D&D slices D13 to D28.
 
 | Track | Owns | Branch | Tracker |
 |---|---|---|---|
-| Engine, on this Mac | `domain/*`, `application`, `adapters/*` but `adapters/output/dnd-files`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
-| D&D | `plugins/dnd`, and `adapters/output/dnd-files`, D&D's file and save adapter. The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
+| Engine, on this Mac | `domain/*`, `application`, `adapters/*` but `adapters/output/dnd-files` and `adapters/output/dnd-view`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
+| D&D | `plugins/dnd`, and `adapters/output/dnd-files`, D&D's file and save adapter, and `adapters/output/dnd-view`, what D&D shows of its runs (D29d). The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
 | UI | `adapters/input/ui-*`, `app/desktop`; started with U0 on this Mac | `claude/kotlin-rewrite` | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
 Settled by slice 32's validator round: the D&D file adapter ([D&D 5.2][dyaml]) is `adapters/output/dnd-files`, a

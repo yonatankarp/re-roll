@@ -1,0 +1,74 @@
+package com.yonatankarp.reroll.dnd.view.words
+
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.fog.unseenFoe
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+
+/** How the player is told who and what is meant: creatures, the characters they play, and what effects come from. */
+internal class Names(private val rulebook: Rulebook, private val words: ContentWords) {
+    /**
+     * What [id] is called at [state]: a monster by its stat block's name, numbered when more than one of it is in the
+     * run, in the order they joined; a character by the hero of the pregen it plays; anyone else by its id.
+     */
+    fun of(id: ActorId, state: DndState): String {
+        val actor = state.actors[id] ?: return id.value
+        actor.monster?.let { monster ->
+            val name = words.name(monster.content) ?: return id.value
+            val same = state.actors.values.filter { it.monster == monster }
+            return if (same.size > 1) "$name ${same.indexOf(actor) + 1}" else name
+        }
+        return actor.build?.let(::heroOf) ?: id.value
+    }
+
+    /** Whether [id] is a foe the party does not see now. */
+    fun unseen(id: ActorId, state: DndState): Boolean = state.unseenFoe(id, rulebook)
+
+    /**
+     * The hero who plays [build]: that of the pregen it is, or grew from by taking more levels, or the pregen's own
+     * name when it names no hero; null when it is no pregen's.
+     */
+    fun heroOf(build: CharacterBuild): String? =
+        rulebook.pregens.find { it.build.grewInto(build) }?.let { words.hero(it.id) ?: it.name }
+
+    /** What [build] is: its species and the class it began in, "Human Fighter". */
+    fun kindOf(build: CharacterBuild): String =
+        "${nameOf(build.species.id)} ${nameOf(build.levels.first().characterClass.id.content)}"
+
+    /** What content calls [entry], or its id when it has no such entry. */
+    fun nameOf(entry: ContentId): String = words.name(entry) ?: entry.toString()
+
+    /**
+     * What an effect's [source] is called: a tactic or a weapon's mastery by its own word, a monster's aura or burst by
+     * its trait, a spell or a feature by its name, and "an effect" when the content names none of these.
+     */
+    fun sourceOf(source: ActiveEffect.Source): String {
+        val text = source.toString()
+        TACTIC_KINDS.firstOrNull { text.startsWith(it) }?.let { kind ->
+            val word = text.removePrefix(kind)
+            if (word.isNotEmpty()) return word.replaceFirstChar(Char::uppercaseChar)
+        }
+        TRAIT.matchEntire(text)?.let { return it.groupValues[1] }
+        val entry = text.replace(KIND, "").replace(USE, "")
+        return ContentId.parse(entry)?.let(words::name) ?: "an effect"
+    }
+
+    private companion object {
+        val TACTIC_KINDS = listOf("tactic:", "mastery:")
+        val TRAIT = Regex("^(?:aura|burst):(.+)$")
+        val KIND = Regex("^(spell|feature):")
+        val USE = Regex("(?::(?:\\d+|free|lethargy))+$")
+    }
+}
+
+/** Whether this creature is on the party's side. */
+internal val Actor.ofTheParty: Boolean get() = side == Actor.Side.Party
+
+/** Whether [build] is this one, or this one with more levels taken. */
+private fun CharacterBuild.grewInto(build: CharacterBuild): Boolean =
+    base == build.base && species == build.species && background == build.background &&
+        backgroundIncrease == build.backgroundIncrease && build.levels.take(levels.size) == levels

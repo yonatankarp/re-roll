@@ -37,7 +37,8 @@ class Monster(
     bonusTactics: Set<Tactic>,
     val creatureType: CreatureType,
 ) {
-    private val actions: List<Action> = actions.toList()
+    /** Its printed actions, in the order printed. */
+    val actions: List<Action> = actions.toList()
 
     val bonusTactics: Set<Tactic> = bonusTactics.toSet()
 
@@ -74,6 +75,9 @@ class Monster(
     /** How content names a stat block. */
     @JvmInline
     value class Id(private val id: ContentId) {
+        /** The content entry it names. */
+        val content: ContentId get() = id
+
         override fun toString(): String = id.toString()
     }
 
