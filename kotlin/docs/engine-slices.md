@@ -8750,7 +8750,8 @@ loads it with the d6 fixture system and prints the issues, what each asked id pl
    `e-foe-refs-replaces` (`FoesTest.a foe that replaces no entry is told only that`), `r-blank-refused`
    (`ScanRootsTest.a root of nothing but spaces or a tab is the folder of that name`, from `roots.ts`) are killed;
    `d-plays-as-text` is now equivalent: a `playsAs` reaches `D6Files` only filled, when it names an entry, or when it
-   is no text, which both readers refuse in the same words.
+   is no text, which both readers refuse in the same words. Under rule 5 `D6Files` then reads `playsAs` as plain text
+   (`Values.text`), the shape check nothing could break gone; nothing else lost its reader.
 6. **Docs**: the D6Json lines point to section 37; 14.4's rows for `playsAs` and the data-plugin YAML; the dashed
    arrow from `fixtures/system-d6-files` to `application` is a test dependency its build file now declares
    (`architecture.md`); `blank-encounter-id` names tabs and the no-break space (`DifferencesTest`, four encounters);

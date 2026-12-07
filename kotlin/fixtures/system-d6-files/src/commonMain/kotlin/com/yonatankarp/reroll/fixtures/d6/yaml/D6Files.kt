@@ -25,7 +25,7 @@ private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
  * Every entry has its `id` and may name what it `replaces`; it may also name an older edition's entry it reprints and
  * the library headings it describes, each checked and not kept, since nothing d6 plays reads them; nor are a name or
  * a menace kept. An entry that plays as another (`playsAs`) reaches d6 only once the reader has filled it from that
- * entry, so here it is checked as any id is.
+ * entry, which the reader has found by that name, so here it is checked only as text.
  */
 object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> = when (folder) {
@@ -69,7 +69,7 @@ object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6
     private fun Item.base(): Pair<ContentId?, ContentId?> {
         val id = required("id", Values.contentId)
         val replaces = optional("replaces", Values.contentId)
-        optional("playsAs", Values.contentId)
+        optional("playsAs", Values.text)
         optional("reprint", Values.contentId)
         optional("library", Values.list(Values.text))
         return id to replaces
