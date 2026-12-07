@@ -15,6 +15,7 @@ classDiagram
     class `CheckInAFight` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +success: Boolean
+        +total: Int
     }
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
@@ -43,6 +44,11 @@ classDiagram
     class `DndEffect.SpendGold` {
         <<data>>
         +gold: Coins
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.Surprise` {
+        <<data>>
+        +caught: Actor.Side
         +references: List#lt;ContentId#gt;
     }
     class `DndEffect.Treasure` {
@@ -449,6 +455,10 @@ classDiagram
         +option: Option
         +place: Int
     }
+    class `TurnChoice.Search` {
+        <<data object>>
+        +option: Option
+    }
     class `TurnChoice.Shove` {
         <<data>>
         +dc: Dc
@@ -529,6 +539,7 @@ classDiagram
     `DndEffect` <|.. `DndEffect.LongRest`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
+    `DndEffect` <|.. `DndEffect.Surprise`
     `DndEffect` <|.. `DndEffect.Treasure`
     `DndEffect` <|.. `DndEffect.VisitShop`
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearAtRest`
@@ -599,6 +610,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.OffHand`
     `TurnChoice` <|.. `TurnChoice.Pass`
     `TurnChoice` <|.. `TurnChoice.PickUp`
+    `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shove`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`

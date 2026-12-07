@@ -175,6 +175,9 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
+    data class SurpriseSet(val caught: Actor.Side) : DndEvent
+
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
 

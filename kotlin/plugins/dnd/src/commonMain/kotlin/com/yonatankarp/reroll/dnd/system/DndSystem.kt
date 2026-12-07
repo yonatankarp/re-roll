@@ -105,6 +105,8 @@ class DndSystem(private val rulebook: Rulebook) :
                     state.hidden(state.actors.getValue(frame.actor), rulebook, dice),
                 next = doneActing(frame.actor),
             )
+            TurnChoice.Search ->
+                SystemResult(events = state.searched(frame.actor, rulebook, dice), next = doneActing(frame.actor))
             is TurnChoice.HelpAttack -> SystemResult(
                 events = listOf(
                     spentAction(frame.actor),
@@ -293,6 +295,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Drink -> SystemResult(events = drunk(effect.potion, state, rulebook, dice))
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
+        is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
     }
 
     override fun holds(predicate: DndPredicate, state: DndState): Boolean = when (predicate) {

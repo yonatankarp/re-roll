@@ -65,6 +65,11 @@ sealed interface TurnChoice {
         override val option get() = Option(spending.id(Tactic.Hide), spending.label(Tactic.Hide, "Stealth, DC 15"))
     }
 
+    /** Search for the foes that hid, with a Wisdom (Perception) check. */
+    data object Search : TurnChoice {
+        override val option = Option(Option.Id("tactic:search"), "Search for hidden foes (Perception)")
+    }
+
     /** Distract [foe], so that the next attack against it has Advantage. */
     data class HelpAttack(val foe: ActorId) : TurnChoice {
         override val option get() = Option(Option.Id("tactic:help|${foe.value}"), "Help an ally attack ${foe.value}")

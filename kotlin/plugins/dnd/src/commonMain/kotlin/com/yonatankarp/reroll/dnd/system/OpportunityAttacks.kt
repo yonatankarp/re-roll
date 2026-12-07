@@ -44,7 +44,7 @@ private fun DndState.provoked(
     leaves: (reach: Int, foe: Square) -> Boolean,
 ): List<OpportunityAttack> {
     val combat = combat ?: return emptyList()
-    val unseen = mover.has(Condition.Invisible) || mover.took(Tactic.Hide) > 0
+    val unseen = mover.has(Condition.Invisible) || mover.hiddenAt != null
     if (mover.took(Tactic.Disengage) > 0 || unseen) return emptyList()
     return combat.order.map(actors::getValue).filter { it.side != mover.side }.mapNotNull { foe ->
         val at = combat.placement.positions[foe.id]

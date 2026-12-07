@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.jvm.JvmInline
@@ -32,6 +33,9 @@ data class ActiveEffect(val source: Source, val caster: ActorId, val what: What,
 
         /** The creature took the [tactic], which marks it while the effect lasts. */
         data class Took(val tactic: Tactic) : What
+
+        /** The creature hid with a Stealth total of [stealth], which a Search must reach to find it. */
+        data class Hidden(val stealth: Dc) : What
     }
 
     /**

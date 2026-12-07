@@ -3260,6 +3260,56 @@ a class already taken; species-first order.
 Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
 `actions/hide.ts`, `fog.ts` (`unseenFoe`, `searchStep`). Depends: D18. Oracle: `tests/senses.test.ts` shipped cases.
 
+Deviations (D27 as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d27.ts`/`.out` run from the worktree
+with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d27.py`, outputs `mutate-dnd-d27-a.out` to `-e.out`):
+- The oracle replaces `tests/senses.test.ts`, whose shipped cases are light, Blindsight and Truesight (D28's). It runs TS's
+  `surprise` story effect and its fold, `startEncounter` on the roadside fight with each side caught on scripted d20s,
+  `nextDecision` on fights set up by hand (Study, Grapple, Shove, Ready and features filtered), `takeAction` with Search
+  and Hide, and `decidePolicy` for goblins and companions on ground of 100 by 100, beyond every attack's range.
+- What the oracle shows:
+  - The `surprise` effect names the side caught, the party or the enemies; the state keeps it, a later one replacing
+    it, and the fight's start spends it. At the start that side rolls Initiative with Disadvantage, together with
+    Incapacitated and against Invisible's Advantage (both at once roll one d20).
+  - Hide keeps its Stealth total in the hidden mark.
+  - Search (`tactic:search`, "Search for hidden foes (Perception)") is offered to anyone with its action, monsters and
+    companions too, while a foe in the fight's order hid, standing or down; it comes after making a dying ally Stable
+    and before escaping a grapple. Taking it spends the action, makes one Wisdom (Perception) check against the lowest
+    total among the hidden foes, and ends `tactic:hide`'s effects on each foe, in the fight's order, whose total it
+    reaches; then `checkCombatEnd` and `afterAction`.
+  - The shared finish searches with nothing chosen, after escaping a grapple and before a Dash with the action, for a
+    monster or a party member alike.
+- Built: `DndEffect.Surprise` and `DndEvent.SurpriseSet` (both naming the caught `Actor.Side`), `DndState.surprise`
+  (cleared by `CombatStarted`), the caught side's Disadvantage in `rolledInitiative`; `ActiveEffect.What.Hidden` (the
+  hidden mark with its Stealth total as a `Dc`, in place of `Took(Tactic.Hide)`) read by `Actor.hiddenAt`;
+  `CheckInAFight.total`; `TurnChoice.Search`, `system/Searching.kt` (`maySearch`, `searched`), and the Search step in
+  `finishedTurn`.
+- Deliberate differences and choices:
+  - `combat.surprised` is not kept: nothing in the rules reads it (TS keeps it for the screen).
+  - Search's DC is the lowest total with no floor of 15, as TS: every total is 15 or more, since only a success hides.
+  - Not played, as no modelled content has them: Alarm's and a Faithful Hound's `alert` (the party not caught), Bonus
+    Action Search, Sharp Eye and other `keen` checks, the Cloak of Elvenkind's second roll at Disadvantage, Skulker,
+    Naturally Stealthy, Shrouding Spells' `hideNow`, Haste's Hide, Nature's Mantle (`dimHide`), and Supreme Sneak's
+    Stealth total on the attack and its Stealth Attack.
+  - Study (handed to D27 by D18a) is not built. Its check only reports what is learned, and choosing the skill needs a
+    monster's creature type, which `Monster` does not model; the srd52 cleric's Arcana also needs Divine Order (D24c).
+    Left for the coordinator to place.
+- Earlier slices' tests changed: `TacticFixture.hiding` takes the Stealth total (17 unless a test says otherwise),
+  `HideTakenTest` expects each hider's total in its mark, and `ReplayFixture` names the new event.
+- Tests: 55 new in `SurpriseTest` (10), `SurpriseSetTest` (5), `SearchChoiceTest` (13), `SearchTakenTest` (17) and
+  `SearchPolicyTest` (10). The hidden foe Search is offered for, and the lowest total that sets the DC, are each tested
+  first, in the middle and last.
+- Mutation: 48 mutants and a control (D15's run-up), against these classes and `HideTakenTest`, `HideChoiceTest` and
+  `HiddenTest`; the control survived and all 48 were killed. One survived the first run (Disadvantage on Initiative from
+  surprise alone, dropping Incapacitated's) and was killed by a new test (a stunned fighter facing goblins caught
+  unaware); one more, searching before the Bonus Action Hide, came with its test (a goblin that may hide).
+
+Owed by later slices (from D27):
+- D28: the fog's parts of hiding and searching: `unseenFoe`, the party's `searchStep` when it sees no foe, Search offered
+  to the party only for a foe that hid where the party sees its square (`searchable`), Hide where a foe sees the hider's
+  square not at all (`seeing` none in `hiddenFromAll`), and attackers and targets unseen in darkness (`unseenTarget`,
+  `unseenAttacker`); until then unseen is only Blinded and Invisible.
+- To be placed: Study of a foe (above).
+
 **D28. Light, senses and the fog of war.** Size M.
 Scope: light at a square, darkvision and other senses, what a viewer sees, the squares the party has revealed,
 which foes each side knows about, and the reveal after every step (`withReveal`), including the reweighing of the

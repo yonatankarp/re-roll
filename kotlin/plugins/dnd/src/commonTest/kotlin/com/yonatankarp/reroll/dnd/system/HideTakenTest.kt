@@ -17,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Hiding: the part of the turn is spent, then a Stealth check against DC 15; a success leaves the Invisible condition
-// and the mark of having hidden until something ends them. Either way the hider is done with it, as with an attack. The
+// and the mark of having hidden with its total until something ends them. Either way the hider is done with it, as with an attack. The
 // player on 5,5 beside a blinded goblin warrior on 5,4, or a goblin beside the blinded fighter, on d20s showing the
 // faces given.
 
@@ -38,7 +38,7 @@ private fun spent(by: ActorId, part: Actor.Budget.Part) = Occurrence.Own(DndEven
 private fun stealth(by: ActorId, natural: Int, total: Int) =
     Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(HIDE_DC)))
 
-private fun hid(by: ActorId) = hiding(by).map { Occurrence.Own(DndEvent.EffectAdded(by, it)) }
+private fun hid(by: ActorId, stealth: Int) = hiding(by, stealth).map { Occurrence.Own(DndEvent.EffectAdded(by, it)) }
 
 private fun thePlayerHiding(pregen: Pregen, vararg faces: Int, effects: List<ActiveEffect> = emptyList()) =
     beside(thePlayer(pregen, effects = effects)).hidingAs(PLAYER, TurnChoice.Spending.Action, *faces)
@@ -47,7 +47,7 @@ class HideTakenTest {
     @Test
     fun `the rogue beating the dc hides, invisible and marked, and is done with its action`() {
         // Given
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 12, 19)) + hid(PLAYER) to DONE
+        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 12, 19)) + hid(PLAYER, 19) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_ROGUE, 12)
@@ -59,7 +59,7 @@ class HideTakenTest {
     @Test
     fun `the rogue meeting the dc exactly hides`() {
         // Given
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 8, 15)) + hid(PLAYER) to DONE
+        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 8, 15)) + hid(PLAYER, 15) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_ROGUE, 8)
@@ -95,7 +95,7 @@ class HideTakenTest {
     @Test
     fun `the wizard hides with its dexterity alone`() {
         // Given
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 13, 15)) + hid(PLAYER) to DONE
+        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 13, 15)) + hid(PLAYER, 15) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_WIZARD, 13)
@@ -108,7 +108,7 @@ class HideTakenTest {
     fun `a poisoned rogue hides with disadvantage`() {
         // Given
         val poisoned = listOf(given(Condition.Poisoned, by = GOBLIN))
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 9, 16)) + hid(PLAYER) to DONE
+        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 9, 16)) + hid(PLAYER, 16) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_ROGUE, 18, 9, effects = poisoned)
@@ -124,7 +124,7 @@ class HideTakenTest {
         val expected = listOf(
             spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 12, 19),
             Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:help"), null)),
-        ) + hid(PLAYER) to DONE
+        ) + hid(PLAYER, 19) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_ROGUE, 3, 12, effects = helped)
@@ -140,7 +140,7 @@ class HideTakenTest {
             aGoblin() to Square(5, 4),
             thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Blinded, by = GOBLIN))) to Square(5, 5),
         )
-        val expected = listOf(spent(GOBLIN, Actor.Budget.Part.BonusAction), stealth(GOBLIN, 13, 15)) + hid(GOBLIN) to
+        val expected = listOf(spent(GOBLIN, Actor.Budget.Part.BonusAction), stealth(GOBLIN, 13, 15)) + hid(GOBLIN, 15) to
             GOBLIN_DONE
 
         // When

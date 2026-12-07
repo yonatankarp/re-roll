@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
@@ -50,6 +51,11 @@ sealed interface DndEffect : SystemEffect {
 
     /** The party takes a Long Rest: eight hours, and back to full health. */
     data object LongRest : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+    }
+
+    /** The [caught] side is caught unaware in the party's next fight, as after a Stealth check. */
+    data class Surprise(val caught: Actor.Side) : DndEffect {
         override val references: List<ContentId> get() = emptyList()
     }
 

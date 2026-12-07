@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -280,6 +281,15 @@ class Actor(
     /** How many effects on it mark it as having taken [tactic]: each Dash adds its speed again. */
     fun took(tactic: Tactic): Int = effects.count { it.what == ActiveEffect.What.Took(tactic) }
 
+    /** The Stealth total it hid with, which a Search must reach to find it: null while it is not hidden. */
+    val hiddenAt: Dc?
+        get() = effects.firstNotNullOfOrNull { effect ->
+            when (val what = effect.what) {
+                is ActiveEffect.What.Hidden -> what.stealth
+                is ActiveEffect.What.Has, is ActiveEffect.What.Changes, is ActiveEffect.What.Took -> null
+            }
+        }
+
     /** An effect on it stops it regaining Hit Points. */
     val cannotHeal: Boolean get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.NoHealing) }
 
@@ -287,7 +297,7 @@ class Actor(
         get() = effects.mapNotNull { effect ->
             when (val what = effect.what) {
                 is ActiveEffect.What.Has -> what.condition
-                is ActiveEffect.What.Changes, is ActiveEffect.What.Took -> null
+                is ActiveEffect.What.Changes, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null
             }
         }
 

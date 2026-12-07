@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -266,14 +267,15 @@ fun DndState.playedOut(first: DndFrame, vararg faces: Int): Pair<List<FrameRun>,
     return ran to null
 }
 
-/** What hiding left on [hider]: the Invisible condition and the mark of having hidden. */
-fun hiding(hider: ActorId) = listOf(
+/** What hiding left on [hider]: the Invisible condition and the mark of having hidden with a Stealth total of [stealth]. */
+fun hiding(hider: ActorId, stealth: Int = 17) = listOf(
     ActiveEffect(
         ActiveEffect.Source.of("tactic:hide"), hider, ActiveEffect.What.Has(Condition.Invisible),
         ActiveEffect.Lasts.UntilEnded,
     ),
     ActiveEffect(
-        ActiveEffect.Source.of("tactic:hide"), hider, ActiveEffect.What.Took(Tactic.Hide), ActiveEffect.Lasts.UntilEnded,
+        ActiveEffect.Source.of("tactic:hide"), hider, ActiveEffect.What.Hidden(Dc.of(stealth)),
+        ActiveEffect.Lasts.UntilEnded,
     ),
 )
 

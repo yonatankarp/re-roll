@@ -15,8 +15,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  * - Moving with its action left, it Dashes with its Bonus Action first when the step alone would leave every foe out of
  *   its reach.
  * - Then it does what it chose. With nothing chosen, it hides with its Bonus Action, makes its off-hand attack at the
- *   foe with the fewest Hit Points, walks on after a Dash, escapes the first grapple holding it, Dashes with its action
- *   when it has no movement left and a foe still stands, Dodges beside a foe, or ends its turn.
+ *   foe with the fewest Hit Points, walks on after a Dash, escapes the first grapple holding it, searches for the foes
+ *   that hid, Dashes with its action when it has no movement left and a foe still stands, Dodges beside a foe, or ends
+ *   its turn.
  */
 internal fun DndState.finishedTurn(
     actor: Actor,
@@ -36,6 +37,7 @@ internal fun DndState.finishedTurn(
     val move = choices.firstOrNull { it is TurnChoice.Move }
     if (move != null && actor.took(Tactic.Dash) > 0 && stepToward(actor, rulebook) != null) return move
     choices.firstOrNull { it is TurnChoice.Escape }?.let { return it }
+    if (TurnChoice.Search in choices) return TurnChoice.Search
     val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side && !it.isDown }
     val dash = choices.firstOrNull { it is TurnChoice.Dash && it.spending == TurnChoice.Spending.Action }
     if (dash != null && move == null && standing.isNotEmpty()) return dash
@@ -62,7 +64,7 @@ private val TurnChoice.givesWayToStabilising: Boolean
     get() = when (this) {
         TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use -> true
         TurnChoice.DeathSave, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
-        is TurnChoice.Hide, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise,
+        is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature,
         -> false

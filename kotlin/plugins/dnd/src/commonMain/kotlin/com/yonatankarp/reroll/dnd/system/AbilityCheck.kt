@@ -78,8 +78,8 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
     return Rescue(bonus, DndEvent.ResourceSpent(id, Actor.Resource.of(rescue.pool.name), 1))
 }
 
-/** A check made in a fight: what it gave, and whether it succeeded. */
-internal class CheckInAFight(val events: List<Occurrence<DndEvent>>, val success: Boolean)
+/** A check made in a fight: what it gave, its [total], and whether it succeeded. */
+internal class CheckInAFight(val events: List<Occurrence<DndEvent>>, val total: Int, val success: Boolean)
 
 /** [actor]'s [check] in a fight: the roll, then the end of the Help that gave it Advantage, if any. */
 internal fun DndState.checkedInAFight(actor: Actor, check: DndCheck, rulebook: Rulebook, dice: Dice): CheckInAFight {
@@ -88,7 +88,7 @@ internal fun DndState.checkedInAFight(actor: Actor, check: DndCheck, rulebook: R
         it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
     }
     val spent = if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(actor.id, HELP_SOURCE, null))) else emptyList()
-    return CheckInAFight(rolled.events + spent, rolled.report.success)
+    return CheckInAFight(rolled.events + spent, rolled.report.total, rolled.report.success)
 }
 
 /**

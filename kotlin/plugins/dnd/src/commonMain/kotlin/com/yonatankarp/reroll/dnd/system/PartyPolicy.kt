@@ -93,8 +93,8 @@ private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
         Feature.Activation.Cost.Free -> Spends.Nothing
     }
     TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
-    is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck,
-    is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+    is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
+    is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee,
     -> null
 }
@@ -109,7 +109,7 @@ private enum class Spends { Action, BonusAction, Nothing }
 private val TurnChoice.isTactic: Boolean
     get() = when (this) {
         is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide,
-        is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.Grapple,
+        TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.Grapple,
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,

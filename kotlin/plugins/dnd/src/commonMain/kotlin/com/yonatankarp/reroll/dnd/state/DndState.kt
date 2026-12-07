@@ -24,6 +24,8 @@ class DndState(
     shopBought: Map<Merchant, List<ContentId>> = emptyMap(),
     /** The hours since the party's last Long Rest ended: null before its first. */
     val sinceLongRest: Int? = null,
+    /** The side the story caught unaware in the next fight: null when neither. */
+    val surprise: Actor.Side? = null,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -43,7 +45,10 @@ class DndState(
             Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
         }
         is DndEvent.RollReported -> this
+        is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        // The surprise was for this fight, so it is spent as the fight begins.
         is DndEvent.CombatStarted -> copy(
+            surprise = null,
             actors = actors.values.toList() + event.monsters,
             combat = Combat(
                 event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
@@ -82,7 +87,8 @@ class DndState(
         combat: Combat? = this.combat,
         shopBought: Map<Merchant, List<ContentId>> = this.shopBought,
         sinceLongRest: Int? = this.sinceLongRest,
-    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest)
+        surprise: Actor.Side? = this.surprise,
+    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
@@ -214,13 +220,14 @@ class DndState(
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
-        other.sinceLongRest == sinceLongRest
+        other.sinceLongRest == sinceLongRest && other.surprise == surprise
 
-    override fun hashCode(): Int = listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest).hashCode()
+    override fun hashCode(): Int =
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
-            "sinceLongRest=$sinceLongRest)"
+            "sinceLongRest=$sinceLongRest, surprise=$surprise)"
 }
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,

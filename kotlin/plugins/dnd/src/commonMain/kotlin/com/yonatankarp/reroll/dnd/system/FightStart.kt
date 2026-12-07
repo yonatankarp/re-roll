@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
- * `<encounter>:<monster>-<n>`, everyone rolls Initiative, the party that still lives first and then the monsters as
- * listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
+ * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
+ * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
  * fight keeps the adventure's [options] for how it may end, the encounter's loot, and the share of damage the party
  * takes, weighed as it starts.
  */
@@ -45,7 +45,7 @@ internal fun startFight(
         party.map { it to partyInitiative(it) } + monsters.map { (actor, monster) -> actor to monster.initiative }
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere.
     val order = fighters.mapIndexed { place, (actor, initiative) ->
-        Triple(actor.id, place, rolledInitiative(actor, dice) + initiative)
+        Triple(actor.id, place, rolledInitiative(actor, state.surprise, dice) + initiative)
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     val partyIds = party.map { it.id }
     val monsterIds = monsters.map { it.first.id }
@@ -65,11 +65,12 @@ internal fun startFight(
 
 /**
  * A d20, with Advantage while Invisible or with a feature that gives it, as Remarkable Athlete, and Disadvantage while
- * Incapacitated.
+ * Incapacitated or on the side the story [caught] unaware.
  */
-private fun rolledInitiative(actor: Actor, dice: Dice): Int {
+private fun rolledInitiative(actor: Actor, caught: Actor.Side?, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
-    return dice.d20(Edge.of(advantage, actor.isIncapacitated), rerollOnes = false, thirdDie = false).natural.value
+    val disadvantage = actor.isIncapacitated || actor.side == caught
+    return dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural.value
 }
 
 /** A party member's Initiative: its character's, 2 less for each level of Exhaustion. */

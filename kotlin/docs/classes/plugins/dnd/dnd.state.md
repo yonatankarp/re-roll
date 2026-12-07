@@ -32,6 +32,10 @@ classDiagram
         <<data>>
         +condition: Condition
     }
+    class `ActiveEffect.What.Hidden` {
+        <<data>>
+        +stealth: Dc
+    }
     class `ActiveEffect.What.Took` {
         <<data>>
         +tactic: Tactic
@@ -47,6 +51,7 @@ classDiagram
         +exhaustion: Actor.Exhaustion
         +has(condition: Condition) Boolean
         +heroicInspiration: Boolean
+        +hiddenAt: Dc?
         +hp: Int
         +id: ActorId
         +inventory: Actor.Inventory
@@ -331,6 +336,10 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.SurpriseSet` {
+        <<data>>
+        +caught: Actor.Side
+    }
     class `DndEvent.TempHpGained` {
         <<data>>
         +actor: ActorId
@@ -372,6 +381,7 @@ classDiagram
         +gold: Coins
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
         +sinceLongRest: Int?
+        +surprise: Actor.Side?
     }
     class `Modifier` {
         <<sealed interface>>
@@ -399,6 +409,7 @@ classDiagram
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
     `Actor.Resource` <|.. `Actor.Resource.HitDice`
     `Actor.Resource` <|.. `Actor.Resource.Pool`
@@ -441,6 +452,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
@@ -475,6 +487,8 @@ classDiagram
     `DndEvent.Rested` --> `Actor.Spent` : spent
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
+    `DndEvent.SurpriseSet` --> `Actor.Side` : caught
+    `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
 ```

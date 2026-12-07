@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Skill
-import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -23,7 +22,7 @@ internal val HIDE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:h
  * Blinded or sees it from behind at least Three-Quarters Cover.
  */
 internal fun Actor.mayHide(state: DndState): Boolean {
-    if (took(Tactic.Hide) > 0) return false
+    if (hiddenAt != null) return false
     val combat = state.combat ?: return false
     return combat.order.map(state.actors::getValue).filter { it.side != side && !it.isDown }.all { foe ->
         foe.has(Condition.Blinded) || state.coverAgainst(foe, this) in HIDING_COVER
@@ -31,13 +30,14 @@ internal fun Actor.mayHide(state: DndState): Boolean {
 }
 
 /**
- * [hider]'s Stealth check against DC 15, and on a success the Invisible condition and the mark of having hidden, both
- * lasting until something ends them.
+ * [hider]'s Stealth check against DC 15, and on a success the Invisible condition and the mark of having hidden with
+ * the check's total, both lasting until something ends them.
  */
 internal fun DndState.hidden(hider: Actor, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val rolled = checkedInAFight(hider, DndCheck.OfSkill(Skill.Stealth, HIDE_DC), rulebook, dice)
     if (!rolled.success) return rolled.events
-    val hidden = listOf(ActiveEffect.What.Has(Condition.Invisible), ActiveEffect.What.Took(Tactic.Hide)).map {
+    val mark = ActiveEffect.What.Hidden(Dc.of(rolled.total))
+    val hidden = listOf(ActiveEffect.What.Has(Condition.Invisible), mark).map {
         val effect = ActiveEffect(HIDE_SOURCE, hider.id, it, ActiveEffect.Lasts.UntilEnded)
         Occurrence.Own(DndEvent.EffectAdded(hider.id, effect))
     }
@@ -46,7 +46,7 @@ internal fun DndState.hidden(hider: Actor, rulebook: Rulebook, dice: Dice): List
 
 /** What giving [this] creature away ends: its Hide's effects, if it hid. */
 internal fun Actor.givenAway(): List<DndEvent> =
-    if (took(Tactic.Hide) > 0) listOf(DndEvent.EffectEnded(id, HIDE_SOURCE, null)) else emptyList()
+    if (hiddenAt != null) listOf(DndEvent.EffectEnded(id, HIDE_SOURCE, null)) else emptyList()
 
 private val HIDE_DC = Dc.of(15)
 
