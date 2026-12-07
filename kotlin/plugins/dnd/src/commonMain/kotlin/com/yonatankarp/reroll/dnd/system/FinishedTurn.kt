@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -10,9 +12,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * What [actor] does with its turn, offered [choices], having [chosen] one of them:
- * - A dying friend within reach is made Stable rather than attacking, moving or ending the turn: the player first, as
- *   its death ends the run, then the one with the most failed saves. A companion that has failed none waits until there
- *   is nothing better to do.
+ * - A dying friend within reach is made Stable rather than attacking, moving, ending the turn, or casting a spell or using
+ *   a feature with the action on another: the player first, as its death ends the run, then the one with the most failed
+ *   saves. A companion that has failed none waits until there is nothing better to do.
  * - Moving with its action left, it Dashes with its Bonus Action first when the step alone would leave every foe out of
  *   its reach.
  * - Then it does what it chose. With nothing chosen, it hides with its Bonus Action, makes its off-hand attack at the
@@ -62,12 +64,18 @@ private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen
 }
 
 /**
- * Whether making the [dying] friend Stable comes before [choice]: ending the turn, moving, an attack or a spell cast, or
- * a feature used with the action on any but the dying one.
+ * Whether making the [dying] friend Stable comes before [choice]: ending the turn, moving, an attack, or a spell cast or
+ * a feature used with the action on any but the dying one. A spell cast with the Bonus Action, as Healing Word, or one
+ * aimed at the dying friend, as Cure Wounds on it, is kept.
  */
 private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boolean =
     when (choice) {
-        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use, is TurnChoice.Cast -> true
+        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use -> true
+        is TurnChoice.Cast -> checkNotNull(spellOf(KnownAction.Id.Cast(choice.spell))).castingTime == Spell.CastingTime.Action &&
+            when (val aim = choice.aim) {
+                is TurnChoice.Cast.Aim.At -> aim.target != dying
+                is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints, TurnChoice.Cast.Aim.Area -> true
+            }
         is TurnChoice.UseFeature -> activationOf(choice).second.cost == Feature.Activation.Cost.Action &&
             when (val aim = choice.aim) {
                 TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.Choose -> true

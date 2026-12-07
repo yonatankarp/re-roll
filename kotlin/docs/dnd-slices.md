@@ -2841,6 +2841,18 @@ Owed by later slices (from D20c):
 - The bot adapter: answer the player's decisions with `decidePolicy`. Fog (D28): the judge and the flight rule weigh only
   the foes the party sees.
 
+Deviations (D20c follow-up, stabilising, after D25b on local branch `claude/kotlin-dnd-rules-lane2`; oracle
+`oracle-dnd-d25b.ts`/`.out` cases AW3, AW6, SB1, SB2 and SB5; mutants 56 to 59 of `mutate-dnd-d25b.py`, output
+`mutate-dnd-d25b-7.out`):
+- Stabilising (TS `actions/policy.ts`): a dying friend in reach is made Stable instead of the chosen option only when that
+  option is not aimed at the dying one and ends the turn, moves or spends the action. `FinishedTurn` gave way for every
+  attack and spell cast; now a spell cast with the Bonus Action is kept (Healing Word on the dying player, or on the hurt
+  player while another friend lies dying), and so is one aimed at the dying friend (Cure Wounds on it). A spell cast with
+  the action on others (Aid's pick, Bless, a foe) still gives way, as does every attack (each spends the action; none is
+  aimed at a friend). D25b made features follow the same rule. Shipped and policy replays are unchanged.
+- Tests: 5 new in `PartyStabiliseSpellTest`, every answer from the oracle. Mutation: 4 mutants, all killed (one after the
+  test of Healing Word on the player with another friend dying), the control surviving.
+
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
  - **D21a. Spell slots and upcasting.** Size M. As built (below): slots, the upcast choices and their dice, for the two
    levelled spell attacks D9b models. TS: `combat/effects/costs.ts`, `combat/queries.ts` (`upcastSlots`,
@@ -3955,10 +3967,7 @@ mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
   for any feature never, so a Life cleric preserved life with the player dying beside it where TS helps the player
   (oracle PW8 to PW10). Now a feature used with the action gives way unless it is aimed at the dying one: Preserve Life's
   pick and a spark at a foe do, a spark healing the dying one does not (PW3), and the bonus or free features never.
-- Found, for the coordinator (predates D25b, not changed here): Kotlin gives way for every attack and spell cast, where TS
-  keeps one aimed at the dying friend and one not spending the action. So a cleric companion whose plan is Healing Word
-  (a Bonus Action) on the dying player stabilises it instead (oracle AW3: TS casts Healing Word), and a Cure Wounds or
-  Aid aimed at the dying one would be swapped too. No test here asserts it.
+- Spells and attacks: see the D20c follow-up, which brought them to the same rule in a third commit.
 - Levels (second commit, "D25b, levels", the coordinator's decision): the cleric class's `spellList` gains Aid, Lesser
   Restoration and Shield of Faith, so the cleric's level 2 asks Shield of Faith and its level 3 Aid or Lesser Restoration
   (TS offers both though Life Domain Spells then prepares them), and a companion cleric draws a die for each (oracle
@@ -3985,7 +3994,7 @@ mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
 
 Owed by later slices (from D25b):
 - Aid's higher slots once a cleric has a level 3 slot, Lesser
-  Restoration's disease, and stabilising for attacks and spells as TS does (above).
+  Restoration's disease.
 - Still unreached: `tempHp`/`endsWithTempHp`, the `castAction`/`castLeveled` marks, full damage on a successful save.
 
 **D26. Creating a character.** Size L → split.
