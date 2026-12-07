@@ -1,0 +1,143 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.equipment.Shield
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+private const val LEAST_RANGE = 5
+private const val HIGHEST_SCORE = 30
+
+// What a magic item's charges give, written alike on a weapon, armour and a shield, none of it played yet.
+private val CHARGED = arrayOf("resources", "granted", "split", "whileCharged", "casts", "activations", "lastCharge", "lastChargeTwenty")
+
+// What a magic weapon does on a hit, none of it played yet.
+private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "breaksConcentration", "sworn", "vs", "thrown", "classAbility")
+
+/**
+ * An item read from its file, by its `type`: a weapon, armour, a shield, gear, a tool or a magic item. Every item has
+ * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
+ * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
+ * what drinking it gives. Its weight, and what a magic item's bonuses, curses, attunement, charges and activations
+ * do, are not played yet.
+ */
+internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
+    val (id, replaces) = base()
+    val name = required("name", Values.words)
+    val cost = optional("costCp", Values.whole(least = 0))?.let(Coins::of)
+    notPlayed("weightLb")
+    val type = required("type", Values.oneOf(TYPES))
+    val healing = if (type == Type.Gear || type == Type.MagicItem) optional("healing", AMOUNT) else null
+    val gear = when (type) {
+        Type.Weapon -> weapon()?.let(EquipmentEntry.Gear::Wielded)
+        Type.Armor -> armor()?.let(EquipmentEntry.Gear::Worn)
+        Type.Shield -> shield()?.let(EquipmentEntry.Gear::Held)
+        Type.Gear -> null.also { gear() }
+        Type.Tool -> null.also { tool() }
+        Type.MagicItem -> null.also { magicItem() }
+        null -> null
+    }
+    val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
+    if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
+        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, notPlayedSoFar)
+    } else {
+        null
+    }
+}
+
+private enum class Type { Weapon, Armor, Shield, Gear, Tool, MagicItem }
+
+private val TYPES = Type.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
+
+private fun Keys.weapon(): Weapon? {
+    val category = required("category", Values.oneOf(Words.weaponCategories))
+    val damage = required("damage", DAMAGE)
+    val properties = optional("properties", Values.list(Values.oneOf(Words.weaponProperties, Words.unplayedWeaponProperties)))
+        .orEmpty().toSet()
+    val mastery = required("mastery", Values.oneOf(Words.masteries))
+    val range = optional("range", RANGE)
+    notPlayed("baseWeapon", "bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
+    notPlayed("hitDamage", "abilities", *CHARGED, *WEAPON_RIDERS)
+    val reachesFar = Weapon.Property.Ammunition in properties || Weapon.Property.Thrown in properties
+    if (has("range") != reachesFar) return refuse("range", Problem.InvalidInput)
+    return if (category != null && damage != null && mastery != null && (range != null || !reachesFar)) {
+        Weapon(category, damage, properties, range, mastery)
+    } else {
+        null
+    }
+}
+
+// A weapon's damage: either dice or a flat number, of one type.
+private val DAMAGE: Reads<Weapon.BaseDamage> = Keys.map {
+    val dice = optional("dice", Values.dice)
+    val flat = optional("flat", Values.whole(least = 1))
+    val type = required("type", Values.oneOf(Words.damageTypes))
+    when {
+        has("dice") == has("flat") -> refuseWhole(Problem.InvalidInput)
+        type == null -> null
+        dice != null -> Weapon.BaseDamage.Rolled(dice, type)
+        flat != null -> Weapon.BaseDamage.Flat(flat, type)
+        else -> null
+    }
+}
+
+// How far a fired or thrown weapon reaches, the long range no shorter than the normal one.
+private val RANGE: Reads<Weapon.Range> = Keys.map {
+    val normal = required("normal", Values.whole(least = LEAST_RANGE))
+    val long = required("long", Values.whole(least = LEAST_RANGE))
+    when {
+        normal == null || long == null -> null
+        long < normal -> refuse("long", Problem.TooSmall(normal))
+        else -> Weapon.Range(normal, long)
+    }
+}
+
+private fun Keys.armor(): Armor? {
+    val type = required("armorType", Values.oneOf(Words.armorTypes))
+    val base = required("base", Values.whole(least = 1))
+    val addDex = required("addDex", Values.trueOrFalse)
+    val maxDex = optional("maxDex", Values.whole(least = 0))
+    val strength = optional("strength", Values.whole(least = 1, most = HIGHEST_SCORE))?.let(Ability.Score::of)
+    val stealth = optional("stealthDisadvantage", Values.trueOrFalse) ?: false
+    notPlayed("bonuses", "anyTraining", "attunement", "passives", "curse", "attuneBy", *CHARGED)
+    val dexterity = when (addDex) {
+        null -> null
+        false -> Armor.Dexterity.Ignored
+        true -> maxDex?.let(Armor.Dexterity::AddedUpTo) ?: Armor.Dexterity.Added
+    }
+    val wrongStrength = has("strength") && strength == null
+    return if (type != null && base != null && dexterity != null && !wrongStrength) Armor(type, base, dexterity, stealth, strength) else null
+}
+
+private fun Keys.shield(): Shield? {
+    val bonus = required("bonus", Values.whole(least = 1))
+    notPlayed("bonuses", "attunement", "curse", "attuneBy", "passives", *CHARGED)
+    return bonus?.let(::Shield)
+}
+
+private fun Keys.gear() {
+    optional("text", Values.text)
+    notPlayed("category", "activation", "uses")
+}
+
+private fun Keys.tool() {
+    required("text", Values.words)
+    notPlayed("ability", "handles", "artisan")
+}
+
+private fun Keys.magicItem() {
+    required("text", Values.words)
+    optional("automation", Values.text)
+    notPlayed(
+        "category", "rarity", "attunement", "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
+        "bonuses", "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
+        "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
+        "untilLongRest", "unknownSpell", "spell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
+        *WEAPON_RIDERS, *CHARGED,
+    )
+}

@@ -1,0 +1,24 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.yaml.content.SystemFiles
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+/**
+ * How D&D is read from YAML files: each entry of a content folder into what the rules play of it, with every piece they
+ * do not play yet told. Each kind is a map of the keys the content knows of, read in the order its kind lists them; a
+ * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
+ * that plays as another reaches D&D only once the reader has filled it from that entry. An entry of a kind not read
+ * yet (species, feats, features, spells, monsters and pregens) and one of a kind the rules do not play (conditions and
+ * companions) is kept by its id and told whole as not played yet.
+ */
+object DndFiles : SystemFiles<DndEntry> {
+    override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
+        "classes" -> readClass(item)
+        "subclasses" -> readSubclass(item)
+        "backgrounds" -> readBackground(item)
+        "equipment" -> readEquipment(item)
+        // Kinds the rules play, whose entries are not read into what they play yet, and kinds they do not play.
+        else -> readUnplayed(item)
+    }
+}

@@ -1,0 +1,151 @@
+# `dnd.yaml`
+
+The classes of `com.yonatankarp.reroll.dnd.yaml`, in `adapters/output/dnd-files`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `BackgroundEntry` {
+        +abilities: List#lt;Ability#gt;
+        +feat: ContentId?
+        +id: ContentId
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +skills: List#lt;Skill#gt;
+        +tool: String?
+    }
+    class `ClassEntry` {
+        +armorTraining: ArmorTraining
+        +hitDie: CharacterClass.HitDie
+        +id: ContentId
+        +levels: List#lt;ClassEntry.AtLevel#gt;
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +pactMagic: Boolean
+        +primaryAbilities: List#lt;Ability#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +savingThrows: List#lt;Ability#gt;
+        +spellcastingAbility: Ability?
+        +tools: List#lt;ContentId#gt;
+        +weaponTraining: WeaponTraining
+    }
+    class `ClassEntry.AtLevel` {
+        +choices: List#lt;CharacterClass.Choice#gt;
+        +grants: List#lt;ContentId#gt;
+        +level: Level
+        +scaling: Map#lt;ScalingKey, Int#gt;
+        +slots: SpellSlots
+    }
+    class `DndEntry` {
+        <<sealed interface>>
+        +notPlayed: List#lt;NotPlayedYet#gt;
+    }
+    class `DndFiles` {
+        <<object>>
+        +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
+    }
+    class `EquipmentEntry` {
+        +gear: EquipmentEntry.Gear?
+        +id: ContentId
+        +item: Item
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `EquipmentEntry.Gear` {
+        <<sealed interface>>
+    }
+    class `EquipmentEntry.Gear.Held` {
+        +shield: Shield
+    }
+    class `EquipmentEntry.Gear.Wielded` {
+        +weapon: Weapon
+    }
+    class `EquipmentEntry.Gear.Worn` {
+        +armor: Armor
+    }
+    class `Found` {
+        +flaws: List#lt;Flaw#gt;
+        +notPlayed: List#lt;NotPlayedYet#gt;
+    }
+    class `Keys` {
+        +entry(item: Yaml, keys: Function1#lt;Keys, T?#gt;)$ Decoded#lt;T#gt;
+        +has(key: String) Boolean
+        +leaveTheRest() Unit
+        +map(keys: Function1#lt;Keys, T?#gt;)$ Function3#lt;Yaml?, String, Found, T?#gt;
+        +notPlayed(keys: Array#lt;out String#gt;) Unit
+        +notPlayedSoFar: List#lt;NotPlayedYet#gt;
+        +optional(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
+        +refuse(key: String, problem: Problem) Nothing?
+        +refuseWhole(problem: Problem) Nothing?
+        +required(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
+    }
+    class `NotPlayedYet` {
+        <<data>>
+        +at: String
+        +piece: String
+    }
+    class `SubclassEntry` {
+        +characterClass: ContentId
+        +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
+        +id: ContentId
+        +name: String
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `UnplayedEntry` {
+        +id: ContentId
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `Values` {
+        <<object>>
+        +contentId: Function3#lt;Yaml?, String, Found, ContentId?#gt;
+        +dice: Function3#lt;Yaml?, String, Found, DiceExpression?#gt;
+        +list(item: Function3#lt;Yaml?, String, Found, T?#gt;, atLeastOne: Boolean) Function3#lt;Yaml?, String, Found, List#lt;T#gt;?#gt;
+        +oneOf(options: Map#lt;String, T#gt;) Function3#lt;Yaml?, String, Found, T?#gt;
+        +oneOf(options: Map#lt;String, T#gt;, unplayed: Set#lt;String#gt;) Function3#lt;Yaml?, String, Found, T?#gt;
+        +text: Function3#lt;Yaml?, String, Found, String?#gt;
+        +trueOrFalse: Function3#lt;Yaml?, String, Found, Boolean?#gt;
+        +whole(least: Int, most: Int?) Function3#lt;Yaml?, String, Found, Int?#gt;
+        +words: Function3#lt;Yaml?, String, Found, String?#gt;
+    }
+    class `Words` {
+        <<object>>
+        +abilities: Map#lt;String, Ability#gt;
+        +armorTypes: Map#lt;String, Armor.Type#gt;
+        +damageTypes: Map#lt;String, DamageType#gt;
+        +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
+        +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +skills: Map#lt;String, Skill#gt;
+        +unplayedWeaponProperties: Set#lt;String#gt;
+        +weaponCategories: Map#lt;String, Weapon.Category#gt;
+        +weaponProperties: Map#lt;String, Weapon.Property#gt;
+    }
+    `ContentEntry` <|.. `DndEntry`
+    `DndEntry` <|.. `BackgroundEntry`
+    `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `EquipmentEntry`
+    `DndEntry` <|.. `SubclassEntry`
+    `DndEntry` <|.. `UnplayedEntry`
+    `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
+    `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
+    `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
+    `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `BackgroundEntry` --> `NotPlayedYet` : notPlayed
+    `ClassEntry` *-- `ClassEntry.AtLevel` : levels
+    `ClassEntry` --> `NotPlayedYet` : notPlayed
+    `DndEntry` --> `NotPlayedYet` : notPlayed
+    `EquipmentEntry` *-- `EquipmentEntry.Gear` : gear
+    `EquipmentEntry` --> `NotPlayedYet` : notPlayed
+    `Found` --> `NotPlayedYet` : notPlayed
+    `Keys` --> `Found` : found
+    `Keys` --> `NotPlayedYet` : notPlayedSoFar
+    `SubclassEntry` --> `NotPlayedYet` : notPlayed
+    `UnplayedEntry` --> `NotPlayedYet` : notPlayed
+    `Values` --> `Found` : contentId, dice, text, trueOrFalse, words
+```

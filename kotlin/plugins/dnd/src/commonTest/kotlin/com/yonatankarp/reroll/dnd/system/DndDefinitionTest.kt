@@ -70,6 +70,8 @@ class DndDefinitionTest {
             "equipment" to "item",
             "monsters" to "monster",
             "pregens" to "pregen",
+            "conditions" to "condition",
+            "companions" to "companion",
         )
 
         // When

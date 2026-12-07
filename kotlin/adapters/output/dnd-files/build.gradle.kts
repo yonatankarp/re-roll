@@ -3,8 +3,9 @@ plugins {
 }
 
 // The D&D rules' own test fixtures for their SRD content, pregens and replayed fights, shared with these tests as
-// sources so a save is made of the very runs the rules are tested on. The rules' tests stay theirs, and of the fixtures
-// that play the rules (system and state) only those listed are shared, since the others reach into their internals.
+// sources, so a save is made of the very runs the rules are tested on, and what is read of the shipped files is compared
+// with the content the rules are tested on. The rules' tests stay theirs, and of the fixtures that play the rules
+// (system and state) only those listed are shared, since the others reach into their internals.
 val dndFixtures: File = rootDir.resolve("plugins/dnd/src/commonTest/kotlin")
 val playing = listOf("system", "state").map { "com/yonatankarp/reroll/dnd/$it/" }
 val sharedPlaying = listOf(
@@ -20,8 +21,10 @@ kotlin {
     jvm()
     sourceSets {
         commonMain.dependencies {
-            // The D&D rule system, stored through the seam every save format asks of a rule system, in no encoding.
+            // The D&D rule system, read through the seams the YAML adapter asks of a rule system, and stored through
+            // the one every save format asks of it, in no encoding.
             api(project(":plugins:dnd"))
+            api(project(":adapters:output:content-yaml"))
             api(project(":adapters:output:save"))
         }
         commonTest.dependencies {
@@ -38,4 +41,12 @@ kotlin {
     }
 }
 
-tasks.withType<Test> { useJUnitPlatform() }
+// The shipped plugins, whose content the tests read as it ships.
+val repository: File = rootDir.parentFile
+val shipped = listOf("plugins/rules", "plugins/adventures")
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+    systemProperty("reroll.repository", repository.path)
+    shipped.forEach { inputs.dir(repository.resolve(it)) }
+}

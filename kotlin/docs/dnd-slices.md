@@ -4575,6 +4575,72 @@ battle map's `image` and `crop` into `Picture.of`, and a map's own `light`. Work
 Depends: D29a; the engine's `content-yaml` (built, engine slices 25 to 27). Oracle: D29a's per-kind counts of TS `loadRun` for `srd52` +
 `goblin-ambush`, and every shipped entry decoded or reported.
 
+Deviations (D29b as built, part 1a, D29b1a; oracles `oracle-dnd-d29b.ts` (what every kind holds and every kind of
+piece it uses), `oracle-dnd-d29b-keys.ts` (the keys each kind's schema knows), `oracle-dnd-d29b1a.ts` (the values read) and
+`oracle-dnd-d29b1a-formula.ts` (the formulas' values), mutants `mutate-dnd-d29b1a.py`):
+- Split, as the coordinator approved: D29b1 is `SystemFiles`, built in parts, each its own commit: D29b1a the module,
+  `DndEntry`, `NotPlayedYet` and the reading of classes, subclasses, backgrounds and equipment; D29b1b features, feats
+  and species; D29b1c spells; D29b1d monsters and pregens. D29b2 builds the `Rulebook` from the library, D29b3 is
+  `StoryFiles`.
+- Two engine seams are missing, raised with the engine track: `Decoded` is only read or refused, so a piece not played
+  has no channel of its own, and `Library` cannot list its entries (nor does `YamlContentSource` hand its table the
+  library), so no rulebook can be built from what is read. As the coordinator decided (option b), each `DndEntry`
+  carries its own `notPlayed` list, so nothing is dropped unseen, and a later slice surfaces them once the library can
+  be walked.
+- `DndEntry` is the adapter's own sealed type, not a domain class: the rules' classes hold resolved graphs (a class its
+  `Feature`s, `Subclass`es and `Spell`s), which one item of one file cannot build. An entry holds what the rules play of
+  it, the domain's own values where they stand alone (`Item`, `Armor`, `Weapon`, `Shield`, `SpellSlots`,
+  `WeaponTraining`, `ArmorTraining`, a class's `Choice`s) and other content by id, which are its `references`, so the
+  library checks them. `ClassEntry`, `SubclassEntry`, `BackgroundEntry`, `EquipmentEntry` (an `Item` and the `Gear` it
+  is: `Worn`, `Wielded` or `Held`) and `UnplayedEntry`.
+- Until its part lands, an entry of a kind not read yet (species, feats, features, spells, monsters, pregens) is an
+  `UnplayedEntry`, kept by id and told whole as not played, so `srd52` opens under D&D now. D29a's open question is
+  settled the same way: `conditions` (kind `condition`) and `companions` (kind `companion`) are in `CONTENT_KINDS`, and
+  their entries are `UnplayedEntry`s.
+- Each key of an item is one of four: read into what plays, with typed flaws; one the content's schema knows and the
+  rules do not play, told as `NotPlayedYet(at, piece)` with its place and left unchecked; descriptive text (`name`,
+  `text`, `automation`) and the base keys (`playsAs`, `reprint`, `library`) checked and not kept; any other key refused
+  (`UnknownKeys`). A value of a closed set the content knows and the rules do not play (a weapon's `heavy`, `loading`
+  or `range` property, a choice's kind, a formula term's kind, Expertise in `any` skill) is told the same way, and the
+  rest of the entry plays. An empty list or map writes nothing to play and is not told, as the old loader's defaults
+  are empty.
+- Deliberate differences, each a value the domain cannot hold, refused as a typed flaw where the old loader took it:
+  a name of spaces only (`Blank`); a weapon with a range exactly when it is neither thrown nor fires ammunition, a long
+  range shorter than the normal one, slots for more than nine spell levels, a background's ability given twice or more
+  than two skills, an amount of neither dice nor a bonus, dice counted by a scaling number with no dice (`InvalidInput`,
+  `Problem`'s nearest word, which this slice may not add to); a scaling number that is not whole. A choice told as not
+  played is not asked, and a formula term not played is left out of its sum (Q3: the piece is dropped and told).
+- What is read here and what the rules' fixtures hold differ where the rulebook works things out: a class's Cantrips,
+  Spells, Subclass, Fighting Style and Variant choices and the Fighter's and Rogue's weapon masteries come from scaling
+  numbers and features, and a class's grants keep every feature id, played or not; D29b2 derives them. A background's
+  tool is kept by its name ("Gaming Set"), as the content writes it; D29b2 finds the item by name. A class's
+  `pactMagic` is worked out here, from a level granting a feature whose id ends in `pact-magic`. An entry's `reprint`
+  is checked and not kept; leaving reprinted entries out of what plays is D29b2's (srd52 has none).
+- Tests (81): `ShippedContentTest` (1), every folder of `srd52` read through the adapter's own `readContent` with the
+  counts of D29a's oracle (classes 12, subclasses 12, backgrounds 4, equipment 205, conditions 15, companions 4, feats
+  20, features 294, monsters 332, pregens 4, species 9, spells 339); `EquipmentReadTest` (7), every weapon, armour, the
+  shield, the catalogue's names and costs and the potion's healing against the rules' SRD fixtures, compared through
+  what they do (`WeaponSeen`, `ArmorSeen`, worked out for `ACreature`); `EquipmentNotPlayedTest` (6),
+  `EquipmentFlawsTest` (11), `BackgroundsTest` (10), `ClassesTest` (10, against `FIGHTER`, `ROGUE`, `CLERIC` and
+  `WARLOCK`), `ClassesNotPlayedTest` (10), `ClassesFlawsTest` (9), `SubclassesTest` (5), `UnplayedKindsTest` (5),
+  `FormulaTest` (7, each formula's value from the old evaluator). Entries are read through `readContent` from a
+  storage holding the shipped SRD beside a small adventure, since content-yaml's YAML values cannot be built outside
+  it. Mutation: 59 mutants and a control. The 56 on the module ran its whole test suite, every class of which is this slice's own; the three on `CONTENT_KINDS` ran
+  `DndDefinitionTest`, `ShippedContentTest` and `UnplayedKindsTest` alone. The control survived and all 59 were
+  killed, after four mutants were rewritten (three did not compile, one was equivalent) and two survivors were killed
+  by new tests (a list read on past a bad item, telling a background's abilities twice; an empty map told).
+
+Owed by later slices (from D29b1a):
+- D29b1b to D29b1d: species, feats, features (their passives, activations, uses and variants), spells, monsters (each
+  size not played told, as D19d owes) and pregens, each replacing its `UnplayedEntry`.
+- D29b2: the `Rulebook` from the library, once the engine can list a library's entries in precedence order; the
+  derived class choices above; a background's tool by name; reprinted entries left out; `NoPregen` told as an issue;
+  every `NotPlayedYet` surfaced; content holding every class, species and background a pregen names (from D29c1).
+- D29b3: `StoryFiles`, with D28's battle map `image`, `crop` and `light`; and `goblin-ambush`'s own entry (its one
+  monster) read, which no test here reaches, since its story needs `StoryFiles`.
+- Engine track: a channel for `NotPlayedYet` in `Decoded` and `Content.Read`; a library's entries in order, and the
+  library handed to the table; a manifest's `precedence:` list kept.
+
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
 (owner: the D&D track; a rule system's save mapping is an adapter, and no module under `plugins/` depends on one),

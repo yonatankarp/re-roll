@@ -1,0 +1,36 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+private const val INCREASED = 3
+private const val ANY_ABILITY = 6
+private const val MOST_SKILLS = 2
+
+/**
+ * A background read from its file: three different abilities, or six where an older book's increase goes to any, which is not
+ * played yet; at most two skills; the feat it gives and its tool's name, if any. The choices an older book's background
+ * asks, and its feat of a category instead of its own, are not played yet.
+ */
+internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(item) {
+    val (id, replaces) = base()
+    required("name", Values.words)
+    val abilities = required("abilities", Values.list(Values.oneOf(Words.abilities)))?.let { abilities ->
+        when (abilities.size) {
+            INCREASED -> abilities.takeIf { it.distinct().size == INCREASED } ?: refuse("abilities", Problem.InvalidInput)
+            ANY_ABILITY -> abilities.also { notPlayed("abilities") }
+            else -> refuse("abilities", Problem.InvalidInput)
+        }
+    }
+    val feat = optional("feat", Values.contentId)
+    val skills = required("skills", Values.list(Values.oneOf(Words.skills)))
+        ?.let { skills -> if (skills.size > MOST_SKILLS) refuse("skills", Problem.InvalidInput) else skills }
+    val tool = optional("tool", Values.words)
+    notPlayed("choices", "featOr")
+    if (id != null && abilities != null && skills != null) {
+        BackgroundEntry(id, replaces, abilities, skills, feat, tool, notPlayedSoFar)
+    } else {
+        null
+    }
+}
