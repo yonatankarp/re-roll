@@ -8888,7 +8888,8 @@ Reading, the first flaw found refuses the whole text, as a `SaveFlaw`, never an 
    a missing key, another shape, a value a domain constructor refuses, into `Malformed` at that place, through an
    exception of its own (`Flawed`) that `read` catches. So a system's reader stays a plain expression
    (`LuckChanged(fields.value("actor", ::ActorId), fields.whole("by"))`) and never builds a half-read thing. Public are
-   only the readers d6 needs (`whole`, `value`, `values`, `wholes`); the rest are internal until a system reads them.
+   only the readers d6 needs (`whole`, `value`, `values`, and, since slice 27's validator round, `longWholes` for
+   luck in place of `wholes`); the rest are internal until a system reads them.
 5. **Format version 1, no migrations**: Kotlin saves are a clean break, so there is nothing older to migrate.
    `formatVersion` is checked before anything else, as the old engine checks it.
 6. **The header holds the system, the adventure and the seed, no plugin list or hashes** (14.4): "needs the plugin"
@@ -8938,7 +8939,7 @@ all `visible: no`:
 |---|---|---|
 | `SystemJson`, its ten members | `JsonSaveFormat` (through `RunJson`, `StoryJson`, `OwnKinds`) | `EveryKindTest`, `D6JsonTest` |
 | `Kinded`, `name`, `fields` | `OwnKinds.write` | `KindedTest`, `EveryKindTest` |
-| `Fields.whole`, `value`, `values`, `wholes` | `D6Json`, `RunJson`, `StoryJson` | `D6JsonTest`, `DamagedLogTest` |
+| `Fields.whole`, `value`, `values`, `longWholes` (`wholes` before slice 27's validator round) | `D6Json`, `RunJson`, `StoryJson` | `D6JsonTest`, `DamagedLogTest` |
 | `JsonSaveFormat` | the composition root (31); `D6Tables` in tests | every test of the module |
 | `FileSaveStore` | the composition root (31) | `FileSaveStoreTest`, `SavedToFilesTest`, `SavePointsTest` |
 | `SaveFlaw` and its six, `said` | `JsonSaveFormat`; `said` by whoever shows a refused load | `SaveFlawTest`, the damaged tests |
@@ -8961,7 +8962,7 @@ adapters/output/save-json 43 (new), fixtures/system-d6 22, fixtures/system-d6-fi
 | `PlayedBoutTest` | the bout saved at every point and saved again the same; saved while the bell waits and at the gate, played on as the run that never stopped; saved after the defeat |
 | `FileSaveStoreTest` | read back; nothing under another name; a save replaced; names differing in case or in characters a file cannot hold kept apart; names encoded (`a`-`z`, digits, `-`, `_`, capitals, a space, UTF-8, `/`, `..`, a tab); nothing left beside a save, nor when it cannot take its place; a folder a link leads out of; the saves reached through a link |
 | `SavedToFilesTest` | through `SaveRunService` and `LoadRunService` with the files: saved while the bell waits and played on, saved after the defeat, saved over, a file cut short refused as no save |
-| `D6JsonTest` | d6's golden of every kind written and read; a kind d6 does not have; a d6 field that does not read; luck held by an actor with no name |
+| `D6JsonTest` | d6's golden of every kind written and read; a kind d6 does not have; a d6 field that does not read; luck held by an actor with no name (and, since slice 27's validator round, luck written as text or with a point) |
 | `SavePointsTest` | every save point of goblin-ambush `bot-4` [0, takeTime, spendLuck, 0] (the cost decision waiting), `bot-0` [1], haunted-house `bot-3` [0, 0, 0] (an ending) and [1, 0], each saved to a `FileSaveStore` in a temp folder, loaded through `LoadRunService`, read back equal, and played on to the same screens and final save as the run that never stopped |
 | `SaveLoadBlackBoxTest` | the goblin ambush's and the haunted house's `save-load` goldens through `SaveRun` and `LoadRun`, screen by screen |
 | `StoryStatePartsTest` | built from a played story's parts and read part by part; a copy; carries on as the played one; refuses a visit or clock below 1 and a resource below 0, takes 1, 1 and 0 |
