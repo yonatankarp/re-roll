@@ -42,10 +42,7 @@ import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Report
 import com.yonatankarp.reroll.bot.Tested
 import com.yonatankarp.reroll.headless.NumberedSeeds
-import com.yonatankarp.reroll.json.save.Fields
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
-import com.yonatankarp.reroll.json.save.Kinded
-import com.yonatankarp.reroll.json.save.SystemJson
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.CheckResult
@@ -78,6 +75,11 @@ import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Pending
 import com.yonatankarp.reroll.run.turn.Step
 import com.yonatankarp.reroll.run.turn.Turn
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.run.StoredSaves
+import com.yonatankarp.reroll.save.system.Kinded
+import com.yonatankarp.reroll.save.system.SystemRecords
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryDecision
 import com.yonatankarp.reroll.story.frame.StoryFrame
@@ -174,7 +176,8 @@ val architectureSettings = Settings(
             "saves",
             listOf(
                 SaveFormat::class, SaveStore::class, Saved::class, SavedText::class, SaveFlaw::class,
-                JsonSaveFormat::class, SystemJson::class, Kinded::class, Fields::class, FileSaveStore::class,
+                JsonSaveFormat::class, StoredSaves::class, SystemRecords::class, Kinded::class, Stored::class, Fields::class,
+                FileSaveStore::class,
             ),
         ),
         View(

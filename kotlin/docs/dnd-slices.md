@@ -4562,8 +4562,8 @@ Deviations (D29a as built; the plan's D29, oracle `oracle-dnd-d29a.ts`):
   checking the SRD after the leading books, which is equivalent since the SRD is none of them.
 
 **D29b. DndFiles: D&D read from YAML.** Size M.
-Scope: module `adapters/output/dnd-files` (owner: the D&D track), depending on `plugins/dnd`, `content-yaml` and
-`save-json`. `DndFiles`, D&D's `SystemFiles` and `StoryFiles`: each of D29a's content kinds decoded into its domain
+Scope: module `adapters/output/dnd-files` (owner: the D&D track), depending on `plugins/dnd` and `content-yaml`
+only; it holds `DndFiles` alone, D&D's saves being D29c's module. `DndFiles`, D&D's `SystemFiles` and `StoryFiles`: each of D29a's content kinds decoded into its domain
 class, an adventure's encounters, checks, effects and predicates into D&D's; an unplayed piece dropped and reported
 as `NotPlayedYet` (Q3); the `Rulebook` built from the library in precedence order with its findings told as issues. That
 order is the played adventure first, then the plugins its manifest's `precedence:` list names, then the rest by
@@ -4575,12 +4575,13 @@ battle map's `image` and `crop` into `Picture.of`, and a map's own `light`. Work
 Depends: D29a; the engine's `content-yaml` (built, engine slices 25 to 27). Oracle: D29a's per-kind counts of TS `loadRun` for `srd52` +
 `goblin-ambush`, and every shipped entry decoded or reported.
 
-**D29c. DndJson: D&D saved as JSON.** Size M.
-Scope: `DndJson`, D&D's `SystemJson`, in `adapters/output/dnd-files`: five slots (state, frames, resumes, effects,
-events), each kind written `Kinded` as `"dnd:<name>"` and read through `Fields`; fields added later are optional;
-one golden save holding every kind; a save that cannot be read is a `SaveFlaw`, never an exception. Worked example:
-`D6Json`.
-Depends: D29b's module; the engine's `save-json` (built, engine slice 28). Oracle: a run of `goblin-ambush` saved and loaded to the same
+**D29c. DndRecords: D&D saved as records.** Size M.
+Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in a D&D save module beside `plugins/dnd`,
+`plugins/dnd-save` (owner: the D&D track), depending on `plugins/dnd` and `adapters/output/save` alone, never on
+`save-json`: five slots (state, frames, resumes, effects, events), each kind stored `Kinded` as `"dnd:<name>"` and
+read through `Fields`; fields added later are optional; one golden save holding every kind; a save that cannot be
+read is a `SaveFlaw`, never an exception. Worked example: `D6Records` (`fixtures.d6.save`).
+Depends: D29a; the engine's `adapters/output/save` (built, engine slice 32). Oracle: a run of `goblin-ambush` saved and loaded to the same
 state and decision, and the golden save read back whole.
 
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).

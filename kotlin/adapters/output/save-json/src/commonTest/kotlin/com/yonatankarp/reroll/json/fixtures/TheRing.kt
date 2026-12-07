@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 internal val THE_RING: PluginId = PluginId.of("the-ring")
 
 /** The bout's runs written as JSON. */
-internal val boutSaves = JsonSaveFormat(BoutJson)
+internal val boutSaves = JsonSaveFormat(BoutRecords)
 
 internal fun sceneId(text: String) = Scene.Id(requireNotNull(Slug.parse(text)))
 

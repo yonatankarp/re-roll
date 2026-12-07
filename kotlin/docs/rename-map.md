@@ -1411,3 +1411,37 @@ nothing. In `app/headless`: `Cases.kt` reads the corpus as `Listed` and refuses 
 `Playing.kt`'s `casesFor(milestone)`, `RollsOneFaceOtherwise.kt` (a `ReplayRun`), `ReplayedOtherwiseTest`,
 `DiceRolledOnD6Test` over the new recording `kotlin/testing/bot/dice.tsv`, `BotProgramTest` (the program in a process
 of its own). In `tools/architecture`: `tavern/Cask.kt` and `DocsTest`'s two page tests removed.
+
+## Slice 32
+
+Saves stored in no encoding: what a save stores moved out of the JSON adapter into `adapters/output/save`, and
+`save-json` is its JSON encoding. No TypeScript name changes meaning here; the rows are Kotlin's own.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `interface SystemJson<S, F, R, E, V>` (`json.save`), `writeState` giving a `JsonObject` | `interface SystemRecords<S, F, R, E, V>` (`save.system`, new module `adapters/output/save`), `writeState` giving a `Stored.Record`; its ten members otherwise the same |
+| `Kinded(name, fields: Map<String, JsonElement>)` (`json.save`) | `Kinded(name, fields: Map<String, Stored>)` (`save.system`), its `fields` a `Stored.Record` |
+| `Fields` (`json.save`) over a `JsonObject`: `whole`, `value`, `values`, `longWholes` public; `text`, `truth`, `valueOrNull`, `fields`, `objects`, `wholes`, `truths`, `texts`, `wholeAsWritten`, `ofKind`, `top` internal | `Fields` (`save.record`) over a `Stored.Record`: `text`, `whole`, `longWhole`, `truth`, `value`, `record`, `list`, `map`, each with an `…OrNull` twin, `Fields.Item` for a list's or a map's items, `Fields.read` and `Fields.Read`; `ofKind` internal. `values(k, r)` is `list(k, Item.value(r))`, `objects` is `list(k, Item.record(r))`, `fields` is `record`, `wholes`, `truths`, `texts` and `longWholes` are `map(k, name, Item.whole / truth / value(r) / longWhole)`; `wholeAsWritten` and `top` are `JsonSaveFormat`'s own |
+| `RunJson`, `StoryJson`, `ToldJson`, `OwnKinds`, `Kinds.kt`, `Flawed` (`json.save`, internal) | `RunRecords`, `StoryRecords`, `ToldRecords`, `Kinds.kt` (`save.run`), `OwnKinds` (`save.system`), `Flawed` (`save.record`), internal, writing and reading `Stored` values |
+| `JsonSaveFormat(system: SystemJson)`: the save's whole layout | `JsonSaveFormat(system: SystemRecords)`: the format version, the refusals only a text meets, and `StoredSaves`' records as JSON |
+| `object D6Json : SystemJson<…>` (`fixtures.d6.json`) | `object D6Records : SystemRecords<…>` (`fixtures.d6.save`); its module depends on `adapters/output/save`, and on `save-json` in its tests only |
+| `installed(…, json: SystemJson)` (`app/headless`) | `installed(…, records: SystemRecords)` |
+
+### New in main code
+
+| Before | After |
+|---|---|
+| kotlinx-serialization-json's `JsonElement` as what a rule system wrote | `sealed interface Stored` (`save.record`): `Text`, `Whole`, `Truth`, `Listed`, `Record`, `None`, `Unreadable` |
+| the layout of a save inside `JsonSaveFormat` | `class StoredSaves<S, F, R, E, V>(system: SystemRecords)` (`save.run`): `write(save): Stored.Record`, `read(record): SaveFormat.Read` |
+| the JSON tree built and read by hand in each codec | `JsonValues` (`json.save`, internal): stored values as JSON and back |
+
+### Test sources
+
+New module `adapters/output/save`, `commonTest`: package `save.record`, `TheCorner.kt` (`Bell`, `bell`, `actor`,
+`theCorner`, `theCornerWith`, `everyValueBut`), `FieldsTest`, `FieldsRefusedTest`, `OptionalFieldsTest`, `StoredTest`;
+package `save.system`, `KindedTest` (moved from `save-json`), `OwnKindsTest`. In `adapters/output/save-json`:
+`BoutJson.kt` is `BoutRecords.kt`, `JsonValuesTest`, and `EveryKindTest` gains the golden text written key for key.
+In `fixtures/system-d6-files`: package `fixtures.d6.json` is `fixtures.d6.save`, `D6JsonTest` is
+`D6SavedAsJsonTest` (and gains the golden text written key for key), `D6RecordsTest`.

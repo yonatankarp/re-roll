@@ -105,7 +105,7 @@ flowchart TB
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
 | Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) and D13 to D26b, D27, D28a and D28b on `claude/kotlin-dnd-rules` | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
-| Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat` | [28][p28] |
+| Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat`, the encoding of what a save stores in `adapters/output/save` (slice 32) | [28][p28], [32][p32] |
 
 ## 3. Components (C4 level 3): the Gradle modules
 
@@ -126,19 +126,20 @@ flowchart BT
     end
     subgraph layer_adapters["Adapters"]
         yaml["adapters/output/content-yaml<br/>module · built<br/>scans plugin roots, reads manifests, content entries and adventures, and opens a run of an adventure"]
-        save["adapters/output/save<br/>module · built<br/>what a save stores in no encoding: stored values, the record reader, a rule system's SystemRecords"]
-        json["adapters/output/save-json<br/>module · built<br/>the save format, JSON through a rule system's SystemJson, and the file store"]
+        save["adapters/output/save<br/>module · built<br/>what a save stores in no encoding: stored values, the record reader, a save's records, a rule system's SystemRecords"]
+        json["adapters/output/save-json<br/>module · built<br/>the save format, the JSON encoding of a save's records, and the file store"]
         bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
         bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["adapters/input/ui-compose<br/>module · planned<br/>the Compose UI, a driver of use cases"]
-        dndyaml["adapters/output/dnd-files<br/>module · planned, D&D track<br/>D&D entries and adventure parts from YAML, D&D saves as JSON"]
+        dndyaml["adapters/output/dnd-files<br/>module · planned, D&D track<br/>D&D entries and adventure parts from YAML"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
         dnd["plugins/dnd<br/>module · built<br/>the D&D 5.5e rule system"]
+        dndsave["plugins/dnd-save<br/>module · planned, D&D track<br/>D&D saves as records, beside plugins/dnd"]
     end
     subgraph layer_fixtures["Fixtures (test-only rule systems)"]
         d6["fixtures/system-d6<br/>module · built<br/>a small rule system for tests"]
-        d6files["fixtures/system-d6-files<br/>module · built<br/>d6 read from YAML and written to JSON"]
+        d6files["fixtures/system-d6-files<br/>module · built<br/>d6 read from YAML and stored as records"]
     end
     subgraph layer_apps["Apps"]
         headless["app/headless<br/>module · built<br/>composition root for milestone A: d6 wired, the bot's main, the black-box runner"]
@@ -165,10 +166,12 @@ flowchart BT
     yaml --> port
     yaml -.->|"tests only"| d6
     save --> port
+    save --> run
+    save --> story
     save --> kernel
+    json --> save
     json --> port
     json --> run
-    json --> story
     json --> kernel
     json -.->|"tests only"| usecase
     bot --> port
@@ -180,17 +183,20 @@ flowchart BT
     d6files --> yaml
     d6files --> kernel
     d6files -.->|"tests only"| usecase
-    d6files --> json
+    d6files --> save
+    d6files -.->|"tests only"| json
     d6files -.->|"tests only"| bot
     dndyaml -.-> dnd
     dndyaml -.-> yaml
-    dndyaml -.-> json
+    dndsave -.-> dnd
+    dndsave -.-> save
     bbx --> port
     bbx --> run
     bbx --> story
     bbx --> kernel
     headless --> yaml
     headless --> json
+    headless --> save
     headless --> bot
     headless --> bbx
     headless --> d6files
@@ -202,16 +208,17 @@ flowchart BT
     desktop -.->|"wires"| ui
 
     classDef planned stroke-dasharray: 5 5
-    class ui,dndyaml,desktop planned
+    class ui,dndyaml,dndsave,desktop planned
 ```
 
-The forty-three solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
+The forty-six solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
 adapter has an arrow to `application/usecase`: only the composition root depends on it, so the compiler keeps the
 adapters to the ports. The dashed `tests only` arrows are test
 dependencies in `domain/story`'s, `domain/run`'s, `application/usecase`'s, `adapters/output/content-yaml`'s and
 `fixtures/system-d6-files`' build files (the last plays the d6 packs at the application's `BoundTable`, saves and
 loads them through its `SaveRun` and `LoadRun`, and has the random bot play them, its runs compared with those
-recorded; its main code reads no type of the application, which reaches it only through the adapters' `api`), not
+recorded, and saves them as JSON; its main code reads no type of the application, which reaches it only through the
+adapters' `api`, and no JSON), not
 edges of main code, and are outside the derived graph.
 `adapters/output/save-json`'s tests do the same with a rule system of their own, so it draws no arrow to a fixture; they
 play through `application/usecase`, its one dashed arrow.
@@ -223,13 +230,14 @@ play through `application/usecase`, its one dashed arrow.
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application/port`, `application/usecase` | built in part: playing (slice 22) and saves (slice 23). `application/port` holds `application.port.input` (`play`, `content`, `save`) and `application.port.output`, `api` on `domain/run`; `application/usecase` holds `application.usecase`, `api` on `application/port`, and the tests of both. Two modules since slice 30's validator round, so that no adapter can depend on the use cases: the adapters depend on `application/port`, and only `app/` modules on `application/usecase`. `Session`'s `standsIn`, `visited` and `scenes` (slice 30) are built, for the bot's report; the session layer (Later) is not | [22][p22], [23][p23], [31][p31] |
 | `adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes; JVM file access. It depends on `domain/kernel`, `domain/story` and `application/port` | [24][p24], [25][p25], [26][p26] |
-| `adapters/output/save-json` | built (slice 28): `json.save`, `JsonSaveFormat`, the application's `SaveFormat` for one rule system, with kotlinx-serialization-json's tree (no compiler plugin), the rule system's own things through the `SystemJson` it implements; `json.store`, `FileSaveStore`, the application's `SaveStore` as files, on the JVM. `api` on `application/port` and on the JSON library, whose tree is part of `SystemJson` | [28][p28] |
-| `adapters/output/save` | built (slice 32, its interface first): `save.record`, `Stored`, the closed set of values a save stores in no encoding, and `Fields`, the reader of a stored record, a required and an optional reader for each kind, whose refusals are the application's `SaveFlaw`; `save.system`, `SystemRecords`, the seam a rule system implements to have its own things stored, and `Kinded`. Every save format and every rule system's save code depends on it; it depends on no serialization library. `api` on `application/port` | [32][p32] |
+| `adapters/output/save-json` | built (slice 28; JSON only since slice 32): `json.save`, `JsonSaveFormat`, the application's `SaveFormat` for one rule system, the JSON encoding of the save's records (`StoredSaves`) with kotlinx-serialization-json's tree (no compiler plugin), its format version, and the refusals only a text meets; `json.store`, `FileSaveStore`, the application's `SaveStore` as files, on the JVM. `api` on `application/port` and `adapters/output/save`; the JSON library is `implementation`, part of no seam | [28][p28], [32][p32] |
+| `adapters/output/save` | built (slice 32): `save.record`, `Stored`, the closed set of values a save stores in no encoding, and `Fields`, the reader of a stored record, a required and an optional reader for each kind, whose refusals are the application's `SaveFlaw`; `save.system`, `SystemRecords`, the seam a rule system implements to have its own things stored, and `Kinded`; `save.run`, `StoredSaves`, a save as its records lay it out: whose run it is and its log, every run, story and told event, frame and effect under its own kind, the system's own through its `SystemRecords`. Every save format and every rule system's save code depends on it; it depends on no serialization library. `api` on `application/port` | [32][p32] |
 | `adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `app/headless` in slice 30's validator round | [30][p30] |
-| `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.json` (slice 28, which took slice 29 whole), `D6Json`, d6's `SystemJson`; `api` on `fixtures/system-d6`, `adapters/output/content-yaml` and `adapters/output/save-json` | [27][p27], [28][p28] |
+| `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `api` on `fixtures/system-d6`, `adapters/output/content-yaml` and `adapters/output/save`, and `adapters/output/save-json` in its tests only | [27][p27], [28][p28] |
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
 | `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` will not depend on a fixture | [31][p31] |
-| `adapters/output/dnd-files` | planned, owned by the D&D track: D&D's `SystemFiles` and `StoryFiles` (`DndFiles`, slice D29b) and its `SystemJson` (`DndJson`, D29c), depending on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save-json`. The D&D plan called it "e.g. `adapters/dnd-yaml`" | [D&D 5.2][dyaml] |
+| `adapters/output/dnd-files` | planned, owned by the D&D track: D&D's `SystemFiles` and `StoryFiles` (`DndFiles`, slice D29b) only, depending on `plugins/dnd` and `adapters/output/content-yaml`. The D&D plan called it "e.g. `adapters/dnd-yaml`" | [D&D 5.2][dyaml] |
+| `plugins/dnd-save` | planned, owned by the D&D track: D&D's `SystemRecords` (`DndRecords`, slice D29c), a D&D save module beside `plugins/dnd`, depending on `plugins/dnd` and `adapters/output/save` alone, never on `save-json` | [32][p32], [D&D 5.2][dyaml] |
 | `adapters/input/ui-compose`, `app/desktop` | planned, not sliced. The UI module's name under `adapters/input/` is open: `ui-compose` in #239, `compose-ui` in the Later list | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 
 Where the plugin rules live (manifests, selection, replacements, the reference check) is
@@ -265,7 +273,10 @@ flowchart BT
         end
         subgraph module_adapters_output_save["What a save stores, in no encoding — adapters/output/save"]
             package_save_record["record"]
+            package_save_run["run"]
             package_save_system["system"]
+            package_save_run --> package_save_record
+            package_save_run --> package_save_system
             package_save_system --> package_save_record
         end
         subgraph module_adapters_output_save_json["Saves written as JSON files — adapters/output/save-json"]
@@ -370,7 +381,7 @@ flowchart BT
             package_fixtures_d6["d6"]
         end
         subgraph module_fixtures_system_d6_files["The d6 rule system read from YAML, for tests — fixtures/system-d6-files"]
-            package_fixtures_d6_json["d6.json"]
+            package_fixtures_d6_save["d6.save"]
             package_fixtures_d6_yaml["d6.yaml"]
         end
     end
@@ -524,13 +535,16 @@ flowchart BT
     module_adapters_output_content_yaml --> module_domain_story
     module_adapters_output_save --> module_application_port
     module_adapters_output_save --> module_domain_kernel
+    module_adapters_output_save --> module_domain_run
+    module_adapters_output_save --> module_domain_story
+    module_adapters_output_save_json --> module_adapters_output_save
     module_adapters_output_save_json --> module_application_port
     module_adapters_output_save_json --> module_domain_kernel
     module_adapters_output_save_json --> module_domain_run
-    module_adapters_output_save_json --> module_domain_story
     module_app_headless --> module_adapters_input_blackbox
     module_app_headless --> module_adapters_input_bot
     module_app_headless --> module_adapters_output_content_yaml
+    module_app_headless --> module_adapters_output_save
     module_app_headless --> module_adapters_output_save_json
     module_app_headless --> module_application_port
     module_app_headless --> module_application_usecase
@@ -550,7 +564,7 @@ flowchart BT
     module_domain_story --> module_domain_kernel
     module_fixtures_system_d6 --> module_domain_kernel
     module_fixtures_system_d6_files --> module_adapters_output_content_yaml
-    module_fixtures_system_d6_files --> module_adapters_output_save_json
+    module_fixtures_system_d6_files --> module_adapters_output_save
     module_fixtures_system_d6_files --> module_domain_kernel
     module_fixtures_system_d6_files --> module_fixtures_system_d6
     module_plugins_dnd --> module_domain_kernel
@@ -661,9 +675,9 @@ imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `ke
 
 Two packages, neither reading the other. `fixtures.d6.yaml`: `D6Files`, the one object that is d6's `SystemFiles` and
 `StoryFiles`, and the readers it reads d6's maps with (`Item`, `Values`, internal). It imports `fixtures.d6`,
-`kernel.content`, `kernel.encounter`, `yaml.plugin`, `yaml.content` and `yaml.adventure`. `fixtures.d6.json`
-(slice 28): `D6Json`, d6's `SystemJson`. It imports `fixtures.d6`, `json.save`, `kernel.actor`, `kernel.content`,
-`kernel.encounter` and `kernel.plugin`.
+`kernel.content`, `kernel.encounter`, `yaml.plugin`, `yaml.content` and `yaml.adventure`. `fixtures.d6.save`
+(slice 28, slice 32): `D6Records`, d6's `SystemRecords`. It imports `fixtures.d6`, `save.record`, `save.system`,
+`kernel.actor`, `kernel.content`, `kernel.encounter` and `kernel.plugin`, and no JSON.
 
 ### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D21c, D21d, D22, D23, D24a and D28a)
 
@@ -917,29 +931,30 @@ with its id, to a function its wiring gives, which sets it out at a `Table`. It 
 | `yaml.adventure` | `yaml.plugin` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.system`; `story.adventure`, `story.finding`, `story.party`, `story.scene` |
 | `yaml.run` | `yaml.adventure`, `yaml.content`, `yaml.plugin`; `application.port.input.play`, `application.port.output` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.selection`, `kernel.system`; `story.adventure` |
 
-`adapters/output/save-json`'s packages (built, slice 28), neither reading the other. `json.save` writes a save as
-JSON and reads it back (`JsonSaveFormat`, the application's `SaveFormat`), with kotlinx-serialization-json's tree and
-no compiler plugin: every run, story and told event, every story frame and effect, the run's and the story's state,
-and each input, under Kotlin's own names, and the rule system's own state, frames, resumes, effects and events
-through its `SystemJson`, each a `Kinded` name and fields that the save namespaces with the system's id and reads
-back from the `Fields` of the object it was written as. A text that cannot be read is a `SaveFlaw` of the
-application's, never an exception. `json.store` keeps saves as files (`FileSaveStore`, the application's `SaveStore`,
+`adapters/output/save-json`'s packages (built, slice 28; JSON only since slice 32), neither reading the other.
+`json.save` writes a save as JSON and reads it back (`JsonSaveFormat`, the application's `SaveFormat`), with
+kotlinx-serialization-json's tree and no compiler plugin: the save adapter's records (`StoredSaves`) as a JSON object
+after the format's version, each stored value as JSON has it (`JsonValues`), and the refusals only a text meets (not
+JSON, not an object, a version it does not read). A text that cannot be read is a `SaveFlaw` of the application's,
+never an exception. `json.store` keeps saves as files (`FileSaveStore`, the application's `SaveStore`,
 on the JVM). Both read the application's ports alone:
 
 | Package | Adapter packages | Run, story and kernel packages |
 |---|---|---|
-| `json.save` | `application.port.input.play`, `application.port.output` | `run.log`, `run.start`, `run.state`, `run.turn`; `story.frame`, `story.scene`, `story.state`; `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
+| `json.save` | `save.record`, `save.run`, `save.system`; `application.port.input.play`, `application.port.output` | `run.log`; `kernel.decision`, `kernel.event`, `kernel.frame`, `kernel.system` |
 | `json.store` | `application.port.input.play`, `application.port.input.save`, `application.port.output` | none |
 
 `adapters/output/save`'s packages (built, slice 32). `save.record` is what a save stores, in no encoding (`Stored`),
 and the reader of a stored record (`Fields`), whose refusals are the application's `SaveFlaw`; `save.system` is the
 seam a rule system implements to have its own state, frames, resumes, effects and events stored (`SystemRecords`,
-`Kinded`), and reads `save.record`:
+`Kinded`), and reads `save.record`; `save.run` lays a save out as records (`StoredSaves`): the header, the log, every
+input, the run's, the story's and what was told, each under its kind, the system's own through `save.system`:
 
 | Package | Adapter packages | Kernel packages |
 |---|---|---|
 | `save.record` | `application.port.input.play` | none |
 | `save.system` | `save.record` | `kernel.decision`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
+| `save.run` | `save.record`, `save.system`; `application.port.input.play`, `application.port.output` | `run.log`, `run.start`, `run.state`, `run.turn`; `story.frame`, `story.scene`, `story.state`; `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
 
 `adapters/input/bot`'s package (built, slice 30), the first driving adapter's. `bot` plays runs of an adventure at
 random and reports them: `RandomBot` starts each run through `StartRun`, answers through `AnswerDecision` and plays
@@ -967,7 +982,7 @@ and of the domain only the vocabulary they are written in:
 
 `app/headless`'s package (built, slice 31), the composition root. `headless` is the one package that reads
 `application.usecase`, the adapters and a rule system together: it names each `…Service`, `YamlContentSource`,
-`BoundTable`, `JsonSaveFormat`, `FileSaveStore`, `D6System`, `D6Files` and `D6Json`, and hands the drivers the use
+`BoundTable`, `JsonSaveFormat`, `FileSaveStore`, `D6System`, `D6Files` and `D6Records`, and hands the drivers the use
 cases. It holds `NumberedSeeds`, the application's `SeedSource` the bot's runs start from (`<prefix>-0`, `<prefix>-1`,
 …), since slice 30's validator round.
 
@@ -992,13 +1007,16 @@ module: adapters/output/content-yaml -> domain/kernel
 module: adapters/output/content-yaml -> domain/story
 module: adapters/output/save -> application/port
 module: adapters/output/save -> domain/kernel
+module: adapters/output/save -> domain/run
+module: adapters/output/save -> domain/story
+module: adapters/output/save-json -> adapters/output/save
 module: adapters/output/save-json -> application/port
 module: adapters/output/save-json -> domain/kernel
 module: adapters/output/save-json -> domain/run
-module: adapters/output/save-json -> domain/story
 module: app/headless -> adapters/input/blackbox
 module: app/headless -> adapters/input/bot
 module: app/headless -> adapters/output/content-yaml
+module: app/headless -> adapters/output/save
 module: app/headless -> adapters/output/save-json
 module: app/headless -> application/port
 module: app/headless -> application/usecase
@@ -1018,7 +1036,7 @@ module: domain/run -> domain/story
 module: domain/story -> domain/kernel
 module: fixtures/system-d6 -> domain/kernel
 module: fixtures/system-d6-files -> adapters/output/content-yaml
-module: fixtures/system-d6-files -> adapters/output/save-json
+module: fixtures/system-d6-files -> adapters/output/save
 module: fixtures/system-d6-files -> domain/kernel
 module: fixtures/system-d6-files -> fixtures/system-d6
 module: plugins/dnd -> domain/kernel
@@ -1070,14 +1088,13 @@ dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, 
               kernel.version
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
-fixtures.d6.json -> fixtures.d6, json.save, kernel.actor, kernel.content, kernel.encounter, kernel.plugin
+fixtures.d6.save -> fixtures.d6, kernel.actor, kernel.content, kernel.encounter, kernel.plugin, save.record, save.system
 fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin
-headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.json, fixtures.d6.yaml,
+headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.yaml,
             json.save, json.store, kernel.check, kernel.content, kernel.decision, kernel.encounter, kernel.event,
-            kernel.frame, kernel.system, run.start, run.state, yaml.adventure, yaml.content, yaml.run
-json.save -> application.port.input.play, application.port.output, kernel.actor, kernel.check, kernel.decision,
-             kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start,
-             run.state, run.turn, story.frame, story.scene, story.state
+            kernel.frame, kernel.system, run.start, run.state, save.system, yaml.adventure, yaml.content, yaml.run
+json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
+             kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.play, application.port.input.save, application.port.output
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
@@ -1098,6 +1115,9 @@ run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kerne
 run.turn -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
             kernel.system, run.start, run.state, story.frame, story.scene, story.state
 save.record -> application.port.input.play
+save.run -> application.port.input.play, application.port.output, kernel.actor, kernel.check, kernel.decision,
+            kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start,
+            run.state, run.turn, save.record, save.system, story.frame, story.scene, story.state
 save.system -> kernel.decision, kernel.event, kernel.frame, kernel.plugin, kernel.system, save.record
 story.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.system, story.finding, story.party,
                    story.scene, story.state
@@ -1160,13 +1180,14 @@ flowchart LR
         yaml["YamlContentSource<br/>adapters/output/content-yaml · built<br/>scans plugin roots, chooses a run's plugins, reads its content entries and its adventure, and hands the adventure to the table its wiring makes"]
         sysfiles["SystemFiles<br/>typed adapter seam · built<br/>a system's YAML decoder: an item of a content folder's file to its entry"]
         storyfiles["StoryFiles<br/>typed adapter seam · built<br/>a system's YAML decoder of its adventure parts: effects, predicates, checks, encounters"]
-        jsonf["JsonSaveFormat<br/>adapters/output/save-json · built<br/>a save as JSON: its format version, whose run it is, its log"]
-        sysjson["SystemJson<br/>typed adapter seam · built<br/>a system's own things to JSON objects and back"]
+        jsonf["JsonSaveFormat<br/>adapters/output/save-json · built<br/>a save as JSON: its format version, then its records"]
+        stored["StoredSaves<br/>adapters/output/save · built<br/>a save as records, in no encoding: whose run it is, its log"]
+        sysrec["SystemRecords<br/>typed adapter seam · built<br/>a system's own things to stored records and back"]
         files["FileSaveStore<br/>adapters/output/save-json · built<br/>a file for each save, replaced whole"]
         d6["D6System<br/>fixtures/system-d6, rule system · built"]
         dndsys["DndSystem<br/>rule system · planned, D13"]
         d6files["D6Files<br/>fixtures/system-d6-files · built<br/>d6's YAML seams"]
-        d6json["D6Json<br/>fixtures/system-d6-files · built<br/>d6's JSON seam"]
+        d6rec["D6Records<br/>fixtures/system-d6-files · built<br/>d6's stored records"]
     end
 
     bbr --> bbd
@@ -1199,12 +1220,13 @@ flowchart LR
     st ---|"implemented by"| files
     yaml --> sysfiles
     yaml --> storyfiles
-    jsonf --> sysjson
+    jsonf --> stored
+    stored --> sysrec
     seam ---|"implemented by"| d6
     seam -.-|"implemented by"| dndsys
     sysfiles ---|"implemented by"| d6files
     storyfiles ---|"implemented by"| d6files
-    sysjson ---|"implemented by"| d6json
+    sysrec ---|"implemented by"| d6rec
 
     classDef planned stroke-dasharray: 5 5
     class uid,dndsys planned
@@ -1228,13 +1250,13 @@ Driven side:
 |---|---|---|---|---|
 | `ContentSource` (`adventures`, `open`) | driven port, `port.output` | `YamlContentSource` in `adapters/output/content-yaml` (built, 26b): the adventures it lists are the scan's `Catalog.adventures`; `open` chooses the run's plugins, tells a refused choice, reads the content, and hands the adventure, with its id, to the function its wiring gives, which makes the `Table`; one table an adventure | built | [22][p22], [24][p24], [26][p26] |
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `app/headless` (built, 30; moved from `adapters/input/bot` in its validator round): `<prefix>-0`, `<prefix>-1`, …, handed to `StartRunService` by the composition root, a fresh one for each adventure the bot plays; a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
-| `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `adapters/output/save-json` (built, 28), with the rule system's `SystemJson`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
+| `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `adapters/output/save-json` (built, 28; JSON only since 32), encoding the records `StoredSaves` lays out with the rule system's `SystemRecords`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` in `adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole | built | [23][p23], [28][p28] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
 | `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (built, 27); D&D's `DndFiles` (D29b, `adapters/output/dnd-files`); the adapter tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
 | `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (built, 27); D&D's `DndFiles` (D29b); the adapter tests' `D6Story`, which records what it is asked | built (26a) | [26][p26], [27][p27] |
-| `SystemJson` (`writeState`, `readState`, and a write and a read of each of a system's frames, resumes, effects and events) | typed seam of the JSON adapter, `json.save`: each of a system's things written as a `Kinded` name and fields, which the save namespaces with the system's id, and read back from the `Fields` of the object it was written as | `D6Json` (built, 28); the adapter tests' `BoutJson`; D&D's is not planned | built (28) | [28][p28] |
+| `SystemRecords` (`writeState`, `readState`, and a write and a read of each of a system's frames, resumes, effects and events) | typed seam of the save adapter, `save.system`, shared by every save format: each of a system's things stored as a `Kinded` name and fields, which the save namespaces with the system's id, and read back from the `Fields` of the record it was stored as; it was `SystemJson` of `json.save` before slice 32 | `D6Records` (built, 28 and 32); the JSON adapter's tests' `BoutRecords`; D&D's `DndRecords` (D29c, `plugins/dnd-save`) | built (32) | [28][p28], [32][p32] |
 
 Changes to the seam are the plan's S1 to S12 ([14.2][s142]). S1, S2, S3 (the outcomes of an encounter), S5, S6 and
 the kernel half of S9 are built; the others are planned or Later. Seam parameters whose only reader is a rule system
@@ -1253,10 +1275,10 @@ them:
 | `Adventure` (story) | generic in effect, predicate, check and encounter | built |
 | `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start`, settling (with the policy's answers), `pending`, `step` and `start` extensions in `run.turn`, and a log's `fold`, `replay` and `resume` extensions in `run.log` | built, [16][p16] to [21][p21] |
 | `BoundTable`, `BoundSession` (`application.usecase`, in `application/usecase`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter. `BoundSession` is internal: only its table and itself make one. The table holds its saves' format, a `SaveFormat` in the system's state, frame, resume, effect and event | built, [22][p22], [23][p23] |
-| `SystemFiles`, `StoryFiles` (`adapters/output/content-yaml`), `SystemJson` (`adapters/output/save-json`) | the typed seams of each file adapter, implemented once per system: `SystemFiles<T>` is generic in the system's content entry, `StoryFiles<E, P, C, N>` in its effect, predicate, check and encounter, `SystemJson<S, F, R, E, V>` in its state, frame, resume, effect and event | `SystemFiles` built, [25][p25]; `StoryFiles` built, [26][p26]; `SystemJson` built, [28][p28] |
-| `JsonSaveFormat<S, F, R, E, V>` (`adapters/output/save-json`) | generic in the five classes a save holds, taken from the `SystemJson` it is handed | built, [28][p28] |
+| `SystemFiles`, `StoryFiles` (`adapters/output/content-yaml`), `SystemRecords` (`adapters/output/save`) | the typed seams of the adapters, implemented once per system: `SystemFiles<T>` is generic in the system's content entry, `StoryFiles<E, P, C, N>` in its effect, predicate, check and encounter, `SystemRecords<S, F, R, E, V>` in its state, frame, resume, effect and event | `SystemFiles` built, [25][p25]; `StoryFiles` built, [26][p26]; `SystemRecords` built, [32][p32] |
+| `StoredSaves<S, F, R, E, V>` (`adapters/output/save`), `JsonSaveFormat<S, F, R, E, V>` (`adapters/output/save-json`) | generic in the five classes a save holds, taken from the `SystemRecords` each is handed | built, [28][p28], [32][p32] |
 | `YamlContentSource<T, E, P, C, N>` (`adapters/output/content-yaml`) | generic in the system's content entry and its four adventure parts; handed a function from an adventure's id and its `Adventure<E, P, C, N>` to a `Table`, so it reads no use case and builds no `Game` | built, [26][p26] (section 35) |
-| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: `installed(storage, roots, system, files, story, json)`, the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), JsonSaveFormat(json))`; d6's is `d6Adventures` | built in `app/headless`, [31][p31]; `app/desktop` planned |
+| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: `installed(storage, roots, system, files, story, records)`, the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), JsonSaveFormat(records))`; d6's is `d6Adventures` | built in `app/headless`, [31][p31]; `app/desktop` planned |
 
 No cast anywhere: a `Table` is made by generic code that still knows the types. **The UI sees only `Session`.** What
 it shows of a system's state (a character sheet, the board) has to be a member of `Session` that the system fills
@@ -1292,12 +1314,12 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `fixtures/system-d6` | [`fixtures.d6`](classes/fixtures/system-d6/fixtures.d6.md) |
-| `fixtures/system-d6-files` | [`fixtures.d6.json`](classes/fixtures/system-d6-files/fixtures.d6.json.md), [`fixtures.d6.yaml`](classes/fixtures/system-d6-files/fixtures.d6.yaml.md) |
+| `fixtures/system-d6-files` | [`fixtures.d6.save`](classes/fixtures/system-d6-files/fixtures.d6.save.md), [`fixtures.d6.yaml`](classes/fixtures/system-d6-files/fixtures.d6.yaml.md) |
 | `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.check`](classes/plugins/dnd/dnd.check.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.system`](classes/plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
-| `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.system`](classes/adapters/output/save/save.system.md) |
+| `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
 <!-- end generated: index -->
 
@@ -2255,32 +2277,59 @@ classDiagram
 
 ### 5.6 Saves: the format and the store
 
+`adapters/output/save`, built (slice [32][p32]): `StoredSaves` lays a save out as records in no encoding (whose run
+it is, and its log), `Stored` the values they hold and `Fields` their reader; the rule system's own state, frames,
+resumes, effects and events go through the `SystemRecords` it implements, each of its things a `Kinded` name and
+fields, namespaced with its id, and read back from the `Fields` of the record it was stored as.
 `adapters/output/save-json`, built (slice [28][p28]): `JsonSaveFormat`, the application's `SaveFormat` for one rule
-system, writes a save as JSON (its format version, whose run it is, and its log) and reads one back or gives the
-`SaveFlaw` that leaves the text unreadable; the rule system's own state, frames, resumes, effects and events go
-through the `SystemJson` it implements, each of its things a `Kinded` name and fields, namespaced with its id, and
-read back from the `Fields` of the object it was written as. `FileSaveStore`, the application's `SaveStore` on the
+system, writes those records as JSON after its format version and reads one back or gives the `SaveFlaw` that leaves
+the text unreadable. `FileSaveStore`, the application's `SaveStore` on the
 JVM, keeps each save as a file in its adventure's folder and replaces it whole.
 
 <!-- generated: saves -->
 ```mermaid
 classDiagram
     class `Fields` {
-        ~fields(key: String, read: Function1#lt;Fields, T#gt;) T
-        +longWholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Long#gt;
-        ~objects(key: String, read: Function1#lt;Fields, T#gt;) List#lt;T#gt;
+        +list(key: String, item: Fields.Item#lt;T#gt;) List#lt;T#gt;
+        +listOrNull(key: String, item: Fields.Item#lt;T#gt;) List#lt;T#gt;?
+        +longWhole(key: String) Long
+        +longWholeOrNull(key: String) Long?
+        +map(key: String, name: Function1#lt;String, K?#gt;, item: Fields.Item#lt;T#gt;) Map#lt;K, T#gt;
+        +mapOrNull(key: String, name: Function1#lt;String, K?#gt;, item: Fields.Item#lt;T#gt;) Map#lt;K, T#gt;?
         ~ofKind(read: Function1#lt;String, T?#gt;) T
-        ~text(key: String) String
-        ~texts(key: String, name: Function1#lt;String, K?#gt;, read: Function1#lt;String, T?#gt;) Map#lt;K, T#gt;
-        ~top(json: JsonElement, read: Function1#lt;Fields, T#gt;)$ T
-        ~truth(key: String) Boolean
-        ~truths(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Boolean#gt;
+        +read(record: Stored.Record, read: Function1#lt;Fields, T#gt;)$ Fields.Read#lt;T#gt;
+        +record(key: String, read: Function1#lt;Fields, T#gt;) T
+        +recordOrNull(key: String, read: Function1#lt;Fields, T#gt;) T?
+        +text(key: String) String
+        +textOrNull(key: String) String?
+        +truth(key: String) Boolean
+        +truthOrNull(key: String) Boolean?
         +value(key: String, read: Function1#lt;String, T?#gt;) T
-        ~valueOrNull(key: String, read: Function1#lt;String, T?#gt;) T?
-        +values(key: String, read: Function1#lt;String, T?#gt;) List#lt;T#gt;
+        +valueOrNull(key: String, read: Function1#lt;String, T?#gt;) T?
         +whole(key: String) Int
-        ~wholeAsWritten(key: String) String
-        ~wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
+        +wholeOrNull(key: String) Int?
+    }
+    class `Fields.Item`~out T~ {
+        +list(item: Fields.Item#lt;T#gt;)$ Fields.Item#lt;List#lt;T#gt;#gt;
+        +longWhole: Fields.Item#lt;Long#gt;$
+        +map(name: Function1#lt;String, K?#gt;, item: Fields.Item#lt;T#gt;)$ Fields.Item#lt;Map#lt;K, T#gt;#gt;
+        ~read(stored: Stored?, at: String) T
+        +record(read: Function1#lt;Fields, T#gt;)$ Fields.Item#lt;T#gt;
+        +text: Fields.Item#lt;String#gt;$
+        +truth: Fields.Item#lt;Boolean#gt;$
+        +value(read: Function1#lt;String, T?#gt;)$ Fields.Item#lt;T#gt;
+        +whole: Fields.Item#lt;Int#gt;$
+    }
+    class `Fields.Read`~out T~ {
+        <<sealed interface>>
+    }
+    class `Fields.Read.Refused` {
+        <<data>>
+        +flaw: SaveFlaw
+    }
+    class `Fields.Read.Value`~out T~ {
+        <<data>>
+        +value: T
     }
     class `FileSaveStore` {
         +read(name: SaveName) SaveStore.Read
@@ -2292,8 +2341,8 @@ classDiagram
     }
     class `Kinded` {
         <<data>>
-        +fields: JsonObject
-        +invoke(name: String, fields: Map#lt;String, JsonElement#gt;)$ Kinded
+        +fields: Stored.Record
+        +invoke(name: String, fields: Map#lt;String, Stored#gt;)$ Kinded
         +name: String
     }
     class `SaveFlaw` {
@@ -2383,7 +2432,38 @@ classDiagram
         <<value>>
         +text: String
     }
-    class `SystemJson`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
+    class `Stored` {
+        <<sealed interface>>
+    }
+    class `Stored.Listed` {
+        +items: List#lt;Stored#gt;
+    }
+    class `Stored.None` {
+        <<data object>>
+    }
+    class `Stored.Record` {
+        +fields: Map#lt;String, Stored#gt;
+    }
+    class `Stored.Text` {
+        <<data>>
+        +text: String
+    }
+    class `Stored.Truth` {
+        <<data>>
+        +truth: Boolean
+    }
+    class `Stored.Unreadable` {
+        <<data object>>
+    }
+    class `Stored.Whole` {
+        <<data>>
+        +whole: Long
+    }
+    class `StoredSaves`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
+        +read(record: Stored.Record) SaveFormat.Read#lt;S, F, R, E, V#gt;
+        +write(save: Save#lt;S, F, R, E, V#gt;) Stored.Record
+    }
+    class `SystemRecords`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
         +readEffect(name: String, fields: Fields)* E?
         +readEvent(name: String, fields: Fields)* V?
@@ -2395,8 +2475,10 @@ classDiagram
         +writeEvent(event: V)* Kinded
         +writeFrame(frame: F)* Kinded
         +writeResume(resume: R)* Kinded
-        +writeState(state: S)* JsonObject
+        +writeState(state: S)* Stored.Record
     }
+    `Fields.Read` <|.. `Fields.Read.Refused` : Fields.Read#lt;Nothing#gt;
+    `Fields.Read` <|.. `Fields.Read.Value` : Fields.Read#lt;T#gt;
     `SaveFlaw` <|.. `SaveFlaw.AnotherSystem`
     `SaveFlaw` <|.. `SaveFlaw.Garbled`
     `SaveFlaw` <|.. `SaveFlaw.Malformed`
@@ -2413,9 +2495,23 @@ classDiagram
     `Saved` <|.. `Saved.Kept`
     `Saved` <|.. `Saved.NameTooLong`
     `Saved` <|.. `Saved.NotKept`
-    `JsonSaveFormat` --> `SystemJson` : system
+    `Stored` <|.. `Stored.Listed`
+    `Stored` <|.. `Stored.None`
+    `Stored` <|.. `Stored.Record`
+    `Stored` <|.. `Stored.Text`
+    `Stored` <|.. `Stored.Truth`
+    `Stored` <|.. `Stored.Unreadable`
+    `Stored` <|.. `Stored.Whole`
+    `Fields.Item` --> `Stored` : reading
+    `Fields.Read.Refused` --> `SaveFlaw` : flaw
+    `Fields` --> `Stored.Record` : record
+    `JsonSaveFormat` --> `StoredSaves` : saves
+    `Kinded` --> `Stored.Record` : fields
     `SaveFormat.Read.Unreadable` --> `SaveFlaw` : flaw
     `SaveStore.Read.Found` --> `SavedText` : text
+    `Stored.Listed` --> `Stored` : items
+    `Stored.Record` --> `Stored` : fields
+    `StoredSaves` --> `SystemRecords` : system
 ```
 <!-- end generated: saves -->
 
@@ -2860,7 +2956,7 @@ What the steps rest on:
   words, `Step.Refused.said` ([22][p22]); `Game.save`, `SaveFormat`, `Table.load` and `Loaded`, `SaveStore`,
   `SaveRun` and `LoadRun`, which opens the adventure a save's name gives and refuses one of another adventure
   ([23][p23]); opening a run from content folders, `YamlContentSource` ([26][p26], 26b); the JSON format and the file
-  store, `JsonSaveFormat` with a system's `SystemJson` and `FileSaveStore` ([28][p28]); the random bot, `RandomBot`,
+  store, `JsonSaveFormat` with a system's `SystemRecords` (`SystemJson` before [32][p32]) and `FileSaveStore` ([28][p28]); the random bot, `RandomBot`,
   which answers with an option its own dice draw and compares `ReplayRun`'s session with its own ([30][p30]).
 - **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
   whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
@@ -2875,11 +2971,12 @@ only writer of D&D slices D13 to D28.
 | Track | Owns | Branch | Tracker |
 |---|---|---|---|
 | Engine, on this Mac | `domain/*`, `application`, `adapters/*`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
-| D&D | `plugins/dnd` and `adapters/output/dnd-files` (D29b, D29c). The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
+| D&D | `plugins/dnd`, `adapters/output/dnd-files` (D29b) and `plugins/dnd-save` (D29c). The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
 | UI, when it starts | `adapters/input/ui-*`, `app/desktop` | not yet | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
 The D&D file adapter ([D&D 5.2][dyaml]) is a module under `adapters/` that names D&D classes, so "the engine owns
-`adapters/*`" does not cover it: `adapters/output/dnd-files` is the D&D track's, built in slices D29b and D29c.
+`adapters/*`" does not cover it: `adapters/output/dnd-files` is the D&D track's, built in slice D29b. D&D's save
+module, `plugins/dnd-save` (slice D29c), sits beside `plugins/dnd` on `adapters/output/save` alone (slice 32).
 
 ### 7.1 Shared hot spots
 
@@ -2943,11 +3040,13 @@ Decisions the owner has open, each built or planned on its recommendation until 
 Gaps in the plans, with no issue yet:
 
 - The UI module's name under `adapters/input/` (`ui-compose` or `compose-ui`).
-- Settled by D29a's plan: the D&D file adapter is `adapters/output/dnd-files`, the D&D track's, with D&D's
-  `SystemJson` in it (D29c).
+- Settled by D29a's plan and slice 32: the D&D file adapter is `adapters/output/dnd-files`, holding only `DndFiles`
+  (D29b), and D&D's `SystemRecords` (`DndRecords`, D29c) is in a D&D save module, `plugins/dnd-save`, on
+  `adapters/output/save` alone. Both are the D&D track's.
 - Settled by slice 31: the module dependencies of `app/headless`, the application, both file adapters, both drivers
-  and `fixtures/system-d6-files` (section 3). Settled by slice 28: `fixtures/system-d6-files` has an `api`
-  dependency on `adapters/output/save-json`, whose `SystemJson` its `D6Json` implements.
+  and `fixtures/system-d6-files` (section 3). Settled by slice 32: `fixtures/system-d6-files` has an `api`
+  dependency on `adapters/output/save`, whose `SystemRecords` its `D6Records` implements, and on `save-json` in its
+  tests only.
 - How the planned packages of the adapters depend on each other.
 - Settled by slice 22: an option becomes `Input.Answer(the pending decision's id, option)`, and `BoundSession` holds
   the log, the state, the decision the turn stopped on and what the last input told. Settled by slice 20: a decision

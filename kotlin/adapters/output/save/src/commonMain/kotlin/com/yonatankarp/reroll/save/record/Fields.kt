@@ -51,6 +51,12 @@ class Fields internal constructor(private val record: Stored.Record, private val
     fun <K, T> mapOrNull(key: String, name: (String) -> K?, item: Item<T>): Map<K, T>? =
         fieldOrNull(key, Item.map(name, item))
 
+    /** What this record reads as by [read] for the kind it names, which gives none for a kind it does not know. */
+    internal fun <T> ofKind(read: (String) -> T?): T {
+        val kind = text(KIND)
+        return read(kind) ?: throw Flawed(SaveFlaw.UnknownKind(at, kind))
+    }
+
     private fun <T> field(key: String, item: Item<T>): T = item.read(record.fields[key], "$at.$key")
 
     private fun <T> fieldOrNull(key: String, item: Item<T>): T? =
