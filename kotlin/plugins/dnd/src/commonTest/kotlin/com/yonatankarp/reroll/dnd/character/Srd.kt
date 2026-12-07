@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
+import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
@@ -115,8 +116,10 @@ val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),
     armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
 )
+/** The Wizard, granting Arcane Recovery at level 1. Ritual Adept, Scholar and the subclass feature play nothing yet. */
 val WIZARD = characterClass(
     "srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER), spellcasting = Intelligence,
+    grants = mapOf(Level.of(1) to listOf(ARCANE_RECOVERY)),
 )
 val PALADIN = characterClass(
     "srd52:class/paladin", D10, setOf(Wisdom, Charisma), byLevel(HALF_CASTER),

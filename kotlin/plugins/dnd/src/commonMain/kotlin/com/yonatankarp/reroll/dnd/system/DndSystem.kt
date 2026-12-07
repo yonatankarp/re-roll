@@ -260,6 +260,10 @@ class DndSystem(private val rulebook: Rulebook) :
             val played = state.masteryHit(frame.attacker, frame.action, frame.target, frame.dealt, rulebook, dice)
             SystemResult(events = played.events.map { Occurrence.Own(it) }, next = played.next.map { Next.Run(it) })
         }
+        is DndFrame.ApplyMiss -> SystemResult(
+            events = state.missDealt(frame.attacker, frame.action, frame.target, rulebook, dice),
+            next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
+        )
         is DndFrame.MasteryMiss -> {
             val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook)
             if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
@@ -456,13 +460,18 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         val attacker = state.actors.getValue(frame.attacker)
         if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
-            // A miss with a mastered weapon is followed by its mastery, as Graze's.
+            // A miss still deals what Potent Cantrip gives, then a mastered weapon's mastery follows, as Graze's.
+            val halved = if (attacker.halvesItsMiss(frame.action)) {
+                listOf(Next.Run(DndFrame.ApplyMiss(frame.attacker, frame.action, rolled.target)))
+            } else {
+                emptyList()
+            }
             val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
                 listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, rolled.target)))
             } else {
                 emptyList()
             }
-            return SystemResult(events = spent, next = mastery)
+            return SystemResult(events = spent, next = halved + mastery)
         }
         // Asked whether to reroll, nothing the roll would spend is spent yet.
         // The reroll is at whoever the attack went to, which may not be the creature first aimed at.

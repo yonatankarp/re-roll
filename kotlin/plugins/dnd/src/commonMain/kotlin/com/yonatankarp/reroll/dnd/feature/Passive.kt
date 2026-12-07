@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
 
 /** Something a feature does all the time, without being used. */
@@ -62,4 +63,14 @@ sealed interface Passive {
 
     /** A Climb Speed equal to its Speed, as Second-Story Work gives. */
     data object ClimbSpeed : Passive
+
+    /**
+     * As a Short Rest ends, spent spell slots of level 5 or lower come back, the highest first, while their levels add
+     * up to no more than [budget], for a use of the feature counted in [pool], as Arcane Recovery's half the Wizard
+     * level rounded up. The use is kept when no slot comes back.
+     */
+    class SlotRecovery(val budget: Formula, val pool: Pool) : Passive
+
+    /** A cantrip's spell attack that misses still deals half its damage, as the Evoker's Potent Cantrip. */
+    data object PotentCantrip : Passive
 }

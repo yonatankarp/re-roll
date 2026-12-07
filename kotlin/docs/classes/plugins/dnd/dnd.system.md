@@ -79,6 +79,12 @@ classDiagram
         +target: ActorId
         +withoutModifier: Boolean
     }
+    class `DndFrame.ApplyMiss` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
+    }
     class `DndFrame.AttackRoll` {
         <<data>>
         +action: KnownAction.Id
@@ -634,6 +640,7 @@ classDiagram
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.LowestHitPoints`
     `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.ApplyHit`
+    `DndFrame` <|.. `DndFrame.ApplyMiss`
     `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`

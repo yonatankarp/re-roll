@@ -109,6 +109,12 @@ fun fighterPregenAsThief() = buildOf(
     listOf(FIGHTER_LEVEL_1, level(ROGUE), level(ROGUE), level(ROGUE, subclass(THIEF))),
 )
 
+/** The fighter pregen's first level, then a Wizard level. */
+fun fighterPregenThenWizard() = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+    listOf(FIGHTER_LEVEL_1, level(WIZARD)),
+)
+
 /** The rogue pregen at level 3, answering the Thief at its third Rogue level. */
 fun thiefPregen() = buildOf(
     abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
@@ -160,6 +166,21 @@ fun wizardPregen(count: Int) = buildOf(
             wizardFirstLevel,
             level(WIZARD, expertise(Arcana)),
             level(WIZARD, spells(ACID_ARROW)),
+            level(WIZARD, increase(Strength to 2)),
+            level(WIZARD),
+        ),
+    ),
+)
+
+/** The wizard pregen up to level 5, as [wizardPregen], answering [subclass] at its third level. */
+fun wizardPregenWith(subclass: Subclass, count: Int) = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    upTo(
+        count,
+        listOf(
+            wizardFirstLevel,
+            level(WIZARD, expertise(Arcana)),
+            level(WIZARD, spells(ACID_ARROW), subclass(subclass)),
             level(WIZARD, increase(Strength to 2)),
             level(WIZARD),
         ),

@@ -83,6 +83,9 @@ classDiagram
     class `Passive.JumpsByDexterity` {
         <<data object>>
     }
+    class `Passive.PotentCantrip` {
+        <<data object>>
+    }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
     }
@@ -93,6 +96,10 @@ classDiagram
     }
     class `Passive.SavageAttacker` {
         <<data object>>
+    }
+    class `Passive.SlotRecovery` {
+        +budget: Formula
+        +pool: Pool
     }
     class `Passive.SneakAttack` {
         +dice: Amount.Rolled
@@ -118,9 +125,11 @@ classDiagram
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
+    `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.SavageAttacker`
+    `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
@@ -132,4 +141,5 @@ classDiagram
     `Feature` *-- `Feature.Uses` : uses
     `Feature` --> `Passive` : passives
     `Passive.RescuedCheck` --> `Pool` : pool
+    `Passive.SlotRecovery` --> `Pool` : pool
 ```

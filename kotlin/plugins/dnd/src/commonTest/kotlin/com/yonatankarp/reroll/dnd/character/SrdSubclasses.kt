@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
 import com.yonatankarp.reroll.dnd.feature.featureId
@@ -42,3 +43,6 @@ val SECOND_STORY_WORK = Feature(
 
 /** The Rogue's Thief: Second-Story Work at level 3. Fast Hands changes nothing the rules play yet. */
 val THIEF = Subclass(mapOf(Level.of(3) to listOf(SECOND_STORY_WORK)))
+
+/** The Wizard's Evoker: Potent Cantrip at level 3. Evocation Savant changes nothing the rules play. */
+val EVOKER = Subclass(mapOf(Level.of(3) to listOf(POTENT_CANTRIP)))

@@ -85,6 +85,9 @@ sealed interface DndFrame : SystemFrame {
     /** [attacker] keeps its miss at [target]. */
     data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
 
+    /** What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip gives. */
+    data class ApplyMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+
     /** What [attacker]'s miss with its [action] at [target] does by its mastery. */
     data class MasteryMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 

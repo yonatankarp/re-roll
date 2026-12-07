@@ -175,6 +175,7 @@ class CharacterBuild private constructor(
             is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
             is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
+            is Passive.SlotRecovery, Passive.PotentCantrip,
             is Passive.Darkvision,
             -> 0
             Passive.ProficiencyToInitiative -> proficiency

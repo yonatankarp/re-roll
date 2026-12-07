@@ -3433,6 +3433,55 @@ Owed by later slices (from D24b):
   height (the first map with heights).
 - D25: the subclass answer as a level-up choice; Cunning Strike and Uncanny Dodge at level 5.
 
+Deviations (D24d as built, the wizard through level 3, in worktree re-roll-dnd-d13; oracle `oracle-dnd-d24d.ts`/`.out` run
+from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24d.py`, outputs `mutate-dnd-d24d-1.full` to `-3.full`):
+- What srd52 grants the wizard at levels 1 to 3 and what each plays as: Spellcasting (no passive; slots since D9b), Ritual
+  Adept (`ritualAdept`), Arcane Recovery (`slotRecovery` and its `arcane-recovery` resource), Scholar at 2 (the
+  `Expertise(Arcana)` answer, played since D9b's fixtures), the Wizard Subclass feature at 3 (nothing), and the Evoker's
+  Evocation Savant (nothing: the spellbook is the whole list) and Potent Cantrip (`potentCantrip`). The test fixtures'
+  Wizard grants Arcane Recovery at level 1, and `EVOKER` grants Potent Cantrip at 3; the rest are left out, as D24a left
+  out Fighting Style. `wizardPregen` keeps no subclass answer (the earlier oracles built wizard 3 without one);
+  `wizardPregenWith(EVOKER, n)` answers it.
+- Built: `Passive.SlotRecovery(budget, pool)` and `Passive.PotentCantrip`; `system/SlotRecovery.kt` and
+  `system/PotentCantrip.kt`; the frame `DndFrame.ApplyMiss(attacker, action, target)`.
+- Arcane Recovery (owed by D17a and D23): as a Short Rest ends, after the features' recharges (TS `recovered`, then
+  `recoverSlots`), each living member with a recovering feature whose use is left gets back spent slots from level 5 down
+  to 1, as many of a level as fit, while their levels add up to no more than half its Wizard level rounded up; the use is
+  spent only when a slot came back. The use comes back on a Long Rest. What is left spent goes in `Rested`, so no new
+  event. A companion wizard recovers on the party's rest as the player does: TS recovers for every member in
+  `runFinishRest` with the slots picked for them (its "highest that fit" shortcut), so nothing goes through the party
+  policy and no decision is asked.
+- Potent Cantrip: an attack roll that misses with a cantrip by a creature with the passive is followed, before any
+  mastery, by `ApplyMiss`, which rolls the cantrip's damage at its tier as a hit would (no Critical), halves each damage
+  rounded down, deals it as a hit's damage is dealt (defences, the party's share, downed or defeated), then asks whether
+  the fight is over. A half of 0 deals nothing. A weapon or a levelled spell (the cleric-evoker's Guiding Bolt) deals
+  nothing on a miss. The player with Heroic Inspiration is asked first; keeping the miss deals nothing (TS's
+  `runInspiration` declined queues no miss frames), and a reroll that misses again deals the half. TS's tactics
+  (`worth.ts`) never read `missDamage`, so the threat and the party's choices are unchanged.
+- Deliberate differences and choices:
+  - Ritual Adept is not played: TS reads it only between fights, in camp casting (`camp.ts` `ritualsOnHand`), which
+    Kotlin does not have; a spell has no ritual tag yet either.
+  - The half on a successful save (a save cantrip's `onSuccessDamage` none becoming half) is not played: no wizard
+    cantrip through level 3 makes a save, and save damage is being reworked by D21d. A Cleric/Evoker's Sacred Flame would
+    reach it.
+  - The slots looked at are levels 5 down to 1, not up to the number of slot levels the character has (TS
+    `min(5, slots.length)`): a slot of a level the character has none of is never spent, so the two agree.
+  - `ApplyMiss` deals to the target as it is, with no check that it is dead (TS returns early): a target just missed
+    can't be dead.
+- Tests: 33 new in `ArcaneRecoveryTest` (20), `PotentCantripTest` (7) and `PotentCantripWhichMissesTest` (6), every value
+  from the oracle. `ChooseCharacterTest`'s exhaustive `when` lists the new frame. No earlier test changed: no wizard test
+  rested with a slot spent, and none missed with an Evoker.
+- Mutation: 29 mutants against D24d's own test classes, the control (D22's resale rounding) surviving and 28 killed, two
+  after new tests (recovery from what was spent before the recharges: a fighter-wizard's Second Wind; the half queued
+  before the reroll is asked). One survives, explained: recovering after a Long Rest too, which leaves no slot spent.
+
+Owed by later slices (from D24d):
+- Camp casting (S10 `sceneActions`, D-late): Ritual Adept's rituals cast from the list without a slot.
+- D21d's integration: Potent Cantrip's half on a successful save, and the Concentration save of a creature the half hurts.
+- The slice that plays Acid Arrow's own half on a miss (D35, miss riders): it can share `ApplyMiss`.
+- D25: the subclass answer as a level-up choice; Memorize Spell at level 5. D44: Sculpt Spells (`sculptor`) and the
+  Evoker's later features.
+
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
 as decisions (the choice kinds levels 2 and 3 of the four SRD classes ask), companions levelling by policy.
