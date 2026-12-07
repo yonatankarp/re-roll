@@ -77,8 +77,8 @@ Private content packs are read the same way as shipped ones and are never named 
 flowchart TB
     player["Player<br/>person"]
     desktop["Desktop app<br/>Compose Multiplatform · planned<br/>shows the scene and the decision, takes the answer"]
-    headless["Headless runner and bot<br/>JVM program · planned, its bot built<br/>plays adventures with no screen, to test them"]
-    blackbox["Black-box runner<br/>JVM test · planned<br/>replays the recorded cases, compares each screen"]
+    headless["Headless game and bot<br/>JVM program · built<br/>d6 wired; the bot's command line plays adventures with no screen, to test them"]
+    blackbox["Black-box runner<br/>JVM test · built<br/>replays the recorded d6 cases, compares each screen"]
     cases["Black-box cases<br/>JSON in testing/blackbox · recorded<br/>commands and the screens the old game showed"]
     core["Game core<br/>Kotlin library in each app · partly built<br/>rules, story, the turn and the use cases (playing and saves built)"]
     content["Content folders<br/>rules/ and adventures/ under each root · read<br/>manifests, entries and adventures read; a run of an adventure opened"]
@@ -93,14 +93,14 @@ flowchart TB
     core -->|"SaveStore"| store
 
     classDef planned stroke-dasharray: 5 5
-    class desktop,headless,blackbox planned
+    class desktop planned
 ```
 
 | Container | Status | From |
 |---|---|---|
 | Desktop app | planned, not yet sliced | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
-| Headless runner and bot | the bot built (slice 30, `adapters/input/bot`: `RandomBot`, `NumberedSeeds`); the program that wires it, milestone A, planned | [30][p30], [31][p31] |
-| Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
+| Headless game and bot | built: the bot (slice 30, `adapters/input/bot`: `RandomBot`, `NumberedSeeds`) and its command line (slice 31, `BotCommandLine`), wired for d6 by `app/headless`, whose `main` is `./gradlew :app:headless:bot`; a harness that never ships. Milestone A reached (slice 31) | [30][p30], [31][p31] |
+| Black-box runner | built (slice 31): a JVM test of `app/headless` that plays each d6 case through `adapters/input/blackbox`'s `BlackBox` and compares every screen; D30 runs the D&D `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
 | Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`) | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
@@ -125,7 +125,8 @@ flowchart BT
     subgraph layer_adapters["Adapters"]
         yaml["adapters/output/content-yaml<br/>module · built<br/>scans plugin roots, reads manifests, content entries and adventures, and opens a run of an adventure"]
         json["adapters/output/save-json<br/>module · built<br/>the save format, JSON through a rule system's SystemJson, and the file store"]
-        bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports"]
+        bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
+        bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["adapters/input/ui-compose<br/>module · planned<br/>the Compose UI, a driver of use cases"]
         dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
     end
@@ -137,7 +138,7 @@ flowchart BT
         d6files["fixtures/system-d6-files<br/>module · built<br/>d6 read from YAML and written to JSON"]
     end
     subgraph layer_apps["Apps"]
-        headless["app/headless<br/>module · planned<br/>composition root for milestone A"]
+        headless["app/headless<br/>module · built<br/>composition root for milestone A: d6 wired, the bot's main, the black-box runner"]
         desktop["app/desktop<br/>module · planned<br/>composition root of the desktop app"]
     end
 
@@ -173,17 +174,26 @@ flowchart BT
     d6files -.->|"tests only"| bot
     dndyaml -.-> dnd
     dndyaml -.-> yaml
-    headless -.->|"wires"| yaml
-    headless -.->|"wires"| json
-    headless -.->|"wires"| bot
-    headless -.->|"wires"| d6files
+    bbx --> app
+    bbx --> run
+    bbx --> story
+    bbx --> kernel
+    headless --> yaml
+    headless --> json
+    headless --> bot
+    headless --> bbx
+    headless --> d6files
+    headless --> d6
+    headless --> app
+    headless --> run
+    headless --> kernel
     desktop -.->|"wires"| ui
 
     classDef planned stroke-dasharray: 5 5
-    class ui,dndyaml,headless,desktop planned
+    class ui,dndyaml,desktop planned
 ```
 
-The twenty-three solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test
+The thirty-six solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test
 dependencies in `domain/story`'s, `domain/run`'s, `application`'s, `adapters/output/content-yaml`'s and
 `fixtures/system-d6-files`' build files (the last plays the d6 packs at the application's `BoundTable`, saves and
 loads them through its `SaveRun` and `LoadRun`, and has the random bot play them, its runs compared with those
@@ -201,7 +211,8 @@ edges of main code, and are outside the derived graph.
 | `adapters/output/save-json` | built (slice 28): `json.save`, `JsonSaveFormat`, the application's `SaveFormat` for one rule system, with kotlinx-serialization-json's tree (no compiler plugin), the rule system's own things through the `SystemJson` it implements; `json.store`, `FileSaveStore`, the application's `SaveStore` as files, on the JVM. `api` on `application` and on the JSON library, whose tree is part of `SystemJson`; it reads the application's ports alone | [28][p28] |
 | `adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`), and `NumberedSeeds`, the application's `SeedSource`; `api` on `application`; it reads the application's ports alone, and the kernel's dice for its own | [30][p30] |
 | `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.json` (slice 28, which took slice 29 whole), `D6Json`, d6's `SystemJson`; `api` on `fixtures/system-d6`, `adapters/output/content-yaml` and `adapters/output/save-json` | [27][p27], [28][p28] |
-| `app/headless` | planned, slice 31: installs d6, a `YamlContentSource` with `D6Files` whose tables are `BoundTable`s with `JsonSaveFormat(D6Json)`, and runs the bot. The slice lists no Gradle dependencies; the arrows above are what it wires | [31][p31] |
+| `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application`; it reads the application's ports alone | [31][p31] |
+| `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` will not depend on a fixture | [31][p31] |
 | D&D file adapter | planned by the D&D plan, "e.g. `adapters/dnd-yaml`" (under `adapters/output/` now), depending on `plugins/dnd` and the YAML adapter. Its name, its owner and a D&D `SystemJson` are not planned anywhere yet | [D&D 5.2][dyaml] |
 | `adapters/input/ui-compose`, `app/desktop` | planned, not sliced. The UI module's name under `adapters/input/` is open: `ui-compose` in #239, `compose-ui` in the Later list | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 
@@ -218,6 +229,9 @@ modules that depend on each other. `kotlin/tools/architecture` names the layers 
 ```mermaid
 flowchart BT
     subgraph layer_adapters["Adapters"]
+        subgraph module_adapters_input_blackbox["The black box: a case's commands played — adapters/input/blackbox"]
+            package_blackbox["blackbox"]
+        end
         subgraph module_adapters_input_bot["The random bot — adapters/input/bot"]
             package_bot["bot"]
         end
@@ -236,6 +250,11 @@ flowchart BT
         subgraph module_adapters_output_save_json["Saves written as JSON files — adapters/output/save-json"]
             package_json_save["save"]
             package_json_store["store"]
+        end
+    end
+    subgraph layer_app["Apps"]
+        subgraph module_app_headless["The headless game: d6 wired, the bot's command line — app/headless"]
+            package_headless["headless"]
         end
     end
     subgraph layer_application["Application"]
@@ -336,6 +355,10 @@ flowchart BT
             package_fixtures_d6_yaml["d6.yaml"]
         end
     end
+    module_adapters_input_blackbox --> module_application
+    module_adapters_input_blackbox --> module_domain_kernel
+    module_adapters_input_blackbox --> module_domain_run
+    module_adapters_input_blackbox --> module_domain_story
     module_adapters_input_bot --> module_application
     module_adapters_input_bot --> module_domain_kernel
     module_adapters_input_bot --> module_domain_run
@@ -347,6 +370,15 @@ flowchart BT
     module_adapters_output_save_json --> module_domain_kernel
     module_adapters_output_save_json --> module_domain_run
     module_adapters_output_save_json --> module_domain_story
+    module_app_headless --> module_adapters_input_blackbox
+    module_app_headless --> module_adapters_input_bot
+    module_app_headless --> module_adapters_output_content_yaml
+    module_app_headless --> module_adapters_output_save_json
+    module_app_headless --> module_application
+    module_app_headless --> module_domain_kernel
+    module_app_headless --> module_domain_run
+    module_app_headless --> module_fixtures_system_d6
+    module_app_headless --> module_fixtures_system_d6_files
     module_application --> module_domain_kernel
     module_application --> module_domain_run
     module_application --> module_domain_story
@@ -657,6 +689,23 @@ run's seed, which no port gives (a recorded exception to "a driver reads the por
 |---|---|---|
 | `bot` | `application.port.input.content`, `application.port.input.play`, `application.port.output` | `run.start`, `run.turn`; `story.scene`, `story.state`; `kernel.content`, `kernel.dice`, `kernel.plugin` |
 
+`bot` also holds `BotCommandLine` (slice 31), the old command line's `[runs] [adventure] [--seed-prefix=<prefix>]`
+over `ListAdventures` and the bot, its report written with kotlinx-serialization-json's tree for the endings.
+
+`adapters/input/blackbox`'s package (built, slice 31), the second driving adapter's. `blackbox` speaks the black-box
+contract: `BlackBox` plays a case's `Command`s through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives
+each as `Played`, a `Screen` the player can observe and the `Refusal` met. It reads the application's ports alone,
+and of the domain only the vocabulary they are written in:
+
+| Package | Application packages | Run, story and kernel packages |
+|---|---|---|
+| `blackbox` | `application.port.input.content`, `application.port.input.play`, `application.port.input.save` | `run.start`; `story.state`; `kernel.actor`, `kernel.decision`, `kernel.plugin`, `kernel.system` |
+
+`app/headless`'s package (built, slice 31), the composition root. `headless` is the one package that reads
+`application.usecase`, the adapters and a rule system together: it names each `…Service`, `YamlContentSource`,
+`BoundTable`, `JsonSaveFormat`, `FileSaveStore`, `D6System`, `D6Files` and `D6Json`, and hands the drivers the use
+cases.
+
 ### 3.7 The derived edges, as a baseline
 
 Generated from the main sources of every module in `kotlin/settings.gradle.kts` (section 3.1); the diagrams above
@@ -664,7 +713,11 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json, application, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files
+modules: adapters/input/blackbox, adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json, app/headless, application, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files
+module: adapters/input/blackbox -> application
+module: adapters/input/blackbox -> domain/kernel
+module: adapters/input/blackbox -> domain/run
+module: adapters/input/blackbox -> domain/story
 module: adapters/input/bot -> application
 module: adapters/input/bot -> domain/kernel
 module: adapters/input/bot -> domain/run
@@ -676,6 +729,15 @@ module: adapters/output/save-json -> application
 module: adapters/output/save-json -> domain/kernel
 module: adapters/output/save-json -> domain/run
 module: adapters/output/save-json -> domain/story
+module: app/headless -> adapters/input/blackbox
+module: app/headless -> adapters/input/bot
+module: app/headless -> adapters/output/content-yaml
+module: app/headless -> adapters/output/save-json
+module: app/headless -> application
+module: app/headless -> domain/kernel
+module: app/headless -> domain/run
+module: app/headless -> fixtures/system-d6
+module: app/headless -> fixtures/system-d6-files
 module: application -> domain/kernel
 module: application -> domain/run
 module: application -> domain/story
@@ -698,12 +760,17 @@ application.usecase -> application.port.input.content, application.port.input.pl
                        application.port.output, kernel.check, kernel.decision, kernel.encounter, kernel.event,
                        kernel.frame, kernel.plugin, kernel.system, run.log, run.start, run.state, run.turn, story.scene,
                        story.state
+blackbox -> application.port.input.content, application.port.input.play, application.port.input.save, kernel.actor,
+            kernel.decision, kernel.plugin, kernel.system, run.start, story.state
 bot -> application.port.input.content, application.port.input.play, application.port.output, kernel.content, kernel.dice,
        kernel.plugin, run.start, run.turn, story.scene, story.state
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
 fixtures.d6.json -> fixtures.d6, json.save, kernel.actor, kernel.content, kernel.encounter, kernel.plugin
 fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin
+headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.json, fixtures.d6.yaml,
+            json.save, json.store, kernel.check, kernel.content, kernel.decision, kernel.encounter, kernel.event,
+            kernel.frame, kernel.system, run.start, run.state, yaml.adventure, yaml.content, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.actor, kernel.check, kernel.decision,
              kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start,
              run.state, run.turn, story.frame, story.scene, story.state
@@ -772,7 +839,7 @@ cycles: none (packages), none (modules)
 ## 4. Ports and adapters
 
 Two sides. On the left, the driving side: the adapters that drive the game (`adapters/input`: the random bot built,
-slice 30) call the driving ports, `application.port.input`, one interface per use case, and nothing below them. On the right, the driven
+slice 30, and the black box, slice 31) call the driving ports, `application.port.input`, one interface per use case, and nothing below them. On the right, the driven
 side: the use cases (`application.usecase`) need the driven ports, `application.port.output`, which the driven
 adapters (`adapters/output`) implement. A rule system plugs in through the kernel's seam, `GameSystem`, and the story
 reaches it only through its own port, `Rules`, which the run implements over the seam.
@@ -780,11 +847,11 @@ reaches it only through its own port, `Rules`, which the run implements over the
 ```mermaid
 flowchart LR
     subgraph drivers["Driving adapters · adapters/input"]
-        botd["RandomBot<br/>adapters/input/bot · built<br/>plays runs at random, plays each again, reports"]
+        botd["RandomBot and BotCommandLine<br/>adapters/input/bot · built<br/>plays runs at random, plays each again, reports"]
         uid["adapters/input/ui-compose<br/>driver · planned<br/>the player's screens"]
-        bbd["black-box adapter<br/>driver · planned<br/>speaks the black-box contract: commands in, observable screens out"]
-        bbr["black-box runner<br/>test · planned<br/>replays each recorded case through the adapter"]
-        root["app/headless<br/>composition root · planned<br/>one line a system binds its eight types"]
+        bbd["BlackBox<br/>adapters/input/blackbox · built<br/>speaks the black-box contract: commands in, observable screens out"]
+        bbr["black-box runner<br/>app/headless test · built<br/>replays each recorded d6 case through the adapter"]
+        root["app/headless<br/>composition root · built<br/>one line a system binds its eight types"]
     end
     subgraph inports["Driving ports · application.port.input · built"]
         ucplay["play<br/>AnswerDecision, ReplayRun<br/>Table and Session: all a driver sees of a run, no type parameters"]
@@ -819,17 +886,17 @@ flowchart LR
         d6json["D6Json<br/>fixtures/system-d6-files · built<br/>d6's JSON seam"]
     end
 
-    bbr -.-> bbd
+    bbr --> bbd
     botd --> ucplay
     botd --> uccontent
     uid -.-> ucplay
     uid -.-> uccontent
     uid -.-> ucsave
-    bbd -.-> ucplay
-    bbd -.-> uccontent
-    bbd -.-> ucsave
-    root -.->|"binds"| bound
-    root -.->|"gives the tables"| yaml
+    bbd --> ucplay
+    bbd --> uccontent
+    bbd --> ucsave
+    root -->|"binds"| bound
+    root -->|"gives the tables"| yaml
     ucplay ---|"implemented by"| svc
     uccontent ---|"implemented by"| svc
     ucsave ---|"implemented by"| svc
@@ -856,7 +923,7 @@ flowchart LR
     sysjson ---|"implemented by"| d6json
 
     classDef planned stroke-dasharray: 5 5
-    class uid,bbd,bbr,dndsys,root planned
+    class uid,dndsys planned
 ```
 
 Driving side:
@@ -868,7 +935,8 @@ Driving side:
 | `SaveRun`, `LoadRun` (`port.input.save`) | driving ports (use cases) | `SaveRunService`, `LoadRunService` | built | [23][p23] |
 | `Table`, `Session` (`port.input.play`) | what a driver holds of an adventure and a run | `BoundTable`, `BoundSession` (`usecase`); `Session`'s `standsIn`, `visited` and `scenes` read by the bot (30) | built | [22][p22], [30][p30] |
 | the random bot | driving adapter, `adapters/input/bot` | `RandomBot`: `StartRun`, `AnswerDecision` and `ReplayRun`, and nothing else of the application; its own dice are the kernel's `SeededDice` | built | [30][p30] |
-| black-box contract (`blackbox/1`) | driving adapter beside the bot, calling only the use cases above | the black-box adapter; its runner replays `kotlin/testing/blackbox/cases`. `Session` gives every field of the core screen (engine-slices.md, section 29), `SaveRun` and `LoadRun` its `save`, `load` and `noSuchSave` (section 30); replayed by the black-box runner | planned, after slices 24 to 27 | [blackbox.md][bb], [31][p31] |
+| the bot's command line | driving adapter, `adapters/input/bot` | `BotCommandLine`: `ListAdventures`, and the bot's `StartRun`, `AnswerDecision` and `ReplayRun`; run by `app/headless`'s `main` | built | [31][p31] |
+| black-box contract (`blackbox/1`) | driving adapter beside the bot, `adapters/input/blackbox`, calling only the use cases above | `BlackBox`: `StartRun` for `start` and `restart`, `AnswerDecision` for `choose` and `act`, `SaveRun` and `LoadRun` for `save`, `load` and `noSuchSave`; `saves` and `delete` are `Owed` to the session layer (Later). Its runner, `app/headless`'s jvmTest, replays the d6 cases of `kotlin/testing/blackbox/cases` | built, d6 cases (milestone A); the D&D ones are D30's | [blackbox.md][bb], [31][p31] |
 
 Driven side:
 
@@ -903,7 +971,7 @@ them:
 | `SystemFiles`, `StoryFiles` (`adapters/output/content-yaml`), `SystemJson` (`adapters/output/save-json`) | the typed seams of each file adapter, implemented once per system: `SystemFiles<T>` is generic in the system's content entry, `StoryFiles<E, P, C, N>` in its effect, predicate, check and encounter, `SystemJson<S, F, R, E, V>` in its state, frame, resume, effect and event | `SystemFiles` built, [25][p25]; `StoryFiles` built, [26][p26]; `SystemJson` built, [28][p28] |
 | `JsonSaveFormat<S, F, R, E, V>` (`adapters/output/save-json`) | generic in the five classes a save holds, taken from the `SystemJson` it is handed | built, [28][p28] |
 | `YamlContentSource<T, E, P, C, N>` (`adapters/output/content-yaml`) | generic in the system's content entry and its four adventure parts; handed a function from an adventure's id and its `Adventure<E, P, C, N>` to a `Table`, so it reads no use case and builds no `Game` | built, [26][p26] (section 35) |
-| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), format)` | planned, [31][p31] |
+| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: `installed(storage, roots, system, files, story, json)`, the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), JsonSaveFormat(json))`; d6's is `d6Adventures` | built in `app/headless`, [31][p31]; `app/desktop` planned |
 
 No cast anywhere: a `Table` is made by generic code that still knows the types. **The UI sees only `Session`.** What
 it shows of a system's state (a character sheet, the board) has to be a member of `Session` that the system fills
@@ -933,11 +1001,13 @@ included, so a box can hold more than its members show: what a class holds is it
 | Module | Packages |
 |---|---|
 | `application` | [`application.port.input.content`](classes/application/application.port.input.content.md), [`application.port.input.play`](classes/application/application.port.input.play.md), [`application.port.input.save`](classes/application/application.port.input.save.md), [`application.port.output`](classes/application/application.port.output.md), [`application.usecase`](classes/application/application.usecase.md) |
+| `app/headless` | [`headless`](classes/app/headless/headless.md) |
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `fixtures/system-d6` | [`fixtures.d6`](classes/fixtures/system-d6/fixtures.d6.md) |
 | `fixtures/system-d6-files` | [`fixtures.d6.json`](classes/fixtures/system-d6-files/fixtures.d6.json.md), [`fixtures.d6.yaml`](classes/fixtures/system-d6-files/fixtures.d6.yaml.md) |
+| `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
@@ -2049,7 +2119,9 @@ cases, starts each run through `StartRun`, whose seeds a `NumberedSeeds` gives (
 decision through `AnswerDecision` with an option its own dice draw, and plays each run that ended again through
 `ReplayRun`, comparing the session it gives with its own. Each run is a `BotRun` with its `Outcome`; the `Report`
 counts failures, endings by scene, defeats and the scenes no run entered, from the sessions' `standsIn`, `visited` and
-`scenes`. `Tested` is the report, or the issues an adventure that cannot be opened is refused for.
+`scenes`. `Tested` is the report, or the issues an adventure that cannot be opened is refused for. `BotCommandLine`
+(slice [31][p31]) is the old command line's `[runs] [adventure] [--seed-prefix=<prefix>]`: a `RandomBot` for each
+adventure `ListAdventures` lists, or the one named, with fresh `NumberedSeeds`, its report told in the old words.
 
 <!-- generated: bot -->
 ```mermaid
@@ -2058,11 +2130,18 @@ classDiagram
         <<interface>>
         +invoke(session: Session, option: Option.Id)* Answered
     }
+    class `BotCommandLine` {
+        +run(args: List#lt;String#gt;, out: Function1#lt;String, Unit#gt;, err: Function1#lt;String, Unit#gt;) Int
+    }
     class `BotRun` {
         <<data>>
         +inputs: List#lt;Input#gt;
         +outcome: Outcome
         +seed: Seed
+    }
+    class `ListAdventures` {
+        <<interface>>
+        +invoke()* List#lt;PluginId#gt;
     }
     class `NumberedSeeds` {
         +next() Seed
@@ -2183,6 +2262,11 @@ classDiagram
     `SeedSource` <|.. `NumberedSeeds`
     `Tested` <|.. `Tested.Refused`
     `Tested` <|.. `Tested.Reported`
+    `BotCommandLine` --> `AnswerDecision` : answerDecision
+    `BotCommandLine` --> `ListAdventures` : listAdventures
+    `BotCommandLine` --> `ReplayRun` : replayRun
+    `BotCommandLine` --> `SeedSource` : startRun
+    `BotCommandLine` --> `StartRun` : startRun
     `BotRun` --> `Outcome` : outcome
     `Outcome.Ended` *-- `Outcome.Ended.Replay` : replay
     `RandomBot` --> `AnswerDecision` : answerDecision
@@ -2194,6 +2278,154 @@ classDiagram
     `Tested.Reported` --> `Report` : report
 ```
 <!-- end generated: bot -->
+
+### 5.8 The black box
+
+`adapters/input/blackbox`, built (slice [31][p31], section 39 of the plan): `BlackBox`, a driver of the application's
+use cases, plays a black-box case's `Command`s one after another: a `Start` through the `StartRun` its wiring gives for
+the case's seed, a `Choose` by the `Pick` of a place or a text, an `Act` of several ids, `Save` and `Load` through
+`SaveRun` and `LoadRun`, a `Restart` as a start from another seed. Each is `Played`: the `Screen` the player can then
+observe with the `Refusal` met, if any; `Stopped` where the contract has no refusal for what went wrong; or `Owed`
+for listing and deleting saves, the session layer's.
+
+<!-- generated: black box -->
+```mermaid
+classDiagram
+    class `AnswerDecision` {
+        <<interface>>
+        +invoke(session: Session, option: Option.Id)* Answered
+    }
+    class `BlackBox` {
+        +play(command: Command) Played
+    }
+    class `Command` {
+        <<sealed interface>>
+    }
+    class `Command.Act` {
+        +ids: List#lt;String#gt;
+    }
+    class `Command.Choose` {
+        <<data>>
+        +pick: Pick
+    }
+    class `Command.Delete` {
+        <<data>>
+        +name: String
+    }
+    class `Command.ListSaves` {
+        <<data object>>
+    }
+    class `Command.Load` {
+        <<data>>
+        +name: String
+    }
+    class `Command.Restart` {
+        <<data>>
+        +seed: String
+    }
+    class `Command.Save` {
+        <<data>>
+        +name: String
+    }
+    class `Command.Start` {
+        +adventure: PluginId
+        +seed: String
+        +settings: Map#lt;String, String#gt;
+    }
+    class `LoadRun` {
+        <<interface>>
+        +invoke(name: SaveName)* Restored
+    }
+    class `Pick` {
+        <<sealed interface>>
+    }
+    class `Pick.Place` {
+        <<data>>
+        +number: Double
+    }
+    class `Pick.Text` {
+        <<data>>
+        +text: String
+    }
+    class `Played` {
+        <<sealed interface>>
+    }
+    class `Played.Owed` {
+        <<data>>
+        +command: Command
+    }
+    class `Played.Shown` {
+        <<data>>
+        +refused: Refusal?
+        +screen: Screen
+    }
+    class `Played.Stopped` {
+        <<data>>
+        +said: String
+    }
+    class `Refusal` {
+        <<enum>>
+        NotAChoice
+        Ambiguous
+        NoSuchSave
+    }
+    class `SaveRun` {
+        <<interface>>
+        +invoke(session: Session, name: String)* Saved
+    }
+    class `Screen` {
+        <<data>>
+        +actor: ActorId?
+        +choices: List#lt;Option#gt;
+        +decision: String?
+        +ended: EndReason?
+        +prompt: String?
+        +scene: String?
+        +told: List#lt;String#gt;
+    }
+    class `Session` {
+        <<interface>>
+        +adventure: PluginId
+        +answer(option: Option.Id)* Answered
+        +ended: EndReason?
+        +inputs: List#lt;Input#gt;
+        +pending: Decision#lt;*, *#gt;?
+        +replayed()* Replayed
+        +saved()* SavedText
+        +scene: String?
+        +scenes: List#lt;Scene.Id#gt;
+        +seed: Seed
+        +standsIn: Scene.Id?
+        +told: List#lt;String#gt;
+        +visited: Set#lt;Scene.Id#gt;
+    }
+    class `StartRun` {
+        <<interface>>
+        +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Started
+    }
+    `Command` <|.. `Command.Act`
+    `Command` <|.. `Command.Choose`
+    `Command` <|.. `Command.Delete`
+    `Command` <|.. `Command.ListSaves`
+    `Command` <|.. `Command.Load`
+    `Command` <|.. `Command.Restart`
+    `Command` <|.. `Command.Save`
+    `Command` <|.. `Command.Start`
+    `Pick` <|.. `Pick.Place`
+    `Pick` <|.. `Pick.Text`
+    `Played` <|.. `Played.Owed`
+    `Played` <|.. `Played.Shown`
+    `Played` <|.. `Played.Stopped`
+    `BlackBox` --> `AnswerDecision` : answerDecision
+    `BlackBox` --> `LoadRun` : loadRun
+    `BlackBox` --> `SaveRun` : saveRun
+    `BlackBox` --> `StartRun` : startRun
+    `Command.Choose` --> `Pick` : pick
+    `Played.Owed` --> `Command` : command
+    `Played.Shown` --> `Refusal` : refused
+    `Played.Shown` --> `Screen` : screen
+```
+<!-- end generated: black box -->
 
 ## 6. One turn
 
@@ -2406,7 +2638,8 @@ Gaps in the plans, with no issue yet:
 
 - The UI module's name under `adapters/input/` (`ui-compose` or `compose-ui`).
 - The D&D file adapter's name and owner, and D&D's `SystemJson`.
-- The module dependencies of `app/headless` (slice 31). Settled by slice 28: `fixtures/system-d6-files` has an `api`
+- Settled by slice 31: the module dependencies of `app/headless`, the application, both file adapters, both drivers
+  and `fixtures/system-d6-files` (section 3). Settled by slice 28: `fixtures/system-d6-files` has an `api`
   dependency on `adapters/output/save-json`, whose `SystemJson` its `D6Json` implements.
 - How the planned packages of the adapters depend on each other.
 - Settled by slice 22: an option becomes `Input.Answer(the pending decision's id, option)`, and `BoundSession` holds

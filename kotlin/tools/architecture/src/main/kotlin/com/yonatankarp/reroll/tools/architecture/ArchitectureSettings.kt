@@ -29,6 +29,13 @@ import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.blackbox.BlackBox
+import com.yonatankarp.reroll.blackbox.Command
+import com.yonatankarp.reroll.blackbox.Pick
+import com.yonatankarp.reroll.blackbox.Played
+import com.yonatankarp.reroll.blackbox.Refusal
+import com.yonatankarp.reroll.blackbox.Screen
+import com.yonatankarp.reroll.bot.BotCommandLine
 import com.yonatankarp.reroll.bot.BotRun
 import com.yonatankarp.reroll.bot.NumberedSeeds
 import com.yonatankarp.reroll.bot.Outcome
@@ -105,6 +112,8 @@ val architectureSettings = Settings(
         "adapters/output/content-yaml" to "Plugins read from YAML files",
         "adapters/output/save-json" to "Saves written as JSON files",
         "adapters/input/bot" to "The random bot",
+        "adapters/input/blackbox" to "The black box: a case's commands played",
+        "app/headless" to "The headless game: d6 wired, the bot's command line",
         "fixtures/system-d6" to "The d6 rule system for tests",
         "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
     ),
@@ -170,7 +179,14 @@ val architectureSettings = Settings(
             listOf(
                 RandomBot::class, Tested::class, Report::class, BotRun::class, Outcome::class, NumberedSeeds::class,
                 SeedSource::class, StartRun::class, AnswerDecision::class, ReplayRun::class, SessionReplayed::class,
-                Session::class,
+                Session::class, BotCommandLine::class, ListAdventures::class,
+            ),
+        ),
+        View(
+            "black box",
+            listOf(
+                BlackBox::class, Command::class, Pick::class, Played::class, Screen::class, Refusal::class,
+                StartRun::class, AnswerDecision::class, SaveRun::class, LoadRun::class, Session::class,
             ),
         ),
     ),

@@ -51,11 +51,11 @@ internal data class Walk(
 
     override val told: List<String> get() = listOf(at)
 
-    override val standsIn: Scene.Id get() = scene(at)
+    override val standsIn: Scene.Id? get() = sceneOrNone(at)
 
-    override val visited: Set<Scene.Id> get() = been.map(::scene).toSet()
+    override val visited: Set<Scene.Id> get() = been.mapNotNull(::sceneOrNone).toSet()
 
-    override val scenes: List<Scene.Id> get() = trail.places.map { scene(it.first) }
+    override val scenes: List<Scene.Id> get() = trail.places.mapNotNull { sceneOrNone(it.first) }
 
     override fun answer(option: Option.Id): Answered = when (val place = trail.at(at)) {
         is Place.Fork -> place.ways.firstOrNull { it.first == option.value }

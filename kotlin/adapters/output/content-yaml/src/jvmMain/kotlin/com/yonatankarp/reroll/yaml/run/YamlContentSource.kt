@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.checkRoots
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Path
 
@@ -25,7 +26,8 @@ import java.nio.file.Path
  * through [files] and whose parts of an adventure through [story]. An adventure that opens is handed, with its id,
  * to [table], which sets it out under the system; whoever wires the source gives it, knowing the system's classes.
  * Each adventure is set out once, the first time it opens, so every run of it is played at the one table; one that
- * cannot be played is read again each time it is opened.
+ * cannot be played is read again each time it is opened. The roots are checked as the source is built, so a root
+ * that would read outside the storage is refused before any adventure is listed or opened.
  */
 class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
     private val storage: Path,
@@ -36,6 +38,10 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
     private val table: (PluginId, Adventure<E, P, C, N>) -> Table,
 ) : ContentSource {
     private val tables = mutableMapOf<PluginId, Table>()
+
+    init {
+        checkRoots(roots)
+    }
 
     override fun adventures(): List<PluginId> = scanPlugins(storage, roots).adventures
 

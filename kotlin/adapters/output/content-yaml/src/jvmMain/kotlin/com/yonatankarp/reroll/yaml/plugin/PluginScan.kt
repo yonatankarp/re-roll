@@ -21,6 +21,19 @@ private val ALLOWED_EXTENSIONS =
     setOf(".yaml", ".md", ".txt", ".png", ".jpg", ".jpeg", ".webp", ".mp3", ".ogg", ".wav", ".json")
 
 /**
+ * Refuses any of [roots] that is empty, outside the storage, or written from the top of the file system, which would
+ * read outside it. The path is read as written, so a root that leads out of the storage and back in is refused too.
+ */
+internal fun checkRoots(roots: List<String>) {
+    for (written in roots) {
+        val path = Path.of(written).normalize()
+        require(written.isNotEmpty() && path.root == null && !path.startsWith("..")) {
+            "path escapes storage root: $written/${KindFolder.entries.first().word}"
+        }
+    }
+}
+
+/**
  * Scans the [roots], folders of [storage] named relative to it, for plugins. Every file a finding names is written
  * relative to [storage], with `/` between folders, whatever the platform. A root is the folder its path leads to, so
  * `y/`, `./y` and `z/../y` are the root `y`; a root given twice is scanned twice, and a root that is no folder holds
@@ -29,12 +42,7 @@ private val ALLOWED_EXTENSIONS =
  * of the storage and back in (`../storage/y`) is refused too.
  */
 fun scanPlugins(storage: Path, roots: List<String>): Catalog {
-    for (written in roots) {
-        val path = Path.of(written).normalize()
-        require(written.isNotEmpty() && path.root == null && !path.startsWith("..")) {
-            "path escapes storage root: $written/${KindFolder.entries.first().word}"
-        }
-    }
+    checkRoots(roots)
     val met = mutableListOf<Catalog.Plugin>()
     val firstAt = mutableMapOf<String, String>()
     val findings = mutableListOf<Finding>()

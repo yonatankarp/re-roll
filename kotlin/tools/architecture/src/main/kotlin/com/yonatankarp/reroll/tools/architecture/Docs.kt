@@ -58,8 +58,14 @@ fun withRegions(document: String, regions: Map<String, String>): String {
 
 private fun page(module: String, name: String): String = "$CLASSES/$module/${name.short()}.md"
 
-private fun packagePage(module: String, name: String, classes: List<KClass<*>>, settings: Settings): String {
+/**
+ * The page of package [name] of [module]: its class diagram, or, where it shows no class (a package of functions, or
+ * of classes the diagrams hide), a line that says so, since an empty diagram cannot be drawn.
+ */
+internal fun packagePage(module: String, name: String, classes: List<KClass<*>>, settings: Settings): String {
     val up = "../".repeat(module.count { it == '/' } + 2)
+    val diagram = classDiagram(classes, settings)
+    val shown = if (diagram == classDiagram(emptyList(), settings)) NO_CLASS else mermaid(diagram)
     return """
         |# `${name.short()}`
         |
@@ -67,9 +73,12 @@ private fun packagePage(module: String, name: String, classes: List<KClass<*>>, 
         |`./gradlew check`; do not edit. How to read it:
         |[architecture.md, section 5](${up}architecture.md#5-level-4-classes).
         |
-        |${mermaid(classDiagram(classes, settings))}
+        |$shown
         |""".trimMargin()
 }
+
+/** What the page of a package that shows no class says in place of its diagram. */
+private const val NO_CLASS = "It shows no class: what it declares are functions, and classes the diagrams hide."
 
 private fun index(graph: PackageGraph): String =
     (listOf("| Module | Packages |", "|---|---|") + graph.packagesOf.map { (module, packages) ->

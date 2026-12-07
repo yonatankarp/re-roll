@@ -5,7 +5,13 @@ import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.story.state.EndReason
 
 /** The scene named [name]. */
-internal fun scene(name: String): Scene.Id = Scene.Id(requireNotNull(Slug.parse(name)))
+internal fun scene(name: String): Scene.Id = requireNotNull(sceneOrNone(name))
+
+/** The scene named [name], or none for a place that is no scene, as where a story stands before it enters any. */
+internal fun sceneOrNone(name: String): Scene.Id? = Slug.parse(name)?.let { Scene.Id(it) }
+
+/** A place on a trail that is no scene: a story standing there has entered none. */
+internal const val BEFORE_ANY_SCENE = "before any scene"
 
 /** A place on a trail: a fork whose ways each lead on to a place, or where the story ends. */
 internal sealed interface Place {

@@ -2016,7 +2016,8 @@ slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (s
 slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30),
 slice 24 (section 31), slice 25 (section 32) and slice 26a (section 33). The application and adapters were then
 split by role (section 34); the module paths below are as they are since. Then slice 26b (section 35), slice 27
-(section 36), slice 28 with 29 (section 37) and slice 30 (section 38).
+(section 36), slice 28 with 29 (section 37), slice 30 (section 38) and slice 31 (section 39): **milestone A is
+reached**.
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2632,6 +2633,11 @@ the scenes for the report are `Session`'s, not `Table`'s; an adventure that cann
 
 #### 31. app/headless: wiring. MILESTONE A
 
+**Built: section 39, which says where it differs from the lines below** (a second module, `adapters/input/blackbox`,
+the driving adapter the runner plays through; the line is `installed(…)`, generic, and d6's `d6Adventures`; the runner
+is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `delete` owed to the session layer). All
+17 d6 cases marked `A` pass: milestone A is reached.
+
 - Module `app/headless` (new): the composition root. One line installs d6: `YamlContentSource(storage, roots,
   D6System.definition, D6Files, D6Files) { id, adventure -> BoundTable(id, Game(D6System, adventure),
   JsonSaveFormat(D6Json)) }` (section 35).
@@ -2784,7 +2790,7 @@ the scenes for the report are `Session`'s, not `Table`'s; an adventure that cann
 | `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (built, 38: the bot's replay check, the session played again compared whole with its own) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30 (built, 38): the bot never makes one, since it reads no seed as text and `NumberedSeeds` gives `<prefix>-<n>`, two characters at least, an empty prefix too (`NumberedSeedsTest`) |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (built, 39: a case's `start` or `restart` from an empty seed starts no run, `StartingTest`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30 (built, 38): the bot never makes one, since it reads no seed as text and `NumberedSeeds` gives `<prefix>-<n>`, two characters at least, an empty prefix too (`NumberedSeedsTest`) |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26a (built, 33) refuses, as a finding of reading the file, a variant whose options' weights, or beats whose weights, sum past `Int.MAX_VALUE` (`DifferencesTest`). No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 | a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
@@ -2799,8 +2805,8 @@ the scenes for the report are `Session`'s, not `Table`'s; an adventure that cann
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 (built, 37) turns the failed construction into a finding of an unreadable save, `Malformed` at the answer's option or at the input (`DamagedLogTest`) |
-| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; 27 (built, 36) reads the packs, and its `BlackBoxTest` plays the twelve d6 cases that answer one option at a time (by id, number or label) to their core screens from the packs as they ship. What the adapter itself owes is listed in sections 29 and 30, and section 36: resolving a command to an option (a number, an id, a label without case, `choose`), an `act` of several answers, the refusal codes, saves |
-| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | 31 (built, 39): `BlackBox` in `adapters/input/blackbox`, beside the bot, through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` alone: a number by place, a text by id then by label without case and the spaces around it, `choose`, an `act` of several ids, the three refusal codes, `save`, `load`, `restart`; `saves` and `delete` are `Played.Owed` to the session layer (14.5). 22 (built, 29) gave the screen's core fields through `Session`, 23 (built, 30) the saves |
+| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` to its first `saves`; `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
@@ -2812,8 +2818,8 @@ the scenes for the report are `Session`'s, not `Table`'s; an adventure that cann
 | the old shell reads an adventure again when its plugins' files change; a source here sets an adventure out once (35) | deliberate difference (35); the session layer (Later) decides whether an author's edits are picked up during play |
 | a content source of several rule systems: the old `loadRun` takes every installed system (35) | Later: the shipped game has one; a source of several is a list of what each system's line wires, when a second ships |
 | `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 (built, 36: `0.id: must not be blank`, a recorded difference, `blank-encounter-id`; `DifferencesTest`) |
-| the wiring of a `YamlContentSource` (35, validator round): its `SystemDefinition` and the `Game`'s system from one object; its roots checked when it is built; its tables kept for good in a map that is not synchronized | 31 (the root), and the UI, which may open adventures from more than one thread and keeps a session long |
-| `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (built, 37: `Seed.parse` reads a save's seed; a save's setting choice is an `Option.Id`, so a blank one is `Malformed`, as a blank answer is); 22 takes both typed (section 29) |
+| the wiring of a `YamlContentSource` (35, validator round): its `SystemDefinition` and the `Game`'s system from one object; its roots checked when it is built; its tables kept for good in a map that is not synchronized | 31 (built, 39): `installed` builds the source's `SystemDefinition` and the `Game`'s system from the one `GameSystem` it is handed; the roots are checked when the source is built (`checkRoots`, `SourceRootsTest`). The map of tables stays unsynchronized: the UI, which may open adventures from more than one thread and keeps a session long, decides |
+| `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (built, 39: a case's `start`, `Seed.parse`, and a setting or a choice left blank read as none, `StartingTest`), 28 (built, 37: `Seed.parse` reads a save's seed; a save's setting choice is an `Option.Id`, so a blank one is `Malformed`, as a blank answer is); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -9369,3 +9375,262 @@ above compare), and the test fixtures.
   scene's decision visited at most 20 times; trying a choice sees the dice the real one would. It needs the
   `wouldEnd` reading the UI's `endsEarly` member brings (14.4).
 - **A defeat** is counted by the report and never reached by d6: the D&D bot runs are its first real readers.
+
+## 39. Slice 31 in detail
+
+Milestone A: the engine wired and played with no screen. Two new modules. `adapters/input/blackbox`, the second
+driving adapter, speaks the black-box contract (`blackbox.md`) through the application's use cases; `app/headless` is
+the composition root, the one place that names the use cases, the adapters and a rule system together, and installs
+d6. Its `main` runs the random bot's command line, `BotCommandLine` in `adapters/input/bot`; its tests are the
+black-box runner. No text `play` entry: it stays in Later (14.5).
+
+Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice31/`, run with Node 26 over the old engine's
+source:
+
+- `oracle-trim.ts` (`oracle-trim.out`): what the old driver's label match drops around a text (`ref.trim()`) and how
+  it lowers case: every space separator, tab, line end, U+2028, U+2029 and the byte order mark are dropped; U+001C,
+  U+0085, U+180E and U+200B are kept; a final capital sigma lowers to `ς`, a dotted capital I to `i` and U+0307.
+- `oracle-case.ts` (`oracle-case.out`): the same rows played through the old driver against a pass labelled each way.
+- `oracle-botcli.ts` (`oracle-botcli.out`): the old command line (`app/cli/bot.ts`) over the d6 packs: `40`,
+  `10 goblin-ambush --seed-prefix=night`, `7 haunted-house --seed-prefix=`, an unknown adventure, two prefixes, and
+  `1 goblin-ambush`, each line of its output and its exit code.
+- `oracle-botfail.ts` (`oracle-botfail.out`): its report of failures, from a dead end: at most five on the error
+  stream, each `  <seed>: <problem>` and `    Inputs: <json>`, exit code 1.
+- `npm run blackbox:check` at `022530a`: 36 cases, 308 screens, no drift (`blackbox-check.out`), so the corpus the
+  runner reads is what the old game shows today.
+
+### What was built
+
+```kotlin
+// blackbox (adapters/input/blackbox, common)
+class BlackBox(startRun: (Seed) -> StartRun, answerDecision: AnswerDecision, saveRun: SaveRun, loadRun: LoadRun) {
+    fun play(command: Command): Played
+}
+sealed interface Command { Start(adventure, seed: String, settings: Map<String, String>); Choose(pick: Pick);
+    Act(ids: List<String>) /* at least one */; Save(name); Load(name); Restart(seed: String); ListSaves; Delete(name) }
+sealed interface Pick { Place(number: Double); Text(text: String) }
+data class Screen(scene: String?, told: List<String>, decision: String?, actor: ActorId?, prompt: String?,
+    choices: List<Option>, ended: EndReason?)
+enum class Refusal { NotAChoice, Ambiguous, NoSuchSave }
+sealed interface Played { Shown(screen, refused: Refusal?); Stopped(said: String); Owed(command: Command) }
+
+// bot (adapters/input/bot, common)
+class BotCommandLine(listAdventures, startRun: (SeedSource) -> StartRun, answerDecision, replayRun) {
+    fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int    // 0, 1, or 2 for refused args
+}
+
+// headless (app/headless, JVM)
+fun <S, C, N, F, E, P, V, R, T> installed(storage, roots, system: GameSystem<S, C, N, F, E, P, V, R>,
+    files: SystemFiles<T>, story: StoryFiles<E, P, C, N>, json: SystemJson<S, F, R, E, V>): ContentSource
+fun d6Adventures(storage: Path, roots: List<String>): ContentSource   // installed(…, D6System, D6Files, D6Files, D6Json)
+const val D6_PACKS = "tests/fixtures"
+fun blackBox(content: ContentSource, saves: Path): BlackBox
+fun botCommandLine(content: ContentSource): BotCommandLine
+fun main(args: Array<String>)                                         // ./gradlew :app:headless:bot --args="…"
+```
+
+How the black box plays a command, as the old driver and its recorder do:
+
+1. `Start`: the seed is read with `Seed.parse` (an empty one starts no run); a setting or a choice left blank is no
+   choice; the run starts through the `StartRun` its wiring gives for that seed. The screen tells the start's text.
+2. `Choose` by `Place`: the choice at that place counted from 1, compared as a number, so `1.5`, `0` and one past the
+   last are no choice. By `Text`: the choice whose id it is, exactly; else every choice whose label equals the text
+   with spaces and line ends dropped around it (`oracle-trim.out`), compared in lower case. None is `NotAChoice`, two
+   are `Ambiguous`, one is answered through `AnswerDecision`.
+3. `Act`: each id answered in turn, by id only, each against the screen as it stands at its turn. An id not on screen
+   keeps the answers before it and shows what they told, with `NotAChoice`.
+4. `Save` through `SaveRun`, showing the run as it stands and telling nothing; `Load` through `LoadRun` under the
+   adventure being played, showing the run where it was saved, telling nothing (the session loaded tells nothing);
+   no such save is `NoSuchSave`, the run left where it stood.
+5. `Restart`: a start from the new seed with the first start's settings.
+6. A refusal leaves the run where it stood and tells nothing. `ListSaves` and `Delete` are `Owed`.
+7. What the contract has no refusal for (no run started, a start the content refuses, an answer on screen the run
+   refuses, a save the store cannot keep, a load it cannot read or take up) is `Stopped`, in the application's words.
+
+The bot's command line plays `[runs] [adventure] [--seed-prefix=<prefix>]` as the old one: 500 runs unless given, a
+limit of 5,000 decisions, each adventure `ListAdventures` lists (or the one named) with a fresh `NumberedSeeds`, its
+prefix the first `--seed-prefix=`, `bot` for none or an empty one; the report in the old words, the endings written as
+a JSON object; at most five failures on the error stream; exit code 1 when a run failed or an adventure cannot be
+opened.
+
+### Architecture changes
+
+- New module `adapters/input/blackbox`, package `blackbox`, `api` on `application`; it reads the application's ports
+  alone, which `check` holds it to. `domains` names it "The black box: a case's commands played"; class view
+  `black box` (section 5.8 of `architecture.md`).
+- New module `app/headless`, package `headless`, layer "Apps": `implementation` on `application`, both file adapters,
+  both drivers and `fixtures/system-d6-files`. KMP with `jvm()` only, so the package graph reads its `jvmMain`. A
+  `JavaExec` task `bot` runs its `main` from the repository's root, where the d6 packs are.
+- `adapters/input/bot` gains `BotCommandLine` and an `implementation` on kotlinx-serialization-json (in the catalog
+  already), for the endings it writes.
+- `YamlContentSource` checks its roots when it is built: `checkRoots`, shared with `scanPlugins` (14.4, the wiring row).
+- `fixtures/system-d6-files` loses `BlackBoxTest`, `SaveLoadBlackBoxTest`, `Recorded.kt` and its snakeyaml test
+  dependency: the runner replaces them.
+- `tools/architecture`: a package that shows no class (`headless`: functions and one private class) gets a line that
+  says so, since an empty class diagram does not render.
+- `architecture.md`: both modules built in sections 2 to 4 and 4.1, their package tables in 3.6, section 5.8; the
+  module graph's solid arrows are thirty-six; the gap on `app/headless`'s dependencies settled (section 8).
+
+### Where the plan was open or the old engine disagreed, and what was decided
+
+1. **Two modules, not one.** The plan names only `app/headless`. The black box is a driving adapter beside the bot,
+   held to the ports by `check`, which a module under `app/` is not; the composition root wires it. The runner is a
+   JVM test of `app/headless`, as `architecture.md` section 2 draws it, so no `main` replays cases.
+2. **The composition root is a harness.** `app/headless` installs d6, a test rule system, so its main code depends on
+   `fixtures/system-d6-files`. It never ships; `app/desktop` will not depend on a fixture. `installed` is the generic
+   line the desktop app reuses with D&D's seams.
+3. **A case is read in the tests only**, with snakeyaml (JSON is YAML), so main code reads no JSON outside the save
+   format and writes none outside it and the bot's report.
+4. **`restart` is played through `StartRun`**, a start from the new seed with the start's settings, where `blackbox.md`
+   gave it to the session layer. It needs nothing the session layer brings, and the d6 `restart` case passes whole.
+5. **`saves` and `delete` are `Played.Owed`**, typed, so a case that holds one cannot pass by accident. The session
+   layer (14.5) owes them; `saves-listing` is compared up to its first `saves`.
+6. **The seed is the case's.** `BlackBox` takes a `(Seed) -> StartRun`: the composition root builds a `StartRunService`
+   with a `SeedSource` that gives that seed, so a case's seed reaches the run without `StartRun` taking seed text.
+7. **An answer on screen that the run refuses** is `Stopped`, not `notAChoice`: the old recorder threw there, and no
+   case reaches it.
+8. **`differences.json` tolerates nothing**, so the runner has no tolerance code and compares every step whole.
+9. **The roots are checked when the source is built**, so a wrong root fails the wiring before any scan. The tables'
+   map stays unsynchronized: one thread opens adventures here; the UI decides (14.4).
+10. **The plan's tests**: "the bot plays the packs to an ending" is `RandomBotOnD6Test` (slice 30) and `BotOnD6Test`;
+    "every `DiceRolled` equals the old engine's" was settled where the dice are drawn (slices 17 to 21 and 27) and is
+    not visible through the ports; "a run saved in the middle, loaded and played on" is `SavedMidRunTest`.
+
+### Deliberate differences from the old engine
+
+None reaches a black-box screen, so `differences.json` is unchanged but for the black box's start in
+`blank-setting-choice`. The bot's command line is not a screen:
+
+- It refuses `--smart`, `--rests`, `--avoid-endings`, `--check` and `--difficulty=…` as the D&D bot's, and any option
+  it does not know, with exit code 2; the old one ignores options it does not know.
+- It refuses runs that are not a whole number from 1, exit code 2; the old one plays `NaN` runs as none, `0` as none,
+  and `1.5` as two.
+- A failure's start input is written `{"kind":"start"}`: the bot chooses no setting, so there is none to write.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `BlackBox`, `Command` and its cases, `Pick`, `Played`, `Screen`, `Refusal` | the runner reads them through `blackBox`; `app/headless` | `ChoosingByPlaceTest`, `ChoosingByNameTest`, `ChoosingByLabelTest`, `ActingTest`, `StartingTest`, `SavingTest`, `BlackBoxCorpusTest` |
+| `BotCommandLine` | `main` | `CommandLineArgumentsTest`, `CommandLineReportTest`, `BotOnD6Test` |
+| `installed`, `d6Adventures`, `D6_PACKS` | `main`, `blackBox`'s callers | `BlackBoxCorpusTest`, `BotOnD6Test`, `SavedMidRunTest` |
+| `blackBox`, `botCommandLine` | `main` (the bot's); the runner | `BlackBoxCorpusTest`, `BotOnD6Test` |
+| `checkRoots` | `scanPlugins`, `YamlContentSource` | `SourceRootsTest`, the scan's root tests |
+
+### Tests
+
+| File | Tests |
+|---|---|
+| `ChoosingByPlaceTest` | the first and the last place; a place names the choice there in the order offered (as offered, reversed, reordered); before the first, after the last and between two are no choice; a refusal leaves the run where it stood; none after the ending; a choice the run refuses stops the case in its words |
+| `CommandTest` | an act's ids and a start's settings kept when what they were read from changes; an act of no id refused |
+| `ChoosingByNameTest` | by id; by label in any case; an id before a label; an id only as written; no choice; two labels alike ambiguous, either id names its own; none after the ending |
+| `ChoosingByLabelTest` | the oracle's rows: what is dropped around a text and what is kept; a label with spaces around it no text names; the final sigma; the dotted capital I |
+| `ActingTest` | what each answer told in turn, in two orders; an id not on screen keeps the answers before it; play goes on from there; a first id not on screen changes nothing; ids only, never labels or places; an answer the run refuses stops the act where it got to |
+| `StartingTest` | the start's screen; the case's seed and the settings chosen; a blank setting or choice is none; an empty seed; an adventure refused with each issue; nothing before a start; a restart, its seed and the start's settings, an empty one keeping the run |
+| `SavingTest` | a save shows the run and tells nothing, under its adventure; a load shows the run and what it told when taken up; play on; no such save; a save not kept, a load not taken up; listing and deleting owed |
+| `CommandLineArgumentsTest` | 500 runs by default; runs refused; every adventure in the order listed, a failure in any; the one named, one not listed; the first prefix, an empty one; the D&D options and unknown ones refused |
+| `CommandLineReportTest` | a report with no failure; the unvisited one after another and endings before any scene as none; dead ends, five at most with their inputs; defeats and visits; too long at the scene it stood in; played again elsewhere or refused; an answer refused; an adventure refused |
+| `SourceRootsTest` | `../x`, `/tmp` and the empty root refused when the source is built; `plugins` and `./plugins` read |
+| `DocsTest` | a package that shows no class says so; one that shows a class draws it |
+| `BlackBoxCorpusTest` | the d6 cases kept are the corpus's; 11 and 6 marked `A`; every goblin-ambush and haunted-house `A` case shows its recorded screens and refusals; `restart` whole; `saves-listing` to its first `saves`, then owed |
+| `BotOnD6Test` | `40`, `10 goblin-ambush --seed-prefix=night`, `7 haunted-house --seed-prefix=`, `1 goblin-ambush`, line for line as `oracle-botcli.out` |
+| `SavedMidRunTest` | a goblin ambush saved while d6 waits on its cost decision, loaded and played on, ends in the session that never stopped |
+
+The fakes, each in its own file: `Visit` is a `Session` over made-up `Lands` (`theGate`, `theCamp`, `theHut`, a pass
+labelled as asked); `Opening` and `Closed` are `StartRun`s; `Answering` and `AnsweringOnce` are `AnswerDecision`s;
+`Keeping` and `Saving` are `SaveRun`s; `Fetching` and `Loading` are `LoadRun`s; `Shelf` is a `ListAdventures`;
+`OpensTrails` a `StartRun` over the bot's trails; `OneSeed` a `SeedSource`.
+
+**The black-box result, milestone A.** Every d6 case played through `BlackBox` over the d6 packs as they ship, a fresh
+folder of saves each, compared step by step with what it recorded (the core screen, the refusal):
+
+| Case | Milestone | Result |
+|---|---|---|
+| goblin-ambush: `bot-0`, `bot-1`, `bot-3`, `bot-4`, `answer-by-number`, `answer-by-id`, `answer-by-label`, `not-a-choice`, `act`, `act-partly-refused`, `save-load` | A | all 11 pass, every screen |
+| haunted-house: `bot-0`, `bot-2`, `bot-3`, `bot-5`, `answer-by-label`, `save-load` | A | all 6 pass, every screen |
+| goblin-ambush `restart` | gate | passes whole |
+| goblin-ambush `saves-listing` | gate | its first four steps pass; the fifth, `saves`, is owed to the session layer |
+
+**Milestone A is reached**: all 17 d6 cases marked `A` show their recorded core screens and refusals, and the bot,
+wired in `app/headless`, reports the d6 packs as the old bot does.
+
+Kernel 219, story 211, run 259, application 127, adapters/output/content-yaml 171 (169), adapters/output/save-json 55,
+adapters/input/bot 51 (33), adapters/input/blackbox 47 (new), fixtures/system-d6 22, fixtures/system-d6-files 71 (75:
+its black-box tests moved to the runner), app/headless 11 (new), tools/architecture 47 (45). Test files are under 150
+lines.
+
+### Mutation pass
+
+One mutant at a time in two copies of the worktree under the scratchpad (`slice31/clone`, `clone-b`), never in the
+worktree, `nice -n 15 gtimeout 10m` each: the black box's and the bot's `jvmTest` with `app/headless`'s, the YAML
+adapter's for the roots, `tools/architecture`'s for the pages. Runner `mut.py`, list `gen.py` (`muts-a.json`,
+`muts-b.json`), verdicts with the killing tests in `muts-a.out`, `muts-b.out` and, after the gaps were closed,
+`muts-re.out`.
+
+**93 mutants: 93 killed**, 86 in the first run; 6 lived and 1 did not compile (written again, killed).
+
+- `BlackBox` 45: a place counted from 0 or read as a whole number; ids ignored, or labels matched with them; the text
+  not trimmed, trimmed as Kotlin trims, without space separators, the byte order mark or the vertical tab, at its
+  start only; labels in their own case or trimmed too; two labels answered as one; none read as ambiguous; an answer
+  told nothing; an act telling only its last, refused from its start, telling nothing, matching labels, forgetting
+  where it stopped, cut short; a save telling, a name too long or not kept shown; a load telling nothing, keeping the
+  old run, no such save stopped, not read shown, its words dropped; a restart without settings, from the old seed;
+  the owed commands stopped; an empty seed played; a start telling nothing, without settings; a blank choice or
+  setting kept; the run not kept; the screen without actor, end, or with its choices reversed. Killed by
+  `ChoosingByPlaceTest`, `ChoosingByNameTest`, `ChoosingByLabelTest`, `ActingTest`, `StartingTest`, `SavingTest`
+  and `BlackBoxCorpusTest`.
+- `Command` 3: an act's ids and a start's settings kept as the caller's collection, an empty act let in. Killed by
+  `CommandTest`.
+- `BotCommandLine` 35: the default runs, the limit and the five failures moved; the prefix's default, an empty one
+  kept, the last one taken; options unchecked or refused with 1; runs from 0 or 2, refused with 1; the adventure named
+  ignored; one `NumberedSeeds` for every adventure; the exit code of the last adventure only; a refused adventure
+  silent or 0; `null` for none; the unvisited joined without a space or empty; failures on the output, reversed,
+  counted as told; defeats none; exit 0 always; the start and answer written otherwise; the words of a dead end, too
+  long, a divergence, a refused replay, a break; `--rests` unknown; `--difficulty` exact; the inputs' indent. Killed
+  by `CommandLineArgumentsTest`, `CommandLineReportTest` and `BotOnD6Test`.
+- `app/headless` 4: every case from one seed; the saves read from another folder; the bot's seeds fixed; the packs'
+  root moved. Killed by `BlackBoxCorpusTest` and `BotOnD6Test`.
+- The roots 3: not checked by the source, nor by the scan, the empty one let in. Killed by `SourceRootsTest` and
+  `ScanRootsTest`.
+- `Docs` 2: a diagram always or never. Killed by `DocsTest` and `GeneratedDocsTest`.
+
+The six that lived, and the tests that now kill them: an answer on screen the run refuses shown as `notAChoice`
+(`ChoosingByPlaceTest`, `a choice on screen that the run refuses stops the case in the runs words`); an act's ids and
+a start's settings kept as the caller's, an empty act let in (`CommandTest`); the endings' none written `null`, the
+unvisited joined by a bare comma (`CommandLineReportTest`, `the scenes no run entered are told one after another and
+the runs that ended before any scene as none`, over a walk whose first place is no scene).
+
+Not mutated: `Played`, `Pick`, `Screen` and `Refusal` (data the tests above compare whole), `Installed.kt`'s one
+line (every test of `app/headless` reads through it), `main` (it hands `botCommandLine` the packs and the streams;
+run by hand: `./gradlew :app:headless:bot --args="40 goblin-ambush --seed-prefix=night"` prints the report and exits
+0, `--smart` is refused).
+
+### What earlier slices owed to 31, settled
+
+| Owed by | What | Settled |
+|---|---|---|
+| 29, 30 (the black-box adapter's rows) | reading a case's seed and settings as text, a choice by number, id or label, `told`, `save`, `load`, `noSuchSave`, a fresh store each case | `BlackBox`; `blackBox` gives each case a fresh folder |
+| 35 | the line that wires a `YamlContentSource`, one object for both systems, roots checked when built | `installed`, `d6Adventures`, `checkRoots` |
+| 36, 37 | the runner and adapter that resolve every command where `BlackBoxTest` and `SaveLoadBlackBoxTest` resolved one option a command; `JsonSaveFormat(D6Json)` and a `FileSaveStore` wired | `BlackBoxCorpusTest`; both old tests removed |
+| 38 | the command line and its `main`, its words, its prefix, a fresh `NumberedSeeds` each adventure | `BotCommandLine`, `main`, `BotOnD6Test` |
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| Later (session layer, 14.5) | `saves` and `delete`, `Played.Owed` today: the gate cases `saves-listing` and the D&D ones. |
+| D30 | The D&D `goblin-ambush` cases (milestone B) through the same runner, with D&D installed by `installed` and its seams; the bot's `--smart`, `--rests`, `--avoid-endings`, `--difficulty` and `--check`. |
+| the UI (`app/desktop`) | A composition root of its own, `installed` with D&D's seams, no fixture; whether the tables' map is synchronized. |
+
+### For the D&D track, when it merges this
+
+- **Wiring D&D the same way** is one line: `installed(storage, roots, DndSystem, dndFiles, dndStory, dndJson)`, where
+  `dndFiles` is D&D's `SystemFiles` (D29), `dndStory` its `StoryFiles` and `dndJson` its `SystemJson`, not planned
+  yet. The compiler infers the eight types; nothing else changes in `blackBox` or `botCommandLine`.
+- **The D&D black-box cases** need the D&D packs read from `plugins/` (`blackbox.md` 2, step 1), a second content source
+  or a list of roots, and the screen's fields the core screen does not hold yet (`shown`, the map) when the gate comes.
+- **The command line's D&D options** are refused today with words that name them as the D&D bot's. `--difficulty`
+  becomes a setting chosen for every run (`StartRun` takes the settings); `--smart`, `--rests` and `--avoid-endings`
+  need the use cases noted in section 38; `--check` needs the defeat bands of the old command line.
+- **`act` and the map**: an act answers by id only, so a map move is the ids the board sends, as the recorded D&D
+  `act` case does.

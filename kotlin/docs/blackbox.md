@@ -6,7 +6,8 @@ cases are recorded from the old game and kept as data under `kotlin/testing/blac
 deleted (#240) they stay as the Kotlin game's regression suite.
 
 This file is the contract. Nothing here is bound to the old shell's formatting: the old game's screens are mapped
-into the contract by its recorder, and the Kotlin game will speak the contract through a driving adapter of its own.
+into the contract by its recorder, and the Kotlin game speaks the contract through a driving adapter of its own,
+`BlackBox` in `adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39).
 
 ## 1. The contract
 
@@ -55,9 +56,9 @@ The first step is always the start. Each later command is one of:
 | `{"act": ["id", ...]}` | ids answered in turn, as the map sends them (Move, then a square); each must be on screen when its turn comes. A refused id keeps the answers before it | `AnswerDecision` |
 | `{"save": "name"}` | save the run under a name | `SaveRun` (23) |
 | `{"load": "name"}` | load the save of that name for this adventure | `LoadRun` (23) |
-| `{"restart": "seed"}` | start this adventure afresh with the same settings and a new seed | session layer (Later) |
-| `{"saves": true}` | list the saves | session layer (Later) |
-| `{"delete": "name"}` | delete the save of that name | session layer (Later) |
+| `{"restart": "seed"}` | start this adventure afresh with the same settings and a new seed | `StartRun` (31: a start from the new seed with the first start's settings) |
+| `{"saves": true}` | list the saves | session layer (Later); the black box gives it as owed |
+| `{"delete": "name"}` | delete the save of that name | session layer (Later); the black box gives it as owed |
 
 A command the game will not take is a refusal. The step records its code and the screen as it now stands:
 
@@ -127,23 +128,17 @@ What the player can observe after the command, in two parts:
 
 ## 2. How a case is run
 
-The Kotlin runner (owed: `engine-slices.md` 14.4) does, for each case file:
-
-(Until it is built, `fixtures/system-d6-files`' `BlackBoxTest` plays the d6 cases marked `A` that answer one option at
-a time, by id, number or label, from the d6 packs as they ship, and compares their core screens: the read and the
-play the runner needs are there; the adapter's own work, resolving every command, `act` and the refusal codes, is
-not. `engine-slices.md` section 36. Its `SaveLoadBlackBoxTest` plays the two `save-load` cases the same way, each save
-and load through `SaveRun` and `LoadRun` with the JSON format and a file store in a fresh folder, a load at a table
-the packs open anew, and compares their core screens and the `noSuchSave` refusal; a save, and a load refused, show
-the run as it stood with nothing told. `engine-slices.md` section 37.)
+The Kotlin runner, `BlackBoxCorpusTest` in `app/headless`'s tests (engine slice 31, `engine-slices.md` section 39;
+`./gradlew :app:headless:jvmTest`), does, for each case file:
 
 1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
    until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
-   back to the screen of section 1.3.
+   back to the screen of section 1.3. A command the adapter cannot play yet (`saves`, `delete`) is played as owed,
+   never as a screen, so a case that holds one cannot pass by accident.
 3. Compares each step: the refusal code, and the screen's core fields. From the gate on, also `shown` and `saves`.
 4. Tolerates only what `kotlin/testing/blackbox/differences.json` lists, as each entry says. Anything else fails the
-   case at its first differing step.
+   case at its first differing step. No entry there tolerates anything yet, so the runner compares every step whole.
 
 The milestone a case is marked with says when it must pass:
 
@@ -153,8 +148,12 @@ The milestone a case is marked with says when it must pass:
 | B: D30 | every `dnd/goblin-ambush` case marked `B` | core and refusals |
 | gate: before deleting the old game (#240) | the whole corpus, and the book goldens (section 6) | everything |
 
-A case marked `gate` needs something Later in the plan: the session layer (`restart`, `saves`, `delete`), rests and
-scene actions (S10), or the D&D haunted house.
+A case marked `gate` needs something Later in the plan: the session layer (`saves`, `delete`), rests and scene
+actions (S10), or the D&D haunted house. `restart` is played by a start from the new seed (slice 31), so the d6
+`restart` case passes in full; `saves-listing` passes up to its first `saves`, which is owed.
+
+**Milestone A is reached** (slice 31): all 17 d6 cases marked `A`, 11 of `goblin-ambush` and 6 of `haunted-house`,
+show every recorded core screen and refusal.
 
 ## 3. The corpus
 

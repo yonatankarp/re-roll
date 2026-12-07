@@ -1323,3 +1323,39 @@ In `domain/run`: `ResumeNoSceneTest`; `Logged.kt` gains `played`. In `applicatio
 `Playing.kt` gains `Replayed.session` and `Replayed.refusal`. In `adapters/output/save-json`: `FileSaveStoreLimitsTest`.
 In `adapters/input/bot`: `fixtures/ReplaysRefused.kt`. In `tools/architecture`: `PackageGraphTest.kt` split into
 `PackageGraphReadingTest` and `PackageGraphTest`.
+
+## Slice 31
+
+What slice 31 (the wiring, milestone A) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `YamlContentSource`'s roots checked by the first scan | checked when the source is built (`checkRoots`, shared with `scanPlugins`) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `createGame` with the installed systems, and `openHeadless` (`app/cli/headless-game.ts`) | `installed(storage, roots, system, files, story, json): ContentSource` and `d6Adventures(storage, roots)` (`headless`, new module `app/headless`): the composition root, d6 only |
+| `app/cli/bot.ts`, its arguments and its printed report | `class BotCommandLine(listAdventures, startRun, answerDecision, replayRun)` (`bot`): `run(args, out, err): Int`; `botCommandLine(content)` and `main` (`headless`), `./gradlew :app:headless:bot` |
+| `createDriver` (`engine/tools/headless.ts`) as the recorder drives it, and the recorder's `perform`, `observe` and `refusal` (`app/cli/record-blackbox.ts`) | `class BlackBox(startRun, answerDecision, saveRun, loadRun)` (`blackbox`, new module `adapters/input/blackbox`): `play(command): Played`; `blackBox(content, saves)` (`headless`) wires it |
+| the recorder's `Command` (a number, a string, `choose`, `act`, `save`, `load`, `restart`, `saves`, `delete`) | `sealed interface Command`: `Start`, `Choose(pick)`, `Act(ids)`, `Save`, `Load`, `Restart`, `ListSaves`, `Delete`; `sealed interface Pick`: `Place(number)`, `Text(text)` |
+| `observe(screen, told)` | `data class Screen(scene, told, decision, actor, prompt, choices, ended)`, the core screen |
+| the step's `refused` code | `enum class Refusal`: `NotAChoice`, `Ambiguous`, `NoSuchSave` |
+| a step's screen or a thrown error | `sealed interface Played`: `Shown(screen, refused)`, `Stopped(said)`, `Owed(command)` |
+| `play.ts` (text play) | not ported: Later (14.5) |
+
+### Test sources
+
+New module `adapters/input/blackbox`: `commonTest`, package `blackbox.fixtures`: `Lands.kt` (`Way`, `Ground`,
+`Lands`, `theGate`, `theGateReordered`, `theCamp`, `theHut`, `aPassLabelled`), `Visit.kt` (a `Session` over the lands),
+`Playing.kt` (`aBlackBox`, `aStart`, `playedAfterAStart`, `place`, `named`), and the fakes `Opening`, `Closed`,
+`Answering`, `AnsweringOnce`, `Keeping`, `Fetching`, `Saving`, `Loading`; package `blackbox`: `ChoosingByPlaceTest`,
+`ChoosingByNameTest`, `ChoosingByLabelTest`, `ActingTest`, `StartingTest`, `SavingTest`, `CommandTest`. In `adapters/input/bot`:
+`fixtures/Shelf.kt`, `fixtures/OpensTrails.kt`, `fixtures/CommandLine.kt`, `Trail.kt` gains `sceneOrNone` and `BEFORE_ANY_SCENE`, `CommandLineArgumentsTest`,
+`CommandLineReportTest`. In `adapters/output/content-yaml`: `SourceRootsTest`. New module `app/headless`: `jvmTest`,
+package `headless`: `Cases.kt` (a recorded case read), `Playing.kt`, `OneSeed.kt`, `BlackBoxCorpusTest`,
+`BotOnD6Test`, `SavedMidRunTest`. Removed from `fixtures/system-d6-files`: `BlackBoxTest`, `SaveLoadBlackBoxTest` and
+`Recorded.kt`, which the runner replaces.

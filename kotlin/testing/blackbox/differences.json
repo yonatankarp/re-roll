@@ -11,10 +11,10 @@
     },
     {
       "id": "blank-setting-choice",
-      "what": "A setting answered with an empty choice (such as difficulty \"\") cannot be written; the old game plays it as the setting's default. StartRun takes the settings typed (slice 22), so whoever reads them as text (the black-box adapter's start, the UI's setup screen) gives no choice for a blank one, and the opening plays the setting's default.",
+      "what": "A setting answered with an empty choice (such as difficulty \"\") cannot be written; the old game plays it as the setting's default. StartRun takes the settings typed (slice 22), so whoever reads them as text (the black-box adapter's start, built in slice 31, and the UI's setup screen) gives no choice for a blank one, and the opening plays the setting's default.",
       "visible": "no",
       "tolerate": "Nothing: a blank choice read as none plays the default, as the old game plays it. No case sends one.",
-      "plan": "engine-slices.md#15-slice-9-in-detail (Deliberate differences from the TS: a blank choice cannot be written); #29-slice-22-in-detail (decision 6)"
+      "plan": "engine-slices.md#15-slice-9-in-detail (Deliberate differences from the TS: a blank choice cannot be written); #29-slice-22-in-detail (decision 6); #39-slice-31-in-detail (built: the black box's start drops a blank setting)"
     },
     {
       "id": "narrative-events-not-folded-into-the-system",

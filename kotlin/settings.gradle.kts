@@ -72,7 +72,7 @@
 //                     Depends on domain/kernel, domain/story and application, whose ports alone it reads; its tests
 //                     also use fixtures/system-d6.
 //   adapters/output/save-json
-//                     Driven adapter: saves written as JSON and kept as files, the only place JSON appears.
+//                     Driven adapter: saves written as JSON and kept as files, the only place a save is written.
 //                     save: JsonSaveFormat, the application's SaveFormat for one rule system: a save's format version,
 //                     whose run it is and its log, every run, story and told event, frame and effect under its own
 //                     name, and the rule system's own things through the SystemJson it implements, each a Kinded name
@@ -89,9 +89,16 @@
 //                     run's seed, until the story ends or it has answered its limit, and plays each run that ended
 //                     again through ReplayRun to see that it comes out the same. Its Report gives each run (BotRun,
 //                     its Outcome), the failures, how many runs stopped in each scene, the defeats and the scenes no
-//                     run entered; an adventure that cannot be opened is Tested.Refused. Depends on application,
-//                     whose ports alone it reads, and the kernel's dice.
-//   adapters/input    To come: the headless runner, the black-box runner, the Compose UI.
+//                     run entered; an adventure that cannot be opened is Tested.Refused. BotCommandLine is its
+//                     command line, [runs] [adventure] [--seed-prefix=<prefix>], over ListAdventures, its report told
+//                     in words; the D&D bot's flags are refused. Depends on application, whose ports alone it reads,
+//                     the kernel's dice, and kotlinx-serialization-json, which writes the endings it counted.
+//   adapters/input/blackbox
+//                     Driving adapter: the black box. BlackBox plays a black-box case's commands one after another
+//                     through StartRun, AnswerDecision, SaveRun and LoadRun, each Played as the Screen the player then
+//                     sees with the Refusal met, Stopped where the contract has no refusal for what went wrong, or
+//                     Owed (listing and deleting saves, the session layer's). Depends on application, whose ports
+//                     alone it reads.
 //   fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
 //                     tricks they play. Depends on domain/kernel only, as a plugin would.
@@ -101,9 +108,16 @@
 //                     d6 fixture packs open through YamlContentSource and play. d6 written to JSON: D6Json, d6's
 //                     SystemJson, so its runs are saved and loaded. Tests only; never shipped. Depends on
 //                     fixtures/system-d6, adapters/output/content-yaml and adapters/output/save-json.
+//   app/headless      The composition root for milestone A: installed binds a rule system's eight types once, into a
+//                     YamlContentSource whose tables are BoundTables with a JsonSaveFormat; d6Adventures installs d6;
+//                     the bot's command line and the black box are handed the use cases; main runs the bot
+//                     (./gradlew :app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
+//                     d6, so it is a harness and never ships. Depends on application, both file adapters, both
+//                     drivers and fixtures/system-d6-files.
+//   adapters/input    To come: the Compose UI.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
-//   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
+//   app/desktop       Compose Multiplatform UI, and the composition root of the game that ships.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
 // Outside the hexagon:
@@ -126,6 +140,8 @@ include(":application")
 include(":adapters:output:content-yaml")
 include(":adapters:output:save-json")
 include(":adapters:input:bot")
+include(":adapters:input:blackbox")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
+include(":app:headless")
 include(":tools:architecture")

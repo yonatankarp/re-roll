@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.tools.architecture
 
+import com.yonatankarp.reroll.tools.architecture.tavern.Bench
+import com.yonatankarp.reroll.tools.architecture.tavern.aCask
 import kotlin.io.path.createTempDirectory
+import kotlin.reflect.KVisibility
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -49,6 +52,34 @@ class DocsTest {
 
         // When
         val actual = mainSources(module)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package that shows no class says so in place of a diagram it cannot draw`() {
+        // Given
+        val hidden = listOf(aCask()::class)
+        val privateHidden = Settings(hiddenVisibilities = setOf(KVisibility.PRIVATE))
+        val expected = true
+
+        // When
+        val actual = packagePage("inn", "inn.cellar", hidden, privateHidden).let { "It shows no class" in it && "```mermaid" !in it }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package that shows a class draws its diagram`() {
+        // Given
+        val shown = listOf(Bench::class)
+        val diagram = "```mermaid\n${classDiagram(shown, Settings())}\n```"
+        val expected = true
+
+        // When
+        val actual = diagram in packagePage("inn", "inn.hall", shown, Settings())
 
         // Then
         assertEquals(expected, actual)

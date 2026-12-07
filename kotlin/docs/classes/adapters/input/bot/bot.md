@@ -6,6 +6,9 @@ The classes of `com.yonatankarp.reroll.bot`, in `adapters/input/bot`. Generated 
 
 ```mermaid
 classDiagram
+    class `BotCommandLine` {
+        +run(args: List#lt;String#gt;, out: Function1#lt;String, Unit#gt;, err: Function1#lt;String, Unit#gt;) Int
+    }
     class `BotRun` {
         <<data>>
         +inputs: List#lt;Input#gt;

@@ -20,15 +20,12 @@ kotlin {
             // The random bot plays the packs, and its runs are compared with those recorded.
             implementation(project(":adapters:input:bot"))
         }
-        // The black-box cases are JSON, which the YAML reader reads as it is.
-        jvmTest.dependencies { implementation(libs.snakeyaml.engine.kmp) }
     }
 }
 
-// The d6 fixture packs, which the tests open and play as they ship, and the black-box cases and the bot's runs
-// recorded from them.
+// The d6 fixture packs, which the tests open and play as they ship, and the bot's runs recorded from them.
 val repository: File = rootDir.parentFile
-val read = listOf("tests/fixtures/rules", "tests/fixtures/adventures", "kotlin/testing/blackbox/cases/d6", "kotlin/testing/bot")
+val read = listOf("tests/fixtures/rules", "tests/fixtures/adventures", "kotlin/testing/bot")
 
 tasks.withType<Test> {
     useJUnitPlatform()
