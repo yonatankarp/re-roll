@@ -24,7 +24,6 @@ internal fun readPregen(item: Yaml): Decoded<PregenEntry> = Keys.entry(item) {
     if (id != null && name != null && build != null && equipment != null) {
         PregenEntry(
             id, replaces, name, build.base, build.species, build.background, build.increase, build.levels, equipment,
-            notPlayedSoFar,
         )
     } else {
         null

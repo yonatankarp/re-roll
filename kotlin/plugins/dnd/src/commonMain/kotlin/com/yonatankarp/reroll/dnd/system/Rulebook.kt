@@ -18,7 +18,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * The run's content as the D&D rules read it: the [pregens] the player may choose from, in the order the content lists
  * them, the armour among its items, the weapons and shields among them, its monsters, every item as a merchant and a
  * pack see it, and the [classes], [species] and [backgrounds] a companion is made from, each in the content's order,
- * as the items are. Built only by [Rulebook.of].
+ * as the items are, with every class, species and background the content holds, offered or not, which a build may
+ * name by id. Built only by [Rulebook.of].
  */
 class Rulebook private constructor(
     pregens: List<Pregen>,
@@ -30,6 +31,9 @@ class Rulebook private constructor(
     classes: List<CharacterClass>,
     species: List<Species>,
     backgrounds: List<Background>,
+    everyClass: List<CharacterClass>,
+    everySpecies: List<Species>,
+    everyBackground: List<Background>,
 ) : SensesOf {
     val pregens: List<Pregen> = pregens.toList()
 
@@ -47,6 +51,15 @@ class Rulebook private constructor(
 
     /** The backgrounds a hero or a companion can be made of. */
     val backgrounds: List<Background> = backgrounds.toList()
+
+    /** Every class the content holds, those not offered too, as one a book of higher precedence prints again. */
+    val everyClass: List<CharacterClass> = everyClass.toList()
+
+    /** Every species the content holds, those not offered too. */
+    val everySpecies: List<Species> = everySpecies.toList()
+
+    /** Every background the content holds, those not offered too. */
+    val everyBackground: List<Background> = everyBackground.toList()
 
     /** Whether the content has what a hero is made from on the sheet. */
     internal val makesHeroes: Boolean = makesHeroes(classes, species, backgrounds)
@@ -73,14 +86,14 @@ class Rulebook private constructor(
     /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
     fun item(item: ContentId): Item? = items[item]
 
-    /** The class under [id], or null when the content has none. */
-    fun characterClass(id: CharacterClass.Id): CharacterClass? = classes.find { it.id == id }
+    /** The class under [id], offered or not, or null when the content has none. */
+    fun characterClass(id: CharacterClass.Id): CharacterClass? = everyClass.find { it.id == id }
 
-    /** The species under [id], or null when the content has none. */
-    fun species(id: ContentId): Species? = species.find { it.id == id }
+    /** The species under [id], offered or not, or null when the content has none. */
+    fun species(id: ContentId): Species? = everySpecies.find { it.id == id }
 
-    /** The background under [id], or null when the content has none. */
-    fun background(id: ContentId): Background? = backgrounds.find { it.id == id }
+    /** The background under [id], offered or not, or null when the content has none. */
+    fun background(id: ContentId): Background? = everyBackground.find { it.id == id }
 
     /** How far [actor] sees without light: its stat block's printed senses, or the Darkvision its features give. */
     override fun sensesOf(actor: Actor): Senses = actor.senses(this)
@@ -104,7 +117,8 @@ class Rulebook private constructor(
     companion object {
         /**
          * The rulebook, or everything wrong with the content: no pregen and nothing to make a hero from, then each
-         * pregen id given again, once.
+         * pregen id given again, once. The [classes], [species] and [backgrounds] are those offered; [everyClass],
+         * [everySpecies] and [everyBackground] all the content holds, the offered ones unless told otherwise.
          */
         fun of(
             pregens: List<Pregen>,
@@ -116,13 +130,21 @@ class Rulebook private constructor(
             classes: List<CharacterClass> = emptyList(),
             species: List<Species> = emptyList(),
             backgrounds: List<Background> = emptyList(),
+            everyClass: List<CharacterClass> = classes,
+            everySpecies: List<Species> = species,
+            everyBackground: List<Background> = backgrounds,
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty() && !makesHeroes(classes, species, backgrounds)) add(Finding.NoPregen)
                 pregens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add(Finding.PregenTwice(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(Rulebook(pregens, armour, weapons, shields, monsters, items, classes, species, backgrounds))
+            return Result.Built(
+                Rulebook(
+                    pregens, armour, weapons, shields, monsters, items, classes, species, backgrounds,
+                    everyClass, everySpecies, everyBackground,
+                ),
+            )
         }
     }
 }

@@ -12,12 +12,12 @@ private val SIZES = setOf("tiny", "small", "medium", "large")
  */
 internal fun readSpecies(item: Yaml): Decoded<SpeciesEntry> = Keys.entry(item) {
     val (id, replaces) = base()
-    required("name", Values.words)
+    val name = required("name", Values.words)
     required("text", Values.words)
     notPlayed("creatureType")
     required("size", Values.oneOf(emptyMap<String, Unit>(), SIZES))
     val speed = required("speed", Values.whole())
     val traits = optional("traits", Values.list(Values.contentId)).orEmpty()
     val questions = optional("choices", Values.list(ORIGIN_QUESTION)).orEmpty()
-    if (id != null && speed != null) SpeciesEntry(id, replaces, speed, traits, questions, notPlayedSoFar) else null
+    if (id != null && name != null && speed != null) SpeciesEntry(id, replaces, name, speed, traits, questions) else null
 }

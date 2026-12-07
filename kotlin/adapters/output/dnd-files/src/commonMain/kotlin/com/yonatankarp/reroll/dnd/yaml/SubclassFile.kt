@@ -20,7 +20,7 @@ internal fun readSubclass(item: Yaml): Decoded<SubclassEntry> = Keys.entry(item)
     val levels = required("levels", Values.list(SUBCLASS_LEVEL, atLeastOne = true))
     if (id != null && name != null && characterClass != null && levels != null) {
         val grants = levels.groupBy({ it.first }, { it.second }).mapValues { (_, granted) -> granted.flatten() }
-        SubclassEntry(id, replaces, name, characterClass, grants, notPlayedSoFar)
+        SubclassEntry(id, replaces, name, characterClass, grants)
     } else {
         null
     }

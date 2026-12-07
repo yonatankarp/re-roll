@@ -9,10 +9,15 @@ import com.yonatankarp.reroll.yaml.plugin.Problem
 /**
  * The map a fight is fought on: the part of its `image` it shows, cropped (`crop`) from a picture `imageWidth` by
  * `imageHeight` pixels; `columns` by `rows` squares; one row of codes for each row of squares (`walls`); and the squares
- * the party and the monsters start on. Its own `light`, dim or dark, is not played yet; bright, as it is without one,
- * writes nothing. Once its keys read well, the map as a whole is checked: first what is wrong with a key's value, then
+ * the party and the monsters start on. Its own `light` everywhere its codes do not darken, dim or dark, is not played
+ * yet and keeps the fight from playing, since a lit map changes what is seen; bright, as it is without one, writes
+ * nothing. Once its keys read well, the map as a whole is checked: first what is wrong with a key's value, then
  * a crop past the picture's edge, then how the rows, the squares and the starts fit together.
  */
+// The light a map may be lit by everywhere its codes do not darken.
+private const val BRIGHT = "bright"
+private val LIGHTS = listOf(BRIGHT, "dim", "dark").associateWith { it }
+
 internal val battlemap: Reads<Battlemap> = Keys.map {
     val image = required("image", Values.words)
     val width = required("imageWidth", Values.whole(least = 1))
@@ -21,7 +26,7 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     val columns = required("columns", Values.whole())
     val rows = required("rows", Values.whole())
     val codes = required("walls", Values.list(Values.text))
-    optional("light", Values.oneOf(mapOf("bright" to Unit), setOf("dim", "dark")))
+    optional("light", Values.oneOf(LIGHTS))?.takeIf { it != BRIGHT }?.let { refuseAt("light", it) }
     val party = required("party", Values.list(square))
     val monsters = required("monsters", Values.list(square))
     if (image != null && width != null && height != null && crop != null && columns != null && rows != null &&

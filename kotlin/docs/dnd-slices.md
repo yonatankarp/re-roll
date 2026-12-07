@@ -4916,6 +4916,106 @@ Owed by later slices (from D29b3):
 - Each slice that plays one: the effects, predicate, check shapes and pieces told here; a map's own light (D28).
 - D29b1d: goblin-ambush's chief read as a monster.
 
+Deviations (D29b as built, part 2a, D29b2a: the not-played channel, the rulebook from the content, and the comparison
+with the rules' fixtures; oracles `oracle-dnd-d29b2-choices.ts` (what TS `levelChoices` asks of every srd52 class at
+every level, with no subclass and with each), `compare-d29b2-choices.py` against a throwaway dump of the Kotlin choices,
+and `oracle-dnd-d29b2.ts` (eight small classes of an adventure beside the SRD, read by TS `loadRun`); mutants
+`mutate-dnd-d29b2.py`):
+- Split, as the coordinator allowed: D29b2a is the channel, the assembly and the comparison with the fixtures; D29b2b is
+  a shipped fight replayed on the rulebook read from content.
+- The channel (engine slice 33): `dnd.yaml.NotPlayedYet` and `DndEntry.notPlayed` are gone. Every entry reader gives
+  `Decoded.Read(entry, pieces)`, and a condition or a companion is told whole by its kind as it is read. In a story,
+  the coordinator's rule decides: a piece may be told and left off only when leaving it off takes away something apart
+  (an extra action, a rider) and changes no number the rules work out for what plays; anything that would make a
+  played roll, total or sight come out otherwise refuses its part. So an encounter's `lair` is told and the fight
+  plays without its lair actions, where D29b3 refused it; a check's paired `ability` and its `with` (they change the
+  total), its `about` (what deals with it helps the roll), an encounter's `sunlight` (sunlight sensitivity changes
+  rolls) and a map's own `light`, dim or dark (the light everywhere its codes do not darken, which D28a does not model:
+  it reads the dim and dark squares) stay refused, as pieces that refuse (`Found.refusing`, `Keys.refusingNotPlayed`,
+  `Keys.refuseAt`). A part the rules cannot play at all stays refused too, named by what is not played (the thirteen
+  effects, `understands`, a dungeon feature's check, a check with a tool). A part with a flaw is now refused for its
+  flaws alone: the pieces not played beside them are no longer listed as `Invalid input` too, so its author reads
+  fewer issues. Both shipped adventures still open (`ShippedAdventureTest`, `ShippedRulebookTest`). `DndFiles.rank` is D29a's `precedence`. The tests read entries through
+  `RecordedEntries`, a `SystemFiles` that keeps the pieces each read entry was told with, so the earlier tests' `notPlayed`
+  reads are unchanged; `NotPlayedToldTest` checks the pieces reach `Content.Read.notPlayed` at their item of their file.
+  `Content.Read.notPlayed` is not shown or counted yet: nothing in main code reads it until `check-pack` (or a UI list).
+- The table callback is not built here. Slice 33's snippet makes `Opened.Ready(BoundTable(...))`, and `BoundTable` is
+  `application/usecase`, which no adapter may name, and needs a `SystemView` D&D does not have yet (U7, `DndView`).
+  So `dnd-files` gains the package `dnd.rulebook` with `assembled(entries, adventure)`, giving `Assembled.Built(rulebook)`
+  or `Assembled.Refused(findings)`, and `Assembled.Refused.issues(adventure)`, the findings as kernel `Issue`s for
+  `Opened.Refused`. D30's composition root calls both inside its callback beside `DndView`.
+- What is put together, in the content's order (precedence, then id): features once each, by id, a feature's always
+  prepared spells being those that play of the first level its `spells` names (see below); feats, each granting its one
+  feature, Two-Weapon Fighting's from its name (it grants none; the rules play `Passive.TwoWeaponFighting`), a feat
+  printed once and kept per spell list (Magic Initiate) offered by its versions only, as TS `namedContent`'s `versioned`
+  test; classes with every feature granted, their scaling numbers, what each level asks (below), their subclasses, their
+  spell lists (the spells that play whose `classes` name the class) and their tools, each an item; species with traits
+  and choices (a lineage as its features, an origin feat as the origin feats that play); backgrounds with their feat and
+  their tool, found by name among the tools as TS `toolByName` keys it (lower case, no apostrophes, no words in brackets
+  after it); pregens by exact class id, a spell picked that does not play left out of the answer (and the answer when
+  none plays, as the fixtures leave the cleric's Guidance out), a variant found by its id; every item, the armour,
+  weapons and shields among them; every stat block that plays. The classes, species and backgrounds a hero is made of
+  are the first the rules play of each printed name, as TS `namedContent`, so `ClassEntry`, `SpeciesEntry` and
+  `BackgroundEntry` keep their `name`, and `FeatEntry` its `name` for the versioned test. A lookup by id finds every
+  one the rules play, offered or not, as a save resolves through it: `Rulebook` gains `everyClass`, `everySpecies` and
+  `everyBackground` (defaults: the offered lists), which `characterClass`, `species`, `background` and the save's
+  `Picked` search (`HiddenContentSavedTest`: a hero of a class another of its name hides reads back).
+- What each class level asks is TS `askedAt` for the kinds the rules play: the choices the level states, then, unless
+  the level states one of the same id, any two skills at level 1, the subclass and a Fighting Style feat (unless the
+  feature has variants) from the grants' ids, the masteries, cantrips and spells gained by the scaling numbers (spells
+  only with a slot), and a variant for each feature granted with variants that `follows` no other. So `ClassEntry.AtLevel`
+  keeps the ids of every choice it states (`stated`), `FeatureEntry` keeps its variants by id and whether it `follows`
+  another (no longer told), and `EquipmentEntry` whether it is a `tool`. Against the oracle all 240 class levels of
+  srd52 ask the same; left out, each a kind the rules do not model: a general feat (51 levels), an epic boon (12),
+  invocations and metamagic (11), and seven stated spell choices told by D29b1a (arcana, signature spells, spell mastery).
+  The barbarian's levels 1, 4 and 10 ask no mastery: the stated choice of melee masteries is told (D29b1a) and the
+  gained one shares its id, so nothing plays other than written. Asked only with a subclass, and not here, since
+  `CharacterClass.choicesAt` takes none: Lore's skills and Magical Discoveries, the Land's, Hunter's, Draconic's and
+  Fiend's variants, the Champion's second style; and Magical Secrets widening a list.
+- What keeps the content from playing is a typed `Assembled.Finding`: `NotPlayed(reference, from)` where an entry (or
+  the adventure, `from` null) names something the rules do not play as what it is named for (a grant that is no
+  feature, a tool or equipment that is no item, a class, species, background or feat that does not play, a variant its
+  feature does not print, a monster the adventure names whose stat block is told whole, an entry of a kind not played);
+  `BuildRefused(pregen, finding)` for a build `CharacterBuild.of` refuses; `OfTheRules(finding)` for `Rulebook.of`'s.
+  Each entry is made once, played or not, so what keeps it from playing is found once and once more for each entry
+  naming it. The library already refuses an id that names nothing (`UnknownReference`).
+- Deliberate differences: a feat granting several features does not play (the domain's `Feat` holds one feature; none
+  in srd52); a background whose increase goes to any ability is not offered (its `abilities` are told, D29b1a); a stated
+  choice not played is not asked while the gained choice of its id is left out too (the barbarian above); the issues'
+  words are new (the old game had no such check).
+- A feature's always-prepared spells: `Passive.PreparedSpells` holds spells for every level, so the spells that play
+  of the first level a feature's `spells` names are kept and later ones are left out: Life Domain Spells keeps Aid,
+  Bless, Cure Wounds and Lesser Restoration as the fixture does, and a Life Domain cleric of level 5 or more does not
+  have Mass Cure Wounds (which plays) always prepared. Accepted by the coordinator as owed: levels above 3 are D44's.
+- What the content gives beyond the fixtures (they keep only what the rules read): the fighter's Fighting Style offers
+  Archery, Defense, Great Weapon Fighting and Two-Weapon Fighting (the fixture two); each class grants every feature
+  printed (Fighting Style, Weapon Mastery, Spellcasting and more, which play nothing), subclasses too (Fast Hands);
+  spell lists hold every spell that plays (the cleric's Mass Cure Wounds, Contagion...); the abyssal legacy has Poison
+  Spray always prepared (the fixture none); a species' traits keep their uses and names (Stonecunning's, Breath Weapon's).
+  The rogue's Steady Aim keeps its label (D29b1b). The paladin's and ranger's fixtures have no primary abilities.
+- Tests (56 new): `ShippedRulebookTest` (8: goblin-ambush and haunted-house play; the four pregens, their builds picked
+  as the fixtures', the catalogue, the potion, armour, weapons and shield, the fielded stat blocks, a told one absent),
+  `ShippedClassesTest` (9), `ShippedOriginsTest` (7), `ClassChoicesTest` (8, each from `oracle-dnd-d29b2.ts`),
+  `AssemblyFindingsTest` (10), `BackgroundToolsTest` (3), `OfferedTest` (2), `FeatGrantsTest` (1), `IssuesTest` (4),
+  `NotPlayedToldTest` (2), `RankTest` (1), `HiddenContentSavedTest` (1); `StoryPartsNotPlayedTest`'s lair and
+  sunlight test became two, the lair told and sunlight refused. Mutation: a control and 43 mutants, counted by the rulebook tests and the channel's; the control
+  survived and all 43 were killed, five after new tests (a lineage's passives in order, Skilled's question, a spell list
+  holding only the class's, equipment that is no item, an issue under an entry of another plugin). After the
+  coordinator's rulings, nine more (each refusing piece told, the refusing branch, lookups and picks among the offered
+  only, hidden classes lost) were all killed, counting `HiddenContentSavedTest` too; `StoryPartsNotPlayedTest` holds
+  the refusals and the lair told.
+
+Owed by later slices (from D29b2a):
+- D29b2b: a shipped fight replayed on the rulebook read from content gives the log it gives on the fixtures.
+- D30: the table callback, `assembled(content.entries, adventure)` then `Opened.Ready(BoundTable(..., DndView))` or
+  `Opened.Refused(refused.issues(id))`; where `Content.Read.notPlayed` is shown or counted (`check-pack`).
+- D44: always-prepared spells of a feature's later levels.
+- A `hitPointGain` that differs from the rule's Hit Points, owed by D29b1d, is not told: the rules work Hit Points out
+  for themselves and nothing reads the written gain; telling it needs a place for what the assembly finds that refuses
+  nothing.
+- Reprinted entries left out of what plays, owed by D29b1a: `reprint` is checked and not kept, and srd52 and the
+  shipped adventures have none; it waits for content that has them.
+
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
 (owner: the D&D track; a rule system's save mapping is an adapter, and no module under `plugins/` depends on one),

@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_WIZARD
 import com.yonatankarp.reroll.dnd.feature.ORIGIN_FEATS
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.SKILLED
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -31,7 +31,7 @@ classDiagram
         +abilities: List#lt;Ability#gt;
         +feat: ContentId?
         +id: ContentId
-        +notPlayed: List#lt;NotPlayedYet#gt;
+        +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
@@ -49,7 +49,7 @@ classDiagram
         +hitDie: CharacterClass.HitDie
         +id: ContentId
         +levels: List#lt;ClassEntry.AtLevel#gt;
-        +notPlayed: List#lt;NotPlayedYet#gt;
+        +name: String
         +pactMagic: Boolean
         +primaryAbilities: List#lt;Ability#gt;
         +references: List#lt;ContentId#gt;
@@ -65,6 +65,7 @@ classDiagram
         +level: Level
         +scaling: Map#lt;ScalingKey, Int#gt;
         +slots: SpellSlots
+        +stated: List#lt;String#gt;
     }
     class `CostPart` {
         +pool: Pool?
@@ -76,7 +77,6 @@ classDiagram
     }
     class `DndEntry` {
         <<sealed interface>>
-        +notPlayed: List#lt;NotPlayedYet#gt;
     }
     class `DndFiles` {
         <<object>>
@@ -85,14 +85,15 @@ classDiagram
         +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
+        +rank(plugin: PluginId) Int
     }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
         +id: ContentId
         +item: Item
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +tool: Boolean
     }
     class `EquipmentEntry.Gear` {
         <<sealed interface>>
@@ -110,7 +111,7 @@ classDiagram
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
-        +notPlayed: List#lt;NotPlayedYet#gt;
+        +name: String
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -125,19 +126,20 @@ classDiagram
     }
     class `FeatureEntry` {
         +activations: List#lt;Feature.Activation#gt;
+        +follows: Boolean
         +id: ContentId
         +name: String
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +passives: List#lt;Passive#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spells: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +uses: Feature.Uses?
-        +variants: List#lt;Feature.Variant#gt;
+        +variants: Map#lt;String, Feature.Variant#gt;
     }
     class `Found` {
         +flaws: List#lt;Flaw#gt;
         +notPlayed: List#lt;NotPlayedYet#gt;
+        +refusing: List#lt;NotPlayedYet#gt;
     }
     class `Gift` {
         <<sealed interface>>
@@ -187,14 +189,16 @@ classDiagram
         +leaveTheRest() Unit
         +map(keys: Function1#lt;Keys, T?#gt;)$ Function3#lt;Yaml?, String, Found, T?#gt;
         +notPlayed(keys: Array#lt;out String#gt;) Unit
-        +notPlayedSoFar: List#lt;NotPlayedYet#gt;
         +notPlayedWhenTrue(keys: Array#lt;out String#gt;) Unit
         +optional(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
         +refuse(key: String, problem: Problem) Nothing?
+        +refuseAt(key: String, piece: String) Nothing?
         +refuseWhole(problem: Problem) Nothing?
+        +refusingNotPlayed(keys: Array#lt;out String#gt;) Unit
         +required(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
         +tellAt(key: String, piece: String) Nothing?
         +tellWhole(piece: String) Nothing?
+        +told: Int
         +written(key: String) Yaml?
     }
     class `KnownKinds` {
@@ -243,7 +247,6 @@ classDiagram
     class `MonsterEntry` {
         +id: ContentId
         +monster: Monster?
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -273,11 +276,6 @@ classDiagram
     class `MonsterTrait.VulnerableTo` {
         <<data>>
         +type: DamageType
-    }
-    class `NotPlayedYet` {
-        <<data>>
-        +at: String
-        +piece: String
     }
     class `OriginQuestion` {
         <<sealed interface>>
@@ -319,7 +317,6 @@ classDiagram
         +id: ContentId
         +levels: List#lt;PregenEntry.Level#gt;
         +name: String
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +species: ContentId
@@ -374,7 +371,7 @@ classDiagram
     }
     class `SpeciesEntry` {
         +id: ContentId
-        +notPlayed: List#lt;NotPlayedYet#gt;
+        +name: String
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -392,7 +389,6 @@ classDiagram
         +id: ContentId
         +level: Spell.Level
         +name: String
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spell: Spell?
@@ -439,13 +435,11 @@ classDiagram
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
         +name: String
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `UnplayedEntry` {
         +id: ContentId
-        +notPlayed: List#lt;NotPlayedYet#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -541,37 +535,23 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
-    `BackgroundEntry` --> `NotPlayedYet` : notPlayed
     `Cast` --> `Aim` : aim
     `Cast` --> `SpellResolved` : resolved
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels
-    `ClassEntry` --> `NotPlayedYet` : notPlayed
-    `DndEntry` --> `NotPlayedYet` : notPlayed
     `EquipmentEntry` *-- `EquipmentEntry.Gear` : gear
-    `EquipmentEntry` --> `NotPlayedYet` : notPlayed
     `FeatEntry` *-- `FeatEntry.Category` : category
-    `FeatEntry` --> `NotPlayedYet` : notPlayed
     `FeatEntry` --> `OriginQuestion` : questions
-    `FeatureEntry` --> `NotPlayedYet` : notPlayed
-    `Found` --> `NotPlayedYet` : notPlayed
     `Gold` --> `Found` : price
     `Keys` --> `Found` : found
-    `Keys` --> `NotPlayedYet` : notPlayedSoFar
-    `MonsterEntry` --> `NotPlayedYet` : notPlayed
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
-    `PregenEntry` --> `NotPlayedYet` : notPlayed
     `Resolved.Effects` --> `Leaf` : leaves
-    `SpeciesEntry` --> `NotPlayedYet` : notPlayed
     `SpeciesEntry` --> `OriginQuestion` : questions
-    `SpellEntry` --> `NotPlayedYet` : notPlayed
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
     `Steps` --> `Step` : cantrip, taken, upcast
-    `SubclassEntry` --> `NotPlayedYet` : notPlayed
-    `UnplayedEntry` --> `NotPlayedYet` : notPlayed
     `Values` --> `Found` : contentId, dice, text, trueOrFalse, words
 ```

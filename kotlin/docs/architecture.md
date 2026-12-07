@@ -136,7 +136,7 @@ flowchart BT
         bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
         bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["adapters/input/ui-compose<br/>module · built in part<br/>the Compose UI, a driver of use cases: the look, the frame and the menu's shelf"]
-        dndfiles["adapters/output/dnd-files<br/>module · built in part, D&D track<br/>D&D entries and adventure parts from YAML, and D&D stored in a save"]
+        dndfiles["adapters/output/dnd-files<br/>module · built in part, D&D track<br/>D&D entries and adventure parts from YAML, the rulebook from them, and D&D stored in a save"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
         dnd["plugins/dnd<br/>module · built<br/>the D&D 5.5e rule system"]
@@ -245,7 +245,7 @@ the driving ports and the kernel types they name.
 | `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `fixtures/system-d6`, `adapters/output/content-yaml`, `adapters/output/save` and `application/port`, and `adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
 | `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` will not depend on a fixture | [31][p31] |
-| `adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built in part (D29b1a to D29b1d, package `dnd.yaml`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told as a `NotPlayedYet`, conditions and companions kept by id and told whole as not played; the `Rulebook` built from the library in D29b2; `StoryFiles` built in D29b3, an adventure's effects, predicates, checks and encounters read into D&D's own, a part with a piece the rules do not play refused at its place); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
+| `adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions kept by id and told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
 | `adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`; `ui.shelf`, the menu's shelf (`ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`); `ui`, `ReRoll`. All of it in `commonMain`, for the JVM and, compiled as a check, Android. `api` on `application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own | [UI plan][ui], [U0][u0] |
 | `app/desktop` | planned (U2): the window and the composition root of the game that ships | [UI plan][ui] |
 
@@ -305,8 +305,10 @@ flowchart BT
             package_yaml_run --> package_yaml_plugin
         end
         subgraph module_adapters_output_dnd_files["The D&D rule system's files and saves — adapters/output/dnd-files"]
+            package_dnd_rulebook["rulebook"]
             package_dnd_save["save"]
             package_dnd_yaml["yaml"]
+            package_dnd_rulebook --> package_dnd_yaml
         end
         subgraph module_adapters_output_save["What a save stores, in no encoding — adapters/output/save"]
             package_save_record["record"]
@@ -580,6 +582,7 @@ flowchart BT
     module_adapters_output_dnd_files --> module_adapters_output_content_yaml
     module_adapters_output_dnd_files --> module_adapters_output_save
     module_adapters_output_dnd_files --> module_domain_kernel
+    module_adapters_output_dnd_files --> module_domain_story
     module_adapters_output_dnd_files --> module_plugins_dnd
     module_adapters_output_save --> module_application_port
     module_adapters_output_save --> module_domain_kernel
@@ -1091,6 +1094,7 @@ module: adapters/output/content-yaml -> domain/story
 module: adapters/output/dnd-files -> adapters/output/content-yaml
 module: adapters/output/dnd-files -> adapters/output/save
 module: adapters/output/dnd-files -> domain/kernel
+module: adapters/output/dnd-files -> domain/story
 module: adapters/output/dnd-files -> plugins/dnd
 module: adapters/output/save -> application/port
 module: adapters/output/save -> domain/kernel
@@ -1165,6 +1169,9 @@ dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kernel.content
+dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.encounter, dnd.equipment, dnd.feature, dnd.formula,
+                dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, kernel.content, kernel.plugin,
+                story.adventure
 dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
             dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.actor,
@@ -1185,7 +1192,7 @@ dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, 
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
             dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression,
             dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,
-            yaml.adventure, yaml.content, yaml.plugin
+            kernel.plugin, yaml.adventure, yaml.content, yaml.plugin
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
 fixtures.d6.save -> fixtures.d6, kernel.actor, kernel.content, kernel.encounter, kernel.plugin, save.record, save.system
@@ -1441,7 +1448,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
 | `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
-| `adapters/output/dnd-files` | [`dnd.save`](classes/adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/adapters/output/dnd-files/dnd.yaml.md) |
+| `adapters/output/dnd-files` | [`dnd.rulebook`](classes/adapters/output/dnd-files/dnd.rulebook.md), [`dnd.save`](classes/adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/adapters/output/dnd-files/dnd.yaml.md) |
 | `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
 <!-- end generated: index -->

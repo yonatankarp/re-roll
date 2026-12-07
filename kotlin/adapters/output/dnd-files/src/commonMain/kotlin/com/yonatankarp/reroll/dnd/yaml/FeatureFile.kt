@@ -13,9 +13,9 @@ private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit
 
 /**
  * A feature read from its file: its name, its passives, the uses its one resource counts, its activations, the variants
- * printed in it and the spells it always gives by level. Several resources, the choices it asks as a class option, and
- * every other thing a feature may do (its spells cast without a slot, its table, its familiar, and more) are not played
- * yet.
+ * printed in it by their ids, whether it follows another feature's pick, and the spells it always gives by level.
+ * Several resources, the choices it asks as a class option, and every other thing a feature may do (its spells cast
+ * without a slot, its table, its familiar, and more) are not played yet.
  */
 internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -29,14 +29,15 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
         null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> optional("resources", ONE_RESOURCE)
     }
     val spells = optional("spells", SPELLS_BY_LEVEL).orEmpty()
-    val variants = optional("variants", Values.list(VARIANT)).orEmpty()
+    val variants = optional("variants", Values.list(VARIANT)).orEmpty().toMap()
+    val follows = optional("follows", Values.contentId) != null
     notPlayed(
         "table", "fromLevel", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "freeCast", "castsOnly", "swapCantrip", "hitType",
-        "upcast", "prerequisite", "choices", "overrides", "variantPicks", "follows", "variantSwap", "familiar", "companion",
+        "upcast", "prerequisite", "choices", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
     if (id != null && name != null) {
-        FeatureEntry(id, replaces, name, passives, uses, activations, variants, spells, notPlayedSoFar)
+        FeatureEntry(id, replaces, name, passives, uses, activations, variants, spells, follows)
     } else {
         null
     }
@@ -46,12 +47,12 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
 private val ONE_RESOURCE: Reads<Feature.Uses> = { value, at, found -> Values.list(USES)(value, at, found)?.singleOrNull() }
 
 /** One of the options printed in a feature, as Divine Order's Protector: its name and what it does all the time. */
-private val VARIANT: Reads<Feature.Variant> = Keys.map {
-    required("id", Values.words)
+private val VARIANT: Reads<Pair<String, Feature.Variant>> = Keys.map {
+    val id = required("id", Values.words)
     val name = required("name", Values.words)
     val passives = optional("passives", PASSIVES).orEmpty()
     notPlayed("activations", "resources", "spells", "replaces", "choices")
-    name?.let { Feature.Variant(it, passives) }
+    if (id != null && name != null) id to Feature.Variant(name, passives) else null
 }
 
 /** The spells a feature always gives, from each level written as a key, by id, in the order written. */

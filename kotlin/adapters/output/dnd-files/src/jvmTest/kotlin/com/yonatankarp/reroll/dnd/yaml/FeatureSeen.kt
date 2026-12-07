@@ -32,7 +32,7 @@ fun seen(entry: FeatureEntry): FeatureSeen = FeatureSeen(
     entry.passives.map(::seen),
     entry.uses?.let(::seen),
     entry.activations.map(::seen),
-    entry.variants.map { it.name to it.passives.map(::seen) },
+    entry.variants.values.map { it.name to it.passives.map(::seen) },
 )
 
 /** What [passive] gives, its numbers worked out for ACreature. */

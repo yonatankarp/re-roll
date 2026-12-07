@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -34,6 +35,20 @@ internal class Keys(private val map: Yaml.Mapping, private val at: String, priva
             if (writesSomething(map[key])) found.notPlayed += NotPlayedYet(placeOf(key), key)
         }
     }
+
+    /**
+     * Each of [keys] that is written, as a piece not played yet that keeps its part of a story from playing, since the
+     * rules would work out the rest otherwise without it.
+     */
+    fun refusingNotPlayed(vararg keys: String) {
+        keys.forEach { key ->
+            read += key
+            if (writesSomething(map[key])) found.refusing += NotPlayedYet(placeOf(key), key)
+        }
+    }
+
+    /** Nothing, with the value of [key] told as the [piece] not played yet that keeps its part from playing. */
+    fun refuseAt(key: String, piece: String): Nothing? = null.also { found.refusing += NotPlayedYet(placeOf(key), piece) }
 
     /** Every key not read yet, left unread and unchecked, as an entry the rules do not play leaves its own. */
     fun leaveTheRest() {
@@ -71,8 +86,8 @@ internal class Keys(private val map: Yaml.Mapping, private val at: String, priva
     /** Nothing, for [problem] with the whole map. */
     fun refuseWhole(problem: Problem): Nothing? = null.also { found.flaws += Flaw(at, problem) }
 
-    /** The pieces of the entry not played yet, as far as it has been read. */
-    val notPlayedSoFar: List<NotPlayedYet> get() = found.notPlayed.toList()
+    /** How many pieces of the entry have been told as not played yet, as far as it has been read. */
+    val told: Int get() = found.notPlayed.size
 
     private fun writesSomething(value: Yaml?): Boolean = when (value) {
         null -> false
@@ -99,11 +114,11 @@ internal class Keys(private val map: Yaml.Mapping, private val at: String, priva
             }
         }
 
-        /** The entry [item] as [keys] reads it, or each thing wrong with it. */
+        /** The entry [item] as [keys] reads it, with each piece of it not played yet, or each thing wrong with it. */
         fun <T> entry(item: Yaml, keys: Keys.() -> T?): Decoded<T> {
             val found = Found()
             val read = map(keys)(item, "", found)
-            return if (read != null && found.flaws.isEmpty()) Decoded.Read(read) else Decoded.Refused(found.flaws)
+            return if (read != null && found.flaws.isEmpty()) Decoded.Read(read, found.notPlayed) else Decoded.Refused(found.flaws)
         }
     }
 }

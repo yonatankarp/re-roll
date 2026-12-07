@@ -19,7 +19,6 @@ class PregenEntry(
     backgroundIncrease: Map<Ability, Int>,
     levels: List<Level>,
     equipment: List<ContentId>,
-    notPlayed: List<NotPlayedYet>,
 ) : DndEntry {
     /** What its background added to each ability. */
     val backgroundIncrease: Map<Ability, Int> = backgroundIncrease.toMap()
@@ -28,8 +27,6 @@ class PregenEntry(
     val levels: List<Level> = levels.toList()
 
     val equipment: List<ContentId> = equipment.toList()
-
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
 
     override val references: List<ContentId>
         get() = listOf(species, background) + levels.flatMap { it.references } + equipment

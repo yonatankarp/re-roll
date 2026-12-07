@@ -68,7 +68,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     } else {
         null
     }
-    id?.let { MonsterEntry(it, replaces, monster, notPlayedSoFar) }
+    id?.let { MonsterEntry(it, replaces, monster) }
 }
 
 // A walking speed is the stat block's own; its other speeds are not played yet.

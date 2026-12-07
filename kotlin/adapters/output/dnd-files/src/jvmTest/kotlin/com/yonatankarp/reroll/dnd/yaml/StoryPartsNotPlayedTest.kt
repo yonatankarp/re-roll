@@ -9,8 +9,9 @@ private const val MAP = "{ image: assets/m.webp, imageWidth: 800, imageHeight: 6
     "crop: { x: 0, y: 0, width: 400, height: 300 }, columns: 4, rows: 3, walls: ['....', '....', '....'], " +
     "party: [[0, 0]], monsters: [[3, 2]] }"
 
-// A part of a story the rules know of and do not play yet, or one with a piece they do not play, is refused at the
-// place of what is not played, so the adventure does not open until the rules play it.
+// A part of a story the rules know of and cannot play at all, or with a piece whose absence would change a roll, a
+// total or what is seen, is refused at the place of what is not played, so the adventure does not open until the rules
+// play it. A piece that only takes away something apart, as a lair's actions, is told at its place, and it opens.
 class StoryPartsNotPlayedTest {
     @Test
     fun `each effect the rules do not play yet is refused whole`() {
@@ -74,13 +75,12 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `an encounter in a lair or in sunlight is not played yet`() {
+    fun `an encounter in sunlight is not played yet`() {
         // Given
-        val expected = listOf("0.lair: Invalid input", "0.sunlight: Invalid input")
+        val expected = listOf("0.sunlight: Invalid input")
 
         // When
-        val actual = fighting("{ id: e, monsters: [$WARRIOR], lair: true }").told() +
-            fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").told()
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").told()
 
         // Then
         assertEquals(expected, actual)
@@ -95,6 +95,18 @@ class StoryPartsNotPlayedTest {
         val actual = listOf("dim", "dark").flatMap { light ->
             fighting("{ id: e, monsters: [$WARRIOR], battlemap: ${MAP.dropLast(2)}, light: $light } }").told()
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter in a lair is told and opens, its lair's actions left off`() {
+        // Given
+        val expected = listOf("encounters.yaml 0.lair: lair")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], lair: true }").toldNotPlayed()
 
         // Then
         assertEquals(expected, actual)

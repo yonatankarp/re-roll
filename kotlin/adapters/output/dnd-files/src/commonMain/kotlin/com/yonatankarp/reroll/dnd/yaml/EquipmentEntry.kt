@@ -8,17 +8,15 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * An item of the equipment folder: the [item] as a merchant and a pack see it, and the [gear] it is when a character
- * wears or wields it, null for anything else.
+ * wears or wields it, null for anything else, and whether it is a [tool], which a background names by its name.
  */
 class EquipmentEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
     val item: Item,
     val gear: Gear?,
-    notPlayed: List<NotPlayedYet>,
+    val tool: Boolean,
 ) : DndEntry {
-    override val notPlayed: List<NotPlayedYet> = notPlayed.toList()
-
     override val references: List<ContentId> get() = emptyList()
 
     /** What an item is when a character wears or wields it: armour, a weapon or a shield. */

@@ -1,0 +1,64 @@
+package com.yonatankarp.reroll.dnd.rulebook
+
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Shield
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.dnd.system.DndPredicate
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.yaml.DndEntry
+import com.yonatankarp.reroll.dnd.yaml.EquipmentEntry
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.story.adventure.Adventure
+
+/**
+ * The rulebook a run of [adventure] plays by, put together from the [entries] it read, by precedence and then by id:
+ * every item, with the armour, weapons and shields among them; every stat block the rules play; the classes, species
+ * and backgrounds a hero is made of, the first the rules play of each name; the pregens, each with the content it
+ * names. Or everything that keeps the rules from playing the content, in the order found: what the entries name that
+ * the rules do not play as what it is named for, as the classes, species, backgrounds and pregens are made, with each
+ * pregen's build the rules refuse; then what the adventure names; then what the rules find wrong with the whole.
+ */
+fun assembled(entries: List<DndEntry>, adventure: Adventure<DndEffect, DndPredicate, DndCheck, DndEncounter>): Assembled {
+    val shelf = Shelf(entries)
+    val feats = Feats(shelf)
+    val classes = Classes(shelf, feats)
+    val origins = Origins(shelf, feats)
+    val offered = classes.offered
+    val species = origins.species
+    val backgrounds = origins.backgrounds
+    val pregens = Pregens(shelf, feats, classes, origins).played
+    shelf.findUnplayedIn(adventure)
+    val armour = mutableMapOf<ContentId, Armor>()
+    val weapons = mutableMapOf<ContentId, Weapon>()
+    val shields = mutableMapOf<ContentId, Shield>()
+    for (item in shelf.equipment.values) {
+        when (val gear = item.gear) {
+            is EquipmentEntry.Gear.Worn -> armour[item.id] = gear.armor
+            is EquipmentEntry.Gear.Wielded -> weapons[item.id] = gear.weapon
+            is EquipmentEntry.Gear.Held -> shields[item.id] = gear.shield
+            null -> Unit
+        }
+    }
+    val rulebook = Rulebook.of(
+        pregens,
+        armour,
+        weapons,
+        shields,
+        shelf.monsters.values.mapNotNull { entry -> entry.monster?.let { Monster.Id(entry.id) to it } }.toMap(),
+        shelf.equipment.values.associate { it.id to it.item },
+        offered,
+        species,
+        backgrounds,
+        classes.played,
+        origins.playedSpecies,
+        origins.playedBackgrounds,
+    )
+    return when (rulebook) {
+        is Rulebook.Result.Built -> if (shelf.findings.isEmpty()) Assembled.Built(rulebook.rulebook) else Assembled.Refused(shelf.findings)
+        is Rulebook.Result.Refused -> Assembled.Refused(shelf.findings + rulebook.findings.map(Assembled.Finding::OfTheRules))
+    }
+}

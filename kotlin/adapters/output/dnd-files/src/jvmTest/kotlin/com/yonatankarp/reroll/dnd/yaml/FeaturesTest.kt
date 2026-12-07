@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
 import com.yonatankarp.reroll.dnd.feature.STEADY_AIM
 import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

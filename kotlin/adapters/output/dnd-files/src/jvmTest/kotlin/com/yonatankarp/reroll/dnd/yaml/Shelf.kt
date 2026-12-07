@@ -53,7 +53,7 @@ private val DEFINITION = when (val rulebook = Rulebook.of(listOf(SRD_FIGHTER), e
 }
 
 /** What a run of D&D reads: its library, and its adventures. */
-typealias DndContent = Content<DndEntry, *, *, *, *>
+typealias DndContent = Content<DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter>
 
 /** A storage holding the SRD 5.2 as it ships, beside the adventure a, which requires it, with [files] by their path in its folder. */
 @OptIn(ExperimentalPathApi::class)
@@ -75,7 +75,7 @@ fun Path.content(
 ): DndContent {
     val catalog = scanPlugins(this, listOf("plugins"))
     return when (val selection = Selection.of(catalog.installed, PluginId.of(adventure), listOf(DEFINITION))) {
-        is Selection.Selected -> readContent(this, catalog, selection, DndFiles, story)
+        is Selection.Selected -> readContent(this, catalog, selection, RecordedEntries, story)
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
 }
@@ -89,13 +89,16 @@ fun shippedIds(folder: String): List<ContentId> =
 // An entry's own id: the only id written under the key `id` in the SRD's files.
 private val ID = Regex("""\bid:\s*"?(srd52:[a-z-]+/[a-z0-9-]+)""")
 
-/** The library of the SRD 5.2 as it ships, read once. */
-val shippedLibrary by lazy {
+/** What a run of the adventure a reads of the SRD 5.2 as it ships, read once. */
+val shippedContent by lazy {
     when (val read = aShelf().content()) {
-        is Content.Read -> read.library
+        is Content.Read -> read
         is Content.Refused -> error("Refused: ${read.issues}")
     }
 }
+
+/** The library of the SRD 5.2 as it ships, read once. */
+val shippedLibrary by lazy { shippedContent.library }
 
 /** The entry the SRD 5.2 ships under [id], as D&D reads it. */
 inline fun <reified T : DndEntry> shipped(id: String): T =
