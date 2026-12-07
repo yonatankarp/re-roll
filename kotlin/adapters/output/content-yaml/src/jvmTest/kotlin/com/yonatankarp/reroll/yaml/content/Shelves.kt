@@ -6,7 +6,8 @@ import com.yonatankarp.reroll.yaml.plugin.aStorage
 
 /**
  * The adventure tale, which requires the books zed and amber, each a d6 plugin under the root `plugins`, their
- * manifests ending with [taleSays], [zedSays] and [amberSays]. Zed's file of tricks is listed before its file of foes
+ * manifests ending with [taleSays], [zedSays] and [amberSays], and each requiring what [requires] says of it, by id,
+ * when it says anything. Zed's file of tricks is listed before its file of foes
  * and holds its tricks out of the order of their ids, as amber's does; tale's trick x replaces zed's trick b. Then
  * whatever else [write] writes.
  */
@@ -14,14 +15,15 @@ internal fun aShelfOfBooks(
     taleSays: String = "",
     zedSays: String = "",
     amberSays: String = "",
+    requires: Map<String, List<String>> = emptyMap(),
     write: Storage.() -> Unit = {},
 ): Storage = aStorage {
-    book("plugins/rules/zed", zedSays)
+    book("plugins/rules/zed", zedSays, requires["zed"].orEmpty())
     file("plugins/rules/zed/tricks/b.yaml", "- { id: zed:trick/b, name: B }\n- { id: zed:trick/a, name: A }\n")
     file("plugins/rules/zed/foes/a.yaml", "- { id: zed:foe/m, name: M, menace: 1 }\n")
-    book("plugins/rules/amber", amberSays)
+    book("plugins/rules/amber", amberSays, requires["amber"].orEmpty())
     file("plugins/rules/amber/tricks/a.yaml", "- { id: amber:trick/z, name: Z }\n- { id: amber:trick/c, name: C }\n")
-    book("plugins/adventures/tale", taleSays, requires = listOf("zed", "amber"))
+    book("plugins/adventures/tale", taleSays, requires["tale"] ?: listOf("zed", "amber"))
     file(
         "plugins/adventures/tale/tricks/a.yaml",
         "- { id: tale:trick/y, name: Y }\n- { id: tale:trick/x, name: X, replaces: zed:trick/b }\n",
@@ -32,7 +34,7 @@ internal fun aShelfOfBooks(
 }
 
 // A manifest of a d6 plugin in [at], whose id is its folder's name, ending with [says].
-private fun Storage.book(at: String, says: String, requires: List<String> = emptyList()) {
+private fun Storage.book(at: String, says: String, requires: List<String>) {
     val kind = if (at.contains("/adventures/")) "adventure" else "rules"
     val listed = requires.joinToString("") { "  - { plugin: $it, version: ^1 }\n" }
     file(

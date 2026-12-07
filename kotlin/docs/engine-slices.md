@@ -2085,7 +2085,7 @@ methods touch typed values. What it costs:
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
 | S11 | asking in the middle of a step | later (D31) | no |
-| S12 | precedence hook | later, with precedence (D29) | no |
+| S12 | precedence hook | 33 (built, section 41): `SystemFiles.rank(plugin)`, the adapter's seam, not the kernel's | no |
 
 Slices 9, 10 and 11 are kernel-only and come first, so the D&D track is unblocked through D14 after three sittings.
 Each also edits `fixtures/system-d6` and `domain/story` so they still compile, as slice 8 did; nothing else changes
@@ -2670,7 +2670,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | a system's `version` (2) | 12 (built: `SystemDefinition.version`, read by `Selection.of`) |
 | `ActorId.toString` (2) | with the first message that prints an actor; none planned |
 | the manifest model and its notes (2) | 12 (built: `PluginManifest`, with `requires` kept as written), 24 (built, 31: the YAML and its defaults, `requires: []`; `kind` read by the scan and kept in the adapter) |
-| "only an adventure can set precedence" (2) | Later, with precedence |
+| "only an adventure can set precedence" (2) | 33 (built, 41: told by the run, of no file, as the TS loader does; `ContentPrecedenceTest`) |
 | `Issue` a data class (2) | 24 (built, 31: the scan's issues are compared as lists) |
 | manifest oracle rows (5) | 24 (built, 31: every row of section 5, and more, from `slice24/oracle-manifest.ts`; the precedence row is Later) |
 | `Asked`, `ask`, the replay frame (2) | Later (S11), with the policy's answer to such a question (below) |
@@ -2679,7 +2679,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `tactical` (2) | Later (the smart bot) |
 | rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | Later (S10) |
 | `playsAs`, `reprint`, `library`, `derive`, `lore`, `keys`, `setting` (2, 6) | `playsAs`: 27's validator round (built, 36: the content reader puts an entry that plays as another aside until every plugin is read, fills it from that entry and tells the three refusals; `PlaysAsTest`). The rest: D&D plan (D29, D36) |
-| `precedence`, `edition` hooks (2) | Later (S12) |
+| `precedence`, `edition` hooks (2) | `precedence`: 33 (built, 41, `SystemFiles.rank`); `edition`: Later |
 | `world.ts` (2) | Later |
 | blocking ports (0.3, 4) | stays: `shortcut`, Later |
 | data-plugin YAML keeps its shape (0.3) | 24 to 27 (24 built, 31: `plugin.yaml` as the old engine reads it; 26a built, 33: the story files; 27 built, 36: d6's foes, tricks and parts of an adventure, an entry that plays as another, and numbers in hex and octal, validator round) |
@@ -2750,10 +2750,10 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | the folder half of "an id its plugin does not own": an id of another kind than its folder's (19) | 25 (built, 32: `Told.KindNotFolder`, in `NotOwn`'s words, and the entry not handed to `Library.of`; `ContentDeclaringTest`) |
 | each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25 (built, 32: `issuesOf`, every finding of an entry, `ContentFindingsTest`); 26a (built, 33: those of what an adventure names, with no file, `AdventurePluginTest`) |
 | a plugin's declaring findings stand, in TS, among the issues of reading its files and before its adventure's (19) | 25 (built, 32: file by file and item by item, `ContentFindingsTest`); 26a (built, 33: before its adventure's, `AdventurePluginTest`) |
-| `Library.entry` has no reader in main code (19) | Later (S4): the system factory `SystemFiles.system(entries)`, D29. Until then the library's tests that build one pin it |
+| `Library.entry` has no reader in main code (19) | 33 (built, 41): `readContent` lists the entries that play under their own id by asking the library for each; the system factory is the table callback's, handed `Content.Read` (D29b2) |
 | twins (`playsAs`): read after every other entry, "plays as unknown entry", "without requiring its plugin", "a different kind" (19) | 27's validator round (built, 36), with `playsAs`: an entry that plays as another is read after every plugin's own, and the three refusals are told after every plugin's and the adventure's story's issues (`PlaysAsTest`, `PlaysAcrossPluginsTest`) |
 | derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
-| `Registry.contentIds`: the ids that play, by precedence then id (19) | Later, with precedence |
+| `Registry.contentIds`: the ids that play, by precedence then id (19) | 33 (built, 41: `Content.Read.entries`, the entries themselves) |
 | `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
 | a range written with zeros before a number prints without them (`^01` as `^1`), since slice 1 (18) | 24 (settled, 31, as the row above: `^01` reads as `^1`, a range number past `Int` is refused; the shipped manifests print as written) |
 | the SDK check of a plugin and of a system are two rules with one constant (18) | standing |
@@ -2830,18 +2830,16 @@ Could not place, because each waits on something no slice here brings:
 
 ### 14.5 Later (after milestone A), one line each
 
-- **Precedence**: an adventure's `precedence`, the default order, the S12 hook, "only an adventure can set
-  precedence" (`precedenceOrder`, `tests/precedence.test.ts`). Needed by D29.
-- **The system factory (S4)**: `SystemFiles.system(entries)`, with the first system that reads content (D29).
+- **Precedence**: built, slice 33 (section 41).
+- **The system factory (S4)**: built differently, slice 33 (section 41): `YamlContentSource`'s table is handed the run's `Content.Read` and returns `Opened`, so the wiring builds the system from it (D29b2).
 - **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins", a
   system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
   loads with no system.
-- **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution`, `precedence`.
+- **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution` (`precedence` is kept since slice 33).
 - **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
   passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
   passes two, an adventure and a book. `Selection.of` takes one.
-- **The ids of a library in order** (`Registry.contentIds`: what plays, by precedence and then by id), with
-  precedence. `Library` answers for one id only.
+- **The ids of a library in order**: built, slice 33 (section 41), as `Content.Read.entries`.
 - **Content hash**: a plugin's hash, the save header's plugin list, "this save needs the plugin", "the plugin has
   changed since this save".
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
@@ -10088,3 +10086,201 @@ The validator passed the JSON byte for byte, the refusals, the additive interfac
   its command line writes its report as JSON (section 39), and refusing it would fail `check` on today's code. Tested
   with fixtures in `PackageGraphTest`; an import planted in `adapters/output/save`'s main code, with the library added
   to its build file, fails `:tools:architecture:test` with the rule's message.
+
+## 41. Slice 33 in detail
+
+The two content seams the D&D track asked for in D29b (issue #237): a channel for what a rule system reads and does
+not play yet, and a way to build a system's content from what a run loaded. Until now `Decoded` was only `Read` or
+`Refused`: a refusal blocked a whole content folder (srd52's `conditions`, `companions`, a monster size not modelled),
+and a read dropped an unplayed piece unseen. `Library` answered for one id only, `Content.Read` could not list its
+entries, and `YamlContentSource` handed its table an adventure and nothing of its run. The owner's standing rule
+(rule 5): content the game cannot play yet is reported as a typed `NotPlayedYet` finding, the burn-down list of later
+rule families, never a failure and never silently dropped.
+
+Two commits: the interface, with d6 using it and its tests (pushed first, so the D&D track could code against it),
+then these docs and the mutation round. Nothing in the domain, the application or the kernel changes.
+
+### The API (all in `adapters/output/content-yaml`)
+
+```kotlin
+// yaml.plugin
+data class NotPlayedYet(val at: String, val piece: String)         // piece not blank; at "" is all of the value
+    internal fun within(place: String): NotPlayedYet                // "place.at", either alone when the other is ""
+sealed interface Decoded<out T> {
+    class Read<out T>(val value: T, notPlayed: List<NotPlayedYet> = emptyList())   // val notPlayed, a copy
+    class Refused(flaws: List<Flaw>)                                               // unchanged
+}
+internal class ManifestRead.Written(kind, manifest, val precedence: List<PluginId>?)   // null: not written
+internal class Catalog.Plugin(folder, root, manifest, files, val precedence: List<PluginId>?)
+
+// yaml.content
+interface SystemFiles<out T : ContentEntry> {
+    fun entry(folder: String, item: Yaml): Decoded<T>               // unchanged
+    fun rank(plugin: PluginId): Int = 0                             // new, lower first
+}
+sealed interface Content<T, E, P, C, N> {
+    class Read /* internal constructor */ {
+        val library: Library<T>                                     // unchanged
+        val adventures: Map<PluginId, Adventure<E, P, C, N>>        // unchanged
+        val entries: List<T>                                        // new: what plays under its own id, by precedence then id
+        val notPlayed: List<NotPlayed>                              // new
+    }
+    class Refused /* unchanged */
+    data class NotPlayed(val plugin: PluginId, val file: String, val at: String, val piece: String)   // new
+}
+internal class Precedence(order: List<PluginId>, issues: List<Issue>) { companion object { fun of(catalog, selected, files) } }
+internal class Told.Handed(..., val notPlayed: List<NotPlayedYet>)                // placed in its file
+// yaml.adventure (internal)
+StoryRead.Built(adventure, notPlayed: List<StoryRead.NotPlayed>); data class StoryRead.NotPlayed(file: StoryFile, piece: NotPlayedYet)
+EncounterDraft(encounter, onVictory, onDefeat, onFlee, notPlayed: List<NotPlayedYet>)
+
+// yaml.run
+class YamlContentSource<T, E, P, C, N>(
+    storage, roots, system, files, story,
+    table: (PluginId, Adventure<E, P, C, N>, Content.Read<T, E, P, C, N>) -> Opened,   // was (PluginId, Adventure) -> Table
+)
+```
+
+How it reads:
+
+- **A piece not played yet** is `NotPlayedYet(at, piece)`: the content's own word for it (a key, as `weightLb`, or a
+  value of a closed set, as a weapon's `heavy`), at its place in the value the system was handed, "" for all of it. A
+  system gives it with the value it plays: `Decoded.Read(value, notPlayed)`. Nothing refuses for it.
+- **Placed in its file.** `Content.NotPlayed` is the piece where its author finds it: an entry's at its item's index
+  (`3.levels.0`, as `Told.Malformed` places a flaw); a story part's as its refusal is placed: an effect or predicate
+  under its name (`d6:gainLuck.later`), a check under `scene.check` (`start.check.later`), an encounter under its index
+  in `encounters.yaml` (`1.later`).
+- **The order told**: plugin by plugin as they load; each one's entries file by file and item by item; then its
+  adventure's story, in the order the system is asked for its parts (what happens away from the scenes, the
+  encounters, the beats, then scene by scene, a choice's condition before its effects and its check); then the
+  entries that play as another (twins), in the order they are read. Every entry read is told, a replaced one too:
+  what is left to play is what was written, not only what wins.
+- **Refused content tells only its issues.** `Content.Refused` carries no pieces; once it opens, they are there.
+- **`entries`** holds every entry that plays under its own id (none another replaces), by the run's precedence and
+  then by id, code unit by code unit. The precedence is the adventure played; then the plugins its manifest's
+  `precedence:` names, as written, only those the run loads, each where it is first named; then the rest by
+  `SystemFiles.rank` and then by plugin id. Where entries of two plugins share a name, the first in this order wins:
+  that is the system's to apply (D&D's character creation takes the first class of each name).
+- **What is wrong with a precedence** is told, of no file, as the old loader words it: each rules plugin of the run
+  whose manifest writes `precedence` (an empty list too), in load order, as `only an adventure can set precedence`;
+  then each plugin the adventure's precedence names that the run does not load, as
+  `precedence names "x", which this run doesn't load`. They come after the scan's issues and before everything
+  reading the files finds.
+- **The table** is handed the adventure, its id and the run's `Content.Read`, and gives `Opened`: `Ready(table)`,
+  kept for every later opening, or `Refused(issues)`, for what the system finds wrong with the content (D&D's
+  `NoPregen`), read again each time the adventure is opened.
+
+### Decisions
+
+1. **The finding lives in the adapter.** The hexagonal test: if the application or a use case had to show or count
+   findings, the type would belong in the domain or the application port. None does: `ContentSource.open` gives
+   `Opened`, ready or refused, and no use case, the bot or the UI reads what is not played. Who reads the pieces is
+   whoever wires a rule system (D&D's composition, building its rulebook, and later `check-pack`), all of it next to
+   the adapter. So `NotPlayedYet` sits beside `Flaw` in `yaml.plugin`, and `Content.NotPlayed` beside `Content` in
+   `yaml.content`; rule 5 keeps them out of the port until a screen or a use case reads them. When one does (a
+   "not played yet" list in the UI), the port gains a type of its own and this adapter maps to it.
+2. **One channel, no third outcome.** `Decoded` stays two outcomes; `Read` carries the pieces. A third,
+   "not played at all", would put rule semantics in the engine (what an unplayed predicate holds, what an unplayed
+   check rolls). A part not played at all is the system's own stand-in value with a piece at `""`.
+3. **Entries by id, not by file.** The brief said "plugin precedence, then file order". The TS loader's
+   `contentIds()` sorts by the owner's place in the precedence, then by `compareText` of the id (code units, as
+   Kotlin's `String.compareTo`), and leaves out every replaced id; D&D's own D29b text asks for the same ("each
+   plugin's entries by id"). Port fidelity (rule 7) decides: by id. The shipped d6 runs pin it
+   (`ShippedContentTest`, the oracle's `shipped` rows).
+4. **Precedence in the adapter, `Library` unchanged.** The manifest's `precedence:` is read by the YAML adapter, the
+   plugin kind (rules or adventure) is the adapter's (`KindFolder`), and the rank is the rule system's: so the order
+   is worked out in `yaml.content` (`Precedence.of`), with the plugin a run is chosen for being the last its
+   `Selection` loads. The entries that play under their own id are those the library gives back for their own id
+   (`library.entry(id) === entry`), so the kernel gains nothing. The rank hook (S12) is `SystemFiles.rank`, not the
+   kernel's `SystemDefinition`: only the reader of a system's plugins asks it, and D&D's `precedence(plugin)` already
+   takes a `PluginId`. The TS hook also read a manifest's edition; the Kotlin manifest keeps none, and D29a's rank
+   takes the id alone.
+5. **The precedence is nullable.** In the old loader a rules manifest's `precedence: []` is truthy and told; so
+   `Written.precedence` is null when not written and empty when written empty (oracle row `rules-precedence-empty`).
+6. **The table may refuse.** A rulebook built from the content can be wrong (D&D's `NoPregen`), which must reach the
+   author as an issue, not an exception; the callback returns the port's own `Opened` rather than a new type.
+7. **d6 uses both seams.** `D6Files` tells a foe's `menace` as not played yet (`Item.notPlayed`): d6 checks it and no
+   rule of d6 reads it. Headless wires the new callback (`{ id, adventure, _ -> Opened.Ready(BoundTable(…)) }`); d6's
+   `object D6System` reads no content, so nothing more of d6 changes. The black-box screens are unchanged (the
+   black-box runner and `ShippedAdventuresTest` pass as they were).
+
+### Oracle
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/seams/oracle-precedence.ts` (output `oracle-precedence.out`), TS
+`loadRun` over a memory storage with the test d6 system: the adventure tale requiring the books zed and amber
+(`aShelfOfBooks`), plain, with tale's precedence `[zed]`, `[zed, tale, zed]`, `[zed, amber, zed]`, `[amber, zed]`, a
+system ranking zed first and one ranking tale last; a rules plugin's empty precedence; rules precedences and an
+unloaded name together; a precedence issue with a file's, with the scan's and with a duplicate id; a chain that loads
+out of id order; a run of a rules plugin; and the shipped d6 runs of goblin-ambush
+and haunted-house: `registry.precedence`, `registry.contentIds()` or the issues.
+
+### Tests
+
+- `ContentPrecedenceTest` (11): the adventure's entries first, then each book's by id, none replaced; the books the
+  adventure names next, in its order; a book named twice where first named; the system's rank; the adventure first
+  whatever its rank; the rest by id whatever order they load in; a run of a rules plugin puts none first; a rules
+  plugin's precedence told, an empty one too; rules plugins' then unloaded names; the precedence's issues before a
+  file's and before the library's.
+- `ContentNotPlayedTest` (6): an entry's piece at its place; plugin by plugin, file by file, item by item; a twin's
+  after every plugin's own; a predicate's, an effect's and a check's in the order asked; an encounter's at its index
+  before its outcome's effects; the story's after its plugin's entries'.
+- `TableContentTest` (3): the table handed the entries by precedence and the pieces; a refusal of the table told; a
+  refused adventure read and handed again.
+- `NotPlayedYetTest` (4), `DecodedTest` (+2), `ManifestKeptTest` (+3, the old "precedence not kept" test split).
+- `ShippedContentTest` (`fixtures/system-d6-files`, 3): goblin-ambush's and haunted-house's entries in the oracle's
+  order, and each foe's menace told in load order.
+- The test stand-ins: `D6Entries` tells a `menace` and takes ranks; `D6Story` tells a key `later` in any part.
+
+### For the D&D track
+
+- Delete `dnd.yaml.NotPlayedYet` and import `com.yonatankarp.reroll.yaml.plugin.NotPlayedYet`: same shape, same
+  `require`. `DndEntry`'s own `notPlayed` list goes: `DndFiles.entry` returns
+  `Decoded.Read(entry, found.notPlayed)` and the adapter places each piece in its file.
+- An `UnplayedEntry` that stands for a whole folder or entry not played gives its value and
+  `NotPlayedYet("", "<kind>")`, as now, through `Decoded.Read`.
+- D29b3's workaround ends: an unplayed story piece is no longer refused with `InvalidInput`. `effect`, `predicate`,
+  `check` and `encounter` return `Decoded.Read(standIn, listOf(NotPlayedYet(at, piece)))`; a wholly unplayed check or
+  effect is D&D's own stand-in value (one that plays as nothing) with a piece at `""`, which is placed as
+  `scene.check` or under the effect's name. Which stand-in is safe to play is D&D's to decide.
+- `override fun rank(plugin: PluginId): Int = precedence(plugin)` in `DndFiles`, D29a's `dnd.system.precedence`: the
+  books after the adventure and what it names go by that rank, then by id.
+- D29b2 wires D&D as headless wires d6, with the content:
+
+  ```kotlin
+  YamlContentSource(storage, roots, DndSystem.definition, DndFiles, DndFiles) { id, adventure, content ->
+      when (val rulebook = Rulebook.of(content.entries)) {          // entries: by precedence, then id
+          is Rulebook.Result.Built -> Opened.Ready(BoundTable(id, Game(DndSystem(rulebook.rulebook), adventure), JsonSaveFormat(DndRecords)))
+          is Rulebook.Result.Refused -> Opened.Refused(rulebook.findings.map(::issueOf))
+      }
+  }
+  ```
+
+  `content.notPlayed` is the burn-down list, each with its plugin, file, place and piece; D29b2 decides where it is
+  shown (logged, counted, or later `check-pack`). `content.library.entry(id)` still follows replacements for a lookup
+  by id. A manifest's `precedence:` is kept and applied; nothing more is owed by the engine for the order.
+- `Content.Read`'s constructor stays internal: tests build one by reading a storage through `readContent`, as D29b1a's
+  tests already do.
+
+### Mutation round
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/seams/mutate-seams.py` (results in `mutate-seams.out`): 40 mutants
+on the new code, each alone, against `content-yaml`'s and `system-d6-files`' tests, each kill checked to be a failing
+test and not a compile error. 37 were killed at once. Three lived, each a real gap, and each is now killed by a new
+test with its oracle row:
+
+- the precedence's issues told after the library's findings rather than before (`what is wrong with the precedence is
+  told before what the library finds`);
+- the plugins neither played nor named sorted by rank alone, falling back on load order, which matched id order in
+  every fixture (`the books neither played nor named go by id whatever order they load in`);
+- the plugin a run is chosen for put first whatever its kind (`a run of a rules plugin puts no plugin first`).
+
+The mutants: the copy of `Decoded.Read.notPlayed`; `within` without its filter and reversed; `NotPlayedYet`'s
+`require`; a piece not placed in its file at an item, an encounter, a story part; a check placed at its scene; the
+pieces of checks, effects, predicates, encounters dropped, and an encounter's told in `scenes.yaml`; an entry's, a
+story's, a twin's pieces dropped, and the story's told before the entries'; replaced entries listed; entries not by id,
+not by precedence; the precedence's issues dropped, and told after a file's and after the library's; no `distinct`; no
+rank, rank reversed, the rest not by id; an empty precedence not told; an adventure's precedence told; an unloaded name
+not told; a named plugin ignored; the adventure not first; the played plugin of any kind; the manifest's precedence
+dropped and deduplicated; the scan's precedence dropped; a ready table not kept; a table's refusal not passed on; d6's
+menace not told, and told unchecked.
+

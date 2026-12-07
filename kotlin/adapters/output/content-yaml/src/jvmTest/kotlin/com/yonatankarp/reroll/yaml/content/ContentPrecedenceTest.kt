@@ -138,4 +138,52 @@ class ContentPrecedenceTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the books neither played nor named go by id whatever order they load in`() {
+        // Given
+        val storage = aShelfOfBooks(requires = mapOf("tale" to listOf("amber"), "amber" to listOf("zed"))) {
+            file("plugins/adventures/tale/tricks/a.yaml", "- { id: tale:trick/y, name: Y }\n")
+        }
+        val expected = listOf(
+            "tale:trick/y", "amber:trick/c", "amber:trick/z", "zed:foe/m", "zed:trick/a", "zed:trick/b",
+        )
+
+        // When
+        val actual = storage.read("tale").entryIds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run of a rules plugin puts no plugin first`() {
+        // Given
+        val storage = aShelfOfBooks(requires = mapOf("zed" to listOf("amber")))
+        val expected = listOf("amber:trick/c", "amber:trick/z", "zed:foe/m", "zed:trick/a", "zed:trick/b")
+
+        // When
+        val actual = storage.read("zed").entryIds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what is wrong with the precedence is told before what the library finds`() {
+        // Given
+        val storage = aShelfOfBooks(zedSays = "precedence: []\n") {
+            file("plugins/rules/amber/tricks/b.yaml", "- { id: amber:trick/z, name: Z2 }\n")
+        }
+        val expected = listOf(
+            Issue("zed", null, "only an adventure can set precedence"),
+            Issue("amber", "plugins/rules/amber/tricks/b.yaml", "duplicate id \"amber:trick/z\""),
+        )
+
+        // When
+        val actual = storage.read("tale").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
