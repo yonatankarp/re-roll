@@ -1,0 +1,48 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.character.ROGUE
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The decisions the policy plays well enough to stand in for the player, as a bot that plays sensibly asks it to: all of
+// a fight's and of making and growing a hero, and the gear between fights; never the choice of character nor a shop.
+class TacticalTest {
+    private val goblin = ActorId("goblin")
+
+    private fun asked(resume: DndResume): Decision<DndFrame, DndResume> =
+        Decision("asked", ActorId.PLAYER, "Asked.", listOf(Option(Option.Id("asked"), "Asked")), resume)
+
+    @Test
+    fun `each kind of decision is tactical or the players own as the policy can play it`() {
+        // Given
+        val decisions = listOf(
+            THE_RULES.nextDecision(aNewRun()) to false,
+            theSheetDecisionAfter(readyHero(ROGUE)) to true,
+            asked(TurnOf(ActorId.PLAYER, listOf(TurnChoice.Pass))) to true,
+            asked(MoveTo(ActorId.PLAYER, emptyList())) to true,
+            asked(MissedAttack(ActorId.PLAYER, KnownAction.Id.UnarmedStrike, goblin)) to true,
+            asked(PickTargets(ActorId.PLAYER, Picking.OfSpell(MAGIC_MISSILE.id, null), listOf(PickTargets.Candidate(goblin, 10)), 3, true, emptyList())) to true,
+            asked(AimArea(ActorId.PLAYER, SLEEP.id, null, emptyList())) to true,
+            aRunAs(SRD_FIGHTER).gearAtRestAsked() to true,
+            aRunAs(SRD_FIGHTER).shownWares() to false,
+            aRunAs(SRD_FIGHTER).withPlayerAt(1).shortRestAsked() to true,
+            asked(LevelChoice(ActorId.PLAYER, emptyList(), Level.of(2), CharacterClass.Choice.Spells(1), listOf(Pick.LearnedSpell(SLEEP)))) to true,
+        )
+        val expected = decisions.map { (decision, tactical) -> decision?.resume?.let { it::class.simpleName } to tactical }
+
+        // When
+        val actual = decisions.map { (decision, _) -> decision?.resume?.let { it::class.simpleName } to decision?.let(THE_RULES::tactical) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
