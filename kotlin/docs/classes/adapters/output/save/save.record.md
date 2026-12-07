@@ -13,6 +13,7 @@ classDiagram
         +longWholeOrNull(key: String) Long?
         +map(key: String, name: Function1#lt;String, K?#gt;, item: Fields.Item#lt;T#gt;) Map#lt;K, T#gt;
         +mapOrNull(key: String, name: Function1#lt;String, K?#gt;, item: Fields.Item#lt;T#gt;) Map#lt;K, T#gt;?
+        ~ofKind(read: Function1#lt;String, T?#gt;) T
         +read(record: Stored.Record, read: Function1#lt;Fields, T#gt;)$ Fields.Read#lt;T#gt;
         +record(key: String, read: Function1#lt;Fields, T#gt;) T
         +recordOrNull(key: String, read: Function1#lt;Fields, T#gt;) T?

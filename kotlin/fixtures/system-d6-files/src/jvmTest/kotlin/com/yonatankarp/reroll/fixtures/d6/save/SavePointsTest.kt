@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.fixtures.d6.json
+package com.yonatankarp.reroll.fixtures.d6.save
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Session

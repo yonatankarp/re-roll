@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.fixtures.d6.json
+package com.yonatankarp.reroll.fixtures.d6.save
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // d6's own things written to a save and read back through its seam.
-class D6JsonTest {
-    private val saves = JsonSaveFormat(D6Json)
+class D6SavedAsJsonTest {
+    private val saves = JsonSaveFormat(D6Records)
 
     // A save of d6 whose log is the start with [event] alone.
     private fun aSaveWith(event: String) = SavedText(
@@ -32,6 +32,19 @@ class D6JsonTest {
 
         // When
         val actual = Json.parseToJsonElement(saves.write(everyD6Kind).text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The golden, with its spaces and line ends taken out, is the text written, key for key and byte for byte.
+    @Test
+    fun `a save holding each of d6s things is written as the golden text in its order and nothing else`() {
+        // Given
+        val expected = Json.parseToJsonElement(EVERY_D6_KIND).toString()
+
+        // When
+        val actual = saves.write(everyD6Kind).text
 
         // Then
         assertEquals(expected, actual)

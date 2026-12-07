@@ -82,19 +82,21 @@
 //                     for each kind (record, whole, long whole, text, value, truth, list, map), whose refusals are the
 //                     application's SaveFlaw at the field's place. system: SystemRecords, a rule system's state,
 //                     frames, resumes, effects and events written as stored records and read back, each of its own
-//                     things a Kinded name the save namespaces with the system's id. Depends on application/port;
-//                     no serialization library.
+//                     things a Kinded name the save namespaces with the system's id. run: StoredSaves, a save laid
+//                     out as records: whose run it is and its log, every run, story and told event, frame and effect
+//                     under its own kind, the system's own through its SystemRecords; a record it cannot read is a
+//                     SaveFlaw, the first found, never an exception. The stored shape is this adapter's own, not the
+//                     domain's. Depends on application/port; no serialization library.
 //   adapters/output/save-json
-//                     Driven adapter: saves written as JSON and kept as files, the only place a save is written.
+//                     Driven adapter: saves written as JSON and kept as files.
 //                     save: JsonSaveFormat, the application's SaveFormat for one rule system: a save's format version,
-//                     whose run it is and its log, every run, story and told event, frame and effect under its own
-//                     name, and the rule system's own things through the SystemJson it implements, each a Kinded name
-//                     and fields the save namespaces with the system's id, read back from the Fields of its object.
-//                     A text it cannot read is a SaveFlaw, the first found, never an exception.
+//                     then the records adapters/output/save lays it out as, each stored value as JSON has it. Text
+//                     that is not JSON, not an object or of a version it does not read is a SaveFlaw, and so is
+//                     whatever leaves its records unreadable, the first found, never an exception.
 //                     store: FileSaveStore, the application's SaveStore: a folder for each adventure, a file for each
 //                     save, replaced whole. JVM code.
-//                     Depends on application/port and on kotlinx-serialization-json, whose
-//                     tree a SystemJson writes and reads.
+//                     Depends on application/port and adapters/output/save; kotlinx-serialization-json is its own,
+//                     part of no seam.
 //   adapters/input/bot
 //                     Driving adapter: the random bot. RandomBot plays runs of an adventure, each started through
 //                     the StartRun its wiring gives for a prefix (the seeds bot-0, bot-1, ...), answers
@@ -126,16 +128,17 @@
 //   fixtures/system-d6-files
 //                     d6 read from YAML: D6Files reads its foes and tricks and its parts of an adventure through the
 //                     YAML adapter's SystemFiles and StoryFiles, each refusal in the words its author is told, so the
-//                     d6 fixture packs open through YamlContentSource and play. d6 written to JSON: D6Json, d6's
-//                     SystemJson, so its runs are saved and loaded. Tests only; never shipped. Depends on
-//                     fixtures/system-d6, adapters/output/content-yaml and adapters/output/save-json.
+//                     d6 fixture packs open through YamlContentSource and play. d6 stored in a save: D6Records, d6's
+//                     SystemRecords, so its runs are saved and loaded in any format. Tests only; never shipped.
+//                     Depends on fixtures/system-d6, adapters/output/content-yaml and adapters/output/save; its tests
+//                     save as JSON through adapters/output/save-json.
 //   app/headless      The composition root for milestone A: installed binds a rule system's eight types once, into a
 //                     YamlContentSource whose tables are BoundTables with a JsonSaveFormat; d6Adventures installs d6;
 //                     the bot's command line and the black box are handed the use cases, the bot's runs their seeds
 //                     from NumberedSeeds (bot-0, bot-1, ...); main runs the bot
 //                     (./gradlew :app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
-//                     d6, so it is a harness and never ships. Depends on application/usecase, both file adapters, both
-//                     drivers and fixtures/system-d6-files.
+//                     d6, so it is a harness and never ships. Depends on application/usecase, the file adapters and
+//                     the save adapter, both drivers and fixtures/system-d6-files.
 //   adapters/input    To come: the Compose UI.
 // To come, in this order, each with the tests that prove it:
 //   app/desktop       Compose Multiplatform UI, and the composition root of the game that ships.

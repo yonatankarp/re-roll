@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.fixtures.d6.D6System
-import com.yonatankarp.reroll.fixtures.d6.json.D6Json
+import com.yonatankarp.reroll.fixtures.d6.save.D6Records
 import com.yonatankarp.reroll.fixtures.d6.yaml.D6Files
 import java.nio.file.Path
 
@@ -10,4 +10,4 @@ import java.nio.file.Path
 const val D6_PACKS = "tests/fixtures"
 
 /** The d6 adventures in the plugins under [roots] of [storage]: d6 read from its own files, its runs saved as JSON. */
-fun d6Adventures(storage: Path, roots: List<String>): ContentSource = installed(storage, roots, D6System, D6Files, D6Files, D6Json)
+fun d6Adventures(storage: Path, roots: List<String>): ContentSource = installed(storage, roots, D6System, D6Files, D6Files, D6Records)

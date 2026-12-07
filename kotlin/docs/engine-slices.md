@@ -9053,6 +9053,9 @@ Not mutated: the data declarations whose only change is a public constructor or 
 
 ### For the D&D track, when it merges this
 
+Superseded by section 40 (slice 32): a rule system's save code implements `SystemRecords` of `adapters/output/save`,
+not `SystemJson`, and depends on no save format.
+
 - **`DndJson : SystemJson<DndState, DndFrame, DndResume, DndEffect, DndEvent>`**, in the D&D file adapter's module
   beside its `SystemFiles`, one object: `system` is the D&D system's id; a `when` over each sealed class for its
   write, each case one `Kinded` name, and a `when (name)` for its read giving null for a name not its own.
@@ -9926,3 +9929,125 @@ order, a bad name and a bad value; the first flaw read; the top refused), `Field
 other kind of value, nothing and the unreadable), `OptionalFieldsTest` (each optional reader present, missing, holding
 nothing, of another kind, unreadable, and a value naming nothing), `StoredTest` (copies, order, equality),
 `KindedTest` (moved from `save-json`).
+
+### The rest (second commit)
+
+```kotlin
+// save.run (adapters/output/save): a save laid out as records
+class StoredSaves<S, F, R, E, V>(system: SystemRecords<S, F, R, E, V>) {
+    fun write(save: Save<S, F, R, E, V>): Stored.Record          // system, adventure, seed, log
+    fun read(record: Stored.Record): SaveFormat.Read<S, F, R, E, V>
+}
+internal class RunRecords, StoryRecords; internal object ToldRecords   // were RunJson, StoryJson, ToldJson
+internal fun kind(kind, vararg fields): Stored.Record                  // was kind(kind) { put(…) }
+internal class OwnKinds (save.system); internal fun Fields.ofKind; internal class Flawed (save.record)
+
+// json.save (adapters/output/save-json): JSON only
+class JsonSaveFormat<S, F, R, E, V>(system: SystemRecords<S, F, R, E, V>) : SaveFormat<S, F, R, E, V>
+internal object JsonValues { fun write(stored: Stored): JsonElement; fun write(record): JsonObject; fun read(json: JsonObject): Stored.Record }
+
+// fixtures.d6.save (fixtures/system-d6-files)
+object D6Records : SystemRecords<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>   // was D6Json, fixtures.d6.json
+```
+
+### Decisions
+
+1. **The persistence model is the adapters', not the application's.** The owner's word, after the brief that put it in
+   `application/port`: the domain is not serializable, and what is stored and how is the adapters' to decide. So
+   `application/port` keeps `SaveFormat` (a domain `Save` to text and back) and `SaveStore` (where the text is kept),
+   both unchanged; `SavedText` stays, since every format the game has or plans writes a file's text. The stored values,
+   their reader, the rule system's seam and the engine's layout of a save live in `adapters/output/save`, a driven
+   adapter every save format shares; a rule system's save code depends on it (and through it on `application/port`
+   and the domain), never on `save-json`, a serialization library or the use cases. Rule 1 of `kotlin/CLAUDE.md` says
+   so now.
+2. **"Persistence types the adapter designs" are the closed set of stored values and the adapter's own layout, not a
+   data class mirroring each domain class.** A typed record per event, frame and effect would be the one-to-one
+   mirror of the domain the owner warns against, at twice the code, and a second encoding would still need a generic
+   tree to walk. The layout is the adapter's: kinds namespaced by the save, a story's absent scene, encounter and end
+   left out, a system's own things under their `Kinded` names. It is today's layout, unchanged, because the JSON it
+   gives is not a bad shape: no case was found where mirroring forced one. A save still holds the log of outcomes
+   (#242); storing only the inputs would be the owner's decision, and is not raised here as worth it, since a rules
+   change must not rewrite a saved run.
+3. **Seven stored values.** `Text`, `Whole` (a `Long`), `Truth`, `Listed`, `Record` (ordered) are what a save writes.
+   Two more exist only because a format reads text written elsewhere, and reading must never refuse (keys not read are
+   passed over, and the first flaw found wins, `NewerFormat` "whatever else the save holds", the system before the
+   log): `None`, JSON's `null`, which an optional reader takes as absent, as today's `valueOrNull` did, and which is
+   refused everywhere else, as today (a `null` in a list or a story map is `Malformed` there); and `Unreadable`, a
+   number with a fraction or further from 0 than 2^53 - 1, refused wherever it is read and only there. Merging the two
+   would read `"scene": 2.5` as no scene, where today it is refused; dropping `null` keys would read
+   `"visits": {"gate": null}` as no visit, where today it is refused. Writing either gives `null`; nothing writes them.
+4. **The number rules are JSON's.** The 2^53 - 1 bound and the whole-number check move into `JsonValues`; the reader
+   holds a `Long` and bounds an `Int` where it reads one (`whole`). A format that stores a `Long` as it is stores all
+   of it (`D6RecordsTest`: luck stored as `Long.MAX_VALUE` is read).
+5. **The format version is the format's.** `JsonSaveFormat` reads `formatVersion` from the parsed object before the
+   records are read, because it is told as the text writes it (`2.0`, `1e20`, `9223372036854775808`), which no stored
+   value keeps, and writes it first, before the records' fields. Another format writes and checks its own version.
+   The order of refusals is unchanged: not JSON, a bare word JSON has not, not an object, the version, then the
+   records (system, adventure, seed, log).
+6. **Reading never runs out of stack**: kotlinx-serialization-json refuses text nested deeper than 400 (`Garbled`), so
+   `JsonValues.read` recurses plainly.
+7. **`SaveFormat` and `SavedText` keep their names.** `SaveFormat` is how a save is written, which a pluggable
+   encoding still is; `SavedText` is what every planned store keeps. A database store would be a `SaveStore` over the
+   same text, or a `SaveFormat` of its own over `StoredSaves`' records; neither changes a rule system.
+8. **`FileSaveStore` stays in `save-json`**: it names its files `.json`, and only the composition root reads it.
+9. **The engine's own codecs moved to `save.run`**, so that a second format reuses the layout and only encodes it;
+   `save-json` keeps the text: parsing, the bare-word check, the version and `JsonValues`. The JSON library is
+   `implementation` of `save-json`, part of no seam.
+10. **The reader's API**: `record` (was `fields`) is named for a stored record; lists and maps take a
+    `Fields.Item`, so a list of lists, a map of records or an optional map of wholes needs no new member. Every
+    refusal is `SaveFlaw.Malformed` at the place, as before. `Fields.read` is public so that a rule system's tests
+    read their own records without a whole save (`D6RecordsTest` reads d6's state so).
+
+### Proof that nothing written changed
+
+Expected values come from the code as it was before this slice, captured before any change (the old engine's oracle
+does not cover a refactor of the Kotlin save code):
+
+- `EveryKindTest` and `D6SavedAsJsonTest` gained a test each, `… is written as the golden text in its order and
+  nothing else`: the golden JSON, reparsed and printed compact, equals the written text byte for byte. Both passed on
+  the code before the change, and pass after it; the tests before compared parsed JSON, which ignores key order.
+- A throwaway harness, not committed, wrote 23 texts with the code before (the bout's every-kind save and run start,
+  six bout save points, d6's every-kind save, and every save point of `SavePointsTest`'s four runs) and again after:
+  `diff -r` found them identical. Each of the 15 d6 texts written before was then read by the new format and written
+  again: each came out the same text. The saves' digests are in the scratchpad (`storeslice/before`, `after`).
+- Every refusal test of `save-json` (`DamagedHeaderTest`, `DamagedLogTest`) and `D6SavedAsJsonTest` is unchanged and
+  passes: the same flaws, words and places, in the same order.
+
+### Tests
+
+New: `adapters/output/save` (section above; `OwnKindsTest`, 3: a system's thing written as `system:name` first, read
+by its name, another system's or an unprefixed kind none of its own), `JsonValuesTest` (8: a record written as JSON in
+its order, read back in its order, whole numbers written with a point or an exponent, the 2^53 - 1 bound, a fraction
+or an infinity unreadable, `null` as nothing in a record, a list and a map, text that looks like a number or `true`
+stays text, nothing written as `null`), `D6RecordsTest` (8, through stored values only: d6's state, frames, resume,
+effect and event as records, every kind round-tripped through `StoredSaves`, a kind d6 has not among its events, a
+field that does not read, luck as far as a long holds, luck under no name or as text). Moved: `KindedTest` to
+`adapters/output/save`. Renamed: `D6JsonTest` to `D6SavedAsJsonTest`, package `fixtures.d6.json` to
+`fixtures.d6.save`. Added from the mutation pass: `EveryKindTest`'s `secrets are written in the order they were
+revealed` and `a flag set to false is written as false`, the every-kind save holding one secret and only a flag set to
+true; the fixture's run start is now `aRunStart(story, events)`.
+
+### Mutation pass
+
+One mutant at a time in two copies of the worktree (`storeslice/clone-a`, `clone-b`), `nice -n 15 gtimeout 10m`
+each, over the main code of `adapters/output/save` (`Fields` 27, `Stored` 4, `Kinded` 2, `OwnKinds` 3, `Kinds` 2,
+`StoryRecords` 11, `RunRecords` 8, `ToldRecords` 3, `StoredSaves` 6), `save-json` (`JsonValues` 8, `JsonSaveFormat`
+6) and `D6Records` 6: the reader's refusals, optional readers and number bounds, JSON writing and reading, the format
+version, the header and inputs, each kind's name, keys, order and reading, and the system prefix. 86 mutants:
+83 killed, 3 lived. Two were gaps, closed by the two tests above and rerun killed (`st-revealed-reversed`, the revealed
+secrets written backwards; `st-flags-set-value`, every flag set written as true). One is equivalent:
+`r-told-before-run` reads a story event before a run event, and no story event kind shares a name with a run event
+kind, while a system's are prefixed with its id, so no kind can be read by both.
+
+### For the D&D track
+
+- **D&D's save code depends on the save adapter only, never on `save-json`.** It lives in a D&D save module beside
+  `plugins/dnd` (for example `plugins/dnd-save`), which depends on `plugins/dnd` and `adapters/output/save`;
+  `plugins/dnd` stays on the kernel only, and no domain module names a stored value.
+- `DndJson` becomes `DndRecords : SystemRecords<DndState, DndFrame, DndResume, DndEffect, DndEvent>`: `JsonObject` is
+  `Stored.Record`, `JsonPrimitive(x)` is `Stored.Text` / `Stored.Whole` / `Stored.Truth`, `JsonArray` is
+  `Stored.Listed`. The `fieldsOrNull` and `wholeOrNull` it added inside `save-json` are `recordOrNull` and
+  `wholeOrNull` here, and every other reader has its optional twin, so a field added after saves exist is read with
+  one and older saves still load.
+- Its golden save is written through `JsonSaveFormat(DndRecords)` in its tests, as d6's is, and its codec tested
+  through stored values (`Fields.read`, `StoredSaves`) as `D6RecordsTest` does.

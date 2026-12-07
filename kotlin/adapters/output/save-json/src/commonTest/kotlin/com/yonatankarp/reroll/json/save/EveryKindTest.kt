@@ -3,11 +3,18 @@ package com.yonatankarp.reroll.json.save
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.json.fixtures.EVERY_KIND
+import com.yonatankarp.reroll.json.fixtures.aRunStart
 import com.yonatankarp.reroll.json.fixtures.aRunStartWith
 import com.yonatankarp.reroll.json.fixtures.aSaveTextWith
 import com.yonatankarp.reroll.json.fixtures.boutSaves
 import com.yonatankarp.reroll.json.fixtures.everyKind
 import com.yonatankarp.reroll.json.fixtures.theRunStart
+import com.yonatankarp.reroll.run.state.Happened
+import com.yonatankarp.reroll.story.scene.FlagId
+import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Slug
+import com.yonatankarp.reroll.story.state.StoryEvent
+import com.yonatankarp.reroll.story.state.StoryState
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +29,19 @@ class EveryKindTest {
 
         // When
         val actual = Json.parseToJsonElement(boutSaves.write(everyKind).text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The golden, with its spaces and line ends taken out, is the text written, key for key and byte for byte.
+    @Test
+    fun `a save holding every kind is written as the golden text in its order and nothing else`() {
+        // Given
+        val expected = Json.parseToJsonElement(EVERY_KIND).toString()
+
+        // When
+        val actual = boutSaves.write(everyKind).text
 
         // Then
         assertEquals(expected, actual)
@@ -62,4 +82,42 @@ class EveryKindTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `secrets are written in the order they were revealed`() {
+        // Given
+        val revealed = setOf(aSecret("fixed-fight"), aSecret("bribed-judge"))
+        val expected = Json.parseToJsonElement(
+            aSaveTextWith(listOf(aRunStartWith("revealed" to """["fixed-fight","bribed-judge"]"""))).text,
+        )
+
+        // When
+        val actual = Json.parseToJsonElement(boutSaves.write(aRunStart(aStoryThatRevealed(revealed))).text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a flag set to false is written as false`() {
+        // Given
+        val cleared = Happened.OfStory(StoryEvent.FlagSet(FlagId(slug("walked")), false))
+        val expected = Json.parseToJsonElement(
+            aSaveTextWith(listOf(aRunStartWith(), """{"kind":"flagSet","flag":"walked","value":false}""")).text,
+        )
+
+        // When
+        val actual = Json.parseToJsonElement(boutSaves.write(aRunStart(events = listOf(cleared))).text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun slug(text: String) = requireNotNull(Slug.parse(text))
+
+    private fun aSecret(name: String) = Secret.Id(slug(name))
+
+    private fun aStoryThatRevealed(revealed: Set<Secret.Id>) = StoryState(
+        null, emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), revealed, emptySet(), null, null,
+    )
 }

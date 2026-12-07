@@ -1,12 +1,12 @@
-# `fixtures.d6.json`
+# `fixtures.d6.save`
 
-The classes of `com.yonatankarp.reroll.fixtures.d6.json`, in `fixtures/system-d6-files`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+The classes of `com.yonatankarp.reroll.fixtures.d6.save`, in `fixtures/system-d6-files`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
 `./gradlew check`; do not edit. How to read it:
 [architecture.md, section 5](../../../architecture.md#5-level-4-classes).
 
 ```mermaid
 classDiagram
-    class `D6Json` {
+    class `D6Records` {
         <<object>>
         +readEffect(name: String, fields: Fields) GainLuck?
         +readEvent(name: String, fields: Fields) LuckChanged?
@@ -18,7 +18,7 @@ classDiagram
         +writeEvent(event: LuckChanged) Kinded
         +writeFrame(frame: D6Frame) Kinded
         +writeResume(resume: ChooseCost) Kinded
-        +writeState(state: D6State) JsonObject
+        +writeState(state: D6State) Stored.Record
     }
-    `SystemJson` <|.. `D6Json` : SystemJson#lt;D6State, D6Frame, ChooseCost, GainLuck, LuckChanged#gt;
+    `SystemRecords` <|.. `D6Records` : SystemRecords#lt;D6State, D6Frame, ChooseCost, GainLuck, LuckChanged#gt;
 ```

@@ -11,6 +11,7 @@ kotlin {
         jvmMain.dependencies {
             implementation(project(":application:usecase"))
             implementation(project(":adapters:output:content-yaml"))
+            implementation(project(":adapters:output:save"))
             implementation(project(":adapters:output:save-json"))
             implementation(project(":adapters:input:bot"))
             implementation(project(":adapters:input:blackbox"))

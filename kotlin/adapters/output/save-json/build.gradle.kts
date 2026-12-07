@@ -8,10 +8,12 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // What is written is the run's save, through the application's ports SaveFormat and SaveStore. Only the
-            // ports are read, never the use cases. A rule system writes its own classes as JSON objects, so the JSON
-            // tree is part of the seam it implements.
+            // ports are read, never the use cases. A save is stored as the save adapter's records, which this module
+            // encodes as JSON; a rule system writes its own things to those records, so that module is part of the
+            // seam it implements, and the JSON library is no part of it.
             api(project(":application:port"))
-            api(libs.kotlinx.serialization.json)
+            api(project(":adapters:output:save"))
+            implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

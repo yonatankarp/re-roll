@@ -150,30 +150,27 @@ internal val everyKind: BoutSave = Save(
     ),
 )
 
-/** A save of the ring's run start from the seed s, nothing stacked and nothing yet in its story. */
-internal val theRunStart: BoutSave = Save(
+/** A story with nothing in it yet. */
+internal val anEmptyStory = StoryState(
+    null, emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptySet(), emptySet(), null, null,
+)
+
+/** A save of the ring's run start from the seed s, nothing stacked, its story [story], and then [events]. */
+internal fun aRunStart(
+    story: StoryState = anEmptyStory,
+    events: List<Happened<Corner, Exchange, Bell, Breathe, Winded>> = emptyList(),
+): BoutSave = Save(
     Save.Header(Bout.definition.id, THE_RING, Seed("s")),
     listOf(
         LogEntry(
             Input.Start(emptyMap()),
-            listOf(
-                ofRun(
-                    RunEvent.RunStarted(
-                        GameState(
-                            RngState(1, 2, 3, 4),
-                            emptyList(),
-                            StoryState(
-                                null, emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptySet(), emptySet(),
-                                null, null,
-                            ),
-                            Corner(3),
-                        ),
-                    ),
-                ),
-            ),
+            listOf(ofRun(RunEvent.RunStarted(GameState(RngState(1, 2, 3, 4), emptyList(), story, Corner(3))))) + events,
         ),
     ),
 )
+
+/** A save of the ring's run start from the seed s, nothing stacked and nothing yet in its story. */
+internal val theRunStart: BoutSave = aRunStart()
 
 private const val BELL = """
   {

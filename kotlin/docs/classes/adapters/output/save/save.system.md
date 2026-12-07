@@ -12,6 +12,10 @@ classDiagram
         +invoke(name: String, fields: Map#lt;String, Stored#gt;)$ Kinded
         +name: String
     }
+    class `OwnKinds`~T~ {
+        +read(kind: String, fields: Fields) T?
+        +write(own: T) Stored.Record
+    }
     class `SystemRecords`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
         +readEffect(name: String, fields: Fields)* E?
@@ -26,4 +30,5 @@ classDiagram
         +writeResume(resume: R)* Kinded
         +writeState(state: S)* Stored.Record
     }
+    `OwnKinds` --> `Kinded` : write
 ```
