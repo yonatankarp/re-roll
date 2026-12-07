@@ -60,15 +60,27 @@
 //                     Depends on domain/kernel only for now; its tests also use testing/system-d6.
 //   testing/system-d6 A deliberately un-D&D-like GameSystem, for tests. Depends on domain/kernel only, as a plugin
 //                     would.
-//   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
-//                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
+//   plugins/dnd       The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
+//                     run, offers the choice of a pregen, grants Heroic Inspiration, rolls the scenes' checks, and
+//                     plays fights from their start to their end, creatures moving on the map, attacking on their
+//                     turns and dealing their hits. One package for each part of the rules: ability, progression, dice,
+//                     damage, difficulty, health, grid (with grid.ground, grid.area and grid.battlemap), formula,
 //                     equipment, spellcasting, feature, character, action, creature, monster, condition, treasure,
-//                     state. formula reads ability and dice; damage reads formula; equipment reads ability, dice,
-//                     damage and formula; spellcasting reads damage, dice, formula and progression; feature,
-//                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
-//                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
-//                     action and formula; monster reads ability, action and creature; state reads condition, dice,
-//                     health and treasure. Depends on domain/kernel only.
+//                     check, encounter, rest, shop, state, sight, fog, system. ability, condition, dice, difficulty,
+//                     grid, progression, rest and treasure read nothing; grid.ground and grid.area read grid;
+//                     grid.battlemap reads grid and grid.ground; formula reads ability and dice; damage reads formula;
+//                     health reads dice; check reads ability; action reads damage and spellcasting; equipment reads
+//                     ability, damage, dice, formula and treasure; spellcasting reads ability, condition, damage, dice,
+//                     formula and progression; feature reads ability, action, damage, dice, equipment, formula, rest
+//                     and spellcasting; character reads ability, action, dice, equipment, feature, formula, progression
+//                     and spellcasting; creature reads ability, action, formula and grid.ground; monster reads ability,
+//                     action, creature, damage and dice; encounter reads grid.battlemap and treasure; shop reads
+//                     equipment and treasure; state reads ability, action, character, check, condition, damage, dice,
+//                     difficulty, encounter, feature, grid, grid.battlemap, grid.ground, health, monster, progression,
+//                     rest, shop and treasure; sight reads condition, creature, grid, grid.ground and state; fog reads
+//                     grid, grid.ground, sight and state; system reads every other package but
+//                     grid.area, which nothing in main code reads yet.
+//                     Depends on domain/kernel only.
 // To come, in this order, each with the tests that prove it:
 //   adapters/*        Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
 //                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.

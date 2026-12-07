@@ -1,7 +1,114 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+
 /** Something a feature does all the time, without being used. */
 sealed interface Passive {
     /** A bonus to Armor Class while wearing armour of any type, as the Defense fighting style's +1. */
     data class ArmorClassInArmor(val bonus: Int) : Passive
+
+    /** The proficiency bonus added to Initiative, as Alert's. */
+    data object ProficiencyToInitiative : Passive
+
+    /** Once a turn, a weapon's damage dice are rolled twice and the higher kept, as the Savage Attacker feat's. */
+    data object SavageAttacker : Passive
+
+    /** Heroic Inspiration as each [rest] ends, as a human's Resourceful trait gives after a Long Rest. */
+    data class InspirationAfterRest(val rest: Rest) : Passive
+
+    /** Attack rolls land as Critical Hits on a d20 of [from] or more, as Improved Critical's 19. */
+    data class CriticalRange(val from: D20Face) : Passive
+
+    /** The extra attack with a Light weapon in the other hand keeps the ability modifier, as Two-Weapon Fighting's. */
+    data object TwoWeaponFighting : Passive
+
+    /** Darkvision reaching [feet], as a dragonborn's 60 feet. */
+    data class Darkvision(val feet: Int) : Passive {
+        init {
+            require(feet >= 1) { "Darkvision reaches at least 1 foot, not $feet" }
+        }
+    }
+
+    /** Resistance to damage of [type], as a dwarf's to Poison. */
+    data class Resistance(val type: DamageType) : Passive
+
+    /** [feet] more Speed, as a wood elf's 5. */
+    data class SpeedBonus(val feet: Int) : Passive {
+        init {
+            require(feet >= 1) { "A Speed bonus is at least 1 foot, not $feet" }
+        }
+    }
+
+    /** One more Hit Point maximum for each character level, as Dwarven Toughness gives. */
+    data object HitPointPerLevel : Passive
+
+    /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
+    data object InitiativeAdvantage : Passive
+
+    /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
+    data class AdvantageOnChecks(val skill: Skill) : Passive
+
+    /**
+     * A failed check gets [dice] added when their highest could make it, for a use of the feature counted in [pool], as
+     * Tactical Mind's 1d10 for a use of Second Wind. The use is kept when the check still fails.
+     */
+    data class RescuedCheck(val dice: DiceExpression, val pool: Pool) : Passive
+
+    /**
+     * Once a turn, [dice] more damage on a hit with a Finesse or Ammunition weapon rolled with Advantage, or at a target
+     * an ally stands beside, as Sneak Attack's d6s, as many as the rogue's sneakAttackD6 number.
+     */
+    class SneakAttack(val dice: Amount.Rolled) : Passive
+
+    /** The [tactics] it can take with its Bonus Action, as Cunning Action's Dash, Disengage and Hide. */
+    class BonusTactics(tactics: Set<Tactic>) : Passive {
+        val tactics: Set<Tactic> = tactics.toSet()
+    }
+
+    /** A Long Jump by the higher of its Strength and Dexterity scores, as Second-Story Work gives. */
+    data object JumpsByDexterity : Passive
+
+    /** A Climb Speed equal to its Speed, as Second-Story Work gives. */
+    data object ClimbSpeed : Passive
+
+    /**
+     * As a Short Rest ends, spent spell slots of level 5 or lower come back, the highest first, while their levels add
+     * up to no more than [budget], for a use of the feature counted in [pool], as Arcane Recovery's half the Wizard
+     * level rounded up. The use is kept when no slot comes back.
+     */
+    class SlotRecovery(val budget: Formula, val pool: Pool) : Passive
+
+    /** A cantrip's spell attack that misses still deals half its damage, as the Evoker's Potent Cantrip. */
+    data object PotentCantrip : Passive
+
+    /** [bonus] added to checks with [skill], as Thaumaturge's Wisdom modifier, at least 1, on Arcana and Religion. */
+    class CheckBonus(val skill: Skill, val bonus: Formula) : Passive
+
+    /** Proficiency with every weapon, as Protector's Martial weapon training. */
+    data object MartialTraining : Passive
+
+    /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */
+    class SlotHealing(val bonus: Formula) : Passive
+
+    /**
+     * The [spells] always prepared, as the Life Domain's Bless and Cure Wounds from Cleric level 3, or always known, as
+     * a tiefling's infernal legacy's Fire Bolt.
+     */
+    class PreparedSpells(spells: List<Spell>) : Passive {
+        val spells: List<Spell> = spells.toList()
+    }
+
+    /** Training with armour of the [types], as Protector's Heavy armour training. */
+    class ArmorTraining(types: Set<Armor.Type>) : Passive {
+        val types: Set<Armor.Type> = types.toSet()
+    }
 }

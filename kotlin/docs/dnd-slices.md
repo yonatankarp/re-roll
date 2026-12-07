@@ -509,6 +509,10 @@ Owed by later slices (from the D4b review):
 - When sight, fog or zones land, split the package: `grid` (`Square`, `GridSize`, `Direction`), `grid.ground`
   (`Walls`, `Terrain`, `Terrain.Reach`, `Cover`), `grid.area` (`Area`), `grid.battlemap` (`Battlemap`, `Placement`),
   with battlemap reading ground, ground reading grid, and area reading grid, and nothing the other way.
+  Done before D29 (the split commit): as the note says, and the types it predates placed by what reads them: `Light`
+  and `LongJump` in `grid.ground` (the terrain reads both), `Picture` in `grid.battlemap` (only the map reads it). The
+  grid tests moved with their subjects; `MapFixture` and `Move` stay in the test package `grid`, since tests of all
+  four read them. Nothing in main code reads `grid.area` yet.
 
 D1 to D4b are built on `claude/kotlin-dnd`. D5 onward is another session's, on a branch cut from it.
 
@@ -565,8 +569,8 @@ Deviations (D5 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d5
   (TS: `diceCount` without `dice` is read and ignored). Only `dice`, `diceCount` and `bonus` are used. Not here and
   on the burn-down: `dieSize`, `dieAtLeast`, `reroll`, `rerollOnes`, `halfDice`, `highest`, `explode` and `times`, with
   `rerollingOnes`, `rollRerolling` and `rollExploding`, and `atSlotLevel`, which only serves the `slotLevel` term. So
-  the plan's edge case "half dice rounds up" is not played either. `scaledDice` lives inside `Amount.Rolled`; D9a's
-  Sneak Attack passive is its next reader.
+  the plan's edge case "half dice rounds up" is not played either. `scaledDice` lives inside `Amount.Rolled`; D24b's
+  Sneak Attack (the rogue's class features) is its next reader.
 - A scaled count below 1 rolls no dice and the bonus stands alone, as TS (`0d8`); `DiceExpression` cannot hold 0
   dice, so this path draws nothing. Pinned on seeded rows with the count at 0 and -1.
 - Deliberate differences from TS: an amount with neither dice nor a bonus cannot be built (TS reads `{}` as 0), and
@@ -964,7 +968,7 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
   - D5: `Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers` (class scaling tables,
     `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
-    reader: the slice that plays extra damage on a hit.
+    reader: D24b, the rogue's class features (it was once owed to the slice that plays extra damage on a hit).
   - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
     and proficiency): D13.
   - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
@@ -1509,6 +1513,163 @@ Deliberate difference: companions are NOT built here (TS `createRun` builds them
 arrive in D26 with creation. Until then a run with companions is refused by `createRun` with a typed finding, not
 silently changed. (If the engine's first D&D run needs companions earlier, pull the `autoPlay` half of D26 forward.)
 
+Deviations (D13 as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d13.ts`/`.out` run from the
+worktree, mutants `mutate-dnd-d13.py`, outputs `mutate-dnd-d13-*.out`):
+- Step 0: every seam D13 needs is in the kernel as it is. S1 (handlers get state and dice), S4 (`DndSystem(rulebook)`,
+  no kernel change), S5 (`OwnEvent`, `Occurrence.Told`/`Own`), S6 (`Decision<F, R>`, `OwnResume`) and S9
+  (`RunSetup.Member.Role`, settings by `SystemSetting.Id`). No kernel or testing file changed. Encounters are D14's,
+  so `AnyEncounter` is `Nothing` and `startEncounter` can't be called.
+- Packages: new `check` (`Dc`, `DndCheck`; reads `ability`) and `system` (`DndSystem`, `DndFrame`, `DndEffect`,
+  `DndPredicate`, `ChooseCharacter`, `Rulebook`, the ability check; reads `ability`, `character`, `check`,
+  `condition`, `dice`, `difficulty`, `state`). `character` gains `Pregen`; `state` now reads `character` (the build an
+  actor plays), `check` (`Dc` in `RollReported`) and `difficulty`. No cycle.
+- What the oracle shows (TS `createRun`, `nextDecision`, the `characterChosen` frame, `grantInspiration`,
+  `hasInspiration`, `resolveCheck` on seeds `check-0` to `check-19` for each pregen on perception DC 12, athletics DC 13
+  and persuasion DC 10, the same for the fighter and rogue Poisoned, Frightened, both, Prone, Blinded and at 1, 2 and 5
+  levels of Exhaustion, scripted faces, plain ability checks, and the test hero of `tests/ability-checks.test.ts`):
+  a pregen's check is one d20 plus the ability's modifier, the proficiency bonus with a skill it has (twice that with
+  expertise) and 2 less for each level of Exhaustion; Disadvantage from Poisoned or Frightened (out of a fight
+  `frightenedInSight` is true for any Frightened effect); of the pregens' gear only armour touches a check (corrected
+  in round 1, below), and none of their features or background tools (no aid, tool, edge, floor or reroll applies to the three shipped checks). A failure adds
+  `gmOpportunity` after the roll, a success nothing. No natural 1 or 20 rule. A total can be below 0.
+- `DndSystem(rulebook)`: definition `dnd5.5e` 1.0.0, SDK `^1`, outcomes `success`/`failure`, one setting
+  (`difficulty`: story, normal, hard; normal by default). `createRun` gives each party member a fresh actor (party, 1
+  Hit Point, no build) and the difficulty chosen; an unknown or missing choice plays as normal, which is what TS's
+  absent difficulty reads as (`state.difficulty ?? "normal"`). `nextDecision` asks the player to choose a character
+  while it has no build, and nothing otherwise (no player, or a chosen character). The `CharacterChosen` frame gives
+  `CharacterChosen(player, build, equipment, the build's maximum Hit Points)`; the fold sets the build and Hit Points,
+  replaces what is carried and keeps what was stowed and Heroic Inspiration (as TS). `GrantInspiration` gives
+  `InspirationGranted(player)` even when it is already held; `HasInspiration` is false with no player.
+- `Rulebook` is only the pregens, in the content's order, which is the choice's order (TS lists them in `contentIds`
+  order). `Rulebook.of` refuses content with no pregen (no character could ever be had until creation, D26) and each id
+  given twice (the choice's options would clash). A pregen holds its build already resolved, so "a pregen's class
+  replaced by the same-named class of a higher-precedence plugin" (TS `pregenBuild`'s "fullest class") is the YAML
+  adapter's and the registry's (S12), not D&D's: the adapter hands over the build with the class that plays.
+- `Pregen(id, name, build, equipment)`: no `hero` (the character's own name), since `Actor` has no name and nothing
+  reads one; no species, since nothing here reads speed or traits. `DndCheck` is `OfSkill(skill, dc)` and
+  `OfAbility(ability, dc)` (the plan's `Skill`/`Ability` names would shadow the enums). The skill's optional paired
+  `ability` is not here: it means something only with the Skills with Different Abilities variant rule (without it,
+  TS makes a paired check that ability's plain check), and variant rules are D45's. `Tool` and `Feature` checks come
+  with D22 and the dungeon-features slice.
+- `Actor` gains `build` (null for the player before choosing) and `heroicInspiration`, and `DndState` gains
+  `difficulty`, the last with a default; the first two had defaults too until round 1 (below). `CharacterBuild` has
+  no value equality, so actors compare builds by identity. `CharacterBuild` now gives the character's `level` and `proficiency`, which `Character`
+  and the check both read.
+- Events: `CharacterChosen(actor, build, inventory, hp >= 1)`, `InspirationGranted(actor)`, and `RollReported(actor,
+  natural 1 to 20, total, dc)` with `success` as `total >= dc`. `RollReported` is the log's: it folds to the same
+  state and is not an event about an actor, so one for a creature not in the state changes nothing (TS has no reducer
+  case for it). Its `against` (always "check" here) and `label` (UI text) are left out; D16 brings `against` with the
+  attack roll.
+- Deliberate differences from TS:
+  - `Dc` is 1 or more; TS's schema takes any integer, and 0 or below would succeed on any roll a character without
+    Exhaustion makes. No shipped check has one.
+  - A party with a companion is refused by `createRun` with an `IllegalArgumentException`, never started without the
+    companion. The kernel's `createRun` returns a plain state, so there is no seam for a typed refusal; a factory the
+    engine never calls would have no reader. Owed: a typed result from `createRun` (E10) or companions built (D26),
+    whichever comes first.
+  - `decidePolicy` fails on the choice of character: only the player answers it (TS's policy throws on it too, as
+    the player has no build to read).
+  - The choice offers only the pregens: TS also offers "Create a new character" (hidden), a "Ready hero" per class and
+    "Build a hero yourself", which are creation's (D26). It is not `revisable` (the session layer's, with creation).
+- `DndState.difficulty` has no reader in main code yet: the run takes the setting as it starts, as TS's `createRun`
+  does, a D13 test fails if it is lost, and D17 (the party's share of damage) is its first reader.
+- The one case of `tests/ability-checks.test.ts` that runs on shipped data (its test hero without traits, athletics DC
+  15 on a 5) is the same sum as the fighter pregen's athletics check (Strength 17, trained through its background), so
+  it has no test of its own; the others need made-up features this slice does not model.
+- Tests: 91 in fourteen classes, scenarios from named fixtures (`SRD_FIGHTER` and the other pregens, `aNewRun`,
+  `aRunAs`, `theFighter(conditions, exhaustion)`), each seeded case on the seed the oracle names with the dice drawn.
+- Mutation: 71 mutants against D13's own test classes only (`system.*`, `DcTest`, `PregenTest`,
+  `CharacterChosenTest`, `RollReportedTest`, `CharacterOnActorTest`); the control (D4's Story share) survives as it
+  should, and all 70 others are killed. One survived the first run (a roll reported dropping the difficulty) and the
+  roll-reported test now starts from a state with gold and Hard difficulty. The script records which tests fail for
+  each mutant: every one of the 91 kills at least one.
+
+Owed by later slices (from D13):
+- A typed refusal of a party with companions: E10 (`createRun` returning a result, an engine-track decision, issue
+  #243) or D26 (companions built). A typed check with no caller would have no reader, so none is built here.
+- Frightened's "source in sight" in a fight: D16, with sight.
+- TS `pregenBuild`'s "fullest class by name" (a pregen's class replaced by the same-named class of a
+  higher-precedence plugin): the YAML adapter and the registry (S12). A skill paired with another ability: the content
+  adapter makes it that ability's plain check while the Skills with Different Abilities variant rule is off, and D45
+  plays it when on.
+- Fighter's Tactical Mind (level 2: a failed check spends Second Wind for 1d10 more, TS `rescuedCheck`): the slice
+  that plays features' uses. No D13 test fails a check above level 1 for that reason.
+- The rest of TS's check pipeline, each with the content that needs it: Advantage and Disadvantage modifiers on checks
+  (`hasFlag`, zones), tool checks and tool proficiency (D22), scene aids and chance items, `with` (whom a check is made
+  with), Halfling Luck's rerolled ones, Lucky, Reliable Talent and score floors, Jack of All Trades, check bonuses and
+  dice from effects (Guidance, Bless), other rescues, Help, once-only bonuses and natural-one passives.
+- Passed on, not done here (each was assigned to D13 before the plan was cut this way): D8's action cost and D9a's
+  targeting and range on known actions, the `ArmorClass` type decision, and the Champion's Improved Critical: D16,
+  with the attack roll. `concentrationDc` and spell save DCs as a `Dc`: D17 and D21, their first readers. D12's
+  fractional gold rounding for a scene's fare: the slice that ports scene effects. `Background.Id` and the
+  Rulebook's other lookups by id: the YAML adapter, which resolves ids; `Monster.Id`: D14.
+- The player's name (`RunSetup.Member.name`, the pregen's `hero`), the choice's creation options and `revisable`,
+  `contentKinds` (empty until the content adapter reads them), and variant rule settings: the UI, D26, E14 and D45.
+
+After review (D13, round 1; the validator's oracle and mutants `val-dnd-d13-*`, my rows `R1` in `oracle-dnd-d13.ts`,
+mutants `mutate-dnd-d13.py` outputs `mutate-dnd-d13-r2*.out`; merged onto the reconciled D10 suite first):
+- Armour now plays in a check, as TS's: Disadvantage on a Stealth check in armour that hampers stealth (TS
+  `STEALTH_DISADVANTAGE`, from the item's `stealthDisadvantage`), and on a Strength or Dexterity check, with a skill or
+  plain, in armour of a type no class of the character trains (TS `untrainedArmor`). A plain Dexterity check in chain
+  mail is not hampered; both at once still roll two d20s. The first build missed the first (22 of the validator's 1600
+  seeded checks differed: the fighter in chain mail and the cleric in scale mail sneaking) and wrongly left the second
+  owed.
+  - `Armor` gains `hampersStealth` (owed since D6, now read); the fixtures carry it for every srd52 armour (chain mail,
+    scale mail, half plate, padded, plate, ring mail and splint).
+  - `Rulebook.of(pregens, armour)`: the armour among the run's items by id. What is worn is what is carried less one
+    copy for each item stowed (TS `equipped`), looked up there; two chain mails with one stowed still hamper.
+  - `CharacterBuild` gives `untrainedIn(armour)` over its classes' training together, which `Character.untrainedArmor`
+    now reads too, so the rule is written once.
+- Checks above level 1: the fighter and the rogue at level 5 (+3, and the rogue's expertise +6) on perception,
+  athletics and stealth, rows `R1 level5`; each succeeds, since a failing check by the fighter brings in Tactical Mind
+  (owed above).
+- `Actor.build` and `heroicInspiration` have no defaults any more: every actor is built with both said, the state test
+  fixture and the fresh player included. `DndState.difficulty` keeps its default.
+- `createRun`'s KDoc says it throws for a party with a companion and why; no typed check is built (above).
+- `settings.gradle.kts` says `state` reads `dice` and `system` reads `equipment`; `docs/architecture.md` draws `check`
+  and `system` and their edges, and its generated parts and `docs/classes` are regenerated.
+- The two fault tests are named as faults.
+- Tests: 112 in sixteen classes (`ArmourCheckTest` and `LevelFiveCheckTest` new; the rulebook's armour lookups in
+  `RulebookTest`; the round's rule 9 fixes: no literal in an assert, no expected value made by the code under test,
+  throwing cases with `assertFailsWith`).
+- Mutation, against D13's own test classes only: my 86 (`mutate-dnd-d13.py`, the 71 before and 15 for this round,
+  outputs `mutate-dnd-d13-r2*.out`), every one killed but the control (D4's Story share); the validator's 49
+  (`mutate-dnd-d13-val.py`, its list pointed at this worktree, output `mutate-dnd-d13-val-r2.out`), every one killed
+  but its control (a wall bound), its three survivors (the proficiency bonus or a skill's share of it fixed at 2,
+  expertise as 2 more) among them. Every one of the 112 tests kills at least one mutant.
+
+After review (D13, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d13.json`):
+- Untrained armour hampers only Strength and Dexterity checks: the wizard in chain mail makes a plain Constitution,
+  Intelligence and Charisma check on one d20 (seed check-0: 19, totals 21, 22 and 19), as TS's. The rows are one
+  table in `ArmourCheckTest`; Wisdom was already pinned by the Perception check.
+- Deliberate difference, owed to D24c: Divine Order's Thaumaturge is not played. The srd52 cleric pregen answers it,
+  and in TS it adds the Wisdom modifier (at least 1) to Arcana and Religion checks; the Kotlin cleric fixture leaves the
+  answer out and a character's check bonus reads no feature. On a natural 8 against DC 12 the old engine's cleric
+  makes Religion 12 (a success) and Arcana 10 (a failure); the Kotlin cleric makes 9 and 7, both failures. History,
+  with no bonus, is 7 in both. It shows wherever the cleric makes either check: a scene's check, and in TS a fight's
+  Study of a creature (an Arcana check for the goblin warrior), which Kotlin does not offer yet. Not played here
+  because it is not small: no class feature of a character's own class reaches its build yet (only feats and
+  subclasses do), so it needs class-level grants, a variant answer in every `when` over a build's answers, a new
+  passive in every `when` over passives, and the Thaumaturge's own cantrip choice. That is D24c's scope, which D9a
+  already handed Divine Order's other variant, Protector.
+- The settle passes (engine plan, "For the D&D track"): TS runs `settleSides(settleSummons(settleForms(...)))` after
+  every event, a narrative one included. Kotlin has none of the three yet, since nothing they settle (control of
+  another creature, summons, shapes) is modelled; `DndState.apply` settles nothing. Decision: when they come, they
+  settle once after each of the system's own events, in TS's order (forms, then summons, then sides), and not to a fixed
+  point. Where TS runs a second pass on a later narrative event, Kotlin lags until the next own event: a chained-control
+  state (A controls B, B controls C) can settle one own event later than in TS. Once per own event keeps a run of own
+  events equal to TS's step by step, which a fixed point would not; the lag never happens in shipped play (the
+  engine track's validator probed 5,772 states). The slices that bring them carry this: summons (D37), forms (D38)
+  and charm and control (D41); each adds its own pass with its test, at its place in TS's order (forms, summons,
+  sides).
+- Tests: one table test in `ArmourCheckTest` (three rows).
+- Mutation, against D13's check test classes (`ArmourCheckTest`, `CheckEdgeTest`, `SceneCheckTest`,
+  `LevelFiveCheckTest`, `CheckBeforeChoosingTest`): 6 and a control, all 6 killed (each of Constitution, Intelligence,
+  Wisdom and Charisma added to the hampered abilities, the review's Constitution among them; Strength and Dexterity
+  each taken out).
+
+
 **D14. A fight begins, turns pass, a fight ends.** Size M (large M; split off "ending" if it runs long).
 Scope: the encounter, starting combat (monsters become actors, initiative, order, placement on a map or in two
 rows, the three encounter options), the turn decision with only Pass, ending a turn, advancing to the next
@@ -1532,6 +1693,151 @@ rounds ends as flee when `canFlee && !standOffWins`, else as a win with no loot;
 party members get up at 1 hp after a won fight; the dead and the stable are skipped; round increments at wrap.
 Owed from D10: `Damaged` clears the fight's calm count (`calmRounds`) unless only Temporary Hit Points took it.
 
+Deviations (D14a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14.ts`/`.out` and
+`d14-probe.ts` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14.py`, outputs
+`mutate-dnd-d14-*.out`):
+- Split: the slice ran long, so as the plan allows "ending" is D14b: `CheckCombatEnd` and how a fight ends (victory,
+  defeat, `defeatContinues`, `PartyDefeated`, the stand-off with its calm rounds and D10's owed `Damaged` rule), the
+  fold as a fight ends (the downed get up at 1 Hit Point, monsters go), loot, and the encounter options in
+  `CombatStarted`, which only the ending reads. D14a is the start, the turns and Death Saving Throws. No kernel file
+  changed (the engine track has since added `NarrativeEvent.PartyDefeated` itself; D14b reads it).
+- What the oracle shows (TS `startEncounter` for both shipped encounters with each pregen on seeds `start-0` to
+  `start-9`, both without their map, initiative on scripted faces with conditions, Exhaustion, ties and a made-up
+  stat block whose printed Initiative is not its Dexterity, turns of passes through rounds, `turnAdvanced` over the
+  dead and the stable, the decisions of a fight, and Death Saving Throws scripted and seeded with an ally standing):
+  - The events are `encounterStarted` then `combatStarted` (TS also gives `squaresSeen`, the fog of war, below), and
+    one d20 is rolled for each fighter, two with an edge, the party first in state order, then the monsters as
+    listed. Advantage while Invisible, Disadvantage while Incapacitated (TS `hasCondition`, so 0 Hit Points alone
+    gives none); poisoned, prone or dying change nothing. Ties keep the listing order.
+  - A character's Initiative is its Dexterity modifier plus its proficiency bonus with Alert, less 2 for each level
+    of Exhaustion. Alert comes from the Versatile answer (fighter, cleric, wizard) or the Criminal background (the
+    rogue: +5). A monster's is its printed Initiative.
+  - Monster ids are `<encounter>:<monster's name>-<n>`, counted within each line of the encounter
+    (`rearguard:goblin-warrior-1`, `rearguard:chief-1`), each at its stat block's Hit Points.
+  - The turn decision is `dnd5.5e:turn:<id>:<round>:<a><b><feet moved>`, the dying's `dnd5.5e:deathSave:<id>:<round>`
+    (a Stable creature whose turn it is still gets it). Ending a turn gives `turnAdvanced` and nothing else on the
+    plain path; the next one in the order who is neither dead (an enemy at 0, three failures, six levels of
+    Exhaustion) nor Stable gets the turn, at most once round (with everyone dead it comes back where it was, a round
+    on), and gets its whole budget and no once-a-turn marks.
+- Built: `encounter` package with `DndEncounter(id, fielded, battlemap?)`, built by `of` with typed findings (no
+  monster; fewer monster starts than monsters, the check D4b left to the encounter); `Combat` in `state` (part of the
+  aggregate: encounter, order, index, round, where everyone stood); events `CombatStarted(encounter, monsters,
+  order, placement)` and `TurnAdvanced`; `DndResume` (sealed, `ChooseCharacter` and `TurnOf(actor, choices)`), the enum
+  `TurnChoice` (`Pass`, `DeathSave`), frames `TakeAction(actor, choice)` and `EndTurn`; the Death Saving Throw
+  (`DeathSaveRolled`, and `ActorDefeated` on a third failure that does not revive); the policy takes a turn's first
+  choice. `Monster` gains its printed `initiative` (owed since D8), `Rulebook` its monsters by content id,
+  `Background` its feat (owed since D9a: "the background's feat, with the slice that models feats a build takes
+  without answering them"), `Passive.ProficiencyToInitiative` (Alert) and `CharacterBuild.initiative`.
+- Deliberate differences and choices:
+  - No names: a creature is named by its id in prompts ("Round 1: player's turn (12 HP).", "player is dying."). TS
+    uses the actor's name ("Goblin Warrior 2", the pregen's hero); `Actor` has no name (D13), and names are the UI's.
+  - A turn offers only Pass (and a dying creature only its Death Saving Throw): the turn's other options arrive with
+    their slices (Move D15, attacks D16, tactics and features later). The feet moved in the id is always 0 until D15.
+  - Not built, each with its reader: `damageToParty` (the fight's share of damage weighed as it starts, D17, with
+    `worth.ts`); the fog of war (`squaresSeen`, the UI's and the sight slice's); the terrain, walls and opened corners
+    in the fight (D15, which first reads them; D4a's "`Walls` gets `equals` in the slice that first puts walls in
+    state" moves with them); `Monster.Id` on a monster actor (D16, the attack reading its stat block); an effect's
+    `ends` as a turn starts (no producer before D21); the `AdvanceTurn` frame (nothing reaches it on the plain path);
+    surprise, familiars, companions, lair actions, wards, initiative dice and rerolls, Alert's Initiative Swap (it
+    needs a willing ally, so a companion, D26), innate conditions, and the turn-start rules (`turnStartEvents` and
+    the rest of `runAdvanceTurn`'s list), each with its slice.
+  - A creature the map has no room for gets no square, as TS (D4a's open question): it is in the fight without one.
+  - A monster id already in the run is a fault (the state refuses two actors under one id) where TS overwrites; a
+    fight's monsters are new and D14b's ending takes them out.
+  - `DndState.combat` is a last parameter with a default, as `difficulty`, so the states built before a fight began
+    stay as they were.
+- Tests: 83 in nine classes (`FightStartTest`, `InitiativeTest`, `TurnDecisionTest`, `TakingTurnsTest`,
+  `DeathSavingTest`, `DndEncounterTest`, `TurnAdvancedTest`, `CombatTest`, `CharacterInitiativeTest`), scenarios from
+  named fixtures (`ROADSIDE_FIGHT`, `REARGUARD_FIGHT` on D4a's road map, `aFight`, `fighter`, `goblin`, and `played`,
+  which plays a fight as the engine will: the player's first option, the policy for everyone else, frames run in
+  order). D9a's feature test now expects Alert after Defense in the fighter's passives, and the pregen fixtures take
+  Alert where they answer it.
+- Mutation: 66 mutants against D14's own test classes only, the control (D4's Story share) surviving and all 65
+  others killed. The script lists the tests each mutant fails: every one of the 83 kills at least one (eleven
+  mutants were added to make sure of that; one test, the cleric's Initiative, killed nothing and went).
+
+Owed by later slices (from D14a):
+- D14b: everything listed under "Split" above, with the encounter options in `CombatStarted` and `Combat`.
+- D15: the fight's terrain, walls and opened corners (`Battlemap.terrain`, `Terrain.opening` with the positions), and
+  `Walls` equality; feet moved in the turn's id and a creature's `moved`.
+- D16: `Monster.Id` on a monster actor; the turn's attack options. D17: the fight's damage share at its start.
+- D21: effects ending as a turn starts (`ends`). D26: Alert's Initiative Swap and companions' Initiative.
+- The policy beyond the first choice (tactics, D20); surprise and the rest of the start's riders with their slices.
+
+After review (D14a, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d14a.json`):
+- An encounter fielding monsters of one name on two lines (the same monster twice, or two plugins' monsters of one
+  name) is refused with a typed `DndEncounter.Finding.NameFieldedTwice(name)`, each name once in the order first
+  fielded, after `NoMonsters` and before `TooFewStarts`. Deliberate difference: TS names a monster's creatures by the
+  last part of its id and the number on its line (`start.ts`), so the second line's creatures take the first line's
+  ids; the oracle shows the order `player, twice:goblin-warrior-1, twice:goblin-warrior-2, twice:goblin-warrior-1`
+  with 3 actors, one goblin taking two turns and the third goblin never fielded. The first Kotlin build gave both
+  creatures one id and the fold threw "Two actors share an id". Refusing it as written is the rule 2 answer; no
+  shipped encounter does it.
+- Tests: three in `DndEncounterTest`.
+- Mutation, against `DndEncounterTest`, `FightStartTest` and `InitiativeTest`: 5 distinct and a control, all killed
+  (no check, two lines not enough, by content id instead of name, names sorted, one finding per line); a sixth, the
+  check skipped, repeats the first.
+
+Deviations (D14b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d14b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d14b.py`, outputs `mutate-dnd-d14b-*.out`):
+- Merged `origin/claude/kotlin-dnd` first (engine slices 16 and 17, and the kernel's `NarrativeEvent.PartyDefeated`,
+  which the engine track added itself); D14b reads that event as it is and changes no kernel file.
+- What the oracle shows (TS `startEncounter` with each set of options on the rearguard, a fight of passes to its
+  stand-off under each set, `damaged` against a fight's calm, `checkCombatEnd` in eleven fights set up by hand and
+  one more for the round 1 survivor, `combatEnded` folded, and a Death Saving Throw followed by the frames it gives):
+  - The fight keeps `canFlee`, `standOffWins` and `defeatContinues` and the loot. Each round begun counts a calm
+    round; damage past what Temporary Hit Points take breaks the calm. When the turn passes into a fight's tenth calm
+    round in a row (from round 10 into 11, with no one hurt), the events are `turnAdvanced`, the encounter ended
+    (fled with a way out that is not only the story's retreat, else won) and `combatEnded`, with no loot.
+  - `checkCombatEnd`: the player dead (whatever else stands) or the whole party down with a foe standing gives
+    `partyDefeated` alone, the fight left as it is; but the party down with the player alive and a defeat to carry
+    on from ends it as lost. No foe standing (the party down too) is a win, and the loot is found after it:
+    `treasureFound` for the player, its weapons, armour and shields stowed.
+  - `combatEnded` leaves only the party: each with its whole turn, no once-a-turn marks and no effect, up at 1 Hit
+    Point from 0 unless dead, with its Death Saving Throws cleared unless dead. Purse and difficulty stay.
+  - A Death Saving Throw is followed by `checkCombatEnd`, then the end of the turn.
+- Built: `DndEncounter.Loot(gold, items)` (references after the monsters); `Combat` gains `options`, `loot` and
+  `calmRounds`, as does `CombatStarted` (options and loot); event `CombatEnded`; frame `CheckCombatEnd`; the stand-off
+  in the end of a turn (looking at the state after the turn passes, as TS does); `Rulebook.isGear` over the armour
+  and the weapons and shields it is given (TS `WORN_TYPES`, by the item's type).
+- Not built, each with its reader: the gear step after the loot (TS `gearStep`, choosing what to wear, D22);
+  `gainRolls` (an item's pools rolled as it is found, D36); `breathAgainEvents` (water, its slice); effects that
+  outlast a fight (`lingers`, D23 with rests, and effects a foe left, its slices): with none modelled every effect
+  ends with the fight, as TS's own path for an effect with no `lingers`; thrown weapons gathered (D16 or the
+  throwing slice); familiars', companions' and retinues' Hit Points kept (their slices); a sealed creature counting as
+  beaten, a controlled one's side, and a familiar that can't fight on alone (their slices).
+- Tests: 39 new (`FightEndTest` 12, `StandOffTest` 4, `FightEndFoldTest` 6, `CalmRoundsTest` 7, and in
+  `FightStartTest`, `DndEncounterTest`, `RulebookTest` and `CombatTest` the options, loot, gear and sameness), and
+  `DeathSavingTest` now expects the check after each throw and the party defeated when the player dies.
+- Mutation: 52 mutants against D14b's test classes (those nine), the control surviving and all 51 others killed; two
+  survived the first run (the whole party down with every foe down, and loot apart only in its items) and the tests
+  named above were added for them. Every new test kills at least one.
+
+Owed by later slices (from D14b):
+- D22: the gear step after loot is found. D36: an item's pools rolled as it is found. D23: effects that linger past
+  a fight. The checks of whether a fight is over after attacks (D16, D17), where TS asks it after every action.
+
+After review (D14b, review round; the other Mac's review of D13 to D18b, mutants `mutate-dnd-review.py` with
+`mut-review-d14b.json` to `-3.json`):
+- Every `DndFrame` and `DndResume` compares by value (engine plan section 23), so a decision asked twice of one state
+  is the same decision, its resume included, and a replay of one run compares equal within one rulebook. `DndFrame.CharacterChosen` and
+  `MissedAttack` (D16's) are data classes; `TurnOf`, `ChooseCharacter` and `MoveTo` (D15's), which copy what they are
+  given, have `equals`, `hashCode` and `toString` over their properties, as `Actor` does. `Terrain.Reach`, which
+  `MoveTo` holds, compares by value too and keeps its own copy of its path.
+- A `Pregen` compares by its id alone: the rulebook holds one pregen for each id, and its `CharacterBuild` has no
+  value equality (it would need its classes, species, background, feats and spells to have it too, none of which any
+  other reader compares). A pregen built twice under one id is the same pregen.
+- Owed: `CharacterBuild` has no value equality, so `Actor` and `DndEvent.CharacterChosen` compare a build by identity
+  and two runs whose rulebooks were built separately compare unequal; it goes to whichever slice first compares
+  across two loads of the content (the YAML adapter or resuming a save).
+- Tests: `DecisionSamenessTest` (10), `PregenSamenessTest` (2), `ReachSamenessTest` (4). No oracle: TS compares
+  plain data by value throughout, which is what this round gives the Kotlin.
+- Mutation, against the sameness tests and the decisions' own (`ChooseCharacterTest`, `TurnDecisionTest`,
+  `CharacterChosenFrameTest`, `MovingTurnTest`, `InspirationRerollTest`): 20 and a control, all 20 killed (each
+  `equals` by identity, each property left out, each `hashCode` by identity, each data class made plain). Two (a move
+  ignoring its reaches, a reach ignoring its path) survived the first run and were killed by new tests.
+
 **D15. Moving.** Size M.
 Scope: speed and feet left this turn, the Move choice and its square decision, moving along a path, difficult
 terrain from the map, and other creatures' squares.
@@ -1545,6 +1851,81 @@ Oracle: `moveSquares` on the road map for each start square; a move then the nex
 turn with a new id; Kotlin re-asks with the choices that remain).
 Edge cases: prone/grappled/zero-speed conditions (D11) give no Move; moving through an ally but not ending there;
 `stay`; feet already moved carry into the next Move the same turn.
+
+Deviations (D15 as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d15.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d15.py`, outputs `mutate-dnd-d15-*.out`):
+- What the oracle shows (TS `moveSquares` for the fighter on each start square of the road map, a goblin, prone,
+  grappled, restrained, stunned, with feet moved, frightened, and on open ground with allies, foes, dead, stunned and
+  dying creatures in the way; the turn decision, the `moveTo` decision and its order, a move and the turn after it,
+  staying, and the start's terrain):
+  - A creature moves its speed less the feet it has moved this turn, none while grappled, restrained or
+    incapacitated (D11's `isHeldInPlace`); prone, it crawls at double the cost. A character's speed is its species'
+    less 10 in armour it is too weak for (D9a's rule), a monster's its stat block's walking speed.
+  - It can't enter walls nor the squares of creatures it can't pass: it passes allies, creatures at 0 Hit Points
+    and Incapacitated ones, a foe's square costing double; it can't stop on any creature's square; the dead are not
+    in the way. Frightened, it won't end a move nearer a living creature in the fight whose fear is on it.
+  - Every creature can Long Jump over difficult terrain in a straight line (TS `jumpOf`: its Strength score in feet
+    after a 10-foot run-up, half standing), landing on the first square past it, its way skipping the squares it
+    jumped (the brambles beside the road show it).
+  - The turn offers "Move (N ft left)" before "End your turn" while there is somewhere to go; its id carries the feet
+    moved. Moving asks `dnd5.5e:moveTo:<id>:<moved>`, squares beside the nearest standing foe first, then the
+    cheapest, each "I4 (30 ft)", then "Stay where you are". A move gives `moved(actor, to, feet)` and then whether the
+    fight is over; staying gives nothing, and the turn is asked again with what is left. The moved feet go back to 0
+    as the creature's own turn starts. Neither shipped map opens a wall corner at the start.
+- Built: `TurnChoice` is now sealed (`Pass`, `DeathSave`, `Move(feetLeft)`, whose option carries the feet); resume
+  `MoveTo(actor, reaches)`; frames `Move(actor, to)` and `Stay(actor)`; event `Moved(actor, to, feet)`. `Combat` keeps
+  the fight's `terrain` (the map's, with the corners opened at the start, D4b's `Terrain.opening`; open ground of the
+  placement's size without a map) and the feet each creature has moved, and `Moved` moves its square in the
+  placement. `Walls` and `Terrain` gain equality (owed since D4a; corners are a set, so their order is not kept, as D4a
+  recorded) and `Terrain.withDifficult`. `Terrain.reachable` takes a `LongJump?` and, with jumps, skips a square
+  reached more cheaply since it was queued (the step D4a left out until something could reach a square cheaper later).
+  `CharacterBuild` now holds the character's `species` and gives `speedIn(armour)`, which `Character.speed` reads too
+  (`Character` no longer takes a species). `Monster` gains its walking `speed` and `Monster.Id`; a monster actor keeps
+  its stat block's id (`Actor.monster`, owed since D8 and D14a), and `Rulebook` looks monsters up by it.
+- Deliberate differences and choices:
+  - The feet moved live in the fight (`Combat.moved`), not on the actor: they mean something only in a fight and end
+    with it, as TS's reset at the start and end of a fight does.
+  - Not built, each with its reader: opportunity attacks, the reactions to a creature entering or leaving reach and
+    the `FinishMove`/`AfterMove` steps they need (the plan's frames; on the plain path nothing stops or follows a move,
+    so the move is one frame); dragging what is grappled; other speeds (fly, swim, climb), water, Dash and the other
+    tactics, mounts, squeezing, sizes (a creature two sizes apart, Tiny, swarms, sharing a space), zones and their
+    barriers and costs (`cost`), leashes (Compelled Duel), Winter Strider and the like, the fog of war (the squares
+    are ordered by every standing foe, where TS orders a party member's by the foes the party sees), and damage from
+    the ground walked through.
+  - The policy ends a creature's turn when it may rather than take the first choice: where to move is the tactics'
+    (D20); a monster's move, if ever asked, takes the first square.
+  - Squares are named with the column's letter round A to Z and the row from 1, as TS's `squareName`.
+- Tests: 56 in four classes (`MoveSquaresTest`, `MovingTurnTest`, `MovedTest`, `GroundSamenessTest`); the expected
+  squares are the oracle's lists, transcribed whole in `RoadReaches.kt`. D14's fixtures follow: the player ends its
+  turn in `played`, fights carry their ground, and the chief keeps its own stat block.
+- Mutation: 62 mutants against D15's own test classes, the control (D4's Story share) surviving; 59 killed, two
+  equivalent: dropping the "reached more cheaply since" skip (a square's cheaper reach is always gone on from before
+  its dearer one, in a lower bucket, so the dearer visit sets nothing) and landing a leap of one square (a leap starts
+  only at a difficult square, so its first square is never one to land on). Three survived the first runs and were
+  killed by new tests (the downed and the incapacitated in the way, a dead goblin not counted as the nearest foe, the
+  moved feet in the move decision's id); every test kills at least one mutant, and one that killed none (open ground)
+  went.
+
+Owed by later slices (from D15):
+- Opportunity attacks and reactions to movement, with `FinishMove` and `AfterMove` (D-late reactions; D16 brings the
+  attack they make). Dash and the other tactics (their slice). Sizes, squeezing and the other movement modes (their
+  slices). Zones' costs and barriers (`Terrain.reachable`'s `cost`, D21 with the zones). The fog of war's ordering of
+  squares by the foes the party sees (the sight slice).
+
+After review (D15, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d15.json`):
+- Exhaustion now lowers speed, as TS's `deriveStats`: 5 feet a level, for characters and monsters, never below 0.
+  `walkingSpeed` takes it off, so moving, Dash and standing up (half of it) all follow, and Slowed comes off after.
+  The first build left it out: the fighter at Exhaustion 2 was offered 30 feet to move and to dash, the old engine 20.
+  D18a's and D18b's tests set no Exhaustion on a creature that moves, so none of their numbers changed.
+- Where to move: the foes are those in the Initiative order (TS `enemies`), and one with no square stands 0 feet from
+  every square (TS `distanceFeet` of a missing square), so then the squares come by cost alone. The first build
+  measured every creature with a square, in the order or not, and skipped one with none.
+- `LongJump`'s guard on each of its three distances is tested.
+- Tests: `ExhaustedMovingTest` (7), `MoveOrderTest` (3), `LongJumpTest` (4).
+- Mutation, against D15's test classes (`MovingTurnTest`, `MoveSquaresTest`, `MoveOrderTest`, `LongJumpTest`,
+  `ExhaustedMovingTest`, `FinishMoveTest`, `StandUpTest`): 12 and a control, all 12 killed, the review's two among
+  them (no Exhaustion on speed; the running jump unchecked).
 
 **D16. The attack roll.** Size M.
 Scope: an attack choice against a target in reach or range, paying its cost, the d20 with the Advantage and
@@ -1566,6 +1947,125 @@ edges cancel however many of each.
 Owed from D10: a d20 face type, read by `RollReported.natural`, `D20Roll.natural` (D2), `DeathSave.of` (D3) and
 `DeathSaveRolled.counts` (D10), which take an `Int` checked to 1..20 until then.
 
+Deviations (D16a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d16a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d16a.py`, outputs `mutate-dnd-d16a-*.out`):
+- Split, as agreed with the coordinator: D16a is targeting on known actions, the `AttackRoll` frame and what it
+  reports; D16b is the turn's `Use(action, target)` choice, its cost and what follows a hit up to D17.
+- What the oracle shows (TS `attackRoll` run directly on fights set up by hand, scripted d20s with the count drawn,
+  and seeds `attack-0` to `attack-5`): the goblin at each pregen and each pregen's weapons and spells at the goblin;
+  natural 1 and 20 against a made-up Armor Class of 30 and the Avatar of Death's +30; Exhaustion; cover of each kind and
+  creatures between; a foe beside a ranged attacker (in or out of the order, down, Incapacitated, Prone, an ally); long
+  range; every condition on either side; Frightened sources in sight, dead, behind a wall or three-quarters cover,
+  without a square, itself, absent, for attacks and for checks in a fight; Grappled by the target among others; edges
+  cancelling; the re-aim at a downed target; creatures with no square; Improved Critical and made-up subclasses
+  widening it; gear stowed. The plain path's result is one `rollReported`, then `applyHit` on a hit and nothing on a
+  miss.
+- Built:
+  - `action.Attack` gains `range: Attack.Range(feet, normal?)`: 5 feet at least, a long range only past its normal
+    one, melee out to 10 feet (TS `meleeReach`; no shipped weapon needs the `reach` flag apart from that). A character's
+    comes from its weapon (`Weapon.Attack`'s range and normal range) or spell (`Spell.range`, new, 5 for a touch); a
+    stat block's from its printed range. No srd52 monster prints a `normalRange`, so a goblin's shortbow reaches 80 feet
+    with no long range. Targeting's `side` and `creatures` are not modelled: every attack modelled targets one enemy.
+  - `Rulebook.of(pregens, armour, weapons, shields, monsters)`: typed weapons and shields in place of the `held` ids,
+    so a character actor's `Character` is built in a fight from the gear at hand (`system/Statistics.kt`: what is
+    carried less one copy for each item stowed, written once, also for the armour worn); `knownActions`,
+    `armorClass` and `criticalFrom` read a character's or a stat block's.
+  - `DndFrame.AttackRoll(attacker, action, target)` and `attackRoll`: no fight, or a downed or dead attacker, does
+    nothing; a downed target is passed over for the attacker's first foe still standing in the Initiative order
+    (TS `aimAt`), and with none no attack is made. So Advantage and the automatic Critical Hit on an Unconscious target
+    reach only one with the condition above 0 Hit Points. Edges: Invisible attacker, Blinded, Paralyzed, Petrified,
+    Restrained, Stunned or Unconscious target, Prone target within 5 feet give Advantage; a ranged attack with a foe in
+    the order beside the attacker that is neither down nor Incapacitated, past the normal range, a Prone target beyond
+    5 feet, Grappled by anyone but the target, Poisoned, Prone or Restrained attacker, Frightened in sight, Blinded
+    attacker and Invisible target give Disadvantage. Total: d20, the attack's bonus, 2 less for each level of
+    Exhaustion (a stat block's flat bonus too). Armor Class plus cover (`coverAgainst`: the ground's, half from each
+    living creature between, the attacker and target left out; melee too). A natural 1 misses; a d20 at or above the
+    attacker's critical range hits as a Critical Hit; a hit from within 5 feet on a Paralyzed or Unconscious target is
+    one too, whatever the weapon.
+  - `frightenedInSight` (`system/Sight.kt`) replaces "any Frightened" in the ability check too (D13's owed "source in
+    sight in a fight"). TS's "a fear from the creature itself always counts" is not written: in Kotlin the creature's
+    own square never has Total Cover from itself, so the clause changes nothing (the mutant that drops it is
+    equivalent, and the clause went).
+  - `RollReported(actor, natural, total, against)`, `against` being `Check(dc)` or `Attack(target, armorClass,
+    outcome)`, with `AttackOutcome` (`Miss`, `Hit(critical)`) in `state`. Deliberate difference: TS's report carries
+    `success` and leaves `critical` to the hit's payload; here the outcome is on the report, so what follows (D16b)
+    reads it from the log. `label` is the UI's.
+  - D10's owed d20 face type: `dice.D20Face` (1 to 20, ordered, `ONE` and `TWENTY`), read by `D20Roll.natural` and
+    `rolls`, `DeathSave.of`, `DeathSaveRolled.counts` and `RollReported.natural`. `health` and `feature` now read
+    `dice`.
+  - Improved Critical (owed since D9a/D13): `Passive.CriticalRange(from)`, `Subclass(grants by level)` and
+    `CharacterBuild.Answer.Subclass`; a subclass grants its features up to its own class's level, in the order listed,
+    after the feats'. The fighter pregen fixture answers Champion at level 3. The critical range is the lowest of any
+    (TS applies it to every attack, not weapons alone, as here). Remarkable Athlete, granted beside it, is not modelled:
+    its Initiative Advantage and Athletics Advantage are owed (below).
+- Decided: Armor Class stays an `Int` (D6/D8 left it to here). It has no bound to guard (a made-up AC of any whole
+  number plays in TS), is only added to and compared, and `Dc` (1 or more) is the wrong type for it.
+- Kept as TS: a creature with no square stands 0 feet from everyone (TS `distanceFeet` of a missing square), so it is
+  beside every foe and every foe is beside it; cover with either end missing is none.
+- Deliberate differences: the wizard's Shield reaction to a hit (TS asks it) is not offered, Shield being D21's; the
+  fighter's and rogue's weapon mastery on a miss (`masteryMiss`) is D19's.
+- Tests: 152 new, 143 in fifteen new classes (`AttackRoll*Test` nine, `FrightenedInSightTest`, `CriticalRangeTest`,
+  `CharacterBuildSubclassTest`, `CharacterAttackRangeTest`, `AttackRangeTest`, `D20FaceTest`) and nine in
+  `RollReportedTest`, `RulebookTest` and `SpellTest`, on fixtures `anArena`, `thePlayer`, `aGoblin`, `anAlly`, `given`
+  and the ironclad. Earlier slices' files changed for the new types: the d20 face in D2/D3/D10/D13/D14 tests, `Attack`'s
+  range in D8's monster fixtures, the rulebook's gear in `RunFixture`, `RulebookTest` and `InitiativeTest`.
+- Mutation: 90 mutants against D16a's own test classes, the control (D4's Story share) surviving and all 89 others
+  killed; one more (the self-fear clause above) was equivalent and its code removed. Every new test kills at least one.
+
+Owed by later slices (from D16a):
+- D16b: the turn's attack choice over targets in reach or range (Total Cover gives none), the action cost from the
+  budget (`canAfford`, D8/D12), handing a hit on, the check of whether the fight is over after an attack (D14b), and
+  Heroic Inspiration's reroll of the player's missed attack (TS offers it as a decision after the report).
+- D19: weapon mastery on a hit or miss. D21: Shield and other reactions to a hit, attack modifiers from effects (Bless,
+  Guiding Bolt's Advantage), `meleeAc` bonuses. The sight slice: light, darkness, Darkvision, Blindsight and Truesight
+  (until then "unseen" is only Blinded and Invisible). Remarkable Athlete's Initiative and Athletics Advantage: the slice
+  that plays level 3 in a run (D25) or the check pipeline's Advantage modifiers, whichever comes first.
+
+Deviations (D16b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d16b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d16b.py`, outputs `mutate-dnd-d16b-*.out`):
+- What the oracle shows (TS `nextDecision` on fights set up by hand and on the roadside fight, `takeAction` with an
+  attack answer and every frame it gives run in turn, and the Heroic Inspiration question with each answer):
+  - The turn offers, before Move and the end of the turn, each action the creature can afford at each foe in the
+    order still standing, in reach or range, not behind Total Cover and not one that has it Charmed: action by
+    action in the order known, foe by foe, as `<action>|<target>` labelled with the target's Hit Points (the party) or
+    wounds (a foe). An Incapacitated creature is offered only the end of its turn; one with its action spent, no attack.
+  - An attack spends the action (`budgetSpent`), then queues `attackRoll`, `checkCombatEnd` and `afterAction`. A hit
+    queues `applyHit` (D17); a miss with nothing that answers it queues nothing.
+  - The player missing while holding Heroic Inspiration is asked `dnd5.5e:inspiration:player` after the report:
+    reroll (`inspirationSpent`, then the attack again, at the creature the attack went to) or keep the miss
+    (nothing). No other creature is asked. The policy rerolls. It is a decision of the turn, not S11's `ask`.
+- Built: `TurnChoice.Use(action, target, looks)` with `Looks` (`HitPoints`, `Hurt(Wounds)`: D3's `Wounds` gets its
+  reader); `KnownAction.Cost` (`Action`, `ActionAndSpellSlot`; owed by D8), a levelled spell costing a slot;
+  `Spell.isCantrip`; the offer (`system/Attacking.kt`); `TakeAction(Use)` spending the action and running the attack
+  and the fight-over check (owed by D14b); `MissedAttack` resume, frames `Reroll` and `KeepTheMiss`, event
+  `InspirationSpent`.
+- Deliberate differences and choices:
+  - Labels name the action by its key and the target by its id (`weapon:srd52:item/longsword: goblin (unhurt)`), as
+    D14a named creatures: names are the UI's.
+  - Not offered until their slices: a levelled spell attack, which spends a slot (Guiding Bolt, Acid Arrow; D21a with
+    casting from slots, the `castLeveled`/`slotSpent` marks and upcasting), and a throw, whose weapon lands where it
+    was thrown (`throwWeapon`, picking up, D18). The once-a-turn marks TS writes for features that wait on them
+    (`castAction` for Battle Magic, `light:` for the Light property's extra attack) come with those features.
+  - `afterAction` is D17's (what keeps a creature acting and ends a turn with nothing left); the turn is simply asked
+    again here. The hit is handed on through the report's outcome, which D17's `ApplyHit` reads; no frame is queued
+    for it yet. Weapon mastery after a hit or miss (`masteryHit`, `masteryMiss`) is D19's.
+  - The policy still ends a creature's turn when it may: choosing an attack and its target is the tactics' (D20), so
+    a monster attacks only once D20 lands. Second Wind, tactics (Dash, Dodge, Disengage, Study, Grapple, Shove,
+    Ready, Hide, Escape) and the fog of war's known foes are their slices'.
+- Earlier slices' tests changed for the attacks now offered: D14's `TurnDecisionTest` (creatures with no square stand
+  0 feet apart, so they may attack) and D15's `MovingTurnTest` (the roadside fighter may shoot both goblins), each
+  with the oracle's options.
+- Tests: 41 new in `AttackChoiceTest` (24), `AttackTurnTest` (7), `InspirationRerollTest` (9) and
+  `InspirationSpentTest` (1), plus the six updated above.
+- Mutation: 53 mutants, the control (D4's Story share) surviving and all 52 others killed by D16b's own new test
+  classes; one survived the first run (allies offered as targets) and `an ally beside the fighter is no target` killed
+  it. Every new test kills at least one; one that killed nothing (inspiration spent leaving another creature) went.
+
+Owed by later slices (from D16b):
+- D17: `ApplyHit` after a hit (reading the report's outcome), `afterAction`, multiattack follow-ups. D18: throws and
+  picking up. D19: mastery. D20: the policy choosing attacks and targets. D21a: levelled spell attacks with their
+  slots.
+
 **D17. Dealing damage, dropping to 0, and the after-action.** Size M.
 Scope: rolling a hit's damage (critical doubles dice), the order a creature's defences apply, the difficulty's
 share for the party, the damaged event, downed vs defeated, the Concentration save, multiattack follow-ups, and
@@ -1586,6 +2086,122 @@ two damage parts with different types resisted separately; the turn ends by itse
 and no square reachable.
 After D17 the two shipped encounters can be fought by plain attackers. That is the first thing worth showing.
 
+Deviations (D17a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mutate-dnd-d17a-*.out`):
+- Split: D17a is a hit dealt (`ApplyHit`); D17b is what follows the action (`afterAction`, ending a turn with nothing
+  left, multiattack's further attacks, and the shipped encounters played to their end); Sneak Attack is D24b's, the
+  rogue's class features.
+- What the oracle shows (TS `applyHit` run on fights set up by hand with scripted and seeded dice, made-up stat
+  blocks for defences and parts through the content, the attack roll's hit payload, and the shipped fights' start):
+  - A hit rolls each part's dice, all of them twice over on a Critical Hit. A stat block's `extraDamage` "when
+    advantage" (the goblin warrior's 1d4) is rolled first, only when the roll kept Advantage, and added to the first
+    part. Savage Attacker (the fighter's Soldier feat, the rogue's Versatile feat) marks `savage-attacker` once a turn
+    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too, and never on a
+    spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
+  - Each type meets the target's defences (D3's `DamageResponse`; Petrified adds Resistance to all), absorbed damage
+    heals up to the maximum unless the creature can't heal, then a party member takes the share (`max(1,
+    round(x * share))`), then `damaged(amount, critical, massive)`. An enemy dropping from above 0 is
+    `actorDefeated`; a party member dropping is `actorDowned`, or `actorDefeated` with `massive` when what is left over
+    past Temporary Hit Points and Hit Points is at least its maximum (reckoned per type, after the share).
+  - `applyHit` queues `checkCombatEnd` (and `masteryHit`, D19); after a fight has ended a later check does nothing.
+- Merged `origin/claude/kotlin-dnd` (engine slices 18 to 21): `domain/run`'s turn settles on `PartyDefeated` only, and
+  its fold of narrative events (`Game`) treats `ActorDowned` as changing nothing, as it does `PartyDefeated`.
+- Built: the kernel's `NarrativeEvent.ActorDowned(actor)` (owner's exception, its first emitter), folded as changing
+  nothing in `domain/run`'s `Game` like `PartyDefeated`, with `ActorDownedTest` in the kernel, `GameSystemEventsTest`
+  told it too, and the story test fixture's fold; `DndFrame.ApplyHit(attacker, action, target, critical, edge)`, queued
+  by the attack roll on a hit at whoever the attack went to with the edge it kept (D16b had left the hit on the report
+  alone; the extra die needs the edge, so a frame carries it); `system/Hit.kt` (`hit`, `dealt`); `Monster`'s
+  `damageResponse` and `advantageDamage` (a stat block's printed resistance, vulnerability, immunity and absorb
+  passives, and its `extraDamage` "when advantage"); `DamageResponse.None` and `resistingAll`; `Passive.SavageAttacker`;
+  the character's damage `Numbers` (`Actor.numbers`), a stopgap reading the build's abilities and proficiency with no
+  class scaling (D5/D9a still owe a full one, with Second Wind); `Actor.maxHp` and `damageResponse`.
+- Deliberate differences and choices:
+  - A spell attack is told from a weapon attack by its `Cast` id (only weapons and spells make a character's attacks).
+  - The fight's own share is carried as an outcome, agreed with the coordinator: `CombatStarted` and `Combat` hold a
+    `PartyShare?` (`difficulty.PartyShare`, a fraction above 0; null for the difficulty's), kept as turns pass,
+    creatures move and take damage, and a party member's damage is `max(1, round(x * share))` with JavaScript's
+    rounding (a half goes up: `floor(x * share + 0.5)`), the party only. `Difficulty` now holds its share (1/3, 1, 3/2)
+    and `partyShare` reads it; D3's whole-number forms give way to the same rounding. Known divergence of fight start:
+    TS weighs the share as a fight starts (`worth.ts` `damageToPartyFor`, from `makeJudge(...).pressure`, the tactics'
+    threat model) and lowers it in every shipped fight for every pregen and difficulty (roadside: fighter
+    0.15/0.6/0.75 on Story/Normal/Hard, rogue 0.059/0.236/0.295); Kotlin's fight start leaves it null, the
+    difficulty's base, until D20 ports the judge. D17b's replay of the shipped encounters injects TS's starting share.
+  - Not played on a hit, each with its slice: Sneak Attack and the rogue's other extra dice (D24b), weapon mastery
+    (`masteryHit`, D19), riders such as Ray of Frost's speed and Guiding Bolt's Advantage (D21), Concentration saves
+    (no effect needs Concentration yet; D21, with `concentrationDc` as a `Dc`), and everything TS's `landHit` and
+    `dealEvents` check that no modelled creature has (Undead Fortitude, Relentless Endurance, Warding Bond, reactions
+    to damage).
+  - The rogue fixture now answers its Versatile feat, Savage Attacker, which the earlier fixture left out as reading
+    nothing; the build's passives list it first for the fighter, from its background.
+- Tests: 82 new in `HitDamageTest` (17), `HitDroppingTest` (17), `HitShareTest` (11), `HitDefencesTest` (9),
+  `HitHandedOnTest` (7), `HitPartsTest` (9), `HitSeededTest` (2), `PartyShareTest` (6) and `CombatTest` (3 on the
+  share), and `ActorDownedTest` (2) in the kernel. D16b's
+  `AttackTurnTest` and `InspirationRerollTest`, and D9a's and D16a's passive lists, now expect the hit dealt and Savage
+  Attacker.
+- Mutation: 56 mutants against D17a's own test classes (12 on the share), the control (D15's run-up) surviving; 54
+  killed and one equivalent: Savage Attacker on every part of an attack, since no character attack modelled has more than one part.
+  Two more in the kernel and the run's fold (an `ActorDowned` alike for any actor; being told one clearing the stack),
+  both killed by `ActorDownedTest` and `GameSystemEventsTest`. Every new test kills at least one.
+
+Owed by later slices (from D17a):
+- D20: the fight's own damage share weighed as it starts (`worth.ts` `damageToPartyFor`, from
+  `makeJudge(...).pressure`), written into `CombatStarted.partyShare` where Kotlin's fight start now writes null. D17b: `afterAction`, multiattack. D24b: Sneak Attack. D19: mastery. D21: riders,
+  Concentration.
+
+Deviations (D17b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d17b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17b.py`, outputs `mutate-dnd-d17b-*.out`). The fight's own
+share of the party's damage is not D17b's work: it was carried from D17a's follow-up (`11c30fbf`, recorded under D17a),
+and D17b's replays read it as it is:
+- What the oracle shows (TS `takeAction` with one attack chosen for the Xorn, the Guard Captain, the Apparatus of the
+  Crab, a goblin and the fighter; `afterAction` on fights set up by hand; and both shipped encounters played to their
+  end by a fixed script):
+  - One attack chosen spends the action and queues every attack its stat block's Multiattack makes, all at the
+    creature chosen (the routine its sentence prints for that attack, else its count of it; a character's one), then
+    `checkCombatEnd`, then `afterAction`.
+  - `afterAction` lets the turn go on while the creature is up and not Incapacitated and can afford something (an
+    action left and something costing one) or move; otherwise the turn of whoever's turn it is ends (once the fight is
+    over, ending a turn does nothing).
+- Built:
+  - `DndFrame.AfterAction(actor)`; `Actor.routineOf` (D8's `Stats.routines` and `multiattack` get their reader).
+  - `ShippedFightReplayTest`: the roadside fight on Normal and Story and the rearguard on Normal and Hard, played by a
+    fixed script with the cleric pregen (the first attack at a foe on offer, else a Death Saving Throw, else the end of
+    the turn), each starting on seed start-0 with TS's weighed share injected into the fight and playing on its own
+    seed; every roll, damage, defeat, turn and the end of the fight equal TS's, line for line (`ShippedFightReplays.kt`,
+    the oracle's logs). The cleric is the pregen whose turns no unported rule touches: the fighter's and the rogue's
+    hits set off weapon mastery (TS `masteryHit`: the longsword's Sap gives the goblin Disadvantage on its next attack,
+    the shortbow's Vex the fighter Advantage on its next, so their dice part from TS's at the first hit; D19), the
+    rogue's Sneak Attack is D24b's, and the wizard's Shield is a reaction. The fighter replays with D19.
+- Deliberate differences and choices:
+  - A turn TS keeps open by what Kotlin does not model yet ends in Kotlin: the fighter's Second Wind and the cleric's
+    Healing Word (Bonus Action features and spells), the goblins' Nimble Escape (`bonusTactics`, D18), and Bonus
+    Action attacks (`keepsActing`, two-weapon fighting). The replays answer TS's extra turn decisions with the end of
+    the turn, which gives the same events.
+  - A levelled spell costing a slot counts as nothing to afford (slots are D21a's); every creature that knows one
+    knows something costing only an action too.
+  - Extra Attack (a character's several attacks from level 5) is not played: a character makes one.
+  - A Multiattack's other actions (TS `multiattackUses`, queued as `useAction` after the attacks) wait for the first
+    stat block whose actions are not all attacks: every one modelled is.
+  - The Concentration save stays owed to D21: no effect needs Concentration yet.
+- The stopgap character `Numbers` of D17a reads the build's abilities and proficiency and the class levels, and gives
+  no class scaling (`scaling` is always null). Its readers still to come: Sneak Attack's `sneakAttackD6` (D24b), Second
+  Wind's `secondWind` uses and its fighter level, Action Surge's and Channel Divinity's uses (the slice that plays
+  feature actions), Divine Spark's `divineSpark` dice (D24, the cleric), Arcane Recovery's wizard level (D23 with
+  rests), the `mod:<ability>` keys (Sear Undead), and companions' `spellDc` and `spellLevel` (D26). Each needs the
+  class's scaling table, which `CharacterClass` does not hold yet; D24 brings class grants and scaling with the
+  classes' own features.
+- Tests: 23 new in `AfterActionTest` (11), `MultiattackTurnTest` (8) and `ShippedFightReplayTest` (4); D16b's
+  `AttackTurnTest` now expects the after-action queued.
+- Mutation: 13 mutants against D17b's own test classes (`AfterActionTest`, `MultiattackTurnTest`,
+  `ShippedFightReplayTest`, `AttackTurnTest`), the control (D15's run-up) surviving; all 12 others killed, one after a
+  new test (a giant fly, with no action to take, ends its turn with its action left). A guard for an after-action
+  outside a fight went: the end of a turn already does nothing then, so it was equivalent.
+
+Owed by later slices (from D17b):
+- D24b: Sneak Attack, with class grants and scaling (D24). D19: the fighter's replays, once mastery is played. D18:
+  Nimble Escape and the other bonus tactics keeping a turn open; Bonus Action attacks.
+  D21: Concentration saves. The feature-actions slice: Second Wind and Healing Word keeping a turn open. Extra Attack:
+  the level-up slice (D25).
+
 **D18. Opportunity attacks and the common actions.** Size M.
 Scope: leaving a foe's reach provokes; Dash, Disengage, Dodge, Help, Hide (the plain DC 15 form), Stabilise,
 Stand up; picking up and the Flee choice with its escape.
@@ -1600,6 +2216,197 @@ Edge cases: Disengage stops provoking; a reaction already spent; monsters get th
 attackers Disadvantage only while the dodger can see them and is not incapacitated; fleeing provokes from each foe
 in reach, then ends the encounter as fled.
 
+Deviations (D18a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d18a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d18a.py`, outputs `mutate-dnd-d18a-a.out` to `-d.out`):
+- Split: D18a is leaving a foe's reach (Opportunity Attacks on a walk), the tactics that roll nothing (Dash, Disengage,
+  Dodge, with the action and as a stat block's Bonus Action), standing up, effects lasting until the caster's next
+  turn, and the Flee choice with its escape. D18b is Help (and Stabilise), Hide (DC 15, Nimble Escape's Bonus Action
+  Hide, the reveal on attacking, no Opportunity Attack against the hidden), and throws landing on the ground with
+  picking them up (owed by D16b).
+- What the oracle shows (TS `nextDecision` with `withTactics` on fights set up by hand, `takeAction` with each tactic,
+  `move`, `finishMove`, `escape`, `afterAction`, `attackRoll` at a dodger, the fold of `turnAdvanced`, `moveSquares`'
+  paths, and flees and walks played out on scripted dice):
+  - The turn lists its attacks, Move, the tactics, Flee, then the end of the turn. The tactics: Stand up while Prone
+    with half its speed (rounded up to the square) left, or with no square; then each tactic its Bonus Action allows,
+    in the order Dash, Disengage, Dodge whatever order the stat block names them in (Dash while it can move and is not
+    Grappled or Restrained, Disengage and Dodge unless already marked); then with its action, Dash (as above) and
+    Dodge; and for the player alone Disengage (TS's `full` gate: every other creature is played by the tactics, which
+    never take it). Nothing for a creature down or Incapacitated. Flee is the player's alone, where the story lets the
+    party run, counting the foes that have it in reach ("Flee the fight (1 opportunity attack)").
+  - A tactic spends its part of the turn and marks the creature (`tactic`, until the caster's next turn) under the
+    option's id; a Dodge with the action then queues `checkCombatEnd` and `afterAction`, the others nothing. Standing
+    up removes Prone and spends half the speed where it stands (nothing with no square). Each Dash adds the speed again.
+  - Attacks at a creature marked Dodge have Disadvantage while it is neither Grappled, Restrained nor Incapacitated
+    and has a speed; there is no check of whether it sees the attacker.
+  - A walk provokes each foe, in the order, whose reach some step of the walk's path leaves (the path is the cheapest
+    one `moveSquares` finds, which may keep out of a reach): the foe spends its Reaction and attacks with the first
+    action it knows that is not a spell and reaches 10 feet or less, of those whose reach is left. None once the mover
+    is marked Disengage or is Invisible, and none from a foe down, Incapacitated, Blinded, with no Reaction or with no
+    square. Then `finishMove` moves it unless it is down or dead (also dead of Exhaustion), the fight is over, or it has
+    no movement left for a walk that costs some; then `checkCombatEnd`.
+  - Fleeing spends the Reaction of each foe with the player in reach (one with no square: every foe with a square) and
+    queues their attacks, `checkCombatEnd`, then `escape`: the fight ends as fled, or with the player down its turn
+    ends; after the fight, nothing.
+  - After an action the turn also goes on while the creature has its Bonus Action and a stat block's Bonus Action
+    tactic, whether or not one is on offer (the goblins' Nimble Escape).
+  - As a turn starts, an effect lasting until its caster's next turn ends when the caster is the one whose turn it is,
+    or its place in the order was passed over (dead or Stable), or, as a round begins, it has no place in the order.
+- Built: `action.Tactic` (`Dash`, `Disengage`, `Dodge`); `ActiveEffect.lasts` (`UntilCastersNextTurn`, `UntilEnded`)
+  and `What.Took(tactic)`, the fold ending them (`DndState.advanced`); `Actor.took`; `Monster.bonusTactics` (the
+  goblin warrior's Nimble Escape gives `Disengage`; Hide is D18b's); `TurnChoice` `StandUp`, `Dash`, `Disengage`,
+  `Dodge` (each with a `Spending`), `Flee`; frames `FinishMove` and `Escape`; `system/Tactics.kt` (the offer, standing
+  up, taking a tactic, `dodging`), `system/OpportunityAttacks.kt` (provokers on a walk and on fleeing), `fled`;
+  `Move` now queues the attacks, `FinishMove` and `checkCombatEnd`; the attack roll reads `dodging`; `keepsActing`
+  reads the Bonus Action tactics; `feetLeft` adds each Dash.
+- Deliberate differences and choices:
+  - No S11 `ask`: every Opportunity Attack is made unasked, the player's too, as TS makes them; a player's miss with
+    Heroic Inspiration still asks its reroll in the middle of the walk.
+  - Not offered yet, though TS offers them (filtered from the oracle's lists in every test): the player's Study of each
+    foe, Grapple and Shove of a foe beside it, Ready of each melee action, and Second Wind; Help and Hide where they
+    apply (D18b); escaping a grapple (D19).
+  - A character's Bonus Action tactics (Cunning Action, rogue 2) are not read: every pregen is level 1, and
+    `bonusTactics` reads only a stat block until D24 brings class features. Dash's extra feet (`dashBonus`, a half
+    Bonus Action Dash) come with the content that has them.
+  - Not played on a walk, each with its slice: Sentinel, War Caster's spell, Vigilant Defender, Polearm Master's
+    entering reach, Fancy Footwork, Hold the Line, mounts and dragging, height, light and Blindsight (a Blinded foe
+    never sees the mover; no light is modelled, so `seeing` never says none), `noOpportunityAttacks` and `unprovoking`,
+    the hidden mover (D18b), and the wizard's Shield sparing its Unarmed Strike (D18b, once its dagger can be thrown
+    away). TS's `afterMove` frame (nothing on the plain path) and `tacticEnds` (nothing modelled ends as a creature
+    acts) are not queued. Dodge's Advantage on Dexterity saves waits for saves (D21).
+  - The plan's edge case "Dodge only while the dodger can see them" is not TS's rule: TS's `dodging` checks no sight,
+    and Kotlin follows TS.
+  - The turn's id is TS's, so standing up with no square leaves it unchanged, as in TS. The run only checks an answer
+    against the decision waiting now (`Stepping.refusal`), so a repeated id is harmless.
+  - Bonus Action attacks keeping a turn open, which D17b handed to D18, go to D19 with `bonus-attacks.ts` (the Light
+    and Nick off-hand attack): no level 1 pregen can make one (the oracle's turns offer no `tactic:offhand`).
+- Earlier slices' tests changed: the turn's options now hold the tactics in D14's `TurnDecisionTest` (2), D16b's
+  `AttackChoiceTest` (22, one renamed) and D15's `MovingTurnTest` (6, three renamed; the move now queues
+  `FinishMove`); `ChooseCharacterTest` names the two new frames; stat blocks made in tests name their Bonus Action
+  tactics and effects their duration; D17b's `AfterActionTest` shares `ACTION_SPENT`.
+- Tests: 127 new in `TacticChoiceTest` (12), `BonusTacticChoiceTest` (4), `StandUpTest` (10), `TacticTakenTest` (8),
+  `DodgingTest` (11), `OpportunityAttackTest` (17), `OpportunityAttackerTest` (7), `FinishMoveTest` (8),
+  `FleeChoiceTest` (14), `FleeTest` (9), `OpportunityAttackPlayedTest` (8), `AfterTacticsTest` (9) and
+  `EffectsLastingTest` (10).
+- Mutation: 79 mutants against D18a's own test classes, the control (D15's run-up) surviving; 76 killed and two
+  equivalent: letting a spell be an Opportunity Attack (no modelled spell attack reaches 10 feet or less) and counting
+  one place more as passed over (the extra place is the one whose turn starts, whose marks end anyway). Every new test
+  kills at least one; a goblin dashing (as the fighter's Dash) and a goblin at 0 finishing no walk (as the fighter
+  down) went, and the shortbow goblin's walk now leaves the shortbow's range.
+
+Owed by later slices (from D18a):
+- D18b: Help and Stabilise, Hide (with Nimble Escape's Bonus Action Hide, the reveal and no Opportunity Attack against
+  the hidden), throws and picking up, the wizard's Shield sparing its Unarmed Strike. D19: Grapple, Shove, escaping a
+  grapple, Bonus Action attacks keeping a turn open. D20: the policy taking tactics (standing up first, a Dash toward a
+  foe, Dodge, fleeing). D21: Dodge's Advantage on Dexterity saves. D24: characters' Bonus Action tactics (Cunning
+  Action). D27: Study and Search. The reactions slice: Ready, asking the player before its Opportunity Attack (S11),
+  Sentinel, War Caster, Polearm Master and the other reactions to movement.
+
+Deviations (D18b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d18b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d18b.py`, outputs `mutate-dnd-d18b-a.out` to `-c.out`):
+- What the oracle shows (TS `nextDecision` on fights set up by hand, with Study, Grapple, Shove, Ready, Search, escapes
+  and Second Wind filtered and listed apart; `takeAction` with Hide, Help, stabilising, throwing and picking up;
+  `attackRoll` from hiding and at a helped creature; `throwWeapon`; the fold of `weaponThrown`, `itemPickedUp` and
+  `combatEnded`; a throw played out):
+  - Hide (the plain DC 15 form) is offered to a creature not already hidden when each foe still standing is Blinded or
+    sees it only from behind at least Three-Quarters Cover (no foe standing: always): the player with its action after
+    Disengage, a goblin with Nimble Escape's Bonus Action after its Disengage. It spends that part of the turn, then a
+    Stealth check (a monster's is its ability's modifier, less 2 a level of Exhaustion); a success adds Invisible and
+    the hidden mark, both under `tactic:hide` and lasting until ended; then `checkCombatEnd` and `afterAction` either
+    way. A hidden creature provokes no Opportunity Attack, and its attack roll ends `tactic:hide`'s effects once
+    reported, hit or miss, after any Help it spends.
+  - Help is the player's: with an ally still standing, each foe still standing within 5 feet ("Help an ally attack
+    goblin"), then each ally standing within 5 feet ("Help ally with a check"). Anyone with its action may make a
+    dying ally within 5 feet Stable ("Stabilize ally (Medicine, DC 10)", after Dodge); all three are `tactic:help|<id>`.
+    Help on a foe gives Advantage on the next attack against it, by anyone, until the helper's next turn; every such
+    effect ends after that roll (two helps, two endings). Help on an ally gives Advantage on its checks; its next check
+    ends the help. Stabilising is a Wisdom (Medicine) check against DC 10, `stabilized` on a success. Each then queues
+    `checkCombatEnd` and `afterAction`. A miss that asks the player whether to reroll with Heroic Inspiration spends
+    neither a Help nor the hiding.
+  - A throw is offered as an attack after the weapon's swing. Taking it spends the action and queues the roll, then
+    `throwWeapon`, then `checkCombatEnd` and `afterAction`. `throwWeapon` lets the weapon go (only one still at hand,
+    not stowed) onto the target's square, else the thrower's, else 0,0. Once a turn, for free, a creature (monsters
+    too) may pick up a weapon lying within 5 feet (`pickUp|<place>`, after its attacks, before Move); it goes to hand
+    and marks the turn `pickedUp`. As the fight ends, what lies about goes back to whoever threw it.
+- Built: `Tactic.Hide` (the goblin warrior's Nimble Escape now gives `Disengage` and `Hide`); `Modifier`
+  `OpenToTheNextAttack` and `AdvantageOnChecks`; `Combat.dropped` (`Combat.Dropped`, kept as turns pass and creatures
+  move); events `WeaponThrown` and `ItemPickedUp` (with its turn `MARK`), folded as above and on `CombatEnded`;
+  `TurnChoice` `Hide`, `HelpAttack`, `HelpCheck`, `Stabilise`, `PickUp`; frame `ThrowWeapon`; `system/Hiding.kt`,
+  `system/Helping.kt`, `system/PickingUp.kt`; the ability check (`rollCheck`) now made by any creature, a monster from
+  its stat block, with Advantage from an effect, and `checkedInAFight` ending the Help it used; the attack roll's
+  `spent` events; the offer of throws (D16b had left them out).
+- Deliberate differences and choices:
+  - Labels name the creature and the item by id, as D14a and D16b decided ("Pick up srd52:item/dagger").
+  - A monster's check reads no skills: the stat blocks modelled print none (the goblin warrior's Stealth is its
+    Dexterity), so `Monster` holds no skills until a stat block that prints them is played.
+  - Not played: a character's Bonus Action Hide (Cunning Action, D24), Skulker's and the Cloak of Elvenkind's edges,
+    Naturally Stealthy (no pregen is a halfling), Nature's Mantle, light and darkness (`seeing` none, `lightAt`), the
+    hidden mark's Stealth total (read only by Search, D27, and Supreme Sneak), Tag Team's swap, Harper's ranges and
+    riders, Understanding of Death, Bonus Action Help, Returning weapons, War Bond's summoning, and the Light
+    property's `light:` turn mark a throw or stab writes (with the Light property's extra attack, D19). The monsters'
+    Search, which TS offers once a party member is hidden, is D27's.
+  - The wizard with no dagger at hand makes an Opportunity Attack with its Unarmed Strike, where TS spares it for its
+    Reaction's other use, Shield. Shield is a reaction these rules do not play yet; the reactions slice brings both.
+- Earlier slices' tests changed: D16b's `AttackChoiceTest` (the wizard's throw, renamed; Hide behind Three-Quarters
+  Cover; Help for the ally beside the fighter); `ChooseCharacterTest` and `ShippedFightReplayTest` name the new frame
+  and events; every `Combat` built in tests holds its dropped weapons; `SrdMonsters` gives the goblin warrior Hide.
+- Tests: 76 new in `HideChoiceTest` (12), `HideTakenTest` (9), `HiddenTest` (8), `HelpChoiceTest` (11),
+  `HelpTakenTest` (7), `HelpedAttackTest` (7), `ThrowTest` (8), `PickUpTest` (7) and `ThrownWeaponsTest` (7), and
+  one in `CombatTest` (dropped weapons in a fight's equality). Then 24 more, for D18a and D18b alike, putting the
+  element that decides each any, all or first question first, in the middle and last: `MarksAmongOtherEffectsTest`
+  (11: a Dodge, Disengage, hidden, Dash mark, an opening and a help for checks behind or between other effects),
+  `HelpAmongAlliesTest` (5: the dying ally, and the one ally standing, among three), three foes in `HideChoiceTest`,
+  a shortbow, scimitar and glaive in `OpportunityAttackerTest` (2), three weapons lying about in `PickUpTest` (2) and
+  three goblins in `FleeChoiceTest` (1).
+- Mutation: 64 mutants against D18b's own test classes (and `CombatTest`), the control (D15's run-up) surviving; all
+  63 others killed. Two survived the first run and were killed by new tests (a hidden rogue at a helped goblin, for the
+  order of the endings; a dagger 10 feet off, for the reach of picking up), and every new test kills at least one (a
+  dagger 20 feet off went, as the 10-foot one's). Then 21 positional mutants (`mutate-dnd-d18b-positions.py`), each
+  question asked of only its first or only its last element (the marks, the openings, the help for checks, the foes
+  hidden from, a foe's actions and the foes in the order for Opportunity Attacks, the weapons lying about, the allies
+  to stabilise and the friends that make Help worth it), the control surviving and all 20 others killed by the
+  positional tests.
+
+Owed by later slices (from D18b):
+- D19: the Light property's extra attack and its `light:` mark. D20: the policy picking up for the party, hiding and
+  stabilising as TS's tactics do. D24: Cunning Action's Bonus Action Hide. D27: Search, the hidden mark's Stealth total,
+  light and darkness for hiding. The reactions slice: Shield, sparing the wizard's Unarmed Strike.
+
+After review (D18b, review round; the other Mac's review of D13 to D18b, oracle `oracle-dnd-review.ts`/`.out`, mutants
+`mutate-dnd-review.py` with `mut-review-d18b.json` and `-2.json`):
+- Declining the Heroic Inspiration reroll ends the Help on the target, as TS's `inspiration` frame does on `keep`; it
+  still does not give a hider away. D19a had already made keeping the miss spend the target's openings (with the
+  attacker's next-attack effects); this round adds the review's case end to end: the helped goblin on 6,5, the inspired
+  fighter on 5,5 with the longsword, d20s 2 and 3, the player declining.
+- A thrown weapon lying where it landed stays there when a creature moves, when the turn passes and when someone is
+  hurt (TS's reducers keep `combat.dropped` through `moved`, `turnAdvanced` and `damaged`); none of the three was
+  tested.
+- Tests: one in `HelpedAttackTest`, three in `ThrownWeaponsTest`.
+- Mutation, against D18b's test classes (help, hiding, throwing, picking up, the reroll): 6 and a control, all 6
+  killed, the review's two among them (keeping the miss spending nothing; moving dropping the weapons lying about).
+  Two (the turn passing, the calm broken) survived the first run and were killed by the new tests.
+
+After review (D13 to D18b, review round: fixtures, architecture and notes; the review's items 11 and 12 and its notes,
+none of which changes what the rules do):
+- Monster fixtures as shipped: the xorn is immune to poison and dashes with its Bonus Action (its Charge, as the srd52
+  YAML's `bonusTactics: [dash]`); the Apparatus of the Crab is immune to poison and psychic damage, the Avatar of
+  Death to necrotic and poison. No expected value read them; every test still passes.
+- `docs/architecture.md`: the game core row names `claude/kotlin-dnd-rules` (D1 to D19b) beside `claude/kotlin-dnd`
+  (D1 to D12); section 3.5 is as of D19b and draws `state -> action` (`Actor` and `ActiveEffect` read `Tactic`) and
+  `state -> ability` (`DndEvent` reads `Ability`, since D19b's saves); `settings.gradle.kts` says so too. The
+  generated parts and `docs/classes` are regenerated.
+- Rule 5: `Difficulty.partyShare` had no reader in main code since the fight's own share came in (D17a); it went, and
+  `DifficultyTest` reads the difficulty's `share`.
+- Rule 3: `KnownAction.Id` answers `isSpell` and `thrownWeapon` with an exhaustive `when`, which Savage Attacker,
+  Opportunity Attacks and throwing read instead of `!is Cast` and `filterIsInstance<Thrown>`. Mutation against the
+  hit, Opportunity Attack, throw and turn tests: 4 and a control, all 4 killed.
+- `DamageResponse.taken` has its KDoc back; `DndSystem`'s Dodge result is on one line.
+- Rule 9: the two tests that tested two things are split (where to move answered with a square and with stay; edges
+  cancelling and a paralyzed target hit critically, the first row new from the oracle: 10, total 15, a hit on one d20);
+  the dash test asks for the farthest square, 60 feet, instead of a count of 322 squares (both the oracle's); the two
+  `PartyShareTest` refusals name their expected null; "DC" is spelt out in a test name. `AttackChoiceTest` gives who
+  may be attacked to a new `AttackTargetsTest` (8 tests), and `CombatTest` its sameness cases to `CombatSamenessTest`
+  (14), so each file is under 300 lines.
+
 **D19. Grapple, Shove and weapon mastery.** Size M.
 Scope: the Unarmed Strike options (grapple, shove prone/away) with their save DC, escaping, and the eight weapon
 masteries on a hit or miss.
@@ -1611,6 +2418,218 @@ Depends: D18, D6.
 Oracle: each mastery through `settle` with a fighter pregen; `saveDc`; `pushTo` against walls.
 Edge cases: Graze damage on a miss equals the ability modifier and can't be raised; Push needs Large or smaller;
 Topple's save DC; Nick once per turn; a grappled creature's speed 0 and the grappler dragging (half speed).
+
+Deviations (D19a as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d19a.ts`/`.out` and
+`oracle-dnd-d19a-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19a.py`,
+outputs `mutate-dnd-d19a-a.out` to `-c.out`):
+- Split: D19a is weapon mastery as the pregens play it (Sap, Vex, Nick), the effects on a creature's next attack and
+  their durations, and the fighter's replays D17b owed. D19b: saving throws with Topple, and Slow, Graze, Push and
+  Cleave. D19c: Grapple, Shove and escaping, dragging, and the Light and Nick off-hand attack (the Bonus Action attacks
+  D18 handed on).
+- What the oracle shows (TS `applyHit`, `masteryHit`, `attackRoll`, `inspiration` kept, the fold of `turnAdvanced`, and
+  the shipped fights scripted to their end with the fighter):
+  - A hit with a weapon the character mastered (by its `weaponMastery` answer; a throw is the weapon's too) queues
+    `masteryHit` with the damage the hit dealt, before `checkCombatEnd`; an Unarmed Strike, a monster's attack or a
+    weapon not mastered queue none.
+  - Sap: a target still up gets Disadvantage on its next attack (`mastery:sap`, until the attacker's next turn), not
+    while any creature's Sap is still on it. Vex: on a hit that dealt damage (a target dropped counts), the attacker
+    gets Advantage on its next attack, until the end of its next turn, not while its own Vex is unused. Nick adds
+    nothing to a hit.
+  - An attack roll has Advantage or Disadvantage from these and ends each of them on the attacker, in the order they
+    came, before the target's openings (D18b), hit or miss; not while the player is asked to reroll a miss. Keeping
+    that miss ends them then, and the target's openings too (D18b had kept the miss as nothing: corrected here), though
+    not the attacker's hiding.
+  - An effect lasting until the end of its caster's next turn becomes, as that turn starts, one lasting until the end of
+    the caster's turn, and ends as it ends; both also end when the caster's place is passed over.
+  - The fighter's four replays (roadside on Normal and Story, rearguard on Normal and Hard, TS's weighed share
+    injected) play line for line as TS's.
+- Built: `Weapon.Mastery` (`Nick`, `Sap`, `Vex`) and `Weapon.mastery`; `CharacterBuild.Answer.WeaponMastery` and
+  `masteredWeapons`; `Modifier` `AdvantageOnItsNextAttack` and `DisadvantageOnItsNextAttack`; `ActiveEffect.Lasts`
+  `UntilCastersNextTurnEnds` and `UntilCastersTurnEnds`, folded as above; frame `MasteryHit`; `KeepTheMiss` now names
+  its target; `system/Mastery.kt`; `FighterFightReplays.kt`, and `Replay` names its pregen.
+- Deliberate differences and choices:
+  - A miss queues no `masteryMiss`: on a miss only Graze does anything, and it is D19b's.
+  - A weapon is mastered by its content id, where TS matches names (a magic weapon's base weapon, not modelled).
+  - Tactical Master's choice of property and Battering Roots' extra mastery are not played (no pregen has them).
+  - Weapons whose mastery is not played yet (Cleave, Graze, Push, Slow, Topple) hold none in the test fixtures.
+- Earlier slices' tests changed: D17a's `HitHandedOnTest` and D16b's `AttackTurnTest` expect the longsword's mastery;
+  every weapon made in tests names its mastery; the pregen fixtures answer their weapon masteries;
+  `ChooseCharacterTest` names the new frame; `ShippedFightReplayTest` plays either pregen.
+- Tests: 44 new in `MasteryHitTest` (12), `MasteryQueuedTest` (9), `NextAttackTest` (12), `VexLastingTest` (6) and
+  four fighter replays in `ShippedFightReplayTest`; the deciding effect sits first, after or between others where a
+  question reads a creature's effects.
+- Mutation: 39 mutants against D19a's own test classes, the control (D15's run-up) surviving and all 38 others killed;
+  one keeping test that killed none went.
+
+Owed by later slices (from D19a):
+- D19b: saving throws, Topple, Slow, Graze (with `masteryMiss`), Push and Cleave. D19c: Grapple, Shove, escaping,
+  dragging, the Light and Nick off-hand attack.
+
+Deviations (D19b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d19b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19b.py`, outputs `mutate-dnd-d19b-a.out` to `-c.out`):
+- What the oracle shows (TS `rollSave`, `masteryHit` and `masteryMiss` with the fighter made to master other SRD weapons,
+  `attackRoll` and `applyHit` with `noModifier`, and turns of Slowed goblins):
+  - A saving throw is one d20 plus the ability's modifier, the proficiency bonus with a save the character's first class
+    gives (a monster's stat block prints none here), and 2 less a level of Exhaustion, saved at the DC. A Strength or
+    Dexterity save fails without a roll while Paralyzed, Petrified, Stunned or Unconscious (at 0 Hit Points too, not
+    while only Incapacitated). A Dexterity save has Advantage while Dodging and Disadvantage while Restrained; Poisoned,
+    Frightened, armour and Help for checks change nothing.
+  - Topple: a target still up and not Prone saves Constitution against 8 plus the weapon's ability modifier and the
+    proficiency bonus (the fighter's Strength: DC 13), or falls Prone until something ends it (`mastery:topple`).
+  - Slow: a hit that dealt damage gives a target still up and not Slowed already (by anyone) `slowed` until the
+    attacker's next turn. A Slowed creature walks 10 feet slower, however often, never below 0: it moves and dashes that
+    much less and dodges only while it can still walk; standing up still costs half its own speed.
+  - Graze: every miss with a mastered weapon is followed by `masteryMiss`; Graze deals a target still up the weapon's
+    ability modifier, when above 0, as damage of its type, then `checkCombatEnd`.
+  - Push: a target still up goes 10 feet straight away from the attacker (each axis by its sign), stopping before the
+    grid's edge, a wall, a living creature's square or a slip between two walls; `moved` with 0 feet.
+  - Cleave: once a turn (`mastery:cleave`), a melee hit is followed by an attack without the modifier at the foe still
+    standing with the fewest Hit Points (the first in the order among equals) within 5 feet of the target and in the
+    weapon's reach; the target itself may have dropped. An attack without the modifier deals none of the ability
+    modifier above 0 with its first damage, its dice still doubled on a Critical Hit.
+- Built: `system/SavingThrow.kt` (`rollSave` and `SavingThrow`, a piece of its own for D21's saves to reuse);
+  `RollReported.Against.Save(ability, dc)`; the other five `Weapon.Mastery` entries; `Modifier.Slowed` and
+  `walkSpeed`; `Terrain.pushed`; `Weapon.abilityFor` made public; frame `MasteryMiss`; `withoutModifier` on
+  `AttackRoll`, `ApplyHit`, `Reroll` and `MissedAttack`; `MasteryPlayed`, `masteryMiss` and `weaponModifier`.
+- Deliberate differences and choices:
+  - TS logs a save twice (`saveRolled`, then `saveReported` naming what it was against); Kotlin keeps one
+    `RollReported`. A save failed without a roll leaves no event, where TS's `saveReported` says it failed.
+  - Push applies to every target: sizes are not modelled (TS pushes only a target Large or smaller; every modelled stat
+    block is). Braced and held-in-place targets (`braced`, `heldInPlace`) wait for the effects that make them.
+  - A monster's save proficiencies, Legendary Resistance, Bless and the other save bonuses, and rerolls of saves wait
+    for D21 and the stat blocks that print them.
+- Earlier slices' tests changed: D16b's `InspirationRerollTest` expects the longsword's mastery after a second miss;
+  `ChooseCharacterTest` and `ShippedFightReplayTest` name the new frame and the save; every SRD weapon in the
+  fixtures names its mastery; `TacticFixture`'s made-up goblins are shared.
+- Tests: 77 new in `SavingThrowTest` (10), `SavingThrowFailedOutrightTest` (13), `ToppleAndSlowTest` (11),
+  `SlowedTest` (8), `GrazeTest` (7), `PushTest` (14) and `CleaveTest` (14).
+- Mutation: 73 mutants against D19b's own test classes, the control (D15's run-up) surviving; 70 killed and two
+  equivalent: a slowed speed going below 0 (every reader treats a speed of 0 or less alike) and leaving the modifier out
+  of every damage part (no weapon has more than one). One survived the first run (pushed off the far edge of the grid)
+  and was killed by a new test.
+
+Owed by later slices (from D19b):
+- D19c: Grapple, Shove, escaping, dragging, the Light and Nick off-hand attack. D21: the rest of saving throws (monster
+  proficiencies, bonuses, Legendary Resistance, rerolls). Sizes: Push's Large-or-smaller limit.
+
+Deviations (D19c as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d19c.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19c.py`, outputs `mutate-dnd-d19c-a.out` and `-b.out`):
+- Split: D19c is Grapple, Shove, escaping a grapple, grapples ending as the fight is looked at, and the off-hand
+  attack after a Light weapon (with Nick and Two-Weapon Fighting). Dragging a grappled creature (the grappler's half
+  speed, where each dragged creature ends up, Opportunity Attacks sparing what is dragged) is D19d's.
+- What the oracle shows (TS `nextDecision`, `takeAction` with each choice, `checkCombatEnd` on held creatures,
+  `afterAction`):
+  - The player alone grapples and shoves, last of its tactics: each foe still standing within 5 feet, in the order,
+    grappled unless the player holds it already, shoved Prone unless Prone, shoved 5 feet away where it can go
+    ("Grapple goblin (DC 13)"; the DC is 8, the Strength modifier and the proficiency bonus). The target saves with
+    the better of its Strength and Dexterity (Strength on a tie); a failure leaves it Grappled (`tactic:grapple`) or
+    Prone (`tactic:shove`) until ended, or pushes it 5 feet as D19b's Push does. Then `checkCombatEnd` and
+    `afterAction`.
+  - Anyone with its action may escape each grapple holding it (one for each grappler and source), after Dodge and
+    Stabilise: Athletics or Acrobatics, whichever it adds more to (Athletics on a tie), against 8, the grappler's
+    Strength modifier and proficiency bonus (10 with the grappler gone); a success ends that grapple.
+  - As the fight is looked at, before whether it is over, each grapple on a creature in the order ends whose grappler
+    is gone, down or Incapacitated, or more than 5 feet away (no square: 0 feet).
+  - An attack with a Light weapon marks the turn `light:<action>`. Then, once a turn (`offhand`), another Light melee
+    weapon, or a second of the same at hand, may attack a foe still standing in its reach, after standing up and
+    before the Bonus Action tactics, for the Bonus Action or free once a turn (`mastery:nick`) with a weapon whose Nick
+    the character mastered ("Off-hand ...: goblin (unhurt), with Nick"); it deals no damage from the ability modifier
+    unless the character has Two-Weapon Fighting. An off-hand attack to make keeps the turn open after the action.
+- Built: `TurnChoice` `Grapple`, `Shove` (`How`: `Prone`, `Away`), `Escape`, `OffHand`; `system/Grappling.kt`
+  (`grapples`, `escapeDc`, `unarmedDc`, the offers, `grappled`, `shoved`, `escaped`, `releasedGrapples`, `pushedTo`,
+  which D19b's Push now shares); `system/OffHand.kt`; `Passive.TwoWeaponFighting`; `saveBonus` and `checkBonus` as
+  pieces of their own; the turn's Light marks on an attack.
+- Deliberate differences and choices:
+  - Two-Weapon Fighting is read as a passive its feat grants (`Passive.TwoWeaponFighting`), where TS reads the feat's
+    id; the content adapter grants it.
+  - Sizes are not modelled, so a Grapple or Shove may target any foe (TS: no more than one size larger; every modelled
+    stat block is). A monster grapple's printed escape DC and reach wait for stat blocks whose actions grapple.
+  - Not played: Dual Wielder, Crossbow Expert's light crossbow, Pole Strike, Hew, the Attack action's traded attacks
+    (`strike`), Powerful Build's and the like's Advantage to escape, Freedom of Movement's slip.
+- Earlier slices' tests changed: the player's turns beside a foe now end with grappling and shoving
+  (`AttackChoiceTest`, `TurnDecisionTest`, `MovingTurnTest`, `StandUpTest`, `TacticChoiceTest`, `FleeChoiceTest`,
+  `HelpChoiceTest`, `HelpAmongAlliesTest`, `HideChoiceTest`), a grappled creature's with its escape, and D18b's
+  `ThrowTest` expects the dagger's Light mark; `THE_PLAYERS_TACTICS_HELD` went.
+- Cleave settled (the D19b reports disagreed): its second attack goes to the foe with the fewest current Hit Points,
+  the most hurt (TS sorts by `hp` ascending; `oracle-dnd-d19c-cleave.out`). `CleaveTest` pins it with two goblins
+  differing only in Hit Points, the hurt one last and, new here, first in the order.
+- Tests: 54 new in `GrappleChoiceTest` (9), `GrappleTakenTest` (9), `EscapeTest` (7), `GrappleReleaseTest` (10) and
+  `OffHandTest` (19), and one more in `CleaveTest`.
+- Mutation: 52 mutants against D19c's own test classes, the control (D15's run-up) surviving; 50 killed and one
+  equivalent: Acrobatics winning a tie, which gives the same total (the report keeps only the DC). Two survived the
+  first run and were killed by new tests (a goblin as strong as it is quick; a longsword at hand), and every new test
+  kills at least one.
+
+Owed by later slices (from D19c):
+- D19d: dragging a grappled creature. D20: the policy grappling, shoving, escaping and attacking off-hand as TS's
+  tactics do. Sizes: the Grapple and Shove size limit. The stat blocks that grapple: their escape DC and reach.
+
+Deviations (D19d as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d19d.ts`/`.out` and
+`oracle-dnd-d19d-extra.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19d.py`,
+outputs `mutate-dnd-d19d-a.out` to `-d.out`):
+- What the oracle shows (TS `moveSquares`, `dragSquares`, `dragEvents`, the `move` and `finishMove` frames and the move
+  options in `combat/queries.ts`, `combat/movement.ts` and `combat/actions.ts`):
+  - A grappler's walks are its plain walks, each replaced in place when it ends more than 5 feet from any creature it
+    holds (each living creature with a square and a grapple whose caster is the grappler, as the actors are listed,
+    not by the turn order) and the doubled search reaches it: then the walk takes the doubled search's feet and way, at
+    2 per foot (3 when Prone, where a plain walk crawls at 2). Where the doubled search can't reach, or a held creature
+    has no room, the plain walk stays, and the grapple ends as the fight is looked at (D19c).
+  - Each held creature, in turn, goes to the first of the squares the walk crossed, the last first, then the start,
+    then the squares around the end (rows top to bottom, each left to right) nearest it first, that is free and within
+    5 feet of the end. Free means no wall, not the end, and no living creature other than those being dragged; the
+    grappler's start is free; each placed creature takes its square.
+  - The move offers "F7 (10 ft, dragging goblin)", the names joined by " and ". A dragged creature makes no Opportunity
+    Attack; one let go does. The walk finishes with the walker's move, then each dragged creature it still holds (any
+    grapple whose caster it is) moved to its square spending no feet.
+  - Exhaustion's and an earlier move's lost feet come off the movement before it is halved: two levels drag 10 feet,
+    a Dash drags 30. A goblin holding a dying fighter drags it (only the dead are left).
+- Built: `Walk` (`reach`, `dragged`, `Walk.Dragged`), which `squaresToMove`, `MoveTo` and `FinishMove` (an optional
+  `dragged`) carry; `system/Dragging.kt` (`heldIn`, `dragging`, `draggedAlong`); `provokedByWalking` takes the walk.
+- Deliberate differences and choices:
+  - Sizes are not modelled (D19c), so a drag always costs double: TS drags a Tiny creature, or one two sizes smaller,
+    at the plain cost, and so does a creature with Abduct. A grapple holds 5 feet, as only the Unarmed Strike grapples.
+  - Monsters never grapple in play yet (no modelled stat block's action grapples), so the monsters' policy never drags;
+    the rules for a monster's walk drag what it holds all the same.
+  - `Walk.Dragged` is nested in `Walk`, whose creatures it names; `FinishMove` only carries a walk's list on.
+  - Not played: a mount carrying its rider's drag, Compelled Duel's leash, swimming, flying and climbing walks.
+- Earlier slices' tests changed only to read the walk's `reach` (`MoveFixture`, `ExhaustedMovingTest`,
+  `TacticTakenTest`).
+- Tests: 40 new in `DraggingTest` (16), `DragPlacementTest` (10) and `DraggedMoveTest` (14). A goblin held by
+  three grapplers, the fighter's grapple first, second and last, is dragged and comes along (the oracle agrees).
+- Mutation: 42 mutants against D19d's own test classes, the control (D15's run-up) surviving; 38 killed, six of
+  them after new tests (the fighter's grapple only first or only last of a goblin's grapples, when walking and when
+  finishing; the second goblin's tie between the row above and the column beside; a goblin beside the
+  end staying put) and a mutant rewritten to compile. Three equivalent: the drag taking the plain walk's way (both are
+  cheapest ways on the same ground, and the oracle finds no drag whose way differs in 235 across four fights), the
+  doubled search's guard for no feet (the search finds nothing anyway), and the trail not reversed (on a cheapest
+  walk only the last square crossed, or the start for one step, lies within 5 feet of the end).
+
+Owed by later slices (from D19d):
+- Sizes: the drag at the plain cost for a Tiny creature or one two sizes smaller, and Abduct. The stat blocks that
+  grapple: their hold's reach (`holdFeet`) and the monsters' policy dragging what they hold.
+- Sizes, owed to the slice that loads monsters from content (nothing in Kotlin does yet; the stat blocks are built in
+  code): srd52 has 35 Huge, 15 Gargantuan and 25 Tiny monsters, and its loader reports each size it cannot play as a
+  typed `NotPlayedYet` finding until sizes are modelled, since Push, Shove and Grapple's size limits and a Tiny
+  creature's drag cost differ from what is played now.
+
+After review (D19, review round; the other Mac's second review, items 5 to 8, oracles `oracle-dnd-review2-5.ts`/`.out`
+and `oracle-dnd-review2-7.ts`/`.out`, mutants `mutate-dnd-review2-c.py`/`.out`):
+- A dead creature takes no room where a dragged one is put; nothing tested it. New case: the fighter on 5,5 holding a
+  goblin on 5,4, a dead goblin on 5,7, walls on 4,6, 4,7, 6,6 and 6,7, the fighter walking to 5,8: the goblin is
+  dragged onto 5,7 (`DragPlacementTest`).
+- The escape from a grapple whose grappler is gone from the run reads "Escape the grapple (Athletics or Acrobatics,
+  DC 10)", as TS's label does; `TurnChoice.Escape` carries whether the grappler is `present` (`GrappleChoiceTest`).
+- Exhaustive `when` in place of `filterIsInstance` over sealed types in `damageTo` (`Hit.kt`) and the monster's attack
+  (`MonsterPolicy.kt`). Other `filterIsInstance` calls over sealed types remain in later slices' code (passives,
+  modifiers, answers, `FinishedTurn`), outside this review.
+- `Actor.TurnMark` is sealed: `Named` (the marks known by name) and `LightAttack(action)`, the typed mark the off-hand
+  attack reads instead of a "light:" prefix on a name. `FinishMove` keeps its own copy of what it drags
+  (`FinishMoveTest`).
+- `OffHandTest` split into `OffHandOfferTest`, `OffHandAttackTest` and `OffHandFixture`; `EscapeTest`'s rogue test is
+  named for the one thing it checks.
+- Mutation: 9 mutants and a control (the control surviving): 8 killed, the review's among them (a dead creature taking
+  room, the grappler always named, the dragged list not copied). One equivalent: `damageTo` counting damage to anyone,
+  since a hit's events only ever damage its target.
 
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
@@ -1628,29 +2647,724 @@ track: any drift anywhere earlier shows here.
 Edge cases: flee when foes' hp > 3x allies'; ties broken by listing order; a target behind cover skipped; no
 dice drawn by policy (assert the dice state is unchanged).
 
+Owed from D17a: the fight's own share of the party's damage, weighed as it starts (TS `worth.ts` `damageToPartyFor`,
+from `makeJudge(...).pressure`), written into `CombatStarted.partyShare`, where Kotlin's fight start writes null (the
+difficulty's base share) until then. TS lowers it in every shipped fight.
+
+Deviations (D20a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20a.py`, output `mutate-dnd-d20a-final.out`):
+- Split: D20a is the monsters' policy: their turns and where they move. Only the player is never asked the policy
+  (`run.turn.Policy`), and every party member besides it is a companion played by the party's judge, so the party's
+  path (`partyChoice`, `approach`, picking up, stabilising a dying friend, the off-hand attack, Cunning Action) goes to
+  D20b with `worth.ts`. Until then a party member the rules play ends its turn where it may, as before. Fleeing is
+  offered to the player alone, which the policy never plays, so it waits for whatever plays the player (a bot).
+  An enemy at 0 Hit Points is dead and its turns are passed over, so a monster is never asked for a Death Saving
+  Throw.
+- What the oracle shows (TS `decidePolicy` through `tacticalPolicy` and `choosePolicy`'s monster path, and `stepToward`,
+  on fights set up by hand and on the shipped fights played with the player scripted and the monsters on the policy):
+  - A monster stands up first when Prone. Then it attacks: the foe not behind three-quarters cover (`coverFor` of 5)
+    first, then the fewest Hit Points, then the longest Multiattack routine, the first offered among equals (a stable
+    sort over the options as listed).
+  - With nothing to attack and its action left, it moves when `stepToward` finds a square, and takes its Bonus Action
+    Dash instead when, from that square, no attack would reach a foe (`reachesFrom`). Otherwise: a Bonus Action Hide,
+    then walking on after a Dash, then the first escape, then a Dash with the action when it has no movement left and a
+    foe stands, then a Dodge with a foe within 5 feet, then the end of the turn.
+  - `stepToward`: the reach is its farthest attack's; a square's gap to a foe is 0 in reach with a line, the walk less
+    the reach out of reach, and the whole walk in reach but behind Total Cover; the walk goes round walls and through
+    difficult terrain ignoring creatures, and is the straight distance on ground with no walls. Of the squares that
+    beat where it stands, the closest, then (reach over 10 feet) the most cover from all foes summed, then off
+    difficult terrain, then the fewest feet, in the order the squares are found. A move asked of a monster answers that
+    square or stays.
+  - The policy draws no dice: every policy test runs on dice that fail the test if drawn.
+- Built: `system/MonsterPolicy.kt` (`monsterTurn`, `monsterMove`), `system/StepToward.kt` (`stepToward`,
+  `reachesFrom`), `coverBetween` in `Sight.kt` (which `coverAgainst` now uses), `Terrain.isDifficult` and
+  `Terrain.walksFrom`, `MoveTo.toward`; `decidePolicy` sends a monster's turn and move to them.
+- Not played, as no modelled content reaches it (every Kotlin action is an attack costing the action): healing under
+  half, area attacks and breath weapons, slot spells, Concentration, the judge's `weighed` attacks (saves on a hit),
+  raising corpses, shape shifts, Bonus Action primers and other self-targeted extras, Multiattack extras such as
+  Constrict, teleports and leaps, traded attacks, legendary and lair actions, zones' harm, heights, Search, the escape
+  from a grapple that does more than hold, familiars, and moving through walls or squeezing (the walk to a foe always
+  goes round walls).
+- Earlier tests changed: `FightFixture.played` now has everyone end its turn where it may (the stand-off, turn and
+  Death Saving Throw tests it serves only end turns); `TurnDecisionTest`'s policy test is an ally's turn; D14's
+  `MovingTurnTest` lost the monster that passed rather than move. The shipped replays' helpers moved to
+  `ReplayFixture.kt`, where `replayed` also plays the monsters on the policy.
+- Tests: 57 new in `MonsterTargetTest` (12), `MonsterMovingTurnTest` (15), `StepTowardTest` (17), `MonsterTacticTest`
+  (7) and `PolicyFightReplayTest` (6), the last comparing every answer and move of six shipped fights with the oracle's.
+  Each choice of the best or the first is tested with the deciding element first, in the middle and last where it can
+  be: the target, the nearest foe, the foe beside a dodger, the grapple escaped.
+- Mutation: 43 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; 41 killed and
+  one taken for equivalent: the gap without subtracting the reach. It is not, as the review round below shows: a square
+  in reach behind Total Cover counts its whole walk, so the shift is not the same for every square. Nine survived the first runs and were killed by eight new tests (a target only the
+  shorter routine reaches, no foe standing, a dying foe beside, a charmer 10 feet off, a glaive's reach, cover from a
+  half-cover square, difficult ground in reach, and the square the thrower leaves).
+
+Owed by later slices (from D20a):
+- D20b: the party's policy and judge (above), with `damageToPartyFor` written into `CombatStarted.partyShare` and the
+  replays' injected share becoming the computed one. A bot playing the player: fleeing when the foes outlast the party. The slices that model heals, areas, slot spells, reactions and the
+  rest above: their branches of the monster policy.
+
+After review (D20a, review round; the other Mac's second review, item 1, oracle `oracle-dnd-review2-1.ts`/`.out`):
+- A monster's action that ends the fight queues its `AfterAction` behind `CheckCombatEnd`; in a fight the story carries
+  on from after a defeat the fight's end removes the monsters, and `AfterAction` looked the monster up and threw. It now
+  does nothing once the fight is over, as TS's `runAfterAction` returns nothing without `state.combat`. The other frames
+  that can run after a fight's end were checked and already stop or find nothing: `AttackRoll`, `ThrowWeapon`,
+  `FinishMove`, `Escape`, `MasteryMiss`, `TurnEndDamage` (a creature gone; a party member still there takes its tick,
+  as TS's `lingeringTick` does), `EndTurn` and `FinishTurn`; `ConcentrationSave`, `MasteryHit` and the darts run before
+  the fight is looked at.
+- Test: `MonsterEndsTheFightTest`, the wizard at 2 Hit Points beside a goblin warrior on `run-1` (a 20, 9 damage):
+  the goblin's action played through to the fight's end and nothing after. `anArena` takes the fight's options.
+- Mutation: dropping the check throws in that test (the review's crash).
+
+After review (D20a to D23, review round; the other Mac's second review, items 9 to 12, oracle
+`oracle-dnd-review2-9.ts`/`.out`, mutants `mutate-dnd-review2-d.py`/`.out`):
+- The gap of a square out of reach is the walk less the reach, and of one in reach behind Total Cover the whole walk;
+  leaving out the subtraction changes the square chosen. Case (`StepTowardTest`): the thrower goblin (Javelin, 30 feet)
+  on 10,2, the fighter on 5,11, walls on 2 to 8 of row 9 and 9 to 15 of row 10, difficult terrain on 6,13, half cover
+  on 9,6 and 13,5, three-quarters cover on 1,3: it steps to 6,4 (the mutant: 4,6).
+- D36 owes attuning at a Short Rest (item 10), recorded under D23's owed items.
+- The fixtures `withPlayer`, `withGold` and `joinedBy` rebuild the run with every field it has, `sinceLongRest`,
+  `shopBought`, `surprise`, `revealed` and `xp` among them.
+- Notes: rule terms in test names are lower case ("spend its d10 hit die"); the policy replays are split by fight and
+  pregen (`PolicyRearguardFighterReplays` and the like); `shortRestPolicy` has its own file; a stock entry with no cost
+  reads "has no cost; give it a price in the stock", as TS's does.
+- Mutation: 3 mutants and a control (the control surviving), all killed: the gap keeping the reach, the shop's
+  message, and the Short Rest policy never changing gear.
+- Rule 3 sweep: every `filterIsInstance`, `is` check and cast over a sealed type in the plugin's main code (passives,
+  modifiers, turn choices, answers, picks, events) is an exhaustive `when`; the policies find a kind of turn choice by
+  `ChoiceKind`. Behaviour unchanged, every test passing as before.
+
+Deviations (D20b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20b.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mutate-dnd-d20b-a.out` to `-e.out`):
+- Split: D20b is the judge's threat and pressure and the share of damage a fight starts at (`worth.ts` `makeJudge`'s
+  `threat` and `pressure`, `damageToPartyFor`, `MOST_PRESSURE`, and `combat/start.ts` writing it). D20c is the party's
+  policy: `partyChoice`, `approach`, picking up, stabilising, the off-hand attack, Cunning Action, the rest of the
+  judge (`worth`, `freeThreat`, `hardestRound`, `horizon`, `slotPrice`, `dodgeWorth`, `damageWorth`), and the bot
+  fleeing D20a owes.
+- What the oracle shows (TS `makeJudge(...).threat`, `.pressure` and `damageToPartyFor` on fights set up by hand, and
+  `startEncounter` on the shipped fights with each pregen at each difficulty):
+  - A creature's threat: of each action costing the action that harms, its routine's average damage on each of its
+    first six foes still standing in the Initiative order, summed and divided by their number; the best such action;
+    a foe's times the party's share (the fight's, else the difficulty's). Average damage is the chance to hit, on a d20
+    with the judge's edge (`withEdge`), times each damage part's average (dice at their middle face) as the target
+    takes it (`finalDamage`, Resistance rounding the half down, never below 0 per part), with a stat block's extra dice
+    on Advantage added past the target's defences, all times 1.05 for Critical Hits. The chance is (21 less the Armor
+    Class plus the bonus, which carries Exhaustion's penalty) over 20, kept within 0.05 and 0.95.
+  - The judge's edge: Advantage from the attacker's Vex, the target opened by Help, an Invisible attacker, a Blinded
+    target, a target Paralyzed, Petrified, Restrained, Stunned or Unconscious (the conditions only), or a Prone target
+    close (within 5 feet, or any melee attack reaching 5 feet, as it steps beside); Disadvantage from a ranged attack
+    with a foe standing and not Incapacitated within 5 feet, a Dodging target, a grapple by another, a Prone target
+    not close, Sap, an attacker Frightened, Poisoned, Prone, Restrained or Blinded, or an Invisible target.
+  - Pressure: the foes' Hit Points over the party's threat (at least 1), over the party's Hit Points over the foes'
+    threat (at least 1), the latter at least 0.5. The share: the party not down (none: the difficulty's), the player's
+    frailty (the party's Hit Points over the player's times their number, at least 1, unless the player is down), and
+    past the difficulty's most (story 0.2, normal 0.8, hard 1) the share falls to the difficulty's times the most over
+    the pressure; at or under it the fight keeps the difficulty's. Weighed once on the fight just started.
+  - Every shipped fight with the fighter or the cleric starts lowered, at the shares the replays were recorded at.
+- Built: `system/Threat.kt` (`threat`), `system/LikelyEdge.kt`, `system/Pressure.kt`, `system/WeighedShare.kt`,
+  `DamageResponse.takenOnAverage`, `Difficulty.mostPressure`; fight start writes the weighed share into
+  `CombatStarted.partyShare`; `grappledAwayFrom` is shared with the attack roll. The replays no longer inject a share:
+  `ReplayShareTest` checks that each fight begins at the share its replay was recorded at, and the replays play on it.
+- Deliberate differences and choices:
+  - The plan's `object AverageDice : Dice` can't exist (Kotlin's dice give whole numbers); averages come from
+    `Amount.doubledAverage`, halved.
+  - Not played, as no modelled content reaches it: save and area damage (the darts of Magic Missile came with
+    D21b), Sneak Attack (not modelled at all; TS counts it for a rogue with an ally beside the target), riders and
+    damage bonuses, on-hit saves, a prone-on-hit routine, Eye Rays and
+    their holds, legendary actions, pack tactics, Steady Aim, zones and flags beyond Vex, Sap and Help, familiars, and
+    fog (TS weighs only the foes the party sees, and lowers the share again as the fog lifts).
+  - A levelled spell always counts as affordable: no levelled spell is cast yet, so no slot is ever spent.
+  - The edge's branches past fight start (Vex, Sap, Help, Dodge, the conditions) are built and tested whole although
+    fight start is their only reader today; D20c's judge reads them in the middle of a fight.
+- Earlier slices' tests changed: three `FightStartTest` starts now expect their weighed shares (the oracle's 0.6, 0.48
+  and 0.6), `aStart` takes a share, `HitShareTest`'s private `at` gave way to `JudgeFixture`'s, and `ReplayFixture`'s
+  `aFightBegun` takes a replay and begins the fight as the rules do.
+- Tests: 75 new in `ThreatAttackerEdgeTest` (18), `ThreatTargetEdgeTest` (15), `ThreatDamageTest` (19),
+  `ThreatFoesTest` (7), `WeighedShareTest` (15) and `ReplayShareTest` (1, a row per replay). Each expected value is the
+  oracle's double, compared exactly. The best action is tested first (the longsword), in the middle (a spear goblin's
+  scimitar at a prone fighter) and last (the Unarmed Strike at a goblin resisting slashing); the six foes weighed with
+  the deciding foe first, sixth and seventh; the foe crowding an archer first, in the middle and last of three. The made-up archer and pike keep the goblin warrior's 1d4, so their
+  oracle copies keep its passives where Advantage comes in.
+- Mutation: 66 mutants against these classes, `ReplayShareTest` and `FightStartTest`, the control (D15's run-up)
+  surviving; all 65 others killed (the two at fight start by `ReplayShareTest` too), seven of them after new tests (a
+  pike's 10-foot reach at a prone fighter, an archer beside its own ally, the party's and the foes' threat floored at
+  1, a fight pressed exactly to normal's most, and the foe crowding an archer first or in the middle).
+
+Owed by later slices (from D20b):
+- D20c: the party's policy and the rest of the judge (above), and a bot playing the player that flees when the foes
+  outlast the party. The slices that model Sneak Attack, saves and areas, legendary actions and fog: their part of the
+  threat. D21: a levelled spell counted only while a slot is left.
+
+Deviations (D20c as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d20c.ts`/`.out` (fights set up by
+hand, run with an argument per section) and `oracle-dnd-d20c-replays.ts`/`.out` (the shipped fights with everyone on
+`decidePolicy`), run from the worktree with `RE_ROLL_ROOTS=plugins`; replays written by `gen-dnd-d20c-replays.py`;
+mutants `mutate-dnd-d20c.py`, output `mutate-dnd-d20c-final.out`):
+- Not split: D20c is the whole party path, so there is no D20d. A party member's turn and move (`partyTurn`,
+  `partyMove`), the player's too when a bot asks the policy for it, which is what the owed fleeing bot needed: the
+  flight rule lives in the policy, and a bot only has to call `decidePolicy` for the player's decisions.
+- What the oracle shows (TS `tacticalPolicy` over `choosePolicy`'s party path, `partyChoice`, `approach`, and
+  `makeJudge(...).worth` and `.dodgeWorth`):
+  - The turn: stand up; flee (offered to the player alone) when the foes still standing have more than three times the
+    side's Hit Points; pick up a weapon in reach; Move when `approach` finds a square; else the weighed choice; else Move
+    when `stepToward` finds a square; else Pass. Every tactic but the Dodge action is left out of that, then the shared
+    finish: a dying friend is made Stable instead of Pass, Move or an attack (the player first, then the most failed
+    saves, the first among equals; a friend with none only instead of Pass), never instead of Dodge, a potion, a
+    feature or picking up; a Bonus Action Dash before a walk that won't reach; then the choice, or a Bonus Action Hide,
+    the off-hand attack at the foe with the fewest Hit Points, walking on after a Dash, the first escape, Dash with no
+    movement left, Dodge beside a foe, Pass. The monsters' turn now ends through the same finish.
+  - The weighed choice: of attacks, potions, features and Dodge worth more than 0, a free one (Action Surge) first, then
+    the best for the Bonus Action (Second Wind, a potion), then the best for the action, the first listed among equals.
+  - Worth: an attack is its likely damage as a share of the foe's Hit Points (at most all of them) times the foe's threat
+    (at least a quarter of the mean foe's), three quarters for an Unarmed Strike by a creature that has mastered a
+    weapon, less a tenth of its reference for a thrown weapon with another like it at hand, half for the last. Healing
+    (Second Wind's dice and level, a potion's) keeps up to the room left: (risk times value times 2 for the player, plus
+    a twentieth of value) times the share of maximum Hit Points kept, risk being 1.25 less Hit Points over the worst
+    foe's sure round (every attack hitting), within 0 and 1, value the target's threat or half the mean foe's; nothing
+    while something stops it healing. Action Surge is the rate times the actor's threat. A use costs 0.15 of the
+    reference, a potion 0.3; the reference is the rate (the mean foe's threat over the mean foe's Hit Points) times the
+    most of 1, the free threat (weapons and cantrips) and half the threat. Dodge, only for the party's lowest with its
+    action left, keeps four tenths of the threat of every foe not Incapacitated that reaches it from where it stands or
+    a square it can move to.
+  - `approach`: none beside a foe that is not Incapacitated, or without the action; of the action's attacks at every
+    foe, those worth more than 1.2 times the best from here, best first; the first square by feet (the order found among
+    equals) from which a melee attack reaches, or a ranged one with no awake foe within 5 feet, and not through Total
+    Cover; else `stepToward` that foe at that attack's reach.
+  - The six all-policy replays (the fighter on roadside and rearguard at each difficulty) match TS answer for answer.
+- Built: `system/Judge.kt`, `system/PartyPolicy.kt`, `system/Approach.kt`, `system/FinishedTurn.kt` (the finish both
+  sides share, taken out of `monsterTurn`), `Reckoning` in `Threat.kt` (`likelyDamage` now internal), `Toward` and the
+  `toward` argument of `stepToward`, `foesInReach` out of `attacks`; `decidePolicy` sends a party member's turn and move
+  to the party's rules.
+- Deliberate differences and choices:
+  - Not played, as no modelled content reaches it: slots in the weighed choice (TS plans the Action and Bonus Action so
+    only one spends a slot, keeps a healer's last slot, halves a lasting spell when shaky, skips a second
+    Concentration), `slotPrice`, `horizon` and lasting effects, healing or raising another (only the actor heals
+    itself, so `healWorth` for a downed friend and `hurtWorth` on a friend are not built), areas, picked targets,
+    familiars, shapes, primers, the strike and after-hit decisions and `damageWorth`, zones' harm and layered walls,
+    the search step under fog, heights, and a choice aimed at the dying friend itself (heals).
+  - `approach` does not multiply by the routine's size: a character makes one attack until Extra Attack.
+  - Left out as never changing an answer here: TS's best of all on a turn that is not fresh (a turn offers only what is
+    left of it, so the free, Bonus Action, action order gives the same), Action Surge's worth 0 with the action left
+    (it is offered only once the action is spent), flight's standing filter (a creature down has no Hit Points), and
+    the death save first (a dying creature is offered nothing else).
+  - The free threat counts what costs only the action, as TS's does; casters' threats still differ from TS by spells not
+    modelled (the cleric's Sacred Flame, the wizard's Magic Missile), so the cleric's potion test is checked against the
+    oracle's cleric with Sacred Flame swapped for Resistance, which deals nothing.
+  - A party move asked with the action spent and no Dash: TS's `stepToward` finds no affordable attack and stays, Kotlin's
+    steps. The policy never asks it: it moves only with its action left, or after a Dash, where both step alike.
+  - Cleric and wizard companions play otherwise than TS until their spells are (D21): TS heals, blesses and casts
+    Sacred Flame or Magic Missile. A rogue's attacks differ by Sneak Attack (D24b). The tests and replays use fighters,
+    a rogue only bare-handed.
+- With D24b and D21a merged in before the final check (the coordinator's call), D20c also plays what they owed it:
+  - Cunning Action: the shared finish's Bonus Action Dash (when walking alone won't reach a foe) and Hide (with nothing
+    chosen); a party member that has Dashed steps by `stepToward` first, before `approach` (TS `dashTarget`), which
+    matters once a Bonus Action Dash leaves the action free. Disengage is never chosen, as in TS.
+  - Steady Aim weighed as TS weighs its two effects for one round: a quarter of the rogue's threat for its next attack's
+    Advantage while it has the action, less three tenths for standing still, each over the fight's likely length
+    (`horizon`: the foes' Hit Points over the party's threat, within 1 and 4). It is never worth taking, in TS or here;
+    the check that it already holds the rogue is left out, as it is offered only before it is used.
+  - Sneak Attack's dice (their average) in `likelyDamage` where the hit would deal them by the likely edge, so in the
+    judge's worth and in every threat, as TS's `extraDice`.
+  - Spell slots: a levelled spell's worth is its damage at the slot's level (Guiding Bolt's upcast die) less `slotPrice`
+    (0.6 less 0.6 times the pressure, within 0.03 and 0.5) per level, times the reference; one is chosen only on a fresh
+    turn, and when it is the best for the action it comes before the Bonus Action, as TS plans the two so the slot goes
+    first. A cantrip is never a slot.
+  - Not played: a healer keeping its last slot (TS `lastSlot`), since no healing spell is modelled (D21b), so a Kotlin
+    cleric may spend its last slot on Guiding Bolt where TS keeps it; Guiding Bolt's Advantage for the next attack
+    (D21b), so its worth is its damage alone: the oracle checks the spell tests with that rider taken off
+    (`--plain-bolt`), with the cleric's Sacred Flame, Bless, Cure Wounds and Healing Word taken off its build, and at
+    level 3 with Channel Divinity spent (not modelled, D24c); the Fire Bolt wizard's oracle drops Ray of Frost's slowing
+    and Magic Missile, neither modelled.
+- Earlier slices' tests changed: `TurnDecisionTest`'s ally (nothing to hand, no squares) now strikes bare-handed, as the
+  oracle does; `ReplayFixture.replayed` takes a `Playing` (by the script, monsters by policy, everyone by policy)
+  instead of a Boolean.
+- Tests: 124 new in `PartyAttackTest` (14), `PartyHealingTest` (14), `PartyDodgeTest` (7), `PartyTurnTest` (11),
+  `PartyStabiliseTest` (15), `PartyOffHandTest` (5), `PartyFleeingTest` (10), `PartyMoveTest` (19), `PartyRogueTest`
+  (14), `PartySpellTest` (9) and `PartyFightReplayTest` (6, with `PartyRoadsideReplays` and `PartyRearguardReplays`); fixtures in `PartyFixture.kt`
+  (a companion in its pregen's gear, made-up swordsman, harmless and ghost goblins). Fourteen compare the judge's worth
+  with the oracle's double exactly. The best target, the hurt goblin walked to, the dying friend helped and the off-hand
+  target are each tested first, in the middle and last; every policy test runs on dice that fail if drawn.
+- Mutation: 81 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; all 80 others
+  killed (the last 16 for D24b's and D21a's parts, four of them after new tests: the horizon at 4 and at 1, a wizard's
+  Fire Bolt with its Bonus Action spent, and walking on toward the nearer goblin after a Dash). Of the first run's 13 survivors, ten were killed by new tests (a blow capped at the foe's Hit Points, a
+  harmless goblin, the player's Second Wind, a rogue that deals nothing drinking, staying engaged beside a hurt goblin's
+  better target, the longsword-only walk to the middle goblin, stepping toward the hurt goblin over the nearer, a ghost
+  nothing hurts, a cornered companion dodging beside the dying player, difficult squares before a goblin) and three
+  were redundant code, removed (above); the death save first went the same way on a second run.
+
+Owed by later slices (from D20c):
+- D21b: a healer keeping its last slot (`lastSlot`) once a healing spell is known; Guiding Bolt's Advantage in its worth
+  (`effectWorth` for a modifier on a foe); healing others, Concentration, areas and picks, Bonus Action spells in the
+  slot plan, and lasting effects in the judge. D24c: Channel Divinity in the cleric's threat and choices.
+- The bot adapter: answer the player's decisions with `decidePolicy`. Fog (D28): the judge and the flight rule weigh only
+  the foes the party sees.
+
+Deviations (D20c follow-up, stabilising, after D25b on local branch `claude/kotlin-dnd-rules-lane2`; oracle
+`oracle-dnd-d25b.ts`/`.out` cases AW3, AW6, SB1, SB2 and SB5; mutants 56 to 59 of `mutate-dnd-d25b.py`, output
+`mutate-dnd-d25b-7.out`):
+- Stabilising (TS `actions/policy.ts`): a dying friend in reach is made Stable instead of the chosen option only when that
+  option is not aimed at the dying one and ends the turn, moves or spends the action. `FinishedTurn` gave way for every
+  attack and spell cast; now a spell cast with the Bonus Action is kept (Healing Word on the dying player, or on the hurt
+  player while another friend lies dying), and so is one aimed at the dying friend (Cure Wounds on it). A spell cast with
+  the action on others (Aid's pick, Bless, a foe) still gives way, as does every attack (each spends the action; none is
+  aimed at a friend). D25b made features follow the same rule. Shipped and policy replays are unchanged.
+- Tests: 5 new in `PartyStabiliseSpellTest`, every answer from the oracle. Mutation: 4 mutants, all killed (one after the
+  test of Healing Word on the player with another friend dying), the control surviving.
+
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
- - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,
-   who an area catches (cover, walls). TS: `combat/effects/costs.ts`, `combat/effects/targets.ts`,
-   `combat/actions.ts` (`runPickTargets`, `runAimArea`), `combat/queries.ts` (`upcastSlots`, `withUpcasts`,
-   `targetCount`, `aimsFor`), `targeting.ts` (`pickOptions`). Types: `DndResume.PickTargets`, `AimArea`;
-   `Activation.Targeting.Area`, `Activation.Targeting.Self`; frames `PickTargets`, `AimArea`.
- - **D21b. Saves and the save/automatic branches.** Size M. `rollSave` (plain path), the save branch's damage
-   scaling (full / half / none — the pure `scaled`), shared damage rolled once, the automatic branch, and the
-   leaf effects the pregens' level 1-3 spells use: `heal`, `tempHp`, `applyCondition`, `modifier`; starting and
-   ending Concentration. TS: `combat/effects/saves.ts`, `combat/effects/resolution.ts` (seams 2 to 4 of the
-   survey), `combat/effects/leaf.ts` (those cases), `combat/effects/healing.ts`, `combat/effects/lasting.ts`,
-   `combat/durations.ts` (`expiredEvents`, `lastsFor`), `state.ts` (`concentrationStarted/Ended`,
-   `removeConcentration`). Types: `Activation.Resolution.Save`, `Activation.Resolution.Automatic`; `sealed interface LeafEffect` (first
-   four); events `SaveRolled`, `ConcentrationStarted`, `ConcentrationEnded`.
+ - **D21a. Spell slots and upcasting.** Size M. As built (below): slots, the upcast choices and their dice, for the two
+   levelled spell attacks D9b models. TS: `combat/effects/costs.ts`, `combat/queries.ts` (`upcastSlots`,
+   `withUpcasts`).
+ - **D21b. Spells that strike without a roll, and picking their targets.** Size M. The automatic resolution branch
+   for the content that reaches it (Magic Missile's darts, Bless's creatures), the pick-targets decision with its
+   resume and frame, `targetCount` with upcast, the leaf effect Bless needs (a `modifier` of `bonus` to attack rolls
+   and saves) and starting Concentration as far as recasting needs it. TS: `combat/actions.ts` (`pickFrame`,
+   `runPickTargets`, `castAction` for these spells), `combat/attack/projectile.ts`, `combat/effects/resolution.ts`
+   (the automatic branch, `beginConcentration`), `combat/effects/targets.ts` (`resolveTargets` for creatures),
+   `combat/queries.ts` (`targetCount`, `inReach`, `rollBonus`), `targeting.ts` (`pickOptions`), `worth.ts` (the
+   threat of darts). Types: `Spell.Resolution.Automatic`, `PickTargets` (a `DndResume`), frames `ChooseTargets`,
+   `CastAt`, `Dart`; events `ConcentrationStarted`, `ConcentrationEnded`.
+ - **D21c. Saves, areas and the rest of the leaf effects.** Size M. `rollSave` for spells (the plain path is D19c's),
+   the save branch's damage scaling (full / half / none, the pure `scaled`), shared damage rolled once, aim-area and
+   who an area catches (cover, walls), the leaf effects the pregens' other level 1-3 spells use (`heal`, `tempHp`,
+   `applyCondition`), and the rest of Concentration (the save on damage, ending when the caster drops, a spell's
+   duration running out). TS: `combat/effects/saves.ts`, `combat/effects/resolution.ts` (the save branch),
+   `combat/effects/leaf.ts` (those cases), `combat/effects/healing.ts`, `combat/effects/lasting.ts`,
+   `combat/durations.ts` (`expiredEvents`, `lastsFor`), `combat/actions.ts` (`runAimArea`), `combat/queries.ts`
+   (`aimsFor`), `targeting.ts` (`caughtBy`), `state.ts` (`removeConcentration`). Types: `Activation.Resolution.Save`,
+   `DndResume.AimArea` and its frame, `Activation.Targeting.Area/Self`; event `SaveRolled`.
+ - **D21d. Sleep, areas, conditions and the rest of Concentration.** Size M. Split from D21c as built (below): aim-area
+   and who an area catches past cover and walls, with Sleep; `applyCondition` with its repeated save, second failure
+   and being shaken awake; `endsOnDamage` and `endsWithTempHp`; the rest of Concentration (the save on damage, ending
+   when the caster drops or is Incapacitated, Bless's minute); Mage Armor and Shield; Acid Arrow's later damage and its
+   half on a miss.
+ - **D21e. Mage Armor, Shield and Acid Arrow's rider.** Size S. Split from D21d as built (below): Mage Armor's Armor
+   Class, Shield as a reaction taken unasked, Acid Arrow's later damage and its half on a miss, each with the party's
+   worth of it; Shield of Faith and Aid if the pregens' level-ups play them by then.
 Depends: D17, D9b, D11.
 Oracle: each SRD spell the cleric and wizard pregens have at levels 1 to 3, cast through `settle` with scripted
 dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tests/areas.test.ts`.
 Edge cases: half damage rounds down; one damage roll shared by all targets; a save with cover bonus; a new
 Concentration spell ends the old one; healing capped at the room left; healing a downed ally clears death saves;
 upcast adds dice; a cantrip costs no slot; no slot left → not offered.
+
+Deviations (D21a as built, local branch `claude/kotlin-dnd-rules-lane2`; oracle `oracle-dnd-d21a.ts`/`.out` run from
+the worktree, mutants `mutate-dnd-d21a.py` with `mutants-d21a-*.json`, output `mutate-dnd-d21a.out`):
+- Scope decided at the start (rule 5): only spell slots and upcasting are built, end to end, for the two levelled spell
+  attacks D9b models (Guiding Bolt, Acid Arrow). No modelled content reaches pick-targets or aim-area: the first spells
+  that would are Bless and Magic Missile (several targets or darts, automatic resolution) and Sleep (an area, a save),
+  all D21b's. So `DndResume.PickTargets`, `AimArea`, their frames, `Activation.Targeting.Area/Self`, `targetCount`,
+  `aimsFor`, `pickOptions` and who an area catches past cover and walls (`resolveTargets`' area branch, `caughtBy`)
+  move to D21b, with the spells that first need them. Also no `Activation` type: D9b keeps a spell as its attack.
+- The offer (TS `turnOptions` for a single target): a levelled spell is offered while a slot of its level or higher is
+  left (TS `canAfford` through `slotToSpend`), first at every foe with no slot named (cast with the lowest slot left
+  that will do), then for each higher slot left at every foe again, with `|N` on the option id and ` (level N slot)`
+  on its label. Higher slots are offered only when the spell has upcast dice (TS `upcastSlots`), even dice of another
+  die that add nothing (a made-up 1d8 on a 4d6 spell, as TS does).
+- Casting spends the action, then `ResourceSpent(slot:N)` (TS `payCosts` order); the slot is fixed then and carried
+  as `slot: Spell.Level?` by `TurnChoice.Use`, `AttackRoll`, `ApplyHit`, `MissedAttack` and `Reroll` (TS `slotLevel`),
+  so a reroll and a hit use the slot spent, not the next one left. One type names a spell's level and the level it
+  is cast at, rather than `Actor.Resource.SpellSlot` (1 to 9): `spellcasting` cannot see `state` (that would be a
+  cycle), and `Spell.damageWith` takes it; a slot below the spell's level is refused there. A hit deals `Spell.damageWith(slot)`: the upcast
+  dice once for each level above the spell's own, only when they roll the same die (TS `addDice`). A critical hit
+  doubles them with the rest.
+- Not written: the `slotSpent` and `castLeveled` marks (TS `oncePerTurnUsed`). Their readers are one slot a turn
+  (TS `canAfford`, between an Action and a Bonus Action spell) and Quickened Spell. Neither can be reached: every
+  levelled spell modelled costs the action, and D24a's surged action casts no spell. `castAction` stays owed as D16b
+  left it.
+- `Spell` gains `level` (public), `upcast` (only on a levelled spell: a cantrip has no slot, a deliberate check) and
+  `damageWith`; `Spell.Level` is comparable and also names the level of a slot; `SpellSlots.levelsLeft`. Slot rules in
+  `system/SpellSlotsLeft.kt`: `canAfford`, `spellOf`, `slotToSpend`, `upcastSlots`, `slotFor`. The party's companions
+  keep passing (their policy is D20c's), and monsters know no levelled spell, so no policy change.
+- D20b's owed item: threat counts a levelled spell only while a slot is left for it (TS `canAfford` with a whole
+  turn), at its own level's damage. `keepsActing` reads the same `canAfford`; that is not observable, since every
+  creature that knows a levelled spell knows something costing only an action, so its mutant survives (explained).
+- Earlier slices' tests changed: `AttackChoiceTest`'s "a spell that spends a slot is not offered" now expects the
+  cleric's Guiding Bolt; `clericPregen` goes to level 5 and takes the levelled spell it knows.
+- Tests: 48 new in `SpellSlotOfferTest` (18), `SpellSlotCastTest` (14), `ThreatSlotsTest` (3), `SpellUpcastTest` (6)
+  and `SpellSlotsLeftTest` (7). The lowest slot left is tested first (a fresh caster), in the middle (levels 1 and 3
+  spent) and last (Acid Arrow with level 2 spent); a spent level first, in the middle and last. `levelsLeft` has no TS
+  counterpart; its expected levels are those of the oracle's level 5 cleric offers (level 2 spent offers 3, level 3
+  spent offers 2, levels 1 and 3 spent offer only the lowest slot left).
+- Mutation: 33 mutants against those classes and `AttackChoiceTest`, plus the control (a long rest keeping slots,
+  which only D23's tests may kill): 32 killed, the control and `keepsActing` (above) surviving.
+
+Owed by later slices (from D21a):
+- D21b: pick-targets and aim-area with their resumes and frames, `targetCount`, `aimsFor`, `pickOptions` and who an
+  area catches past cover and walls (above), with Bless, Magic Missile and Sleep; the `slotSpent` and `castLeveled`
+  marks with the first Bonus Action spell (Healing Word, which also keeps a turn open, D17b and D24a's hand-on);
+  Guiding Bolt's Advantage and Acid Arrow's later damage as before (D9b).
+- D20c: the party's policy choosing a spell, a slot and targets; the judge's price of a slot (TS `slotPrice`).
+- Every other item earlier blocks owe to plain "D21" is D21b's: effects ending as a turn starts (D11, D13, D14),
+  `concentrationDc` and Concentration saves (D17), the rest of saving throws (D19c), Dodge's Advantage on Dexterity
+  saves (D18), Mage Armor's Armor Class and `spellMod` (D9b), riders and modifier effects such as Bless and Shield
+  (D16b, D17), `immuneToCondition`'s producers (D13), and the threat of save, automatic and area damage such as Magic
+  Missile's (D20b). A spell's gold cost turned into `Coins` (D12, D22) is D21b's if one of its spells costs gold
+  (none of the pregens' spells through level 3 does), else the first slice that plays one.
 Owed from D10, by way of D11 (which models no ending): `Damaged` ends the effects that end on damage
 (`endsOnDamage`), and those that end with the Temporary Hit Points (`endsWithTempHp`) once damage leaves none, with
 the effects spells leave and their `ends`.
+
+
+Deviations (D21b as built, local branch `claude/kotlin-dnd-rules-lane2`; oracle `oracle-dnd-d21b.ts`/`.out` run from
+the worktree, mutants `mutate-dnd-d21b.py` with `mutants-d21b-*.json`, output `mutate-dnd-d21b.out`):
+- Scope (rule 5): Magic Missile and Bless, the pregens' only spells through level 3 that strike without a roll and need
+  no save, heal or condition. `Spell` now `resolves` as `Resolution.Attack` (the spell attack D9b and D21a built: dice,
+  upgrade, upcast dice) or `Resolution.Automatic` (the side it strikes, darts or creatures and how many, a dart's
+  damage, the bonuses given, and `moreTargets` for each higher slot level, TS `addTargets`). Darts deal damage and
+  leave nothing; creatures get bonuses and take no damage, since no played spell does both. `Spell.upcasts` replaces
+  `upcast` in `upcastSlots`. Such spells are not `KnownAction`s, which stay attacks as D9b left them:
+  `Character.spells` lists what a character can cast (nothing in armour it isn't trained with).
+- The offer (TS `turnOptions`, targeted branch): while the action and a slot are left and something is in reach, for
+  the slot it would spend and then each higher slot left: darts all at each foe, `pick` and `all`; creatures `pick`
+  only. The unnamed slot counts targets with the lowest slot left (four darts with the level 1 slots spent). TS's
+  count of 1 (a click on one creature) reaches no modelled automatic spell, so is not built. Who is in reach (TS
+  `inReach`): foes standing that don't have the caster Charmed, or its own side with itself and the dying but not the
+  dead, within range and not behind Total Cover. Spell options keep their known order: the turn lists the weapon and
+  stat block attacks with drinks and features as before, then each spell in the order answered.
+- Picking (TS `pickFrame`, `runPickTargets`, `pickOptions`): `ChooseTargets` asks, its resume `PickTargets` offers
+  `cast` once one is picked (with darts only once all are aimed), `+id` while there is room (darts any number at one,
+  creatures once each), `-id` taking back the last of it picked, and `back`, which runs `ChooseSomethingElse` and so
+  returns to the turn. The decision id and prompt are TS's with the spell's key for its name; options name creatures
+  by id. Nothing is spent while picking.
+- Casting (TS `castAction`): the action, the slot, then the caster's hiding given away (TS `castRevealEvents`). Darts:
+  one `Dart` frame each, then whether the fight is over and what follows the action. A dart aimed at a creature already
+  down goes to the first foe still standing in the order (TS `aimAt`); `all` finds, at each dart, the standing foe with
+  the fewest Hit Points that is no charmer and not behind Total Cover, the first of equals; with none standing it rolls
+  nothing. Its 1d4 + 1 is dealt as any damage is. Bless: Concentration ended if any, then begun on the spell (its key
+  as the source), then each target given each bonus, attack rolls first, lasting `WhileConcentrating`.
+- Not written: TS's `slotSpent`, `castAction` and `castLeveled` marks (`oncePerTurnUsed`) on each cast. No reader can
+  be reached yet: every modelled levelled spell costs the action, the first Bonus Action spell (Healing Word) is a
+  heal and D21c's, and Quickened Spell is not modelled. Nor Shield turning Magic Missile aside, Sanctuary, spell
+  immunity, or walls between caster and target past cover (TS `walledApart`).
+- Concentration, as far as recasting needs it (begun here, as the coordinator allowed): `Actor.concentratingOn`,
+  `ConcentrationStarted`, and `ConcentrationEnded`, which ends the caster's `WhileConcentrating` effects on every
+  creature; the fight's end clears it (TS `combatEnded`), and turns never end such an effect. Left to D21c: the save on
+  damage, ending when the caster drops or is Incapacitated, Bless's minute (TS ends it as the caster's turn of round
+  11 starts; `Lasts` counts no rounds) and dropping `concentratingOn` once nothing it keeps up is left.
+- Bless's bonus (TS `rollBonus`): `dice.RollBonus` and `Modifier.Adds`; `rolledBonus` rolls each source's dice once,
+  in the order the effects came, after the d20 (after both on Advantage), on attack rolls, saving throws and Death
+  Saving Throws. TS's filters (weapon only, skill, tool, ability, Concentration saves), `attacksAgainst`, `subtract`
+  and passive bonuses: no modelled content.
+- Threat (D20b's owed part; TS `roundDamage` with `expectedDamage`'s automatic case): a spell with darts the caster has
+  a slot for counts a dart's average as each of the first six foes takes it, averaged over them, times its darts at its
+  own level, with no hit chance and no Critical Hits. Bless counts nothing (TS `harms`: no damage). D20b's "the
+  wizard's threat differs" is gone: the wizard's threat is TS's (10.5 with a slot, 2.3625 without) and its shipped
+  fights begin at TS's share (roadside 0.44755244755244755, rearguard 0.35804195804195804, both on Normal). No wizard
+  replay exists, so `ReplayShareTest` gains no row; `ThreatDartsTest` checks those two fight starts.
+- After D20c's party policy (merged into this slice; oracle `oracle-dnd-d21b-policy.ts`/`.out`): a party member the
+  rules play weighs these spells as TS's judge does (`worth.ts` `worth`, `worthOn`, `spread`, `effectWorth` for a
+  `bonus` modifier). All the darts at one creature are worth the damage they take of it; chosen one by one or at the
+  weakest, darts go to the creature worth most until it would drop (at a dart's average past its defences), then the
+  next. Bless is worth, on each creature it would bless, 0.12 of the greater of that creature's round and half an
+  average foe's, for each of its two bonuses, nothing where the caster's own Bless already holds it, on the creatures
+  worth most; less the slot's price either way. Choosing one by one is not weighed when the caster would pick no one.
+  In the plan of the turn (TS `partyChoice`): a cast spends the action and, levelled, a slot; a spell that begins
+  Concentration is passed over while what the caster concentrates on still holds a creature that is not down, and is
+  worth half to a caster under two fifths of its Hit Points. Picking (TS `pickPolicy`, `nextPick`): the next pick is
+  the creature in reach nearest to dropping once the darts aimed at it strike (any again for darts; for creatures each
+  once, and none any caster's Bless already holds), and once all would drop the one with least to spare; with no one
+  to add it casts, else turns back. The stabilising rule treats a cast as any action. `Reckoning.Free` leaves out a
+  spell with darts that spends a slot. D20c's `PartySpellTest` now uses a cleric knowing Guiding Bolt as its only
+  levelled spell, as D20c's oracle did; Guiding Bolt's own worth still lacks its Advantage rider (D20c's deviation).
+  The six all-policy replays and the six party replays pass unchanged.
+- Earlier slices' tests changed: the cleric fixture knows Bless before its attack spell and the wizard Magic Missile at
+  level 1, as the pregens answer them, so `AttackChoiceTest` (three tests renamed) and `DrinkOfferedTest` list those
+  options; `SpellTest`, `SpellUpcastTest` and `SrdSpells` build spell attacks through `spellAttack`, and a short range
+  now reads "A spell reaches at least 5 feet"; `ChooseCharacterTest` and `ReplayFixture` name the new frames and
+  events. The replays and `ReplayShareTest` pass unchanged.
+- Tests: 126 new in `MagicMissileOfferTest` (11), `BlessOfferTest` (4), `PickTargetsTest` (22),
+  `PickTargetsSamenessTest` (6), `MagicMissileCastTest` (14), `BlessCastTest` (8), `BlessedRollTest` (9),
+  `ThreatDartsTest` (6), `SpellAutomaticTest` (15), `ConcentrationTest` (7) and `PartyCastTest` (24). The weakest foe
+  for `all` is tested first in the order (equals), last (two goblins), past a charmer and past Total Cover; a dart at a downed target with the first standing foe not the weakest.
+- Mutation: 55 mutants against those classes, `AttackChoiceTest` and `DrinkOfferedTest`, plus the control (D22's shop
+  refusing an item at exactly the gold left, which only D22's tests may kill): all 55 killed, three after new tests (a
+  dart at a downed goblin among three, a bonus to saves alone on an attack roll, a bonus to attacks alone on a save),
+  and three on value equality by `PickTargetsSamenessTest`; the control survives. Then 18 on the party's casting
+  against `PartyCastTest`, `PickTargetsTest`, `PartySpellTest`, `ThreatDartsTest` and the policy replays, all killed,
+  four after new tests (no one left to bless, Bless on an ally weaker than half an average foe, a Bless held only by a
+  downed ally).
+
+Owed by later slices (from D21b):
+- D21c: saves, aim-area and Sleep, who an area catches past cover and walls (and `walledApart` for any spell), `heal`,
+  `tempHp`, `applyCondition`, the rest of Concentration (above), Healing Word with the `slotSpent` mark and one slot a
+  turn (`castLeveled` with Quickened Spell, whenever it plays; `castAction` as D16b left it). Every item D21a owed to
+  plain "D21" other than Bless is D21c's: effects ending as a turn starts (D11, D13, D14), `concentrationDc` and
+  Concentration saves (D17), the rest of saving throws (D19c), Dodge's Advantage on Dexterity saves (D18), Mage
+  Armor's Armor Class and `spellMod` (D9b), riders and modifier effects such as Shield (D16b, D17), with Shield turning
+  Magic Missile aside, `immuneToCondition`'s producers (D13), the threat of save and area damage (D20b), a spell's gold
+  cost (D12, D22) if one of its spells costs gold, and D10's `Damaged` ending the effects that end on damage.
+- D20c's leftovers, now D21c's: a healer keeping its last slot (TS `lastSlot`, once a healing spell is known), and
+  Guiding Bolt's Advantage rider in its worth (`effectWorth` for a modifier on a foe). (A companion choosing a spell, a
+  slot and its targets, which D21a owed D20c, is played here, above.)
+- Still owed from D21a and D9b, not reached by D21b's two spells, now D21c's: Guiding Bolt's Advantage on the next
+  attack at its target, Acid Arrow's 2d4 at the end of the target's next turn and its half damage on a miss, and
+  Healing Word keeping a turn open (D17b and D24a's hand-on).
+
+Deviations (D21c as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles `oracle-dnd-d21c.ts`/`.out` and
+`oracle-dnd-d21c-policy.ts`/`.out`, with `oracle-dnd-d21c-realcleric.ts`/`.out` (D21b's policy cases with the real
+cleric) run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d21c.py` with `mutants-d21c-b*.json`,
+output `mutate-dnd-d21c.out`):
+- Split by content, not by mechanism as first suggested: areas play only for Sleep, which also needs `applyCondition`
+  with a repeated save, a second failure, being shaken awake, `endsOnDamage` and Concentration, so all of that is
+  D21d's. D21c plays the cleric pregen's other spells: Sacred Flame (a save), Cure Wounds and Healing Word (`heal`,
+  Healing Word a Bonus Action), Guiding Bolt's rider, the turn's one slot, and the party's healer.
+- Not built (rule 5), for the coordinator: half and full damage on a save and one damage roll shared by several
+  targets (TS `scaled`, `rollSharedDamage`; half and the one roll since built by D24e). No played content reaches them: the pregens' spells through level 3 save
+  only in Sacred Flame (one foe, nothing on a success) and Sleep (no damage), and the shipped monsters make no save
+  attacks. `Resolution.Save` therefore deals its damage on a failure and none on a success. Nor `tempHp` (no pregen spell
+  through level 3 gives Temporary Hit Points, so D10's `endsWithTempHp` still has no producer), nor the `castAction` and
+  `castLeveled` marks (their readers, Battle Magic and Quickened Spell, are not modelled).
+- TS's `saveRolled` is D19c's `RollReported` with `Against.Save`; no new event.
+- Model: `Spell.castingTime` (`CastingTime.Action`, `BonusAction`); `Spell.Side` and `Spell.Targets` move up from
+  `Automatic`, as a save spell strikes too; `Resolution.Save` (ability, dice, type, a cantrip's upgrade);
+  `Automatic.healing` (`Healing`: dice plus the caster's spellcasting modifier, and dice of the same die for each higher
+  slot level; a creature spell gives bonuses or healing, never both); `Attack.onHit` (`OnHit.OpenToTheNextAttack`, an
+  enum as `spellcasting` cannot see `state`'s `Modifier`); `Character.spellModifier` made public, read through
+  `Actor.spellModifier`. `rollSave` takes the target's cover, added to a Dexterity save only (TS `rollSave`'s `cover`).
+- The offer (TS `turnOptions`): a spell striking one creature is a click on each creature in reach (TS `count === 1`),
+  for each slot as before; Sacred Flame at each foe in reach, the healing spells at each of the caster's side in reach,
+  the dying included and the dead not. A spell is offered while the part of the turn its casting time spends is left.
+- Casting (TS `castAction`, `payCosts`): the part of the turn, the slot, then in a fight the turn's `slotSpent` mark, then
+  the caster's hiding given away. The mark is written for every slot spent, spell attacks and Bless and Magic Missile
+  too (their tests now expect it). While it is set no levelled spell can be cast, offered or counted in the threat (TS
+  `canAfford`, whose threat keeps the turn's marks). Sacred Flame rolls its damage at the caster's tier first, whether
+  or not it lands, then the target saves against the spell save DC, a Dexterity save with its cover from the caster:
+  Sacred Flame's text ignores Half and Three-Quarters Cover, but its content says nothing of it and TS adds the cover, so
+  it is added here too. Healing (TS leaf `heal`): the dice and the caster's modifier, capped at the room left under the
+  maximum (a dying creature's from 0), reported even when 0; nothing, and no dice, on a creature that can't heal. The
+  healed amount is kept at 0 or more (TS could report less with a negative modifier; `Healed` can't be negative).
+- The turn goes on after acting while a spell can be cast now (TS `runAfterAction`'s `canAfford` over every action), so
+  Healing Word keeps a turn open after the action, unless the turn's slot is spent or none is left.
+- Guiding Bolt's hit leaves `OpenToTheNextAttack` on its target, from the spell, until the end of the caster's next
+  turn, after the damage (and after a defeat it causes); the next attack spends it as Help's opening is spent.
+- Threat (D20b's owed part, TS `expectedDamage`'s save case): a save spell counts its tier's average as the foe takes it,
+  times the chance the save fails, `(21 + save bonus - DC) / 20` kept to 0..1 (every time when sure), over the foes
+  weighed. The real cleric with both slots spent now threatens Sacred Flame's 2.25, not the mace's 2.12625.
+- Party policy (D20c's leftovers; TS `partyChoice`, `worth.ts`): the action and the Bonus Action are planned together,
+  the two pairs compared with the first winning a tie, the action taken first when it spends the slot. A healer with one
+  slot left (TS `lastSlot`: any levelled healing spell known) spends it only on healing. A slot is still spent only on a
+  fresh turn, so a cleric with its action spent passes rather than cast Healing Word, as TS does. Healing is worth, on
+  one down, the greater of its round and half an average foe's, twice for the player; on one standing, what it keeps it
+  standing through at the average heal (dice at `(sides + 1) / 2` and the caster's modifier). Sacred Flame is worth the
+  share of the foe's Hit Points it likely takes. Guiding Bolt adds its rider (TS `effectWorth` for `advantage` on
+  `attacksAgainst`): its hit chance times 0.15 of the greater of the target's round and an average foe's, over the
+  fight's likely rounds, nothing where the caster's own bolt already holds the target. Left out as unreachable or
+  equivalent: TS `healWorth`'s guards for the dead and for no healing (no dead creature is offered healing, and every
+  heal is positive) and `partyChoice`'s branch for a turn not fresh (such a turn offers only one of its two halves, so
+  the plans pick the same).
+- Earlier slices' tests changed: `clericPregen` knows Sacred Flame (a `cantrips` parameter) and Bless, Cure Wounds,
+  Healing Word and Guiding Bolt, as the pregen answers them (its other cantrips don't play). `PartySpellTest` moved to
+  that real pregen with TS's real answers (`oracle-dnd-d21c-policy.out` R1 to R5b, W1 to W3b): fresh it blesses, with
+  its Bonus Action spent or at a goblin on 3 it casts Sacred Flame, hurt it casts Cure Wounds before the potion, the
+  bolt is worth 0.8056237071093753 (0.9751145301562503 pressed, 1.2033346668750002 with a level 2 slot, as TS with
+  Channel Divinity spent, which is not modelled), and the pressed level 3 cleric heals itself with a level 2 slot.
+  `PartyCastTest`'s three Bless choices for a shaky or downed-held caster use a cleric knowing only Bless and Guiding
+  Bolt, as D21b's oracle did (`aClericKnowingOnlyBlessAndGuidingBolt`); its other values move to the real cleric
+  (`oracle-dnd-d21c-realcleric.out`), with three new tests for what the real cleric does there (it heals). Also
+  `PartyHealingTest`'s potion worth, `ThreatSlotsTest`, `AttackChoiceTest`'s cleric offers (and `GuidingBoltRiderTest`'s
+  mace hit of 5 is the oracle's), the slot mark in
+  `BlessCastTest`, `MagicMissileCastTest` and `SpellSlotCastTest`, and `SpellAutomaticTest`'s messages. Every replay,
+  six of them the cleric's, passes unchanged.
+- Dodge's Advantage on Dexterity saves (D18's owed item) plays here: Sacred Flame's save goes through `rollSave`, which
+  already gives it; `SacredFlameTest` checks both d20s are drawn after the d8, the higher first or last.
+- Tests: 74 new in `SacredFlameTest` (10), `HealingSpellOfferTest` (10), `HealingSpellCastTest` (11),
+  `HealingWordTurnTest` (3), `GuidingBoltRiderTest` (3), `PartyHealTest` (15), `SaveCoverTest` (4), `SpellHealingTest`
+  (6), `SpellSaveTest` (4), and in `PartySpellTest` (4), `PartyCastTest` (3) and `ThreatSlotsTest` (1). Each any/first
+  question has its deciding element first and later: the bolt's own opening alone and behind the cleric's Help, and the
+  healing spell before and after Guiding Bolt in what a cleric knows; the last slot at level 1 and as a level 2 slot.
+- Mutation: 49 mutants against those classes and the changed earlier ones, plus the control (D22's shop refusing an
+  item at exactly the gold left): 42 of the first 44 killed at once, and the two survivors (the rider's worth where the
+  bolt already holds the target, a heal's average die) killed by new tests (`PartySpellTest`'s goblins its own and
+  another's bolt opened, `PartyHealTest`'s Healing Word worth on the player at 2); then 5 more on the rider's source and
+  position and on the last slot's count and healer, all killed; the control survives.
+
+Owed by later slices (from D21c):
+- D21d, as listed above, with Sleep's edges (creatures that don't sleep), `walledApart` for any spell, Shield turning
+  Magic Missile aside, effects ending as a turn starts and a spell's duration running out (D11, D13, D14),
+  `concentrationDc` and the Concentration save (D17), the rest of saving throws (Sleep's Wisdom saves and their
+  repeats; D19c's plain path and Sacred Flame's are built), `immuneToCondition`'s producers (D13), and the threat and
+  worth of area spells.
+- Still unreached: a spell's gold cost turned into `Coins` (D12, D22), as no pregen spell through level 3 costs gold.
+- D24e: half damage on a save and one damage roll for every target (built there). Whichever slice first plays them:
+  full damage on a save; `tempHp` and D10's `endsWithTempHp`; the `castAction` and `castLeveled` marks (Battle Magic, Quickened Spell);
+  Ray of Frost's slow, Spare the Dying (`stabilize`), Guidance (a bonus to checks) and Light (a zone, D28); a healing
+  worth for raising the dead.
+- D24c: Channel Divinity in the cleric's threat and choices (the level 3 oracle cases spend it to match).
+
+Deviations (D21d as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles `oracle-dnd-d21d.ts`/`.out`,
+`oracle-dnd-d21d-offers.ts`/`.out` and `oracle-dnd-d21d-policy.ts`/`.out` run from the worktree with
+`RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d21d.py` with `mutants-d21d-c*.json`, output `mutate-dnd-d21d.out`):
+- Scope: Sleep with its area and its condition, the rest of Concentration, Bless's minute, and the party's worth of
+  Sleep. Mage Armor, Shield and Acid Arrow's rider are split off to D21e. The wizard pregen fixture now knows Sleep
+  (`wizardPregen`), so its offers gain `spell:srd52:spell/sleep|aim` after Magic Missile and before Acid Arrow
+  (`AttackChoiceTest`, `DrinkOfferedTest`, `MagicMissileOfferTest`, from `oracle-dnd-d21d-offers.out`).
+- Model: `Spell.concentration` (the most minutes a spell held with Concentration lasts; Bless and Sleep 1, required
+  exactly when what it leaves lasts). `Resolution.Save` now holds `onFail` (`OnFail.Damages`, Sacred Flame's dice;
+  `OnFail.Afflicts(condition, worse)`, Sleep's) and an optional `area` (`Save.Sphere(radius)`). `ActiveEffect` gains
+  `runsOut` (`RunsOut(actor, round)`, TS `lasts` with `at: start`, the only kind a played spell makes),
+  `endsOnDamage`, `shaken` (TS `shake`) and `repeats` (`RepeatedSave(ability, dc, worse)`, TS `repeatSave` with
+  `secondFailure`, which Sleep always has together). No new event: TS `saveRolled` is `RollReported` with
+  `Against.Save`, and the repeat save, waking and the worse condition are `EffectEnded` and `EffectAdded`.
+- Durations (TS `lastsFor`, `expiredEvents` at a turn's start): ten rounds a minute, running out as the caster's turn
+  in that round starts, or as any later round starts once its turn was passed over. TS names the creature whose turn
+  it is rather than the caster; they are the same for every cast played (no reaction casts yet). The fold of
+  `TurnAdvanced` ends them as it ends the other durations, rather than with `EffectEnded` events. Bless's effects now
+  carry it (`blessedBy`'s default, `BlessCastTest`); Concentration is kept once they run out, as TS keeps it.
+- Areas (TS `turnOptions`' area branch, `aimFrame`, `runAimArea`, `aimsFor`, `caughtBy`, `aimScore`, `describeCaught`,
+  `resolveTargets`' area branch): offered as `|aim` while the slot and the action are left and a foe is in reach, as
+  any spell aimed at foes; then `DndFrame.AimingArea` asks (`AimArea`, a `DndResume`) every square within range on the
+  map, row by row, the squares catching the most foes the party knows of first (the fog: an unseen foe is neither
+  named nor counted), labelled "F2: catches g1 and g2" or "catches nobody", and back. The answer runs
+  `DndFrame.CastInArea`. Creatures are named by id, as D21b's picks are. The policy (TS's aim answer) takes the first
+  square that catches a foe, else back. Left out as unreachable: a caster with no square (TS aims at the whole side),
+  areas aimed by direction, the caster's own side (Sleep's `choice` catches only foes), the score of a downed foe
+  (a foe at 0 Hit Points is dead and out of the pool) and Total Cover from the sphere's centre (a sphere of 5 feet
+  reaches only the squares beside its centre, which no wall square can cover wholly; a goblin walled off from the
+  caster is still caught, as in TS). `walledApart` needs zones, sealed creatures or winds, none played.
+- Casting Sleep (TS `castAction`, the save branch of `resolveAction`, leaf `applyCondition`): the action, the slot, the
+  turn's slot mark and hiding given away; Concentration ended if any and begun on Sleep; then each foe caught, alive and
+  within 5 feet of the square in the Initiative order, seen or not, makes its Wisdom save (cover added to Dexterity
+  only, so none); a failure leaves Incapacitated, while concentrating and a minute at most, ended by damage or a shake,
+  saved against again. Not modelled, none reachable: the creature types that never sleep (no shipped monster is an elf,
+  construct or undead), condition immunities, Legendary Resistance and the other rescues of a save.
+- Afflictions (TS `runFinishTurn`'s repeated saves, `shakeable`, `shakeEvents`, the Damaged reducer): at the end of
+  its turn the sleeper saves again (`savedAgain`, before `TurnAdvanced`): a success ends Sleep's effects on it, a
+  failure ends them and adds Unconscious with no `runsOut` and no more saves, ended by Concentration, damage or a shake
+  as before (TS's worse effect keeps `endsOnDamage` from `secondFailure` and `shake` from the first; Sleep has both).
+  TS's guards for a creature down, a fresh effect (`FRESH`), several effects of one source and a worse condition it is
+  immune to are left out: an enemy down is dead, Sleep is cast on the wizard's turn, a recast ends the old one first,
+  and no goblin is immune. Any damage above 0 ends the effects that end on damage (the fold of `Damaged`). With its
+  action a creature may shake an ally within 5 feet held by such an effect (`TurnChoice.Shake`, "Shake g1 out of it",
+  offered after Dodge as TS does), ending each such effect. No policy chooses it: TS's monster policy shoots or
+  strikes instead (oracle K4), and no foe can put the party to sleep.
+- Concentration (TS `concentrationFrame`, `runConcentrationSave`, `concentrationDc`): a hit that hurts a concentrating
+  creature is followed by `DndFrame.ConcentrationSave` (DC half the damage dealt, rounded down, 10 to 30), before the
+  hit's mastery and the look at the fight. The damage is what the party member takes after the difficulty's share, as
+  TS's `dealt`; no shipped hit gets past the floor of 10 either way, so no test tells them apart. A creature down by then loses it with no roll; else a Constitution save,
+  Bless's die added, loses it on a failure. Only `ApplyHit` raises it: only the party concentrates, and nothing else
+  hurts the party (no foe casts, darts and Sacred Flame strike foes, masteries are the party's). Left out: Mage
+  Slayer's Disadvantage, Boon of the Iron Mind, War Caster and the Ring of Dedicated Focus. Losing Concentration to a
+  condition (TS `focusLost`) has no producer: nothing the foes do Incapacitates the party.
+- Party (TS `worth`'s `AIM_AREA` branch, `worthOn`'s save case, `effectWorth`'s `applyCondition`, `saveChance`): Sleep
+  is worth, aimed as the policy aims it, for each foe caught the chance its save fails times 0.9 of the greater of its
+  round and a quarter of an average foe's, lasting a round (it ends on damage) over the fight's likely rounds; nothing
+  on a foe already Incapacitated by name (an Unconscious one still counts, as TS's `hasCondition` reads the name), less
+  the slot's price. `saveChance` is now shared with the threat of a save. It begins Concentration, so it is not weighed
+  while what the caster concentrates on holds a foe up (`concentrates` now reads `Spell.concentration`). Its threat is
+  0, as TS counts only damage. Every oracle case has Magic Missile beat it (2.598 against 2.235 for three goblins in a
+  row). Not built, unreachable: Magic Resistance's Advantage on the save, and a harmful area catching friends.
+- Not built (rule 5), for the coordinator: half and full damage on a save and one damage roll shared by several
+  targets (half and the one roll since built by D24e), `tempHp` and `endsWithTempHp`, and the `castAction` and `castLeveled` marks. No shipped monster makes a
+  save attack (the adventures field only goblin warriors and commoners), no pregen spell through level 3 deals save
+  damage to several or gives Temporary Hit Points (Aid raises the maximum), and the marks' readers (Battle Magic,
+  Quickened Spell) are not modelled.
+- Tests: 63 new in `SleepCastTest` (8), `SleepAimTest` (11), `SleepingTest` (19), `ConcentrationSaveTest` (12) and
+  `PartySleepTest` (13), and the offers in three earlier tests; `wizardPregen` takes the `levelled` spells it knows. The
+  aim is tested with the best square first and the dead and unseen goblins left out; the worth with the goblin already
+  asleep first, in the middle and last, and a harmless goblin second; Sleep among a goblin's effects first and last
+  (Prone before it) for the shake, waking and the save at the end of its turn; Concentration held and let go for a
+  wizard knowing only Sleep, which casts it on three goblins in a row (`oracle-dnd-d21d-policy.out` S13 to S15).
+- Mutation, counted by D21d's five classes and the four earlier ones it changed (`AttackChoiceTest`,
+  `DrinkOfferedTest`, `MagicMissileOfferTest`, `BlessCastTest`) only: 51 mutants and the control (D22's shop refusing
+  an item at exactly the gold left), which survives. An earlier run found two survivors that showed unreachable code,
+  removed (a downed foe's score and worth: a foe at 0 Hit Points is dead and out of the pool), and four killed by new
+  tests (shaking an awake ally, a shake ending only Sleep, the frames after a hit on a creature not concentrating, a
+  harmless goblin's quarter of an average foe). On the final run 48 are killed, one that no longer applied was rewritten
+  and killed, and Concentration not read by the party's policy was killed by the wizard knowing only Sleep. One is
+  explained: a save raised on 0 damage, as a hit always hurts a concentrating party member.
+
+Owed by later slices (from D21d):
+- D21e: Mage Armor (an Armor Class of 13 and the Dexterity modifier while unarmoured, 8 hours) and its worth; Shield as
+  a reaction to being hit, +5 Armor Class until the caster's next turn starts, taken unasked as the player's other
+  reactions are, and its worth; Acid Arrow's 2d4 at the end of the target's next turn and its half damage on a miss;
+  Shield of Faith and Aid, and the wizard's Comprehend Languages, if the pregens' level-ups learn them by then (D25).
+- Still unreached, whichever slice first plays them: Sleep's creature types that never sleep, condition immunities
+  (D13's `immuneToCondition`), Total Cover inside an area larger than 5 feet, the turn's creature rather than the caster
+  in `runsOut` (a reaction cast), Concentration lost to a condition (`focusLost`), and the items above.
+
+Deviations (D21e as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles `oracle-dnd-d21e.ts`/`.out` and
+`oracle-dnd-d21e-policy.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d21e.py` with
+`mutants-d21e-*.json`, output `mutate-dnd-d21e.out`):
+- Scope: Mage Armor, Shield and Acid Arrow's rider, with the party's worth of each. The wizard pregen fixture now knows
+  Magic Missile, Shield, Sleep and Mage Armor (`WIZARD_LEVELLED`, the pregen's order), so its offers gain
+  `spell:srd52:spell/mage-armor|player` after Sleep (`AttackChoiceTest` (two, one renamed), `DrinkOfferedTest`,
+  `MagicMissileOfferTest`). No wizard is in any replay, and every replay and policy test passes unchanged. Shield of
+  Faith, Aid and Comprehend Languages stay with D25, as no pregen fixture learns them yet.
+- Model: `Spell.CastingTime.Reaction`; `Resolution.Automatic.ward` (`Ward.BaseArmorClass(base)`, 10 or more, Mage
+  Armor's 13; `Ward.RaisedArmorClass(bonus)`, 1 or more, Shield's 5), creatures struck without darts given exactly one
+  of bonuses, healing or a ward; `Resolution.Attack.onHit` is now sealed (`OpenToTheNextAttack`,
+  `DamageAtItsTurnEnd(dice, type)`) and `Attack.halvesOnAMiss`; `Spell.laterDamageWith(slot)` adds the upcast dice to
+  the later damage as to the hit (TS `scaling.ts`'s `lingeringDamage`). Modifiers `ArmorClassBase`, `ArmorClassBonus`
+  and `DamageAtTurnEnd(dice, type)`; `ActiveEffect.modifier`. Frames `TurnEndDamage(actor, source)` and `FinishTurn`;
+  `ApplyMiss` carries the slot. `equipment.armorClass` takes the unarmoured base (10 by default).
+- Armor Class (TS `bestAc`): a character wearing no armour takes the better of its own and each base an effect gives
+  (13 plus Dexterity, the shield's bonus as ever); in armour the base is ignored (the rogue in leather keeps 14); then
+  each raise is added. TS adds a raise once per source; no source played leaves two raises on one creature (a second
+  Shield needs a Reaction the first's turn gives back only as it ends), so the sum is plain (its mutant was equivalent).
+  The attack roll, the threat and the gear policy all read it, so foes' threat and every worth follow a ward (TS too).
+- Mage Armor (TS `castAction`, leaf `modifier`): offered and cast as Cure Wounds is, a touch at each of the caster's side
+  in reach, the dying included, armoured or already warded or not (TS checks neither), no higher slot offered. It
+  spends the action, the slot and the turn's slot mark, gives the caster's hiding away, begins no Concentration (a Sleep
+  held stays held), and leaves `ArmorClassBase(13)` lasting until ended. TS writes 8 hours (round + 4800) and its fight's
+  end clears a friend's long spell; the fight ends long before, and the fold of the fight's end clears it here, so no
+  `runsOut` is written. TS's `castAction` and `castLeveled` marks stay unwritten as before.
+- Shield (TS `reactionFor`, `runAfterReaction`, `recheckHit`): when an attack roll hits a creature that knows a spell
+  cast with the Reaction raising its Armor Class, with its Reaction, a slot of any level and no Incapacitating condition,
+  not on a Critical Hit, and the total (the report's, against the Armor Class with cover) is below that Armor Class
+  and the raise, it is cast: the Reaction, the lowest slot left (a level 2 one once level 1 is spent), then
+  `ArmorClassBonus(5)` until the caster's next turn starts. The turn's slot mark neither stops it nor is written (TS
+  `canAfford` checks the mark only for a spell cast on its user's own turn), and no hiding is given away. The roll stays
+  reported as a hit, and the attack then misses: what a miss sets off follows (nothing for a goblin's), no damage die
+  is drawn. Deliberate difference, as the plan said: TS asks the player (`dnd5.5e:reaction:player`, "Take the hit");
+  here it is taken unasked whenever it turns the hit, which is what TS's policy answers for a companion and a bot, so
+  companions match TS exactly. TS's `isDown` guard is left out: an attack at a creature down goes to the first foe
+  still standing, so no warded creature is ever down. Shield turning Magic Missile aside: no foe casts it. Shield has
+  no worth: TS gives a reaction none, and its policy always takes it. Its targets (one of the caster's side within 5
+  feet, TS `self`) are never read, as a spell cast with the Reaction is never offered on a turn; it wards its caster.
+  It writes no `runsOut` (it lasts until the caster's next turn starts), so D21d's item about the turn's creature in
+  `runsOut` for a reaction cast stays unreached.
+- D18b's owed item (TS `movement.ts`): a creature that knows a spell cast with the Reaction makes no Opportunity Attack
+  with a bare Unarmed Strike (the wizard with nothing to hand), whether or not it has a slot left, as TS.
+- Acid Arrow's hit (TS `onHit` modifier `lingeringDamage`): after the damage, even a defeat, it leaves
+  `DamageAtTurnEnd(2d4 Acid)` (3d4 with a level 3 slot), never doubled by a Critical Hit, until the end of the caster's
+  next turn. Its miss (TS `runApplyMiss`, `missDamage: half`): half the slot's dice all told, rounded down, through
+  `ApplyMiss` as Potent Cantrip's; a miss kept after Heroic Inspiration is offered deals nothing, as TS.
+- Turn's end (TS `endOfTurn`, `lingeringFrames`, `runLingeringTick`): for a creature not dead, one `TurnEndDamage` frame
+  for each source of such damage on it, then `FinishTurn` (the repeated saves, the turn passing and the stand-off, as
+  `EndTurn` did). A tick rolls the dice, deals them as any damage, ends every effect from that source on the creature,
+  then looks at the fight: a goblin dropped by its acid with another standing lets the turn pass; the last one dropped
+  ends the fight and no turn passes. The acid comes before the repeated save, so a sleeper's acid wakes it first (an
+  acid-immune sleeper loses the acid unhurt and then saves). Left out: TS's save against a tick, `near`, the caster's
+  mastered dice and the Concentration save after one (only foes take acid; no foe concentrates), a tick on a creature
+  dead by then (the frame is queued only for a creature alive, and only one source plays).
+- Party (TS `worth.ts`): Acid Arrow's rider is worth its hit chance times what three quarters of the later dice's
+  average, as the target takes it, are as a share of its Hit Points (TS `modifierWorth` `lingeringDamage` with a span of
+  one round); nothing where the caster's own acid already burns it, but counted where another's does. The threat and
+  likely damage ignore the rider and the half on a miss, as TS. Mage Armor is worth a twentieth of an average foe's
+  round (TS `acFormula`, lasting the fight), nothing where the caster's own already holds the creature, less the slot's
+  price; never worth the slot in any oracle case (-0.583 for a level 1 wizard before a goblin), so the companion still
+  casts Magic Missile. A ward raised with the Reaction is never weighed (it is never offered on a turn).
+- Tests: 79 new in `MageArmorOfferTest` (8), `MageArmorCastTest` (9), `ShieldReactionTest` (17), `ShieldWardTest` (5),
+  `AcidArrowHitTest` (4), `AcidArrowMissTest` (5), `AcidArrowTurnEndTest` (8), `PartyWardTest` (6), `PartyAcidTest` (8),
+  `SpellWardTest` (7) and `OpportunityAttackerTest` (2); `SpellAutomaticTest` (one renamed) and `SpellHealingTest` take
+  the new message; `MADE_UP_GOBLINS` gains an acid-immune goblin. The reaction's edges: a total of 12 (the Armor Class),
+  14, 16 and 17 (five above), a Critical Hit below 17 (a goblin worn out by Exhaustion), the Reaction, slots, the slot
+  mark and Incapacitated, cover added, and a hit redirected from a downed ally.
+- Mutation, counted by D21e's own classes and the earlier ones it changed: 58 mutants and the control (D22's shop
+  refusing an item at exactly the gold left), which survives. 53 killed, six after new tests (the worn-out goblin's
+  Critical Hit, the rogue in leather, half cover, the redirected hit, the acid-immune sleeper and the dead goblin's turn);
+  two equivalent (a base replacing a better Armor Class, never better unarmoured; the last reaction spell first, as the
+  wizard knows one); three showed unreachable code, removed (Shield's `isDown`, a tick's second dead check, the raise
+  once per source). Taken before the fast-forward to D24e (d793c2a8); the five in the files that merge touched (the
+  half on a miss three times, the ward's cast twice) were run again after it, all killed, the control surviving.
+  `PotentCantrip.kt` is now `HalfDamage.kt`, holding D24e's half on a save beside the half on a miss.
+
+Owed by later slices (from D21e):
+- D25: Shield of Faith, Aid and Comprehend Languages once the pregens' level-ups learn them; the `castAction` and
+  `castLeveled` marks as before.
+- Whichever slice first plays them: asking the player before a reaction (S11 or a decision, as TS does for Shield);
+  Shield turning Magic Missile aside; two casters' acid or raises on one creature; a save, `near` or mastered dice on
+  damage at a turn's end, and the Concentration save after it; Mage Armor's 8 hours outside a fight.
 
 **D22. Treasure, gear, potions and the shop.** Size M.
 Scope: the `treasure` effect and the gear decision after it (equip, stow), drinking a potion in and out of a
@@ -1671,6 +3385,87 @@ Note: the Ring of Protection in the rearguard loot needs attunement to matter. A
 until then the ring is found and carried and does nothing — record as an owed item, and check with the oracle
 that TS also needs an attune step before it counts (it does: `canAttune`).
 
+Deviations (D22 as built, on lane 2; oracle `oracle-dnd-d22.ts`, its sections named below):
+- Built: `equipment.Item(name, cost?, healing?)` with `resale` (half the cost rounded down, null at nothing);
+  `Rulebook.of` takes every item (`items`, empty unless given) and answers `item(id)`; `treasure.Coins` gains `times`,
+  ordering and `toString` as TS's `coins` ("12 gp, 5 sp", "0 gp"); package `shop`: `Merchant` (a non-blank name, the
+  key what was sold is kept under) and `Shop(merchant, stock, discount 0..100)` with `Shop.Stock(item, price?,
+  quantity >= 1?)` and `priceOf` (stock price else the item's cost, less the discount, rounded half up, in `Long`);
+  effects `Treasure(gold, items, goldEach)`, `SpendGold`, `VisitShop` (the plan's `Shop`, renamed so it does not
+  shadow the class) and `Drink`; predicate `HasGold`; frames `GearStep(step, gold, items)`, `Equip`, `CarryOn`,
+  `ShopStep(step, shop)`, `Buy`, `Sell`, `LeaveShop`; resumes `GearChoice` and `ShopChoice`; events `Traded` and
+  `ItemUsed`; `DndState.shopBought`; `TurnChoice.Drink`; `Amount.doubledAverage`.
+- The fight's loot (D14b's owed gear step) is followed by the gear step: `fightOver` now returns the whole result,
+  the `TreasureFound` and next the `GearStep`, as TS's `checkCombatEnd` calls `treasure` ("a won fight's loot").
+- Deliberate differences from TS:
+  - One flat `Item`, not the plan's `Item.Gear` beside a magic item: the shipped Potion of Healing is a `magicItem`
+    with a cost and healing, and nothing this slice reads tells gear from a magic item. The plan's edge case "a
+    discount applies to non-magic items only" is not TS: the merchant's `discount` takes off every price, the potion's
+    too ("buy prices": 2.5 gp at 20% off is 2 gp); only the party's own discount (TS `partyDiscount`, `shopDiscount`
+    passives such as Crafter) spares magic items, and no shipped content has one, so it is not modelled. "A magic item
+    cannot be sold" is "an item with no cost fetches nothing" (`sellPriceCp`), which `resale` keeps.
+  - A stock price is `Coins`. TS takes gold pieces as a float and rounds `price * 100` (0.005 gp is 1 copper, 12.345
+    gp is 1235): that conversion is the content adapter's.
+  - The gear step after a find offers only `equip:`, as TS's `found` step does (it never offers `stow:` nor
+    attunement). Stowing and the gear step with nothing found are read only by the sheet (S10) and the short rest's
+    gear option: D23.
+  - Fractional gold: `spendGold` and `hasGold` take whole gold pieces from 1 (zod `int().min(1)`), and every purse
+    TS can reach sits on the copper grid, where its `round(x * 100) / 100` is exact ("gold folded": 9.99 gp sells for
+    1 copper to 10 gp and buys for 999 copper to 0.01 gp; 123456.78 gp less 100000 is 23456.78). So D12's and D13's
+    owed rounding for a scene's fare does not arise and is closed; `Coins` cannot hold an off-grid amount. D21's
+    costs (`combat/effects/costs.ts`) stay owed. `SpendGold` and `HasGold` take any amount above none, as `Coins`;
+    whole gold pieces are the adapter's to give.
+  - The policy leaves a shop. TS's bot never asks its policy at a shop: a shop decision is not among its `tactical`
+    ones, so the bot picks an option at random (`engine/tools/bot.ts`). Asked directly, TS's `decidePolicy` falls
+    through to its turn policy and takes the last option ("policy": it sells the shield the fighter wears).
+  - Drinking in a fight emits `ItemUsed` with the healing, not through a `UseItem` frame: TS's frame exists so darts
+    and rolls that look the action up again find the item; a potion's events come out in the same order either way.
+  - A potion at full health is not offered (TS offers it hidden, for older saves; saves are a clean break). The turn
+    still waits on it, as TS's `runAfterAction` counts any affordable action: a wizard at full health with its
+    action spent and a potion at hand is asked, with only the end of its turn to choose ("a wizard's turn").
+  - The answer to a gear step is checked against the options offered by the decision (the kernel's `Decision`);
+    TS's `gearAnswer` does not check it (an `equip:` of a ring not offered still stows). The shop re-checks a
+    purchase or sale against what is on offer when it runs, as TS's `shopAnswer` does.
+- Order the potion comes in a turn's options: where it was come by among the weapons at hand, before the Unarmed
+  Strike and spells (TS lists a character's actions by its distinct items at hand, potions and weapons alike).
+  TS's Second Wind sits between them, which comes with D24a.
+- Tests: 143 new (`TradedTest` 8, `ItemUsedTest` 3, `CoinsToldTest` 1, `CoinsTimesTest` 6, `ItemTest` 4,
+  `MerchantTest` 3, `ShopPriceTest` 7, `ShopTest` 5, `TreasureTest` 10, `FoundGearTest` 12, `EquipTest` 8,
+  `GearPolicyTest` 17, `DrinkTest` 9, `DrinkOfferedTest` 8, `DrinkInFightTest` 10, `ShopWaresTest` 11, `TradingTest`
+  11, `PurseTest` 6, `LootGearTest` 4), all values from the oracle. The shared rulebook of the tests now has every
+  item (`SrdItems.catalogue`), so the rearguard replay plays its gear step; its log is unchanged.
+- Mutation (`mutate-dnd-d22.py`, outputs `mutate-dnd-d22-*.out`, the final run `-f1` to `-f3`): 81 mutants against
+  D22's 19 test classes, the control (D14b's stand-off rounds) surviving as it should, 79 killed, one equivalent. The
+  first run of the first 78 killed 71: one did not compile and was replaced, and of the five survivors four were
+  killed by tests added for them (gold for each member and an enemy character; the gear step's gold after
+  `goldEach`; gear in the pack from an earlier find; two dice that average more than one larger die). The equivalent
+  one: "a better weapon at a worse Armor Class" can't arise from one item put on, since armour never changes a
+  weapon's hit and a weapon never changes the Armor Class. The best weapon at hand is tested with the deciding weapon first, last and
+  weakest (mutants 78 to 80). Putting on a shield stows the shield worn, which with the one SRD shield can't be told
+  from keeping it.
+
+After review (D22, value equality): every frame and resume D22 adds compares by value, so a seed replayed twice gives
+equal logs: `GearChoice` and `ShopChoice` gain `equals` (the frames, `Shop` and the offers already had it).
+`SameAskedTwiceTest` (5): the same find's gear step and the same wares asked twice are equal, and the same answer is
+the same frame; another discount or another find is not. Each of the two `equals` removed fails it.
+
+Owed by later slices (from D22):
+- S10 (scene actions from the sheet): changing gear, drinking and the TS `changeGear` effect as sheet actions
+  (`sceneGearActions`); the `Drink` effect is built and is what the sheet will call.
+- D23: `stow:` and the gear step with nothing found (the short rest's gear option).
+- D36: attunement (the Ring of Protection is found and carried and does nothing; TS also needs the attune step
+  before its +1 counts, "the ring of protection": AC 19 carried, 20 attuned), curses that bind an item (`boundTo`,
+  which hides a sale and a stow), an item's pools rolled as it is found or bought (`gainRolls`).
+- `Item.Id` (owed by D12): still the kernel's `ContentId`. The rename touches `Actor.Inventory`, the events, the
+  encounter's loot and the pregens, files the combat lane edits at the same time: a decision for the coordinator,
+  once both lanes are integrated.
+- The party's own shop discount (`partyDiscount`, Crafter): with the slice that plays that feat's passive.
+- Tool checks and tool proficiency (passed on by D13): no shipped adventure has a tool check; D42 (tools).
+- Content checks of the items a treasure or a shop names (TS `checking loot`): the YAML adapter.
+- `Rulebook.of`'s `items` defaults to none so the rulebooks built before D22 stay as they were, but a rulebook with no
+  items fails the first gear step after a find or any shop (`itemNamed`): the YAML adapter, which gives every item,
+  or the integration drops the default.
+
 **D23. Rests.** Size M.
 Scope: which rests are on offer, a short rest (spending Hit Dice by decision, companions spending theirs), a long
 rest, what each gives back, and the hours that pass.
@@ -1685,16 +3480,428 @@ spent state; `tests/hit-points.test.ts` shipped cases.
 Edge cases: a hit die heals die + CON, at least 1; a long rest gives back half the hit dice (pin the rounding in
 the oracle); no rest in a fight; long rest heals to full and lowers exhaustion by one; the 24-hour wait label.
 
+Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`, its sections named below):
+- Built without the rest offer (S10's `rests` is not in the kernel yet): effects `ShortRest` and `LongRest`; frames
+  `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend`, `FinishRest(rest)`, and the gear step at
+  rest `GearAtRest(step)` with `Stow` (D22's owed `stow:`); resume `ShortRestChoice(die?, gear)`; events
+  `Rested(actor, rest, maxHp, spent)` and `RestFinished(rest, hours)`; `DndState.sinceLongRest`; package `rest` with
+  `Rest { Short(1 hour), Long(8) }`; `CharacterBuild.hitDice` (in the order the levels were taken); and the rest
+  policy (spend while it may, then change gear when a change makes the character better, then finish).
+- D12's owed typed resource keys: `Actor.Resource` is sealed, `HitDice`, `SpellSlot(level 1..9)` and `Pool(name)`,
+  parsed from the names the content gives (`hitDice`, `slot:N`, anything else); `of`, `parse` and `toString` keep
+  D12's names, so its tests stand. A `slot:0` or `slot:10` is a pool, as TS keys only ever name slots 1 to 9.
+- D22's gear step is now two moments under `DndFrame.ChoosingGear`: `GearStep` (a find) and `GearAtRest`.
+  `GearChoice` holds `GearChoice.Change.Equip` and `Stow`; `Equip` and `Stow` carry the moment they ask again. The
+  file `FoundGear.kt` became `Treasure.kt` and `ChangingGear.kt`. At rest each item offers putting on, then
+  stowing, item by item in the order first carried ("the gear step with nothing found").
+- Human Resourceful: a long rest gives each member a feature names Heroic Inspiration (TS `restInspiration`, the
+  `human-traits` feature every SRD pregen has: "finishing a rest", two `inspirationGranted`). `Species` gains its
+  `traits` (features, empty unless given), the build's passives take them first, as TS does, and
+  `Passive.InspirationAfterRest(rest)` is the self-only variant the human plays. D9b's two tests that list the
+  fighter's passives now start with it, and the shared `HUMAN` test species has the trait.
+- Deliberate differences from TS:
+  - The gear step at rest is told "Change your gear.": TS adds "You are attuned to N of 3 items.", which is D36's.
+  - What a rest gives back is a long rest's Hit Dice and spell slots; a feature's own uses come back by its resource
+    definition's recharges (TS `resourceDefs`, "recovered": Second Wind one on a short rest, all on a long one;
+    Arcane Recovery's slots on the wizard's short rest), which no Kotlin feature has yet: D24a (Second Wind), D24d
+    (Arcane Recovery). Pact Magic's short-rest slots: with the first Pact Magic class. Until then a short rest gives
+    nothing back and a pool stays spent through a long rest.
+  - The plan's "a long rest gives back half the hit dice" is not TS: the oracle gives back all ("recovered":
+    `hitDice` is cleared on a long rest).
+  - No `TimePassed`: its producers are a scene's hour (S10 `sceneEntered`) and the environment (D42), and what it
+    folds, a dead member's hours and effects that linger, has no reader yet. Effects that linger past a fight (D11's
+    owed `lingers`, D14b's) can't exist: every effect ends with the fight and nothing adds one outside it, so a rest
+    has none to end; the slice that brings an effect outlasting a fight brings `lingers` and what rests do to it.
+  - No rest in a fight and the 24-hour wait's label belong to the offer (S10); `sinceLongRest` is what the wait
+    will read ("hours since the last long rest").
+  - Not modelled, each with its slice: a Chef's meal, Sewer Plague's halved dice and a disease's hampered rest (D42),
+    regeneration over the hour, temporary Hit Points or inspiration for allies as a rest ends, Decanting's item,
+    Portent, familiars and companions found again (D26), shorter long rests (`restHours`, Trance), Memorize Spell's
+    swaps, a long rest's `keepHp` and `exhaustionFloor` (D42). No SRD pregen has any of them.
+- Tests: 68 new (`RestedTest` 6, `SinceLongRestTest` 2, `ResourceKindsTest` 5, `ShortRestStepTest` 13, `HitDieTest`
+  11, `CompanionsSpendTest` 8, `FinishRestTest` 5, `GearAtRestTest` 9, `RestPolicyTest` 6, and 3 in
+  `SameAskedTwiceTest`: the short rest and the gear at rest compare by value), every value from the oracle.
+- Mutation (`mutate-dnd-d23.py`, outputs `mutate-dnd-d23-*.out`): 56 mutants against D23's test classes, the control
+  (D22's resale rounding) surviving as it should, all 55 others killed. One survived the first run, the Hit Die
+  rolled always being the first: scripted dice can't tell a d8 from a d10, so a test on seeded dice was added.
+
+Owed by later slices (from D23):
+- S10: the rest offer (no rest in a fight, the 24-hour wait read from `sinceLongRest`), and the sheet's gear actions.
+- Feature recharges at rests (D24a Second Wind, D24d Arcane Recovery), and Pact Magic's short-rest slots.
+- `TimePassed`, lingering effects ended by rests, and a dead member's hours: their slices (S10, D42, the slice of the
+  first effect that outlasts a fight).
+- Spells or features that give a short rest's benefits (TS `shortRestFor`, `givenDice`): their slices.
+- D36 (from the other Mac's second review, item 10): a carried magic item that needs attunement and is not attuned (the
+  rearguard's Ring of Protection) changes the Short Rest. TS offers finish or gear and lets the character attune it;
+  Kotlin's `hasGearToPutOn` (`ChangingGear.kt`) counts only things to put on, so it skips the choice. Attuning at rest
+  comes with attunement.
+
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
-Action, Expertise, subclass), D24c cleric (Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
-casting, subclass). Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
+Action, Expertise, subclass), D24c cleric (Divine Order's Thaumaturge, Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
+casting, subclass), and D24e, a follow-up to D24c: half damage on a save, one damage roll for every target, Divine
+Spark's sparks at foes, and Preserve Life if it fits. Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
 those levels and the passive/leaf/modifier kinds they use.
 TS: `class-rules.ts`, `combat/strikes.ts` (`sneakDice`), `trait-rules.ts`, the matching `Passive` cases in
 `stats/character.ts` and `combat/attack/*`.
 Depends: D19 (fighter, rogue), D21 (cleric, wizard), D23 (recharges).
 Oracle: `tests/class-features.test.ts` (its non-book half), `tests/srd-classes.test.ts`, per-feature `settle` runs.
 Edge cases: per feature; always "once per turn", "recharges on", and "can't be used while" rules.
+Owed from D17 to D24b: Sneak Attack's dice on a hit (TS `extraFits` `advantageOrAlly`: Advantage, or an ally standing
+and not Incapacitated within 5 feet of the target and no Disadvantage; a Finesse or ranged weapon; once a turn), with
+class grants and the class scaling `sneakAttackD6` that the stopgap character `Numbers` of D17a lacks, and the rogue
+through a shipped fight replayed as D17b replays the cleric.
+
+Deviations (D24a as built, the fighter through level 3, on lane 2; oracle `oracle-dnd-d24a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24a.py`, final output `mutate-dnd-d24a-f.out`):
+- What srd52 grants the fighter at levels 1 to 3 and what each plays as: Fighting Style (the Defense feat answered, D9a),
+  Second Wind, Weapon Mastery (D19), Action Surge and Tactical Mind at 2, the subclass at 3, and the Champion's
+  Improved Critical (D16a) and Remarkable Athlete. Fighting Style, Weapon Mastery and the subclass feature itself grant
+  nothing a rule reads, so the test fixtures leave them out of the class's grants.
+- Built: `CharacterClass` gains its `grants` and `scaling` by level (`grantsAt`, `scalingAt`); `CharacterBuild` gains
+  `features` (each once, in the order first granted: the species' traits, the background's feat, then level by level the
+  class's grants at that class level, then the feats answered there and the subclass's features) and `scaling` (each key
+  as the last level taken that names it says, TS `{...scaling, ...levelData.scaling}`); `passives` are now the features'.
+  The character's `Numbers.scaling` reads the build's (D17a's stopgap gave none): the owed class scaling for Second Wind
+  and Action Surge. `Feature` gains `name`, `uses` (`Feature.Uses`: the `Pool`, a non-blank name shared with Tactical Mind,
+  the most as a formula, `Recharge` `One` or `All` by rest) and `activation` (`Feature.Activation`: `Cost` `BonusAction` or `Free`, `Effect` `Heal(amount)` or
+  `ExtraAction`); `Feature.Id` prints its content id. `TurnChoice.UseFeature` (option `feature:<id>:0|<user>`, labelled
+  with the name) and `system/FeatureUse.kt`. Passives `InitiativeAdvantage`, `AdvantageOnChecks(skill)` and
+  `RescuedCheck(dice, pool)`.
+- Second Wind: offered while a use is left and the Bonus Action is, at full health too (TS offers it and spends the use
+  for a Healed of 0); taking it spends the Bonus Action, then a use, then heals 1d10 plus the Fighter level kept to the
+  room left, and nothing is rolled while something stops healing; then `CheckCombatEnd` and `AfterAction`.
+- Action Surge: offered while a use is left, the action is spent and the turn has no `surged` mark; it spends a use,
+  regains the action and marks the turn (TS `extraAction`), then the same frames. A fighter with one Fighter level among
+  others has none (scaling 0).
+- Order of a turn's options (owed by D22): feature uses come after every item at hand (weapons, throws and potions by
+  where each item came) and before the Unarmed Strike and spells, in the order the character has the features.
+- `keepsActing`: a feature the creature can use keeps its turn open (TS `runAfterAction` counts any affordable action),
+  so a level 1 fighter's turn goes on after its attack while Second Wind is left, at full health too.
+- Rests (owed by D23): `Rested` carries what is still spent after each feature's recharges: a Short Rest gives back one
+  use of Second Wind and all of Action Surge, a Long Rest all of both; `Spent.afterRest` takes the features' uses.
+- Tactical Mind (owed by D13): a failed check, in a scene or in a fight (Hide, Escape and Stabilise alike, as TS), gets
+  1d10 when a use of Second Wind is left and a 10 could make it; the d10 is added to the total either way, and the use
+  is spent (before the report) only when the check now succeeds. `rollCheck` returns a `RolledCheck` (the use spent, if
+  any, and the report).
+- Remarkable Athlete (owed by D16a): Initiative with Advantage (two d20s for that character, in the party's place in the
+  draw order) and Athletics checks with Advantage, cancelled by Disadvantage as any other; escaping a grapple with
+  Athletics has it too.
+- Earlier slices' tests changed: every turn-option list of a fighter (and of the ally built on its build) now holds
+  Second Wind where TS lists it (D14 to D22's oracles filtered it out and listed it apart): `AttackChoiceTest`,
+  `AttackTargetsTest`, `AttackTurnTest`, `DrinkOfferedTest` (two tests renamed for it), `FleeChoiceTest`,
+  `GrappleChoiceTest`, `HelpAmongAlliesTest`, `HelpChoiceTest`, `HideChoiceTest`, `MarksAmongOtherEffectsTest`,
+  `MovingTurnTest`, `OffHandTest`, `StandUpTest`, `TacticChoiceTest`, `TacticTakenTest`, `TurnDecisionTest`;
+  `CharacterBuildSubclassTest`'s champion passives add Tactical Mind's and Remarkable Athlete's (TS's order);
+  `ResourceKindsTest` passes no feature uses to `afterRest`. Every `Feature` made in tests names itself. The shipped and
+  policy replays are unchanged: their script and the party's policy end a turn TS keeps open for Second Wind.
+- Deliberate differences and choices:
+  - The fighter offers nothing after a surge that TS forbids: TS bars a spell's Magic action on the surged action, and no
+    character plays both a Fighter level 2 and a spell yet; it comes with the first such build (a multiclass, D44).
+  - Alert's activation (TS lists `feature:alert:0` with no cost, never offered) is not modelled.
+  - `Term.ClassLevel` keeps its `ContentId` (owed since D5/D9a): retyping it to `CharacterClass.Id` would make `formula`
+    read `character`, a cycle; Second Wind's heal reads the Fighter level through it as it is.
+  - A rescue's dice are those printed: no scaled rescue die (Knowledge from a Past Life) is played.
+- Tests: 74 new in `CharacterBuildGrantsTest` (10), `FeatureUsesTest` (1), `PoolTest` (2), `FeatureUseOfferedTest`
+  (14), `SecondWindTest` (9), `ActionSurgeTest` (4), `FeatureTurnEndTest` (5), `FeatureRechargeTest` (6),
+  `TacticalMindTest` (13) and `RemarkableAthleteTest` (10), every value from the oracle.
+- Mutation: 45 mutants against D24a's own test classes, the control (D22's resale rounding) surviving and all 44 others
+  killed; one did not compile at first and was rewritten.
+
+Owed by later slices (from D24a):
+- D20b: a companion fighter's Second Wind and Action Surge by the party's policy (the policy still ends a turn where it
+  may, so no companion uses a feature).
+- The first build with a Fighter level 2 and a spell: no Magic action on the surged action (TS `SURGED` and
+  `spellLevel`).
+- D25: the subclass and Fighting Style answers as level-up choices; Tactical Shift and Extra Attack at level 5.
+- Remarkable Athlete's move after a Critical Hit: TS does not give it either (its shortcut).
+- Passed on from the blocks that owed "the slice that plays features' uses" or "the feature-actions slice": Healing
+  Word keeping a turn open (D17b): D21a, with slots; Channel Divinity's uses, Divine Spark's dice and the
+  `mod:<ability>` scaling keys of Sear Undead (D17a): D24c; Arcane Recovery's wizard level (D17a, D23): D24d; Steady
+  Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. The character's `Numbers` is
+  still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
+  it stays owed with `Term.ClassLevel` on `CharacterClass.Id` (D5, D9a).
+
+Deviations (D24b as built, the rogue through level 3, on lane 2; oracles `oracle-dnd-d24b.ts`/`.out` and
+`oracle-dnd-d24b-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24b.py`,
+outputs `mutate-dnd-d24b-1.out` to `-3.out`):
+- What srd52 grants the rogue at levels 1 to 3 and what each plays as: Expertise (played since D9a: the answer doubles
+  the proficiency bonus, the rogue's Stealth +7 in `HideTakenTest`), Sneak Attack, Thieves' Cant (a language), Weapon
+  Mastery (D19), Cunning Action at 2, Steady Aim and the subclass at 3, and the Thief's Fast Hands and Second-Story Work.
+  The test fixtures' Rogue grants Sneak Attack, Cunning Action and Steady Aim, with `sneakAttackD6` by level (1, 1, 2,
+  ... 10), and the Thief grants Second-Story Work; Expertise, Thieves' Cant, Weapon Mastery, the subclass feature and
+  Fast Hands grant nothing a rule reads and are left out, as D24a left out Fighting Style.
+- Built: `Passive.SneakAttack(dice)` (an `Amount.Rolled` counted from `sneakAttackD6`, `scaledDice`'s owed reader) and
+  `Passive.BonusTactics(tactics)`, `Passive.ClimbSpeed` and `Passive.JumpsByDexterity`;
+  `Feature.Activation.Effect.SteadyAim`; `Modifier.CannotMove`; `Terrain.withDifficultOnly`; `system/SneakAttack.kt`.
+- Sneak Attack (owed by D17): on a hit with a weapon having Finesse or Ammunition (wielded or thrown; a thrown javelin or
+  a handaxe never, an Unarmed Strike never), when the roll kept Advantage, or kept neither and an ally of the attacker
+  in the fight's order, up and not Incapacitated (Prone or Grappled still count), stands within 5 feet of the target
+  (one with no square counts as beside it, as TS's distance of 0). Its d6s are rolled first with any stat block's extra
+  die, added to the first damage, twice over on a Critical Hit, and never rerolled by Savage Attacker; its mark comes
+  before Savage Attacker's. Once a turn is TS's: the mark lasts until the rogue's own next turn begins, so a rogue that
+  dealt it on its turn has none on an Opportunity Attack before then, and one that has not may deal it on another's
+  turn. TS's hit carries the kept edge only (`hadAdvantage`, `hadDisadvantage` net), so a cancelled roll may still be
+  opened by an ally, as Kotlin's net `Edge`.
+- Cunning Action: a character's Bonus Action tactics are its features' `BonusTactics` (D18a read only stat blocks), so
+  the level 2 rogue is offered Dash, Disengage and, when it may hide, Hide as a Bonus Action before the action's
+  tactics, by D18's rules for each; its turn goes on while its Bonus Action is left (TS `canContinue`).
+- Steady Aim: offered (option `feature:<id>:0|<user>`, after the items, as D24a orders features) while the Bonus Action
+  is left and the rogue has not moved this turn; it spends the Bonus Action and adds, under the source
+  `feature:srd52:feature/steady-aim:0`, Advantage on its next attack and `CannotMove`, both until its turn ends, then
+  `CheckCombatEnd` and `AfterAction`. `CannotMove` makes the speed 0, so the rogue may neither move, Dash nor stand up,
+  and a Dodge it takes does not count. The aimed attack ends both effects (they share a source, as TS), so the rogue may
+  move again after it, as in TS.
+- Second-Story Work (TS `jumpOf`, and `moveSquares` with a Climb Speed): the Long Jump goes by the higher of the
+  Strength and Dexterity scores; and with a Climb Speed (equal to the speed) a creature also climbs, the map having no
+  heights, so the map's difficult terrain costs it nothing extra while foes' squares still do, the jump applying to
+  both. Each square is reached the cheaper way, walking on a tie, in the order walked and then the squares only
+  climbed to (TS's map of the cheapest, walk first).
+- Replays: `ShippedFightReplayTest` plays the four shipped fights with the rogue pregen (`RogueFightReplays.kt`), Sneak
+  Attack and Vex playing on its hits, every line equal to TS's.
+- Deliberate differences and choices:
+  - Sneak Attack's mark is `sneak-attack`; TS's is `extra:<index>`, the passive's place in a list Kotlin does not keep.
+    The replay oracle prints `sneak-attack` for it.
+  - TS ends Steady Aim's effects at the turn's end with an `effectEnded`; Kotlin's turn advance ends them silently, as
+    every effect lasting until its caster's turn ends.
+  - Fast Hands is not played: no gear is used with an action yet (potions already take a Bonus Action). Thieves' Cant's
+    language has no reader. A Climb Speed is read only for crossing difficult terrain: no square has a height or is
+    climbed to, as in TS, and a climber up a wall (`aloftMode`) is not played.
+- Tests: 71 new in `SneakAttackTest` (11), `SneakAttackWeaponsTest` (9), `SneakAttackAllyTest` (12),
+  `SneakAttackTurnTest` (6), `CunningActionTest` (12), `SteadyAimTest` (11), `SecondStoryWorkTest` (6) and
+  `ShippedFightReplayTest` (4), every value from the oracles (`oracle-dnd-d24b-jump*.ts` for Second-Story Work). `CharacterBuildGrantsTest`'s rogue-first build now has Sneak Attack after the background's
+  feat, as TS orders it.
+- Mutation: 44 mutants against D24b's own test classes, the control (D22's resale rounding) surviving and 41 killed, two
+  after new tests (a fighter-thief jumping by its higher Strength; the Thief climbing and jumping in one move). One
+  survived and its code went: Steady Aim's own bar on standing up, already barred by a speed of 0. One survives,
+  explained: climbing without the jump. A move that climbs difficult terrain and then jumps a creature's square is
+  matched at the same cost by a walk round the terrain on every map the tests build; the jump is kept for climbing, as
+  TS passes it to every speed.
+
+Owed by later slices (from D24b):
+- D20b: a companion rogue's Cunning Action and Steady Aim by the party's policy (the policy still ends a turn where it
+  may), and TS's tactics' weighing of Sneak Attack (`worth.ts` `extraFits`).
+- Fast Hands (the first gear used with an action), Thieves' Cant (the first rule reading languages), and climbing as a
+  height (the first map with heights).
+- D25: the subclass answer as a level-up choice; Cunning Strike and Uncanny Dodge at level 5.
+
+Deviations (D24d as built, the wizard through level 3, in worktree re-roll-dnd-d13; oracle `oracle-dnd-d24d.ts`/`.out` run
+from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24d.py`, outputs `mutate-dnd-d24d-1.full` to `-3.full`):
+- What srd52 grants the wizard at levels 1 to 3 and what each plays as: Spellcasting (no passive; slots since D9b), Ritual
+  Adept (`ritualAdept`), Arcane Recovery (`slotRecovery` and its `arcane-recovery` resource), Scholar at 2 (the
+  `Expertise(Arcana)` answer, played since D9b's fixtures), the Wizard Subclass feature at 3 (nothing), and the Evoker's
+  Evocation Savant (nothing: the spellbook is the whole list) and Potent Cantrip (`potentCantrip`). The test fixtures'
+  Wizard grants Arcane Recovery at level 1, and `EVOKER` grants Potent Cantrip at 3; the rest are left out, as D24a left
+  out Fighting Style. `wizardPregen` keeps no subclass answer (the earlier oracles built wizard 3 without one);
+  `wizardPregenWith(EVOKER, n)` answers it.
+- Built: `Passive.SlotRecovery(budget, pool)` and `Passive.PotentCantrip`; `system/SlotRecovery.kt` and
+  `system/PotentCantrip.kt`; the frame `DndFrame.ApplyMiss(attacker, action, target)`.
+- Arcane Recovery (owed by D17a and D23): as a Short Rest ends, after the features' recharges (TS `recovered`, then
+  `recoverSlots`), each living member with a recovering feature whose use is left gets back spent slots from level 5 down
+  to 1, as many of a level as fit, while their levels add up to no more than half its Wizard level rounded up; the use is
+  spent only when a slot came back. The use comes back on a Long Rest. What is left spent goes in `Rested`, so no new
+  event. A companion wizard recovers on the party's rest as the player does: TS recovers for every member in
+  `runFinishRest` with the slots picked for them (its "highest that fit" shortcut), so nothing goes through the party
+  policy and no decision is asked.
+- Potent Cantrip: an attack roll that misses with a cantrip by a creature with the passive is followed, before any
+  mastery, by `ApplyMiss`, which rolls the cantrip's damage at its tier as a hit would (no Critical), halves each damage
+  rounded down, deals it as a hit's damage is dealt (defences, the party's share, downed or defeated), then asks whether
+  the fight is over. A half of 0 deals nothing. A weapon or a levelled spell (the cleric-evoker's Guiding Bolt) deals
+  nothing on a miss. The player with Heroic Inspiration is asked first; keeping the miss deals nothing (TS's
+  `runInspiration` declined queues no miss frames), and a reroll that misses again deals the half. TS's tactics
+  (`worth.ts`) never read `missDamage`, so the threat and the party's choices are unchanged.
+- Deliberate differences and choices:
+  - Ritual Adept is not played: TS reads it only between fights, in camp casting (`camp.ts` `ritualsOnHand`), which
+    Kotlin does not have; a spell has no ritual tag yet either.
+  - The half on a successful save (a save cantrip's `onSuccessDamage` none becoming half) is not played: no wizard
+    cantrip through level 3 makes a save, and save damage is being reworked by D21d. A Cleric/Evoker's Sacred Flame would
+    reach it.
+  - The slots looked at are levels 5 down to 1, not up to the number of slot levels the character has (TS
+    `min(5, slots.length)`): a slot of a level the character has none of is never spent, so the two agree.
+  - `ApplyMiss` deals to the target as it is, with no check that it is dead (TS returns early): a target just missed
+    can't be dead.
+- Tests: 33 new in `ArcaneRecoveryTest` (20), `PotentCantripTest` (7) and `PotentCantripWhichMissesTest` (6), every value
+  from the oracle. `ChooseCharacterTest`'s exhaustive `when` lists the new frame. No earlier test changed: no wizard test
+  rested with a slot spent, and none missed with an Evoker.
+- Mutation: 29 mutants against D24d's own test classes, the control (D22's resale rounding) surviving and 28 killed, two
+  after new tests (recovery from what was spent before the recharges: a fighter-wizard's Second Wind; the half queued
+  before the reroll is asked). One survives, explained: recovering after a Long Rest too, which leaves no slot spent.
+
+Owed by later slices (from D24d):
+- Camp casting (S10 `sceneActions`, D-late): Ritual Adept's rituals cast from the list without a slot.
+- D24e: Potent Cantrip's half on a successful save (built there). Still owed: the Concentration save of a creature the
+  half of a miss hurts.
+- The slice that plays Acid Arrow's own half on a miss (D35, miss riders): it can share `ApplyMiss`.
+- D25: the subclass answer as a level-up choice; Memorize Spell at level 5. D44: Sculpt Spells (`sculptor`) and the
+  Evoker's later features.
+
+Deviations (D24c as built, the cleric through level 3, in worktree re-roll-dnd-d13; part 1, Divine Order and Study;
+oracle `oracle-dnd-d24c.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24c.py`,
+outputs `mutate-dnd-d24c-1.out` to `-3.out`):
+- What srd52 grants the cleric at levels 1 to 3: Spellcasting (no passive; slots since D9b) and Divine Order at 1,
+  Channel Divinity at 2 (its `cleric-channel-divinity` uses, the `channelDivinity` and `divineSpark` scaling, and five
+  activations: Divine Spark's heal, its Radiant and Necrotic save damage, and Turn Undead), the Cleric Subclass feature
+  at 3 (nothing), and the Life Domain's Disciple of Life (`spellHealing`), Life Domain Spells (Aid, Bless, Cure Wounds,
+  Lesser Restoration always prepared) and Preserve Life (a Channel Divinity activation). Part 1 plays Divine Order; the
+  test fixtures' Cleric grants it at level 1 and `clericPregen` answers Thaumaturge, as the pregen does (`order`
+  overrides it, and a base `wisdom` parameter sets the score).
+- Built: `Feature.Variant` (its passives), `Feature.variants` and `passivesWith(picked)`; `CharacterBuild.Answer.Variant`;
+  passives `CheckBonus(skill, bonus)`, `MartialTraining` and `ArmorTraining(types)`; `Monster.creatureType`
+  (`Monster.CreatureType`, the fourteen types, each with the skill a Study of it checks); `TurnChoice.Study(foe, skill)`
+  (option `tactic:study|<foe>`, label `Study <foe> (<Skill>)`); `system/Studying.kt`.
+- Divine Order (owed by D9a and D13, and the other Mac's review item 3): a feature with variants does what its own
+  passives do, then each variant answered for it in the order the feature lists them, or its first when none is (TS
+  `pickedVariants`), so a cleric answering nothing is a Protector. Protector trains with Heavy armour (joined to the
+  classes' training, so chain mail no longer hampers) and every weapon (TS `trainedWith` with no flags: a longsword at
+  +3 for the pregen's scores, not +1). Thaumaturge adds the Wisdom modifier, at least 1, to Arcana and Religion checks,
+  read wherever a character's check bonus is (scene checks, a fight's checks, Study): on a natural 8 against DC 12 the
+  cleric pregen now makes Religion 12, a success, and Arcana 10, as TS; Wisdom 10 and 8 still add 1. D13's deviation
+  for it is closed.
+- Thaumaturge's extra cantrip: the pregen answers Spare the Dying, but TS never offers it as an action (its `stabilize`
+  effect is not one `doesSomething` counts, so the spell never reaches the actions), so it plays nothing there either.
+  A cantrip choice is a plain `Answer.Spells`; nothing counts cantrips, and the fixture leaves Spare the Dying out as it
+  does Guidance and Light.
+- Study (left unplaced by D27): offered to the player with its action, after Hide and before Help, at each foe still
+  standing that its side knows of (fog's `knownBy`), in the fight's order, hidden foes included; the skill is the foe's
+  stat block's creature type's (Arcana for the goblin warrior, a Fey; Nature for beasts, oozes and plants; Religion for
+  celestials, fiends and undead; History for giants and humanoids). Taking it spends the action, then one check of that
+  skill against DC 15 (`checkedInAFight`: Poisoned gives Disadvantage, and a Help's Advantage is spent after the roll),
+  then `CheckCombatEnd` and `AfterAction`. A hidden studier stays hidden. What is learned changes nothing the rules read,
+  so only the roll is reported (TS's label carries the lore for the screen).
+- Deliberate differences and choices:
+  - TS offers Study to every creature; Kotlin offers it to the player alone, as it does Disengage, Hide and Help (the
+    policies never take it, so no replay moves).
+  - A character on the foes' side would be studied with History (TS: a species' Humanoid type); Kotlin's foes are
+    monsters (a foe's looks already read its stat block), so the skill comes from the stat block only.
+  - Not played, as no modelled content has them: Bonus Action Study, Sharp Eye's Advantage, seeing through a disguise
+    (Investigation), studying an illusion or a phantasm, and reactions to a Study.
+- Earlier slices' tests changed: every player's turn-option list with a foe standing now holds its Study options where
+  TS lists them, 73 tests in `AttackChoiceTest`, `AttackTargetsTest`, `CunningActionTest`, `FleeChoiceTest`,
+  `GrappleChoiceTest`, `HelpAmongAlliesTest`, `HelpChoiceTest`, `HideChoiceTest`, `MovingTurnTest`, `SearchChoiceTest`,
+  `StandUpTest`, `SteadyAimTest`, `TacticChoiceTest` and `TurnDecisionTest` (`studyOption` in `TacticFixture`); every
+  stat block made in tests names its creature type (the srd52 one, Fey for the made-up goblins). The shipped and policy
+  replays are unchanged.
+- Tests: 35 new in `DivineOrderTest` (8), `ThaumaturgeCheckTest` (5), `FeatureVariantsTest` (5), `StudyChoiceTest` (7),
+  `StudyTakenTest` (9) and `CreatureTypeTest` (1), every value from the oracle. The picked variant is tested first, last
+  and among others, with a variant of another feature picked.
+- Mutation: 29 mutants against these classes, the control (D22's resale rounding) surviving and all 28 others killed,
+  one after a new test (an ally beside the cleric is no one to study).
+
+Deviations (D24c as built, part 2, Channel Divinity and the Life Domain; oracle `oracle-dnd-d24c-cd.ts`/`.out`, mutants
+`mutate-dnd-d24c2.py`, output `mutate-dnd-d24c2-1.out`):
+- Built: `Feature.Activation` gains `spends` (the pool of uses it spends, read in place of the feature's own `uses`),
+  `label` (Channel Divinity's "Divine Spark", so the option reads "Channel Divinity (Divine Spark): ally (3 HP)"),
+  `reaches` (`Reach.Itself`, or `Reach.Ally(feet)`: each creature of its side in reach) and `Cost.Action`;
+  `TurnChoice.UseFeature` gains its `target` (option `feature:<id>:0|<target>`); passives `SlotHealing(bonus)` and
+  `PreparedSpells(spells)`. The test fixtures' Cleric grants Channel Divinity at level 2 with the channelDivinity and
+  divineSpark scaling at the levels the class table names them; `LIFE_DOMAIN` grants Disciple of Life and Life Domain
+  Spells at 3 (`clericPregen`'s `domain`).
+- Channel Divinity (owed by D17a and D20c): uses as the channelDivinity number (2 from level 2), one back on a Short
+  Rest and all on a Long Rest (D24a's recharges). Divine Spark is offered with the action and a use left, the turn's
+  slot mark no bar, at each creature of the cleric's side within 30 feet in the Initiative order, itself and the dying
+  included, the dead and any behind Total Cover not, among the features (after the items, before the Unarmed Strike).
+  Taking it spends the action, then a use, then gives away the cleric's hiding, then heals 1d8 for each of the
+  divineSpark number plus the Wisdom modifier, worked out from the cleric, kept to the target's room (a dying one's
+  from 0) and reported even at 0; nothing and no die for a creature that can't regain Hit Points.
+- Hiding (a fix to D24a and D24b): TS gives a hidden creature away for every feature used, once its costs are paid and
+  before the effect, so Second Wind, Action Surge and Steady Aim now end their user's Hide too (`FeatureHidingTest`).
+- The party's choices (owed by D20c): Divine Spark is weighed as healing (TS `healWorth`) of the target by the
+  cleric's average (dice at `(sides + 1) / 2` plus Wisdom), less 0.15 of the reference for the use, and planned as an
+  action. With the player at 3 a fresh level 2 cleric casts Healing Word first and sparks with its action after; with
+  its slots spent it sparks the player, or itself at 4, or the downed player; with no one hurt, or the player out of
+  reach, or both uses spent, it calls down Sacred Flame. The values come from TS with Channel Divinity's other
+  activations taken off its content (as D20c's oracle took off Guiding Bolt's rider), since they don't play here.
+- Disciple of Life: a healing spell cast with a slot heals 2 more and the slot's level (Cure Wounds with a level 1 slot
+  +3, level 2 +4, Healing Word too), added before the room caps it; Divine Spark is no spell and gets nothing. TS's
+  `healWorth` reads the heal without it, so the policy is unchanged.
+- Life Domain Spells: Bless and Cure Wounds are prepared from level 3, after the spells answered and each once.
+- Earlier slices' tests changed: the cleric fixtures of levels 2 and up in `SpellSlotsFixture`, `PartySpellTest` and
+  `PartyHealTest` now have Channel Divinity spent (`withChannelDivinitySpent`), as their oracles had it; every value
+  stays. Feature fixtures name their activation's pool, label and reach.
+- Deliberate differences and choices, for the coordinator:
+  - Not played, for the coordinator: Divine Spark's Radiant and Necrotic sparks (a Constitution save for half damage,
+    TS options `channel-divinity:1` and `:2` at each foe), since half damage on a save is still unbuilt (D21d, merged
+    here, left it for the coordinator), and Turn Undead (`:3`, an emanation of 30 feet at Undead, Frightened and
+    Incapacitated with `endsOnDamage` and a flight), which no shipped fight reaches (no shipped monster is Undead). They are not offered, so where TS's cleric with a use left and no
+    one to heal sparks a foe (worth 1.2 against Sacred Flame's 0.49), Kotlin's casts Sacred Flame, and a cleric's
+    threat leaves the sparks out (the reference of a cleric with uses left is a little lower than TS's: the spark on the
+    player at 3 is 4.0173 here and 3.9930 in TS with them).
+  - Not played, for the coordinator to place: Preserve Life (TS `preserve-life:0|pick`: a pick of up to 20 Bloodied
+    creatures of the cleric's side within 30 feet, then five times the Cleric level shared out, the most room first, each
+    up to half its maximum, spending a use of Channel Divinity), which needs the pick decision of D21b made for a
+    feature, a `divided` heal and the policy's spread for it; Aid and Lesser Restoration from Life Domain Spells (TS
+    offers Aid as a pick to the Life cleric; neither spell is modelled).
+  - Sear Undead's `mod:wis` dice (owed by D17a) come at Cleric level 5: D25 or later.
+- Tests: 45 new in `ChannelDivinityOfferTest` (11), `DivineSparkTest` (6), `FeatureHidingTest` (3),
+  `ChannelDivinityRestTest` (3), `DiscipleOfLifeTest` (5), `LifeDomainSpellsTest` (4) and `PartyChannelDivinityTest`
+  (13, four of them the judge's worth compared exactly with the oracle's). The creature sparked is tested first and
+  last in the order, and a use left at one and at two.
+- Mutation: 29 mutants against these classes, the control (D22's resale rounding) surviving and all 28 others killed.
+
+Owed by later slices (from D24c):
+- D24e: Divine Spark's Radiant and Necrotic sparks, with their threat and worth (built there). The first slice with an
+  Undead foe: Turn Undead.
+- Preserve Life, which D24e left owed (see its block). The slice that models Aid and Lesser Restoration: the Life
+  cleric's always-prepared ones.
+- D25: the Divine Order and domain answers as level-up choices; Sear Undead and the Life Domain's later spells.
+
+Deviations (D24e as built, half damage on a save and Divine Spark's sparks, in worktree re-roll-dnd-d13; oracle
+`oracle-dnd-d24e.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, with `oracle-dnd-d24c-cd.out`'s "full"
+policy lines; mutants `mutate-dnd-d24e.py`, outputs `mutate-dnd-d24e-1.full` to `-3.full`):
+- Built: `Feature.activations` (a list, in the content's order, in place of one `activation`; every fixture's `null`
+  became an empty list), `Feature.Activation.Reach.Foe(feet)`, `Feature.Activation.Effect.SaveDamage(ability, damage)`,
+  `TurnChoice.UseFeature.activation` (its index, read into the option `feature:<id>:<index>|<target>` and Steady Aim's
+  source), `system/SavedDamage.kt` (`None`, `Half`: what a success keeps, rounded down, and on average), and
+  `Actor.activationOf(use)` shared by the use, the judge and the policy. `DndSystem` is untouched.
+- Save damage (owed by D21b, D21c and D21d): `savedAgainst` takes damage already rolled; a failure takes all of it, a
+  success what `SavedDamage` keeps of each type, halved before the target's defences (a Radiant-resistant goblin saving
+  against 7 takes 1), each dealt as a hit's damage is; a half of 0 deals nothing. A spell's damage is rolled once, at
+  the caster's tier, before any target saves (TS `rollSharedDamage`). Full damage on a success is not built (rule 5):
+  nothing Kotlin plays has `onSuccessDamage: full`.
+- Potent Cantrip on a save (owed by D24d): a creature with it keeps half of its damaging cantrips on a successful save
+  (TS `spell-changes.ts` turning `none` into `half`), in the cast, the threat and the judge's worth. The cleric turned
+  Evoker's Sacred Flame (DC 9 from its Intelligence, as TS) deals 2 of a 5 on a save, nothing of a 1, and is worth
+  0.6334453125 to the companion against a plain cleric's 0.4872656250000001.
+- The sparks (owed by D24c): Channel Divinity's second and third ways, Radiant and Necrotic, as an action spending a use,
+  at each foe within 30 feet still standing, that the cleric's side knows of, not behind Total Cover and not having the
+  cleric Charmed (the spells' reach, now `inReach(caster, feet, side)`), all the Radiant ones before the Necrotic, after
+  the healing ones, the turn's slot mark no bar. Taken: the action, the use, the hiding given away, 1d8 for each of the
+  divineSpark number plus the Wisdom modifier rolled from the cleric, then a Constitution save against its spell save
+  DC (no cover, no Dodge, both Dexterity's only), half on a success.
+- Threat and worth: TS's `expectedDamage` save case, `(1 - saved) * dealt + saved * dealt / 2` (unrounded), in the
+  threat of every save spell and spark, and in the judge's worth; a spark is worth `hurtWorth` less 0.15 of the
+  reference for the use. The threat counts a spark while a use is left, whatever is left of the turn, never when free
+  (it spends a use). The level 2 cleric's threat with uses left is 6.0 (Sacred Flame's 2.25 without them), so every
+  value D24c recorded as "plain" now matches TS's "full" one: the spark on the player at 3 is worth 3.9929765625000013,
+  on the player down 8.54555625, on itself at 4 1.5102626885981665. TS's `harms` and `cost.includes("action")` filters
+  are not checked: every played save-damage way of a feature is an action at a foe.
+- The party's choices: with no one hurt, or the hurt player out of reach, the cleric with a use left sparks the goblin
+  (worth 1.201921875) where it called down Sacred Flame (0.4872656250000001); at a goblin resisting Radiant damage it
+  takes the Necrotic spark (0.422296875 against 1.201921875); between two goblins the first in the order (a tie keeps
+  the first); fresh slots still Bless.
+- Not built, for the coordinator: Preserve Life. It needs D21b's pick decision (`ChooseTargets`, `PickTargets`, their
+  frame and resume, and `DndSystem`'s routing) made to serve a feature, a heal of five times the Cleric level divided
+  among the picks (the most room first, each up to half its maximum, Bloodied creatures of its side within 30 feet,
+  up to 20), and the policy's spread and worth for it. TS's Life cleric at 3 with a use left picks it over everything
+  (worth 4.998562500000001 with itself and the player Bloodied, 4.811062500000001 with the player alone), so a Kotlin
+  Life cleric there takes its next best, which in TS's list is the spark on the player (3.9929765625000013). Lane 2 is changing `DndSystem` now, so it waits.
+- Not reached: a save-damage roll against several targets (no played spell or feature makes one), and the
+  Concentration save of a creature a spark hurts (no played foe concentrates).
+- Earlier slices' tests changed: `PartyChannelDivinityTest`'s three exact worths move to TS's "full" values and its two
+  Sacred Flame answers (no one hurt; the player out of reach) become the Radiant spark; `ChannelDivinityOfferTest` looks
+  at the healing spark only; every feature fixture names its list of ways, and `UseFeature` its index. The shipped and
+  policy replays are unchanged.
+- Tests: 44 new in `SparkOfferTest` (11), `SparkTakenTest` (15), `PartySparkTest` (8), `PotentSaveTest` (5) and
+  `ThreatSparkTest` (5), every value from the oracle. Radiant against Necrotic is tested with the deciding goblin's
+  resistance making the later way win and with a tie keeping the first; the foe filters each with a foe left standing.
+- Mutation: 32 mutants against these classes and the two changed ones, the control (D22's resale rounding) surviving
+  and 30 killed. One survives, explained: Potent Cantrip without the cantrip check, as every played save spell is a
+  cantrip (D24d's levelled Guiding Bolt test, in its own class, kills it through `halvesItsMiss`, which shares the check).
+
+Owed by later slices (from D24e):
+- The slice that makes the pick decision serve features: Preserve Life, as above, and the policy's choice of it.
+- Whichever slice first plays them: full damage on a save; a save-damage roll against several targets (the roll is
+  already once for all); the Concentration save of a creature a spark or a save's half hurts.
 
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
@@ -1709,6 +3916,148 @@ seeds; hp after.
 Edge cases: a class with no data for the next level stays put; the dead do not advance; XP that crosses two
 levels advances twice; hp rises by the gain and by a raised CON for all levels.
 
+Deviations (D25a as built, XP, levelUp, advancing, the choices and companions, in worktree re-roll-dnd-d13; oracle
+`oracle-dnd-d25.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, with `-truncated.out` (TRUNCATE=fighter)
+and `-unfiltered.out` (UNFILTERED=1); mutants `mutate-dnd-d25.py`, outputs `mutate-dnd-d25-1.out` to `-5.out`):
+- Kernel: `NarrativeEvent.LevelGained(actor)` added (owner-approved, as D17a added `ActorDowned`), with
+  `kernel/event/LevelGainedTest`, and the exhaustive `when`s in `domain/run` `Game.kt`, its `GameSystemEventsTest`, the
+  story's test `Fixtures.kt` and the dnd `ReplayFixture` told of it.
+- What the oracle shows: goblin-ambush's `levelUp` from each pregen with every option path at level 2 and the first at
+  level 3; `awardXp` across thresholds and two levels at once; milestone amounts at levels 1, 19 and 20; companions by
+  the policy on seeds with every draw; downed, Stable, dead and exhausted allies; a class cut to two levels.
+- The oracle filters the content to the spells and subclasses the Kotlin rules model, so the TS offers and the dice
+  drawn over them equal Kotlin's. Unfiltered, the TS offers every class spell, "(story only)" ones last: the cleric's
+  level 2 offers Bane to Shield of Faith, the wizard's Burning Hands onward. Kotlin offers only the spells its content
+  models (D21e's Mage Armor and Shield included), so a cleric pregen's level 2 asks Shield of Faith and its level 3 Aid
+  or Lesser Restoration (since D25b, levels), and the wizard pregen, which knows all four of its level 1 spells, is asked none at level 2. The
+  decision remains the coordinator's whether spells the rules can't play should be offered as story-only picks.
+- Where the data lives: the class carries what each level asks (`CharacterClass.choicesAt`, stated, as the content
+  loader will later infer from grants and the `preparedSpells` table), its `subclasses` and its `spellList`, in the
+  content's order. Three choice kinds are reached at levels 2 and 3 of the four classes: the subclass, one spell up to
+  the highest slot at that class level, and Scholar's expertise among proficient skills. Each asks one pick, so there is
+  no count (none above 1 is reached); a choice offering nothing is passed over, as with no subclass in the content.
+- XP lives on `DndState.xp`, not on the player actor; `XpAwarded` carries only the amount.
+- The next level is checked against the class's own level (`CharacterBuild.then` refuses `NoLevelData` or a 21st
+  level), not the character's: the TS checks `levels.length + 1` of the last class, so a multiclass character is asked
+  its subclass at rogue level 2 (oracle's multiclass section, which then folds to NaN hit points).
+- Decision ids are `dnd5.5e:build:<actor>:<level>:<kind>-0` with the kinds `subclass`, `spells` and `expertise`: the TS
+  names the stated Scholar choice `scholar`. Spells have no names yet, so a spell's option reads
+  `srd52:spell/acid-arrow (level 2)` (TS "Acid Arrow (level 2)"); a skill's reads its name, as `Arcana`.
+- A build now has value equality over what it is made of (scores, species, background, increase, levels), so a run
+  replayed through the same `CharacterAdvanced` folds to an equal state.
+- The draft is the answers so far (`DndFrame.BuildStep(actor, answered)`); the decision's resume (`LevelChoice`) gives
+  the next `BuildStep` itself, so there is no answer frame. The policy picks `dice.below(picks)` among all picks, a lone
+  one too: every modelled spell plays, so the TS's preference for spells that work picks among the same.
+- Not modelled, unreached: feature items granted on a level (no srd52 feature has `items`), Constitution raised by a
+  level (the first increase is at level 4: the fold recomputes every level's hit points from the build, so a raise counts
+  for all levels once one is reached), options, variants and feats asked at a level, and a subclass's own choices.
+- Tests: 54 new in `XpAwardTest` (4), `MilestoneTest` (5), `PlayerLevelUpTest` (6), `WizardLevelUpTest` (6),
+  `PartyAdvanceTest` (6), `LevelPolicyTest` (5), `LevelOffersTest` (7), `CharacterBuildThenTest` (6),
+  `LevelAdvancedTest` (4) and `LevelChoiceSamenessTest` (5), 3 more in `XpTest` and `LevelTest`, and the kernel's 2.
+  Known spells left out first and last, Scholar's expert skill first.
+- Mutation: 40 mutants against these classes, the control (a Short Rest label) surviving and 39 killed (the spell and
+  policy ones run again after merging D21e's spells, `-6.out`; the build's equality, `-7.out`). One kill is by the test run failing: a level that forgets its earlier answers asks its second choice forever and runs out of memory.
+
+Owed by later slices (from D25a):
+- D25b: the spells and features the level-ups reach that earlier slices handed here (Shield of Faith, Aid, Lesser
+  Restoration, Preserve Life and the rest; see its block).
+- The content loader: inferring a class's choices from its grants and its `cantrips`/`preparedSpells` table, and the
+  count of picks a choice asks once a level asks more than one.
+- The first level-up slice past level 3: the Ability Score Improvement and feats as level choices, Constitution raised
+  by one, options and variants asked at a level, and feature items granted on a level.
+
+Deviations (D25b as built, the spells and features owed to D25, local branch `claude/kotlin-dnd-rules-lane2`; oracle
+`oracle-dnd-d25b.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, and `oracle-dnd-d25b-levels.ts` (D25a's
+oracle with `EXTRA=aid,lesser-restoration,shield-of-faith`, output `-levels.out`, unchanged output `-levels-base.out`);
+mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
+- Scope: Preserve Life, Aid, Lesser Restoration and Shield of Faith, each with the party's worth, played with level 1 to 3
+  clerics built by fixtures as D24 built them. `LIFE_DOMAIN` now grants Preserve Life after Disciple of Life and Life
+  Domain Spells, and Life Domain Spells prepares Aid, Bless, Cure Wounds and Lesser Restoration (the content's order), so a
+  Life cleric's spells end `..., Guiding Bolt, Aid, Lesser Restoration` as in TS (`LifeDomainSpellsTest`, two renamed).
+  Shield of Faith is known by a fixture cleric that answers it after its other levelled spells; no pregen learns it.
+- Picking for a feature (D21b's decision made to serve one, owed by D24c and D24e): `Picking` (`OfSpell(spell, slot)`,
+  `OfFeature(feature, activation, name)`) names what is picked for in the decision (`key`, the TS id part) and its prompt
+  and done option (`name`: a spell's key as before, a feature's name, "Cast Preserve Life (1 of 20)" as TS), and says what
+  picking again and being done lead to. `PickTargets` holds a `Picking` in place of its spell and slot, and one function
+  builds the decision for both (`pickDecision`), so the feature's id is `dnd5.5e:targets:player:1|feature:srd52:feature/
+  preserve-life:0|20|<picked>`. New frames `ChooseFeatureTargets` and `UseFeatureOn` (value equality) keep the spell's
+  `ChooseTargets`/`CastAt` as they were. `TurnChoice.UseFeature.target` became a sealed `Aim` (`Itself`, `At`, `Choose(count)`,
+  option `|pick`, "Preserve Life: choose up to 20 targets"); `Feature.Activation.Reach.BloodiedAllies(feet, count)` and
+  `Effect.SharedHeal(amount)`.
+- Preserve Life (TS `sharedHealing`): offered once, with the action and a use of Channel Divinity, the turn's slot mark no
+  bar, while a creature of the cleric's side within 30 feet, not behind Total Cover and not dead, is Bloodied (Hit Points
+  times two at most the maximum: 6 of 12 and 8 of 17 are, 7 and 9 are not; the dying are), after Channel Divinity's ways.
+  Taking it asks whom, before anything is paid; turning back pays nothing. Used: the action, the use, the hiding given
+  away, then five times the Cleric level rolled once (no dice) and shared out, the most room first and the first picked of
+  equals (a stable sort, as TS), each up to half its maximum rounded down (a dying one's from 0); each picked, in the order
+  picked, regains its share when it has one and can regain Hit Points. The share of one that can't is lost all the same,
+  as TS. Candidates are re-read when asked, so one healed past half drops out of later picks.
+- Aid (TS leaf `modifier` maxHp, then `heal`): offered as a pick of up to three in reach (30 feet, the dying included);
+  cast: the action, a level 2 slot, the turn's slot mark, the hiding, then for each picked in order `EffectAdded`
+  (`Modifier.MaxHpBonus(5)`, lasting until the fight ends, as Mage Armor's 8 hours) and `Healed` of 5 plus Disciple of Life's
+  2 and the slot's level, at most the room the raised maximum leaves (an unhurt ally of 12 regains 5); one that can't regain
+  Hit Points is raised only. `Actor.maxHp` adds each source's raise once (TS: aided twice stays 17). The fight's end clears
+  the raise and leaves the Hit Points above the maximum (29 of 24), as TS; no clamp. Its higher slots (TS `addBonus: 5`) are
+  not modelled: no fixture cleric has a level 3 slot (rule 5). Aid counts as a healing spell for the last slot the party's
+  healer keeps (TS `heals`: a `heal` leaf).
+- Lesser Restoration (TS leaf `cure`, `cureFor`): a touch (5 feet) at each of the cleric's side, the dying included,
+  whatever ails it, with the Bonus Action, a level 2 slot and the turn's slot mark; it ends the worst of its conditions
+  the creature has (`Condition.worstFirst`, TS `WORST_FIRST`: Paralyzed before Blinded before Poisoned before Deafened),
+  every effect giving it (`ConditionRemoved`), and nothing when it has none. Its disease is not modelled (no disease is).
+- Shield of Faith: `Ward.HeldArmorClass(2)`, with the Bonus Action and a level 1 slot at each of the side within 60 feet:
+  Concentration begun (ending any other, so a Bless ends), then `ArmorClassBonus(2)` while concentrating, running out ten
+  minutes on (round 101). A spell holding a ward up needs Concentration (`Spell` refuses it without).
+- `Automatic` gives exactly one of bonuses, healing, a ward, `Toughness(points)` or `Cure(conditions)`.
+- The party (TS `worth.ts`): Preserve Life is weighed as TS does, each of the most it may heal (20) among the Bloodied in
+  reach valued at all 15 Hit Points (`healWorth`, not divided, not capped at half), less 0.15 of the reference for the use:
+  4.998562500000001 with itself at 8 and the player at 3, 4.811062500000001 with the player alone, so the Life cleric
+  preserves life where it sparked the player; with the player down it is worth the spark's 8.54555625 and the spark,
+  offered first, is taken. Its picks (TS `nextPick`): the one standing with the fewest Hit Points, then the dying, first in
+  the order of equals. Aid: per creature, a twentieth of an average foe's round for the raise (TS `maxHp` bonus, nothing
+  where the caster's own already raises it) and `healWorth` of 5 (no Disciple of Life, as TS); spread over its best three.
+  Lesser Restoration: TS `CONDITION_WORTH` of the condition it would end (Paralyzed 1.2, Blinded 0.4, Poisoned 0.25,
+  Deafened 0.1) times the greater of the creature's round and half an average foe's (`Judge.hampering` lists all fourteen
+  as TS's table does, the ones TS leaves out at its 0.1). Shield of Faith: Bless's twelfth or so of the greater of the
+  creature's round and half an average foe's, nothing where the caster's own already wards it.
+- Not reached, so not built (rule 5): `tempHp` and `endsWithTempHp` (none of these spells gives Temporary Hit Points;
+  2024 Aid raises the maximum), the `castAction` and `castLeveled` marks (their readers, Battle Magic and Quickened Spell,
+  are not modelled), full damage on a successful save (no modelled spell or feature has `onSuccessDamage: full`).
+  Comprehend Languages does nothing in a fight or a scene the rules play. Remarkable Athlete (line 2018) was played by D24a.
+- Stabilising (TS `actions/policy.ts`): a dying friend in reach is made Stable instead of the chosen option when that
+  option is not aimed at the dying one and ends the turn, moves or spends the action. Kotlin's `FinishedTurn` gave way
+  for any feature never, so a Life cleric preserved life with the player dying beside it where TS helps the player
+  (oracle PW8 to PW10). Now a feature used with the action gives way unless it is aimed at the dying one: Preserve Life's
+  pick and a spark at a foe do, a spark healing the dying one does not (PW3), and the bonus or free features never.
+- Spells and attacks: see the D20c follow-up, which brought them to the same rule in a third commit.
+- Levels (second commit, "D25b, levels", the coordinator's decision): the cleric class's `spellList` gains Aid, Lesser
+  Restoration and Shield of Faith, so the cleric's level 2 asks Shield of Faith and its level 3 Aid or Lesser Restoration
+  (TS offers both though Life Domain Spells then prepares them), and a companion cleric draws a die for each (oracle
+  `oracle-dnd-d25b-levels.ts`, D25a's with `EXTRA=aid,lesser-restoration,shield-of-faith`, `-levels.out` against
+  `-levels-base.out`). D25a's `PlayerLevelUpTest` takes the cleric's third level with Aid, its first option, and gains
+  two tests (the second level's lone Shield of Faith; Aid or Lesser Restoration for a cleric knowing Shield of Faith);
+  `LevelPolicyTest`'s companion whose level offers nothing is now the fighter, and a cleric companion draws Shield of
+  Faith, then its subclass, then Aid (seed a) or Lesser Restoration (seed b).
+- Earlier slices' tests changed: `PickTargetsTest`, `PickTargetsSamenessTest` (a `Picking`), `ChannelDivinityFixture`,
+  `PartySparkTest`, `PartyChannelDivinityTest` (`Aim.At`), `ChooseCharacterTest` (the two frames),
+  `SpellAutomaticTest`, `SpellHealingTest`, `SpellWardTest` (the one-gift message). Shipped and policy replays unchanged.
+- Tests: 137 new in `PreserveLifeOfferTest` (18), `PreserveLifePickTest` (13), `PreserveLifeHealTest` (8),
+  `PartyPreserveLifeTest` (23), `AidTest` (16), `LesserRestorationTest` (16), `ShieldOfFaithTest` (9),
+  `PartyClericSpellsTest` (18) and `SpellGiftsTest` (16), every value from the oracle. The worst condition first, in the
+  middle and last; the most room first, a tie and the pool running out at the middle pick; the Bloodied edge each side of
+  half for an even and an odd maximum.
+- Mutation, counted by these classes and `LifeDomainSpellsTest`, `PickTargetsTest`, `PickTargetsSamenessTest` only: 55
+  mutants and the control (D22's resale rounding), which survives. All 55 killed, three after new tests (Lesser
+  Restoration on an ally with nothing to hand facing the chief, whose round is below half an average foe's; Aid chosen
+  with the last slot, three of the side hurt; Second Wind kept with a dying friend beside, as it spends no action). Left
+  out as equivalent: the shared heal's `maxOf(0.0, …)` (a heal is never worth less than nothing), its ranking and the stop
+  at 20 (no fight has 20 Bloodied), the feature key's way index (Preserve Life has one way) and the held ward in the
+  Reaction's `raisedBy` (only a spell cast with the Reaction reaches it).
+
+Owed by later slices (from D25b):
+- Aid's higher slots once a cleric has a level 3 slot, Lesser
+  Restoration's disease.
+- Still unreached: `tempHp`/`endsWithTempHp`, the `castAction`/`castLeveled` marks, full damage on a successful save.
+
 **D26. Creating a character.** Size L → split.
  - **D26a. Step-by-step creation and companions.** Size M. Origin steps (class, background, species, scores,
    increase), name, `finishedCharacter`, starting gear, `buildCompanion` in `createRun`. TS: `character.ts`
@@ -1719,9 +4068,298 @@ Depends: D25. Oracle: `tests/character.test.ts`, `tests/character-sheet.test.ts`
 Edge cases: point-buy budget 27 and cost table; standard array placed by class priority; a companion never takes
 a class already taken; species-first order.
 
+Deviations (D26a1 as built, companions made as a run starts, in worktree re-roll-dnd-d13; oracle `oracle-dnd-d26.ts`/`.out`
+run from the worktree with `RE_ROLL_ROOTS=plugins N=40`, scoping dump `scope-dnd-d26.ts`; mutants `mutate-dnd-d26.py`,
+outputs `mutate-dnd-d26-1.out` to `-5.out`, and `-6.out`, `-7.out` all again after merging D25b):
+- Split by the coordinator: D26a was well past Size M. D26a1 is companions: the origin steps, the first level's picks
+  of the four played classes, the finished character with its gear and tools, and `createRun` making them. D26a2, its
+  own claimed slice, is the species' and origin feats' own choices (Skillful, Versatile and the feat it gives with that
+  feat's choices, lineages, spellcasting ability) and all nine species. D26b is unchanged.
+- Dropped, decided by the coordinator: the player's step-by-step creation, its species-first order and its name step.
+  The TS reaches them only through the hidden "create" option, which section 1's table drops as an older-saves branch;
+  the sheet's "Build a hero yourself" (D26b) replaces it. Species-first order goes to D26b if the sheet uses it, and
+  is otherwise dropped. A companion is made class first, as the TS makes it, and is never asked a name.
+- S8 has not landed (no `Decision.text`) and `Actor` has no name, so names are owed to S8, not added. S9 has: `createRun`
+  reads each `RunSetup.Member.role`; `Member.name` stays unread.
+- What the oracle shows (TS `createRun` on seeds `comp-0` to `comp-39` with one companion, `five` with five, `first`
+  with the companion listed first, `solo` with the player alone; `startingGear` for each class on five sets of scores,
+  a martial class with no armour and a wizard one modifier more nimble than strong; `abilityPriority` of made-up
+  classes; `choiceOptions` for the rogue's masteries and for fighting styles when Alert is one): a companion draws its
+  class among those no companion before it took (among all once every class is taken; the player takes none), then a
+  species and a background among all, then once below 1 for each of the five scores placed and once for the increase
+  (each step prefers one option), then each pick of its first level among what it prefers when any is on offer, else
+  among all. The standard array goes by the class's priority (primary abilities, the spellcasting ability, then
+  Constitution, Dexterity, Wisdom, Charisma, Intelligence, Strength), the increase is +2 and +1 to the two background
+  abilities first in it. It carries its starting gear, then its class's tools the content has, then its background's,
+  each once, at its maximum Hit Points.
+- Content filtered in the oracle to what the rules play: the four classes; halfling and orc, the species with no choices
+  of their own and no trait that adds Hit Points (the dwarf's Dwarven Toughness does, and no passive plays it); the
+  played spells; Defense and Two-Weapon Fighting as the fighting styles (Archery and Great Weapon Fighting are not
+  played). With the dwarf and the seven other species in, every later die moves: D26a2's.
+- Where the data lives: the class states its first level's choices (`Skills` and `Expertise` with counts, `Cantrips`,
+  `Spells`, `WeaponMastery` with counts, `FightingStyle` with its feats, `Variant` of a feature), as D25a stated levels
+  2 and 3; the content loader infers them later from the table's scaling and the grants. A choice has a `count`, and
+  D25a's `Spells` and `Expertise` now carry it. The class gains its primary abilities (read only by `priority`) and its
+  `tools`; a `Background` its `tool` as a content id: the TS matches a background's printed tool name across books
+  (`toolByName`, keyed by name), which is the content adapter's to resolve. The `Rulebook` gains `classes`, `species`
+  and `backgrounds` in the content's order (the TS keeps the first of each name, the run's precedence: the adapter's
+  and the registry's, S12) and lends its weapons, armour and shields in order to the walk and the gear.
+- One walk for both ways of making picks (`LevelPicks.kt`): a level's choices in order, each as many picks as it counts,
+  what each offers counted against the character with the level's picks so far, a choice passed over at its first pick
+  that offers nothing. D25a's level-ups now go through it, and the player's level-up decision gains which pick of the
+  choice it is (`nth`: key `...:skills-1`, prompt "Choose a skill (2 of 4)."). Nothing in levels 2 and 3 asks a second
+  pick, so D25a's decisions are unchanged.
+- Expertise is offered among the skills the character is proficient in and was not expert in at an earlier level, as
+  the TS offers it: a rogue's second expertise pick may repeat its first (seed `comp-27` takes Investigation twice).
+  Kept so the dice match; flagged to the coordinator as a TS bug to fix or keep.
+- The policy prefers the weapons it would start with for a mastery, and a feature's first variant. The TS prefers the
+  variant that boosts cantrips for a class with cantrips, else one that doesn't; no played variant boosts cantrips, so
+  that is always the first (Protector). The TS lists spells that work first and prefers them; every played spell works,
+  so that changes nothing. The player's level-up bot (`levelPolicy`) works out the same pick again to apply this.
+- Answers are one per pick, as D25a's: the TS groups a choice's picks into one answer. What the build derives is equal.
+- Starting gear as the TS: the melee weapon with the highest average damage plus twice the modifier it attacks with
+  (no Two-Handed one beside a shield), the ranged one with the highest average, the armour of a trained type with the
+  highest Armor Class if it beats 10 plus the Dexterity modifier, the first shield if trained, each costing at most
+  7500 cp (no price counts as free), the first on a tie. `Weapon` gains `TwoHanded` and `averageDamage`. Feature items
+  are not given: no srd52 feature has items (as D25a).
+- Value equality where builds made apart must compare equal: `AbilityScores`, and the answers `Skills`, `Feats`,
+  `WeaponMastery` and `Variant` (D25a's build equality held only for shared instances). `Feat` gains an id and
+  `Feature.Variant` a name, for the options a level-up offers.
+- `createRun` no longer refuses a party with a companion: D13's owed typed refusal is settled by making companions.
+  With a companion and no class, species or background in the content, it fails a check, as the TS throws. `NoPregen`
+  stays: the player still needs a pregen until D26b.
+- D25b, merged before this commit, added Aid, Lesser Restoration and Shield of Faith to the cleric's list, so the
+  oracle's filter plays them too and a cleric companion's four spells are drawn among five first level ones.
+- Tests: 51 new in `CompanionBuildTest` (5), `CompanionDrawsTest` (4), `CompanionGearTest` (6), `PartyCompanionsTest`
+  (5), `StartingGearTest` (9), `LevelChoicePromptTest` (7), `CharacterClassPriorityTest` (4), `FirstLevelOffersTest`
+  (3), `AnswerSamenessTest` (4) and `AbilityScoresSamenessTest` (4); D13's refusal test removed, `LevelOffersTest` asks
+  Scholar of the character going up.
+- Mutation: 45 mutants against these classes only, the control (a Short Rest label) surviving and 44 killed. Seven
+  survived the first run (the spellcasting ability in the priority, twice the modifier, the average's half, mastery
+  limited to trained weapons, two answer equalities, a background's feat left out of fighting styles) and the
+  priority, gear, offers and sameness tests above now kill them. Ties are tested with the first of equals deciding
+  (the cleric's handaxe among the weapons that hit as hard), and mutants that take the last of ties are killed.
+
+Owed by later slices (from D26a1):
+- D26a2: the species' and origin feats' choices, the other seven species, Dwarven Toughness's Hit Points.
+- D26b: the sheet and point buy, and species-first order if the sheet uses it.
+- S8: typed names, the player's and a companion's (`RunSetup.Member.name`, a pregen's `hero`).
+- The content loader: inferring the first level's choices, a background's tool by name across books, a class's tools,
+  the fighting style feats.
+- Whichever slice first plays one: a variant that boosts cantrips (the policy's preference), a spell that does nothing
+  (offered last, not preferred).
+
+Deviations (D26a2 as built, the species' and origin feats' choices and all nine species, in worktree re-roll-dnd-d13;
+oracles `oracle-dnd-d26a2.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins N=60` and every species, the same
+with `CLASSES=fighter SPECIES=elf N=1500` into `scan-elf-fighter.out`, with `SKILLED_ACOLYTE=1 SPECIES=elf` (the
+acolyte's feat made Skilled) into `oracle-dnd-d26a2-skilled-acolyte.out`, and `oracle-dnd-d26a2-offers.ts`/`.out`; mutants
+`mutate-dnd-d26a2.py`, outputs `mutate-dnd-d26a2-1.out` to `-4.out`):
+- What the oracle shows: after its class's first level picks, a companion answers its species' choices in the order the
+  species lists them, then its background's feat's, then those of each feat picked at a species' choice, each as many
+  picks as it counts, one at a time, among what is still on offer. A choice offering nothing is passed over with no draw
+  (seed `comp-95` on content of the fighter and the elf alone: an acolyte who took Perception and Survival has no Keen
+  Senses skill left). These are asked at the character's first level only; D25a's level-ups never meet them.
+- Offers and preferences: a skill choice offers its skills the character isn't proficient in (background, class picks
+  and earlier origin picks counted); a lineage choice the options not picked, and a companion prefers those the rules
+  play, every SRD one, so it draws among all; Versatile offers the origin feats in the content's order but those taken,
+  the background's among them, five of six for each SRD background, and prefers Ability Score Improvement, which is no
+  origin feat, so it draws among all; a spell ability choice offers every ability it lists and prefers the highest score
+  after the background's increase, the first listed of equals, so it always draws among one. Magic Initiate's spells are
+  picked between scenes, so a Magic Initiate feat asks nothing here; Skilled asks three skills.
+- Where the data lives: `Species` and `Feat` gain `choices`, of `OriginChoice` (`Skills`, `Lineage` of features, `Feat`,
+  `SpellAbility`). It sits in `feature` beside `Feat`, which it names, so `feature` and `character` stay without a cycle.
+  Versatile's choice carries the origin feats in the content's order, as a fighting style choice carries its feats; the
+  content loader builds that list from the feats of the origin category, a feat printed with versions (Magic Initiate)
+  left out for its versions. The acolyte's and the sage's feats are now Magic Initiate (Cleric) and (Wizard) with their
+  own ids, so Versatile's offer can leave out each background's own.
+- Picks are their own sealed `OriginPick` (`Proficiency`, `Lineage`, `OriginFeat`, `SpellAbility`), not `Pick`: the
+  player's level-up decision never offers them, so they need no option or prompt until D26b's sheet asks them. The build
+  gains the answers `Lineage` (a feature the character then has, after its first level's class features, as the TS
+  lists it) and `SpellAbility`; an origin feat is answered as `Feats` and a skill as `Skills`, one answer per pick.
+- One walk (`walk` in `LevelPicks.kt`) now serves a level's class choices and the origin's: the feats' choices continue
+  from the answer where the species' stopped.
+- Spellcasting ability: the TS casts a lineage's spells with the ability chosen for them, each other spell with its
+  class's, and gives a character without a casting class the best of Intelligence, Wisdom and Charisma. A Kotlin
+  character keeps one: a casting class's, else the ability chosen for its species' spells, else the best of the three.
+  Equal for every companion (it chooses its highest, which is its casting class's ability or the best of the three).
+  It differs for a character made by hand that chooses below its best or another than its class's: a tiefling wizard
+  choosing Charisma casts its legacy's Fire Bolt with Charisma in the TS and with Intelligence here. Owed to whichever
+  slice first lets a character cast with two abilities (D26b's sheet can make such a character).
+- A lineage's spells: only the infernal legacy's Fire Bolt is a played spell, kept as always known
+  (`Passive.PreparedSpells`). Not modelled: Dancing Lights, Prestidigitation, Druidcraft, Minor Illusion, Speak with
+  Animals, Mending, Poison Spray, Chill Touch, Thaumaturgy, every lineage's level 3 and 5 spells and their free casts,
+  and the high elf's cantrip swap (between scenes).
+- Readers added for what the species give: `Passive.Resistance` (a character's damage response now reads its features'
+  Resistances, where it had none: a dwarf's Poison, a dragonborn ancestry's, a tiefling legacy's), `Passive.SpeedBonus`
+  (the wood elf's 5 feet), `Passive.HitPointPerLevel` (Dwarven Toughness, read by `maxHp`, so level-ups gain it through
+  `CharacterAdvanced`'s difference), and sight reads Darkvision from every feature, not only the species' traits (the
+  drow's 120 feet). `DamageResponse` gains `resisting`, which `resistingAll` and a character's response go through. The
+  TS keeps a trait's `seesInDarkness` as Devil's Sight beside the species' Darkvision it reads from a trait's name, and
+  `darkvisionOf` sees the farther; Kotlin's one Darkvision is that farther range, and Devil's Sight's magical darkness is
+  D28's. The orc fixture gains its Darkvision.
+- Traits no rule reads yet, each owed to the slice that plays it: the dragonborn's Breath Weapon and Draconic Flight; the
+  dwarf's Advantage on saves against Poisoned and Stonecunning; the elf's Advantage against Charmed, Trance and its
+  immunity to Sleep; Gnomish Cunning; the goliath's giant ancestries (Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's
+  Tumble, Stone's Endurance, Storm's Thunder), Large Form and Powerful Build; the halfling's Brave, Nimbleness, Luck and
+  Naturally Stealthy; the orc's Adrenaline Rush and Relentless Endurance; the tiefling's Otherworldly Presence. Breath
+  Weapon, Luck and Relentless Endurance change a fight's dice, so a run with such a companion leaves the TS at its first
+  fight until they play.
+- Not modelled: a Repeatable feat. Versatile never offers a feat taken again, where the TS offers Skilled again. No SRD
+  background gives Skilled, so no companion meets it.
+- The TS bug D26a1 flagged stays matched: a rogue's second expertise may repeat its first.
+- Tests: 47 new in `OriginDrawsTest` (10), `OriginBuildTest` (8), `OriginOffersTest` (10), `OriginPolicyTest` (7),
+  `InfernalLegacyTest` (3), `SpeciesTraitsTest` (8) and `DwarvenToughnessTest` (1), on a rulebook of all nine species
+  (`THE_RULES_WITH_EVERY_SPECIES`) beside D26a1's two, whose tests and dice stay as they were. No SRD background's feat
+  asks anything as a character is made, so an elf with an acolyte whose feat is made Skilled tests that a background
+  feat's choices come after the species' (`THE_RULES_WITH_SKILLED_ACOLYTE_ELVES`).
+- Mutation: 33 mutants against these classes only, the control (a Short Rest label) surviving and 32 killed. A mutant
+  asking a picked feat's choices before the background feat's can't be told apart: no content gives both a background
+  feat and a picked feat with choices (Skilled could only be picked twice as a Repeatable feat, not modelled). Every first/middle/last question has its deciding element tested in each place: the background feat left out of
+  Versatile (first, middle, next to last), the lineage already picked (first, middle, last), the spell ability preferred
+  (each of the three, and ties of the first two, the last two and all three).
+
+Owed by later slices (from D26a2):
+- D26b: the sheet asks the origin choices (`nextOriginPick`) and words their options and prompts.
+- Whichever slice first lets a character cast with more than one ability: a lineage's spells with the chosen one.
+- The content loader: the origin feats list for Versatile, a feat's versions in place of the feat, `Repeatable`.
+- Each slice that plays one: the traits and lineage spells listed above as not read.
+
+Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-roll-dnd-lane2; oracle
+`oracle-dnd-d26b.ts` run from the worktree with `RE_ROLL_ROOTS=plugins`, content filtered as D26a1's, into
+`oracle-dnd-d26b.out` (halfling and orc) and with `SPECIES` set to all nine into `oracle-dnd-d26b-every.out`; mutants
+`mutate-dnd-d26b.py`, outputs `mutate-dnd-d26b-1.out` to `-4.out`):
+- What the oracle shows (TS `startSheet`, `changeSheet`, `completeDraft`, `recommend`, `pointsSpent`, `validScores`,
+  `heroOptions` and `finishedCharacter`; every change the Kotlin sheet offers applied by TS's `changeSheet` from nine
+  sheets, each test's path of answers, and made-up backgrounds and class orders): beside the pregens the player may take
+  a ready hero of each class (`ready:<class>`, opening on the review) or build one (`build`, opening on the species, as
+  the fighter, else the first class). Every part starts on the recommendation: the class's species (cleric and rogue an
+  elf, fighter a dwarf, wizard a human; else the first), the background whose abilities stand highest in the class's
+  priority, weighed squared, +20 for a caster whose feat teaches spells, the first of equals, only one with a feat; its
+  increase +2 and +1 by priority and the standard array by priority (the companion's own, now shared); each pick the
+  one a newcomer gets most from (a weapon the class starts with, in gear order; spells and feats by a curated order of
+  names; skills by the priority of their ability, then a curated order; a species' spellcasting ability its highest;
+  else the first). The class's picks come first, then the species' and origin feats' (D26a2's walk). The sheet draws no
+  dice. Accepting emits `CharacterChosen` with the build, starting gear and tools, at maximum Hit Points.
+- Point buy: costs 0 to 9 for 8 to 15 (two a step past 13), a budget of 27, any score outside 8 to 15 unbuyable. The
+  standard array allows only its six values, in any order. Switching method drops the scores for the class's
+  recommendation, which costs exactly 27.
+- Changes as TS makes them: a species, background (its increase dropped), method (its scores dropped), scores,
+  increase or pick change keeps the part looked at and refills only what no longer fits; a class change drops scores
+  and increase, and a species or background still on the old class's recommendation; picks the new class still offers
+  are kept in the order taken, origin picks too (a rogue elf's Survival stays when it becomes a cleric). Next walks
+  species, class, background, abilities, skills, name, review: species-first order plays, settling D26a1's owed item.
+- No typed answers (S8 not landed, `Decision` takes only offered options), decided here: the sheet's one decision
+  (`dnd5.5e:build:player:sheet`, "Make your hero.") offers every change the rules allow from where it stands, each in
+  TS's answer grammar so the ids read alike: `next` before the review, `accept` always (TS hides it before the review;
+  `Option.hidden` doesn't exist), `at:` each other part, each other species, class and background in the content's
+  order, the other method, the scores one step away (each pair swapped on the standard array, whose six all differ;
+  each ability up then down by 1 within the table and budget with points), the background's other increases, and for
+  each pick, the class's then the origin's, each other option its choice offered at its first pick
+  (`pick:<slot>=<whole list>`). Every sheet TS's typed answers reach is reached by a chain of these. A ready rogue's
+  review offers 96 with the halfling and the orc, 107 with every species. A change not on offer is refused by the
+  decision, so TS's "ignores a change the rules don't allow" has no Kotlin case, and completion takes the scores and
+  increase a draft holds as given (the TS re-checks them for typed answers).
+- Slot keys: a class choice's as the level-up decision keys it (`skills`, `weapon-mastery`, `variant:<feature>`); an
+  origin choice's by its owner's name and kind (`elf-lineage`, `elf-skills`, `elf-spellcasting`, `human-skills`,
+  `human-feat`, `skilled-skills`), where the TS uses the content's choice ids (`species-keen-senses`, `feat1-skilled`);
+  Kotlin's `OriginChoice` has no id, and each species and feat asks at most one choice of each kind. Per species, so a
+  new species carries none of the old one's picks, as in the TS. An origin choice never offers what it took (D26a2), so
+  completion's "not taken yet" test is the class's only. This settles D26a2's owed origin choices on the sheet, worded
+  by their options; a choice's prompt (TS `sheetSlots`'s, for the UI's card) waits for the UI.
+- The sheet reaches D26a2's one-casting-ability difference from the player's own choice (`pick:tiefling-spellcasting=cha`
+  for a tiefling wizard); the spell ability follow-up below plays it as the TS does.
+- `SPELL_ORDER` and `FEAT_ORDER` keep only the played names, in TS's order (a later slice adding a spell or feat adds
+  its name where TS lists it); `SPECIES_FOR` only the played classes'.
+- Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name). Labels use
+  content ids where TS uses names (class, species, background); the content adapter brings names.
+- Model added: `Species.id`, `Background.id` (options name them), `Feat.teachesSpells` (TS matches the slug
+  `magic-initiate`; set on the three Magic Initiate fixtures), `name` on `CharacterClass.Id`, `Spell.Id` and `Feat.Id`
+  (the curated orders go by name). `ScoreMethod` (ability) holds the standard array, the cost table and the budget.
+  `Rulebook.Finding.NoPregen` now refuses only content with no pregen and nothing to make a hero from; `ChooseCharacter`
+  offers the heroes only then. The policy never answers the sheet, as with the pregens.
+- Tests: 100 new in `ScoreMethodTest` (10), `ReadyHeroTest` (7), `HeroAcceptedTest` (9), `SheetClassChangeTest` (6),
+  `SheetChangesTest` (12), `SheetOptionsTest` (12), `SheetDecisionTest` (8), `ChooseHeroTest` (9),
+  `RecommendedBackgroundTest` (9), `RecommendedPickTest` (5) and `SheetOriginTest` (13, on every species); the refusal
+  message in `ChooseCharacterTest` reads "Not a character on offer".
+- Mutation: 75 mutants against these classes only, the control (a Short Rest label) surviving, 73 killed, and one
+  equivalent: the standard array compared as a set (six scores whose set is the array's six distinct values are the
+  array). Earlier rounds' survivors (worth not squared, feats by offer order, picks replacing every slot, a change moving
+  to the review, sheet equality without picks or origin picks, an origin pick no longer offered kept) are killed by
+  tests added for them; four were unreachable and their code removed (the scores and increase re-checked, swapping
+  equal standard scores, an origin pick taken twice). A spellcasting ability taken from the last of equals is killed by
+  the tests of the best first, last and tied. Best-of questions are tested with the deciding background first,
+  middle and last, and the first of equals.
+
+- Equality (follow-up commits "D26b, equality" and "D26b, equality and spell ability", mutants
+  `mutate-dnd-d26b-equality.py`/`.out`): `CharacterClass`, `Species`, `Background` and `Feat` compare by id, as `Pregen`
+  does, so the sheet's frames and decision replayed on the same content read again compare equal. Fixtures that reused
+  an id for other content now have their own (`skilled-acolyte`, the sight tests' `sighted-dragonborn`, and the eleven
+  test classes that shared `test:class/plain`, whose fixture now asks an id). Tests: 10 in `ContentSamenessTest`.
+- Spell ability (settles D26a2's owed one-casting-ability difference, oracle `oracle-dnd-d26b-spell.ts`/`.out`): a spell
+  its species' traits or lineage keep prepared is cast with the ability chosen for them, though its class knows it too
+  (a tiefling wizard's Fire Bolt with Charisma at +2, as the TS); every other spell with its class's (a tiefling
+  cleric's Guiding Bolt with Wisdom at +5 beside its Fire Bolt with Intelligence at +2). Only the spell attack reads it:
+  no species spell the rules play asks a save or heals. Tests: 6 in `LegacySpellAbilityTest`. Mutation for both: 13
+  mutants, the control surviving and 12 killed.
+
+Owed by later slices (from D26b):
+- S8: the name step's typed name, `heroName`'s suggestion, and typed changes (`scores:` and `pick:` lists in one go).
+- The content adapter: class, species and background names for the labels; `Feat.teachesSpells` from the content.
+- The UI: grouping the sheet's options by part, and hiding Accept before the review if wanted.
+
 **D27. Surprise, hiding and searching.** Size S-M. The `surprise` effect and Disadvantage on initiative; Hide and
 Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
 `actions/hide.ts`, `fog.ts` (`unseenFoe`, `searchStep`). Depends: D18. Oracle: `tests/senses.test.ts` shipped cases.
+
+Deviations (D27 as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d27.ts`/`.out` run from the worktree
+with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d27.py`, outputs `mutate-dnd-d27-a.out` to `-e.out`):
+- The oracle replaces `tests/senses.test.ts`, whose shipped cases are light, Blindsight and Truesight (D28's). It runs TS's
+  `surprise` story effect and its fold, `startEncounter` on the roadside fight with each side caught on scripted d20s,
+  `nextDecision` on fights set up by hand (Study, Grapple, Shove, Ready and features filtered), `takeAction` with Search
+  and Hide, and `decidePolicy` for goblins and companions on ground of 100 by 100, beyond every attack's range.
+- What the oracle shows:
+  - The `surprise` effect names the side caught, the party or the enemies; the state keeps it, a later one replacing
+    it, and the fight's start spends it. At the start that side rolls Initiative with Disadvantage, together with
+    Incapacitated and against Invisible's Advantage (both at once roll one d20).
+  - Hide keeps its Stealth total in the hidden mark.
+  - Search (`tactic:search`, "Search for hidden foes (Perception)") is offered to anyone with its action, monsters and
+    companions too, while a foe in the fight's order hid, standing or down; it comes after making a dying ally Stable
+    and before escaping a grapple. Taking it spends the action, makes one Wisdom (Perception) check against the lowest
+    total among the hidden foes, and ends `tactic:hide`'s effects on each foe, in the fight's order, whose total it
+    reaches; then `checkCombatEnd` and `afterAction`.
+  - The shared finish searches with nothing chosen, after escaping a grapple and before a Dash with the action, for a
+    monster or a party member alike.
+- Built: `DndEffect.Surprise` and `DndEvent.SurpriseSet` (both naming the caught `Actor.Side`), `DndState.surprise`
+  (cleared by `CombatStarted`), the caught side's Disadvantage in `rolledInitiative`; `ActiveEffect.What.Hidden` (the
+  hidden mark with its Stealth total as a `Dc`, in place of `Took(Tactic.Hide)`) read by `Actor.hiddenAt`;
+  `CheckInAFight.total`; `TurnChoice.Search`, `system/Searching.kt` (`maySearch`, `searched`), and the Search step in
+  `finishedTurn`.
+- Deliberate differences and choices:
+  - `combat.surprised` is not kept: nothing in the rules reads it (TS keeps it for the screen).
+  - Search's DC is the lowest total with no floor of 15, as TS: every total is 15 or more, since only a success hides.
+  - Not played, as no modelled content has them: Alarm's and a Faithful Hound's `alert` (the party not caught), Bonus
+    Action Search, Sharp Eye and other `keen` checks, the Cloak of Elvenkind's second roll at Disadvantage, Skulker,
+    Naturally Stealthy, Shrouding Spells' `hideNow`, Haste's Hide, Nature's Mantle (`dimHide`), and Supreme Sneak's
+    Stealth total on the attack and its Stealth Attack.
+  - Study (handed to D27 by D18a) is not built. Its check only reports what is learned, and choosing the skill needs a
+    monster's creature type, which `Monster` does not model; the srd52 cleric's Arcana also needs Divine Order (D24c).
+    Left for the coordinator to place.
+- Earlier slices' tests changed: `TacticFixture.hiding` takes the Stealth total (17 unless a test says otherwise),
+  `HideTakenTest` expects each hider's total in its mark, and `ReplayFixture` names the new event.
+- Tests: 55 new in `SurpriseTest` (10), `SurpriseSetTest` (5), `SearchChoiceTest` (13), `SearchTakenTest` (17) and
+  `SearchPolicyTest` (10). The hidden foe Search is offered for, and the lowest total that sets the DC, are each tested
+  first, in the middle and last.
+- Mutation: 48 mutants and a control (D15's run-up), against these classes and `HideTakenTest`, `HideChoiceTest` and
+  `HiddenTest`; the control survived and all 48 were killed. One survived the first run (Disadvantage on Initiative from
+  surprise alone, dropping Incapacitated's) and was killed by a new test (a stunned fighter facing goblins caught
+  unaware); one more, searching before the Bonus Action Hide, came with its test (a goblin that may hide).
+
+Owed by later slices (from D27):
+- D28: the fog's parts of hiding and searching: `unseenFoe`, the party's `searchStep` when it sees no foe, Search offered
+  to the party only for a foe that hid where the party sees its square (`searchable`), Hide where a foe sees the hider's
+  square not at all (`seeing` none in `hiddenFromAll`), and attackers and targets unseen in darkness (`unseenTarget`,
+  `unseenAttacker`); until then unseen is only Blinded and Invisible.
+- To be placed: Study of a foe (above).
 
 **D28. Light, senses and the fog of war.** Size M.
 Scope: light at a square, darkvision and other senses, what a viewer sees, the squares the party has revealed,
@@ -1734,6 +4372,139 @@ which changes whom policy targets.
 Oracle: `revealedSquares` on the road map from each start; `knownFoes` before and after moving; `tests/fog.test.ts`.
 Edge cases: dim light and darkvision; a foe heard but unseen; revealed squares only grow; monsters know everything.
 Deliberate difference: no `MAPS_KEPT` cache.
+
+D28 is built in two commits: D28a, light and senses (`sight.ts`), and D28b, the fog of war (`fog.ts` and its readers).
+
+Deviations (D28a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d28a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d28a.py`, outputs `mutate-dnd-d28a-a.out` to `-c.out`):
+- The oracle runs TS's `lightAt`, `sensesOf`, `seeing`, `blindedTo` and `seesInvisible` on a fight set up by hand (30 by
+  30, Dim Light down column 10, Darkness on every row from 15 down), the `attackRoll` frame on scripted d20s, `move`
+  for Opportunity Attacks, `nextDecision` for Hide, and `makeJudge` threats, with goblin warriors made up to print
+  Darkvision 60 ft., Blindsight 10 ft. or Truesight 30 ft. in their text.
+- What the oracle shows:
+  - A square is in Darkness where the map marks x, in Dim Light where it marks d, and in Bright Light elsewhere, out of
+    a fight, and on no square at all.
+  - A monster's senses are read from its text ("Darkvision 60 ft.", any case, the farthest of a sense printed twice); a
+    character's Darkvision comes from its species' traits. The goblin warrior and the chief print no text, so no
+    shipped monster has a sense, and every pregen is human.
+  - A viewer sees a square in Bright or Dim Light however far, and one in Darkness only within its Blindsight,
+    Truesight or Darkvision. Feet to or from no square are 0, so a viewer with no square sees in Darkness only with a
+    sense, and no square at all is in Bright Light. Being Blinded is not part of seeing a square.
+  - Blinded counts only beyond the viewer's Blindsight; Invisible only beyond its Blindsight and Truesight, never to
+    itself.
+  - An attack at a creature on a square the attacker doesn't see has Disadvantage, and one from a square the target
+    doesn't see has Advantage, alongside Blinded and Invisible read through the senses. The judge reads Blinded and
+    Invisible through the senses too, but not the light.
+  - A foe makes an Opportunity Attack only on a mover it sees: not one Blinded beyond its Blindsight, not one the mover
+    is Invisible to, and not one on a square too dark for it; each foe is asked apart.
+  - Hide is offered when each foe standing is Blinded to the hider, sees it from behind at least Three-Quarters Cover,
+    or doesn't see its square at all. Dim Light is seen, so it hides nothing.
+- Built: `grid.Light`; `Terrain`'s squares in Dim Light and in Darkness (`Battlemap.of` reads d and x) and
+  `Terrain.light`; `creature.Senses` (Darkvision, Blindsight, Truesight in feet); `Monster.senses` from its text;
+  `Passive.Darkvision` on a species trait; in `system/Sight.kt`, `lightAt`, `Actor.senses`, `squareOf`, `sees`,
+  `blindedTo` and `unseenInvisible`, read by the attack roll, `likelyEdge`, Opportunity Attacks and `mayHide`.
+- Deliberate differences and choices:
+  - `seeing`'s three answers become one yes or no (`sees`): nothing in the rules tells "clear" from "dim" (TS reads only
+    "none"), so the third answer has no reader.
+  - A map's own light (`light: dim` or `dark` for the whole map) is not built: no shipped map sets it and the battle map
+    is read from codes. The content adapter adds it with the map's other fields.
+  - A species' Darkvision is a typed passive, `Passive.Darkvision(feet)`, which the content adapter gives a trait
+    named Darkvision (or one whose text starts with it), with its feet from the text or 60; TS reads the trait's name
+    and text each time.
+  - Not played, as no modelled content has them: zones (Darkness, Fog Cloud and the like, `obscuring`, `hazed`), light
+    a creature or spell sheds (`lit`, `glows`, `shaded`, `revealed`), `sightLimit`, Devil's Sight, seeing one's own
+    Darkness, X-ray vision, See Invisibility and True Seeing's effects, `outlined`, Umbral Sight, the swallowed
+    attacker's `inside`, `whereItWorks` and Nature's Mantle's `dimHide`, and senses from companions' text and from
+    feats or items (Blind Fighting, Goggles of Night).
+- Earlier slices' code changed: Opportunity Attacks ask each foe whether it sees the mover, where Invisible was asked
+  once for all; `mayHide` takes the rulebook. `SrdMonsters.goblinWarriorPrinting(text)` and
+  `fighterPregen(count, species)` are new fixture seams.
+- Tests: 92 new in `LightTest` (7), `SensesTest` (10), `PrintedSensesTest` (7), `SeeingTest` (12), `BlindedToTest`
+  (11), `AttackInTheDarkTest` (8), `AttackSensesTest` (8), `MoverUnseenTest` (8), `HideInTheDarkTest` (10) and
+  `ThreatSensesTest` (11). The foe with Darkvision that keeps the fighter from hiding is tested first, in the middle
+  and last of three; the foe with Blindsight that provokes is first and second of two.
+- Mutation: 49 mutants and a control (D15's run-up), against these classes; the control survived, as did one
+  equivalent mutant (Dim Light checked before Darkness: a map gives a square one code, so no square is both). Four
+  survived the first run and were killed by new tests: corners opened on dark ground (the ground's copy dropped its
+  Darkness), a Darkvision goblin with no square, and a blinded goblin with Blindsight and a goblin facing an Invisible
+  fighter in the judge's threat of the goblin.
+
+Owed by D28b (from D28a): `sees` from another square than the viewer's (the fog's `seenFrom`), and every item of D27's
+"Owed by later slices" about the fog.
+
+Deviations (D28b as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d28b.ts`/`.out` (the shipped
+fights' start, walks on the road, and fights set up by hand in a fogged room of 12 by 7 with a wall down column 6 and a
+door on row 3, lit or dark) and `oracle-dnd-d28b-replays.ts`/`.out` (D20c's six all-policy replays with the fog's events
+counted), run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d28b.py`, outputs
+`mutate-dnd-d28b-a.out` and `-b.out`):
+- What the oracle shows:
+  - A fight is fogged when its map is cropped from a picture (TS: `combat.fog` and a `map` with its crop). The picture is
+    named with its cell size (the crop over the squares, rounded with a half up) and the map's 0, 0 falls on the crop's
+    corner in cells; both shipped encounters are drawn on `assets/road-map.webp` at 100 by 100, from its corner.
+  - What the party sees: from each party member standing on the map, the squares found outward with no Total Cover
+    from walls (walls count, only open squares lead on), and of them, with any Dim Light or Darkness on the map, those
+    it sees by the light; then each foe on the map whose square is among them or that a line either way joins to a
+    party member who sees its square, its square then counted seen. A foe that hid is seen only within a party
+    member's Blindsight or Truesight. The monsters know everyone; so does the party with no fog.
+  - Every frame, and the fight's start, ends by adding `squaresSeen` with the picture's cells the party sees for the
+    first time once its events land (none with no events, none with no fog), and a party member's walk adds what it
+    saw from each square of its path. The cells are kept from fight to fight: the rearguard after the roadside shows
+    only 11,0.
+  - When the party first sees one more foe, the share is weighed again at the difficulty's own share on the foes seen
+    and `damageShareLowered` added only if lower by more than 1e-9.
+  - Fog changes whom the rules aim at: the attacks and spells offered (`inReach`), Help, Grapple and Shove, the off-hand
+    attack, Cleave's next foe, the order of squares to move to, `stepToward` and `approach`, the judge's foes, threat
+    and crowding, the pressure the share is weighed on, flight, and the tactical finish's Dash and Dodge read only the
+    foes the side knows of. A party member with no foe in sight steps toward the nearest square the party doesn't see
+    (`searchStep`), and is offered Search only for a foe that hid where the party sees its square.
+  - In the six all-policy replays fog changes no choice: every log is the same, and the party ends having seen 169
+    cells of the road at the roadside and 170 at the rearguard. The other shipped-fight replays still match.
+- Built: `grid.Picture` (`Id`, `Crop`, `of`), `Battlemap.picture`, `Combat.picture`, `CombatStarted.picture`,
+  `DndState.revealed`, events `SquaresSeen` and `DamageShareLowered` and their folds, `Terrain.allBright`, and
+  `system/Fog.kt` (`fogged`, `partySight`, `knownBy`, `revealing`, `reweighed`, `searchStep`), with `DndSystem` wrapping
+  `runFrame` and `startEncounter` in `revealing`; `sees` takes the square it is asked from.
+- Deliberate differences and choices:
+  - Sight and fog live in `dnd.system` (`Sight.kt`, `Fog.kt`), not packages of their own: they read `Rulebook` and the
+    stat blocks there, so their own package would make a cycle with `system`. The coordinator agreed (2026-12-07).
+  - No caches (`MAPS_KEPT`, `sights`, `revealedSets`): sight is worked out each time (the six all-policy replays run
+    in about 2 seconds). `knownBy` works the party's sight out once per question and hands back a test.
+  - No `fog: true` flag beside the map: a fight is fogged exactly when its map has a picture, so the two can't
+    disagree.
+  - `squaresSeen` holds a set of cells, not a list in the order seen: nothing reads the order, and `revealed` is a set.
+  - `unseenFoe` and `revealedSquares` (the screen's: the board, the turn order and the journal leave unseen foes out)
+    are not built; `revealed` holds what `revealedSquares` reads. Tremorsense, X-ray vision and decoy images' eyes in
+    `partySight`, zones and spells' walls in the line of sight, and Prismatic Wall's layers in `searchStep` are not
+    played, as no modelled content has them.
+  - The line either way in `inView` is kept though one mutant shows it changes nothing here: Total Cover from walls
+    came out the same both ways on 300 random maps probed in TS (`probe2-d28b.ts`), so it is kept for maps with
+    opened corners.
+- Earlier slices' tests changed: the shipped encounters' fixtures carry the road's picture, so `FightStartTest`'s
+  roadside and rearguard starts expect it and the cells seen; `aStart` takes them; `ReplayFixture` logs a share lowered
+  and returns the run as well (`replayedRun`); `weighedAt`, `at` and `thatThePartyMayFlee` keep the picture and what was
+  seen.
+- Tests: 86 new in `PictureTest` (6), `FogStateTest` (9), `PartySightTest` (10), `FogInTheDarkTest` (4),
+  `KnownFoesTest` (6), `SearchInTheFogTest` (5), `RevealTest` (12), `ShareReweighedTest` (7), `FogPolicyTest` (9),
+  `SearchStepTest` (5), `FogJudgeTest` (7) and `ReplayFogTest` (6). Every expected value is the oracle's.
+- Mutation: 51 mutants and a control (D15's run-up), against these classes and `FightStartTest`; the control survived,
+  and so did the line either way in `inView` (above). Five survived the first run and were killed by new tests: a goblin
+  seen down the room's top edge with its square, stepping on while seeing the same goblins, a goblin searching for a
+  dying fighter that hid, a fight begun on a picture against one on none, and Help offered only against a goblin seen.
+
+Owed by later slices (from D28):
+- Done: before D29, when both lanes are quiet: the grid package split of D4a's note (`grid`, `grid.ground`, `grid.area`,
+  `grid.battlemap`) as one mechanical commit; `dnd.system` keeps growing, and that split is the moment to lift a senses
+  seam out of it so sight and fog can move to packages of their own.
+  Built as one commit, behaviour unchanged. The seam is `sight.SensesOf`, one member, a creature's senses, which
+  `Rulebook` implements by its old `Actor.senses(rulebook)` (now `system/CreatureSenses.kt`); every caller still passes
+  the rulebook. `sight` holds all of old `Sight.kt` but that. `fog` holds the party's sight and who a side knows of
+  (`PartySight`, `fogged`, `partySight`, `knownBy`, and `seenFrom`, now internal). What reads the rules' steps,
+  movement and the share stays in `system`, since it reads `DndFrame`, `DndResume`, `squaresToMove` and `weighedShare`:
+  `Stepped`, `revealing` with `reweighed` (`Revealing.kt`) and `searchStep` (`SearchStep.kt`). `SeeingTest` and
+  `BlindedToTest` moved to the test package `sight`, `PartySightTest` and `KnownFoesTest` to `fog`; the rest of the fog
+  and sight tests play whole steps of the system and stay in `system`.
+- The YAML adapter: a battle map's `image` and `crop` into `Picture.of`, and a map's own `light` (D28a).
+- The screen: `unseenFoe` and `revealedSquares` from `partySight` and `revealed`.
+- To be placed: Study of a foe (D27), which reads the foes the side knows of.
 
 **D29. Content kinds and references for the registry.** Size S.
 Scope: `DndSystem.definition.contentKinds` complete for every kind modelled, the `precedence` hook (S12), and
@@ -1781,7 +4552,7 @@ D1 ─┬─ D5 ─┬─ D6 ─┬─ D8 ─── D9a ── D9b ─┐
 D2 ─┤      │      │                     │
 D3 ─┼──────┘      └─ D7 ────────────────┤
     │                                   ├─ D13 ─ D14 ─ D15 ─ D16 ─ D17 ─┬─ D18 ─ D19 ─ D20a ─ D20b ─┐
-D4a ─ D4b ──────────────────────────────┤                               ├─ D21a ─ D21b ─ D24c,d    │
+D4a ─ D4b ──────────────────────────────┤                               ├─ D21a ─ D21b ─ D21c ─ D24c,d
 D3 ── D10 ─ D11 ─ D12 ──────────────────┘                               ├─ D28                      ├─ D30
                                           D13 ─┬─ D22                   └─ D27 (after D18)          │
                                                └─ D23 ─ D24a-d ─ D25 ─ D26a ─ D26b ───────────────┘

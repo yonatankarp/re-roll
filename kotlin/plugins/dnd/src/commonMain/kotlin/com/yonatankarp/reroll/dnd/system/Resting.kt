@@ -1,0 +1,111 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// Resting: in a Short Rest the player spends Hit Dice die by die and the other members until healed; either rest
+// ends by giving back what it gives.
+
+/**
+ * The player's choice in a Short Rest, while it has a Hit Die to spend and is hurt, or gear to put on; otherwise the
+ * other members spend theirs.
+ */
+internal fun shortRestStep(state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
+    val player = checkNotNull(state.actors[ActorId.PLAYER]) { "The player has no character" }
+    val build = checkNotNull(player.build) { "The player has no character" }
+    val spent = player.spent[Actor.Resource.HitDice]
+    val left = build.level.value - spent
+    val maxHp = player.maxHp(rulebook)
+    val die = build.hitDice.getOrNull(spent)?.takeIf { player.hp < maxHp }
+    val choice = ShortRestChoice(die, player.hasGearToPutOn(rulebook))
+    if (choice.die == null && !choice.gear) return SystemResult(next = listOf(Next.Run(DndFrame.CompanionsSpend)))
+    val asked = Decision(
+        "dnd5.5e:shortRest:$left",
+        player.id,
+        "You rest with ${player.hp} of $maxHp HP and $left Hit Dice left.",
+        choice.options,
+        choice,
+    )
+    return SystemResult(next = listOf(Next.Ask(asked)))
+}
+
+/** The player's character spends its next Hit Die, then goes on resting. */
+internal fun hitDieSpent(state: DndState, rulebook: Rulebook, dice: Dice): SystemResult<DndEvent, DndFrame, DndResume> {
+    val player = state.actors.getValue(ActorId.PLAYER)
+    val build = checkNotNull(player.build) { "The player has no character" }
+    val healed = player.healedByHitDie(build, player.spent[Actor.Resource.HitDice], player.hp, rulebook, dice)
+    return SystemResult(events = player.spentHitDie(healed), next = listOf(Next.Run(DndFrame.ShortRestStep)))
+}
+
+/**
+ * The party's other living characters spend their Hit Dice, in the order they were taken, until healed or none is
+ * left, one member after another; then the Short Rest ends.
+ */
+internal fun companionsSpent(state: DndState, rulebook: Rulebook, dice: Dice): SystemResult<DndEvent, DndFrame, DndResume> {
+    val events = state.actors.values
+        .filter { it.id != ActorId.PLAYER && it.side == Actor.Side.Party && !it.isDead }
+        .flatMap { member -> member.build?.let { member.spentUntilHealed(it, rulebook, dice) }.orEmpty() }
+    return SystemResult(events = events, next = listOf(Next.Run(DndFrame.FinishRest(Rest.Short))))
+}
+
+/**
+ * The [rest] ends for each living member of the party, with what it gives back, its features' uses among them and, after a
+ * Short Rest, the slots its features recover, then
+ * Heroic Inspiration for each member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
+ */
+internal fun restFinished(rest: Rest, state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val members = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+    val rested = members.map { member ->
+        val uses = member.build?.features.orEmpty().mapNotNull { it.uses }
+        val recharged = member.spent.afterRest(rest, uses)
+        val spent = when (rest) {
+            Rest.Short -> member.slotsRecovered(recharged, rulebook)
+            Rest.Long -> recharged
+        }
+        Occurrence.Own(DndEvent.Rested(member.id, rest, member.maxHp(rulebook), spent))
+    }
+    val inspired = members
+        .filter { member -> member.build?.passives.orEmpty().any { it == Passive.InspirationAfterRest(rest) } }
+        .map { Occurrence.Own(DndEvent.InspirationGranted(it.id)) }
+    return rested + inspired + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours))
+}
+
+/** This creature's Hit Dice spent one by one, from its next, until it is healed or has none left. */
+private fun Actor.spentUntilHealed(build: CharacterBuild, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    var hp = hp
+    var spent = spent[Actor.Resource.HitDice]
+    while (spent < build.hitDice.size && hp < maxHp(rulebook)) {
+        val healed = healedByHitDie(build, spent, hp, rulebook, dice)
+        events += spentHitDie(healed)
+        hp += healed
+        spent += 1
+    }
+    return events
+}
+
+/**
+ * What the Hit Die of its level after [spent] heals this creature at [hp]: the die and its Constitution modifier, at
+ * least 1, and no more than it has room for.
+ */
+private fun Actor.healedByHitDie(build: CharacterBuild, spent: Int, hp: Int, rulebook: Rulebook, dice: Dice): Int {
+    val die = checkNotNull(build.hitDice.getOrNull(spent)) { "${id.value} has no Hit Die left" }
+    val rolled = dice.roll(die.die.sides) + build.abilities[Ability.Constitution].modifier
+    return minOf(maxOf(1, rolled), maxHp(rulebook) - hp)
+}
+
+private fun Actor.spentHitDie(healed: Int): List<Occurrence<DndEvent>> = listOf(
+    Occurrence.Own(DndEvent.ResourceSpent(id, Actor.Resource.HitDice, 1)),
+    Occurrence.Own(DndEvent.Healed(id, healed)),
+)

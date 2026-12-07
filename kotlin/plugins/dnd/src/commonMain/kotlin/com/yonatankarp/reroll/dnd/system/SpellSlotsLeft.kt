@@ -1,0 +1,81 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+
+// Which spell slots a caster has left to cast a levelled spell with.
+
+/** Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell. */
+internal fun Actor.canAfford(action: KnownAction): Boolean = when (action.cost) {
+    KnownAction.Cost.Action -> true
+    KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCast) ?: false
+}
+
+/**
+ * Whether [this] creature has what casting [spell] spends besides its action: for a levelled spell a slot, and no slot
+ * spent yet this turn, as only one spell slot is spent a turn.
+ */
+internal fun Actor.canCast(spell: Spell): Boolean =
+    spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn)
+
+/**
+ * Whether [this] creature can cast [spell] now, on its turn: with the part of its turn the spell's casting time spends,
+ * and [canCast]. A spell cast with the Reaction waits for what it answers.
+ */
+internal fun Actor.canCastNow(spell: Spell): Boolean = when (spell.castingTime) {
+    Spell.CastingTime.Action -> budget.action
+    Spell.CastingTime.BonusAction -> budget.bonusAction
+    Spell.CastingTime.Reaction -> false
+} && canCast(spell)
+
+/** The part of a turn casting [spell] spends. */
+internal val Spell.CastingTime.part: Actor.Budget.Part
+    get() = when (this) {
+        Spell.CastingTime.Action -> Actor.Budget.Part.Action
+        Spell.CastingTime.BonusAction -> Actor.Budget.Part.BonusAction
+        Spell.CastingTime.Reaction -> Actor.Budget.Part.Reaction
+    }
+
+/** What [this] creature spends on a slot of [level]: the slot, and in a fight the turn's one slot. */
+internal fun Actor.slotSpent(level: Spell.Level, state: DndState): List<DndEvent> =
+    listOf(DndEvent.ResourceSpent(id, spellSlot(level), 1)) +
+        listOfNotNull(DndEvent.OncePerTurnUsed(id, SLOT_SPENT).takeIf { state.combat != null })
+
+/** The spell [action] casts, when it casts one [this] creature's character knows. */
+internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
+    is KnownAction.Id.Cast -> build?.spells?.find { it.id == action.spell }
+    is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike -> null
+}
+
+/** The slot casting [spell] spends unless a higher one is chosen: the lowest left of its level or higher. */
+internal fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
+
+/** The higher slots worth offering for [spell]: those left above the one it would spend, if a higher slot adds to it. */
+internal fun Actor.upcastSlots(spell: Spell): List<Spell.Level> {
+    val lowest = slotToSpend(spell)
+    if (!spell.upcasts || lowest == null) return emptyList()
+    return slotsLeft().filter { it > lowest }
+}
+
+/**
+ * The slot casting [action] spends, after the action: none for anything but a levelled spell, else the [chosen] one,
+ * or with none chosen the lowest left that will do.
+ */
+internal fun Actor.slotFor(action: KnownAction.Id, chosen: Spell.Level?): Spell.Level? {
+    val spell = spellOf(action)?.takeUnless { it.level.isCantrip } ?: return null
+    return chosen ?: checkNotNull(slotToSpend(spell)) { "${id.value} has no slot left for ${spell.id}" }
+}
+
+/** The slot of [level] as the resource a cast spends. */
+internal fun spellSlot(level: Spell.Level): Actor.Resource = Actor.Resource.SpellSlot(level.value)
+
+/** How many spell slots [this] creature has left, of every level. */
+internal fun Actor.slotsLeftCount(): Int = build?.spellSlots?.countLeft { spent[spellSlot(it)] } ?: 0
+
+private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
+
+private fun Actor.slotsLeft(): List<Spell.Level> =
+    build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()

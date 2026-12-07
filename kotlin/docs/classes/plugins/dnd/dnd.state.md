@@ -10,8 +10,33 @@ classDiagram
         <<data>>
         value Source(name: String)
         +caster: ActorId
+        +endsOnDamage: Boolean
+        +lasts: ActiveEffect.Lasts
+        +modifier: Modifier?
+        +repeats: ActiveEffect.RepeatedSave?
+        +runsOut: ActiveEffect.RunsOut?
+        +shaken: Boolean
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
+    }
+    class `ActiveEffect.Lasts` {
+        <<enum>>
+        UntilCastersNextTurn
+        UntilCastersNextTurnEnds
+        UntilCastersTurnEnds
+        UntilEnded
+        WhileConcentrating
+    }
+    class `ActiveEffect.RepeatedSave` {
+        <<data>>
+        +ability: Ability
+        +dc: Dc
+        +worse: Condition
+    }
+    class `ActiveEffect.RunsOut` {
+        <<data>>
+        +actor: ActorId
+        +round: Int
     }
     class `ActiveEffect.What` {
         <<sealed interface>>
@@ -24,16 +49,26 @@ classDiagram
         <<data>>
         +condition: Condition
     }
+    class `ActiveEffect.What.Hidden` {
+        <<data>>
+        +stealth: Dc
+    }
+    class `ActiveEffect.What.Took` {
+        <<data>>
+        +tactic: Tactic
+    }
     class `Actor` {
         value Exhaustion(levels: Int)
-        value Resource(name: String)
-        value TurnMark(name: String)
         +budget: Actor.Budget
+        +build: CharacterBuild?
         +cannotHeal: Boolean
+        +concentratingOn: ActiveEffect.Source?
         +deathSaves: Actor.DeathSaves
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
         +has(condition: Condition) Boolean
+        +heroicInspiration: Boolean
+        +hiddenAt: Dc?
         +hp: Int
         +id: ActorId
         +inventory: Actor.Inventory
@@ -43,13 +78,16 @@ classDiagram
         +isIncapacitated: Boolean
         +isStable: Boolean
         +isUnconscious: Boolean
+        +monster: Monster.Id?
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
+        +took(tactic: Tactic) Int
         +usedThisTurn: List#lt;Actor.TurnMark#gt;
     }
     class `Actor.Budget` {
         <<data>>
+        +Whole: Actor.Budget$
         +action: Boolean
         +bonusAction: Boolean
         +reaction: Boolean
@@ -74,6 +112,19 @@ classDiagram
         +items: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
+    class `Actor.Resource` {
+        <<sealed interface>>
+        +of(name: String)$ Actor.Resource
+        +parse(name: String)$ Actor.Resource?
+    }
+    class `Actor.Resource.HitDice` {
+        <<data object>>
+    }
+    class `Actor.Resource.Pool`
+    class `Actor.Resource.SpellSlot` {
+        <<data>>
+        +level: Int
+    }
     class `Actor.Side` {
         <<enum>>
         Party
@@ -81,9 +132,58 @@ classDiagram
     }
     class `Actor.Spent` {
         +Nothing: Actor.Spent$
+        ~afterRest(rest: Rest, uses: List#lt;Feature.Uses#gt;) Actor.Spent
         +get(resource: Actor.Resource) Int
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
+    }
+    class `Actor.TurnMark` {
+        <<sealed interface>>
+        value Named(name: String)
+        +of(name: String)$ Actor.TurnMark
+        +parse(name: String)$ Actor.TurnMark?
+    }
+    class `Actor.TurnMark.LightAttack` {
+        <<data>>
+        +action: KnownAction.Id
+    }
+    class `AttackOutcome` {
+        <<sealed interface>>
+    }
+    class `AttackOutcome.Hit` {
+        <<data>>
+        +critical: Boolean
+    }
+    class `AttackOutcome.Miss` {
+        <<data object>>
+    }
+    class `Combat` {
+        ~at(index: Int, round: Int) Combat
+        +calmRounds: Int
+        +current: ActorId
+        +dropped: List#lt;Combat.Dropped#gt;
+        +encounter: Encounter.Id
+        ~hurt() Combat
+        +index: Int
+        ~landed(item: ContentId, at: Square, by: ActorId) Combat
+        +loot: DndEncounter.Loot?
+        +moved(actor: ActorId) Int
+        ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
+        +options: Encounter.Options
+        +order: List#lt;ActorId#gt;
+        +partyShare: PartyShare?
+        ~pickedUp(place: Int) Combat
+        +picture: Picture?
+        +placement: Placement
+        +round: Int
+        ~sharing(share: PartyShare?) Combat
+        +terrain: Terrain
+    }
+    class `Combat.Dropped` {
+        <<data>>
+        +at: Square
+        +by: ActorId
+        +item: ContentId
     }
     class `DndEvent` {
         <<sealed interface>>
@@ -97,10 +197,49 @@ classDiagram
         +actor: ActorId
         +part: Actor.Budget.Part
     }
+    class `DndEvent.CharacterAdvanced` {
+        <<data>>
+        +actor: ActorId
+        +entry: CharacterBuild.LevelEntry
+        +hp: Int
+    }
+    class `DndEvent.CharacterChosen` {
+        +actor: ActorId
+        +build: CharacterBuild
+        +hp: Int
+        +inventory: List#lt;ContentId#gt;
+    }
+    class `DndEvent.CombatEnded` {
+        <<data object>>
+    }
+    class `DndEvent.CombatStarted` {
+        +encounter: Encounter.Id
+        +loot: DndEncounter.Loot?
+        +monsters: List#lt;Actor#gt;
+        +options: Encounter.Options
+        +order: List#lt;ActorId#gt;
+        +partyShare: PartyShare?
+        +picture: Picture?
+        +placement: Placement
+        +terrain: Terrain
+    }
+    class `DndEvent.ConcentrationEnded` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.ConcentrationStarted` {
+        <<data>>
+        +actor: ActorId
+        +source: ActiveEffect.Source
+    }
     class `DndEvent.ConditionRemoved` {
         <<data>>
         +actor: ActorId
         +condition: Condition
+    }
+    class `DndEvent.DamageShareLowered` {
+        <<data>>
+        +share: PartyShare
     }
     class `DndEvent.Damaged` {
         <<data>>
@@ -112,7 +251,7 @@ classDiagram
     class `DndEvent.DeathSaveRolled` {
         <<data>>
         +actor: ActorId
-        +counts: Int
+        +counts: D20Face
         +total: Int
     }
     class `DndEvent.EffectAdded` {
@@ -148,6 +287,31 @@ classDiagram
         +actor: ActorId
         +amount: Int
     }
+    class `DndEvent.InspirationGranted` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.InspirationSpent` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.ItemPickedUp` {
+        <<data>>
+        +MARK: Actor.TurnMark$
+        +actor: ActorId
+        +place: Int
+    }
+    class `DndEvent.ItemUsed` {
+        <<data>>
+        +actor: ActorId
+        +item: ContentId
+    }
+    class `DndEvent.Moved` {
+        <<data>>
+        +actor: ActorId
+        +feet: Int
+        +to: Square
+    }
     class `DndEvent.OncePerTurnUsed` {
         <<data>>
         +actor: ActorId
@@ -179,9 +343,55 @@ classDiagram
         +amount: Int
         +resource: Actor.Resource
     }
+    class `DndEvent.RestFinished` {
+        <<data>>
+        +hours: Int
+        +rest: Rest
+    }
+    class `DndEvent.Rested` {
+        <<data>>
+        +actor: ActorId
+        +maxHp: Int
+        +rest: Rest
+        +spent: Actor.Spent
+    }
+    class `DndEvent.RollReported` {
+        <<data>>
+        +actor: ActorId
+        +against: DndEvent.RollReported.Against
+        +natural: D20Face
+        +success: Boolean
+        +total: Int
+    }
+    class `DndEvent.RollReported.Against` {
+        <<sealed interface>>
+    }
+    class `DndEvent.RollReported.Against.Attack` {
+        <<data>>
+        +armorClass: Int
+        +outcome: AttackOutcome
+        +target: ActorId
+    }
+    class `DndEvent.RollReported.Against.Check` {
+        <<data>>
+        +dc: Dc
+    }
+    class `DndEvent.RollReported.Against.Save` {
+        <<data>>
+        +ability: Ability
+        +dc: Dc
+    }
+    class `DndEvent.SquaresSeen` {
+        +cells: Set#lt;Square#gt;
+        +picture: Picture.Id
+    }
     class `DndEvent.Stabilized` {
         <<data>>
         +actor: ActorId
+    }
+    class `DndEvent.SurpriseSet` {
+        <<data>>
+        +caught: Actor.Side
     }
     class `DndEvent.TempHpGained` {
         <<data>>
@@ -192,29 +402,112 @@ classDiagram
         <<sealed interface>>
         +actor: ActorId
     }
+    class `DndEvent.Traded` {
+        <<data>>
+        +actor: ActorId
+        +bought: Boolean
+        +item: ContentId
+        +merchant: Merchant
+        +price: Coins
+        +stowed: Boolean
+    }
     class `DndEvent.TreasureFound` {
         +actor: ActorId
         +gold: Coins
         +items: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
+    class `DndEvent.TurnAdvanced` {
+        <<data object>>
+    }
+    class `DndEvent.WeaponThrown` {
+        <<data>>
+        +at: Square
+        +by: ActorId
+        +item: ContentId
+    }
+    class `DndEvent.XpAwarded` {
+        <<data>>
+        +amount: Int
+    }
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +apply(event: DndEvent) DndState
+        +combat: Combat?
+        +difficulty: Difficulty
         +gold: Coins
+        +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
+        +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
+        +sinceLongRest: Int?
+        +surprise: Actor.Side?
+        ~unweighed() DndState
+        +xp: Xp
     }
     class `Modifier` {
         <<sealed interface>>
     }
+    class `Modifier.Adds` {
+        <<data>>
+        +bonus: RollBonus
+    }
+    class `Modifier.AdvantageOnChecks` {
+        <<data object>>
+    }
+    class `Modifier.AdvantageOnItsNextAttack` {
+        <<data object>>
+    }
+    class `Modifier.ArmorClassBase` {
+        <<data>>
+        +base: Int
+    }
+    class `Modifier.ArmorClassBonus` {
+        <<data>>
+        +bonus: Int
+    }
+    class `Modifier.CannotMove` {
+        <<data object>>
+    }
+    class `Modifier.DamageAtTurnEnd` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Modifier.DisadvantageOnItsNextAttack` {
+        <<data object>>
+    }
+    class `Modifier.MaxHpBonus` {
+        <<data>>
+        +bonus: Int
+    }
     class `Modifier.NoHealing` {
+        <<data object>>
+    }
+    class `Modifier.OpenToTheNextAttack` {
+        <<data object>>
+    }
+    class `Modifier.Slowed` {
         <<data object>>
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
+    `Actor.Resource` <|.. `Actor.Resource.HitDice`
+    `Actor.Resource` <|.. `Actor.Resource.Pool`
+    `Actor.Resource` <|.. `Actor.Resource.SpellSlot`
+    `Actor.TurnMark` <|.. `Actor.TurnMark.LightAttack`
+    `AttackOutcome` <|.. `AttackOutcome.Hit`
+    `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
+    `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
+    `DndEvent.ToActor` <|.. `DndEvent.ConcentrationStarted`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
     `DndEvent.ToActor` <|.. `DndEvent.Damaged`
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
@@ -224,33 +517,77 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
+    `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
+    `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
+    `DndEvent.ToActor` <|.. `DndEvent.Rested`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
+    `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.CombatEnded`
+    `DndEvent` <|.. `DndEvent.CombatStarted`
+    `DndEvent` <|.. `DndEvent.ConcentrationEnded`
+    `DndEvent` <|.. `DndEvent.DamageShareLowered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.ItemPickedUp`
+    `DndEvent` <|.. `DndEvent.Moved`
+    `DndEvent` <|.. `DndEvent.RestFinished`
+    `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SquaresSeen`
+    `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.ToActor`
+    `DndEvent` <|.. `DndEvent.TurnAdvanced`
+    `DndEvent` <|.. `DndEvent.WeaponThrown`
+    `DndEvent` <|.. `DndEvent.XpAwarded`
+    `Modifier` <|.. `Modifier.Adds`
+    `Modifier` <|.. `Modifier.AdvantageOnChecks`
+    `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.ArmorClassBase`
+    `Modifier` <|.. `Modifier.ArmorClassBonus`
+    `Modifier` <|.. `Modifier.CannotMove`
+    `Modifier` <|.. `Modifier.DamageAtTurnEnd`
+    `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
+    `Modifier` <|.. `Modifier.OpenToTheNextAttack`
+    `Modifier` <|.. `Modifier.Slowed`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
+    `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
+    `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
+    `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
     `ActiveEffect` *-- `ActiveEffect.What` : what
-    `Actor.Spent` ..> `Actor` : counts
+    `ActiveEffect` --> `Modifier` : modifier
+    `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget
     `Actor` *-- `Actor.DeathSaves` : deathSaves
     `Actor` *-- `Actor.Inventory` : inventory
     `Actor` *-- `Actor.Side` : side
     `Actor` *-- `Actor.Spent` : spent
+    `Actor` *-- `Actor.TurnMark` : usedThisTurn
     `Actor` --> `ActiveEffect` : effects
+    `Actor` ..> `ActiveEffect` : concentratingOn
+    `Combat` *-- `Combat.Dropped` : dropped
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
+    `DndEvent.CombatStarted` --> `Actor` : monsters
+    `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
-    `DndEvent.OncePerTurnUsed` ..> `Actor` : mark
+    `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
-    `DndEvent.ResourceRestored` ..> `Actor` : resource
-    `DndEvent.ResourceSpent` ..> `Actor` : resource
+    `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
+    `DndEvent.ResourceSpent` --> `Actor.Resource` : resource
+    `DndEvent.Rested` --> `Actor.Spent` : spent
+    `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
+    `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
+    `DndEvent.SurpriseSet` --> `Actor.Side` : caught
+    `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
+    `DndState` --> `Combat` : combat
 ```

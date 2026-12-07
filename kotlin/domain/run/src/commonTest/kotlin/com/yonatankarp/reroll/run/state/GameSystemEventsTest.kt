@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.run.fixtures.Tale
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aRunOnTheFerry
 import com.yonatankarp.reroll.run.fixtures.crossing
-import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.ended
+import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.onTheFerry
@@ -61,8 +61,10 @@ class GameSystemEventsTest {
         val system = WatchedSystem()
         val tellings = listOf(
             NarrativeEvent.ActorDefeated(ActorId("rat")),
+            NarrativeEvent.ActorDowned(ActorId("player")),
             NarrativeEvent.EncounterStarted(Encounter.Id("rats")),
             NarrativeEvent.GmOpportunity,
+            NarrativeEvent.LevelGained(ActorId("player")),
         )
         val expected = tellings.associateWith { aRunOnTheFerry() }
 

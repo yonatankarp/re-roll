@@ -24,5 +24,6 @@ classDiagram
         Unconscious
         +holdsInPlace: Boolean
         +incapacitates: Boolean
+        +worstFirst: List#lt;Condition#gt;$
     }
 ```

@@ -1,26 +1,194 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-// The spell attacks of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3:
-// level, damage on a hit, and a cantrip's dice added at each tier. A higher slot's dice are not here.
+// The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
+// play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
+// added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
+// Cure Wounds and Healing Word, Sleep, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
+// of Faith, which a cleric may learn.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
+
+/**
+ * A spell that makes a spell attack: [dice] of [type] on a hit, a cantrip's [upgrade] at each tier, out to [range] feet,
+ * a levelled spell's [upcast] dice for each level of a higher slot, what a hit leaves on its target ([onHit]), and half
+ * the damage on a miss when it [halvesOnAMiss].
+ */
+fun spellAttack(
+    id: Spell.Id,
+    level: Spell.Level,
+    dice: DiceExpression,
+    type: DamageType,
+    upgrade: DiceExpression?,
+    range: Int,
+    upcast: DiceExpression? = null,
+    onHit: Spell.Resolution.Attack.OnHit? = null,
+    halvesOnAMiss: Boolean = false,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
 
 /** The id of a spell made up for a test. */
 fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
 
-/** A made-up cantrip of [dice] Fire that adds [upgrade] at each tier. */
-fun aMadeUpCantrip(name: String, dice: String, upgrade: String) =
-    Spell(testSpellId(name), Spell.Level.of(0), DiceExpression.of(dice), DamageType.Fire, DiceExpression.of(upgrade))
+/** A made-up cantrip of [dice] Fire that adds [upgrade] at each tier, out to 120 feet. */
+fun aMadeUpCantrip(name: String, dice: String, upgrade: String) = spellAttack(
+    testSpellId(name), Spell.Level.of(0), DiceExpression.of(dice), DamageType.Fire, DiceExpression.of(upgrade), 120,
+)
 
-val FIRE_BOLT = Spell(
+val FIRE_BOLT = spellAttack(
     spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, DiceExpression.of("1d10"),
+    range = 120,
 )
-val RAY_OF_FROST = Spell(
+val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
+    range = 60,
 )
-val GUIDING_BOLT = Spell(spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null)
-val ACID_ARROW = Spell(spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null)
+/** Level 1, 120 feet: 4d6 Radiant, 1d6 more for each higher slot level, and the next attack at the target has Advantage. */
+val GUIDING_BOLT = spellAttack(
+    spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
+    upcast = DiceExpression.of("1d6"), onHit = Spell.Resolution.Attack.OnHit.OpenToTheNextAttack,
+)
+/**
+ * Level 2, 90 feet: 4d4 Acid and 2d4 Acid at the end of the target's next turn, half the 4d4 on a miss, 1d4 more to
+ * both for each higher slot level.
+ */
+val ACID_ARROW = spellAttack(
+    spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null, range = 90,
+    upcast = DiceExpression.of("1d4"),
+    onHit = Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
+    halvesOnAMiss = true,
+)
+
+/** A cantrip, 60 feet: one foe makes a Dexterity save or takes 1d8 Radiant, 1d8 more at each tier. */
+val SACRED_FLAME = Spell(
+    spellId("sacred-flame"), Spell.Level.of(0), 60,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
+    ),
+)
+
+/** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
+val CURE_WOUNDS = Spell(
+    spellId("cure-wounds"), Spell.Level.of(1), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        healing = Automatic.Healing(DiceExpression.of("2d8"), DiceExpression.of("2d8")),
+    ),
+)
+
+/**
+ * Level 1, a Bonus Action, 60 feet: one of the caster's side regains 2d4 and the spellcasting modifier, 2d4 more for
+ * each higher slot.
+ */
+val HEALING_WORD = Spell(
+    spellId("healing-word"), Spell.Level.of(1), 60,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        healing = Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
+    ),
+    Spell.CastingTime.BonusAction,
+)
+
+/** Guiding Bolt made up with 1d8 more for each higher slot level, unlike its d6s. */
+val ODD_BOLT = spellAttack(
+    testSpellId("odd-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
+    upcast = DiceExpression.of("1d8"),
+)
+
+/** Guiding Bolt made up with nothing more for a higher slot. */
+val FLAT_BOLT =
+    spellAttack(testSpellId("flat-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120)
+
+/** Level 1, 120 feet: three darts of 1d4 + 1 Force at foes, one more for each higher slot level. */
+val MAGIC_MISSILE = Spell(
+    spellId("magic-missile"), Spell.Level.of(1), 120,
+    Automatic(
+        Spell.Side.Foes, Spell.Targets.Darts(3),
+        Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), Formula(1, emptyList(), null)), DamageType.Force),
+        emptyList(), moreTargets = 1,
+    ),
+)
+
+/** Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot. */
+val BLESS = Spell(
+    spellId("bless"), Spell.Level.of(1), 30,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(3), null,
+        listOf(
+            RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
+            RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),
+        ),
+        moreTargets = 1,
+    ),
+    concentration = 1,
+)
+
+/**
+ * Level 1, 60 feet: every foe in a sphere of 5 feet makes a Wisdom save or is Incapacitated, then Unconscious on a
+ * second failure, while its caster concentrates, a minute at most.
+ */
+val SLEEP = Spell(
+    spellId("sleep"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Afflicts(Condition.Incapacitated, Condition.Unconscious),
+        Spell.Resolution.Save.Sphere(5),
+    ),
+    concentration = 1,
+)
+
+/** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */
+val SHIELD = Spell(
+    spellId("shield"), Spell.Level.of(1), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        ward = Automatic.Ward.RaisedArmorClass(5),
+    ),
+    Spell.CastingTime.Reaction,
+)
+
+/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
+val MAGE_ARMOR = Spell(
+    spellId("mage-armor"), Spell.Level.of(1), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        ward = Automatic.Ward.BaseArmorClass(13),
+    ),
+)
+
+/**
+ * Level 2, 30 feet: up to three of the caster's side have their Hit Point maximum raised by 5 and regain 5 Hit Points.
+ * Its higher slots don't play.
+ */
+val AID = Spell(
+    spellId("aid"), Spell.Level.of(2), 30,
+    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), null, emptyList(), toughness = Automatic.Toughness(5)),
+)
+
+/** Level 2, a touch, the Bonus Action: one of the caster's side is rid of Blinded, Deafened, Paralyzed or Poisoned. */
+val LESSER_RESTORATION = Spell(
+    spellId("lesser-restoration"), Spell.Level.of(2), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        cure = Automatic.Cure(setOf(Condition.Blinded, Condition.Deafened, Condition.Paralyzed, Condition.Poisoned)),
+    ),
+    Spell.CastingTime.BonusAction,
+)
+
+/** Level 1, 60 feet, the Bonus Action: one of the caster's side has an Armor Class 2 higher while the caster concentrates. */
+val SHIELD_OF_FAITH = Spell(
+    spellId("shield-of-faith"), Spell.Level.of(1), 60,
+    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), ward = Automatic.Ward.HeldArmorClass(2)),
+    Spell.CastingTime.BonusAction,
+    concentration = 10,
+)

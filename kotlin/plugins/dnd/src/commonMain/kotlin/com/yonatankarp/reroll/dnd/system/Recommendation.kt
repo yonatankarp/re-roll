@@ -1,0 +1,149 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.ability.ScoreMethod
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.Background
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.OriginPick
+import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
+
+// What a new hero starts as before the player changes anything: what a newcomer gets the most from. Always the same
+// for the same options, so the sheet shows the hero the player will get.
+
+/** The class a hero built from nothing starts as, while the content has it. */
+private const val FIRST_CLASS = "fighter"
+
+/** The species a new hero of each class starts as, by name, to match the class's own pictures. Any species is as strong. */
+private val SPECIES_FOR = mapOf("cleric" to "elf", "fighter" to "dwarf", "rogue" to "elf", "wizard" to "human")
+
+/** Spells a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
+private val SPELL_ORDER = listOf(
+    "fire-bolt",
+    "sacred-flame",
+    "ray-of-frost",
+    "magic-missile",
+    "cure-wounds",
+    "healing-word",
+    "guiding-bolt",
+    "bless",
+    "shield",
+    "sleep",
+    "shield-of-faith",
+    "mage-armor",
+)
+
+/** Feats a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
+private val FEAT_ORDER = listOf("defense", "alert", "skilled", "savage-attacker")
+
+/** Skills a newcomer uses most, best first, after what the class needs most. */
+private val SKILL_ORDER = listOf(
+    Skill.Perception,
+    Skill.Stealth,
+    Skill.Athletics,
+    Skill.Insight,
+    Skill.Persuasion,
+    Skill.Arcana,
+    Skill.Investigation,
+    Skill.Survival,
+    Skill.Acrobatics,
+    Skill.Medicine,
+    Skill.Deception,
+    Skill.Intimidation,
+    Skill.Religion,
+    Skill.Nature,
+    Skill.History,
+    Skill.SleightOfHand,
+    Skill.AnimalHandling,
+    Skill.Performance,
+)
+
+/** The class a hero built from nothing starts as: the fighter, else the first in the content. */
+internal fun Rulebook.firstClass(): CharacterClass =
+    classes.firstOrNull { it.id.name == FIRST_CLASS } ?: classes.first()
+
+/** The species a hero of [characterClass] starts as: the one for its class, else the first in the content. */
+internal fun Rulebook.recommendedSpecies(characterClass: CharacterClass): Species =
+    species.firstOrNull { it.id.name == SPECIES_FOR[characterClass.id.name] } ?: species.first()
+
+/** The standard array, highest first, placed by what [characterClass] needs most. */
+internal fun recommendedScores(characterClass: CharacterClass): AbilityScores {
+    val placed = characterClass.priority.zip(ScoreMethod.STANDARD_ARRAY).toMap()
+    fun score(ability: Ability) = Ability.Score.of(placed.getValue(ability))
+    return AbilityScores(
+        strength = score(Ability.Strength),
+        dexterity = score(Ability.Dexterity),
+        constitution = score(Ability.Constitution),
+        intelligence = score(Ability.Intelligence),
+        wisdom = score(Ability.Wisdom),
+        charisma = score(Ability.Charisma),
+    )
+}
+
+/** [background]'s increase: +2 to the one of its abilities [characterClass] needs most, and +1 to the next. */
+internal fun recommendedIncrease(characterClass: CharacterClass, background: Background): Map<Ability, Int> {
+    val (best, next) = characterClass.priority.filter { it in background.abilities }
+    return mapOf(best to 2, next to 1)
+}
+
+/**
+ * The background that raises what [characterClass] needs most, the abilities weighed by the square of how high they
+ * stand in its priority, and for a class that casts spells one whose feat teaches more, by 20. Only a background that
+ * gives a feat is recommended; the first of equals; null when none does.
+ */
+internal fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
+    val priority = characterClass.priority
+    fun worth(background: Background): Int {
+        val spells = if (characterClass.spellcastingAbility != null && background.feat?.teachesSpells == true) 20 else 0
+        return spells + background.abilities.sumOf { (Ability.entries.size - priority.indexOf(it)).let { it * it } }
+    }
+    return backgrounds.filter { it.feat != null }.maxByOrNull(::worth)
+}
+
+/**
+ * The pick a new hero starts on for what [ahead] offers, the first of equals: a weapon the class would start with
+ * first, in the order it would take them; a spell or feat a newcomer gets the most from; a skill of an ability the
+ * class needs more, then one a newcomer uses more; anything else, the first offered.
+ */
+internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterClass): Pick {
+    val gear by lazy { startingGear(characterClass, ahead.character.abilities) }
+    fun skill(skill: Skill) = characterClass.skillRank(skill)
+    fun rank(pick: Pick): Int = when (pick) {
+        is Pick.Mastery -> gear.indexOf(pick.weapon).takeIf { it >= 0 } ?: gear.size
+        is Pick.LearnedSpell -> SPELL_ORDER.rankOf(pick.spell.id.name)
+        is Pick.FightingStyle -> FEAT_ORDER.rankOf(pick.feat.id.name)
+        is Pick.Proficiency -> skill(pick.skill)
+        is Pick.Expertise -> skill(pick.skill)
+        is Pick.Subclass, is Pick.Variant -> 0
+    }
+    return ahead.picks.minBy(::rank)
+}
+
+/**
+ * The origin pick a new hero starts on for what [ahead] offers, the first of equals: a skill as for the class's picks,
+ * a feat a newcomer gets the most from, and for its species' spells its highest of the abilities on offer, the first
+ * listed of equals; anything else, the first offered.
+ */
+internal fun recommendedOrigin(ahead: Walked.Ahead<OriginChoice, OriginPick>, characterClass: CharacterClass): OriginPick {
+    val best = when (val choice = ahead.choice) {
+        is OriginChoice.SpellAbility -> OriginPick.SpellAbility(choice.from.maxBy { ahead.character.abilities[it].value })
+        is OriginChoice.Skills, is OriginChoice.Lineage, is OriginChoice.Feat -> null
+    }
+    fun rank(pick: OriginPick): Int = when (pick) {
+        is OriginPick.Proficiency -> characterClass.skillRank(pick.skill)
+        is OriginPick.OriginFeat -> FEAT_ORDER.rankOf(pick.feat.id.name)
+        is OriginPick.SpellAbility -> if (pick == best) 0 else 1
+        is OriginPick.Lineage -> 0
+    }
+    return ahead.picks.minBy(::rank)
+}
+
+/** A skill of an ability the class needs more first, then one a newcomer uses more. */
+private fun CharacterClass.skillRank(skill: Skill): Int =
+    priority.indexOf(skill.ability) * SKILL_ORDER.size + SKILL_ORDER.indexOf(skill)
+
+/** Where [name] stands in the list, every name not in it after every one that is. */
+private fun List<String>.rankOf(name: String): Int = indexOf(name).takeIf { it >= 0 } ?: size

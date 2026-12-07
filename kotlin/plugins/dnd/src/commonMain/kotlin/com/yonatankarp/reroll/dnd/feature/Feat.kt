@@ -1,4 +1,32 @@
 package com.yonatankarp.reroll.dnd.feature
 
-/** A feat a character takes, and the feature it grants, if any. */
-class Feat(val grant: Feature?)
+import com.yonatankarp.reroll.kernel.content.ContentId
+import kotlin.jvm.JvmInline
+
+/**
+ * A feat a character takes, named by its [id], the feature it grants, if any, the [choices] it asks when taken as a
+ * character is made, as Skilled's three skills, and whether it [teachesSpells], as Magic Initiate does.
+ */
+class Feat(
+    val id: Id,
+    val grant: Feature?,
+    choices: List<OriginChoice> = emptyList(),
+    val teachesSpells: Boolean = false,
+) {
+    val choices: List<OriginChoice> = choices.toList()
+
+    /** The content names each feat once, so two with the same id are the same feat. */
+    override fun equals(other: Any?): Boolean = other is Feat && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Feat($id)"
+
+    @JvmInline
+    value class Id(private val id: ContentId) {
+        /** Its name within its plugin's content, the same in every book that prints it. */
+        internal val name: String get() = id.name
+
+        override fun toString(): String = id.toString()
+    }
+}

@@ -1,0 +1,171 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.fog.knownBy
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+
+// Grappling and shoving with an Unarmed Strike, and escaping a grapple.
+
+/** What a grapple made with an Unarmed Strike comes from. */
+internal val GRAPPLE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:grapple")
+
+private val SHOVE_SOURCE = ActiveEffect.Source.of("tactic:shove")
+
+/**
+ * The grapples holding [this] creature, one for each grappler and source: the effects that give it the Grappled
+ * condition, in the order they came.
+ */
+internal fun Actor.grapples(): List<ActiveEffect> =
+    effects.filter { it.what == ActiveEffect.What.Has(Condition.Grappled) }.distinctBy { it.caster to it.source }
+
+/**
+ * The DC to escape [grapple] in [state]: 8, the grappler's Strength modifier and its proficiency bonus, or 10 when the
+ * grappler is gone.
+ */
+internal fun DndState.escapeDc(grapple: ActiveEffect, rulebook: Rulebook): Dc {
+    val grappler = actors[grapple.caster] ?: return Dc.of(GRAPPLER_GONE)
+    return grappler.unarmedDc(rulebook)
+}
+
+/** [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier and its proficiency bonus. */
+internal fun Actor.unarmedDc(rulebook: Rulebook): Dc {
+    val build = build
+    val (strength, proficiency) = if (build != null) {
+        build.abilities[Ability.Strength].modifier to build.proficiency
+    } else {
+        statBlock(rulebook).stats().let { it.abilities[Ability.Strength].modifier to it.proficiency }
+    }
+    return Dc.of(DC_BASE + strength + proficiency)
+}
+
+/** Each grapple holding [this] creature, offered to escape. */
+internal fun Actor.escaping(state: DndState, rulebook: Rulebook): List<TurnChoice> =
+    grapples().map { TurnChoice.Escape(it.caster, it.source, state.escapeDc(it, rulebook), it.caster in state.actors) }
+
+/**
+ * What [this] creature may grapple or shove: each foe still standing within 5 feet, in the order, grappled unless it
+ * holds it already, shoved Prone unless it is Prone, and shoved away where it can be pushed.
+ */
+internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): List<TurnChoice> {
+    val combat = state.combat ?: return emptyList()
+    val dc = unarmedDc(rulebook)
+    val from = combat.placement.positions[id]
+    val known = state.knownBy(side, rulebook)
+    return combat.order.map(state.actors::getValue)
+        .filter { it.side != side && !it.isDown && known(it) && state.feetBetween(this, it) <= BESIDE }
+        .flatMap { foe ->
+            val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
+            val pushable = state.pushedTo(from, foe, SHOVE) != null
+            listOfNotNull(
+                TurnChoice.Grapple(foe.id, dc).takeUnless { held },
+                TurnChoice.Shove(foe.id, TurnChoice.Shove.How.Prone, dc).takeUnless { foe.has(Condition.Prone) },
+                TurnChoice.Shove(foe.id, TurnChoice.Shove.How.Away, dc).takeIf { pushable },
+            )
+        }
+}
+
+/** [grappler]'s Grapple of [held]: a save against [dc] with the better of its Strength and Dexterity, or Grappled. */
+internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<DndEvent> {
+    val target = actors.getValue(held)
+    val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
+    val effect = ActiveEffect(GRAPPLE_SOURCE, grappler, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
+    return listOfNotNull(save.rolled) + if (save.saved) emptyList() else listOf(DndEvent.EffectAdded(held, effect))
+}
+
+/**
+ * [shover]'s Shove of [shoved]: a save against [dc] with the better of its Strength and Dexterity, or Prone, or pushed 5
+ * feet away, as [how] says.
+ */
+internal fun DndState.shoved(
+    shover: ActorId,
+    shoved: ActorId,
+    how: TurnChoice.Shove.How,
+    dc: Dc,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<DndEvent> {
+    val target = actors.getValue(shoved)
+    val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
+    if (save.saved) return listOfNotNull(save.rolled)
+    val result = when (how) {
+        TurnChoice.Shove.How.Prone -> listOf(
+            DndEvent.EffectAdded(
+                shoved, ActiveEffect(SHOVE_SOURCE, shover, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded),
+            ),
+        )
+        TurnChoice.Shove.How.Away -> {
+            val from = combat?.placement?.positions?.get(shover)
+            listOfNotNull(pushedTo(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it, 0) })
+        }
+    }
+    return listOfNotNull(save.rolled) + result
+}
+
+/**
+ * [escaper]'s check to escape [grappler]'s grapple left by [source]: Athletics or Acrobatics, whichever it adds more to
+ * (Athletics on a tie), against the escape DC; a success ends the grapple.
+ */
+internal fun DndState.escaped(
+    escaper: ActorId,
+    grappler: ActorId,
+    source: ActiveEffect.Source,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val actor = actors.getValue(escaper)
+    val grapple = checkNotNull(actor.grapples().find { it.caster == grappler && it.source == source }) {
+        "${escaper.value} isn't held by ${grappler.value}"
+    }
+    val athletics = actor.checkBonus(Ability.Strength, Skill.Athletics, rulebook) >=
+        actor.checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
+    val skill = if (athletics) Skill.Athletics else Skill.Acrobatics
+    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice)
+    val freed = Occurrence.Own(DndEvent.EffectEnded(escaper, source, grappler))
+    return if (rolled.success) rolled.events + freed else rolled.events
+}
+
+/**
+ * The grapples that end as the fight is looked at: each holding a creature in the order whose grappler is gone, down or
+ * Incapacitated, or farther than 5 feet from it.
+ */
+internal fun DndState.releasedGrapples(): List<DndEvent> = combat?.order.orEmpty().mapNotNull(actors::get).flatMap { held ->
+    held.grapples().mapNotNull { grapple ->
+        val grappler = actors[grapple.caster]
+        val holds = grappler != null && !grappler.isDown && !grappler.isIncapacitated &&
+            feetBetween(grappler, held) <= BESIDE
+        if (holds) null else DndEvent.EffectEnded(held.id, grapple.source, grapple.caster)
+    }
+}
+
+/** The better of [this] creature's Strength and Dexterity saves: Strength unless Dexterity's is higher. */
+private fun Actor.betterSave(rulebook: Rulebook): Ability =
+    if (saveBonus(Ability.Dexterity, rulebook) > saveBonus(Ability.Strength, rulebook)) Ability.Dexterity else Ability.Strength
+
+/** Where [target] ends up pushed [feet] straight away from [from]: null when it can't move, or either has no square. */
+internal fun DndState.pushedTo(from: Square?, target: Actor, feet: Int): Square? {
+    val combat = combat ?: return null
+    val start = combat.placement.positions[target.id] ?: return null
+    if (from == null) return null
+    val blocked = actors.values.filter { it.id != target.id && !it.isDead }.mapNotNull { combat.placement.positions[it.id] }
+    return combat.terrain.pushed(from, start, feet, blocked.toSet())
+}
+
+private const val DC_BASE = 8
+
+private const val GRAPPLER_GONE = 10
+
+private const val BESIDE = 5
+
+private const val SHOVE = 5

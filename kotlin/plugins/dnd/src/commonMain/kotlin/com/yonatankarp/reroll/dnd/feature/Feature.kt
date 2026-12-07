@@ -1,15 +1,136 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
- * A class's, species' or feat's feature, as far as the rules read it: what it does all the time. A character has a
- * feature once, however many times it is granted.
+ * A class's, species' or feat's feature, as far as the rules read it: its [name], what it does all the time, the
+ * [uses] it counts, if any, the ways it can be used on a turn, in the order its content lists them (Channel
+ * Divinity's Divine Spark, then its Radiant and Necrotic sparks), and the [variants] a character picks one of, as Divine
+ * Order's Protector or Thaumaturge. A character has a feature once, however many times it is granted.
  */
-class Feature(val id: Id, passives: List<Passive>) {
+class Feature(
+    val id: Id,
+    val name: String,
+    passives: List<Passive>,
+    val uses: Uses?,
+    activations: List<Activation>,
+    variants: List<Variant> = emptyList(),
+) {
     val passives: List<Passive> = passives.toList()
 
+    val activations: List<Activation> = activations.toList()
+
+    val variants: List<Variant> = variants.toList()
+
+    /**
+     * What the feature does all the time with the variants [picked] among its own joined in, or with none of its own
+     * picked, its first: its own passives, then each variant's in the order the feature lists them.
+     */
+    fun passivesWith(picked: Collection<Variant>): List<Passive> {
+        val chosen = variants.filter { it in picked }.ifEmpty { variants.take(1) }
+        return passives + chosen.flatMap { it.passives }
+    }
+
+    /** One of the ways a feature can be taken, as Divine Order's Thaumaturge: its [name] and what it does all the time. */
+    class Variant(val name: String, passives: List<Passive>) {
+        val passives: List<Passive> = passives.toList()
+    }
+
     @JvmInline
-    value class Id(private val id: ContentId)
+    value class Id(private val id: ContentId) {
+        override fun toString(): String = id.toString()
+    }
+
+    /**
+     * The uses a feature counts in its [pool], as Second Wind's: at most [most] of them, worked out from the creature,
+     * and given back as each rest of [recharges] ends.
+     */
+    class Uses(val pool: Pool, private val most: Formula, recharges: Map<Rest, Recharge>) {
+        val recharges: Map<Rest, Recharge> = recharges.toMap()
+
+        /** How many uses the creature whose [numbers] these are has between rests. */
+        fun most(numbers: Numbers): Int = most.evaluate(numbers)
+
+        /** What a rest gives back: one use, as Second Wind's Short Rest, or all of them. */
+        enum class Recharge { One, All }
+    }
+
+    /**
+     * Using a feature on a turn: the part of the turn it takes, the pool of uses it [spends] one of, if any (Second
+     * Wind's own), what it does, the [label] it is known by among the feature's ways of being used, if any (Channel
+     * Divinity's Divine Spark), and whom it [reaches].
+     */
+    class Activation(val cost: Cost, val spends: Pool?, val effect: Effect, val label: String?, val reaches: Reach) {
+        /**
+         * The part of the turn using it takes: the action, as Divine Spark's, the Bonus Action, as Second Wind's, or
+         * none, as Action Surge's.
+         */
+        enum class Cost { Action, BonusAction, Free }
+
+        /**
+         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included, one foe
+         * within [Foe.feet], or up to [BloodiedAllies.count] creatures of its side within [BloodiedAllies.feet] that
+         * are Bloodied, itself included, chosen one by one.
+         */
+        sealed interface Reach {
+            data object Itself : Reach
+
+            data class Ally(val feet: Int) : Reach {
+                init {
+                    require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
+                }
+            }
+
+            data class Foe(val feet: Int) : Reach {
+                init {
+                    require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
+                }
+            }
+
+            data class BloodiedAllies(val feet: Int, val count: Int) : Reach {
+                init {
+                    require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
+                    require(count >= 1) { "A feature works on at least one creature, not $count" }
+                }
+            }
+        }
+
+        /** What using it does to the creature it reaches. */
+        sealed interface Effect {
+            /**
+             * It regains Hit Points, as Second Wind's 1d10 plus the Fighter level or Divine Spark's 1d8 plus the
+             * cleric's Wisdom modifier, worked out from the one using it.
+             */
+            class Heal(val amount: Amount) : Effect
+
+            /**
+             * The [amount], worked out from the one using it and rolled once, is shared out among the creatures it
+             * works on, the one with the most room first, each healed up to half its Hit Point maximum, as Preserve
+             * Life's five times the Cleric level.
+             */
+            class SharedHeal(val amount: Amount) : Effect
+
+            /**
+             * It makes a saving throw of [ability] against the user's spell save DC, taking the [damage], worked out
+             * from the user, on a failure and half of it on a success, as Divine Spark's Radiant and Necrotic sparks.
+             */
+            class SaveDamage(val ability: Ability, val damage: Damage) : Effect
+
+            /** It takes one more action this turn, as Action Surge gives, once a turn. */
+            data object ExtraAction : Effect
+
+            /**
+             * Before it has moved this turn, it gives its next attack Advantage and can't move until the turn ends, as
+             * Steady Aim does.
+             */
+            data object SteadyAim : Effect
+        }
+    }
 }

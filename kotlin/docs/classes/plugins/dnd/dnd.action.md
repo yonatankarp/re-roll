@@ -9,13 +9,27 @@ classDiagram
     class `Attack` {
         +bonus: Int
         +damage: List#lt;Damage#gt;
+        +range: Attack.Range
+    }
+    class `Attack.Range` {
+        +feet: Int
+        +isMelee: Boolean
+        +normal: Int?
     }
     class `KnownAction` {
         +attack: Attack
+        +cost: KnownAction.Cost
         +id: KnownAction.Id
+    }
+    class `KnownAction.Cost` {
+        <<enum>>
+        Action
+        ActionAndSpellSlot
     }
     class `KnownAction.Id` {
         <<sealed interface>>
+        +isSpell: Boolean
+        +thrownWeapon: ContentId?
     }
     class `KnownAction.Id.Cast` {
         <<data>>
@@ -36,11 +50,20 @@ classDiagram
         <<data>>
         +weapon: ContentId
     }
+    class `Tactic` {
+        <<enum>>
+        Dash
+        Disengage
+        Dodge
+        Hide
+    }
     `KnownAction.Id` <|.. `KnownAction.Id.Cast`
     `KnownAction.Id` <|.. `KnownAction.Id.Printed`
     `KnownAction.Id` <|.. `KnownAction.Id.Thrown`
     `KnownAction.Id` <|.. `KnownAction.Id.UnarmedStrike`
     `KnownAction.Id` <|.. `KnownAction.Id.Wielded`
+    `Attack` *-- `Attack.Range` : range
+    `KnownAction` *-- `KnownAction.Cost` : cost
     `KnownAction` *-- `KnownAction.Id` : id
     `KnownAction` --> `Attack` : attack
 ```

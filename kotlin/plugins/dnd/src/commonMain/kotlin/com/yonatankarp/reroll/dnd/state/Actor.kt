@@ -1,6 +1,13 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -9,8 +16,9 @@ import kotlin.jvm.JvmInline
 /**
  * A creature in the run: its side, its Hit Points (never below 0; the maximum is its statistics', so every event that
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
- * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, and
- * what it carries.
+ * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
+ * it carries, the [build] of the character it plays or the stat block of the [monster] it is, whether it has
+ * Heroic Inspiration, and the spell it is concentrating on.
  */
 class Actor(
     val id: ActorId,
@@ -24,6 +32,13 @@ class Actor(
     usedThisTurn: List<TurnMark>,
     val spent: Spent,
     val inventory: Inventory,
+    /** The character it plays: null for the player before one is chosen, and for a creature with no build. */
+    val build: CharacterBuild?,
+    val heroicInspiration: Boolean,
+    /** The monster it is: null for a character. */
+    val monster: Monster.Id?,
+    /** The spell it is concentrating on, the source of the effects it keeps up: null when it concentrates on none. */
+    val concentratingOn: ActiveEffect.Source? = null,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -33,6 +48,7 @@ class Actor(
     init {
         require(hp >= 0) { "Hit Points can't be $hp" }
         require(tempHp >= 0) { "Temporary Hit Points can't be $tempHp" }
+        require(build == null || monster == null) { "A creature is a character or a monster, not both" }
     }
 
     internal fun copy(
@@ -45,7 +61,13 @@ class Actor(
         usedThisTurn: List<TurnMark> = this.usedThisTurn,
         spent: Spent = this.spent,
         inventory: Inventory = this.inventory,
-    ) = Actor(id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory)
+        build: CharacterBuild? = this.build,
+        heroicInspiration: Boolean = this.heroicInspiration,
+        concentratingOn: ActiveEffect.Source? = this.concentratingOn,
+    ) = Actor(
+        id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
+        heroicInspiration, monster, concentratingOn,
+    )
 
     enum class Side { Party, Enemy }
 
@@ -92,6 +114,11 @@ class Actor(
     data class Budget(val action: Boolean, val bonusAction: Boolean, val reaction: Boolean) {
         enum class Part { Action, BonusAction, Reaction }
 
+        companion object {
+            /** A turn with its action, Bonus Action and Reaction all still to use. */
+            val Whole = Budget(action = true, bonusAction = true, reaction = true)
+        }
+
         internal fun without(part: Part) = when (part) {
             Part.Action -> copy(action = false)
             Part.BonusAction -> copy(bonusAction = false)
@@ -99,27 +126,77 @@ class Actor(
         }
     }
 
-    /** Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature. */
-    @JvmInline
-    value class TurnMark private constructor(private val name: String) {
-        override fun toString(): String = name
+    /**
+     * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature: one known by
+     * its name, or an attack with a Light weapon, which an off-hand attack waits on.
+     */
+    sealed interface TurnMark {
+        /** A once-a-turn thing known by its name. */
+        @JvmInline
+        value class Named private constructor(private val name: String) : TurnMark {
+            override fun toString(): String = name
+
+            companion object {
+                fun parse(name: String): Named? = if (name.isNotBlank()) Named(name) else null
+
+                fun of(name: String): Named = requireNotNull(parse(name)) { "A turn mark has a name" }
+            }
+        }
+
+        /** An attack with the Light weapon of [action]. */
+        data class LightAttack(val action: KnownAction.Id) : TurnMark
 
         companion object {
-            fun parse(name: String): TurnMark? = if (name.isNotBlank()) TurnMark(name) else null
+            fun parse(name: String): TurnMark? = Named.parse(name)
 
-            fun of(name: String): TurnMark = requireNotNull(parse(name)) { "A turn mark has a name" }
+            fun of(name: String): TurnMark = Named.of(name)
         }
     }
 
-    /** Something a creature spends and gets back, as a level of spell slot, its Hit Dice or a feature's uses. */
-    @JvmInline
-    value class Resource private constructor(private val name: String) {
-        override fun toString(): String = name
+    /**
+     * Something a creature spends and gets back: its Hit Dice, a level of spell slot, or any other pool, as a feature's
+     * uses. Each is named as the content names it: "hitDice", "slot:1" to "slot:9", or the pool's own name.
+     */
+    sealed interface Resource {
+        /** The Hit Point Dice it spends to heal while resting, counted from its first level up. */
+        data object HitDice : Resource {
+            override fun toString(): String = "hitDice"
+        }
+
+        /** Its spell slots of one [level], 1 to 9. */
+        data class SpellSlot(val level: Int) : Resource {
+            init {
+                require(level in 1..HIGHEST_SLOT) { "Spell slots are of level 1 to $HIGHEST_SLOT, not $level" }
+            }
+
+            override fun toString(): String = "slot:$level"
+        }
+
+        /** Any other resource, by its non-blank name. */
+        class Pool internal constructor(private val name: String) : Resource {
+            override fun equals(other: Any?): Boolean = other is Pool && other.name == name
+
+            override fun hashCode(): Int = name.hashCode()
+
+            override fun toString(): String = name
+        }
 
         companion object {
-            fun parse(name: String): Resource? = if (name.isNotBlank()) Resource(name) else null
+            /** The resource [name] names; null for a blank name. */
+            fun parse(name: String): Resource? {
+                val level = name.removePrefix(SLOT).takeIf { name.startsWith(SLOT) }?.toIntOrNull()
+                return when {
+                    name.isBlank() -> null
+                    name == HitDice.toString() -> HitDice
+                    level != null && level in 1..HIGHEST_SLOT -> SpellSlot(level)
+                    else -> Pool(name)
+                }
+            }
 
             fun of(name: String): Resource = requireNotNull(parse(name)) { "A resource has a name" }
+
+            private const val SLOT = "slot:"
+            private const val HIGHEST_SLOT = 9
         }
     }
 
@@ -147,6 +224,32 @@ class Actor(
             }
             val left = this[resource] - back
             return Spent(if (left > 0) counts + (resource to left) else counts - resource)
+        }
+
+        /**
+         * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot, and either rest
+         * what it recharges of each of the features' [uses].
+         */
+        internal fun afterRest(rest: Rest, uses: List<Feature.Uses>): Spent {
+            val kept = when (rest) {
+                Rest.Short -> this
+                Rest.Long -> Spent(
+                    counts.filterKeys {
+                        when (it) {
+                            Resource.HitDice, is Resource.SpellSlot -> false
+                            is Resource.Pool -> true
+                        }
+                    },
+                )
+            }
+            return uses.fold(kept) { spent, pool ->
+                val restoring = when (pool.recharges[rest]) {
+                    null -> null
+                    Feature.Uses.Recharge.One -> DndEvent.ResourceRestored.Restoring.Uses(1)
+                    Feature.Uses.Recharge.All -> DndEvent.ResourceRestored.Restoring.All
+                }
+                if (restoring == null) spent else spent.restored(Resource.of(pool.pool.name), restoring)
+            }
         }
 
         override fun equals(other: Any?): Boolean = other is Spent && other.counts == counts
@@ -194,6 +297,18 @@ class Actor(
     /** It has the Unconscious condition, or is at 0 Hit Points, which leaves it Unconscious too. */
     val isUnconscious: Boolean get() = has(Condition.Unconscious) || isDown
 
+    /** How many effects on it mark it as having taken [tactic]: each Dash adds its speed again. */
+    fun took(tactic: Tactic): Int = effects.count { it.what == ActiveEffect.What.Took(tactic) }
+
+    /** The Stealth total it hid with, which a Search must reach to find it: null while it is not hidden. */
+    val hiddenAt: Dc?
+        get() = effects.firstNotNullOfOrNull { effect ->
+            when (val what = effect.what) {
+                is ActiveEffect.What.Hidden -> what.stealth
+                is ActiveEffect.What.Has, is ActiveEffect.What.Changes, is ActiveEffect.What.Took -> null
+            }
+        }
+
     /** An effect on it stops it regaining Hit Points. */
     val cannotHeal: Boolean get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.NoHealing) }
 
@@ -201,22 +316,27 @@ class Actor(
         get() = effects.mapNotNull { effect ->
             when (val what = effect.what) {
                 is ActiveEffect.What.Has -> what.condition
-                is ActiveEffect.What.Changes -> null
+                is ActiveEffect.What.Changes, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null
             }
         }
 
     override fun equals(other: Any?): Boolean = other is Actor && other.id == id && other.side == side &&
         other.hp == hp && other.tempHp == tempHp && other.deathSaves == deathSaves && other.effects == effects &&
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
-        other.spent == spent && other.inventory == inventory
+        other.spent == spent && other.inventory == inventory && other.build == build &&
+        other.heroicInspiration == heroicInspiration && other.monster == monster &&
+        other.concentratingOn == concentratingOn
 
-    override fun hashCode(): Int =
-        listOf(id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory).hashCode()
+    override fun hashCode(): Int = listOf(
+        id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
+        heroicInspiration, monster, concentratingOn,
+    ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
-            "inventory=$inventory)"
+            "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
+            "concentratingOn=$concentratingOn)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

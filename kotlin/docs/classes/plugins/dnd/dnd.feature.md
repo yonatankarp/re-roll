@@ -7,21 +7,251 @@ The classes of `com.yonatankarp.reroll.dnd.feature`, in `plugins/dnd`. Generated
 ```mermaid
 classDiagram
     class `Feat` {
+        value Id(id: ContentId)
+        +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
+        +id: Feat.Id
+        +teachesSpells: Boolean
     }
     class `Feature` {
         value Id(id: ContentId)
+        +activations: List#lt;Feature.Activation#gt;
         +id: Feature.Id
+        +name: String
         +passives: List#lt;Passive#gt;
+        +passivesWith(picked: Collection#lt;Feature.Variant#gt;) List#lt;Passive#gt;
+        +uses: Feature.Uses?
+        +variants: List#lt;Feature.Variant#gt;
+    }
+    class `Feature.Activation` {
+        +cost: Feature.Activation.Cost
+        +effect: Feature.Activation.Effect
+        +label: String?
+        +reaches: Feature.Activation.Reach
+        +spends: Pool?
+    }
+    class `Feature.Activation.Cost` {
+        <<enum>>
+        Action
+        BonusAction
+        Free
+    }
+    class `Feature.Activation.Effect` {
+        <<sealed interface>>
+    }
+    class `Feature.Activation.Effect.ExtraAction` {
+        <<data object>>
+    }
+    class `Feature.Activation.Effect.Heal` {
+        +amount: Amount
+    }
+    class `Feature.Activation.Effect.SaveDamage` {
+        +ability: Ability
+        +damage: Damage
+    }
+    class `Feature.Activation.Effect.SharedHeal` {
+        +amount: Amount
+    }
+    class `Feature.Activation.Effect.SteadyAim` {
+        <<data object>>
+    }
+    class `Feature.Activation.Reach` {
+        <<sealed interface>>
+    }
+    class `Feature.Activation.Reach.Ally` {
+        <<data>>
+        +feet: Int
+    }
+    class `Feature.Activation.Reach.BloodiedAllies` {
+        <<data>>
+        +count: Int
+        +feet: Int
+    }
+    class `Feature.Activation.Reach.Foe` {
+        <<data>>
+        +feet: Int
+    }
+    class `Feature.Activation.Reach.Itself` {
+        <<data object>>
+    }
+    class `Feature.Uses` {
+        +most(numbers: Numbers) Int
+        +pool: Pool
+        +recharges: Map#lt;Rest, Feature.Uses.Recharge#gt;
+    }
+    class `Feature.Uses.Recharge` {
+        <<enum>>
+        One
+        All
+    }
+    class `Feature.Variant` {
+        +name: String
+        +passives: List#lt;Passive#gt;
+    }
+    class `OriginChoice` {
+        <<sealed interface>>
+        +count: Int
+    }
+    class `OriginChoice.Feat` {
+        +count: Int
+        +feats: List#lt;Feat#gt;
+    }
+    class `OriginChoice.Lineage` {
+        +count: Int
+        +lineages: List#lt;Feature#gt;
+    }
+    class `OriginChoice.Skills` {
+        +count: Int
+        +from: List#lt;Skill#gt;
+    }
+    class `OriginChoice.SpellAbility` {
+        +count: Int
+        +from: List#lt;Ability#gt;
     }
     class `Passive` {
         <<sealed interface>>
+    }
+    class `Passive.AdvantageOnChecks` {
+        <<data>>
+        +skill: Skill
     }
     class `Passive.ArmorClassInArmor` {
         <<data>>
         +bonus: Int
     }
+    class `Passive.ArmorTraining` {
+        +types: Set#lt;Armor.Type#gt;
+    }
+    class `Passive.BonusTactics` {
+        +tactics: Set#lt;Tactic#gt;
+    }
+    class `Passive.CheckBonus` {
+        +bonus: Formula
+        +skill: Skill
+    }
+    class `Passive.ClimbSpeed` {
+        <<data object>>
+    }
+    class `Passive.CriticalRange` {
+        <<data>>
+        +from: D20Face
+    }
+    class `Passive.Darkvision` {
+        <<data>>
+        +feet: Int
+    }
+    class `Passive.HitPointPerLevel` {
+        <<data object>>
+    }
+    class `Passive.InitiativeAdvantage` {
+        <<data object>>
+    }
+    class `Passive.InspirationAfterRest` {
+        <<data>>
+        +rest: Rest
+    }
+    class `Passive.JumpsByDexterity` {
+        <<data object>>
+    }
+    class `Passive.MartialTraining` {
+        <<data object>>
+    }
+    class `Passive.PotentCantrip` {
+        <<data object>>
+    }
+    class `Passive.PreparedSpells` {
+        +spells: List#lt;Spell#gt;
+    }
+    class `Passive.ProficiencyToInitiative` {
+        <<data object>>
+    }
+    class `Passive.RescuedCheck` {
+        <<data>>
+        +dice: DiceExpression
+        +pool: Pool
+    }
+    class `Passive.Resistance` {
+        <<data>>
+        +type: DamageType
+    }
+    class `Passive.SavageAttacker` {
+        <<data object>>
+    }
+    class `Passive.SlotHealing` {
+        +bonus: Formula
+    }
+    class `Passive.SlotRecovery` {
+        +budget: Formula
+        +pool: Pool
+    }
+    class `Passive.SneakAttack` {
+        +dice: Amount.Rolled
+    }
+    class `Passive.SpeedBonus` {
+        <<data>>
+        +feet: Int
+    }
+    class `Passive.TwoWeaponFighting` {
+        <<data object>>
+    }
+    class `Pool` {
+        <<value>>
+        +name: String
+        +of(name: String)$ Pool
+        +parse(name: String)$ Pool?
+    }
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Foe`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Itself`
+    `OriginChoice` <|.. `OriginChoice.Feat`
+    `OriginChoice` <|.. `OriginChoice.Lineage`
+    `OriginChoice` <|.. `OriginChoice.Skills`
+    `OriginChoice` <|.. `OriginChoice.SpellAbility`
+    `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
+    `Passive` <|.. `Passive.ArmorTraining`
+    `Passive` <|.. `Passive.BonusTactics`
+    `Passive` <|.. `Passive.CheckBonus`
+    `Passive` <|.. `Passive.ClimbSpeed`
+    `Passive` <|.. `Passive.CriticalRange`
+    `Passive` <|.. `Passive.Darkvision`
+    `Passive` <|.. `Passive.HitPointPerLevel`
+    `Passive` <|.. `Passive.InitiativeAdvantage`
+    `Passive` <|.. `Passive.InspirationAfterRest`
+    `Passive` <|.. `Passive.JumpsByDexterity`
+    `Passive` <|.. `Passive.MartialTraining`
+    `Passive` <|.. `Passive.PotentCantrip`
+    `Passive` <|.. `Passive.PreparedSpells`
+    `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.RescuedCheck`
+    `Passive` <|.. `Passive.Resistance`
+    `Passive` <|.. `Passive.SavageAttacker`
+    `Passive` <|.. `Passive.SlotHealing`
+    `Passive` <|.. `Passive.SlotRecovery`
+    `Passive` <|.. `Passive.SneakAttack`
+    `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
+    `Feat` --> `OriginChoice` : choices
+    `Feature.Activation` *-- `Feature.Activation.Cost` : cost
+    `Feature.Activation` *-- `Feature.Activation.Effect` : effect
+    `Feature.Activation` *-- `Feature.Activation.Reach` : reaches
+    `Feature.Activation` --> `Pool` : spends
+    `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
+    `Feature.Uses` --> `Pool` : pool
+    `Feature.Variant` --> `Passive` : passives
+    `Feature` *-- `Feature.Activation` : activations
+    `Feature` *-- `Feature.Uses` : uses
+    `Feature` *-- `Feature.Variant` : variants
     `Feature` --> `Passive` : passives
+    `OriginChoice.Feat` --> `Feat` : feats
+    `OriginChoice.Lineage` --> `Feature` : lineages
+    `Passive.RescuedCheck` --> `Pool` : pool
+    `Passive.SlotRecovery` --> `Pool` : pool
 ```

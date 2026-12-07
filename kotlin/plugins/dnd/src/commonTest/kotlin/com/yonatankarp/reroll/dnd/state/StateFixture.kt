@@ -22,7 +22,7 @@ fun actor(
     inventory: Actor.Inventory = Actor.Inventory(emptyList(), emptyList()),
 ) = Actor(
     id, side, hp, tempHp, Actor.DeathSaves(successes, failures), effects, Actor.Exhaustion.of(exhaustion),
-    budget, usedThisTurn, spent, inventory,
+    budget, usedThisTurn, spent, inventory, build = null, heroicInspiration = false, monster = null,
 )
 
 /** A turn with its action, Bonus Action and Reaction all still to use. */
