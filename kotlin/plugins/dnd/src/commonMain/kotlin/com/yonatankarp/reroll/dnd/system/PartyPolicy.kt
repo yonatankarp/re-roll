@@ -32,7 +32,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 internal fun DndState.partyTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice {
     val actor = actors.getValue(turn.actor)
     val choices = turn.choices
-    choices.firstOrNull { it is TurnChoice.StandUp }?.let { return it }
+    choices.firstOrNull { it.kind == ChoiceKind.StandUp }?.let { return it }
     val weighed = choices.filter { !it.isTactic || it == DODGE }
     return finishedTurn(actor, choices, chosen(actor, weighed, rulebook), rulebook)
 }
@@ -48,9 +48,9 @@ internal fun DndState.partyMove(asked: MoveTo, rulebook: Rulebook): Option.Id {
 }
 
 private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice {
-    choices.firstOrNull { it is TurnChoice.Flee }?.let { if (outlasted(actor, rulebook)) return it }
-    choices.firstOrNull { it is TurnChoice.PickUp }?.let { return it }
-    val move = choices.firstOrNull { it is TurnChoice.Move }
+    choices.firstOrNull { it.kind == ChoiceKind.Flee }?.let { if (outlasted(actor, rulebook)) return it }
+    choices.firstOrNull { it.kind == ChoiceKind.PickUp }?.let { return it }
+    val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
     if (move != null && actor.budget.action && approach(actor, rulebook) != null) return move
     weighedBest(actor, choices, rulebook)?.let { return it }
     if (move != null && actor.budget.action && stepToward(actor, rulebook) != null) return move
@@ -102,17 +102,15 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
 }
 
 /** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */
-private fun Actor.spendsASlot(choice: TurnChoice?): Boolean =
-    (choice is TurnChoice.Use && spellOf(choice.action)?.isCantrip == false) ||
-        (choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.isCantrip == false)
+private fun Actor.spendsASlot(choice: TurnChoice?): Boolean = choice?.let { spellChosen(it) }?.isCantrip == false
 
 /** Whether [choice] begins Concentration: a spell cast that its caster keeps up with Concentration. */
 private fun Actor.concentrates(choice: TurnChoice): Boolean =
-    choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.concentration != null
+    spellCast(choice)?.concentration != null
 
 /** Whether [choice] casts a spell that heals. */
 private fun Actor.heals(choice: TurnChoice): Boolean =
-    choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.heals == true
+    spellCast(choice)?.heals == true
 
 /** Whether this spell heals the creatures it strikes: with its healing, or with its toughness. */
 private val Spell.heals: Boolean
@@ -176,3 +174,26 @@ private const val OUTLASTING = 3
 private const val SHAKY = 0.4
 
 private const val HALVED = 0.5
+
+/** The spell [choice] casts or attacks with; null for a choice with no spell. */
+private fun Actor.spellChosen(choice: TurnChoice): Spell? = when (choice) {
+    is TurnChoice.Use -> spellOf(choice.action)
+    is TurnChoice.Cast -> spellOf(KnownAction.Id.Cast(choice.spell))
+    is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
+    is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+    is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, TurnChoice.Pass,
+    TurnChoice.DeathSave, TurnChoice.Search,
+    -> null
+}
+
+/** The spell [choice] casts as a spell cast; null for any other choice, an attack with a spell among them. */
+private fun Actor.spellCast(choice: TurnChoice): Spell? = when (choice) {
+    is TurnChoice.Cast -> spellOf(KnownAction.Id.Cast(choice.spell))
+    is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
+    is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+    is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use,
+    TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+    -> null
+}

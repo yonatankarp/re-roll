@@ -37,7 +37,7 @@ internal fun DndState.healedBy(
 /** What [this] caster's features add to healing cast with [slot], as Disciple of Life's 2 and the slot's level. */
 private fun Actor.slotHealing(slot: Spell.Level?, rulebook: Rulebook): Int {
     if (slot == null) return 0
-    return build?.passives.orEmpty().filterIsInstance<Passive.SlotHealing>()
+    return build?.passives.orEmpty().mapNotNull { it.slotHealing }
         .sumOf { it.bonus.evaluate(numbers(rulebook)) + slot.value }
 }
 
@@ -63,3 +63,16 @@ internal fun DndState.toughened(
     val room = maxOf(0, toughened.maxHp(rulebook) - maxOf(toughened.hp, 0))
     return listOf(raised, DndEvent.Healed(target, minOf(toughness.points + caster.slotHealing(slot, rulebook), room)))
 }
+
+/** This feature when it adds to healing cast with a slot; null for any other. */
+private val Passive.slotHealing: Passive.SlotHealing?
+    get() = when (this) {
+        is Passive.SlotHealing -> this
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+        is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
+        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> null
+    }

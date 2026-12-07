@@ -101,13 +101,13 @@ internal fun DndState.knownBy(side: Actor.Side, rulebook: Rulebook): (Actor) -> 
  */
 internal fun DndState.revealing(result: Stepped, rulebook: Rulebook): Stepped {
     val events = result.events
-    val starts = events.any { it is Occurrence.Own && it.event is DndEvent.CombatStarted }
+    val starts = events.any { it.own?.startsAFight == true }
     if (events.isEmpty() || (!fogged && !starts)) return result
-    val after = events.fold(this) { state, it -> if (it is Occurrence.Own) state.apply(it.event) else state }
+    val after = events.fold(this) { state, it -> it.own?.let(state::apply) ?: state }
     val picture = after.combat?.picture ?: return result
     val seen = after.partySight(rulebook).squares.toMutableSet()
     for (occurrence in events) {
-        val moved = (occurrence as? Occurrence.Own)?.event as? DndEvent.Moved ?: continue
+        val moved = occurrence.own?.moved ?: continue
         val walker = actors[moved.actor] ?: continue
         val walked = after.actors[moved.actor] ?: continue
         if (walker.side != Actor.Side.Party || moved.feet <= 0) continue
@@ -158,3 +158,46 @@ internal fun DndState.searchStep(actor: Actor, rulebook: Rulebook): Square? {
 
 /** How much less a share must be to count as lower, so that the same share weighed twice is never lower. */
 private const val LEEWAY = 1e-9
+
+/** The rules' own event this occurrence holds; null for a narrative one. */
+private val Occurrence<DndEvent>.own: DndEvent?
+    get() = when (this) {
+        is Occurrence.Own -> event
+        is Occurrence.Told -> null
+    }
+
+/** Whether this event starts a fight. */
+private val DndEvent.startsAFight: Boolean
+    get() = when (this) {
+        is DndEvent.CombatStarted -> true
+        is DndEvent.Damaged, is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled,
+        is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed, is DndEvent.DamageShareLowered,
+        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded,
+        is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
+        is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
+        is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
+        is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.Moved, is DndEvent.SquaresSeen,
+        is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed,
+        is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
+        is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced,
+        DndEvent.CombatEnded,
+        -> false
+    }
+
+/** This event when it is a move; null for any other. */
+private val DndEvent.moved: DndEvent.Moved?
+    get() = when (this) {
+        is DndEvent.Moved -> this
+        is DndEvent.Damaged, is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled,
+        is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed, is DndEvent.DamageShareLowered,
+        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded,
+        is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
+        is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
+        is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
+        is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.CombatStarted,
+        is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded,
+        is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
+        is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
+        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, DndEvent.CombatEnded,
+        -> null
+    }

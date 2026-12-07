@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
  * spends its use when any came back.
  */
 internal fun Actor.slotsRecovered(spent: Actor.Spent, rulebook: Rulebook): Actor.Spent =
-    build?.passives.orEmpty().filterIsInstance<Passive.SlotRecovery>().fold(spent) { left, recovery ->
+    build?.passives.orEmpty().mapNotNull { it.slotRecovery }.fold(spent) { left, recovery ->
         recovered(left, recovery, rulebook)
     }
 
@@ -33,3 +33,16 @@ private fun Actor.recovered(spent: Actor.Spent, recovery: Passive.SlotRecovery, 
 
 /** No slot above this level comes back. */
 private const val HIGHEST_RECOVERED = 5
+
+/** This feature when it recovers spell slots; null for any other. */
+private val Passive.slotRecovery: Passive.SlotRecovery?
+    get() = when (this) {
+        is Passive.SlotRecovery -> this
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+        is Passive.SneakAttack, is Passive.BonusTactics, is Passive.CheckBonus, is Passive.SlotHealing,
+        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> null
+    }

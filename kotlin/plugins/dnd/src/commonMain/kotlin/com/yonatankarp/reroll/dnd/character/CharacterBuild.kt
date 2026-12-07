@@ -291,7 +291,7 @@ class CharacterBuild private constructor(
      * once.
      */
     val spells: List<Spell>
-        get() = (answeredSpells + passives.filterIsInstance<Passive.PreparedSpells>().flatMap { it.spells }).distinctBy { it.id }
+        get() = (answeredSpells + passives.flatMap { it.preparedSpells }).distinctBy { it.id }
 
     /** Every spell answered, in the order answered: not those its features keep prepared. */
     internal val answeredSpells: List<Spell> = levels.flatMap { entry ->
@@ -317,8 +317,8 @@ class CharacterBuild private constructor(
 
     /** What every class of the character trains it with, and what its features do, together. */
     internal val armorTraining: ArmorTraining
-        get() = (classes.map { it.armorTraining } + passives.filterIsInstance<Passive.ArmorTraining>().map {
-            ArmorTraining(it.types, shields = false)
+        get() = (classes.map { it.armorTraining } + passives.mapNotNull { it.armourTrained }.map {
+            ArmorTraining(it, shields = false)
         }).reduce { all, next -> all + next }
 
     /** Two builds are the same when made of the same scores, species, background, increase and levels. */
@@ -334,7 +334,7 @@ class CharacterBuild private constructor(
      */
     fun speedIn(armour: List<Armor>): Int = maxOf(
         0,
-        species.speed + passives.filterIsInstance<Passive.SpeedBonus>().sumOf { it.feet } -
+        species.speed + passives.sumOf { it.speedBonus } -
             if (armour.any { it.slows(abilities[Ability.Strength]) }) SLOWED else 0,
     )
 
@@ -459,3 +459,42 @@ private fun raised(
         charisma = score(Ability.Charisma),
     )
 }
+
+/** The spells this feature keeps prepared: none for any other feature. */
+private val Passive.preparedSpells: List<Spell>
+    get() = when (this) {
+        is Passive.PreparedSpells -> spells
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+        is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
+        is Passive.SlotHealing, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> emptyList()
+    }
+
+/** The armour this feature trains with: null for any other feature. */
+private val Passive.armourTrained: Set<Armor.Type>?
+    get() = when (this) {
+        is Passive.ArmorTraining -> types
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+        is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
+        is Passive.SlotHealing, is Passive.PreparedSpells, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> null
+    }
+
+/** The feet this feature adds to the speed: 0 for any other feature. */
+private val Passive.speedBonus: Int
+    get() = when (this) {
+        is Passive.SpeedBonus -> feet
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.Resistance, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
+        is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
+        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> 0
+    }

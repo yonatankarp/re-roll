@@ -29,30 +29,30 @@ internal fun DndState.finishedTurn(
     rulebook: Rulebook,
 ): TurnChoice {
     stabilising(actor, choices, chosen)?.let { return it }
-    val bonusDash = choices.firstOrNull { it is TurnChoice.Dash && it.spending == TurnChoice.Spending.BonusAction }
-    if (chosen is TurnChoice.Move && bonusDash != null && actor.budget.action) {
+    val bonusDash = choices.firstOrNull { it.kind == ChoiceKind.Dash && it.tacticSpending == TurnChoice.Spending.BonusAction }
+    if (chosen.kind == ChoiceKind.Move && bonusDash != null && actor.budget.action) {
         val step = stepToward(actor, rulebook)
         if (step == null || !reachesFrom(actor, step, rulebook)) return bonusDash
     }
     if (chosen != TurnChoice.Pass) return chosen
-    choices.firstOrNull { it is TurnChoice.Hide && it.spending == TurnChoice.Spending.BonusAction }?.let { return it }
-    choices.filterIsInstance<TurnChoice.OffHand>().minByOrNull { actors.getValue(it.target).hp }?.let { return it }
-    val move = choices.firstOrNull { it is TurnChoice.Move }
+    choices.firstOrNull { it.kind == ChoiceKind.Hide && it.tacticSpending == TurnChoice.Spending.BonusAction }?.let { return it }
+    choices.mapNotNull { it.offHand }.minByOrNull { actors.getValue(it.target).hp }?.let { return it }
+    val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
     if (move != null && actor.took(Tactic.Dash) > 0 && stepToward(actor, rulebook) != null) return move
-    choices.firstOrNull { it is TurnChoice.Escape }?.let { return it }
+    choices.firstOrNull { it.kind == ChoiceKind.Escape }?.let { return it }
     if (TurnChoice.Search in choices) return TurnChoice.Search
     val known = knownBy(actor.side, rulebook)
     val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side && !it.isDown && known(it) }
-    val dash = choices.firstOrNull { it is TurnChoice.Dash && it.spending == TurnChoice.Spending.Action }
+    val dash = choices.firstOrNull { it.kind == ChoiceKind.Dash && it.tacticSpending == TurnChoice.Spending.Action }
     if (dash != null && move == null && standing.isNotEmpty()) return dash
-    val dodge = choices.firstOrNull { it is TurnChoice.Dodge && it.spending == TurnChoice.Spending.Action }
+    val dodge = choices.firstOrNull { it.kind == ChoiceKind.Dodge && it.tacticSpending == TurnChoice.Spending.Action }
     if (dodge != null && standing.any { feetBetween(actor, it) <= BESIDE }) return dodge
     return TurnChoice.Pass
 }
 
 /** The dying friend [actor] makes Stable instead of [chosen], if any. */
 private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen: TurnChoice): TurnChoice.Stabilise? {
-    val dying = choices.filterIsInstance<TurnChoice.Stabilise>()
+    val dying = choices.mapNotNull { it.stabilising }
         .sortedWith(
             compareByDescending<TurnChoice.Stabilise> { it.ally == ActorId.PLAYER }
                 .thenByDescending { actors.getValue(it.ally).deathSaves.failures },
@@ -89,3 +89,27 @@ private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boo
     }
 
 private const val BESIDE = 5
+
+/** This choice when it is an off-hand attack; null for any other. */
+private val TurnChoice.offHand: TurnChoice.OffHand?
+    get() = when (this) {
+        is TurnChoice.OffHand -> this
+        is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
+        is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+        is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use, is TurnChoice.Cast,
+        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+        -> null
+    }
+
+/** This choice when it makes a dying friend Stable; null for any other. */
+private val TurnChoice.stabilising: TurnChoice.Stabilise?
+    get() = when (this) {
+        is TurnChoice.Stabilise -> this
+        is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
+        is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+        is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use, is TurnChoice.Cast,
+        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+        -> null
+    }

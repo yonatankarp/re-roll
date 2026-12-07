@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 internal fun DndState.monsterTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice {
     val actor = actors.getValue(turn.actor)
     val choices = turn.choices
-    choices.firstOrNull { it is TurnChoice.StandUp }?.let { return it }
+    choices.firstOrNull { it.kind == ChoiceKind.StandUp }?.let { return it }
     val attack = choices.mapNotNull { it.attack }
         .sortedWith(
             compareBy<TurnChoice.Use> { coverAgainst(actor, actors.getValue(it.target)) == Cover.ThreeQuarters }
@@ -24,7 +24,7 @@ internal fun DndState.monsterTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice 
                 .thenByDescending { actor.routineOf(it.action, rulebook).size },
         )
         .firstOrNull()
-    val move = choices.firstOrNull { it is TurnChoice.Move }
+    val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
     val moving = move?.takeIf { actor.budget.action && stepToward(actor, rulebook) != null }
     return finishedTurn(actor, choices, attack ?: moving ?: TurnChoice.Pass, rulebook)
 }

@@ -112,7 +112,10 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
     val caster = actors.getValue(frame.actor)
     val (spell, automatic) = caster.automatic(frame.spell)
     val targets = automatic.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
-    val darts = targets is Spell.Targets.Darts
+    val darts = when (targets) {
+        is Spell.Targets.Darts -> true
+        is Spell.Targets.Creatures -> false
+    }
     val candidates = inReachOf(caster, spell, automatic.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
     return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, targets.count, darts, frame.picked))
 }

@@ -31,7 +31,15 @@ internal fun Actor.isBetterFor(change: GearChoice.Change, rulebook: Rulebook): B
 private fun Actor.bestWeaponHit(rulebook: Rulebook): Int {
     val numbers = numbers(rulebook)
     return knownActions(rulebook)
-        .filter { it.id is KnownAction.Id.Wielded }
+        .filter { it.id.isWielded }
         .maxOfOrNull { action -> action.attack.damage.sumOf { it.amount.doubledAverage(numbers) } }
         ?.coerceAtLeast(0) ?: 0
 }
+
+/** Whether this action is an attack with a weapon in hand. */
+private val KnownAction.Id.isWielded: Boolean
+    get() = when (this) {
+        is KnownAction.Id.Wielded -> true
+        is KnownAction.Id.Printed, is KnownAction.Id.Thrown, is KnownAction.Id.Cast, KnownAction.Id.UnarmedStrike,
+        -> false
+    }

@@ -24,7 +24,16 @@ internal fun nextOriginPick(
         is Walked.Ahead -> return species
         is Walked.Through -> species.taken
     }
-    val picked = answered.take(taken).filterIsInstance<CharacterBuild.Answer.Feats>().flatMap { it.feats }
+    val picked = answered.take(taken).flatMap { answer ->
+        when (answer) {
+            is CharacterBuild.Answer.Feats -> answer.feats
+            is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Spells,
+            is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage,
+            is CharacterBuild.Answer.SpellAbility, is CharacterBuild.Answer.WeaponMastery,
+            is CharacterBuild.Answer.Abilities,
+            -> emptyList()
+        }
+    }
     val featChoices = (listOfNotNull(origin.background.feat) + picked).flatMap { it.choices }
     return when (val feats = walk(featChoices, { it.count }, answered, taken, answering, CharacterBuild::offered)) {
         is Walked.Ahead -> feats

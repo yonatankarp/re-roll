@@ -54,7 +54,12 @@ internal fun stowed(stow: DndFrame.Stow, state: DndState): SystemResult<DndEvent
 
 /** Whether the player's character has anything to put on: changing gear at rest is offered only then. */
 internal fun Actor.hasGearToPutOn(rulebook: Rulebook): Boolean =
-    changes(rulebook, found = null).any { it is GearChoice.Change.Equip }
+    changes(rulebook, found = null).any { change ->
+        when (change) {
+            is GearChoice.Change.Equip -> true
+            is GearChoice.Change.Stow -> false
+        }
+    }
 
 /**
  * What this creature can change of its gear, item by item in the order it first came by each, once each: putting on
