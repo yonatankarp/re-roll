@@ -19,15 +19,18 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * with the answers given there. Holds what follows from those without any feature. Built only by [CharacterBuild.of].
  */
 class CharacterBuild private constructor(
-    private val base: AbilityScores,
+    /** The ability scores it began with, before any increase. */
+    val base: AbilityScores,
     val species: Species,
-    internal val background: Background,
+    val background: Background,
     backgroundIncrease: Map<Ability, Int>,
     levels: List<LevelEntry>,
 ) {
-    private val backgroundIncrease: Map<Ability, Int> = backgroundIncrease.toMap()
+    /** What its background added to each ability. */
+    val backgroundIncrease: Map<Ability, Int> = backgroundIncrease.toMap()
 
-    private val levels: List<LevelEntry> = levels.toList()
+    /** Each level taken, in the order taken. */
+    val levels: List<LevelEntry> = levels.toList()
 
     /** One level taken, in a class, with the answers given at it. */
     class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>) {
@@ -113,6 +116,12 @@ class CharacterBuild private constructor(
         /** +1 or +2 to some abilities, never past [cap]. */
         class Abilities(increases: Map<Ability, Int>, val cap: Cap) : Answer {
             val increases: Map<Ability, Int> = increases.toMap()
+
+            override fun equals(other: Any?): Boolean = other is Abilities && other.increases == increases && other.cap == cap
+
+            override fun hashCode(): Int = listOf(increases, cap).hashCode()
+
+            override fun toString(): String = "Abilities($increases, $cap)"
 
             /** The highest score an increase may reach: 20, or 30 for an Epic Boon's. */
             enum class Cap(val score: Int) {

@@ -82,6 +82,7 @@ classDiagram
     class `Placement` {
         +grid: GridSize
         ~onMap(grid: GridSize, ids: List#lt;ActorId#gt;, starts: List#lt;Square#gt;, taken: Set#lt;Square#gt;)$ Map#lt;ActorId, Square#gt;
+        +parse(grid: GridSize, positions: Map#lt;ActorId, Square#gt;)$ Placement?
         +positions: Map#lt;ActorId, Square#gt;
         +sides(party: List#lt;ActorId#gt;, enemies: List#lt;ActorId#gt;)$ Placement
     }

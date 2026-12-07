@@ -202,7 +202,8 @@ class Actor(
 
     /** How much of each resource it has spent: more than none of each listed. */
     class Spent(counts: Map<Resource, Int>) {
-        private val counts: Map<Resource, Int> = counts.toMap()
+        /** How much of each resource listed it has spent. */
+        val counts: Map<Resource, Int> = counts.toMap()
 
         init {
             require(this.counts.values.all { it > 0 }) { "A resource listed as spent is spent at least once" }

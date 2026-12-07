@@ -39,11 +39,14 @@ class Rulebook private constructor(
 
     internal val shields: Map<ContentId, Shield> = shields.toMap()
 
-    internal val classes: List<CharacterClass> = classes.toList()
+    /** The classes a hero or a companion can be made of. */
+    val classes: List<CharacterClass> = classes.toList()
 
-    internal val species: List<Species> = species.toList()
+    /** The species a hero or a companion can be made of. */
+    val species: List<Species> = species.toList()
 
-    internal val backgrounds: List<Background> = backgrounds.toList()
+    /** The backgrounds a hero or a companion can be made of. */
+    val backgrounds: List<Background> = backgrounds.toList()
 
     /** Whether the content has what a hero is made from on the sheet. */
     internal val makesHeroes: Boolean = makesHeroes(classes, species, backgrounds)
@@ -69,6 +72,15 @@ class Rulebook private constructor(
 
     /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
     fun item(item: ContentId): Item? = items[item]
+
+    /** The class under [id], or null when the content has none. */
+    fun characterClass(id: CharacterClass.Id): CharacterClass? = classes.find { it.id == id }
+
+    /** The species under [id], or null when the content has none. */
+    fun species(id: ContentId): Species? = species.find { it.id == id }
+
+    /** The background under [id], or null when the content has none. */
+    fun background(id: ContentId): Background? = backgrounds.find { it.id == id }
 
     /** How far [actor] sees without light: its stat block's printed senses, or the Darkvision its features give. */
     override fun sensesOf(actor: Actor): Senses = actor.senses(this)

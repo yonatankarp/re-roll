@@ -117,6 +117,27 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
 }
 
 /**
+ * The sheet looking at [at], with scores set by [method], of [characterClass], [species] and [background], [base] scores
+ * and the background's [increase], and the [picks] and [originPicks] taken for each choice, as the sheet completes
+ * them; none when it would not hold them as given: scores the method does not allow, or a pick not on offer.
+ */
+fun Rulebook.sheetOf(
+    at: Sheet.Section,
+    method: ScoreMethod,
+    characterClass: CharacterClass,
+    species: Species,
+    background: Background,
+    base: AbilityScores,
+    increase: Map<Ability, Int>,
+    picks: Map<String, List<Pick>>,
+    originPicks: Map<String, List<OriginPick>>,
+): Sheet? {
+    if (!method.allows(base)) return null
+    val sheet = completed(Draft(characterClass, species, background, base, increase, picks, originPicks), method, at)
+    return sheet.takeIf { it.picks == picks && it.originPicks == originPicks }
+}
+
+/**
  * What the player may do on [sheet], in order: begin the adventure, and before the review look at the next part;
  * look at any other part; choose another species, class or background, in the content's order; switch how the scores
  * are set; swap two different standard scores, or with points raise or lower one by 1 as the budget allows; take

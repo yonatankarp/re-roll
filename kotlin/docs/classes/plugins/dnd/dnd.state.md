@@ -133,6 +133,7 @@ classDiagram
     class `Actor.Spent` {
         +Nothing: Actor.Spent$
         ~afterRest(rest: Rest, uses: List#lt;Feature.Uses#gt;) Actor.Spent
+        +counts: Map#lt;Actor.Resource, Int#gt;
         +get(resource: Actor.Resource) Int
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
@@ -168,6 +169,7 @@ classDiagram
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
+        +moved: Map#lt;ActorId, Int#gt;
         ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;

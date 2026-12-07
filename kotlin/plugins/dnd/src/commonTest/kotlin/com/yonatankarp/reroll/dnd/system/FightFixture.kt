@@ -181,7 +181,7 @@ fun openGround(width: Int, height: Int) =
 
 /** Where everyone stands on a grid of [width] by [height]. */
 fun placed(width: Int, height: Int, vararg positions: Pair<ActorId, Square>) =
-    Placement(GridSize(width, height), positions.toMap())
+    requireNotNull(Placement.parse(GridSize(width, height), positions.toMap())) { "A creature placed off the grid" }
 
 /** [encounter] starting in [state] on the seed named. */
 fun begunOn(state: DndState, encounter: DndEncounter, seed: String): Begun {

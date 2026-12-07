@@ -9,9 +9,11 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * heroes, a ready hero of each of the [classes] and a hero built on the sheet from nothing.
  */
 class ChooseCharacter(pregens: List<Pregen>, classes: List<CharacterClass> = emptyList()) : DndResume {
-    private val pregens: List<Pregen> = pregens.toList()
+    /** The pregens on offer, in the order offered. */
+    val pregens: List<Pregen> = pregens.toList()
 
-    private val classes: List<CharacterClass> = classes.toList()
+    /** The classes a ready hero is offered of, in the order offered. */
+    val classes: List<CharacterClass> = classes.toList()
 
     /** The options: one for each pregen, in the order given, then a ready hero of each class and building one. */
     val options: List<Option>

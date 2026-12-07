@@ -21,6 +21,7 @@ classDiagram
         +parse(value: Int)$ Xp?
         +plus(points: Int) Xp
         +toReach(level: Level) Int
+        +value: Int
     }
     `Xp` --> `Level` : level
 ```

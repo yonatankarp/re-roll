@@ -41,8 +41,8 @@ class Combat(
     /** A weapon [by] threw, lying on [at] until someone picks it up or the fight ends. */
     data class Dropped(val item: ContentId, val at: Square, val by: ActorId)
 
-    /** Feet moved, by creature: one not listed has moved none. */
-    private val moved: Map<ActorId, Int> = moved.filterValues { it != 0 }
+    /** Feet moved this turn of its own, by creature: one not listed has moved none. */
+    val moved: Map<ActorId, Int> = moved.filterValues { it != 0 }
 
     init {
         require(index in this.order.indices) { "Turn $index is not one of the ${this.order.size} in the order" }

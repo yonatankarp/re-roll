@@ -20,11 +20,20 @@ class Terrain(
     dim: Set<Square> = emptySet(),
     dark: Set<Square> = emptySet(),
 ) {
-    private val difficult = difficult.toSet()
-    private val half = half.toSet()
-    private val threeQuarters = threeQuarters.toSet()
-    private val dim = dim.toSet()
-    private val dark = dark.toSet()
+    /** The squares of Difficult Terrain. */
+    val difficult: Set<Square> = difficult.toSet()
+
+    /** The squares that give Half Cover. */
+    val half: Set<Square> = half.toSet()
+
+    /** The squares that give Three-Quarters Cover. */
+    val threeQuarters: Set<Square> = threeQuarters.toSet()
+
+    /** The squares in Dim Light. */
+    val dim: Set<Square> = dim.toSet()
+
+    /** The squares in Darkness. */
+    val dark: Set<Square> = dark.toSet()
 
     /** Whether every square is in Bright Light. */
     val allBright: Boolean get() = dim.isEmpty() && dark.isEmpty()
@@ -46,6 +55,12 @@ class Terrain(
         override fun hashCode(): Int = listOf(square, feet, path).hashCode()
 
         override fun toString(): String = "Reach(square=$square, feet=$feet, path=$path)"
+
+        companion object {
+            /** [square], reached for [feet] along [path], or none for a cost below no feet. */
+            fun parse(square: Square, feet: Int, path: List<Square>): Reach? =
+                if (feet >= 0) Reach(square, feet, path) else null
+        }
     }
 
     /**

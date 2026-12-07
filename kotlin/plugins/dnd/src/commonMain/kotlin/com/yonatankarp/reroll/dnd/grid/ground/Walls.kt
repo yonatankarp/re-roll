@@ -10,7 +10,8 @@ import kotlin.math.sign
  * of their squares by themselves: what a mover can't enter is told apart, since a flier's is not a walker's.
  */
 class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
-    internal val squares = squares.toSet()
+    /** The squares that are wall. */
+    val squares: Set<Square> = squares.toSet()
     val openCorners: Set<Corner> = openCorners.toSet()
 
     /** The point where four squares meet: [x], [y] is the top left corner of the square at x, y. */

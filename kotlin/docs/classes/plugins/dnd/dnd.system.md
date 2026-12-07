@@ -55,7 +55,9 @@ classDiagram
     }
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
+        +classes: List#lt;CharacterClass#gt;
         +options: List#lt;Option#gt;
+        +pregens: List#lt;Pregen#gt;
     }
     class `DndEffect` {
         <<sealed interface>>
@@ -522,8 +524,10 @@ classDiagram
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         ~armour: Map#lt;ContentId, Armor#gt;
-        ~backgrounds: List#lt;Background#gt;
-        ~classes: List#lt;CharacterClass#gt;
+        +background(id: ContentId) Background?
+        +backgrounds: List#lt;Background#gt;
+        +characterClass(id: CharacterClass.Id) CharacterClass?
+        +classes: List#lt;CharacterClass#gt;
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
         ~makesHeroes: Boolean
@@ -533,7 +537,8 @@ classDiagram
         +sensesOf(actor: Actor) Senses
         +shield(item: ContentId) Shield?
         ~shields: Map#lt;ContentId, Shield#gt;
-        ~species: List#lt;Species#gt;
+        +species(id: ContentId) Species?
+        +species: List#lt;Species#gt;
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
     }

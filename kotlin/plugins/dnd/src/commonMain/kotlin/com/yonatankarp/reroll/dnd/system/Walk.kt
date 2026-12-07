@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** A move a creature can make this turn: the square it ends on, at what cost and by which way, and whom it drags along. */
-class Walk internal constructor(val reach: Terrain.Reach, dragged: List<Dragged>) {
+class Walk(val reach: Terrain.Reach, dragged: List<Dragged>) {
     /** The creatures it grapples that come along, each to its own square, in the order they were placed. */
     val dragged: List<Dragged> = dragged.toList()
 

@@ -43,7 +43,9 @@ classDiagram
         +abilities: AbilityScores
         ~answeredSpells: List#lt;Spell#gt;
         ~armorTraining: ArmorTraining
-        ~background: Background
+        +background: Background
+        +backgroundIncrease: Map#lt;Ability, Int#gt;
+        +base: AbilityScores
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         +expertise: Set#lt;Skill#gt;
@@ -53,6 +55,7 @@ classDiagram
         +initiative: Int
         ~lastClass: CharacterClass
         +level: Level
+        +levels: List#lt;CharacterBuild.LevelEntry#gt;
         +masteredWeapons: Set#lt;ContentId#gt;
         +maxHp: Int
         +of(baseAbilities: AbilityScores, species: Species, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
