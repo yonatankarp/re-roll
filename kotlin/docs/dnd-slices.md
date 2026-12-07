@@ -4088,6 +4088,81 @@ Owed by later slices (from D26a1):
 - Whichever slice first plays one: a variant that boosts cantrips (the policy's preference), a spell that does nothing
   (offered last, not preferred).
 
+Deviations (D26a2 as built, the species' and origin feats' choices and all nine species, in worktree re-roll-dnd-d13;
+oracles `oracle-dnd-d26a2.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins N=60` and every species, the same
+with `CLASSES=fighter SPECIES=elf N=1500` into `scan-elf-fighter.out`, with `SKILLED_ACOLYTE=1 SPECIES=elf` (the
+acolyte's feat made Skilled) into `oracle-dnd-d26a2-skilled-acolyte.out`, and `oracle-dnd-d26a2-offers.ts`/`.out`; mutants
+`mutate-dnd-d26a2.py`, outputs `mutate-dnd-d26a2-1.out` to `-4.out`):
+- What the oracle shows: after its class's first level picks, a companion answers its species' choices in the order the
+  species lists them, then its background's feat's, then those of each feat picked at a species' choice, each as many
+  picks as it counts, one at a time, among what is still on offer. A choice offering nothing is passed over with no draw
+  (seed `comp-95` on content of the fighter and the elf alone: an acolyte who took Perception and Survival has no Keen
+  Senses skill left). These are asked at the character's first level only; D25a's level-ups never meet them.
+- Offers and preferences: a skill choice offers its skills the character isn't proficient in (background, class picks
+  and earlier origin picks counted); a lineage choice the options not picked, and a companion prefers those the rules
+  play, every SRD one, so it draws among all; Versatile offers the origin feats in the content's order but those taken,
+  the background's among them, five of six for each SRD background, and prefers Ability Score Improvement, which is no
+  origin feat, so it draws among all; a spell ability choice offers every ability it lists and prefers the highest score
+  after the background's increase, the first listed of equals, so it always draws among one. Magic Initiate's spells are
+  picked between scenes, so a Magic Initiate feat asks nothing here; Skilled asks three skills.
+- Where the data lives: `Species` and `Feat` gain `choices`, of `OriginChoice` (`Skills`, `Lineage` of features, `Feat`,
+  `SpellAbility`). It sits in `feature` beside `Feat`, which it names, so `feature` and `character` stay without a cycle.
+  Versatile's choice carries the origin feats in the content's order, as a fighting style choice carries its feats; the
+  content loader builds that list from the feats of the origin category, a feat printed with versions (Magic Initiate)
+  left out for its versions. The acolyte's and the sage's feats are now Magic Initiate (Cleric) and (Wizard) with their
+  own ids, so Versatile's offer can leave out each background's own.
+- Picks are their own sealed `OriginPick` (`Proficiency`, `Lineage`, `OriginFeat`, `SpellAbility`), not `Pick`: the
+  player's level-up decision never offers them, so they need no option or prompt until D26b's sheet asks them. The build
+  gains the answers `Lineage` (a feature the character then has, after its first level's class features, as the TS
+  lists it) and `SpellAbility`; an origin feat is answered as `Feats` and a skill as `Skills`, one answer per pick.
+- One walk (`walk` in `LevelPicks.kt`) now serves a level's class choices and the origin's: the feats' choices continue
+  from the answer where the species' stopped.
+- Spellcasting ability: the TS casts a lineage's spells with the ability chosen for them, each other spell with its
+  class's, and gives a character without a casting class the best of Intelligence, Wisdom and Charisma. A Kotlin
+  character keeps one: a casting class's, else the ability chosen for its species' spells, else the best of the three.
+  Equal for every companion (it chooses its highest, which is its casting class's ability or the best of the three).
+  It differs for a character made by hand that chooses below its best or another than its class's: a tiefling wizard
+  choosing Charisma casts its legacy's Fire Bolt with Charisma in the TS and with Intelligence here. Owed to whichever
+  slice first lets a character cast with two abilities (D26b's sheet can make such a character).
+- A lineage's spells: only the infernal legacy's Fire Bolt is a played spell, kept as always known
+  (`Passive.PreparedSpells`). Not modelled: Dancing Lights, Prestidigitation, Druidcraft, Minor Illusion, Speak with
+  Animals, Mending, Poison Spray, Chill Touch, Thaumaturgy, every lineage's level 3 and 5 spells and their free casts,
+  and the high elf's cantrip swap (between scenes).
+- Readers added for what the species give: `Passive.Resistance` (a character's damage response now reads its features'
+  Resistances, where it had none: a dwarf's Poison, a dragonborn ancestry's, a tiefling legacy's), `Passive.SpeedBonus`
+  (the wood elf's 5 feet), `Passive.HitPointPerLevel` (Dwarven Toughness, read by `maxHp`, so level-ups gain it through
+  `CharacterAdvanced`'s difference), and sight reads Darkvision from every feature, not only the species' traits (the
+  drow's 120 feet). `DamageResponse` gains `resisting`, which `resistingAll` and a character's response go through. The
+  TS keeps a trait's `seesInDarkness` as Devil's Sight beside the species' Darkvision it reads from a trait's name, and
+  `darkvisionOf` sees the farther; Kotlin's one Darkvision is that farther range, and Devil's Sight's magical darkness is
+  D28's. The orc fixture gains its Darkvision.
+- Traits no rule reads yet, each owed to the slice that plays it: the dragonborn's Breath Weapon and Draconic Flight; the
+  dwarf's Advantage on saves against Poisoned and Stonecunning; the elf's Advantage against Charmed, Trance and its
+  immunity to Sleep; Gnomish Cunning; the goliath's giant ancestries (Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's
+  Tumble, Stone's Endurance, Storm's Thunder), Large Form and Powerful Build; the halfling's Brave, Nimbleness, Luck and
+  Naturally Stealthy; the orc's Adrenaline Rush and Relentless Endurance; the tiefling's Otherworldly Presence. Breath
+  Weapon, Luck and Relentless Endurance change a fight's dice, so a run with such a companion leaves the TS at its first
+  fight until they play.
+- Not modelled: a Repeatable feat. Versatile never offers a feat taken again, where the TS offers Skilled again. No SRD
+  background gives Skilled, so no companion meets it.
+- The TS bug D26a1 flagged stays matched: a rogue's second expertise may repeat its first.
+- Tests: 47 new in `OriginDrawsTest` (10), `OriginBuildTest` (8), `OriginOffersTest` (10), `OriginPolicyTest` (7),
+  `InfernalLegacyTest` (3), `SpeciesTraitsTest` (8) and `DwarvenToughnessTest` (1), on a rulebook of all nine species
+  (`THE_RULES_WITH_EVERY_SPECIES`) beside D26a1's two, whose tests and dice stay as they were. No SRD background's feat
+  asks anything as a character is made, so an elf with an acolyte whose feat is made Skilled tests that a background
+  feat's choices come after the species' (`THE_RULES_WITH_SKILLED_ACOLYTE_ELVES`).
+- Mutation: 33 mutants against these classes only, the control (a Short Rest label) surviving and 32 killed. A mutant
+  asking a picked feat's choices before the background feat's can't be told apart: no content gives both a background
+  feat and a picked feat with choices (Skilled could only be picked twice as a Repeatable feat, not modelled). Every first/middle/last question has its deciding element tested in each place: the background feat left out of
+  Versatile (first, middle, next to last), the lineage already picked (first, middle, last), the spell ability preferred
+  (each of the three, and ties of the first two, the last two and all three).
+
+Owed by later slices (from D26a2):
+- D26b: the sheet asks the origin choices (`nextOriginPick`) and words their options and prompts.
+- Whichever slice first lets a character cast with more than one ability: a lineage's spells with the chosen one.
+- The content loader: the origin feats list for Versatile, a feat's versions in place of the feat, `Repeatable`.
+- Each slice that plays one: the traits and lineage spells listed above as not read.
+
 **D27. Surprise, hiding and searching.** Size S-M. The `surprise` effect and Disadvantage on initiative; Hide and
 Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
 `actions/hide.ts`, `fog.ts` (`unseenFoe`, `searchStep`). Depends: D18. Oracle: `tests/senses.test.ts` shipped cases.

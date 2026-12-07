@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.ability.Skill.Acrobatics
 import com.yonatankarp.reroll.dnd.ability.Skill.Deception
 import com.yonatankarp.reroll.dnd.ability.Skill.Insight
@@ -20,6 +21,8 @@ import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.ORIGIN_FEATS
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.rest.Rest
@@ -32,12 +35,16 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
 // The SRD pregens as they play: a Human (speed 30, from plugins/rules/srd52/species/core.yaml) with
 // the pregen's gear on and to hand. The rogue's thieves' tools are left out: nothing here reads them.
 
-/** A human: 30 feet of speed, and its traits, of which only Resourceful's Heroic Inspiration plays. */
+/**
+ * A human: 30 feet of speed, its traits, of which only Resourceful's Heroic Inspiration plays, and as one is made, a
+ * skill of Skillful and an origin feat of Versatile.
+ */
 val HUMAN = Species(
     30,
     listOf(
         Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, emptyList()),
     ),
+    listOf(OriginChoice.Skills(1, Skill.entries), OriginChoice.Feat(ORIGIN_FEATS)),
 )
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))

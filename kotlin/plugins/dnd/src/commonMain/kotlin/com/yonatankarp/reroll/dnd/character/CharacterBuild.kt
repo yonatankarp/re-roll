@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class CharacterBuild private constructor(
     private val base: AbilityScores,
     val species: Species,
-    private val background: Background,
+    internal val background: Background,
     backgroundIncrease: Map<Ability, Int>,
     levels: List<LevelEntry>,
 ) {
@@ -93,6 +93,12 @@ class CharacterBuild private constructor(
         /** The variant picked of a feature that has them, as Divine Order's Thaumaturge. */
         data class Variant(val variant: Feature.Variant) : Answer
 
+        /** The lineage picked of a species that has them, as an elf's Wood Elf: a feature the character then has. */
+        data class Lineage(val lineage: Feature) : Answer
+
+        /** The ability the spells of the species' traits are cast with, as an elf's, a gnome's or a tiefling's. */
+        data class SpellAbility(val ability: Ability) : Answer
+
         /** Weapons whose mastery property the character can use, named by their content. */
         class WeaponMastery(weapons: Set<ContentId>) : Answer {
             val weapons: Set<ContentId> = weapons.toSet()
@@ -143,11 +149,15 @@ class CharacterBuild private constructor(
     /** The scores after every increase, each never above its cap and never lowered by one. */
     val abilities: AbilityScores = raised(base, backgroundIncrease, levels)
 
-    /** The class's die maximum at character level 1, its fixed value after, and the Constitution modifier at each. */
-    val maxHp: Int = levels.withIndex().sumOf { (index, entry) ->
-        val hitDie = entry.characterClass.hitDie
-        (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
-    }
+    /**
+     * The class's die maximum at character level 1, its fixed value after, and the Constitution modifier at each, with
+     * one more at each level for a feature such as Dwarven Toughness.
+     */
+    val maxHp: Int
+        get() = levels.withIndex().sumOf { (index, entry) ->
+            val hitDie = entry.characterClass.hitDie
+            (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
+        } + passives.count { it == Passive.HitPointPerLevel } * level.value
 
     /** The Hit Point Dice of its levels, in the order taken: resting spends them in this order. */
     val hitDice: List<CharacterClass.HitDie> = levels.map { it.characterClass.hitDie }
@@ -168,7 +178,7 @@ class CharacterBuild private constructor(
                 is Answer.Skills -> answer.values
                 is Answer.Expertise -> answer.values
                 is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass, is Answer.WeaponMastery,
-                is Answer.Variant,
+                is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -180,7 +190,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Expertise -> answer.values
                 is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant,
+                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -192,7 +202,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Variant -> answer.variant
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery,
+                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage, is Answer.SpellAbility,
                 -> null
             }
         }
@@ -204,11 +214,23 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Feats -> answer.feats
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Variant, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery,
+                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage, is Answer.SpellAbility,
                 -> emptyList()
             }
         }
     }
+
+    /** The ability answered for the spells of its species' traits, if any. */
+    internal val originSpellAbility: Ability? = levels.flatMap { entry ->
+        entry.answers.mapNotNull { answer ->
+            when (answer) {
+                is Answer.SpellAbility -> answer.ability
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
+                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage,
+                -> null
+            }
+        }
+    }.firstOrNull()
 
     /** The skills answered with expertise at every level but the last. */
     internal val earlierExpertise: Set<Skill> = levels.dropLast(1).flatMap { entry ->
@@ -216,7 +238,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Expertise -> answer.values
                 is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant,
+                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -228,7 +250,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.WeaponMastery -> answer.weapons
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.Variant,
+                is Answer.Subclass, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -240,7 +262,7 @@ class CharacterBuild private constructor(
     /**
      * Every feature the character has, each once however often it is granted, in the order first granted: the
      * species' traits, the background's feat's, then level by level what the class grants at it, then the feats
-     * answered there and the subclass's features up to its class's level.
+     * answered there, the subclass's features up to its class's level and the lineage picked.
      */
     val features: List<Feature>
 
@@ -258,7 +280,7 @@ class CharacterBuild private constructor(
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
             is Passive.ArmorTraining,
-            is Passive.Darkvision,
+            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> 0
             Passive.ProficiencyToInitiative -> proficiency
         }
@@ -277,7 +299,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Spells -> answer.spells
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant,
+                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
                 ->
                     emptyList()
             }
@@ -306,9 +328,15 @@ class CharacterBuild private constructor(
 
     override fun hashCode(): Int = listOf(base, species, background, backgroundIncrease, levels).hashCode()
 
-    /** The species' speed in feet, 10 less in any of [armour] the character is too weak for, and never below 0. */
-    fun speedIn(armour: List<Armor>): Int =
-        maxOf(0, species.speed - if (armour.any { it.slows(abilities[Ability.Strength]) }) SLOWED else 0)
+    /**
+     * The species' speed in feet with what its features add, as a wood elf's 5, 10 less in any of [armour] the
+     * character is too weak for, and never below 0.
+     */
+    fun speedIn(armour: List<Armor>): Int = maxOf(
+        0,
+        species.speed + passives.filterIsInstance<Passive.SpeedBonus>().sumOf { it.feet } -
+            if (armour.any { it.slows(abilities[Ability.Strength]) }) SLOWED else 0,
+    )
 
     /** Whether any of [armour] is of a type neither its classes nor its features train it with. */
     fun untrainedIn(armour: List<Armor>): Boolean = armour.any { !armorTraining.covers(it) }
@@ -345,8 +373,9 @@ class CharacterBuild private constructor(
                 when (answer) {
                     is Answer.Feats -> answer.feats.mapNotNull { it.grant }
                     is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(characterClass.id))
+                    is Answer.Lineage -> listOf(answer.lineage)
                     is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells,
-                    is Answer.WeaponMastery, is Answer.Variant,
+                    is Answer.WeaponMastery, is Answer.Variant, is Answer.SpellAbility,
                     -> emptyList()
                 }
             }
@@ -402,7 +431,7 @@ private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, 
             is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
             is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
             is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
-            is CharacterBuild.Answer.Variant,
+            is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
             -> null
         }
     }

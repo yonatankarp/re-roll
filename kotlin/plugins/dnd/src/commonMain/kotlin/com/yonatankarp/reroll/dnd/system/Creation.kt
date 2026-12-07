@@ -18,7 +18,8 @@ private val STANDARD_ARRAY = listOf(15, 14, 13, 12, 10, 8)
  * The companion [member] sets out as, made in this order: a class drawn among those not in [taken], or among them all
  * once every class is taken; a species and a background, each drawn among all; the standard array placed by the
  * class's priority, and the background's increase, +2 to the one of its abilities the class wants most and +1 to the
- * next; then each pick the class's first level asks, as a companion makes it. Placing each of the five highest scores
+ * next; then each pick the class's first level asks, then each its species and origin feats ask, as a companion makes
+ * it. Placing each of the five highest scores
  * and taking the increase are each a draw among the one place the class prefers. It sets out with its starting gear and
  * tools, at its maximum Hit Points.
  */
@@ -43,7 +44,8 @@ internal fun Rulebook.companion(member: Actor, taken: Set<CharacterClass.Id>, di
             is CharacterBuild.Result.Refused -> error("${characterClass.id} can't make a companion: ${result.findings}")
         }
     }
-    val build = answering(picksByPolicy(characterClass, level, dice, ::answering))
+    val classPicks = picksByPolicy(characterClass, level, dice, ::answering)
+    val build = answering(classPicks + originPicksByPolicy(dice) { answering(classPicks + it) })
     val gear = startingGear(characterClass, build.abilities) + startingTools(characterClass, background)
     return member.copy(build = build, hp = build.maxHp, inventory = Actor.Inventory(gear, emptyList()))
 }

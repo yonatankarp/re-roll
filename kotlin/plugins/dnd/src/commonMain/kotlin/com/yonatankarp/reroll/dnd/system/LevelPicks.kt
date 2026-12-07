@@ -31,19 +31,15 @@ internal fun Rulebook.nextPick(
     level: Level,
     answered: List<CharacterBuild.Answer>,
     answering: (List<CharacterBuild.Answer>) -> CharacterBuild,
-): PickAhead? {
-    var taken = 0
-    for (choice in characterClass.choicesAt(level)) {
-        for (nth in 0 until choice.count) {
-            val character = answering(answered.take(taken))
-            val picks = character.offered(choice, characterClass, level, weapons)
-            if (picks.isEmpty()) break
-            if (taken == answered.size) return PickAhead(level, choice, nth, picks, character)
-            taken++
+): PickAhead? =
+    when (
+        val walked = walk(characterClass.choicesAt(level), { it.count }, answered, 0, answering) { character, choice ->
+            character.offered(choice, characterClass, level, weapons)
         }
+    ) {
+        is Walked.Ahead -> PickAhead(level, walked.choice, walked.nth, walked.picks, walked.character)
+        is Walked.Through -> null
     }
-    return null
-}
 
 /** Every pick that [level] of [characterClass] asks, made as a companion makes them. */
 internal fun Rulebook.picksByPolicy(
@@ -76,4 +72,39 @@ internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClas
     }
     val pool = preferred.ifEmpty { ahead.picks }
     return pool[dice.below(pool.size)]
+}
+
+/** Where a walk through some choices stopped: at a pick still to answer, or past them all. */
+internal sealed interface Walked<out C, out P> {
+    /** The [nth] pick of [choice], from 0, offering [picks] to [character], the character with the picks before it. */
+    class Ahead<out C, out P>(val choice: C, val nth: Int, val picks: List<P>, val character: CharacterBuild) : Walked<C, P>
+
+    /** Every pick of the choices answered, by the first [taken] answers. */
+    class Through(val taken: Int) : Walked<Nothing, Nothing>
+}
+
+/**
+ * Walks [choices] in order from the answer at [start] of [answered], each choice as many times as [count] says, until
+ * one [offers] nothing, which passes over what is left of it: the first pick not yet answered, or how many answers the
+ * choices took. [answering] gives the character with the first so many of [answered].
+ */
+internal fun <C, P> walk(
+    choices: List<C>,
+    count: (C) -> Int,
+    answered: List<CharacterBuild.Answer>,
+    start: Int,
+    answering: (List<CharacterBuild.Answer>) -> CharacterBuild,
+    offers: (CharacterBuild, C) -> List<P>,
+): Walked<C, P> {
+    var taken = start
+    for (choice in choices) {
+        for (nth in 0 until count(choice)) {
+            val character = answering(answered.take(taken))
+            val picks = offers(character, choice)
+            if (picks.isEmpty()) break
+            if (taken == answered.size) return Walked.Ahead(choice, nth, picks, character)
+            taken++
+        }
+    }
+    return Walked.Through(taken)
 }

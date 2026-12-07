@@ -71,7 +71,7 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
             is Passive.ArmorTraining,
-            is Passive.Darkvision,
+            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> null
         }
     }.firstOrNull { hasUseLeft(it.pool, rulebook) && rolled + it.dice.count * it.dice.die.sides >= dc }
@@ -125,7 +125,7 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip, Passive.MartialTraining, is Passive.ArmorTraining, is Passive.SlotHealing,
             is Passive.PreparedSpells,
-            is Passive.Darkvision,
+            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> 0
         }
     }

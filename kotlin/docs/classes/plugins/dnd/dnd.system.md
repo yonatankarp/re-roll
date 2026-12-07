@@ -803,6 +803,18 @@ classDiagram
         +actor: ActorId
         +to: Square
     }
+    class `Walked`~out C, out P~ {
+        <<sealed interface>>
+    }
+    class `Walked.Ahead`~out C, out P~ {
+        +character: CharacterBuild
+        +choice: C
+        +nth: Int
+        +picks: List#lt;P#gt;
+    }
+    class `Walked.Through` {
+        +taken: Int
+    }
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
@@ -920,6 +932,8 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Study`
     `TurnChoice` <|.. `TurnChoice.UseFeature`
     `TurnChoice` <|.. `TurnChoice.Use`
+    `Walked` <|.. `Walked.Ahead` : Walked#lt;C, P#gt;
+    `Walked` <|.. `Walked.Through` : Walked#lt;Nothing, Nothing#gt;
     `AimArea` *-- `AimArea.Aim` : squares
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed

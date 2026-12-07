@@ -33,12 +33,13 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
 
     /**
      * The ability of the casting class with the most levels, the first taken of equals. A character with no casting
-     * class who knows spells casts them with the best of Intelligence, Wisdom and Charisma; one who knows none has none.
+     * class who knows spells casts them with the ability chosen for its species' spells, or with none chosen, the best
+     * of Intelligence, Wisdom and Charisma; one who knows none has none.
      */
     val spellAbility: Ability? = build.classes.filter { it.spellcastingAbility != null }
         .sortedByDescending { build.classLevels.getValue(it.id).value }
         .firstOrNull()?.spellcastingAbility
-        ?: build.abilities.bestMental().takeIf { build.spells.isNotEmpty() }
+        ?: (build.originSpellAbility ?: build.abilities.bestMental()).takeIf { build.spells.isNotEmpty() }
 
     /** The spellcasting ability's modifier, 0 with none. */
     val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
@@ -65,7 +66,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                 is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
                 is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
                 is Passive.ArmorTraining,
-                is Passive.Darkvision,
+                is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
                 -> 0
             }
         }

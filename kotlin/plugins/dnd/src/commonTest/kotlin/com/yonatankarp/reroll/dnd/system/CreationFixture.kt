@@ -2,16 +2,29 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CLERIC
+import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.DRAGONBORN
+import com.yonatankarp.reroll.dnd.character.DWARF
+import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.FIGHTER
+import com.yonatankarp.reroll.dnd.character.GNOME
+import com.yonatankarp.reroll.dnd.character.GOLIATH
+import com.yonatankarp.reroll.dnd.character.HUMAN
 import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.SAGE
 import com.yonatankarp.reroll.dnd.character.SOLDIER
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.SKILLED
+import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -19,8 +32,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.system.RunSetup
 
-// What a companion is made from: the SRD's four classes the rules play, two species with no choices of their own, its
-// four backgrounds, and every SRD weapon and armour with its price, each in the order plugins/rules/srd52 lists them.
+// What a companion is made from: the SRD's four classes the rules play, two species with no choices of their own or all
+// nine, its four backgrounds, and every SRD weapon and armour with its price, each in the order plugins/rules/srd52 lists them.
 
 /** Every SRD weapon, in the content's order. */
 val EVERY_SRD_WEAPON = mapOf(
@@ -141,47 +154,81 @@ val SRD_PRICES = mapOf(
 /** A halfling, as far as making a companion reads it: it walks 30 feet. */
 val HALFLING = Species(30)
 
-/** An orc, as far as making a companion reads it: it walks 30 feet. */
-val ORC = Species(30)
+/** An orc, as far as the rules read it: it walks 30 feet and sees 120 feet in the dark. */
+val ORC = Species(
+    30,
+    listOf(Feature(featureId("orc-darkvision"), "Darkvision", listOf(Passive.Darkvision(120)), null, emptyList())),
+)
 
-/** The content with what companions are made from, alongside the SRD's pregens. */
-val THE_RULEBOOK_WITH_COMPANIONS: Rulebook =
-    when (
-        val result = Rulebook.of(
-            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
-            EVERY_SRD_ARMOUR,
-            EVERY_SRD_WEAPON,
-            SRD_SHIELDS,
-            SRD_MONSTERS,
-            SRD_PRICES,
-            classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
-            species = listOf(HALFLING, ORC),
-            backgrounds = listOf(ACOLYTE, CRIMINAL, SAGE, SOLDIER),
-        )
-    ) {
-        is Rulebook.Result.Built -> result.rulebook
-        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
-    }
+/** Every SRD species, in the content's order. */
+val EVERY_SRD_SPECIES = listOf(DRAGONBORN, DWARF, ELF, GNOME, GOLIATH, HALFLING, HUMAN, ORC, TIEFLING)
+
+/**
+ * The content with what companions are made from, alongside the SRD's pregens: [classes], [species] and [backgrounds],
+ * the SRD's four unless the test says otherwise, and its weapons and armour.
+ */
+fun aRulebookWithCompanions(
+    classes: List<CharacterClass> = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
+    species: List<Species> = listOf(HALFLING, ORC),
+    backgrounds: List<Background> = listOf(ACOLYTE, CRIMINAL, SAGE, SOLDIER),
+): Rulebook = when (
+    val result = Rulebook.of(
+        listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
+        EVERY_SRD_ARMOUR,
+        EVERY_SRD_WEAPON,
+        SRD_SHIELDS,
+        SRD_MONSTERS,
+        SRD_PRICES,
+        classes = classes,
+        species = species,
+        backgrounds = backgrounds,
+    )
+) {
+    is Rulebook.Result.Built -> result.rulebook
+    is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+}
+
+/** The content with the four classes and two species with no choices of their own. */
+val THE_RULEBOOK_WITH_COMPANIONS = aRulebookWithCompanions()
 
 val THE_RULES_WITH_COMPANIONS = DndSystem(THE_RULEBOOK_WITH_COMPANIONS)
+
+/** The content with the four classes and all nine species. */
+val THE_RULEBOOK_WITH_EVERY_SPECIES = aRulebookWithCompanions(species = EVERY_SRD_SPECIES)
+
+val THE_RULES_WITH_EVERY_SPECIES = DndSystem(THE_RULEBOOK_WITH_EVERY_SPECIES)
+
+/** An acolyte whose feat is Skilled, which asks its three skills as a character with it is made. */
+val A_SKILLED_ACOLYTE = Background(ACOLYTE.abilities, ACOLYTE.skills, SKILLED, srdItem("calligrapher-s-supplies"))
+
+/** The four classes, the elf alone, and the SRD's backgrounds with the acolyte's feat Skilled. */
+val THE_RULES_WITH_SKILLED_ACOLYTE_ELVES = DndSystem(
+    aRulebookWithCompanions(species = listOf(ELF), backgrounds = listOf(A_SKILLED_ACOLYTE, CRIMINAL, SAGE, SOLDIER)),
+)
 
 val THE_NEW_ALLY = ActorId("ally")
 
 /** A companion named for [id]. */
 fun aCompanionSettingOut(id: ActorId = THE_NEW_ALLY) = RunSetup.Member(id, id.value, RunSetup.Member.Role.Companion)
 
-/** The party set out with the player and [members] after it, on dice seeded with [seed]. */
-fun aPartySetOut(seed: String, vararg members: RunSetup.Member): Pair<Map<ActorId, Actor>, SeededDice> {
+/** The party set out with the player and [members] after it, on dice seeded with [seed], by [rules]. */
+fun aPartySetOut(
+    seed: String,
+    vararg members: RunSetup.Member,
+    rules: DndSystem = THE_RULES_WITH_COMPANIONS,
+): Pair<Map<ActorId, Actor>, SeededDice> {
     val dice = seeded(seed)
-    val run = THE_RULES_WITH_COMPANIONS.createRun(RunSetup(emptyMap(), listOf(THE_PLAYER) + members, dice))
+    val run = rules.createRun(RunSetup(emptyMap(), listOf(THE_PLAYER) + members, dice))
     return run.actors to dice
 }
 
-/** The one companion that sets out beside the player on dice seeded with [seed]. */
-fun theAllyMadeOn(seed: String): Actor = aPartySetOut(seed, aCompanionSettingOut()).first.getValue(THE_NEW_ALLY)
+/** The one companion that sets out beside the player on dice seeded with [seed], made by [rules]. */
+fun theAllyMadeOn(seed: String, rules: DndSystem = THE_RULES_WITH_COMPANIONS): Actor =
+    aPartySetOut(seed, aCompanionSettingOut(), rules = rules).first.getValue(THE_NEW_ALLY)
 
-/** What [seed]'s dice drew making the one companion beside the player, each as the count drawn below. */
-fun drawsMakingTheAllyOn(seed: String): List<Dice.Roll> = aPartySetOut(seed, aCompanionSettingOut()).second.rolls
+/** What [seed]'s dice drew making the one companion beside the player by [rules], each as the count drawn below. */
+fun drawsMakingTheAllyOn(seed: String, rules: DndSystem = THE_RULES_WITH_COMPANIONS): List<Dice.Roll> =
+    aPartySetOut(seed, aCompanionSettingOut(), rules = rules).second.rolls
 
 /** Dice rolls written "value/count" each, in the order drawn, separated by spaces: "2/4 1/2". */
 fun rollsOf(text: String): List<Dice.Roll> = text.split(" ").map { roll ->

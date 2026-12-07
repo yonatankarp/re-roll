@@ -64,10 +64,13 @@ internal fun Actor.frightenedInSight(state: DndState): Boolean = effects.any { e
 internal fun DndState.lightAt(square: Square?): Light =
     if (square == null) Light.Bright else combat?.terrain?.light(square) ?: Light.Bright
 
-/** How far it sees without light: its stat block's printed senses, or the Darkvision its species gives. */
+/**
+ * How far it sees without light: its stat block's printed senses, or the farthest Darkvision its features give, as its
+ * species' or a drow's lineage's.
+ */
 internal fun Actor.senses(rulebook: Rulebook): Senses {
     val build = build ?: return statBlock(rulebook).senses()
-    val darkvision = build.species.traits.flatMap { it.passives }.filterIsInstance<Passive.Darkvision>()
+    val darkvision = build.passives.filterIsInstance<Passive.Darkvision>()
     return Senses(darkvision.maxOfOrNull { it.feet } ?: 0, 0, 0)
 }
 

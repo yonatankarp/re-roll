@@ -20,8 +20,11 @@ class DamageResponse(
     private val absorbs = absorbs.toSet()
 
     /** These defences with Resistance to every type of damage besides, as a Petrified creature has. */
-    fun resistingAll(): DamageResponse =
-        DamageResponse(adjustments, DamageType.entries.toSet(), vulnerabilities, immunities, absorbs)
+    fun resistingAll(): DamageResponse = resisting(DamageType.entries.toSet())
+
+    /** These defences with Resistance to [types] besides, as a dwarf's to Poison. */
+    fun resisting(types: Set<DamageType>): DamageResponse =
+        DamageResponse(adjustments, resistances + types, vulnerabilities, immunities, absorbs)
 
     /**
      * What [amount] damage of [type] comes to. Absorbing heals by the whole amount and Immunity takes none; otherwise

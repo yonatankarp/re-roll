@@ -42,6 +42,7 @@ classDiagram
         +abilities: AbilityScores
         ~answeredSpells: List#lt;Spell#gt;
         ~armorTraining: ArmorTraining
+        ~background: Background
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         ~earlierExpertise: Set#lt;Skill#gt;
@@ -55,6 +56,7 @@ classDiagram
         +masteredWeapons: Set#lt;ContentId#gt;
         +maxHp: Int
         +of(baseAbilities: AbilityScores, species: Species, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
+        ~originSpellAbility: Ability?
         +passives: List#lt;Passive#gt;
         ~pickedVariants: List#lt;Feature.Variant#gt;
         +proficiency: Int
@@ -87,8 +89,16 @@ classDiagram
     class `CharacterBuild.Answer.Feats` {
         +feats: List#lt;Feat#gt;
     }
+    class `CharacterBuild.Answer.Lineage` {
+        <<data>>
+        +lineage: Feature
+    }
     class `CharacterBuild.Answer.Skills` {
         +values: Set#lt;Skill#gt;
+    }
+    class `CharacterBuild.Answer.SpellAbility` {
+        <<data>>
+        +ability: Ability
     }
     class `CharacterBuild.Answer.Spells` {
         +spells: List#lt;Spell#gt;
@@ -205,6 +215,30 @@ classDiagram
         +die: Die
         +fixedValue: Int
     }
+    class `OriginPick` {
+        <<sealed interface>>
+        +answer: CharacterBuild.Answer
+    }
+    class `OriginPick.Lineage` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +lineage: Feature
+    }
+    class `OriginPick.OriginFeat` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +feat: Feat
+    }
+    class `OriginPick.Proficiency` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +skill: Skill
+    }
+    class `OriginPick.SpellAbility` {
+        <<data>>
+        +ability: Ability
+        +answer: CharacterBuild.Answer
+    }
     class `Pick` {
         <<sealed interface>>
         +answer: CharacterBuild.Answer
@@ -252,6 +286,7 @@ classDiagram
         +name: String
     }
     class `Species` {
+        +choices: List#lt;OriginChoice#gt;
         +speed: Int
         +traits: List#lt;Feature#gt;
     }
@@ -267,7 +302,9 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Abilities`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Expertise`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Feats`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Lineage`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Skills`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.SpellAbility`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Spells`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Subclass`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Variant`
@@ -287,6 +324,10 @@ classDiagram
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Subclass`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Variant`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.WeaponMastery`
+    `OriginPick` <|.. `OriginPick.Lineage`
+    `OriginPick` <|.. `OriginPick.OriginFeat`
+    `OriginPick` <|.. `OriginPick.Proficiency`
+    `OriginPick` <|.. `OriginPick.SpellAbility`
     `Pick` <|.. `Pick.Expertise`
     `Pick` <|.. `Pick.FightingStyle`
     `Pick` <|.. `Pick.LearnedSpell`
@@ -311,6 +352,11 @@ classDiagram
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
     `CharacterClass` --> `Subclass` : subclasses
     `Character` --> `CharacterBuild` : build
+    `OriginPick.Lineage` --> `CharacterBuild.Answer` : answer
+    `OriginPick.OriginFeat` --> `CharacterBuild.Answer` : answer
+    `OriginPick.Proficiency` --> `CharacterBuild.Answer` : answer
+    `OriginPick.SpellAbility` --> `CharacterBuild.Answer` : answer
+    `OriginPick` --> `CharacterBuild.Answer` : answer
     `Pick.Expertise` --> `CharacterBuild.Answer` : answer
     `Pick.FightingStyle` --> `CharacterBuild.Answer` : answer
     `Pick.LearnedSpell` --> `CharacterBuild.Answer` : answer

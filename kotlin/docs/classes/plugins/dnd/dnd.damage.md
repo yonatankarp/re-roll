@@ -12,6 +12,7 @@ classDiagram
     }
     class `DamageResponse` {
         +None: DamageResponse$
+        +resisting(types: Set#lt;DamageType#gt;) DamageResponse
         +resistingAll() DamageResponse
         +taken(amount: Int, type: DamageType) DamageTaken
         ~takenOnAverage(amount: Double, type: DamageType) Double

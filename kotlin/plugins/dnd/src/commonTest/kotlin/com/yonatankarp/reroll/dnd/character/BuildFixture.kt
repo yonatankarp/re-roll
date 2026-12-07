@@ -24,6 +24,10 @@ fun subclass(value: Subclass) = Answer.Subclass(value)
 
 fun variant(value: Feature.Variant) = Answer.Variant(value)
 
+fun lineage(value: Feature) = Answer.Lineage(value)
+
+fun spellAbility(value: Ability) = Answer.SpellAbility(value)
+
 /** The weapons mastered, by the names of their SRD items. */
 fun weaponMastery(vararg items: String) = Answer.WeaponMastery(items.map(::srdItem).toSet())
 

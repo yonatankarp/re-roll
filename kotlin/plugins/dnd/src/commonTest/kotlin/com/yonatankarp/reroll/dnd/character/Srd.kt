@@ -42,7 +42,8 @@ import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE
+import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
+import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_WIZARD
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
@@ -293,10 +294,10 @@ val CRIMINAL = Background(
     srdItem("thieves-tools"),
 )
 val ACOLYTE = Background(
-    setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion), MAGIC_INITIATE,
+    setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion), MAGIC_INITIATE_CLERIC,
     srdItem("calligrapher-s-supplies"),
 )
 val SAGE = Background(
-    setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History), MAGIC_INITIATE,
+    setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History), MAGIC_INITIATE_WIZARD,
     srdItem("calligrapher-s-supplies"),
 )

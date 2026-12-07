@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.feature`, in `plugins/dnd`. Generated
 classDiagram
     class `Feat` {
         value Id(id: ContentId)
+        +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
         +id: Feat.Id
     }
@@ -86,6 +87,26 @@ classDiagram
         +name: String
         +passives: List#lt;Passive#gt;
     }
+    class `OriginChoice` {
+        <<sealed interface>>
+        +count: Int
+    }
+    class `OriginChoice.Feat` {
+        +count: Int
+        +feats: List#lt;Feat#gt;
+    }
+    class `OriginChoice.Lineage` {
+        +count: Int
+        +lineages: List#lt;Feature#gt;
+    }
+    class `OriginChoice.Skills` {
+        +count: Int
+        +from: List#lt;Skill#gt;
+    }
+    class `OriginChoice.SpellAbility` {
+        +count: Int
+        +from: List#lt;Ability#gt;
+    }
     class `Passive` {
         <<sealed interface>>
     }
@@ -118,6 +139,9 @@ classDiagram
         <<data>>
         +feet: Int
     }
+    class `Passive.HitPointPerLevel` {
+        <<data object>>
+    }
     class `Passive.InitiativeAdvantage` {
         <<data object>>
     }
@@ -145,6 +169,10 @@ classDiagram
         +dice: DiceExpression
         +pool: Pool
     }
+    class `Passive.Resistance` {
+        <<data>>
+        +type: DamageType
+    }
     class `Passive.SavageAttacker` {
         <<data object>>
     }
@@ -157,6 +185,10 @@ classDiagram
     }
     class `Passive.SneakAttack` {
         +dice: Amount.Rolled
+    }
+    class `Passive.SpeedBonus` {
+        <<data>>
+        +feet: Int
     }
     class `Passive.TwoWeaponFighting` {
         <<data object>>
@@ -176,6 +208,10 @@ classDiagram
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Foe`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Itself`
+    `OriginChoice` <|.. `OriginChoice.Feat`
+    `OriginChoice` <|.. `OriginChoice.Lineage`
+    `OriginChoice` <|.. `OriginChoice.Skills`
+    `OriginChoice` <|.. `OriginChoice.SpellAbility`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
@@ -184,6 +220,7 @@ classDiagram
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
+    `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
@@ -192,12 +229,15 @@ classDiagram
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
+    `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.SavageAttacker`
     `Passive` <|.. `Passive.SlotHealing`
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
+    `Passive` <|.. `Passive.SpeedBonus`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
+    `Feat` --> `OriginChoice` : choices
     `Feature.Activation` *-- `Feature.Activation.Cost` : cost
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
     `Feature.Activation` *-- `Feature.Activation.Reach` : reaches
@@ -209,6 +249,8 @@ classDiagram
     `Feature` *-- `Feature.Uses` : uses
     `Feature` *-- `Feature.Variant` : variants
     `Feature` --> `Passive` : passives
+    `OriginChoice.Feat` --> `Feat` : feats
+    `OriginChoice.Lineage` --> `Feature` : lineages
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.SlotRecovery` --> `Pool` : pool
 ```

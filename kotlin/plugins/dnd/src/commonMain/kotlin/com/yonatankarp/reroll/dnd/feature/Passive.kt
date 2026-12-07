@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.feature
 
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Armor
@@ -36,6 +37,19 @@ sealed interface Passive {
             require(feet >= 1) { "Darkvision reaches at least 1 foot, not $feet" }
         }
     }
+
+    /** Resistance to damage of [type], as a dwarf's to Poison. */
+    data class Resistance(val type: DamageType) : Passive
+
+    /** [feet] more Speed, as a wood elf's 5. */
+    data class SpeedBonus(val feet: Int) : Passive {
+        init {
+            require(feet >= 1) { "A Speed bonus is at least 1 foot, not $feet" }
+        }
+    }
+
+    /** One more Hit Point maximum for each character level, as Dwarven Toughness gives. */
+    data object HitPointPerLevel : Passive
 
     /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
     data object InitiativeAdvantage : Passive
@@ -85,7 +99,10 @@ sealed interface Passive {
     /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */
     class SlotHealing(val bonus: Formula) : Passive
 
-    /** The [spells] always prepared, as the Life Domain's Bless and Cure Wounds from Cleric level 3. */
+    /**
+     * The [spells] always prepared, as the Life Domain's Bless and Cure Wounds from Cleric level 3, or always known, as
+     * a tiefling's infernal legacy's Fire Bolt.
+     */
     class PreparedSpells(spells: List<Spell>) : Passive {
         val spells: List<Spell> = spells.toList()
     }

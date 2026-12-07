@@ -74,7 +74,7 @@ internal val Actor.criticalFrom: D20Face
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
             is Passive.ArmorTraining,
-            is Passive.Darkvision,
+            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> null
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
@@ -94,11 +94,13 @@ internal fun Actor.maxHp(rulebook: Rulebook): Int {
 }
 
 /**
- * How it takes damage: a stat block's printed defences, none for a character so far, and Resistance to everything
- * while Petrified.
+ * How it takes damage: a stat block's printed defences, or the Resistances a character's features give, as a dwarf's
+ * to Poison, and Resistance to everything while Petrified.
  */
 internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
-    val own = if (build != null) DamageResponse.None else statBlock(rulebook).damageResponse
+    val own = build?.let { character ->
+        DamageResponse.None.resisting(character.passives.filterIsInstance<Passive.Resistance>().map { it.type }.toSet())
+    } ?: statBlock(rulebook).damageResponse
     return if (has(Condition.Petrified)) own.resistingAll() else own
 }
 
