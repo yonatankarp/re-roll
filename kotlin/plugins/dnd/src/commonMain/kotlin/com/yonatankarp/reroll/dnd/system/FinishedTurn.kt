@@ -38,7 +38,8 @@ internal fun DndState.finishedTurn(
     if (move != null && actor.took(Tactic.Dash) > 0 && stepToward(actor, rulebook) != null) return move
     choices.firstOrNull { it is TurnChoice.Escape }?.let { return it }
     if (TurnChoice.Search in choices) return TurnChoice.Search
-    val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side && !it.isDown }
+    val known = knownBy(actor.side, rulebook)
+    val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side && !it.isDown && known(it) }
     val dash = choices.firstOrNull { it is TurnChoice.Dash && it.spending == TurnChoice.Spending.Action }
     if (dash != null && move == null && standing.isNotEmpty()) return dash
     val dodge = choices.firstOrNull { it is TurnChoice.Dodge && it.spending == TurnChoice.Spending.Action }

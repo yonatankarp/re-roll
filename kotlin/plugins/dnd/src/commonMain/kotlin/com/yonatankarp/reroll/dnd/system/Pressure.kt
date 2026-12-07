@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 internal fun DndState.pressure(rulebook: Rulebook): Double {
     val standing = combat?.order.orEmpty().map(actors::getValue).filter { !it.isDown }
     val party = standing.filter { it.side == Actor.Side.Party }
-    val foes = standing.filter { it.side != Actor.Side.Party }
+    val foes = standing.filter { it.side != Actor.Side.Party }.filter(knownBy(Actor.Side.Party, rulebook))
     val partyDamage = maxOf(1.0, party.fold(0.0) { sum, it -> sum + threat(it, rulebook) })
     val foesDamage = maxOf(1.0, foes.fold(0.0) { sum, it -> sum + threat(it, rulebook) })
     val toWin = foes.fold(0.0) { sum, it -> sum + it.hp } / partyDamage

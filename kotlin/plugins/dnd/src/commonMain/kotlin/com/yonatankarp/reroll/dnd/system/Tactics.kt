@@ -48,12 +48,12 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     if (canDash) choices += TurnChoice.Dash(speed, action)
     choices += TurnChoice.Dodge(action)
     choices += dyingBeside(state)
-    if (maySearch(state)) choices += TurnChoice.Search
+    if (maySearch(state, rulebook)) choices += TurnChoice.Search
     choices += escaping(state, rulebook)
     if (id != ActorId.PLAYER) return choices
     choices += TurnChoice.Disengage(action)
     if (mayHide(state, rulebook)) choices += TurnChoice.Hide(action)
-    return choices + helping(state) + grapplingAndShoving(state, rulebook)
+    return choices + helping(state, rulebook) + grapplingAndShoving(state, rulebook)
 }
 
 /**

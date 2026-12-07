@@ -47,7 +47,8 @@ internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook):
 internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val used = usedThisTurn.map { it.toString() }.filter { it.startsWith(LIGHT) }.map { it.removePrefix(LIGHT) }
     if (used.isEmpty() || OFF_HAND_USED in usedThisTurn) return emptyList()
-    val foes = state.combat?.order.orEmpty().map(state.actors::getValue).filter { it.side != side && !it.isDown }
+    val known = state.knownBy(side, rulebook)
+    val foes = state.combat?.order.orEmpty().map(state.actors::getValue).filter { it.side != side && !it.isDown && known(it) }
     return knownActions(rulebook).flatMap { known ->
         val action = known.id
         val weapon = weaponOf(action, rulebook)

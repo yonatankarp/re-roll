@@ -46,7 +46,8 @@ classDiagram
     }
     class `Battlemap` {
         ~monsterStarts: List#lt;Square#gt;
-        +of(columns: Int, rows: Int, codes: List#lt;String#gt;, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;)$ Battlemap.Result
+        +of(columns: Int, rows: Int, codes: List#lt;String#gt;, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?)$ Battlemap.Result
+        +picture: Picture?
         +place(party: List#lt;ActorId#gt;, monsters: List#lt;ActorId#gt;) Placement
         +terrain: Terrain
     }
@@ -145,6 +146,20 @@ classDiagram
         +running: Int
         +standing: Int
     }
+    class `Picture` {
+        <<data>>
+        value Id(name: String)
+        +corner: Square
+        +id: Picture.Id
+        +of(image: String, crop: Picture.Crop, columns: Int, rows: Int)$ Picture
+    }
+    class `Picture.Crop` {
+        <<data>>
+        +height: Int
+        +width: Int
+        +x: Int
+        +y: Int
+    }
     class `Placement` {
         +grid: GridSize
         ~onMap(grid: GridSize, ids: List#lt;ActorId#gt;, starts: List#lt;Square#gt;, taken: Set#lt;Square#gt;)$ Map#lt;ActorId, Square#gt;
@@ -159,6 +174,7 @@ classDiagram
         +y: Int
     }
     class `Terrain` {
+        +allBright: Boolean
         +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
         +grid: GridSize
         +isDifficult(square: Square) Boolean
@@ -211,8 +227,10 @@ classDiagram
     `Battlemap.Finding.StartNotOpen` --> `Square` : square
     `Battlemap.Result.Built` --> `Battlemap` : battlemap
     `Battlemap.Result.Refused` --> `Battlemap.Finding` : findings
+    `Battlemap` --> `Picture` : picture
     `Battlemap` --> `Square` : monsterStarts, partyStarts
     `Battlemap` --> `Terrain` : terrain
+    `Picture` --> `Square` : corner
     `Placement` --> `GridSize` : grid
     `Placement` --> `Square` : positions
     `Terrain.Reach` --> `Square` : path, square

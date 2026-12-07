@@ -40,7 +40,7 @@ fun aFarGoblin(vararg effects: ActiveEffect): Pair<Actor, Square> = aGoblin(effe
 fun DndState.threatOf(actor: ActorId = ActorId.PLAYER): Double = threat(actors.getValue(actor), JUDGE_RULEBOOK)
 
 /** The same fight at [difficulty]. */
-fun DndState.at(difficulty: Difficulty): DndState = DndState(actors.values.toList(), gold, difficulty, combat)
+fun DndState.at(difficulty: Difficulty): DndState = DndState(actors.values.toList(), gold, difficulty, combat, revealed = revealed)
 
 /** The same fight weighed at its start at [share] of the party's damage. */
 fun DndState.weighedAt(share: PartyShare): DndState {
@@ -49,7 +49,7 @@ fun DndState.weighedAt(share: PartyShare): DndState {
         actors.values.toList(), gold, difficulty,
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
-            combat.options, combat.loot, combat.calmRounds, emptyMap(), share, combat.dropped,
+            combat.options, combat.loot, combat.calmRounds, emptyMap(), share, combat.dropped, combat.picture,
         ),
     )
 }

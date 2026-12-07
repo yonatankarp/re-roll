@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
+import com.yonatankarp.reroll.dnd.grid.Picture
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.DeathSave
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -26,8 +28,12 @@ class DndState(
     val sinceLongRest: Int? = null,
     /** The side the story caught unaware in the next fight: null when neither. */
     val surprise: Actor.Side? = null,
+    revealed: Map<Picture.Id, Set<Square>> = emptyMap(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    /** The cells of each battle map picture the party has ever seen, kept from fight to fight. */
+    val revealed: Map<Picture.Id, Set<Square>> = revealed.mapValues { it.value.toSet() }
 
     /** What each merchant has sold the party, in the order bought, each time it was bought. */
     val shopBought: Map<Merchant, List<ContentId>> = shopBought.mapValues { it.value.toList() }
@@ -52,9 +58,12 @@ class DndState(
             actors = actors.values.toList() + event.monsters,
             combat = Combat(
                 event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
-                emptyMap(), event.partyShare, emptyList(),
+                emptyMap(), event.partyShare, emptyList(), event.picture,
             ),
         )
+        is DndEvent.SquaresSeen ->
+            copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
+        is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
         is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
@@ -82,6 +91,9 @@ class DndState(
         is DndEvent.ToActor -> copy(actors = actorsAfter(event))
     }
 
+    /** The same state with its fight's share of damage the difficulty's own, as it is before the fight weighs it. */
+    internal fun unweighed(): DndState = copy(combat = combat?.sharing(null))
+
     private fun copy(
         actors: List<Actor> = this.actors.values.toList(),
         gold: Coins = this.gold,
@@ -89,7 +101,8 @@ class DndState(
         shopBought: Map<Merchant, List<ContentId>> = this.shopBought,
         sinceLongRest: Int? = this.sinceLongRest,
         surprise: Actor.Side? = this.surprise,
-    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise)
+        revealed: Map<Picture.Id, Set<Square>> = this.revealed,
+    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed)
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
@@ -223,14 +236,14 @@ class DndState(
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
-        other.sinceLongRest == sinceLongRest && other.surprise == surprise
+        other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
-            "sinceLongRest=$sinceLongRest, surprise=$surprise)"
+            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed)"
 }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.

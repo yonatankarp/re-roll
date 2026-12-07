@@ -19,7 +19,7 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
     return knownActions(rulebook)
         .filter(::canAfford)
         .flatMap { action ->
-            val reached = foesInReach(action, state)
+            val reached = foesInReach(action, state, rulebook)
             val upcasts = spellOf(action.id)?.let(::upcastSlots).orEmpty()
             (listOf(null) + upcasts).flatMap { slot ->
                 reached.map { foe -> TurnChoice.Use(action.id, foe.id, foe.looks(rulebook), slot) }
@@ -29,12 +29,13 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
 
 /**
  * The foes [action] reaches from where this creature stands, in the Initiative order: still standing, within its reach
- * or range, not behind Total Cover, and not one that has it Charmed.
+ * or range, not behind Total Cover, not one that has it Charmed, and one its side knows of.
  */
-internal fun Actor.foesInReach(action: KnownAction, state: DndState): List<Actor> {
+internal fun Actor.foesInReach(action: KnownAction, state: DndState, rulebook: Rulebook): List<Actor> {
     val charmers = effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }.toSet()
+    val known = state.knownBy(side, rulebook)
     return state.combat?.order.orEmpty().map(state.actors::getValue)
-        .filter { it.side != side && !it.isDown && it.id !in charmers }
+        .filter { it.side != side && !it.isDown && it.id !in charmers && known(it) }
         .filter { state.feetBetween(this, it) <= action.attack.range.feet && state.coverAgainst(this, it) != Cover.Total }
 }
 

@@ -66,7 +66,10 @@ enum class Playing {
  * the script or, as [playing] says, by the rules' policy, and where the policy plays the log also writes each answer
  * ("> who: answer", with "(asked)" for a decision a frame asked) and each move.
  */
-fun replayed(replay: Replay, playing: Playing): List<String> {
+fun replayed(replay: Replay, playing: Playing): List<String> = replayedRun(replay, playing).first
+
+/** [replay] played as [replayed] plays it: its log, and the run once the play stops. */
+fun replayedRun(replay: Replay, playing: Playing): Pair<List<String>, DndState> {
     var state = aFightBegun(replay)
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
@@ -82,21 +85,21 @@ fun replayed(replay: Replay, playing: Playing): List<String> {
     }
     repeat(MOST_STEPS) {
         if (frames.isEmpty()) {
-            frames.addFirst(answer(THE_RULES.nextDecision(state) ?: return log, asked = false))
+            frames.addFirst(answer(THE_RULES.nextDecision(state) ?: return log to state, asked = false))
         }
         val result = THE_RULES.runFrame(frames.removeFirst(), state, dice)
         log += result.events.mapNotNull { written(it) ?: moved(it).takeIf { playing.logsAnswers } }
         state = state.after(result.events)
-        if (result.events.contains(Occurrence.Told(NarrativeEvent.PartyDefeated))) return log
+        if (result.events.contains(Occurrence.Told(NarrativeEvent.PartyDefeated))) return log to state
         result.next.reversed().forEach { next ->
             when (next) {
                 is Next.Run -> frames.addFirst(next.frame)
                 is Next.Ask -> frames.addFirst(answer(next.decision, asked = true))
             }
         }
-        if (state.combat == null && frames.isEmpty()) return log
+        if (state.combat == null && frames.isEmpty()) return log to state
     }
-    return log
+    return log to state
 }
 
 /** A move, as the log writes it: who moved, to which square, for how many feet; null for anything else. */
@@ -133,11 +136,13 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.TreasureFound -> "treasure"
         is DndEvent.BudgetSpent -> "spent ${event.actor.value} ${event.part.name.replaceFirstChar(Char::lowercase)}"
         is DndEvent.OncePerTurnUsed -> "once ${event.actor.value} ${event.mark}"
+        is DndEvent.DamageShareLowered -> "share ${event.share.fraction}"
         is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded,
         is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved,
+        is DndEvent.SquaresSeen,
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded,

@@ -10,8 +10,9 @@ import com.yonatankarp.reroll.dnd.state.DndState
 // Where a creature the rules play steps to: nearer the foes it can hurt.
 
 /**
- * Where [actor] should step to: within its farthest attack's reach of the nearest foe still standing, by the shortest
- * walk; null when no square it can move to gets it any closer than it is. [toward] a foe it means to attack, only that
+ * Where [actor] should step to: within its farthest attack's reach of the nearest foe still standing that its side
+ * knows of, by the shortest walk; null when no square it can move to gets it any closer than it is. With no such foe
+ * on the map, a party member in fog steps to look for one ([searchStep]). [toward] a foe it means to attack, only that
  * foe counts, at the reach of the attack it means to make.
  *
  * How far a square is from a foe: nothing when the foe is in reach with a line to it, else the walk still to go, round
@@ -25,10 +26,12 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Towar
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
     val reach = toward?.reach ?: actor.knownActions(rulebook).maxOfOrNull { it.attack.range.feet } ?: return null
+    val known = knownBy(actor.side, rulebook)
     val meant = toward?.let { listOf(it.foe) }
-        ?: combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown }
+        ?: combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown && known(it) }
     val foes = meant.mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
-    if (foes.isEmpty()) return null
+    // With no foe in sight, a party member goes looking for one.
+    if (foes.isEmpty()) return if (toward == null) searchStep(actor, rulebook) else null
     val terrain = combat.terrain
     val walks = foes.associate { (foe, at) -> foe.id to lazy { terrain.walksFrom(at) } }
     fun walk(from: Square, foe: Actor, at: Square): Int =

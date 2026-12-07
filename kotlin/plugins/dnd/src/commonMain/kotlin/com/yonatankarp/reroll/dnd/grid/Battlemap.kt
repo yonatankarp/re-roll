@@ -2,11 +2,16 @@ package com.yonatankarp.reroll.dnd.grid
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
-/** A fight's map: the ground, and the squares each side starts on. Built only by [Battlemap.of]. */
+/**
+ * A fight's map: the ground, the squares each side starts on, and the [picture] it is cropped from, which the fog of
+ * war counts the party's sight on (null: a map with no picture, fought with nothing hidden). Built only by
+ * [Battlemap.of].
+ */
 class Battlemap private constructor(
     val terrain: Terrain,
     private val partyStarts: List<Square>,
     internal val monsterStarts: List<Square>,
+    val picture: Picture?,
 ) {
     enum class Side { Party, Monsters }
 
@@ -53,10 +58,17 @@ class Battlemap private constructor(
         /**
          * Reads a map from one string per row and one code per square: # a wall, ~ difficult terrain, h half cover,
          * t three-quarters cover, d Dim Light, x Darkness, and . w ground that is open as far as walking and cover go (d
-         * and x too). Gives the map, or everything wrong with it, in the order it is checked. Whether the party can walk
-         * to the monsters is asked only of a map 2 to 60 squares each way.
+         * and x too), cropped from [picture] if it has one. Gives the map, or everything wrong with it, in the order it is
+         * checked. Whether the party can walk to the monsters is asked only of a map 2 to 60 squares each way.
          */
-        fun of(columns: Int, rows: Int, codes: List<String>, party: List<Square>, monsters: List<Square>): Result {
+        fun of(
+            columns: Int,
+            rows: Int,
+            codes: List<String>,
+            party: List<Square>,
+            monsters: List<Square>,
+            picture: Picture? = null,
+        ): Result {
             fun open(square: Square) =
                 square.x < columns && square.y < rows && codes.getOrNull(square.y)?.getOrNull(square.x) != '#'
             val findings = buildList {
@@ -87,7 +99,7 @@ class Battlemap private constructor(
                 difficult = marked('~'), half = marked('h'), threeQuarters = marked('t'), dim = marked('d'),
                 dark = marked('x'),
             )
-            return Result.Built(Battlemap(terrain, party.toList(), monsters.toList()))
+            return Result.Built(Battlemap(terrain, party.toList(), monsters.toList(), picture))
         }
     }
 }

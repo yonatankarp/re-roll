@@ -17,8 +17,9 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  */
 internal fun DndState.likelyEdge(attacker: Actor, target: Actor, attack: Attack, rulebook: Rulebook): Edge {
     val close = feetBetween(attacker, target) <= BESIDE || (attack.range.isMelee && attack.range.feet <= BESIDE)
+    val known = knownBy(attacker.side, rulebook)
     val crowded = !attack.range.isMelee && combat?.order.orEmpty().map(actors::getValue).any {
-        it.side != attacker.side && !it.isDown && !it.isIncapacitated && feetBetween(it, attacker) <= BESIDE
+        it.side != attacker.side && known(it) && !it.isDown && !it.isIncapacitated && feetBetween(it, attacker) <= BESIDE
     }
     val advantage = attacker.nextAttackHas(Modifier.AdvantageOnItsNextAttack) ||
         target.nextAttackHas(Modifier.OpenToTheNextAttack) || unseenInvisible(attacker, target, rulebook) ||

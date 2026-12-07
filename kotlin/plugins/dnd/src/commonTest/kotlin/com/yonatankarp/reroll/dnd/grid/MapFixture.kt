@@ -65,8 +65,8 @@ fun battlemapOf(rows: List<String>): Battlemap = battlemapOf(
     squaresOf(rows, "abcdefghi"),
 )
 
-fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>): Battlemap =
-    when (val result = Battlemap.of(codes.first().length, codes.size, codes, party, monsters)) {
+fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>, picture: Picture? = null): Battlemap =
+    when (val result = Battlemap.of(codes.first().length, codes.size, codes, party, monsters, picture)) {
         is Battlemap.Result.Built -> result.battlemap
         is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
     }
@@ -84,6 +84,9 @@ fun actors(prefix: String, count: Int): List<ActorId> = List(count) { ActorId("$
 fun Map<ActorId, Square>.byName(): Map<String, Square> = mapKeys { (id, _) -> id.value }
 
 /** The roadside map of the shipped goblin-ambush adventure: # pines, ~ brambles, h cover (open ground to a walker). */
+/** The picture the road's maps are cropped from: 1600 by 1100 pixels, the whole of it, in squares of 100 pixels. */
+val ROAD_PICTURE = Picture.of("assets/road-map.webp", Picture.Crop(0, 0, 1600, 1100), 16, 11)
+
 val ROAD = listOf(
     "####..####...###",
     "##..h...##..h.##",

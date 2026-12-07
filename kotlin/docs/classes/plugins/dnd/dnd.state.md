@@ -148,8 +148,10 @@ classDiagram
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
         ~pickedUp(place: Int) Combat
+        +picture: Picture?
         +placement: Placement
         +round: Int
+        ~sharing(share: PartyShare?) Combat
         +terrain: Terrain
     }
     class `Combat.Dropped` {
@@ -186,6 +188,7 @@ classDiagram
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
+        +picture: Picture?
         +placement: Placement
         +terrain: Terrain
     }
@@ -202,6 +205,10 @@ classDiagram
         <<data>>
         +actor: ActorId
         +condition: Condition
+    }
+    class `DndEvent.DamageShareLowered` {
+        <<data>>
+        +share: PartyShare
     }
     class `DndEvent.Damaged` {
         <<data>>
@@ -343,6 +350,10 @@ classDiagram
         +ability: Ability
         +dc: Dc
     }
+    class `DndEvent.SquaresSeen` {
+        +cells: Set#lt;Square#gt;
+        +picture: Picture.Id
+    }
     class `DndEvent.Stabilized` {
         <<data>>
         +actor: ActorId
@@ -390,9 +401,11 @@ classDiagram
         +combat: Combat?
         +difficulty: Difficulty
         +gold: Coins
+        +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
         +sinceLongRest: Int?
         +surprise: Actor.Side?
+        ~unweighed() DndState
     }
     class `Modifier` {
         <<sealed interface>>
@@ -464,11 +477,13 @@ classDiagram
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
+    `DndEvent` <|.. `DndEvent.DamageShareLowered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`

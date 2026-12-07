@@ -20,8 +20,9 @@ internal fun DndState.approach(actor: Actor, rulebook: Rulebook): Square? {
     val combat = combat ?: return null
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
+    val known = knownBy(actor.side, rulebook)
     val foes = combat.order.map(actors::getValue)
-        .filter { it.side != actor.side && !it.isDown }
+        .filter { it.side != actor.side && !it.isDown && known(it) }
         .mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
     val awake = foes.filter { (foe, _) -> !foe.isIncapacitated }
     if (awake.any { (_, at) -> here.feetTo(at) <= BESIDE } || !actor.budget.action) return null

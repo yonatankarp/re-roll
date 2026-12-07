@@ -32,7 +32,7 @@ internal fun DndState.nextPick(
     val perHit = automatic.damage?.amount?.doubledAverage(caster.numbers(rulebook))?.div(2.0) ?: 0.0
     val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
     val left = { target: Actor -> target.hp - perHit * picked.count { it == target.id } }
-    val free = inReachOf(caster, known, automatic.side)
+    val free = inReachOf(caster, known, automatic.side, rulebook)
         .filter { darts || (it.id !in picked && it.effects.none { effect -> effect.source == source }) }
     val standing = compareByDescending<Actor> { left(it) > 0 }
     return free.sortedWith(standing.thenBy { if (left(it) > 0) left(it) else -left(it) }).firstOrNull()?.id

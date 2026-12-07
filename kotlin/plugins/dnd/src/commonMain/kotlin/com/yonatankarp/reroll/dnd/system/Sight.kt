@@ -78,11 +78,11 @@ internal fun DndState.squareOf(actor: Actor): Square? = combat?.placement?.posit
 private fun feet(from: Square?, to: Square?): Int = if (from == null || to == null) 0 else from.feetTo(to)
 
 /**
- * Whether [viewer] sees [at] from where it stands: in Bright or Dim Light, and in Darkness only by a sense that reaches
- * it. Being Blinded is asked apart ([blindedTo]).
+ * Whether [viewer], standing on [from] (where it stands unless asked of another square), sees [at]: in Bright or Dim
+ * Light, and in Darkness only by a sense that reaches it. Being Blinded is asked apart ([blindedTo]).
  */
-internal fun DndState.sees(viewer: Actor, at: Square?, rulebook: Rulebook): Boolean =
-    viewer.senses(rulebook).sees(feet(squareOf(viewer), at), lightAt(at))
+internal fun DndState.sees(viewer: Actor, at: Square?, rulebook: Rulebook, from: Square? = squareOf(viewer)): Boolean =
+    viewer.senses(rulebook).sees(feet(from, at), lightAt(at))
 
 /** Whether [viewer] is Blinded and its Blindsight, if any, doesn't reach [target]. */
 internal fun DndState.blindedTo(viewer: Actor, target: Actor, rulebook: Rulebook): Boolean =

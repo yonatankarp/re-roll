@@ -60,8 +60,9 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
     val combat = state.combat ?: return emptyList()
     val dc = unarmedDc(rulebook)
     val from = combat.placement.positions[id]
+    val known = state.knownBy(side, rulebook)
     return combat.order.map(state.actors::getValue)
-        .filter { it.side != side && !it.isDown && state.feetBetween(this, it) <= BESIDE }
+        .filter { it.side != side && !it.isDown && known(it) && state.feetBetween(this, it) <= BESIDE }
         .flatMap { foe ->
             val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
             val pushable = state.pushedTo(from, foe, SHOVE) != null

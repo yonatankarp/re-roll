@@ -23,8 +23,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
- * fight keeps the adventure's [options] for how it may end, the encounter's loot, and the share of damage the party
- * takes, weighed as it starts.
+ * fight keeps the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from,
+ * and the share of damage the party takes, weighed as it starts.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -57,8 +57,9 @@ internal fun startFight(
     ) ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot, share,
+        encounter.battlemap?.picture,
     )
-    // Weighed as the fight starts, with everyone in it, and kept: a fight's share never changes once begun.
+    // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(null)).weighedShare(rulebook)
     return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share)))
 }

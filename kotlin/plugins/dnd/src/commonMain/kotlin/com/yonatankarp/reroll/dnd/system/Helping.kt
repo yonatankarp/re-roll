@@ -28,13 +28,14 @@ internal fun Actor.dyingBeside(state: DndState): List<TurnChoice> = alliesOf(sta
     .map { TurnChoice.Stabilise(it.id) }
 
 /**
- * Whom [this] creature can help: with an ally still standing, each foe still standing within 5 feet, for the next
- * attack against it; then each ally still standing within 5 feet, with its next check.
+ * Whom [this] creature can help: with an ally still standing, each foe still standing within 5 feet that its side knows
+ * of, for the next attack against it; then each ally still standing within 5 feet, with its next check.
  */
-internal fun Actor.helping(state: DndState): List<TurnChoice> {
+internal fun Actor.helping(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
     val friends = alliesOf(state).filter { !it.isDown }
-    val foes = combat.order.map(state.actors::getValue).filter { it.side != side && !it.isDown }
+    val known = state.knownBy(side, rulebook)
+    val foes = combat.order.map(state.actors::getValue).filter { it.side != side && !it.isDown && known(it) }
     val atFoes = if (friends.isEmpty()) emptyList() else foes.filter { state.feetBetween(this, it) <= BESIDE }
     return atFoes.map { TurnChoice.HelpAttack(it.id) } +
         friends.filter { state.feetBetween(this, it) <= BESIDE }.map { TurnChoice.HelpCheck(it.id) }

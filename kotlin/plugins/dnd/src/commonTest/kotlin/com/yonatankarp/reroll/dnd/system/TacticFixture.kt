@@ -215,7 +215,7 @@ fun DndState.thatThePartyMayFlee(standOffWins: Boolean = false, defeatContinues:
         Combat(
             combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain, options,
             combat.loot, combat.calmRounds, emptyMap(), combat.partyShare,
-            combat.dropped,
+            combat.dropped, combat.picture,
         ),
     )
 }

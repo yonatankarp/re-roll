@@ -28,6 +28,7 @@ class FightStartTest {
                     ROADSIDE_GOBLIN_2 to Square(9, 6),
                 ),
                 PartyShare.of(0.6),
+                saw = THE_ROAD_SEEN_FROM_ITS_WEST,
             ),
             listOf(d20(14), d20(9), d20(3)),
         )
@@ -54,6 +55,7 @@ class FightStartTest {
                     REARGUARD_CHIEF to Square(10, 7),
                 ),
                 PartyShare.of(0.48),
+                saw = THE_ROAD_SEEN_FROM_FURTHER_DOWN,
             ),
             listOf(d20(7), d20(14), d20(1)),
         )

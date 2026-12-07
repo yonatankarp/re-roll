@@ -45,7 +45,7 @@ internal fun DndState.partyMove(asked: MoveTo, rulebook: Rulebook): Option.Id {
 }
 
 private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice {
-    choices.firstOrNull { it is TurnChoice.Flee }?.let { if (outlasted(actor)) return it }
+    choices.firstOrNull { it is TurnChoice.Flee }?.let { if (outlasted(actor, rulebook)) return it }
     choices.firstOrNull { it is TurnChoice.PickUp }?.let { return it }
     val move = choices.firstOrNull { it is TurnChoice.Move }
     if (move != null && actor.budget.action && approach(actor, rulebook) != null) return move
@@ -55,12 +55,12 @@ private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: R
 }
 
 /**
- * Whether the foes still standing have more than three times the Hit Points of [actor]'s side still standing (one
- * down has none to count).
+ * Whether the foes still standing that [actor]'s side knows of have more than three times the Hit Points of its side
+ * still standing (one down has none to count).
  */
-private fun DndState.outlasted(actor: Actor): Boolean {
+private fun DndState.outlasted(actor: Actor, rulebook: Rulebook): Boolean {
     val standing = combat?.order.orEmpty().map(actors::getValue)
-    val foes = standing.filter { it.side != actor.side }.sumOf { it.hp }
+    val foes = standing.filter { it.side != actor.side }.filter(knownBy(actor.side, rulebook)).sumOf { it.hp }
     val friends = standing.filter { it.side == actor.side }.sumOf { it.hp }
     return foes > OUTLASTING * friends
 }

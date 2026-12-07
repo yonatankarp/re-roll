@@ -12,8 +12,16 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Searching in a fight for the foes that hid.
 
-/** Whether [this] creature has a foe in the fight that hid, standing or not, to search for. */
-internal fun Actor.maySearch(state: DndState): Boolean = hiddenFoes(state).isNotEmpty()
+/**
+ * Whether [this] creature has a foe in the fight that hid, standing or not, to search for: in fog, a party member only
+ * for one that hid where the party sees its square, not one it never knew of.
+ */
+internal fun Actor.maySearch(state: DndState, rulebook: Rulebook): Boolean {
+    val hidden = hiddenFoes(state)
+    if (side != Actor.Side.Party || !state.fogged || hidden.isEmpty()) return hidden.isNotEmpty()
+    val seen = state.partySight(rulebook).squares
+    return hidden.any { (foe, _) -> state.squareOf(foe) in seen }
+}
 
 /**
  * [searcher] searches with its action: one Wisdom (Perception) check against the lowest Stealth total among the foes

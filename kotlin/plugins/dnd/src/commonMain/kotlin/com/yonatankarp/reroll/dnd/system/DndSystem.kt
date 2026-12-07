@@ -74,9 +74,13 @@ class DndSystem(private val rulebook: Rulebook) :
         options: Encounter.Options,
         state: DndState,
         dice: Dice,
-    ): Result = SystemResult(events = startFight(encounter, options, state, rulebook, dice))
+    ): Result = state.revealing(SystemResult(events = startFight(encounter, options, state, rulebook, dice)), rulebook)
 
-    override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
+    /** Each step ends by revealing what the party sees once its events land, so the fog lifts as it happens. */
+    override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result =
+        state.revealing(ranFrame(frame, state, dice), rulebook)
+
+    private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> {
             val pregen = frame.pregen
             val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, pregen.build, pregen.equipment, pregen.build.maxHp)
@@ -474,13 +478,14 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     /**
-     * Where [actor] moves: the squares beside its nearest standing foe in the Initiative order first, then the
+     * Where [actor] moves: the squares beside its nearest standing foe its side knows of first, then the
      * cheapest, or nowhere. A foe with no square stands 0 feet from every square, so then the cheapest come first.
      */
     private fun whereTo(state: DndState, actor: ActorId): Decision<DndFrame, DndResume> {
         val mover = state.actors.getValue(actor)
         val combat = checkNotNull(state.combat) { "Moving outside a fight" }
-        val foes = combat.order.map { state.actors.getValue(it) }.filter { it.side != mover.side && !it.isDown }
+        val known = state.knownBy(mover.side, rulebook)
+        val foes = combat.order.map { state.actors.getValue(it) }.filter { it.side != mover.side && !it.isDown && known(it) }
             .map { combat.placement.positions[it.id] }
         val nearest = { square: Square -> foes.minOfOrNull { foe -> foe?.let { square.feetTo(it) } ?: 0 } ?: Int.MAX_VALUE }
         val walks = mover.squaresToMove(state, rulebook)

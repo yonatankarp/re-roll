@@ -37,7 +37,7 @@ internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, 
  */
 private fun Actor.castChoices(spell: Spell, automatic: Automatic, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
     if (!budget.action || !canCast(spell)) return emptyList()
-    val reached = state.inReachOf(this, spell, automatic.side)
+    val reached = state.inReachOf(this, spell, automatic.side, rulebook)
     if (reached.isEmpty()) return emptyList()
     return (listOf(null) + upcastSlots(spell)).flatMap { slot ->
         val targets = automatic.targetsAbove((slot ?: slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
@@ -53,15 +53,16 @@ private fun Actor.castChoices(spell: Spell, automatic: Automatic, state: DndStat
 
 /**
  * The creatures [caster]'s [spell] can strike on [side], in the Initiative order, within its range and not behind Total
- * Cover: foes still standing that don't have it Charmed, or its own side, itself and the dying included, but not the
+ * Cover: foes still standing that don't have it Charmed and that its side knows of, or its own side, itself and the dying included, but not the
  * dead.
  */
-internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Automatic.Side): List<Actor> {
+internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Automatic.Side, rulebook: Rulebook): List<Actor> {
     val charmers = caster.effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }.toSet()
+    val known = knownBy(caster.side, rulebook)
     return combat?.order.orEmpty().map(actors::getValue)
         .filter {
             when (side) {
-                Automatic.Side.Foes -> it.side != caster.side && !it.isDown && it.id !in charmers
+                Automatic.Side.Foes -> it.side != caster.side && !it.isDown && it.id !in charmers && known(it)
                 Automatic.Side.Allies -> it.side == caster.side && !it.isDead
             }
         }
@@ -77,7 +78,7 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
     val (spell, automatic) = caster.automatic(frame.spell)
     val targets = automatic.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
     val darts = targets is Automatic.Targets.Darts
-    val candidates = inReachOf(caster, spell, automatic.side).map { PickTargets.Candidate(it.id, it.hp) }
+    val candidates = inReachOf(caster, spell, automatic.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
     val pick = PickTargets(frame.actor, frame.spell, frame.slot, candidates, targets.count, darts, frame.picked)
     val key = KnownAction.Id.Cast(frame.spell).key
     val count = targets.count

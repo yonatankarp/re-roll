@@ -325,6 +325,10 @@ classDiagram
         +action: KnownAction.Id
         +foe: Actor
     }
+    class `PartySight` {
+        +foes: Set#lt;ActorId#gt;
+        +squares: Set#lt;Square#gt;
+    }
     class `PickTargets` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame

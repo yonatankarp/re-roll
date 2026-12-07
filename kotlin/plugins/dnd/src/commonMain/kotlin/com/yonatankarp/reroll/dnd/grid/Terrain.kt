@@ -22,6 +22,9 @@ class Terrain(
     private val dim = dim.toSet()
     private val dark = dark.toSet()
 
+    /** Whether every square is in Bright Light. */
+    val allBright: Boolean get() = dim.isEmpty() && dark.isEmpty()
+
     /** The light on [square]: Darkness where the map marks it, Dim Light where it marks that, and Bright Light elsewhere. */
     fun light(square: Square): Light = when (square) {
         in dark -> Light.Dark

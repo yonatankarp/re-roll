@@ -3485,6 +3485,72 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d28a.py`, outputs `mu
 Owed by D28b (from D28a): `sees` from another square than the viewer's (the fog's `seenFrom`), and every item of D27's
 "Owed by later slices" about the fog.
 
+Deviations (D28b as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d28b.ts`/`.out` (the shipped
+fights' start, walks on the road, and fights set up by hand in a fogged room of 12 by 7 with a wall down column 6 and a
+door on row 3, lit or dark) and `oracle-dnd-d28b-replays.ts`/`.out` (D20c's six all-policy replays with the fog's events
+counted), run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d28b.py`, outputs
+`mutate-dnd-d28b-a.out` and `-b.out`):
+- What the oracle shows:
+  - A fight is fogged when its map is cropped from a picture (TS: `combat.fog` and a `map` with its crop). The picture is
+    named with its cell size (the crop over the squares, rounded with a half up) and the map's 0, 0 falls on the crop's
+    corner in cells; both shipped encounters are drawn on `assets/road-map.webp` at 100 by 100, from its corner.
+  - What the party sees: from each party member standing on the map, the squares found outward with no Total Cover
+    from walls (walls count, only open squares lead on), and of them, with any Dim Light or Darkness on the map, those
+    it sees by the light; then each foe on the map whose square is among them or that a line either way joins to a
+    party member who sees its square, its square then counted seen. A foe that hid is seen only within a party
+    member's Blindsight or Truesight. The monsters know everyone; so does the party with no fog.
+  - Every frame, and the fight's start, ends by adding `squaresSeen` with the picture's cells the party sees for the
+    first time once its events land (none with no events, none with no fog), and a party member's walk adds what it
+    saw from each square of its path. The cells are kept from fight to fight: the rearguard after the roadside shows
+    only 11,0.
+  - When the party first sees one more foe, the share is weighed again at the difficulty's own share on the foes seen
+    and `damageShareLowered` added only if lower by more than 1e-9.
+  - Fog changes whom the rules aim at: the attacks and spells offered (`inReach`), Help, Grapple and Shove, the off-hand
+    attack, Cleave's next foe, the order of squares to move to, `stepToward` and `approach`, the judge's foes, threat
+    and crowding, the pressure the share is weighed on, flight, and the tactical finish's Dash and Dodge read only the
+    foes the side knows of. A party member with no foe in sight steps toward the nearest square the party doesn't see
+    (`searchStep`), and is offered Search only for a foe that hid where the party sees its square.
+  - In the six all-policy replays fog changes no choice: every log is the same, and the party ends having seen 169
+    cells of the road at the roadside and 170 at the rearguard. The other shipped-fight replays still match.
+- Built: `grid.Picture` (`Id`, `Crop`, `of`), `Battlemap.picture`, `Combat.picture`, `CombatStarted.picture`,
+  `DndState.revealed`, events `SquaresSeen` and `DamageShareLowered` and their folds, `Terrain.allBright`, and
+  `system/Fog.kt` (`fogged`, `partySight`, `knownBy`, `revealing`, `reweighed`, `searchStep`), with `DndSystem` wrapping
+  `runFrame` and `startEncounter` in `revealing`; `sees` takes the square it is asked from.
+- Deliberate differences and choices:
+  - Sight and fog live in `dnd.system` (`Sight.kt`, `Fog.kt`), not packages of their own: they read `Rulebook` and the
+    stat blocks there, so their own package would make a cycle with `system`. The coordinator agreed (2026-12-07).
+  - No caches (`MAPS_KEPT`, `sights`, `revealedSets`): sight is worked out each time (the six all-policy replays run
+    in about 2 seconds). `knownBy` works the party's sight out once per question and hands back a test.
+  - No `fog: true` flag beside the map: a fight is fogged exactly when its map has a picture, so the two can't
+    disagree.
+  - `squaresSeen` holds a set of cells, not a list in the order seen: nothing reads the order, and `revealed` is a set.
+  - `unseenFoe` and `revealedSquares` (the screen's: the board, the turn order and the journal leave unseen foes out)
+    are not built; `revealed` holds what `revealedSquares` reads. Tremorsense, X-ray vision and decoy images' eyes in
+    `partySight`, zones and spells' walls in the line of sight, and Prismatic Wall's layers in `searchStep` are not
+    played, as no modelled content has them.
+  - The line either way in `inView` is kept though one mutant shows it changes nothing here: Total Cover from walls
+    came out the same both ways on 300 random maps probed in TS (`probe2-d28b.ts`), so it is kept for maps with
+    opened corners.
+- Earlier slices' tests changed: the shipped encounters' fixtures carry the road's picture, so `FightStartTest`'s
+  roadside and rearguard starts expect it and the cells seen; `aStart` takes them; `ReplayFixture` logs a share lowered
+  and returns the run as well (`replayedRun`); `weighedAt`, `at` and `thatThePartyMayFlee` keep the picture and what was
+  seen.
+- Tests: 86 new in `PictureTest` (6), `FogStateTest` (9), `PartySightTest` (10), `FogInTheDarkTest` (4),
+  `KnownFoesTest` (6), `SearchInTheFogTest` (5), `RevealTest` (12), `ShareReweighedTest` (7), `FogPolicyTest` (9),
+  `SearchStepTest` (5), `FogJudgeTest` (7) and `ReplayFogTest` (6). Every expected value is the oracle's.
+- Mutation: 51 mutants and a control (D15's run-up), against these classes and `FightStartTest`; the control survived,
+  and so did the line either way in `inView` (above). Five survived the first run and were killed by new tests: a goblin
+  seen down the room's top edge with its square, stepping on while seeing the same goblins, a goblin searching for a
+  dying fighter that hid, a fight begun on a picture against one on none, and Help offered only against a goblin seen.
+
+Owed by later slices (from D28):
+- Before D29, when both lanes are quiet: the grid package split of D4a's note (`grid`, `grid.ground`, `grid.area`,
+  `grid.battlemap`) as one mechanical commit; `dnd.system` keeps growing, and that split is the moment to lift a senses
+  seam out of it so sight and fog can move to packages of their own.
+- The YAML adapter: a battle map's `image` and `crop` into `Picture.of`, and a map's own `light` (D28a).
+- The screen: `unseenFoe` and `revealedSquares` from `partySight` and `revealed`.
+- To be placed: Study of a foe (D27), which reads the foes the side knows of.
+
 **D29. Content kinds and references for the registry.** Size S.
 Scope: `DndSystem.definition.contentKinds` complete for every kind modelled, the `precedence` hook (S12), and
 `Rulebook.of` findings wired to what the registry reports. Mostly a check that D6-D26 each registered their kind.

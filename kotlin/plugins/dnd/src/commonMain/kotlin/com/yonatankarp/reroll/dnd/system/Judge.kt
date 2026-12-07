@@ -21,7 +21,7 @@ import kotlin.math.ceil
 internal class Judge(private val state: DndState, side: Actor, private val rulebook: Rulebook) {
     private val standing = state.combat?.order.orEmpty().map(state.actors::getValue).filter { !it.isDown }
     private val party = standing.filter { it.side == side.side }
-    private val foes = standing.filter { it.side != side.side }
+    private val foes = standing.filter { it.side != side.side }.filter(state.knownBy(side.side, rulebook))
 
     /** What an average foe deals a round. */
     private val meanFoeThreat =
@@ -105,7 +105,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val (spell, automatic) = actor.automatic(cast.spell)
         val level = actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
         val targets = automatic.targetsAbove(level?.let(spell::levelsAbove) ?: 0)
-        val reached = state.inReachOf(actor, spell, automatic.side)
+        val reached = state.inReachOf(actor, spell, automatic.side, rulebook)
         val gained = when (val aim = cast.aim) {
             is TurnChoice.Cast.Aim.At -> worthOn(actor, state.actors.getValue(aim.target), cast.spell, automatic, targets.count)
             is TurnChoice.Cast.Aim.Choose -> {
@@ -247,7 +247,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         return squares.any { square ->
             val moved = state.apply(DndEvent.Moved(foe.id, square, 0))
             val there = moved.actors.getValue(foe.id)
-            there.knownActions(rulebook).any { action -> there.foesInReach(action, moved).any { it.id == target.id } }
+            there.knownActions(rulebook).any { action -> there.foesInReach(action, moved, rulebook).any { it.id == target.id } }
         }
     }
 

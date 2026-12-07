@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.grid.Battlemap
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.ROAD
+import com.yonatankarp.reroll.dnd.grid.ROAD_PICTURE
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
 import com.yonatankarp.reroll.dnd.grid.Walls
@@ -52,7 +53,7 @@ private fun squares(vararg xy: Pair<Int, Int>) = xy.map { (x, y) -> Square(x, y)
 /** Two goblin warriors on the road, the party starting on its west side. */
 val ROADSIDE_FIGHT = encounterOf(
     "roadside",
-    battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5)),
+    battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5), ROAD_PICTURE),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
 )
 
@@ -65,7 +66,7 @@ val REARGUARD_LOOT = DndEncounter.Loot(
 /** A goblin warrior and the goblin chief further down the road, guarding [REARGUARD_LOOT]. */
 val REARGUARD_FIGHT = encounterOf(
     "rearguard",
-    battlemapOf(ROAD, squares(5 to 4, 5 to 5, 5 to 6, 4 to 5), squares(10 to 2, 10 to 7, 11 to 4)),
+    battlemapOf(ROAD, squares(5 to 4, 5 to 5, 5 to 6, 4 to 5), squares(10 to 2, 10 to 7, 11 to 4), ROAD_PICTURE),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 1),
     DndEncounter.Fielded(GOBLIN_CHIEF, 1),
     loot = REARGUARD_LOOT,
@@ -148,7 +149,8 @@ data class Begun(val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Ro
 
 /**
  * What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement], at the
- * party's [share] of damage it was weighed at, null for the difficulty's own.
+ * party's [share] of damage it was weighed at, null for the difficulty's own, on its map's picture, and the cells of
+ * the picture the party [saw] for the first time, if any.
  */
 fun aStart(
     encounter: DndEncounter,
@@ -156,16 +158,22 @@ fun aStart(
     order: List<ActorId>,
     placement: Placement,
     share: PartyShare? = null,
-) = listOf(
-    Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
-    Occurrence.Own(
-        DndEvent.CombatStarted(
-            encounter.id, monsters, order, placement,
-            encounter.battlemap?.terrain ?: openGround(placement.grid.width, placement.grid.height),
-            NO_WAY_OUT, encounter.loot, share,
+    saw: Set<Square> = emptySet(),
+): List<Occurrence<DndEvent>> {
+    val picture = encounter.battlemap?.picture
+    val started = listOf(
+        Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)),
+        Occurrence.Own(
+            DndEvent.CombatStarted(
+                encounter.id, monsters, order, placement,
+                encounter.battlemap?.terrain ?: openGround(placement.grid.width, placement.grid.height),
+                NO_WAY_OUT, encounter.loot, share, picture,
+            ),
         ),
-    ),
-)
+    )
+    if (picture == null || saw.isEmpty()) return started
+    return started + Occurrence.Own(DndEvent.SquaresSeen(picture.id, saw))
+}
 
 /** Open ground of [width] by [height]: no wall, no difficult terrain and no cover. */
 fun openGround(width: Int, height: Int) =

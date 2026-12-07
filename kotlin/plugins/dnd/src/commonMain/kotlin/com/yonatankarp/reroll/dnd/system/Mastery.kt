@@ -108,8 +108,9 @@ internal fun DndState.masteryHit(
 private fun DndState.cleaving(attacker: Actor, action: KnownAction.Id, target: Actor, rulebook: Rulebook): MasteryPlayed {
     val reach = attacker.knownActions(rulebook).single { it.id == action }.attack.range
     if (!reach.isMelee || CLEAVED in attacker.usedThisTurn) return NOTHING
+    val known = knownBy(attacker.side, rulebook)
     val next = combat?.order.orEmpty().map(actors::getValue)
-        .filter { it.side != attacker.side && !it.isDown && it.id != target.id }
+        .filter { it.side != attacker.side && !it.isDown && it.id != target.id && known(it) }
         .filter { feetBetween(it, target) <= BESIDE && feetBetween(attacker, it) <= reach.feet }
         .minByOrNull { it.hp }
         ?: return NOTHING
