@@ -10,7 +10,8 @@ val dndFixtures: File = rootDir.resolve("plugins/dnd/src/commonTest/kotlin")
 val playing = listOf("system", "state").map { "com/yonatankarp/reroll/dnd/$it/" }
 val sharedPlaying = listOf(
     "system/CreationFixture.kt", "system/FightFixture.kt", "system/ReplayFixture.kt", "system/RunFixture.kt",
-    "system/ShippedFightReplays.kt", "system/SrdItems.kt", "system/SrdPregens.kt",
+    "system/ShippedFightReplays.kt", "system/FighterFightReplays.kt", "system/RogueFightReplays.kt", "system/SrdItems.kt",
+    "system/SrdPregens.kt",
 ).map { "com/yonatankarp/reroll/dnd/$it" }
 
 fun shared(path: String): Boolean =
