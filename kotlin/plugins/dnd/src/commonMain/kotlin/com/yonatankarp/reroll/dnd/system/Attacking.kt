@@ -9,15 +9,22 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 
 /**
- * The attacks this creature can make on its turn: each action it knows that costs only the action it still has, at
- * each foe in the Initiative order still standing, within the action's reach or range, not behind Total Cover, and not
- * one that has it Charmed; action by action in the order known, foe by foe.
+ * The attacks this creature can make on its turn: each action it knows that it can afford with the action it still
+ * has, at each foe in the Initiative order still standing, within the action's reach or range, not behind Total Cover,
+ * and not one that has it Charmed; action by action in the order known, foe by foe. A levelled spell is offered at
+ * every foe with the slot it would spend, then at every foe again with each higher slot left, when that adds to it.
  */
 internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
     if (!budget.action) return emptyList()
     return knownActions(rulebook)
-        .filter { it.cost == KnownAction.Cost.Action }
-        .flatMap { action -> foesInReach(action, state).map { foe -> TurnChoice.Use(action.id, foe.id, foe.looks(rulebook)) } }
+        .filter(::canAfford)
+        .flatMap { action ->
+            val reached = foesInReach(action, state)
+            val upcasts = spellOf(action.id)?.let(::upcastSlots).orEmpty()
+            (listOf(null) + upcasts).flatMap { slot ->
+                reached.map { foe -> TurnChoice.Use(action.id, foe.id, foe.looks(rulebook), slot) }
+            }
+        }
 }
 
 /**

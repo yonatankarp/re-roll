@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -15,10 +16,11 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
- * block's dice for a roll with Advantage are rolled first and added to the first damage. Once a turn, Savage Attacker
- * rolls a weapon's first damage twice and keeps the higher. An attack [withoutModifier] deals none of the weapon's
- * ability modifier above 0 with its first damage. The damage of each type, at least 0, is then dealt type by type in the
- * order the attack lists them, as [dealt] does.
+ * block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
+ * damage. Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
+ * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
+ * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
+ * the damage of the [slot] it was cast with.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -27,24 +29,31 @@ internal fun DndState.hit(
     critical: Boolean,
     edge: Edge,
     withoutModifier: Boolean,
+    slot: Spell.Level?,
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val hitting = actors.getValue(attacker)
-    val attack = hitting.knownActions(rulebook).single { it.id == action }.attack
+    val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
+    // A levelled spell deals the damage of the slot it was cast with.
+    val damages = slot?.let { listOf(checkNotNull(hitting.spellOf(action)) { "$action casts no spell" }.damageWith(it)) }
+        ?: known
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
     val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
-    val extra = advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0
+    val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
+    val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
+        (sneak?.dice?.roll(numbers, dice, times) ?: 0)
     // A weapon's damage, not a spell's.
     val savage = !action.isSpell && hitting.build?.passives.orEmpty().contains(Passive.SavageAttacker) &&
         SAVAGE_ATTACKER !in hitting.usedThisTurn
     val events = mutableListOf<Occurrence<DndEvent>>()
+    if (sneak != null) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SNEAK_ATTACK))
     if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
     // An attack without its modifier deals none of the weapon's ability modifier above 0.
     val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0
     val byType = linkedMapOf<DamageType, Int>()
-    attack.damage.forEachIndexed { index, damage ->
+    damages.forEachIndexed { index, damage ->
         val roll = { damage.amount.roll(numbers, dice, times) }
         val first = if (index == 0) extra - unmodified else 0
         val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first

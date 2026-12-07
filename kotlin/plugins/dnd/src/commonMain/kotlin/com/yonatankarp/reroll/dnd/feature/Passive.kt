@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.dnd.feature
 
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.rest.Rest
 
 /** Something a feature does all the time, without being used. */
@@ -36,4 +38,21 @@ sealed interface Passive {
      * Tactical Mind's 1d10 for a use of Second Wind. The use is kept when the check still fails.
      */
     data class RescuedCheck(val dice: DiceExpression, val pool: Pool) : Passive
+
+    /**
+     * Once a turn, [dice] more damage on a hit with a Finesse or Ammunition weapon rolled with Advantage, or at a target
+     * an ally stands beside, as Sneak Attack's d6s, as many as the rogue's sneakAttackD6 number.
+     */
+    class SneakAttack(val dice: Amount.Rolled) : Passive
+
+    /** The [tactics] it can take with its Bonus Action, as Cunning Action's Dash, Disengage and Hide. */
+    class BonusTactics(tactics: Set<Tactic>) : Passive {
+        val tactics: Set<Tactic> = tactics.toSet()
+    }
+
+    /** A Long Jump by the higher of its Strength and Dexterity scores, as Second-Story Work gives. */
+    data object JumpsByDexterity : Passive
+
+    /** A Climb Speed equal to its Speed, as Second-Story Work gives. */
+    data object ClimbSpeed : Passive
 }

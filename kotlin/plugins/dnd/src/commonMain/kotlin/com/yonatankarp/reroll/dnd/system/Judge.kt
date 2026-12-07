@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -29,13 +31,24 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /** What a point of damage on an average foe is worth. */
     private val rate = meanFoeThreat / maxOf(1.0, foes.fold(0.0) { sum, foe -> sum + foe.hp } / maxOf(1, foes.size))
 
+    /** The rounds the fight is likely to last, 1 to 4: the foes' Hit Points over what the party deals a round. */
+    private val horizon = (
+        foes.fold(0.0) { sum, foe -> sum + foe.hp } / maxOf(1.0, party.fold(0.0) { sum, friend -> sum + threat(friend) })
+        ).coerceIn(1.0, MOST_ROUNDS)
+
+    /**
+     * How dear a spell slot's level is, as a share of the caster's round: half while the fight is easily won, near
+     * nothing while the party is losing.
+     */
+    private val slotPrice = (SLOT_PRICE - SLOT_PRICE * state.pressure(rulebook)).coerceIn(CHEAPEST_SLOT, DEAREST_SLOT)
+
     /**
      * What [choice] on [actor]'s turn is worth: what it does, less what it spends of what the actor can run out of. Null
      * for a choice that is not one of the actor's own actions, potions or features, which is weighed otherwise or not
      * at all.
      */
     fun worth(actor: Actor, choice: TurnChoice): Double? = when (choice) {
-        is TurnChoice.Use -> attackWorth(actor, choice.action, state.actors.getValue(choice.target))
+        is TurnChoice.Use -> attackWorth(actor, choice.action, state.actors.getValue(choice.target), choice.slot)
         is TurnChoice.UseFeature -> featureWorth(actor, choice)
         is TurnChoice.Drink -> drinkWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
@@ -60,17 +73,24 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /**
      * What [actor]'s attack with [actionId] at [target] is worth: the damage it likely deals, as a share of the foe's Hit
      * Points, times what the foe deals a round. A bare Unarmed Strike gives up the mastery a mastered weapon would put on
-     * the hit; a thrown weapon is out of hand until picked up, the last one most of all.
+     * the hit; a thrown weapon is out of hand until picked up, the last one most of all. A levelled spell deals its
+     * damage at the level of the slot it spends ([slot], or the lowest that will do), whose price is paid for each level.
      */
-    fun attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor): Double {
-        val action = actor.knownActions(rulebook).single { it.id == actionId }
+    fun attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level? = null): Double {
+        val known = actor.knownActions(rulebook).single { it.id == actionId }
+        val level = actor.slotFor(actionId, slot)
+        val action = level?.let { upcast ->
+            val spell = checkNotNull(actor.spellOf(actionId))
+            KnownAction(actionId, Attack(known.attack.bonus, listOf(spell.damageWith(upcast)), known.attack.range), known.cost)
+        } ?: known
         val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook))
         if (gained <= 0) return gained
         val masterless = if (actionId == KnownAction.Id.UnarmedStrike && actor.mastersAWeapon()) BARE_HANDED else 1.0
         val thrown = actionId.thrownWeapon?.let { weapon ->
             if (actor.atHand().count { it == weapon } > 1) THROWN_ONE_OF_MORE else THROWN_THE_LAST
         } ?: 0.0
-        return gained * masterless - thrown * reference(actor)
+        val slotted = level?.let { slotPrice * it.value } ?: 0.0
+        return gained * masterless - (thrown + slotted) * reference(actor)
     }
 
     /**
@@ -82,10 +102,22 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val gained = when (val effect = checkNotNull(feature.activation).effect) {
             is Feature.Activation.Effect.Heal -> healWorth(actor, effect.amount)
             Feature.Activation.Effect.ExtraAction -> rate * threat(actor)
+            Feature.Activation.Effect.SteadyAim -> steadyAimWorth(actor)
         }
         if (gained <= 0) return gained
         val used = if (feature.uses == null) 0.0 else A_USE
         return gained - used * reference(actor)
+    }
+
+    /**
+     * Steady Aim's worth for the rest of the turn: a quarter of [actor]'s round for its next attack's Advantage, while it
+     * has the action to attack with, less three tenths for standing still, each for one round of the fight's likely
+     * length. (It is offered only before it is used, so it never already holds the rogue.)
+     */
+    private fun steadyAimWorth(actor: Actor): Double {
+        val round = 1.0 / horizon
+        val aimed = if (actor.budget.action) AIMED * threat(actor) * round else 0.0
+        return aimed + -ROOTED * threat(actor) * round
     }
 
     /** A potion's worth: the Hit Points it gives back, less the potion. */
@@ -161,5 +193,11 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val RISKIEST = 1.25
         const val PLAYER_WEIGHT = 2.0
         const val KEPT_ANYWAY = 0.05
+        const val MOST_ROUNDS = 4.0
+        const val SLOT_PRICE = 0.6
+        const val CHEAPEST_SLOT = 0.03
+        const val DEAREST_SLOT = 0.5
+        const val AIMED = 0.25
+        const val ROOTED = 0.3
     }
 }

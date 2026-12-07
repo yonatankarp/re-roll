@@ -9,15 +9,16 @@ import com.yonatankarp.reroll.dnd.state.DndState
 
 /**
  * The damage a round [actor] is likely to deal the other side with its best action, reckoned as [reckoning] says: of
- * each action it knows, its routine's average damage on each of the first six foes still standing in the Initiative
- * order, spread evenly over them. A foe deals the party's share of it. None with no foe standing.
+ * each action it knows and can afford whatever it has left of its turn (a levelled spell only while it has a slot left
+ * for it), its routine's average damage on each of the first six foes still standing in the Initiative order, spread
+ * evenly over them. A foe deals the party's share of it. None with no foe standing.
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
     val foes = combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown }.take(FOES_WEIGHED)
     if (foes.isEmpty()) return 0.0
     val known = actor.knownActions(rulebook)
-    val best = known.filter { reckoning.counts(it) }.fold(0.0) { most, action ->
+    val best = known.filter { actor.canAfford(it) && reckoning.counts(it) }.fold(0.0) { most, action ->
         val routine = actor.routineOf(action.id, rulebook).map { step -> known.single { it.id == step } }
         val each = foes.fold(0.0) { sum, foe ->
             sum + routine.fold(0.0) { total, step -> total + likelyDamage(actor, foe, step, rulebook, reckoning) }
@@ -50,8 +51,8 @@ internal enum class Reckoning {
 /**
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
- * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage are added as they are, past the
- * target's defences.
+ * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
+ * the hit would deal them, are added as they are, past the target's defences.
  */
 internal fun DndState.likelyDamage(
     attacker: Actor,
@@ -81,7 +82,8 @@ internal fun DndState.likelyDamage(
     val extra = attacker.monster?.let { rulebook.monster(it)?.advantageDamage }
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
-    return hit * ((dealt + extra) * CRITICAL_WEIGHT)
+    val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
+    return hit * ((dealt + extra + sneak) * CRITICAL_WEIGHT)
 }
 
 private const val FOES_WEIGHED = 6

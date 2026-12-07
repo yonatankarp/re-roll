@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -87,9 +88,10 @@ internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending)
 internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0 && !has(Condition.Grappled) &&
     !has(Condition.Restrained) && !isIncapacitated && walkSpeed(rulebook) > 0
 
-/** The tactics this creature can take with its Bonus Action: its stat block's, none for a character so far. */
-internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> =
-    if (build != null) emptySet() else statBlock(rulebook).bonusTactics
+/** The tactics this creature can take with its Bonus Action: its stat block's, or its features', as Cunning Action's. */
+internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> = build?.let { build ->
+    build.passives.filterIsInstance<Passive.BonusTactics>().flatMap { it.tactics }.toSet()
+} ?: statBlock(rulebook).bonusTactics
 
 private const val SQUARE = 5
 

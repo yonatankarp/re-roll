@@ -60,6 +60,7 @@ internal val Actor.criticalFrom: D20Face
             is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             Passive.TwoWeaponFighting,
             is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+            is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             -> null
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }

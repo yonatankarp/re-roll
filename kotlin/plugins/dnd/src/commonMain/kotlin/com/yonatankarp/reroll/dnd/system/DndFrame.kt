@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
@@ -42,18 +43,19 @@ sealed interface DndFrame : SystemFrame {
 
     /**
      * [attacker] makes an attack roll with its [action] at [target]; one [withoutModifier], as Cleave's, deals no
-     * damage from the ability's modifier when it is above 0.
+     * damage from the ability's modifier when it is above 0, and a levelled spell is cast with a [slot] of that level.
      */
     data class AttackRoll(
         val attacker: ActorId,
         val action: KnownAction.Id,
         val target: ActorId,
         val withoutModifier: Boolean = false,
+        val slot: Spell.Level? = null,
     ) : DndFrame
 
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
-     * Disadvantage did not cancel it).
+     * Disadvantage did not cancel it), a levelled spell's with the [slot] it was cast with.
      */
     data class ApplyHit(
         val attacker: ActorId,
@@ -62,17 +64,22 @@ sealed interface DndFrame : SystemFrame {
         val critical: Boolean,
         val edge: Edge,
         val withoutModifier: Boolean = false,
+        val slot: Spell.Level? = null,
     ) : DndFrame
 
     /** [thrower]'s [weapon], thrown at [target], leaves its hand and lands on the ground, hit or miss. */
     data class ThrowWeapon(val thrower: ActorId, val weapon: ContentId, val target: ActorId) : DndFrame
 
-    /** [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again. */
+    /**
+     * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
+     * spell with the [slot] already spent on it.
+     */
     data class Reroll(
         val attacker: ActorId,
         val action: KnownAction.Id,
         val target: ActorId,
         val withoutModifier: Boolean = false,
+        val slot: Spell.Level? = null,
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */

@@ -162,6 +162,7 @@ classDiagram
         +walksFrom(start: Square) Map#lt;Square, Int#gt;
         +walls: Walls
         +withDifficult(more: Set#lt;Square#gt;) Terrain
+        +withDifficultOnly(squares: Set#lt;Square#gt;) Terrain
     }
     class `Terrain.Reach` {
         +feet: Int

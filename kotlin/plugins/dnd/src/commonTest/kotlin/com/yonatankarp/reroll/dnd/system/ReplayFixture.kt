@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 private val FIGHTS = mapOf("roadside" to ROADSIDE_FIGHT, "rearguard" to REARGUARD_FIGHT)
 
-private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER)
+private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER, "rogue" to SRD_ROGUE)
 
 /** [replay]'s run at its difficulty once its fight has begun on start-0, at the share of damage the fight was weighed at. */
 fun aFightBegun(replay: Replay): DndState {

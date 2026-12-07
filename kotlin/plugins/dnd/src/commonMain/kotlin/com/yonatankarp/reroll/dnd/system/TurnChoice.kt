@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.health.Wounds
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -163,10 +164,17 @@ sealed interface TurnChoice {
         }
     }
 
-    /** Make the attack [action] at [target], which [looks] as it does to the one choosing. */
-    data class Use(val action: KnownAction.Id, val target: ActorId, val looks: Looks) : TurnChoice {
+    /**
+     * Make the attack [action] at [target], which [looks] as it does to the one choosing; a levelled spell with the
+     * higher [slot] chosen, or else with the lowest slot that will do.
+     */
+    data class Use(val action: KnownAction.Id, val target: ActorId, val looks: Looks, val slot: Spell.Level? = null) :
+        TurnChoice {
         override val option
-            get() = Option(Option.Id("${action.key}|${target.value}"), "${action.key}: ${target.value} (${looks.text})")
+            get() = Option(
+                Option.Id("${action.key}|${target.value}" + slot?.let { "|${it.value}" }.orEmpty()),
+                "${action.key}: ${target.value} (${looks.text})" + slot?.let { " (level ${it.value} slot)" }.orEmpty(),
+            )
 
         /** What a choice of target says of its health: a party member's Hit Points, a foe's wounds as they look. */
         sealed interface Looks {

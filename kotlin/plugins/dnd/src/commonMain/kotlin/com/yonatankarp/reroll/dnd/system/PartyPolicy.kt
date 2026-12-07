@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -15,8 +16,9 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * - It picks up a weapon lying within reach, which is free.
  * - With its action left, it walks to a better attack when there is one (see [approach]).
  * - Then it takes what the judge weighs worth most among its attacks, potions and features, and the Dodge action: a
- *   choice that is free first, then the best for its Bonus Action, then the best for its action (a turn offers only
- *   what is left of it). The first offered among equals, and nothing worth nothing.
+ *   choice that is free first; then a levelled spell when it is the best for its action (a spell slot is spent only on
+ *   a fresh turn); then the best for its Bonus Action; then the best for its action (a turn offers only what is left
+ *   of it). The first offered among equals, and nothing worth nothing.
  * - With nothing worth doing and its action left, it steps nearer a foe it can hurt.
  * - Otherwise it finishes its turn as the rules finish any (see [finishedTurn]). Its other tactics are never chosen
  *   here.
@@ -29,10 +31,14 @@ internal fun DndState.partyTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice {
     return finishedTurn(actor, choices, chosen(actor, weighed, rulebook), rulebook)
 }
 
-/** Where the party member [asked] where to move steps: to a better attack, else nearer the foes it can hurt, or nowhere. */
+/**
+ * Where the party member [asked] where to move steps: having Dashed, nearer the foes it can hurt; otherwise to a better
+ * attack, else nearer the foes it can hurt; or nowhere.
+ */
 internal fun DndState.partyMove(asked: MoveTo, rulebook: Rulebook): Option.Id {
     val actor = actors.getValue(asked.actor)
-    return asked.toward(approach(actor, rulebook) ?: stepToward(actor, rulebook))
+    val dashing = if (actor.took(Tactic.Dash) > 0) stepToward(actor, rulebook) else null
+    return asked.toward(dashing ?: approach(actor, rulebook) ?: stepToward(actor, rulebook))
 }
 
 private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice {
@@ -65,11 +71,18 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
         val spends = spends(actor, choice)
         if (worth == null || spends == null) null else Weighed(choice, worth, spends)
     } + listOfNotNull(dodging)
-    val worthy = weighed.filter { it.worth > 0 }
+    val fresh = actor.budget.action && actor.budget.bonusAction
+    val worthy = weighed.filter { it.worth > 0 && (fresh || !actor.spendsASlot(it.choice)) }
     fun best(spending: Spends) =
         worthy.filter { it.spends == spending }.sortedByDescending { it.worth }.firstOrNull()?.choice
-    return best(Spends.Nothing) ?: best(Spends.BonusAction) ?: best(Spends.Action)
+    best(Spends.Nothing)?.let { return it }
+    val action = best(Spends.Action)
+    return if (actor.spendsASlot(action)) action else best(Spends.BonusAction) ?: action
 }
+
+/** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */
+private fun Actor.spendsASlot(choice: TurnChoice?): Boolean =
+    choice is TurnChoice.Use && spellOf(choice.action)?.isCantrip == false
 
 /** What [choice] spends of [actor]'s turn, for one of its attacks, potions or features; null for any other. */
 private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {

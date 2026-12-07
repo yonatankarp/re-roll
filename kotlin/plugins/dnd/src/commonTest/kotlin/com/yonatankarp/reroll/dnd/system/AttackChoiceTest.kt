@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The attacks a turn offers: each action that costs only the action still to spend, at each foe in the order still
+// The attacks a turn offers: each action it can afford with the action still to spend, at each foe in the order still
 // standing, in reach or range and not behind Total Cover, action by action and foe by foe; then moving, the tactics,
 // then the end of the turn. The fights are set up by hand on open ground of 30 by 30, the first creature's turn.
 
@@ -102,10 +102,11 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `a spell that spends a slot is not offered`() {
+    fun `the cleric beside a goblin may also cast guiding bolt with a slot it has`() {
         // Given: the cleric knows Guiding Bolt, a level 1 spell
         val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS +
+        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/guiding-bolt") +
+            MOVE + THE_PLAYERS_TACTICS +
             grapplingAndShoving(GOBLIN, dc = 11) + PASS
 
         // When

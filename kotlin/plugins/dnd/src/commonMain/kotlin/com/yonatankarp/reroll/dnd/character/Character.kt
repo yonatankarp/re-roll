@@ -60,6 +60,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                 Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
                 Passive.TwoWeaponFighting,
                 is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+                is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
                 -> 0
             }
         }

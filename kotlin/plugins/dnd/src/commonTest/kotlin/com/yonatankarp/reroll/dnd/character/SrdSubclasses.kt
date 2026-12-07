@@ -34,3 +34,11 @@ val A_KEEN_SUBCLASS = Subclass(mapOf(Level.of(3) to listOf(IMPROVED_CRITICAL, KE
 
 /** A subclass made up for a test: Keen then Improved Critical at level 3. */
 val A_KEEN_FIRST_SUBCLASS = Subclass(mapOf(Level.of(3) to listOf(KEEN, IMPROVED_CRITICAL)))
+
+/** Second-Story Work: a Climb Speed, and a Long Jump by Dexterity. */
+val SECOND_STORY_WORK = Feature(
+    featureId("second-story-work"), "Second-Story Work", listOf(Passive.ClimbSpeed, Passive.JumpsByDexterity), null, null,
+)
+
+/** The Rogue's Thief: Second-Story Work at level 3. Fast Hands changes nothing the rules play yet. */
+val THIEF = Subclass(mapOf(Level.of(3) to listOf(SECOND_STORY_WORK)))

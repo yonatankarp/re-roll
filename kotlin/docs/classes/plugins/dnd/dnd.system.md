@@ -69,6 +69,7 @@ classDiagram
         +attacker: ActorId
         +critical: Boolean
         +edge: Edge
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -76,6 +77,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -166,6 +168,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -256,7 +259,7 @@ classDiagram
         +option: Option
     }
     class `Judge` {
-        +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor) Double
+        +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
         +dodgeWorth(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
     }
@@ -270,6 +273,7 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
         +options: List#lt;Option#gt;
+        +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
@@ -482,6 +486,7 @@ classDiagram
         +action: KnownAction.Id
         +looks: TurnChoice.Use.Looks
         +option: Option
+        +slot: Spell.Level?
         +target: ActorId
     }
     class `TurnChoice.Use.Looks` {

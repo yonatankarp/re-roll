@@ -14,11 +14,14 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
+import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
+import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
+import com.yonatankarp.reroll.dnd.feature.STEADY_AIM
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
@@ -88,6 +91,12 @@ val FIGHTER = characterClass(
     grants = mapOf(Level.of(1) to listOf(SECOND_WIND), Level.of(2) to listOf(ACTION_SURGE, TACTICAL_MIND)),
     scaling = FIGHTER_SCALING,
 )
+/** The Rogue's sneakAttackD6 at each of its 20 levels: one more d6 every odd level. */
+private val ROGUE_SCALING = (1..20).associate { level ->
+    Level.of(level) to mapOf(ScalingKey.of("sneakAttackD6") to (level + 1) / 2)
+}
+
+/** The Rogue, granting Sneak Attack at level 1, Cunning Action at level 2 and Steady Aim at level 3. */
 val ROGUE = characterClass(
     "srd52:class/rogue", D8, setOf(Dexterity, Intelligence),
     weapons = WeaponTraining(
@@ -95,6 +104,12 @@ val ROGUE = characterClass(
         setOf(Weapon.Property.Finesse, Weapon.Property.Light),
     ),
     armor = ArmorTraining(setOf(LIGHT), shields = false),
+    grants = mapOf(
+        Level.of(1) to listOf(SNEAK_ATTACK),
+        Level.of(2) to listOf(CUNNING_ACTION),
+        Level.of(3) to listOf(STEADY_AIM),
+    ),
+    scaling = ROGUE_SCALING,
 )
 val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),

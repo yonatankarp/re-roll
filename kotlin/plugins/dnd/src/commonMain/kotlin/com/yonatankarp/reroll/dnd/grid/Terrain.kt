@@ -180,6 +180,12 @@ class Terrain(
     /** This ground with [more] squares of difficult terrain, as the squares of creatures that hamper a mover. */
     fun withDifficult(more: Set<Square>): Terrain = Terrain(grid, walls, difficult + more, half, threeQuarters)
 
+    /**
+     * This ground with only [squares] as difficult terrain, as a climber finds it: with no heights on the map, it goes
+     * up and over what slows a walker.
+     */
+    fun withDifficultOnly(squares: Set<Square>): Terrain = Terrain(grid, walls, squares, half, threeQuarters)
+
     override fun equals(other: Any?): Boolean = other is Terrain && other.grid == grid && other.walls == walls &&
         other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters
 

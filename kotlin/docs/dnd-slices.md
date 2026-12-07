@@ -2797,29 +2797,47 @@ mutants `mutate-dnd-d20c.py`, output `mutate-dnd-d20c-final.out`):
   - Cleric and wizard companions play otherwise than TS until their spells are (D21): TS heals, blesses and casts
     Sacred Flame or Magic Missile. A rogue's attacks differ by Sneak Attack (D24b). The tests and replays use fighters,
     a rogue only bare-handed.
+- With D24b and D21a merged in before the final check (the coordinator's call), D20c also plays what they owed it:
+  - Cunning Action: the shared finish's Bonus Action Dash (when walking alone won't reach a foe) and Hide (with nothing
+    chosen); a party member that has Dashed steps by `stepToward` first, before `approach` (TS `dashTarget`), which
+    matters once a Bonus Action Dash leaves the action free. Disengage is never chosen, as in TS.
+  - Steady Aim weighed as TS weighs its two effects for one round: a quarter of the rogue's threat for its next attack's
+    Advantage while it has the action, less three tenths for standing still, each over the fight's likely length
+    (`horizon`: the foes' Hit Points over the party's threat, within 1 and 4). It is never worth taking, in TS or here;
+    the check that it already holds the rogue is left out, as it is offered only before it is used.
+  - Sneak Attack's dice (their average) in `likelyDamage` where the hit would deal them by the likely edge, so in the
+    judge's worth and in every threat, as TS's `extraDice`.
+  - Spell slots: a levelled spell's worth is its damage at the slot's level (Guiding Bolt's upcast die) less `slotPrice`
+    (0.6 less 0.6 times the pressure, within 0.03 and 0.5) per level, times the reference; one is chosen only on a fresh
+    turn, and when it is the best for the action it comes before the Bonus Action, as TS plans the two so the slot goes
+    first. A cantrip is never a slot.
+  - Not played: a healer keeping its last slot (TS `lastSlot`), since no healing spell is modelled (D21b), so a Kotlin
+    cleric may spend its last slot on Guiding Bolt where TS keeps it; Guiding Bolt's Advantage for the next attack
+    (D21b), so its worth is its damage alone: the oracle checks the spell tests with that rider taken off
+    (`--plain-bolt`), with the cleric's Sacred Flame, Bless, Cure Wounds and Healing Word taken off its build, and at
+    level 3 with Channel Divinity spent (not modelled, D24c); the Fire Bolt wizard's oracle drops Ray of Frost's slowing
+    and Magic Missile, neither modelled.
 - Earlier slices' tests changed: `TurnDecisionTest`'s ally (nothing to hand, no squares) now strikes bare-handed, as the
   oracle does; `ReplayFixture.replayed` takes a `Playing` (by the script, monsters by policy, everyone by policy)
   instead of a Boolean.
-- Tests: 101 new in `PartyAttackTest` (14), `PartyHealingTest` (14), `PartyDodgeTest` (7), `PartyTurnTest` (11),
-  `PartyStabiliseTest` (15), `PartyOffHandTest` (5), `PartyFleeingTest` (10), `PartyMoveTest` (19) and
-  `PartyFightReplayTest` (6, with `PartyRoadsideReplays` and `PartyRearguardReplays`); fixtures in `PartyFixture.kt`
-  (a companion in its pregen's gear, made-up swordsman, harmless and ghost goblins). Six compare the judge's worth
+- Tests: 124 new in `PartyAttackTest` (14), `PartyHealingTest` (14), `PartyDodgeTest` (7), `PartyTurnTest` (11),
+  `PartyStabiliseTest` (15), `PartyOffHandTest` (5), `PartyFleeingTest` (10), `PartyMoveTest` (19), `PartyRogueTest`
+  (14), `PartySpellTest` (9) and `PartyFightReplayTest` (6, with `PartyRoadsideReplays` and `PartyRearguardReplays`); fixtures in `PartyFixture.kt`
+  (a companion in its pregen's gear, made-up swordsman, harmless and ghost goblins). Fourteen compare the judge's worth
   with the oracle's double exactly. The best target, the hurt goblin walked to, the dying friend helped and the off-hand
   target are each tested first, in the middle and last; every policy test runs on dice that fail if drawn.
-- Mutation: 65 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; all 64 others
-  killed. Of the first run's 13 survivors, ten were killed by new tests (a blow capped at the foe's Hit Points, a
+- Mutation: 81 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; all 80 others
+  killed (the last 16 for D24b's and D21a's parts, four of them after new tests: the horizon at 4 and at 1, a wizard's
+  Fire Bolt with its Bonus Action spent, and walking on toward the nearer goblin after a Dash). Of the first run's 13 survivors, ten were killed by new tests (a blow capped at the foe's Hit Points, a
   harmless goblin, the player's Second Wind, a rogue that deals nothing drinking, staying engaged beside a hurt goblin's
   better target, the longsword-only walk to the middle goblin, stepping toward the hurt goblin over the nearer, a ghost
   nothing hurts, a cornered companion dodging beside the dying player, difficult squares before a goblin) and three
   were redundant code, removed (above); the death save first went the same way on a second run.
 
 Owed by later slices (from D20c):
-- D24b: Cunning Action's Bonus Action Dash and Hide for a rogue companion (the shared finish takes them when offered;
-  their party tests are owed) and Sneak Attack in an attack's worth. With a Bonus Action Dash the action stays free, so
-  `partyMove` must then step by `stepToward` first for a party member that has Dashed, before `approach`, as the
-  policy walks on after a Dash (today a Dash spends the action and `approach` gives nothing, so both agree).
-- D21: the casters' party choices and the judge's parts for them (above): slots, healing others, Concentration,
-  areas and picks, `slotPrice`, `horizon` and lasting effects.
+- D21b: a healer keeping its last slot (`lastSlot`) once a healing spell is known; Guiding Bolt's Advantage in its worth
+  (`effectWorth` for a modifier on a foe); healing others, Concentration, areas and picks, Bonus Action spells in the
+  slot plan, and lasting effects in the judge. D24c: Channel Divinity in the cleric's threat and choices.
 - The bot adapter: answer the player's decisions with `decidePolicy`. Fog (D28): the judge and the flight rule weigh only
   the foes the party sees.
 
@@ -2843,6 +2861,60 @@ dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tes
 Edge cases: half damage rounds down; one damage roll shared by all targets; a save with cover bonus; a new
 Concentration spell ends the old one; healing capped at the room left; healing a downed ally clears death saves;
 upcast adds dice; a cantrip costs no slot; no slot left → not offered.
+
+Deviations (D21a as built, local branch `claude/kotlin-dnd-rules-lane2`; oracle `oracle-dnd-d21a.ts`/`.out` run from
+the worktree, mutants `mutate-dnd-d21a.py` with `mutants-d21a-*.json`, output `mutate-dnd-d21a.out`):
+- Scope decided at the start (rule 5): only spell slots and upcasting are built, end to end, for the two levelled spell
+  attacks D9b models (Guiding Bolt, Acid Arrow). No modelled content reaches pick-targets or aim-area: the first spells
+  that would are Bless and Magic Missile (several targets or darts, automatic resolution) and Sleep (an area, a save),
+  all D21b's. So `DndResume.PickTargets`, `AimArea`, their frames, `Activation.Targeting.Area/Self`, `targetCount`,
+  `aimsFor`, `pickOptions` and who an area catches past cover and walls (`resolveTargets`' area branch, `caughtBy`)
+  move to D21b, with the spells that first need them. Also no `Activation` type: D9b keeps a spell as its attack.
+- The offer (TS `turnOptions` for a single target): a levelled spell is offered while a slot of its level or higher is
+  left (TS `canAfford` through `slotToSpend`), first at every foe with no slot named (cast with the lowest slot left
+  that will do), then for each higher slot left at every foe again, with `|N` on the option id and ` (level N slot)`
+  on its label. Higher slots are offered only when the spell has upcast dice (TS `upcastSlots`), even dice of another
+  die that add nothing (a made-up 1d8 on a 4d6 spell, as TS does).
+- Casting spends the action, then `ResourceSpent(slot:N)` (TS `payCosts` order); the slot is fixed then and carried
+  as `slot: Spell.Level?` by `TurnChoice.Use`, `AttackRoll`, `ApplyHit`, `MissedAttack` and `Reroll` (TS `slotLevel`),
+  so a reroll and a hit use the slot spent, not the next one left. One type names a spell's level and the level it
+  is cast at, rather than `Actor.Resource.SpellSlot` (1 to 9): `spellcasting` cannot see `state` (that would be a
+  cycle), and `Spell.damageWith` takes it; a slot below the spell's level is refused there. A hit deals `Spell.damageWith(slot)`: the upcast
+  dice once for each level above the spell's own, only when they roll the same die (TS `addDice`). A critical hit
+  doubles them with the rest.
+- Not written: the `slotSpent` and `castLeveled` marks (TS `oncePerTurnUsed`). Their readers are one slot a turn
+  (TS `canAfford`, between an Action and a Bonus Action spell) and Quickened Spell. Neither can be reached: every
+  levelled spell modelled costs the action, and D24a's surged action casts no spell. `castAction` stays owed as D16b
+  left it.
+- `Spell` gains `level` (public), `upcast` (only on a levelled spell: a cantrip has no slot, a deliberate check) and
+  `damageWith`; `Spell.Level` is comparable and also names the level of a slot; `SpellSlots.levelsLeft`. Slot rules in
+  `system/SpellSlotsLeft.kt`: `canAfford`, `spellOf`, `slotToSpend`, `upcastSlots`, `slotFor`. The party's companions
+  keep passing (their policy is D20c's), and monsters know no levelled spell, so no policy change.
+- D20b's owed item: threat counts a levelled spell only while a slot is left for it (TS `canAfford` with a whole
+  turn), at its own level's damage. `keepsActing` reads the same `canAfford`; that is not observable, since every
+  creature that knows a levelled spell knows something costing only an action, so its mutant survives (explained).
+- Earlier slices' tests changed: `AttackChoiceTest`'s "a spell that spends a slot is not offered" now expects the
+  cleric's Guiding Bolt; `clericPregen` goes to level 5 and takes the levelled spell it knows.
+- Tests: 48 new in `SpellSlotOfferTest` (18), `SpellSlotCastTest` (14), `ThreatSlotsTest` (3), `SpellUpcastTest` (6)
+  and `SpellSlotsLeftTest` (7). The lowest slot left is tested first (a fresh caster), in the middle (levels 1 and 3
+  spent) and last (Acid Arrow with level 2 spent); a spent level first, in the middle and last. `levelsLeft` has no TS
+  counterpart; its expected levels are those of the oracle's level 5 cleric offers (level 2 spent offers 3, level 3
+  spent offers 2, levels 1 and 3 spent offer only the lowest slot left).
+- Mutation: 33 mutants against those classes and `AttackChoiceTest`, plus the control (a long rest keeping slots,
+  which only D23's tests may kill): 32 killed, the control and `keepsActing` (above) surviving.
+
+Owed by later slices (from D21a):
+- D21b: pick-targets and aim-area with their resumes and frames, `targetCount`, `aimsFor`, `pickOptions` and who an
+  area catches past cover and walls (above), with Bless, Magic Missile and Sleep; the `slotSpent` and `castLeveled`
+  marks with the first Bonus Action spell (Healing Word, which also keeps a turn open, D17b and D24a's hand-on);
+  Guiding Bolt's Advantage and Acid Arrow's later damage as before (D9b).
+- D20c: the party's policy choosing a spell, a slot and targets; the judge's price of a slot (TS `slotPrice`).
+- Every other item earlier blocks owe to plain "D21" is D21b's: effects ending as a turn starts (D11, D13, D14),
+  `concentrationDc` and Concentration saves (D17), the rest of saving throws (D19c), Dodge's Advantage on Dexterity
+  saves (D18), Mage Armor's Armor Class and `spellMod` (D9b), riders and modifier effects such as Bless and Shield
+  (D16b, D17), `immuneToCondition`'s producers (D13), and the threat of save, automatic and area damage such as Magic
+  Missile's (D20b). A spell's gold cost turned into `Coins` (D12, D22) is D21b's if one of its spells costs gold
+  (none of the pregens' spells through level 3 does), else the first slice that plays one.
 Owed from D10, by way of D11 (which models no ending): `Damaged` ends the effects that end on damage
 (`endsOnDamage`), and those that end with the Temporary Hit Points (`endsWithTempHp`) once damage leaves none, with
 the effects spells leave and their `ends`.
@@ -3097,6 +3169,69 @@ Owed by later slices (from D24a):
   Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. The character's `Numbers` is
   still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
   it stays owed with `Term.ClassLevel` on `CharacterClass.Id` (D5, D9a).
+
+Deviations (D24b as built, the rogue through level 3, on lane 2; oracles `oracle-dnd-d24b.ts`/`.out` and
+`oracle-dnd-d24b-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24b.py`,
+outputs `mutate-dnd-d24b-1.out` to `-3.out`):
+- What srd52 grants the rogue at levels 1 to 3 and what each plays as: Expertise (played since D9a: the answer doubles
+  the proficiency bonus, the rogue's Stealth +7 in `HideTakenTest`), Sneak Attack, Thieves' Cant (a language), Weapon
+  Mastery (D19), Cunning Action at 2, Steady Aim and the subclass at 3, and the Thief's Fast Hands and Second-Story Work.
+  The test fixtures' Rogue grants Sneak Attack, Cunning Action and Steady Aim, with `sneakAttackD6` by level (1, 1, 2,
+  ... 10), and the Thief grants Second-Story Work; Expertise, Thieves' Cant, Weapon Mastery, the subclass feature and
+  Fast Hands grant nothing a rule reads and are left out, as D24a left out Fighting Style.
+- Built: `Passive.SneakAttack(dice)` (an `Amount.Rolled` counted from `sneakAttackD6`, `scaledDice`'s owed reader) and
+  `Passive.BonusTactics(tactics)`, `Passive.ClimbSpeed` and `Passive.JumpsByDexterity`;
+  `Feature.Activation.Effect.SteadyAim`; `Modifier.CannotMove`; `Terrain.withDifficultOnly`; `system/SneakAttack.kt`.
+- Sneak Attack (owed by D17): on a hit with a weapon having Finesse or Ammunition (wielded or thrown; a thrown javelin or
+  a handaxe never, an Unarmed Strike never), when the roll kept Advantage, or kept neither and an ally of the attacker
+  in the fight's order, up and not Incapacitated (Prone or Grappled still count), stands within 5 feet of the target
+  (one with no square counts as beside it, as TS's distance of 0). Its d6s are rolled first with any stat block's extra
+  die, added to the first damage, twice over on a Critical Hit, and never rerolled by Savage Attacker; its mark comes
+  before Savage Attacker's. Once a turn is TS's: the mark lasts until the rogue's own next turn begins, so a rogue that
+  dealt it on its turn has none on an Opportunity Attack before then, and one that has not may deal it on another's
+  turn. TS's hit carries the kept edge only (`hadAdvantage`, `hadDisadvantage` net), so a cancelled roll may still be
+  opened by an ally, as Kotlin's net `Edge`.
+- Cunning Action: a character's Bonus Action tactics are its features' `BonusTactics` (D18a read only stat blocks), so
+  the level 2 rogue is offered Dash, Disengage and, when it may hide, Hide as a Bonus Action before the action's
+  tactics, by D18's rules for each; its turn goes on while its Bonus Action is left (TS `canContinue`).
+- Steady Aim: offered (option `feature:<id>:0|<user>`, after the items, as D24a orders features) while the Bonus Action
+  is left and the rogue has not moved this turn; it spends the Bonus Action and adds, under the source
+  `feature:srd52:feature/steady-aim:0`, Advantage on its next attack and `CannotMove`, both until its turn ends, then
+  `CheckCombatEnd` and `AfterAction`. `CannotMove` makes the speed 0, so the rogue may neither move, Dash nor stand up,
+  and a Dodge it takes does not count. The aimed attack ends both effects (they share a source, as TS), so the rogue may
+  move again after it, as in TS.
+- Second-Story Work (TS `jumpOf`, and `moveSquares` with a Climb Speed): the Long Jump goes by the higher of the
+  Strength and Dexterity scores; and with a Climb Speed (equal to the speed) a creature also climbs, the map having no
+  heights, so the map's difficult terrain costs it nothing extra while foes' squares still do, the jump applying to
+  both. Each square is reached the cheaper way, walking on a tie, in the order walked and then the squares only
+  climbed to (TS's map of the cheapest, walk first).
+- Replays: `ShippedFightReplayTest` plays the four shipped fights with the rogue pregen (`RogueFightReplays.kt`), Sneak
+  Attack and Vex playing on its hits, every line equal to TS's.
+- Deliberate differences and choices:
+  - Sneak Attack's mark is `sneak-attack`; TS's is `extra:<index>`, the passive's place in a list Kotlin does not keep.
+    The replay oracle prints `sneak-attack` for it.
+  - TS ends Steady Aim's effects at the turn's end with an `effectEnded`; Kotlin's turn advance ends them silently, as
+    every effect lasting until its caster's turn ends.
+  - Fast Hands is not played: no gear is used with an action yet (potions already take a Bonus Action). Thieves' Cant's
+    language has no reader. A Climb Speed is read only for crossing difficult terrain: no square has a height or is
+    climbed to, as in TS, and a climber up a wall (`aloftMode`) is not played.
+- Tests: 71 new in `SneakAttackTest` (11), `SneakAttackWeaponsTest` (9), `SneakAttackAllyTest` (12),
+  `SneakAttackTurnTest` (6), `CunningActionTest` (12), `SteadyAimTest` (11), `SecondStoryWorkTest` (6) and
+  `ShippedFightReplayTest` (4), every value from the oracles (`oracle-dnd-d24b-jump*.ts` for Second-Story Work). `CharacterBuildGrantsTest`'s rogue-first build now has Sneak Attack after the background's
+  feat, as TS orders it.
+- Mutation: 44 mutants against D24b's own test classes, the control (D22's resale rounding) surviving and 41 killed, two
+  after new tests (a fighter-thief jumping by its higher Strength; the Thief climbing and jumping in one move). One
+  survived and its code went: Steady Aim's own bar on standing up, already barred by a speed of 0. One survives,
+  explained: climbing without the jump. A move that climbs difficult terrain and then jumps a creature's square is
+  matched at the same cost by a walk round the terrain on every map the tests build; the jump is kept for climbing, as
+  TS passes it to every speed.
+
+Owed by later slices (from D24b):
+- D20b: a companion rogue's Cunning Action and Steady Aim by the party's policy (the policy still ends a turn where it
+  may), and TS's tactics' weighing of Sneak Attack (`worth.ts` `extraFits`).
+- Fast Hands (the first gear used with an action), Thieves' Cant (the first rule reading languages), and climbing as a
+  height (the first map with heights).
+- D25: the subclass answer as a level-up choice; Cunning Strike and Uncanny Dodge at level 5.
 
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices

@@ -30,6 +30,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the level
 // 1 build with levels 2 and 3 spliced on. Only the answers a build reads are here: skills, expertise, ability
@@ -82,31 +83,44 @@ fun roguePregenFightingWithTwoWeapons() = buildOf(
     ),
 )
 
-fun roguePregen(count: Int) = buildOf(
-    abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
-    upTo(
-        count,
-        listOf(
-            level(
-                ROGUE,
-                skills(Perception, Acrobatics, Deception, Investigation),
-                expertise(Stealth, Perception),
-                weaponMastery("shortsword", "shortbow"),
-                skills(Insight),
-                feats(SAVAGE_ATTACKER),
-            ),
-            level(ROGUE),
-            level(ROGUE),
-        ),
-    ),
+private val ROGUE_LEVEL_1 = level(
+    ROGUE,
+    skills(Perception, Acrobatics, Deception, Investigation),
+    expertise(Stealth, Perception),
+    weaponMastery("shortsword", "shortbow"),
+    skills(Insight),
+    feats(SAVAGE_ATTACKER),
 )
 
-fun clericPregen(count: Int) = buildOf(
+fun roguePregen(count: Int) = buildOf(
+    abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
+    upTo(count, listOf(ROGUE_LEVEL_1, level(ROGUE), level(ROGUE))),
+)
+
+/** The fighter pregen's first level, then three Rogue levels, answering the Thief at the third. */
+fun fighterPregenAsThief() = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+    listOf(FIGHTER_LEVEL_1, level(ROGUE), level(ROGUE), level(ROGUE, subclass(THIEF))),
+)
+
+/** The rogue pregen at level 3, answering the Thief at its third Rogue level. */
+fun thiefPregen() = buildOf(
+    abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
+    listOf(ROGUE_LEVEL_1, level(ROGUE), level(ROGUE, subclass(THIEF))),
+)
+
+/**
+ * The cleric pregen up to level 5, knowing [attack] for its levelled spell attack; its later levels answer nothing (none
+ * of their spells makes an attack).
+ */
+fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT) = buildOf(
     abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
         count,
         listOf(
-            level(CLERIC, skills(Medicine, Persuasion), spells(GUIDING_BOLT), skills(Perception), feats(ALERT)),
+            level(CLERIC, skills(Medicine, Persuasion), spells(attack), skills(Perception), feats(ALERT)),
+            level(CLERIC),
+            level(CLERIC),
             level(CLERIC),
             level(CLERIC),
         ),
