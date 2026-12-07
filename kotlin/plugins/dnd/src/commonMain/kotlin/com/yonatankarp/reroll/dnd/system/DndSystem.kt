@@ -296,22 +296,17 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * The choice of character is never the policy's: only the player chooses one. A monster plays its turn and its moves
-     * by the monsters' rules ([monsterTurn], [monsterMove]). Any other creature the player doesn't control ends its turn
-     * where it may and otherwise does the first thing it can, and moves to the first square offered. A miss is kept or
-     * rerolled as first offered. After a find it puts on what makes its character better, and at a shop it leaves; in a
-     * Short Rest it spends Hit Dice while hurt, then changes gear when that makes its character better. The policy
-     * draws no dice in a fight.
+     * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
+     * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
+     * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
+     * gear when that makes its character better. The policy draws no dice in a fight.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id {
         val monster = state.actors[decision.actor]?.side == Actor.Side.Enemy
         return when (val asked = decision.resume) {
             is ChooseCharacter -> error("The player chooses their own character")
-            is TurnOf -> if (monster) {
-                state.monsterTurn(asked, rulebook).option.id
-            } else {
-                (asked.choices.find { it == TurnChoice.Pass } ?: asked.choices.first()).option.id
-            }
-            is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else asked.options.first().id
+            is TurnOf -> (if (monster) state.monsterTurn(asked, rulebook) else state.partyTurn(asked, rulebook)).option.id
+            is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> asked.options.first().id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id

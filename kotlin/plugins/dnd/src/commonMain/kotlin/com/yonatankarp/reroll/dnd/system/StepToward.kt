@@ -11,7 +11,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
 
 /**
  * Where [actor] should step to: within its farthest attack's reach of the nearest foe still standing, by the shortest
- * walk; null when no square it can move to gets it any closer than it is.
+ * walk; null when no square it can move to gets it any closer than it is. [toward] a foe it means to attack, only that
+ * foe counts, at the reach of the attack it means to make.
  *
  * How far a square is from a foe: nothing when the foe is in reach with a line to it, else the walk still to go, round
  * the walls and through difficult terrain, less the reach; a foe in reach but behind Total Cover counts the whole walk,
@@ -19,14 +20,14 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * difficult terrain and nearest, in the order the squares are found; one that fights from farther than 10 feet first
  * wants the most cover from its foes.
  */
-internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook): Square? {
+internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Toward? = null): Square? {
     val combat = combat ?: return null
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
-    val reach = actor.knownActions(rulebook).maxOfOrNull { it.attack.range.feet } ?: return null
-    val foes = combat.order.map(actors::getValue)
-        .filter { it.side != actor.side && !it.isDown }
-        .mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
+    val reach = toward?.reach ?: actor.knownActions(rulebook).maxOfOrNull { it.attack.range.feet } ?: return null
+    val meant = toward?.let { listOf(it.foe) }
+        ?: combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown }
+    val foes = meant.mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
     if (foes.isEmpty()) return null
     val terrain = combat.terrain
     val walks = foes.associate { (foe, at) -> foe.id to lazy { terrain.walksFrom(at) } }
@@ -54,6 +55,9 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook): Square? {
         )
         .first().square
 }
+
+/** The foe a creature means to attack, and how far the attack it means to make reaches. */
+internal data class Toward(val foe: Actor, val reach: Int)
 
 /** Whether, standing on [square], [actor] would have a foe in reach of an attack it can make with its action. */
 internal fun DndState.reachesFrom(actor: Actor, square: Square, rulebook: Rulebook): Boolean =

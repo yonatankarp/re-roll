@@ -2738,6 +2738,91 @@ Owed by later slices (from D20b):
   outlast the party. The slices that model Sneak Attack, saves and areas, legendary actions and fog: their part of the
   threat. D21: a levelled spell counted only while a slot is left.
 
+Deviations (D20c as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d20c.ts`/`.out` (fights set up by
+hand, run with an argument per section) and `oracle-dnd-d20c-replays.ts`/`.out` (the shipped fights with everyone on
+`decidePolicy`), run from the worktree with `RE_ROLL_ROOTS=plugins`; replays written by `gen-dnd-d20c-replays.py`;
+mutants `mutate-dnd-d20c.py`, output `mutate-dnd-d20c-final.out`):
+- Not split: D20c is the whole party path, so there is no D20d. A party member's turn and move (`partyTurn`,
+  `partyMove`), the player's too when a bot asks the policy for it, which is what the owed fleeing bot needed: the
+  flight rule lives in the policy, and a bot only has to call `decidePolicy` for the player's decisions.
+- What the oracle shows (TS `tacticalPolicy` over `choosePolicy`'s party path, `partyChoice`, `approach`, and
+  `makeJudge(...).worth` and `.dodgeWorth`):
+  - The turn: stand up; flee (offered to the player alone) when the foes still standing have more than three times the
+    side's Hit Points; pick up a weapon in reach; Move when `approach` finds a square; else the weighed choice; else Move
+    when `stepToward` finds a square; else Pass. Every tactic but the Dodge action is left out of that, then the shared
+    finish: a dying friend is made Stable instead of Pass, Move or an attack (the player first, then the most failed
+    saves, the first among equals; a friend with none only instead of Pass), never instead of Dodge, a potion, a
+    feature or picking up; a Bonus Action Dash before a walk that won't reach; then the choice, or a Bonus Action Hide,
+    the off-hand attack at the foe with the fewest Hit Points, walking on after a Dash, the first escape, Dash with no
+    movement left, Dodge beside a foe, Pass. The monsters' turn now ends through the same finish.
+  - The weighed choice: of attacks, potions, features and Dodge worth more than 0, a free one (Action Surge) first, then
+    the best for the Bonus Action (Second Wind, a potion), then the best for the action, the first listed among equals.
+  - Worth: an attack is its likely damage as a share of the foe's Hit Points (at most all of them) times the foe's threat
+    (at least a quarter of the mean foe's), three quarters for an Unarmed Strike by a creature that has mastered a
+    weapon, less a tenth of its reference for a thrown weapon with another like it at hand, half for the last. Healing
+    (Second Wind's dice and level, a potion's) keeps up to the room left: (risk times value times 2 for the player, plus
+    a twentieth of value) times the share of maximum Hit Points kept, risk being 1.25 less Hit Points over the worst
+    foe's sure round (every attack hitting), within 0 and 1, value the target's threat or half the mean foe's; nothing
+    while something stops it healing. Action Surge is the rate times the actor's threat. A use costs 0.15 of the
+    reference, a potion 0.3; the reference is the rate (the mean foe's threat over the mean foe's Hit Points) times the
+    most of 1, the free threat (weapons and cantrips) and half the threat. Dodge, only for the party's lowest with its
+    action left, keeps four tenths of the threat of every foe not Incapacitated that reaches it from where it stands or
+    a square it can move to.
+  - `approach`: none beside a foe that is not Incapacitated, or without the action; of the action's attacks at every
+    foe, those worth more than 1.2 times the best from here, best first; the first square by feet (the order found among
+    equals) from which a melee attack reaches, or a ranged one with no awake foe within 5 feet, and not through Total
+    Cover; else `stepToward` that foe at that attack's reach.
+  - The six all-policy replays (the fighter on roadside and rearguard at each difficulty) match TS answer for answer.
+- Built: `system/Judge.kt`, `system/PartyPolicy.kt`, `system/Approach.kt`, `system/FinishedTurn.kt` (the finish both
+  sides share, taken out of `monsterTurn`), `Reckoning` in `Threat.kt` (`likelyDamage` now internal), `Toward` and the
+  `toward` argument of `stepToward`, `foesInReach` out of `attacks`; `decidePolicy` sends a party member's turn and move
+  to the party's rules.
+- Deliberate differences and choices:
+  - Not played, as no modelled content reaches it: slots in the weighed choice (TS plans the Action and Bonus Action so
+    only one spends a slot, keeps a healer's last slot, halves a lasting spell when shaky, skips a second
+    Concentration), `slotPrice`, `horizon` and lasting effects, healing or raising another (only the actor heals
+    itself, so `healWorth` for a downed friend and `hurtWorth` on a friend are not built), areas, picked targets,
+    familiars, shapes, primers, the strike and after-hit decisions and `damageWorth`, zones' harm and layered walls,
+    the search step under fog, heights, and a choice aimed at the dying friend itself (heals).
+  - `approach` does not multiply by the routine's size: a character makes one attack until Extra Attack.
+  - Left out as never changing an answer here: TS's best of all on a turn that is not fresh (a turn offers only what is
+    left of it, so the free, Bonus Action, action order gives the same), Action Surge's worth 0 with the action left
+    (it is offered only once the action is spent), flight's standing filter (a creature down has no Hit Points), and
+    the death save first (a dying creature is offered nothing else).
+  - The free threat counts what costs only the action, as TS's does; casters' threats still differ from TS by spells not
+    modelled (the cleric's Sacred Flame, the wizard's Magic Missile), so the cleric's potion test is checked against the
+    oracle's cleric with Sacred Flame swapped for Resistance, which deals nothing.
+  - A party move asked with the action spent and no Dash: TS's `stepToward` finds no affordable attack and stays, Kotlin's
+    steps. The policy never asks it: it moves only with its action left, or after a Dash, where both step alike.
+  - Cleric and wizard companions play otherwise than TS until their spells are (D21): TS heals, blesses and casts
+    Sacred Flame or Magic Missile. A rogue's attacks differ by Sneak Attack (D24b). The tests and replays use fighters,
+    a rogue only bare-handed.
+- Earlier slices' tests changed: `TurnDecisionTest`'s ally (nothing to hand, no squares) now strikes bare-handed, as the
+  oracle does; `ReplayFixture.replayed` takes a `Playing` (by the script, monsters by policy, everyone by policy)
+  instead of a Boolean.
+- Tests: 101 new in `PartyAttackTest` (14), `PartyHealingTest` (14), `PartyDodgeTest` (7), `PartyTurnTest` (11),
+  `PartyStabiliseTest` (15), `PartyOffHandTest` (5), `PartyFleeingTest` (10), `PartyMoveTest` (19) and
+  `PartyFightReplayTest` (6, with `PartyRoadsideReplays` and `PartyRearguardReplays`); fixtures in `PartyFixture.kt`
+  (a companion in its pregen's gear, made-up swordsman, harmless and ghost goblins). Six compare the judge's worth
+  with the oracle's double exactly. The best target, the hurt goblin walked to, the dying friend helped and the off-hand
+  target are each tested first, in the middle and last; every policy test runs on dice that fail if drawn.
+- Mutation: 65 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; all 64 others
+  killed. Of the first run's 13 survivors, ten were killed by new tests (a blow capped at the foe's Hit Points, a
+  harmless goblin, the player's Second Wind, a rogue that deals nothing drinking, staying engaged beside a hurt goblin's
+  better target, the longsword-only walk to the middle goblin, stepping toward the hurt goblin over the nearer, a ghost
+  nothing hurts, a cornered companion dodging beside the dying player, difficult squares before a goblin) and three
+  were redundant code, removed (above); the death save first went the same way on a second run.
+
+Owed by later slices (from D20c):
+- D24b: Cunning Action's Bonus Action Dash and Hide for a rogue companion (the shared finish takes them when offered;
+  their party tests are owed) and Sneak Attack in an attack's worth. With a Bonus Action Dash the action stays free, so
+  `partyMove` must then step by `stepToward` first for a party member that has Dashed, before `approach`, as the
+  policy walks on after a Dash (today a Dash spends the action and `approach` gives nothing, so both agree).
+- D21: the casters' party choices and the judge's parts for them (above): slots, healing others, Concentration,
+  areas and picks, `slotPrice`, `horizon` and lasting effects.
+- The bot adapter: answer the player's decisions with `decidePolicy`. Fog (D28): the judge and the flight rule weigh only
+  the foes the party sees.
+
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
  - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,
    who an area catches (cover, walls). TS: `combat/effects/costs.ts`, `combat/effects/targets.ts`,

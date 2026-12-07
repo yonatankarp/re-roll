@@ -39,20 +39,45 @@ private fun DndState.scripted(decision: Decision<DndFrame, DndResume>): Option.I
     }
 }
 
+/** Who answers by the rules' policy in a replay: nobody, as the script plays everyone; the monsters; or everyone. */
+enum class Playing {
+    ByTheScript,
+    MonstersByPolicy,
+    EveryoneByPolicy,
+    ;
+
+    /** Whether [actor] answers by the policy. */
+    fun byPolicy(actor: ActorId): Boolean = when (this) {
+        ByTheScript -> false
+        MonstersByPolicy -> actor != ActorId.PLAYER
+        EveryoneByPolicy -> true
+    }
+
+    /** Whether the log writes each answer and each move, as it does wherever the policy plays. */
+    val logsAnswers: Boolean
+        get() = when (this) {
+            ByTheScript -> false
+            MonstersByPolicy, EveryoneByPolicy -> true
+        }
+}
+
 /**
- * [replay] played as the engine plays it, and what happened written as the log writes it. Everyone answers by the
- * script, or with [monstersByPolicy] the monsters answer as the rules' policy says, and then the log also writes each
- * answer ("> who: answer", with "(asked)" for a decision a frame asked) and each move.
+ * [replay] played as the engine plays it, and what happened written as the log writes it. Each creature answers by
+ * the script or, as [playing] says, by the rules' policy, and where the policy plays the log also writes each answer
+ * ("> who: answer", with "(asked)" for a decision a frame asked) and each move.
  */
-fun replayed(replay: Replay, monstersByPolicy: Boolean): List<String> {
+fun replayed(replay: Replay, playing: Playing): List<String> {
     var state = aFightBegun(replay)
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
     val frames = ArrayDeque<DndFrame>()
     fun answer(decision: Decision<DndFrame, DndResume>, asked: Boolean): DndFrame {
-        val byPolicy = monstersByPolicy && decision.actor != ActorId.PLAYER
-        val chosen = if (byPolicy) THE_RULES.decidePolicy(decision, state, noDice()) else state.scripted(decision)
-        if (monstersByPolicy) log += "> ${decision.actor.value}: ${chosen.value}" + if (asked) " (asked)" else ""
+        val chosen = if (playing.byPolicy(decision.actor)) {
+            THE_RULES.decidePolicy(decision, state, noDice())
+        } else {
+            state.scripted(decision)
+        }
+        if (playing.logsAnswers) log += "> ${decision.actor.value}: ${chosen.value}" + if (asked) " (asked)" else ""
         return decision.answered(chosen)
     }
     repeat(MOST_STEPS) {
@@ -60,7 +85,7 @@ fun replayed(replay: Replay, monstersByPolicy: Boolean): List<String> {
             frames.addFirst(answer(THE_RULES.nextDecision(state) ?: return log, asked = false))
         }
         val result = THE_RULES.runFrame(frames.removeFirst(), state, dice)
-        log += result.events.mapNotNull { written(it) ?: moved(it).takeIf { monstersByPolicy } }
+        log += result.events.mapNotNull { written(it) ?: moved(it).takeIf { playing.logsAnswers } }
         state = state.after(result.events)
         if (result.events.contains(Occurrence.Told(NarrativeEvent.PartyDefeated))) return log
         result.next.reversed().forEach { next ->

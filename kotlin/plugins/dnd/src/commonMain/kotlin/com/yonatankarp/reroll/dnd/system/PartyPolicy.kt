@@ -1,0 +1,110 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.decision.Option
+
+// How the rules play a party member's turn: as a sensible player would, every choice weighed by the party's judge.
+
+/**
+ * What the party member whose [turn] it is does with it:
+ * - Prone, it stands up first. (Dying, its Death Saving Throw is all it is offered.)
+ * - Offered flight (only the player is), it runs when the foes still standing have more than three times the Hit Points
+ *   of its own side still standing.
+ * - It picks up a weapon lying within reach, which is free.
+ * - With its action left, it walks to a better attack when there is one (see [approach]).
+ * - Then it takes what the judge weighs worth most among its attacks, potions and features, and the Dodge action: a
+ *   choice that is free first, then the best for its Bonus Action, then the best for its action (a turn offers only
+ *   what is left of it). The first offered among equals, and nothing worth nothing.
+ * - With nothing worth doing and its action left, it steps nearer a foe it can hurt.
+ * - Otherwise it finishes its turn as the rules finish any (see [finishedTurn]). Its other tactics are never chosen
+ *   here.
+ */
+internal fun DndState.partyTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice {
+    val actor = actors.getValue(turn.actor)
+    val choices = turn.choices
+    choices.firstOrNull { it is TurnChoice.StandUp }?.let { return it }
+    val weighed = choices.filter { !it.isTactic || it == DODGE }
+    return finishedTurn(actor, choices, chosen(actor, weighed, rulebook), rulebook)
+}
+
+/** Where the party member [asked] where to move steps: to a better attack, else nearer the foes it can hurt, or nowhere. */
+internal fun DndState.partyMove(asked: MoveTo, rulebook: Rulebook): Option.Id {
+    val actor = actors.getValue(asked.actor)
+    return asked.toward(approach(actor, rulebook) ?: stepToward(actor, rulebook))
+}
+
+private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice {
+    choices.firstOrNull { it is TurnChoice.Flee }?.let { if (outlasted(actor)) return it }
+    choices.firstOrNull { it is TurnChoice.PickUp }?.let { return it }
+    val move = choices.firstOrNull { it is TurnChoice.Move }
+    if (move != null && actor.budget.action && approach(actor, rulebook) != null) return move
+    weighedBest(actor, choices, rulebook)?.let { return it }
+    if (move != null && actor.budget.action && stepToward(actor, rulebook) != null) return move
+    return choices.last()
+}
+
+/**
+ * Whether the foes still standing have more than three times the Hit Points of [actor]'s side still standing (one
+ * down has none to count).
+ */
+private fun DndState.outlasted(actor: Actor): Boolean {
+    val standing = combat?.order.orEmpty().map(actors::getValue)
+    val foes = standing.filter { it.side != actor.side }.sumOf { it.hp }
+    val friends = standing.filter { it.side == actor.side }.sumOf { it.hp }
+    return foes > OUTLASTING * friends
+}
+
+/** The choice the judge weighs worth most, as [partyTurn] says, or null when nothing is worth anything. */
+private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice? {
+    val judge = Judge(this, actor, rulebook)
+    val dodging = choices.firstOrNull { it == DODGE }?.let { Weighed(it, judge.dodgeWorth(actor), Spends.Action) }
+    val weighed = choices.mapNotNull { choice ->
+        val worth = judge.worth(actor, choice)
+        val spends = spends(actor, choice)
+        if (worth == null || spends == null) null else Weighed(choice, worth, spends)
+    } + listOfNotNull(dodging)
+    val worthy = weighed.filter { it.worth > 0 }
+    fun best(spending: Spends) =
+        worthy.filter { it.spends == spending }.sortedByDescending { it.worth }.firstOrNull()?.choice
+    return best(Spends.Nothing) ?: best(Spends.BonusAction) ?: best(Spends.Action)
+}
+
+/** What [choice] spends of [actor]'s turn, for one of its attacks, potions or features; null for any other. */
+private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
+    is TurnChoice.Use -> Spends.Action
+    is TurnChoice.Drink -> Spends.BonusAction
+    is TurnChoice.UseFeature -> when (checkNotNull(actor.build?.features?.find { it.id == choice.feature }?.activation).cost) {
+        Feature.Activation.Cost.BonusAction -> Spends.BonusAction
+        Feature.Activation.Cost.Free -> Spends.Nothing
+    }
+    TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
+    is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck,
+    is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+    is TurnChoice.OffHand, is TurnChoice.Flee,
+    -> null
+}
+
+/** A choice, what the judge weighs it worth, and what it spends of the turn. */
+private class Weighed(val choice: TurnChoice, val worth: Double, val spends: Spends)
+
+/** What a choice spends of a turn: its action, its Bonus Action, or nothing. */
+private enum class Spends { Action, BonusAction, Nothing }
+
+/** Whether this is one of the tactics, which a party member weighs only the Dodge of. */
+private val TurnChoice.isTactic: Boolean
+    get() = when (this) {
+        is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide,
+        is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.Grapple,
+        is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
+        -> true
+        TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
+        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use,
+        -> false
+    }
+
+/** The Dodge action taken with the action, the one tactic a party member weighs. */
+private val DODGE = TurnChoice.Dodge(TurnChoice.Spending.Action)
+
+private const val OUTLASTING = 3
