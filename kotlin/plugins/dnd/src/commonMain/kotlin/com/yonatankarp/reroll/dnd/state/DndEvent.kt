@@ -7,10 +7,10 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
-import com.yonatankarp.reroll.dnd.grid.Picture
-import com.yonatankarp.reroll.dnd.grid.Placement
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.treasure.Coins

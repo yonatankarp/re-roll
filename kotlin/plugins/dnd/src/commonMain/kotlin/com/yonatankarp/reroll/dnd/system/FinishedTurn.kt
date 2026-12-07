@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.fog.knownBy
+import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState

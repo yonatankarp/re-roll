@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
-import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.Background
+import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.DRAGONBORN

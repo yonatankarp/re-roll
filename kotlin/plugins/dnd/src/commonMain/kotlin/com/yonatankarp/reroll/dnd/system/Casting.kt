@@ -4,7 +4,10 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.fog.knownBy
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.state.ActiveEffect

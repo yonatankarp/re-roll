@@ -1,5 +1,11 @@
 package com.yonatankarp.reroll.dnd.grid
 
+import com.yonatankarp.reroll.dnd.grid.area.Area
+import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // A test draws its map as one string per row and one character per square, and says which characters it means.

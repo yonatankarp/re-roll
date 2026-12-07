@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** A move a creature can make this turn: the square it ends on, at what cost and by which way, and whom it drags along. */

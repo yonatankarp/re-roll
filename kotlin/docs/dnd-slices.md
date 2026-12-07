@@ -509,6 +509,10 @@ Owed by later slices (from the D4b review):
 - When sight, fog or zones land, split the package: `grid` (`Square`, `GridSize`, `Direction`), `grid.ground`
   (`Walls`, `Terrain`, `Terrain.Reach`, `Cover`), `grid.area` (`Area`), `grid.battlemap` (`Battlemap`, `Placement`),
   with battlemap reading ground, ground reading grid, and area reading grid, and nothing the other way.
+  Done before D29 (the split commit): as the note says, and the types it predates placed by what reads them: `Light`
+  and `LongJump` in `grid.ground` (the terrain reads both), `Picture` in `grid.battlemap` (only the map reads it). The
+  grid tests moved with their subjects; `MapFixture` and `Move` stay in the test package `grid`, since tests of all
+  four read them. Nothing in main code reads `grid.area` yet.
 
 D1 to D4b are built on `claude/kotlin-dnd`. D5 onward is another session's, on a branch cut from it.
 
@@ -4487,9 +4491,17 @@ counted), run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dn
   dying fighter that hid, a fight begun on a picture against one on none, and Help offered only against a goblin seen.
 
 Owed by later slices (from D28):
-- Before D29, when both lanes are quiet: the grid package split of D4a's note (`grid`, `grid.ground`, `grid.area`,
+- Done: before D29, when both lanes are quiet: the grid package split of D4a's note (`grid`, `grid.ground`, `grid.area`,
   `grid.battlemap`) as one mechanical commit; `dnd.system` keeps growing, and that split is the moment to lift a senses
   seam out of it so sight and fog can move to packages of their own.
+  Built as one commit, behaviour unchanged. The seam is `sight.SensesOf`, one member, a creature's senses, which
+  `Rulebook` implements by its old `Actor.senses(rulebook)` (now `system/CreatureSenses.kt`); every caller still passes
+  the rulebook. `sight` holds all of old `Sight.kt` but that. `fog` holds the party's sight and who a side knows of
+  (`PartySight`, `fogged`, `partySight`, `knownBy`, and `seenFrom`, now internal). What reads the rules' steps,
+  movement and the share stays in `system`, since it reads `DndFrame`, `DndResume`, `squaresToMove` and `weighedShare`:
+  `Stepped`, `revealing` with `reweighed` (`Revealing.kt`) and `searchStep` (`SearchStep.kt`). `SeeingTest` and
+  `BlindedToTest` moved to the test package `sight`, `PartySightTest` and `KnownFoesTest` to `fog`; the rest of the fog
+  and sight tests play whole steps of the system and stay in `system`.
 - The YAML adapter: a battle map's `image` and `crop` into `Picture.of`, and a map's own `light` (D28a).
 - The screen: `unseenFoe` and `revealedSquares` from `partySight` and `revealed`.
 - To be placed: Study of a foe (D27), which reads the foes the side knows of.

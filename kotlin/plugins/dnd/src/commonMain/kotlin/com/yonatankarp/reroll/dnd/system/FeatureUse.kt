@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
-import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor

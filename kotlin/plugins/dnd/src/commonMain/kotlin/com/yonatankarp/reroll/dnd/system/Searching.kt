@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.fog.fogged
+import com.yonatankarp.reroll.dnd.fog.partySight
+import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState

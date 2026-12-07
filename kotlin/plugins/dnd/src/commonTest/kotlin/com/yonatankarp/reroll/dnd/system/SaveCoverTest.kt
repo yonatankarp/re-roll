@@ -3,8 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
-import com.yonatankarp.reroll.dnd.grid.Cover
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

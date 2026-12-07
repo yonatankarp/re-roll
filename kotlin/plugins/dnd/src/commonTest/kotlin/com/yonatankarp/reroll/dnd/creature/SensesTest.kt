@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.creature
 
-import com.yonatankarp.reroll.dnd.grid.Light
+import com.yonatankarp.reroll.dnd.grid.ground.Light
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

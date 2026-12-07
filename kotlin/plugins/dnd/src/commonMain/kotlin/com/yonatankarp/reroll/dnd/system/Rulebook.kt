@@ -4,11 +4,14 @@ import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.sight.SensesOf
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
@@ -27,7 +30,7 @@ class Rulebook private constructor(
     classes: List<CharacterClass>,
     species: List<Species>,
     backgrounds: List<Background>,
-) {
+) : SensesOf {
     val pregens: List<Pregen> = pregens.toList()
 
     internal val armour: Map<ContentId, Armor> = armour.toMap()
@@ -66,6 +69,9 @@ class Rulebook private constructor(
 
     /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
     fun item(item: ContentId): Item? = items[item]
+
+    /** How far [actor] sees without light: its stat block's printed senses, or the Darkvision its features give. */
+    override fun sensesOf(actor: Actor): Senses = actor.senses(this)
 
     /** Something in the run's content that keeps the rules from playing it. */
     sealed interface Finding {

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.encounter
 
-import com.yonatankarp.reroll.dnd.grid.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter

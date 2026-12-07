@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.creature
 
-import com.yonatankarp.reroll.dnd.grid.Light
+import com.yonatankarp.reroll.dnd.grid.ground.Light
 
 /**
  * How far a creature sees without light, in feet, each 0 when it has none: [darkvision] sees Darkness as Dim Light,

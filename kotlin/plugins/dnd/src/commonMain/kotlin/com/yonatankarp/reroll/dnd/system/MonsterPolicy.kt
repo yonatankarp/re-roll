@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.state.DndState
 
 // How the rules play a monster's turn: simple, predictable rules, so a fight stays as hard as it is written.

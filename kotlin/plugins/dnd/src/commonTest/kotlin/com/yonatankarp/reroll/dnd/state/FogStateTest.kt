@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
-import com.yonatankarp.reroll.dnd.grid.Picture
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.system.REARGUARD_FIGHT
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER

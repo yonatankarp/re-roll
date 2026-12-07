@@ -6,9 +6,9 @@ import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.dnd.grid.Placement
-import com.yonatankarp.reroll.dnd.grid.Terrain
-import com.yonatankarp.reroll.dnd.grid.Walls
+import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent

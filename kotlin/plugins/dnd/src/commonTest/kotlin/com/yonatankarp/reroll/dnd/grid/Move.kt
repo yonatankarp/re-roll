@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.grid
 
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
+
 /**
  * A creature's move over a drawn map: @ is the mover, # a wall, ~ difficult terrain and o another creature, which the
  * mover can pass but not end on. Its answers are drawn over the same map.
