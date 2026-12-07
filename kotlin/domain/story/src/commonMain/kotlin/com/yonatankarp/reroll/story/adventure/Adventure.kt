@@ -76,6 +76,9 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
             npcs.mapNotNull { it.statsId } +
             scenes.flatMap { scene -> scene.choices.flatMap { it.branches }.flatMap(::contentNamedBy) }
 
+    /** The id of each of its scenes, in the order the adventure lists them. */
+    val sceneIds: List<Scene.Id> get() = scenes.map { it.id }
+
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 

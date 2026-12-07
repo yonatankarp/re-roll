@@ -20,8 +20,11 @@ classDiagram
         +replayed() Session
         +saved() SavedText
         +scene: String?
+        +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
+        +standsIn: Scene.Id?
         +told: List#lt;String#gt;
+        +visited: Set#lt;Scene.Id#gt;
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: PluginId

@@ -97,8 +97,11 @@ classDiagram
         +replayed()* Session
         +saved()* SavedText
         +scene: String?
+        +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
+        +standsIn: Scene.Id?
         +told: List#lt;String#gt;
+        +visited: Set#lt;Scene.Id#gt;
     }
     class `Table` {
         <<interface>>

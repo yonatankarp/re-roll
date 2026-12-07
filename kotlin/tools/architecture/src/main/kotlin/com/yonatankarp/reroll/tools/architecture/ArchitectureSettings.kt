@@ -27,6 +27,12 @@ import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.bot.BotRun
+import com.yonatankarp.reroll.bot.NumberedSeeds
+import com.yonatankarp.reroll.bot.Outcome
+import com.yonatankarp.reroll.bot.RandomBot
+import com.yonatankarp.reroll.bot.Report
+import com.yonatankarp.reroll.bot.Tested
 import com.yonatankarp.reroll.json.save.Fields
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.json.save.Kinded
@@ -96,6 +102,7 @@ val architectureSettings = Settings(
         "application" to "Use cases and their ports",
         "adapters/output/content-yaml" to "Plugins read from YAML files",
         "adapters/output/save-json" to "Saves written as JSON files",
+        "adapters/input/bot" to "The random bot",
         "fixtures/system-d6" to "The d6 rule system for tests",
         "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
     ),
@@ -154,6 +161,13 @@ val architectureSettings = Settings(
             listOf(
                 SaveFormat::class, SaveStore::class, SavedText::class, SaveFlaw::class, JsonSaveFormat::class,
                 SystemJson::class, Kinded::class, Fields::class, FileSaveStore::class,
+            ),
+        ),
+        View(
+            "bot",
+            listOf(
+                RandomBot::class, Tested::class, Report::class, BotRun::class, Outcome::class, NumberedSeeds::class,
+                SeedSource::class, StartRun::class, AnswerDecision::class, ReplayRun::class, Session::class,
             ),
         ),
     ),

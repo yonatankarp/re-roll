@@ -41,8 +41,9 @@
 //                     and nothing below them.
 //                     port/input: what a driver may call, one interface per use case with its input and result types.
 //                     play: a Table is one adventure set out under its rule system, and starts a Session, which is
-//                     all a driver sees of a run: the scene as it reads, the text of each scene the last input led
-//                     into, the decision waiting, how the story ended, its seed and inputs. Answering gives the next
+//                     all a driver sees of a run: the scene as it reads and its id, the scenes entered and the
+//                     adventure's, the text of each scene the last input led into, the decision waiting, how the
+//                     story ended, its seed and inputs. Answering gives the next
 //                     session or a refusal in the words a player is told; a session replays itself from its seed and
 //                     inputs; a table loads a session's SavedText, taking the run up where it stood, or refuses it.
 //                     The use cases: AnswerDecision and ReplayRun (play), ListAdventures and StartRun (content),
@@ -81,8 +82,16 @@
 //                     save, replaced whole. JVM code.
 //                     Depends on application, whose ports alone it reads, and on kotlinx-serialization-json, whose
 //                     tree a SystemJson writes and reads.
-//   adapters/input    Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI): none
-//                     built yet.
+//   adapters/input/bot
+//                     Driving adapter: the random bot. RandomBot plays runs of an adventure, each started through
+//                     StartRun from the next seed its SeedSource gives (NumberedSeeds: bot-0, bot-1, ...), answers
+//                     every decision through AnswerDecision with an option drawn by dice of its own, seeded from the
+//                     run's seed, until the story ends or it has answered its limit, and plays each run that ended
+//                     again through ReplayRun to see that it comes out the same. Its Report gives each run (BotRun,
+//                     its Outcome), the failures, how many runs stopped in each scene, the defeats and the scenes no
+//                     run entered; an adventure that cannot be opened is Tested.Refused. Depends on application,
+//                     whose ports alone it reads, and the kernel's dice.
+//   adapters/input    To come: the headless runner, the black-box runner, the Compose UI.
 //   fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
 //                     tricks they play. Depends on domain/kernel only, as a plugin would.
@@ -116,6 +125,7 @@ include(":domain:run")
 include(":application")
 include(":adapters:output:content-yaml")
 include(":adapters:output:save-json")
+include(":adapters:input:bot")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
 include(":tools:architecture")

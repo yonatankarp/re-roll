@@ -1261,3 +1261,40 @@ ring adventure, `ringTable`, `aBout`, `answered`), `EveryKind.kt` (`everyKind`, 
 `NoSaves` is gone, `Recorded` keeps each step's refusal. In `domain/story`: `StoryStatePartsTest`. In `domain/run`:
 `ResumeMismatchTest`, `SeedTest`'s `parse`; the resume tests save each log under the seed it was played from. In
 `application`: `SaveFlawTest`, `LoadRunKeptLogTest` (was `LoadRunSeedTest`).
+
+## Slice 30
+
+What slice 30 (the random bot) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Adventure`'s scenes, private | gains `sceneIds`, the id of each scene in the order the adventure lists them |
+| `Game`'s adventure, internal | `Game.sceneIds`, the adventure's, so the application reads the scenes without the adventure |
+| `Session`: the scene's text (`scene`), no scene id, no visits | gains `standsIn` (the scene the story stands in, by id), `visited` (every scene the run entered) and `scenes` (the adventure's, in its order), from `StoryState.scene`, `StoryState.visits` and `Game.sceneIds` |
+| `D6Files` read `playsAs` as a content id | as text, since the content reader has already found the entry it names (slice 27's follow-up) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `testAdventure` and `playRun` (`engine/tools/bot.ts`), random play only | `class RandomBot(startRun, answerDecision, replayRun, limit)` (`bot`, new module `adapters/input/bot`): `test(adventure, runs): Tested` |
+| `testAdventure`'s seeds, `${seedPrefix ?? "bot"}-${index}` | `class NumberedSeeds(prefix) : SeedSource` |
+| `BotRun` (`seed`, `outcome`, `inputs`, `log`, `state`, `scenes`) | `BotRun(seed, inputs, outcome)`; where it stopped and what it entered are the outcome's |
+| `BotRun.outcome`, `"ending" \| "deadEnd" \| "defeat" \| "tooLong"`, and a run that threw | `sealed interface Outcome`: `Ended(reason, scene, visited, replay)` for an ending or a defeat, `DeadEnd(scene, visited)`, `TooLong(scene, visited)`, `Broke(said)`; `Outcome.Played` the first three; `failed` |
+| the replay check, `Replay diverged`, a replay that throws | `Outcome.Ended.Replay`: `Same`, `Diverged`, `Refused(said)` |
+| `BotReport` (`runs`, `failures`, `endings`, `defeats`, `unvisitedScenes`) and `BotFailure` | `Report`: `runs` (each `BotRun`), `failures` (the runs that failed), `endings` (`Map<Scene.Id?, Int>`, none for a run before any scene), `defeats`, `unvisited` |
+| an adventure that does not load, before the bot runs | `sealed interface Tested`: `Reported(report)` or `Refused(issues)` |
+| `smart`, `rests`, `avoidEndings`, `settings`, `onState` | not ported: the D&D track's and Later (section 38 of the plan) |
+
+### Test sources
+
+New module `adapters/input/bot`: `commonTest`, package `bot.fixtures`: `Trail.kt` (`Place`, `Trail`, `scene`,
+`aLineOfForks`, `reversed`, `rotated`, `anEndAtOnce`, `aLoop`, `aCrossroadsTo`), `Walk.kt` (a `Session` along a
+trail, `START`, `walkedFrom`), `Playing.kt` (`TRAIL`, `aBotOn`, `reported`, `inputs`), and the fakes `OpensTrail`,
+`OpensNothing`, `Answering`, `AnswersRefused`, `AnswersThrowing`, `ReplaysTheSame`, `ReplaysElsewhere`,
+`ReplaysThrowing`; package `bot`: `NumberedSeedsTest`, `PickingTest`, `StoppingTest`, `FailingTest`, `OutcomeTest`,
+`ReportTest`, `TestingAnAdventureTest`. `fixtures/system-d6-files`' `jvmTest`, package `fixtures.d6.bot`: `BotRuns.kt`
+(the recorded rows, `kotlin/testing/bot/d6.tsv`, and the bot's own written as they are), `RandomBotOnD6Test`. In
+`domain/story`: `AdventureScenesTest`. In `domain/run`: `GameScenesTest`. In `application`: `SessionScenesTest`.

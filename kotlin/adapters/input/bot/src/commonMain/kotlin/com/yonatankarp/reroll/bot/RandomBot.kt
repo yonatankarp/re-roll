@@ -1,0 +1,74 @@
+package com.yonatankarp.reroll.bot
+
+import com.yonatankarp.reroll.application.port.input.content.StartRun
+import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.story.state.EndReason
+
+/**
+ * A player that answers every decision with one of its options at random, to test an adventure: it plays runs of
+ * it, each started with no setting chosen and played until the story ends or the bot has answered [limit] decisions,
+ * then plays each run that ended again from its seed and inputs, to see that it comes out the same. Its picks are
+ * drawn from dice of its own, seeded from the run's seed, so they never disturb the run's own rolls and the same seed
+ * picks the same way.
+ */
+class RandomBot(
+    private val startRun: StartRun,
+    private val answerDecision: AnswerDecision,
+    private val replayRun: ReplayRun,
+    private val limit: Int,
+) {
+    init {
+        require(limit >= 0) { "A bot can't answer $limit decisions" }
+    }
+
+    /** [runs] runs of [adventure], each from the seed its start takes, and what they found; or why it can't be played. */
+    fun test(adventure: PluginId, runs: Int): Tested {
+        require(runs >= 1) { "A bot can't test an adventure in $runs runs" }
+        val sessions = List(runs) {
+            when (val started = startRun(adventure, emptyMap())) {
+                is Started.Playing -> started.session
+                is Started.Refused -> return Tested.Refused(started.issues)
+            }
+        }
+        return Tested.Reported(Report(sessions.map(::play), sessions.first().scenes))
+    }
+
+    private fun play(start: Session): BotRun {
+        val dice = SeededDice(RngState.fromSeed("${start.seed}:bot"))
+        var session = start
+        repeat(limit) {
+            val decision = session.pending ?: return BotRun(session.seed, session.inputs, stopped(session))
+            val option = decision.options[dice.below(decision.options.size)]
+            val answered = try {
+                answerDecision(session, option.id)
+            } catch (refused: IllegalArgumentException) {
+                return BotRun(session.seed, session.inputs, Outcome.Broke(refused.message.orEmpty()))
+            }
+            session = when (answered) {
+                is Answered.Next -> answered.session
+                is Answered.Refused -> return BotRun(session.seed, session.inputs, Outcome.Broke(answered.reason.said))
+            }
+        }
+        return BotRun(session.seed, session.inputs, stopped(session))
+    }
+
+    // A session waits on a decision only while its story goes on, so one that has not ended still waited.
+    private fun stopped(session: Session): Outcome.Played = when (val reason = session.ended) {
+        null -> Outcome.TooLong(session.standsIn, session.visited)
+        EndReason.DeadEnd -> Outcome.DeadEnd(session.standsIn, session.visited)
+        EndReason.Ending, EndReason.Defeat -> Outcome.Ended(reason, session.standsIn, session.visited, replayed(session))
+    }
+
+    private fun replayed(session: Session): Outcome.Ended.Replay = try {
+        if (replayRun(session) == session) Outcome.Ended.Replay.Same else Outcome.Ended.Replay.Diverged
+    } catch (refused: IllegalArgumentException) {
+        Outcome.Ended.Replay.Refused(refused.message.orEmpty())
+    }
+}

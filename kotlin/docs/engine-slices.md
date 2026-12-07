@@ -2015,8 +2015,8 @@ Written after slice 8 (`ca637c8`). It replaces the old slices 9 to 16 of section
 slice 14 (section 20), slice 15 (section 21), slice 16 (section 23), slice 17 (section 24), slice 18 (section 25),
 slice 19 (section 26), slice 20 (section 27), slice 21 (section 28), slice 22 (section 29), slice 23 (section 30),
 slice 24 (section 31), slice 25 (section 32) and slice 26a (section 33). The application and adapters were then
-split by role (section 34); the module paths below are as they are since. Then slice 26b (section 35) and slice 27
-(section 36).
+split by role (section 34); the module paths below are as they are since. Then slice 26b (section 35), slice 27
+(section 36), slice 28 with 29 (section 37) and slice 30 (section 38).
 
 The layout it is cut for (`kotlin/CLAUDE.md`):
 
@@ -2615,6 +2615,10 @@ Built in slice 28 (section 37): `D6Json` in `fixtures.d6.json`, and its tests.
 
 #### 30. adapters/bot: the random bot
 
+**Built: section 38, which says where it differs from the lines below** (`RandomBot.test(adventure, runs)` over
+`StartRun`, `AnswerDecision` and `ReplayRun`; `NumberedSeeds` is handed to `StartRunService` by whoever wires the bot;
+the scenes for the report are `Session`'s, not `Table`'s; an adventure that cannot be opened is `Tested.Refused`).
+
 - Module `adapters/input/bot` (new; depends on `application`), package `bot`.
 - `playRun` and `testAdventure` over `StartRun`, `AnswerDecision` and `ReplayRun`: its own dice (`"$seed:bot"`), one
   option at random, a decision limit; the outcome (ending, dead end, defeat, too long); the report (runs, failures
@@ -2765,7 +2769,7 @@ Built in slice 28 (section 37): `D6Json` in `fixtures.d6.json`, and its tests.
 | `Playing.kt`'s `Came.frames: List<Any>`, `Turn.then: Any` and `offered(): Any` (20, validator round) | 15 (built, 21): `List<StoryFrame<*>>` and the tests' sealed `Put` |
 | `Adventure.party` and `opening` have no reader in main code (21) | 17 (built, 24): `Game.opening` draws the companions from `Adventure.party`, hands the system its setup and then pushes `Adventure.opening(world dice)` last first, so the first frame listed runs first. Until then `AdventurePartyTest` and `OpeningTest` pin them |
 | `Adventure.references` has no reader in main code (21) | 26a (built, 33): `readContent` hands it to `Library.of` as `named` under the adventure's plugin |
-| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (built, 29: `BoundSession` is a data class holding the `GameState`, so its `equals` reads them; `SessionEqualityTest`, `ReplayRunTest`) and 30 (the bot's replay check) |
+| equality of `Effects`, `StoryFrame.ApplyEffects` and `AfterEncounter` has no reader in main code (21) | 16 (built, 23: `Stacked.Story(frame)` and `GameState` compare by it); tests: 17 (built, 24: `OpeningStackTest`), 18 (built, 25), 21 (built, 28: the fold's stacks hold an `AfterEncounter`, a resumed defeat's an `ApplyEffects`). In main code: 22 (built, 29: `BoundSession` is a data class holding the `GameState`, so its `equals` reads them; `SessionEqualityTest`, `ReplayRunTest`) and 30 (built, 38: `RandomBot` compares `ReplayRun(session)` with the session whole; `FailingTest`, `RandomBotOnD6Test`) |
 | a refused adventure names nothing: TS hands the loader an adventure's references also when the adventure has issues, so a broken adventure is told of its unknown content in the same go (21) | 26a (built, 33): kept. `AdventureResult.Refused` gains `references`, read off the same parts by the same `Adventure.references`; `an adventure that does not hold together names the rule systems content all the same` (story), `what an adventure that does not hold together names is checked all the same` (adapter) |
 | the ends of encounters are listed, in `Adventure.references`, encounter by encounter as listed; TS lists first those whose id reads as a whole number, smallest first (21) | deliberate difference; 26 and `Library.of` see only another order of findings for such an adventure |
 | every `Encounter` and `SystemEffect` of a rule system says what it names (21) | D&D plan: each of its implementers gains `references` when the track merges this; one that forgets does not compile |
@@ -2777,10 +2781,10 @@ Built in slice 28 (section 37): `D6Json` in `fixtures.d6.json`, and its tests.
 | `Game.adventure` (14.3, slice 16) (23) | 17 (built, 24): `Game.opening` reads it. Slice 16's fold reads only the system |
 | `DiceRolled.rolls` (14.3, slice 16) (23) | 18 (built, 25: every trace compares each `DiceRolled` whole; the croupier's check rolls two) |
 | equality of `RunEvent` and `Happened` (23) | 18 (built, 25: data classes; `RunEventEqualityTest`, `HappenedEqualityTest`) |
-| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (the bot's replay check) |
+| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (built, 38: the bot's replay check, the session played again compared whole with its own) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30: the bot never makes one |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30 (built, 38): the bot never makes one, since it reads no seed as text and `NumberedSeeds` gives `<prefix>-<n>`, two characters at least, an empty prefix too (`NumberedSeedsTest`) |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26a (built, 33) refuses, as a finding of reading the file, a variant whose options' weights, or beats whose weights, sum past `Int.MAX_VALUE` (`DifferencesTest`). No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 | a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
@@ -2802,7 +2806,7 @@ Built in slice 28 (section 37): `D6Json` in `fixtures.d6.json`, and its tests.
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
-| `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
+| `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30 (built, 38), on `Session`: `standsIn` (the scene's id), `visited` and `scenes`, since the bot holds the sessions `StartRun` gives and never a `Table`; `Adventure.sceneIds` and `Game.sceneIds` give the scenes in the adventure's order (`SessionScenesTest`, `ReportTest`) |
 | a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b (built, 35: `a run whose content reads well is refused for what the scan found`; `a root outside the storage is refused before anything is scanned`) |
 | the old engine reads the content of a refused choice's plugins whenever their one system is installed, and tells it after the choice's issues (35) | deliberate difference (35): a refused choice is not read further |
 | the old shell reads an adventure again when its plugins' files change; a source here sets an adventure out once (35) | deliberate difference (35); the session layer (Later) decides whether an author's edits are picked up during play |
@@ -5390,7 +5394,7 @@ Not mutated: the declarations of `RunEvent` and `Happened` (classes with no beha
 | 17 (built, 24) | `Game` takes the adventure; `Game.opening` gives `RunStarted(GameState(play dice, the opening's frames pushed last first, adventure.begin(), system.createRun(setup)))`. |
 | 18 | `DiceRolled.rolls`; `RunEvent` and `Happened` data classes with the first trace test; `settle` folds a result's events in order through `Game.apply`, with a test that sees two swapped. |
 | 19 | Answering goes through `Decision.answered`, never `decision.resume.answered`. |
-| 21, 22 | 21: built (section 28), but with tests only: `FoldTest`, `ResumeTest` and `ReplayTest` compare the folded and replayed state whole; 21's main code compares no state. The first readers in main code are 22 (`Session` compared by value) and 30 (the bot's replay check). |
+| 21, 22 | 21: built (section 28), but with tests only: `FoldTest`, `ResumeTest` and `ReplayTest` compare the folded and replayed state whole; 21's main code compares no state. The first readers in main code are 22 (`Session` compared by value) and 30 (the bot's replay check; built, section 38). |
 
 ### For the D&D track, when it merges this
 
@@ -5673,7 +5677,7 @@ killed (`v16.out`).
 | 18 | Settling the opening: the variants' frames run last listed first, a goto in one enters its scene and the director may fire a beat before the next variant's frame runs (the oracle row above). The trace test compares the opening's `RunStarted` whole once run events are data classes. |
 | 19 | `start(seed, settings)` is the opening settled. |
 | 21 | Built (section 28): `Save.Header.seed` was a `Seed`; removed in 21's validator round, owed to 23 or 30. |
-| 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). |
+| 22, 28, 30 | Whoever first reads a seed from outside gives `Seed` a `parse`; an empty one is refused (a save holding one is refused when read), and no driver makes one (validator round). Settled for 28 (section 37) and 30 (section 38: the bot reads no seed as text, and its seeds are never empty). |
 
 ### For the D&D track, when it merges this
 
@@ -6590,7 +6594,7 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 | 22 | `Session` keeps the log (`LogEntry` per input) and compares by value; `ReplayRun` is `replay`; the session renders a refusal (`replay`'s words are the old engine's). |
 | 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. Built (section 30). |
 | 28 | The JSON of `Save`: what the old format held beyond the domain's header (versions, plugins and hashes) is 28's to decide; a blank answer or option read from a file is a finding of an unreadable save. |
-| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. |
+| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. Built (section 38): `Outcome.Ended.Replay`, `Same`, `Diverged` or `Refused(said)`. |
 
 ### For the D&D track, when it merges this
 
@@ -6887,7 +6891,7 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the re
 | Slice | What |
 |---|---|
 | 23 | `Session.saved()` from the log and the header; `LoadRun`; `told` empty after a load. Built (section 30). |
-| 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. |
+| 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. Built (section 38), the scenes on `Session` rather than `Table`. |
 | black-box adapter (by 31) | Reads a case's seed and settings as text: `Seed.parse` (an empty seed refused) and a blank setting choice as none; finds a choice by number, id or label; `told` empty after a command that plays nothing. |
 | 28 | A save's seed read as text: `Seed.parse`. |
 | UI | `wouldEnd`'s confirmation (`shown.endsEarly`), through a new `Session` member: the UI calls only use cases, and nothing it holds reaches the `Game`. |
@@ -7168,7 +7172,7 @@ changed but `Save.kt`, whose header mutant is above.
 | 28 | `JsonSaveFormat` (a `SaveFormat` over a system's `SystemJson`) and `FileSaveStore`; why a text is unreadable, as findings of `Unreadable`, with `SaveFormat.read`'s result; what a `SaveName`'s name may hold as a file's name; the decision-id check (decision 12). `SavedText` gains a text that can be read and a way to build one from text (validator round): its `text` is private today, so a format or a store in another module can neither read nor make one. Beside the decision-id check, a save whose header names another seed than the one its log was played from: it loads, as in the old engine, and `ReplayRun` then diverges (validator round). |
 | 26 | One table for each adventure, handed out each time it is opened: sessions compare their table by identity (validator round). |
 | the UI | After a load the old game tells the scene the run stands in again; the contract's `told` is empty, so the UI shows the scene itself (validator round). |
-| 30 | The bot saves and loads only through `SaveRun` and `LoadRun`, if at all. |
+| 30 | The bot saves and loads only through `SaveRun` and `LoadRun`, if at all. Settled (section 38): the old random bot neither saves nor loads, and neither does this one. |
 | black-box adapter (by 31) | `save` and `load` as above; `noSuchSave` from `Restored.NoSuchSave`; a fresh `SaveStore` for each case. |
 | Later (session layer) | `saves`, `delete`, `restart`, autosave, a save's card. |
 
@@ -9033,3 +9037,225 @@ Not mutated: the data declarations whose only change is a public constructor or 
   after saves exist reads as its default when it is missing, never as a new format version.
 - **Its golden save**: one save holding every kind of the system's, written and read back against a JSON text, as
   `EVERY_D6_KIND`, is what proves no two classes of a slot share a name.
+
+## 38. Slice 30 in detail
+
+New module `adapters/input/bot`, the first driving adapter: `bot`, the random bot. `RandomBot` tests an adventure
+by playing runs of it through the application's use cases alone, `StartRun`, `AnswerDecision` and `ReplayRun`; each
+run's seed comes from the `SeedSource` its `StartRun` was given, `NumberedSeeds` for the bot. To report where runs
+stopped and what they entered, `Session` gains `standsIn`, `visited` and `scenes`, read from the story's state and,
+through `Game.sceneIds`, from the new `Adventure.sceneIds`. Only the random bot is this slice: `--smart` (the system's
+tactics), `--rests` and `--avoid-endings` are the D&D track's (milestone B, D30; 14.5), and the command line is 31's.
+
+Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice30/`, run with Node 26 over the old engine's
+source:
+
+- `oracle-bot.ts` (first look): `playRun` and `testAdventure` over both d6 packs, seeds `bot-0` to `bot-9`.
+- `oracle-picks.ts` (`oracle-picks.out`): the old bot's own dice, `createDice(rngFromSeed(seed + ":bot"))`, drawing
+  `below(n)` for a list of counts in turn: `bot-0` to `bot-2` over 3, 5, 2, 7; `bot-0` over 2, 5, 2, 7, over 1, 1, 1,
+  over 1, 3, 3 and over 3, 3, 3; others. `PickingTest`'s expected answers are these draws.
+- `oracle-bot2.ts` (`oracle-bot2.out`, recorded as `kotlin/testing/bot/d6.tsv`): `playRun` for each run and
+  `testAdventure` for the report, over the goblin ambush and the haunted house as they ship (seeds `bot-0` to
+  `bot-39` at a limit of 300; `bot-0` to `bot-9` at limits 0, 1 and 2; `night-0` to `night-9` at 300), and three
+  small adventures written as the old bot's own tests write theirs: a dead end (`dead-end`), a scene that only leads
+  back to itself (`loop`), and a start scene with no choices (`at-once`), `bot-0` on at a limit of 10. Each run's
+  answers, outcome and last scene, and each report's endings, defeats, failures and unvisited scenes. 181 rows.
+
+### What was built
+
+```kotlin
+// bot (adapters/input/bot, common)
+class RandomBot(startRun: StartRun, answerDecision: AnswerDecision, replayRun: ReplayRun, limit: Int) {
+    fun test(adventure: PluginId, runs: Int): Tested        // runs >= 1, limit >= 0
+}
+class NumberedSeeds(prefix: String) : SeedSource            // "$prefix-0", "$prefix-1", …
+sealed interface Tested { class Reported(report: Report); class Refused(issues: List<Issue>) }
+class Report(runs: List<BotRun>, scenes: List<Scene.Id>) {  // internal constructor
+    val runs; val failures: List<BotRun>; val endings: Map<Scene.Id?, Int>; val defeats: Int; val unvisited: List<Scene.Id>
+}
+data class BotRun(seed: Seed, inputs: List<Input>, outcome: Outcome)   // internal constructor
+sealed interface Outcome {
+    val failed: Boolean
+    sealed interface Played : Outcome { val scene: Scene.Id?; val visited: Set<Scene.Id> }
+    data class Ended(reason: EndReason, scene, visited, replay: Replay) : Played   // an ending or a defeat
+    { sealed interface Replay { Same; Diverged; Refused(said) } }
+    data class DeadEnd(scene, visited) : Played
+    data class TooLong(scene, visited) : Played
+    data class Broke(said: String) : Outcome
+}
+
+// application.port.input.play
+interface Session { …; val standsIn: Scene.Id?; val visited: Set<Scene.Id>; val scenes: List<Scene.Id> }
+// story.adventure: Adventure.sceneIds; run.state: Game.sceneIds
+```
+
+How a run is played, as the old bot plays it:
+
+1. `StartRun(adventure, no settings)`; the session's seed is the run's. The bot's dice are `SeededDice` from
+   `RngState.fromSeed("$seed:bot")`, new for each run, so its picks never touch the run's own dice.
+2. While a decision waits and fewer than `limit` have been answered: the option at `dice.below(options.size)` among
+   the decision's options in the order offered, one draw a decision, a decision of one option too, answered through
+   `AnswerDecision`.
+3. Where it stopped: no end yet (a decision still waits) is `TooLong`; a dead end is `DeadEnd`; neither is played
+   again. An ending or a defeat is played again through `ReplayRun`, and the session it gives compared whole with the
+   bot's own: `Same`, `Diverged`, or `Refused` in the words of the `IllegalArgumentException` it threw.
+4. An answer refused (`Answered.Refused`, in `Step.Refused.said`) or one the rules cannot play (an
+   `IllegalArgumentException`, in its message) is `Broke`.
+5. The report: failures are every run but an ending or a defeat that played the same; endings count the scene each
+   played run stopped in, in the order first stopped in, none for a run stopped before any scene; defeats count every
+   defeat, played the same again or not; unvisited are the adventure's scenes, in its order, that no played run
+   entered. A run that broke counts for neither endings nor visits, as in the old bot, where it threw before either.
+
+### Architecture changes
+
+- New module `adapters/input/bot`, package `bot`, `api` on `application`. It reads `application.port.input.content`,
+  `.play` and `application.port.output` (`SeedSource`, which `NumberedSeeds` implements), never `application.usecase`;
+  `check` holds it to that. `domains` names it "The random bot"; class view `bot` (section 5.7 of `architecture.md`).
+- `application.port.input.play`, `application.usecase` and `run.state` now read `story.scene` (`Scene.Id`).
+- `fixtures/system-d6-files`' tests depend on the bot (a dashed arrow) and read `kotlin/testing/bot`.
+- `architecture.md`: the bot built in sections 1 to 4 and 6, its package table in 3.6, section 5.7; the module graph's
+  solid arrows are twenty-three.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **The scenes are `Session`'s, not `Table`'s.** The plan names `Table.scenes`, but the bot holds only the sessions
+   `StartRun` gives, never a `Table`, so a `Table.scenes` would have no reader. `Session.scenes` is the adventure's
+   scenes in its order (a `List`, since the old report lists the unvisited in the adventure's order; `ReportTest`
+   reverses and drops it). `Session.scene` was already the scene's text, so its id is `standsIn`. `visited` is a
+   `Set`: only membership is read.
+2. **The bot reads the kernel's dice.** A driving adapter reads the application's ports alone, and the types they are
+   written in; the bot also builds `SeededDice` from `RngState.fromSeed`, its own dice, which no port gives and which
+   must draw as the run's dice draw (the old bot's are the engine's `createDice(rngFromSeed(…))`). A second sfc32 in
+   the adapter would be the same code twice. Recorded here and in `architecture.md` 3.6 as the one exception.
+3. **Picking**: the old bot draws among the options left after three filters: `rest:` options (it never rests
+   unless asked), the scene's actions from the sheet, and hidden options of a tactical decision. None can occur in
+   Kotlin yet: the story has no rests or scene actions (S10, D22, D23) and `Option` no `hidden` (14.5), and d6 has
+   none. They change the count handed to `below`, so they are draw-order behaviour: the D&D notes below carry them.
+4. **The old "has no options" error** cannot happen: a `Decision` holds at least one option.
+5. **Seeds.** `NumberedSeeds` is handed to `StartRunService` by whoever wires the bot (31), which must give each
+   adventure a fresh one: the old bot numbers each adventure's runs from `-0`. Its prefix has no default; the old
+   command line's `bot`, and its empty `--seed-prefix=` read as `bot`, are 31's. A seed is taken only once the
+   adventure opens (slice 22), so the bot's seeds are the old bot's run for run.
+6. **An adventure that cannot be opened** has no counterpart in the old bot, which is handed a run already loaded:
+   `Tested.Refused(issues)`, the first refusal's, and no report.
+7. **Every run is started before any is played.** The seeds are taken in the same order, so nothing differs unless a
+   start throws, which escapes (below).
+8. **No setting is chosen.** d6 declares none, and the old bot's `--difficulty` is the D&D track's to bring with
+   31's command line; `StartRun` takes the settings, so adding them is a parameter.
+9. **A run still waiting is too long whether or not the story ended**: a session waits on a decision only while its
+   story goes on, so `TooLong` is "no end", which is the old `pending || ended === null`.
+10. **The words of a failure** (`deadEnd at scene …`, `tooLong at scene …`, `Replay diverged`) are the command line's
+    to print (31); the domain gives the outcome typed. `BotRuns.kt` in the tests writes them for the comparison.
+11. **A defeat is shown with fakes only**: d6 never defeats the party, so no recorded run ends in defeat.
+
+### Deliberate differences from the old engine
+
+None reaches a black-box screen, so `differences.json` and `blackbox.md` are unchanged.
+
+- **What is caught.** The old bot turns anything thrown while a run is played or played again into a failure in its
+  message. This one catches `IllegalArgumentException` only, the rules refusing (the convention `ReplayRun` states
+  and `Game.resume` keeps); anything else is a fault and escapes. A start that throws escapes too: its seed is
+  `StartRun`'s, so the bot could not name the run.
+- **A run that broke keeps what was put in before it broke**, where the old one reports no inputs (they were set only
+  once `playRun` returned): the seed and those inputs reproduce the break.
+- **A bot plays at least one run and answers no fewer than none** (`require`); the old one reports nothing played and
+  every scene unvisited for zero runs.
+- **Endings are kept in the order a run first stopped in a scene.** The old report is a JavaScript object, which puts
+  a scene whose slug is a whole number (`10`) before the rest; no shipped scene is one.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `Adventure.sceneIds` | `Game.sceneIds` | `AdventureScenesTest` |
+| `Game.sceneIds` | `BoundSession.scenes` | `GameScenesTest` |
+| `Session.standsIn`, `visited`, `scenes` | `RandomBot` | `SessionScenesTest`, `StoppingTest`, `RandomBotOnD6Test` |
+| `RandomBot`, `test`, `limit` | the composition root (31) | every test of the module, `RandomBotOnD6Test` |
+| `NumberedSeeds` | the composition root (31), handed to `StartRunService` | `NumberedSeedsTest`, `TestingAnAdventureTest` |
+| `Tested` and its two | the composition root (31) | `TestingAnAdventureTest` |
+| `Report` and its five | the composition root (31), which prints them | `ReportTest`, `RandomBotOnD6Test` |
+| `BotRun`, `Outcome` and its parts, `failed` | `Report`; the composition root (31) | `StoppingTest`, `FailingTest`, `OutcomeTest` |
+
+### Tests
+
+| File | Tests |
+|---|---|
+| `NumberedSeedsTest` | numbered from 0 after the prefix and a dash; another prefix numbers its own from 0; an empty prefix gives `-0`, never an empty seed |
+| `PickingTest` | a line of forks of 3, 5, 2 and 7 options answered for `bot-0` to `bot-2` as the old bot's dice draw; the same forks offered reversed and rotated; one option fewer changes the draw; a decision of one option still draws (`oracle-picks.out`) |
+| `StoppingTest` | the ending, played again the same; too long at a limit one short of the ending, at a limit of none, and on a loop; a story that ends at its start ends at any limit; a defeat ends and is played again; a dead end is not played again (a replay that would be refused shows it) |
+| `FailingTest` | played again elsewhere: diverged; played again refused, in its words, and in none; anything else thrown by the replay escapes; an answer refused breaks the run with the inputs before it; an answer the rules cannot play, in its words and in none; anything else thrown by an answer escapes |
+| `OutcomeTest` | a dead end is no way for a run to end; only an ending or a defeat played the same did not fail |
+| `ReportTest` | failures in the order played (as played, reversed, two dropped); endings counted in the order first stopped in, none for a run before any scene (three orders); defeats, played the same or not; the unvisited in the adventure's order (as listed, reversed, one dropped); unvisited until a run enters, a broken run entering none |
+| `TestingAnAdventureTest` | each run from the next seed, the adventure asked for, no setting; a scene no way leads to unvisited after every run; a refused adventure's issues as told (reversed, dropped); the limit and the runs refused below their least |
+| `AdventureScenesTest`, `GameScenesTest`, `SessionScenesTest` | the scenes in the adventure's order (as listed, reversed, reordered, one dropped); where a run stands and what it entered: in fog, a scene come back to, an ended run |
+| `RandomBotOnD6Test` | every recorded row of `kotlin/testing/bot/d6.tsv`: each run's answers, outcome and last scene, and each report, for the goblin ambush and the haunted house (seeds `bot-0` to `bot-39` at 300; `bot-0` to `bot-9` at 0, 1 and 2; `night-0` to `night-9`), the dead end, the loop, and an adventure that ends at its start; and that the recording holds every group |
+
+The fakes, each in its own file: a `Walk` is a `Session` along a made-up `Trail` of forks and ends; `OpensTrail` and
+`OpensNothing` are `StartRun`s; `Answering`, `AnswersRefused` and `AnswersThrowing` are `AnswerDecision`s;
+`ReplaysTheSame`, `ReplaysElsewhere` and `ReplaysThrowing` are `ReplayRun`s.
+
+**The fidelity, on d6**: for every seed recorded, the Kotlin bot's answers, the outcome (ended, stuck: dead end or
+too long, failed) and the scene it stopped in are the old bot's, and so is each report: endings in the same order,
+defeats, failures with their words, unvisited scenes. The seeds line up because the run's dice and the bot's are the
+same generator seeded the same way (`$seed:play`, `$seed:bot`), and the play dice's rolls were already the old
+engine's (slices 17 to 21, 27). No run of d6 is a defeat, breaks, or fails its replay: those outcomes are the fakes'.
+
+Kernel 219, story 211 (210), run 255 (254), application 121 (117), adapters/output/content-yaml 169,
+adapters/output/save-json 43, adapters/input/bot 34 (new), fixtures/system-d6 22, fixtures/system-d6-files 72 (66),
+tools/architecture 38. Test files are under 145 lines.
+
+### Mutation pass
+
+One mutant at a time in two copies of the worktree under the scratchpad (`slice30/clone`, `clone-b`), never in the
+worktree, `nice -n 15 gtimeout 10m` each: the bot's `jvmTest` and `RandomBotOnD6Test`, with the story's, the run's and
+the application's `jvmTest` for the scenes. Runner `mut.py`, list `gen.py` (`muts-a.json`, `muts-b.json`), verdicts
+with the killing tests in `muts-a.out` and `muts-b.out`; `muts-c` for `D6Files`.
+
+**69 mutants: 68 killed, 1 equivalent.** All 68 were killed in the first run.
+
+- `RandomBot` 30: the dice seeded without `:bot`, or with the run's own `:play`; one dice shared by every run; the
+  option drawn from the end, the first always, or by `roll`; the limit one more or one less; every exception caught,
+  for an answer or a replay; the words of a refusal or a throw dropped, or `null` written for none; a broken run's
+  inputs dropped; a dead end read as too long and the reverse; the replay's comparison inverted or skipped; the runs'
+  and the limit's least moved; no scenes for the report; the outcome read off the start, or the start's inputs kept;
+  a setting chosen; another adventure started; the refusal's issues dropped. Killed by `PickingTest`, `StoppingTest`,
+  `FailingTest`, `TestingAnAdventureTest` and `RandomBotOnD6Test`.
+- `Report` 14: the failures inverted, reversed or all; endings reversed, of endings only, of fine runs only, without
+  none; defeats of any end, or of those played the same only; unvisited all, inverted, of fine runs only, of the
+  scenes stood in only, sorted. Killed by `ReportTest` and `RandomBotOnD6Test`.
+- `Outcome` 6: the dead end let in as an end; `failed` for a refused replay, for any replay, for a dead end, too long
+  and broke. Killed by `OutcomeTest` and `RandomBotOnD6Test`.
+- `NumberedSeeds` 4: from 1, no dash, no count, the prefix ignored. Killed by `NumberedSeedsTest`.
+- `BoundSession` 7, `Game` 3, `Adventure` 4: where the run stands none or the first scene visited; the visits none,
+  the scene stood in only, those visited twice; the scenes none or those visited; the adventure's scenes reversed,
+  none, the first or the last dropped, sorted. Killed by `SessionScenesTest`, `GameScenesTest`,
+  `AdventureScenesTest`.
+- **Lived, equivalent**: `d-plays-as-id`, `D6Files` reading `playsAs` as a content id again: a `playsAs` reaches
+  `D6Files` only filled, which the content reader has found by that name, or as no text, which both refuse alike
+  (slice 27's validator round).
+
+Not mutated: `Session` (an interface), `BotRun` and `Tested` (data with nothing to get wrong but what the tests
+above compare), and the test fixtures.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 31 | The command line and its `main`: for each adventure (all listed, or the one named), a `RandomBot` over `StartRunService(content, NumberedSeeds(prefix))` with a fresh `NumberedSeeds` for each adventure, `AnswerDecisionService` and `ReplayRunService`; runs 500 unless given, a limit of 5,000 decisions, `--seed-prefix=<prefix>`, `bot` when none or empty. It prints, as the old one: `<adventure>: <runs> runs`, `Final scenes: {"scene":count,…}` (none as `none`), `Party defeats: <n>`, `Unvisited scenes: a, b` or `none`, `Failures: <n>`, then at most five failures, `<seed>: <problem>` with `Inputs: <json>`, the problem `deadEnd at scene <id>`, `tooLong at scene <id>`, `Replay diverged`, or the words said; exit code 1 when any run failed. A refused adventure prints its issues. Section 31's test "the bot plays the packs to an ending" is `RandomBotOnD6Test`'s. |
+| Later | `--difficulty` (a setting chosen for every run; d6 has none), `--check` and its defeat bands, `--smart`, `--rests`, `--avoid-endings`: the D&D track's (D30). |
+
+### For the D&D track, when it merges this
+
+- **The smart bot answers a tactical decision with the system's policy**: `decidePolicy(decision, state, the bot's
+  dice, content)`, with the bot's own dice, so its tactics draw where the random picks would. The bot calls use cases
+  only, so it needs a use case or a `Session` member that answers "what would the system play here", and whether a
+  decision is tactical (the old `system.tactical(pending)`).
+- **What the random bot leaves out of the draw**: the old bot draws among the options left once it drops rest options
+  (`rest:`), the scene's actions on a scene's decision (the sheet's potions and gear), and a tactical decision's
+  hidden options. Each changes the count handed to `below`, so each is draw-order behaviour, and the session must say
+  which options they are, typed, not by an id's prefix (`Option.hidden`, rests and scene actions are 14.5's, S10,
+  D22, D23). With `--rests` the bot takes the last rest offered, before any draw.
+- **`--avoid-endings`** drops the choices that `wouldEnd` says surely end the adventure while another is left, on a
+  scene's decision visited at most 20 times; trying a choice sees the dice the real one would. It needs the
+  `wouldEnd` reading the UI's `endsEarly` member brings (14.4).
+- **A defeat** is counted by the report and never reached by d6: the D&D bot runs are its first real readers.

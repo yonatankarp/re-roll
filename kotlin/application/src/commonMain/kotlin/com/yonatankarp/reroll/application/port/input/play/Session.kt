@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.EndReason
 
 /**
@@ -30,6 +31,15 @@ interface Session {
 
     /** What the scene the story stands in reads as now, or none before it has come to one. */
     val scene: String?
+
+    /** The scene the story stands in, or none before it has come to one. */
+    val standsIn: Scene.Id?
+
+    /** Every scene the run has entered, once each. */
+    val visited: Set<Scene.Id>
+
+    /** Every scene of the adventure, in the order the adventure lists them. */
+    val scenes: List<Scene.Id>
 
     /** The text of each scene the last input led into, in order, as each read the moment it was entered. */
     val told: List<String>

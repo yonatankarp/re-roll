@@ -28,6 +28,7 @@ import com.yonatankarp.reroll.run.turn.Step
 import com.yonatankarp.reroll.run.turn.pending
 import com.yonatankarp.reroll.run.turn.sceneText
 import com.yonatankarp.reroll.run.turn.step
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.EndReason
 
 /**
@@ -70,6 +71,12 @@ internal data class BoundSession<
     override val ended: EndReason? get() = state.story.ended
 
     override val scene: String? get() = game.sceneText(state)
+
+    override val standsIn: Scene.Id? get() = state.story.scene
+
+    override val visited: Set<Scene.Id> get() = state.story.visits.keys
+
+    override val scenes: List<Scene.Id> get() = game.sceneIds
 
     override fun answer(option: Option.Id): Answered {
         val decision = pending ?: return Answered.Refused(Step.Refused.NothingWaiting)

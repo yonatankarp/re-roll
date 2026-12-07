@@ -1,0 +1,186 @@
+# The random bot's runs as recorded: the d6 packs as they ship, and three small adventures, dead-end,
+# loop and at-once (the d6-files tests write them). Tab-separated. A run: run, adventure, limit, seed, outcome, the scene it
+# stopped in, its answers. A report of the runs above it: report, adventure, limit, seed prefix, runs, the scenes runs
+# stopped in with how many, defeats, failures, the scenes no run entered. How they were recorded: engine-slices.md,
+# section 38.
+run	goblin-ambush	300	bot-0	ending	village	1
+run	goblin-ambush	300	bot-1	ending	village	1
+run	goblin-ambush	300	bot-2	ending	village	1
+run	goblin-ambush	300	bot-3	ending	safe-road	0 0
+run	goblin-ambush	300	bot-4	ending	safe-road	0 takeTime spendLuck 0
+run	goblin-ambush	300	bot-5	ending	safe-road	0 0
+run	goblin-ambush	300	bot-6	ending	village	1
+run	goblin-ambush	300	bot-7	ending	village	1
+run	goblin-ambush	300	bot-8	ending	village	1
+run	goblin-ambush	300	bot-9	ending	village	1
+run	goblin-ambush	300	bot-10	ending	village	1
+run	goblin-ambush	300	bot-11	ending	safe-road	0 0
+run	goblin-ambush	300	bot-12	ending	village	1
+run	goblin-ambush	300	bot-13	ending	village	1
+run	goblin-ambush	300	bot-14	ending	village	1
+run	goblin-ambush	300	bot-15	ending	village	1
+run	goblin-ambush	300	bot-16	ending	village	1
+run	goblin-ambush	300	bot-17	ending	village	1
+run	goblin-ambush	300	bot-18	ending	village	1
+run	goblin-ambush	300	bot-19	ending	safe-road	0 0
+run	goblin-ambush	300	bot-20	ending	village	1
+run	goblin-ambush	300	bot-21	ending	safe-road	0 0
+run	goblin-ambush	300	bot-22	ending	safe-road	0 0
+run	goblin-ambush	300	bot-23	ending	village	1
+run	goblin-ambush	300	bot-24	ending	village	1
+run	goblin-ambush	300	bot-25	ending	safe-road	0 spendLuck 0
+run	goblin-ambush	300	bot-26	ending	safe-road	0 0
+run	goblin-ambush	300	bot-27	ending	safe-road	0 takeTime 0
+run	goblin-ambush	300	bot-28	ending	village	1
+run	goblin-ambush	300	bot-29	ending	village	1
+run	goblin-ambush	300	bot-30	ending	safe-road	0 0
+run	goblin-ambush	300	bot-31	ending	safe-road	0 takeTime 0
+run	goblin-ambush	300	bot-32	ending	village	1
+run	goblin-ambush	300	bot-33	ending	safe-road	0 spendLuck 0
+run	goblin-ambush	300	bot-34	ending	safe-road	0 takeTime takeTime takeTime spendLuck 0
+run	goblin-ambush	300	bot-35	ending	village	1
+run	goblin-ambush	300	bot-36	ending	village	1
+run	goblin-ambush	300	bot-37	ending	safe-road	0 takeTime 0
+run	goblin-ambush	300	bot-38	ending	safe-road	0 0
+run	goblin-ambush	300	bot-39	ending	village	1
+report	goblin-ambush	300	bot	40	{"village":24,"safe-road":16}	0		
+run	goblin-ambush	0	bot-0	tooLong	road	
+run	goblin-ambush	0	bot-1	tooLong	road	
+run	goblin-ambush	0	bot-2	tooLong	road	
+run	goblin-ambush	0	bot-3	tooLong	road	
+run	goblin-ambush	0	bot-4	tooLong	road	
+run	goblin-ambush	0	bot-5	tooLong	road	
+run	goblin-ambush	0	bot-6	tooLong	road	
+run	goblin-ambush	0	bot-7	tooLong	road	
+run	goblin-ambush	0	bot-8	tooLong	road	
+run	goblin-ambush	0	bot-9	tooLong	road	
+report	goblin-ambush	0	bot	10	{"road":10}	0	bot-0: tooLong at scene road; bot-1: tooLong at scene road; bot-2: tooLong at scene road; bot-3: tooLong at scene road; bot-4: tooLong at scene road; bot-5: tooLong at scene road; bot-6: tooLong at scene road; bot-7: tooLong at scene road; bot-8: tooLong at scene road; bot-9: tooLong at scene road	fight village safe-road
+run	goblin-ambush	1	bot-0	ending	village	1
+run	goblin-ambush	1	bot-1	ending	village	1
+run	goblin-ambush	1	bot-2	ending	village	1
+run	goblin-ambush	1	bot-3	tooLong	fight	0
+run	goblin-ambush	1	bot-4	tooLong	road	0
+run	goblin-ambush	1	bot-5	tooLong	fight	0
+run	goblin-ambush	1	bot-6	ending	village	1
+run	goblin-ambush	1	bot-7	ending	village	1
+run	goblin-ambush	1	bot-8	ending	village	1
+run	goblin-ambush	1	bot-9	ending	village	1
+report	goblin-ambush	1	bot	10	{"village":7,"fight":2,"road":1}	0	bot-3: tooLong at scene fight; bot-4: tooLong at scene road; bot-5: tooLong at scene fight	safe-road
+run	goblin-ambush	2	bot-0	ending	village	1
+run	goblin-ambush	2	bot-1	ending	village	1
+run	goblin-ambush	2	bot-2	ending	village	1
+run	goblin-ambush	2	bot-3	ending	safe-road	0 0
+run	goblin-ambush	2	bot-4	tooLong	road	0 takeTime
+run	goblin-ambush	2	bot-5	ending	safe-road	0 0
+run	goblin-ambush	2	bot-6	ending	village	1
+run	goblin-ambush	2	bot-7	ending	village	1
+run	goblin-ambush	2	bot-8	ending	village	1
+run	goblin-ambush	2	bot-9	ending	village	1
+report	goblin-ambush	2	bot	10	{"village":7,"safe-road":2,"road":1}	0	bot-4: tooLong at scene road	
+run	goblin-ambush	300	night-0	ending	safe-road	0 0
+run	goblin-ambush	300	night-1	ending	village	1
+run	goblin-ambush	300	night-2	ending	village	1
+run	goblin-ambush	300	night-3	ending	safe-road	0 spendLuck takeTime spendLuck 0
+run	goblin-ambush	300	night-4	ending	safe-road	0 takeTime 0
+run	goblin-ambush	300	night-5	ending	village	1
+run	goblin-ambush	300	night-6	ending	safe-road	0 0
+run	goblin-ambush	300	night-7	ending	safe-road	0 takeTime 0
+run	goblin-ambush	300	night-8	ending	village	1
+run	goblin-ambush	300	night-9	ending	safe-road	0 spendLuck 0
+report	goblin-ambush	300	night	10	{"safe-road":6,"village":4}	0		
+run	haunted-house	300	bot-0	ending	escape	1 0
+run	haunted-house	300	bot-1	ending	escape	1 0
+run	haunted-house	300	bot-2	ending	doors-seal	1 0
+run	haunted-house	300	bot-3	ending	doors-seal	0 0 0
+run	haunted-house	300	bot-4	ending	doors-seal	0 0
+run	haunted-house	300	bot-5	ending	escape	0 0
+run	haunted-house	300	bot-6	ending	escape	1 0
+run	haunted-house	300	bot-7	ending	doors-seal	1 0
+run	haunted-house	300	bot-8	ending	doors-seal	1 0
+run	haunted-house	300	bot-9	ending	escape	1 0
+run	haunted-house	300	bot-10	ending	escape	1 0
+run	haunted-house	300	bot-11	ending	escape	0 0
+run	haunted-house	300	bot-12	ending	doors-seal	1 0
+run	haunted-house	300	bot-13	ending	escape	1 0
+run	haunted-house	300	bot-14	ending	doors-seal	1 0
+run	haunted-house	300	bot-15	ending	escape	1 0
+run	haunted-house	300	bot-16	ending	doors-seal	1 0
+run	haunted-house	300	bot-17	ending	escape	1 0
+run	haunted-house	300	bot-18	ending	escape	1 0
+run	haunted-house	300	bot-19	ending	escape	0 0 0
+run	haunted-house	300	bot-20	ending	escape	1 0
+run	haunted-house	300	bot-21	ending	escape	0 0 0
+run	haunted-house	300	bot-22	ending	doors-seal	0 0 0
+run	haunted-house	300	bot-23	ending	doors-seal	1 0
+run	haunted-house	300	bot-24	ending	doors-seal	1 0
+run	haunted-house	300	bot-25	ending	escape	0 0 0
+run	haunted-house	300	bot-26	ending	escape	0 0 0
+run	haunted-house	300	bot-27	ending	escape	0 0 0
+run	haunted-house	300	bot-28	ending	doors-seal	1 0
+run	haunted-house	300	bot-29	ending	doors-seal	1 0
+run	haunted-house	300	bot-30	ending	escape	0 0 0
+run	haunted-house	300	bot-31	ending	doors-seal	0 0
+run	haunted-house	300	bot-32	ending	escape	1 0
+run	haunted-house	300	bot-33	ending	escape	0 0 0
+run	haunted-house	300	bot-34	ending	doors-seal	0 0
+run	haunted-house	300	bot-35	ending	escape	1 0
+run	haunted-house	300	bot-36	ending	doors-seal	1 0
+run	haunted-house	300	bot-37	ending	doors-seal	0 0 0
+run	haunted-house	300	bot-38	ending	escape	0 0 0
+run	haunted-house	300	bot-39	ending	doors-seal	1 0
+report	haunted-house	300	bot	40	{"escape":22,"doors-seal":18}	0		
+run	haunted-house	0	bot-0	tooLong	hallway	
+run	haunted-house	0	bot-1	tooLong	hallway	
+run	haunted-house	0	bot-2	tooLong	hallway	
+run	haunted-house	0	bot-3	tooLong	hallway	
+run	haunted-house	0	bot-4	tooLong	hallway	
+run	haunted-house	0	bot-5	tooLong	hallway	
+run	haunted-house	0	bot-6	tooLong	hallway	
+run	haunted-house	0	bot-7	tooLong	hallway	
+run	haunted-house	0	bot-8	tooLong	hallway	
+run	haunted-house	0	bot-9	tooLong	hallway	
+report	haunted-house	0	bot	10	{"hallway":10}	0	bot-0: tooLong at scene hallway; bot-1: tooLong at scene hallway; bot-2: tooLong at scene hallway; bot-3: tooLong at scene hallway; bot-4: tooLong at scene hallway; bot-5: tooLong at scene hallway; bot-6: tooLong at scene hallway; bot-7: tooLong at scene hallway; bot-8: tooLong at scene hallway; bot-9: tooLong at scene hallway	cellar-door footsteps-above doors-seal escape
+run	haunted-house	1	bot-0	tooLong	cellar-door	1
+run	haunted-house	1	bot-1	tooLong	cellar-door	1
+run	haunted-house	1	bot-2	tooLong	cellar-door	1
+run	haunted-house	1	bot-3	tooLong	footsteps-above	0
+run	haunted-house	1	bot-4	tooLong	cellar-door	0
+run	haunted-house	1	bot-5	tooLong	cellar-door	0
+run	haunted-house	1	bot-6	tooLong	cellar-door	1
+run	haunted-house	1	bot-7	tooLong	cellar-door	1
+run	haunted-house	1	bot-8	tooLong	cellar-door	1
+run	haunted-house	1	bot-9	tooLong	cellar-door	1
+report	haunted-house	1	bot	10	{"cellar-door":9,"footsteps-above":1}	0	bot-0: tooLong at scene cellar-door; bot-1: tooLong at scene cellar-door; bot-2: tooLong at scene cellar-door; bot-3: tooLong at scene footsteps-above; bot-4: tooLong at scene cellar-door; bot-5: tooLong at scene cellar-door; bot-6: tooLong at scene cellar-door; bot-7: tooLong at scene cellar-door; bot-8: tooLong at scene cellar-door; bot-9: tooLong at scene cellar-door	doors-seal escape
+run	haunted-house	2	bot-0	ending	escape	1 0
+run	haunted-house	2	bot-1	ending	escape	1 0
+run	haunted-house	2	bot-2	ending	doors-seal	1 0
+run	haunted-house	2	bot-3	tooLong	cellar-door	0 0
+run	haunted-house	2	bot-4	ending	doors-seal	0 0
+run	haunted-house	2	bot-5	ending	escape	0 0
+run	haunted-house	2	bot-6	ending	escape	1 0
+run	haunted-house	2	bot-7	ending	doors-seal	1 0
+run	haunted-house	2	bot-8	ending	doors-seal	1 0
+run	haunted-house	2	bot-9	ending	escape	1 0
+report	haunted-house	2	bot	10	{"escape":5,"doors-seal":4,"cellar-door":1}	0	bot-3: tooLong at scene cellar-door	
+run	haunted-house	300	night-0	ending	doors-seal	0 0 0
+run	haunted-house	300	night-1	ending	doors-seal	1 0
+run	haunted-house	300	night-2	ending	escape	1 0
+run	haunted-house	300	night-3	ending	doors-seal	0 0
+run	haunted-house	300	night-4	ending	doors-seal	0 0 0
+run	haunted-house	300	night-5	ending	escape	1 0
+run	haunted-house	300	night-6	ending	escape	0 0 0
+run	haunted-house	300	night-7	ending	escape	0 0 0
+run	haunted-house	300	night-8	ending	escape	1 0
+run	haunted-house	300	night-9	ending	doors-seal	0 0 0
+report	haunted-house	300	night	10	{"doors-seal":5,"escape":5}	0		
+run	dead-end	10	bot-0	deadEnd	stuck	0
+run	dead-end	10	bot-1	deadEnd	stuck	0
+run	dead-end	10	bot-2	deadEnd	stuck	0
+report	dead-end	10	bot	3	{"stuck":3}	0	bot-0: deadEnd at scene stuck; bot-1: deadEnd at scene stuck; bot-2: deadEnd at scene stuck	end
+run	loop	10	bot-0	tooLong	start	0 0 0 0 0 0 0 0 0 0
+run	loop	10	bot-1	tooLong	start	0 0 0 0 0 0 0 0 0 0
+run	loop	10	bot-2	tooLong	start	0 0 0 0 0 0 0 0 0 0
+report	loop	10	bot	3	{"start":3}	0	bot-0: tooLong at scene start; bot-1: tooLong at scene start; bot-2: tooLong at scene start	end
+run	at-once	10	bot-0	ending	start	
+run	at-once	10	bot-1	ending	start	
+report	at-once	10	bot	2	{"start":2}	0		
