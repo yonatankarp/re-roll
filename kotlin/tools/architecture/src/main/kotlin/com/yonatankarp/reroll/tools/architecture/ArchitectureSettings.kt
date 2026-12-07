@@ -115,6 +115,7 @@ val architectureSettings = Settings(
         "adapters/input/bot" to "The random bot",
         "adapters/input/blackbox" to "The black box: a case's commands played",
         "app/headless" to "The headless game: d6 wired, the bot's command line",
+        "plugins/dnd" to "The D&D 5.5e rule system",
         "fixtures/system-d6" to "The d6 rule system for tests",
         "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
     ),

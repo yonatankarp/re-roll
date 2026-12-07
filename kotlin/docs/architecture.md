@@ -11,10 +11,10 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 - In the diagrams a planned box has a dashed border and the word *planned*; a planned arrow is dashed. Every box says
   its name, its kind and what it is for.
 - The plans: [`engine-slices.md`](engine-slices.md) (the engine track; section 14 from slice 9 on) and
-  [`dnd-slices.md`][dnd] (the D&D track; on `claude/kotlin-dnd` until that track merges). The rules every slice
+  [`dnd-slices.md`][dnd] (the D&D track). The rules every slice
   follows: [`kotlin/CLAUDE.md`](../CLAUDE.md).
 
-[dnd]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md
+[dnd]: dnd-slices.md
 [s14]: engine-slices.md#14-slices-9-onward-re-cut-by-layer-to-milestone-a
 [s141]: engine-slices.md#141-where-the-type-parameters-are-bound
 [s142]: engine-slices.md#142-seam-changes-s1-to-s12
@@ -39,11 +39,11 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [p30]: engine-slices.md#30-adaptersbot-the-random-bot
 [p31]: engine-slices.md#31-appheadless-wiring-milestone-a
 [bb]: blackbox.md
-[dseam]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#2-seam-fit
-[dseam2]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#22-proposed-seam-changes-for-the-engine-track
-[dslices]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#3-slices
-[dphase3]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#phase-3-the-system-needs-seam-changes-s1-to-s5-s6-before-d20
-[dyaml]: https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#52-what-the-later-yaml-adapter-must-provide-not-designed-here
+[dseam]: dnd-slices.md#2-seam-fit
+[dseam2]: dnd-slices.md#22-proposed-seam-changes-for-the-engine-track
+[dslices]: dnd-slices.md#3-slices
+[dphase3]: dnd-slices.md#phase-3-the-system-needs-seam-changes-s1-to-s5-s6-before-d20
+[dyaml]: dnd-slices.md#52-what-the-later-yaml-adapter-must-provide-not-designed-here
 
 ## 1. Context (C4 level 1)
 
@@ -102,7 +102,7 @@ flowchart TB
 | Headless game and bot | built: the bot (slice 30, `adapters/input/bot`: `RandomBot`) and its command line (slice 31, `BotCommandLine`), wired for d6 by `app/headless` with its `NumberedSeeds`, whose `main` is `./gradlew :app:headless:bot`; a harness that never ships. Milestone A reached (slice 31) | [30][p30], [31][p31] |
 | Black-box runner | built (slice 31): a JVM test of `app/headless` that plays each d6 case through `adapters/input/blackbox`'s `BlackBox` and compares every screen; D30 runs the D&D `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
-| Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`) | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat` | [28][p28] |
 
@@ -132,7 +132,7 @@ flowchart BT
         dndyaml["D&D file adapter<br/>module · planned, name open<br/>D&D entries and adventure parts from YAML"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
-        dnd["plugins/dnd<br/>module · built on claude/kotlin-dnd-rules<br/>the D&D 5.5e rule system"]
+        dnd["plugins/dnd<br/>module · built<br/>the D&D 5.5e rule system"]
     end
     subgraph layer_fixtures["Fixtures (test-only rule systems)"]
         d6["fixtures/system-d6<br/>module · built<br/>a small rule system for tests"]
@@ -200,7 +200,7 @@ flowchart BT
     class ui,dndyaml,desktop planned
 ```
 
-The forty-one solid arrows are the built module edges (section 3.7), `plugins/dnd`'s on its own branch among them. No
+The forty-one solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
 adapter has an arrow to `application/usecase`: only the composition root depends on it, so the compiler keeps the
 adapters to the ports. The dashed `tests only` arrows are test
 dependencies in `domain/story`'s, `domain/run`'s, `application/usecase`'s, `adapters/output/content-yaml`'s and
@@ -214,7 +214,7 @@ play through `application/usecase`, its one dashed arrow.
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `fixtures/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
+| `plugins/dnd` | built at `e83597d`, D1 to D12, on `main` since `5765cab` (#235); does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application/port`, `application/usecase` | built in part: playing (slice 22) and saves (slice 23). `application/port` holds `application.port.input` (`play`, `content`, `save`) and `application.port.output`, `api` on `domain/run`; `application/usecase` holds `application.usecase`, `api` on `application/port`, and the tests of both. Two modules since slice 30's validator round, so that no adapter can depend on the use cases: the adapters depend on `application/port`, and only `app/` modules on `application/usecase`. `Session`'s `standsIn`, `visited` and `scenes` (slice 30) are built, for the bot's report; the session layer (Later) is not | [22][p22], [23][p23], [31][p31] |
 | `adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes; JVM file access. It depends on `domain/kernel`, `domain/story` and `application/port` | [24][p24], [25][p25], [26][p26] |
@@ -363,6 +363,58 @@ flowchart BT
             package_fixtures_d6_yaml["d6.yaml"]
         end
     end
+    subgraph layer_plugins["Plugins (rule systems)"]
+        subgraph module_plugins_dnd["The D&D 5.5e rule system — plugins/dnd"]
+            package_dnd_ability["ability"]
+            package_dnd_action["action"]
+            package_dnd_character["character"]
+            package_dnd_condition["condition"]
+            package_dnd_creature["creature"]
+            package_dnd_damage["damage"]
+            package_dnd_dice["dice"]
+            package_dnd_difficulty["difficulty"]
+            package_dnd_equipment["equipment"]
+            package_dnd_feature["feature"]
+            package_dnd_formula["formula"]
+            package_dnd_grid["grid"]
+            package_dnd_health["health"]
+            package_dnd_monster["monster"]
+            package_dnd_progression["progression"]
+            package_dnd_spellcasting["spellcasting"]
+            package_dnd_state["state"]
+            package_dnd_treasure["treasure"]
+            package_dnd_action --> package_dnd_damage
+            package_dnd_action --> package_dnd_spellcasting
+            package_dnd_character --> package_dnd_ability
+            package_dnd_character --> package_dnd_action
+            package_dnd_character --> package_dnd_dice
+            package_dnd_character --> package_dnd_equipment
+            package_dnd_character --> package_dnd_feature
+            package_dnd_character --> package_dnd_progression
+            package_dnd_character --> package_dnd_spellcasting
+            package_dnd_creature --> package_dnd_ability
+            package_dnd_creature --> package_dnd_action
+            package_dnd_creature --> package_dnd_formula
+            package_dnd_damage --> package_dnd_formula
+            package_dnd_equipment --> package_dnd_ability
+            package_dnd_equipment --> package_dnd_damage
+            package_dnd_equipment --> package_dnd_dice
+            package_dnd_equipment --> package_dnd_formula
+            package_dnd_formula --> package_dnd_ability
+            package_dnd_formula --> package_dnd_dice
+            package_dnd_monster --> package_dnd_ability
+            package_dnd_monster --> package_dnd_action
+            package_dnd_monster --> package_dnd_creature
+            package_dnd_spellcasting --> package_dnd_damage
+            package_dnd_spellcasting --> package_dnd_dice
+            package_dnd_spellcasting --> package_dnd_formula
+            package_dnd_spellcasting --> package_dnd_progression
+            package_dnd_state --> package_dnd_condition
+            package_dnd_state --> package_dnd_dice
+            package_dnd_state --> package_dnd_health
+            package_dnd_state --> package_dnd_treasure
+        end
+    end
     module_adapters_input_blackbox --> module_application_port
     module_adapters_input_blackbox --> module_domain_kernel
     module_adapters_input_blackbox --> module_domain_run
@@ -403,6 +455,7 @@ flowchart BT
     module_fixtures_system_d6_files --> module_adapters_output_save_json
     module_fixtures_system_d6_files --> module_domain_kernel
     module_fixtures_system_d6_files --> module_fixtures_system_d6
+    module_plugins_dnd --> module_domain_kernel
 ```
 <!-- end generated: components -->
 
@@ -514,7 +567,7 @@ Two packages, neither reading the other. `fixtures.d6.yaml`: `D6Files`, the one 
 (slice 28): `D6Json`, d6's `SystemJson`. It imports `fixtures.d6`, `json.save`, `kernel.actor`, `kernel.content`,
 `kernel.encounter` and `kernel.plugin`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, `9070256`)
+### 3.5 `plugins/dnd`: packages (built, `e83597d`)
 
 ```mermaid
 flowchart BT
@@ -569,7 +622,7 @@ flowchart BT
     dnd_state --> dnd_treasure
 ```
 
-What each D&D package imports from the kernel (built, `9070256`); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built, `e83597d`); packages not listed import nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|
@@ -730,7 +783,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/input/blackbox, adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files
+modules: adapters/input/blackbox, adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
 module: adapters/input/blackbox -> application/port
 module: adapters/input/blackbox -> domain/kernel
 module: adapters/input/blackbox -> domain/run
@@ -771,6 +824,7 @@ module: fixtures/system-d6-files -> adapters/output/content-yaml
 module: fixtures/system-d6-files -> adapters/output/save-json
 module: fixtures/system-d6-files -> domain/kernel
 module: fixtures/system-d6-files -> fixtures/system-d6
+module: plugins/dnd -> domain/kernel
 application.port.input.content -> application.port.input.play, kernel.content, kernel.decision, kernel.plugin,
                                   kernel.system
 application.port.input.play -> kernel.decision, kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene,
@@ -786,6 +840,20 @@ blackbox -> application.port.input.content, application.port.input.play, applica
             kernel.decision, kernel.plugin, kernel.system, run.start, story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
        run.start, run.turn, story.scene, story.state
+dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
+dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
+                 kernel.content
+dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
+dnd.damage -> dnd.formula
+dnd.dice -> kernel.dice
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
+dnd.feature -> kernel.content
+dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
+dnd.grid -> kernel.actor
+dnd.monster -> dnd.ability, dnd.action, dnd.creature
+dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
+dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
+             kernel.system
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
 fixtures.d6.json -> fixtures.d6, json.save, kernel.actor, kernel.content, kernel.encounter, kernel.plugin
@@ -830,33 +898,10 @@ yaml.content -> kernel.check, kernel.content, kernel.encounter, kernel.library, 
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
 yaml.run -> application.port.input.play, application.port.output, kernel.check, kernel.content, kernel.encounter,
             kernel.plugin, kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.content, yaml.plugin
-kernel.actor, kernel.dice, kernel.frame, kernel.version -> (none)
+dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure, kernel.actor, kernel.dice,
+kernel.frame, kernel.version -> (none)
 ```
 <!-- end generated: baseline -->
-
-`plugins/dnd` is not on this branch. Its edges, derived on `claude/kotlin-dnd-rules` at `9070256` with the same rule,
-until it merges and the block above takes it in:
-
-```text
-sha 9070256560711323f424480751e7050676558c2e (plugins/dnd)
-module: plugins/dnd -> domain/kernel
-dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
-dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
-                 kernel.content
-dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
-dnd.damage -> dnd.formula
-dnd.dice -> kernel.dice
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
-dnd.feature -> kernel.content
-dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
-dnd.grid -> kernel.actor
-dnd.monster -> dnd.ability, dnd.action, dnd.creature
-dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
-dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
-             kernel.system
-dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure -> (none)
-cycles: none (packages), none (modules)
-```
 
 ## 4. Ports and adapters
 
@@ -1031,6 +1076,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `fixtures/system-d6` | [`fixtures.d6`](classes/fixtures/system-d6/fixtures.d6.md) |
 | `fixtures/system-d6-files` | [`fixtures.d6.json`](classes/fixtures/system-d6-files/fixtures.d6.json.md), [`fixtures.d6.yaml`](classes/fixtures/system-d6-files/fixtures.d6.yaml.md) |
+| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
@@ -2616,7 +2662,7 @@ Open: the D&D file adapter ([D&D 5.2][dyaml]) is a module under `adapters/` that
 | `kotlin/settings.gradle.kts` | the track adding the module | one `include` line and its line in the header, in the slice that adds the module; merges keep both sides |
 | `kotlin/gradle/libs.versions.toml` | any track | the slice that first uses a library adds it (the YAML library in 24, the JSON one in 28); no version literal in a build file |
 | `engine-slices.md` | the engine track | each session writes under its own slice's section |
-| `dnd-slices.md` | the D&D track | the same; on `claude/kotlin-dnd` until it merges |
+| `dnd-slices.md` | the D&D track | the same |
 | `kotlin/CLAUDE.md` | either track, with the owner's say for a new rule | its own commit, so a merge conflict is small |
 | This document | the track whose slice changes a module, package, port or edge | in the same commit as that change: the hand-drawn parts by hand, the `generated` regions and `docs/classes` by `./gradlew :tools:architecture:generate`; `./gradlew check` fails when those differ from the code |
 
@@ -2651,7 +2697,7 @@ flowchart LR
 - The other Mac writes D&D slices D13 to D28 on `claude/kotlin-dnd-rules`, and nobody else writes them; it stops
   before D29 and D30, which need the engine's run loop. This Mac reviews and validates each slice, merges it into
   `claude/kotlin-dnd` and reconciles any conflict there. Tracker #237 marks D13 to D28 as claimed by the other Mac.
-- `claude/kotlin-dnd` reaches `main` through its own pull request (#235).
+- `claude/kotlin-dnd` reaches `main` through its own pull requests (#235 brought D1 to D12).
 
 ## 8. Open points
 

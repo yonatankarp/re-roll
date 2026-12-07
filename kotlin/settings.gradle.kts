@@ -101,6 +101,15 @@
 //                     through StartRun, AnswerDecision, SaveRun and LoadRun, each Played as the Screen the player then
 //                     sees with the Refusal met, Stopped where the contract has no refusal for what went wrong, or
 //                     Owed (listing and deleting saves, the session layer's). Depends on application/port.
+//   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
+//                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
+//                     equipment, spellcasting, feature, character, action, creature, monster, condition, treasure,
+//                     state. formula reads ability and dice; damage reads formula; equipment reads ability, dice,
+//                     damage and formula; spellcasting reads damage, dice, formula and progression; feature,
+//                     condition and treasure read nothing; character reads ability, action, dice, equipment, feature,
+//                     progression and spellcasting; action reads damage and spellcasting; creature reads ability,
+//                     action and formula; monster reads ability, action and creature; state reads condition, dice,
+//                     health and treasure. Depends on domain/kernel only.
 //   fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
 //                     tricks they play. Depends on domain/kernel only, as a plugin would.
@@ -119,7 +128,6 @@
 //                     drivers and fixtures/system-d6-files.
 //   adapters/input    To come: the Compose UI.
 // To come, in this order, each with the tests that prove it:
-//   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
 //   app/desktop       Compose Multiplatform UI, and the composition root of the game that ships.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
@@ -145,6 +153,7 @@ include(":adapters:output:content-yaml")
 include(":adapters:output:save-json")
 include(":adapters:input:bot")
 include(":adapters:input:blackbox")
+include(":plugins:dnd")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
 include(":app:headless")
