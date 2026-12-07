@@ -241,6 +241,15 @@ Where the plugin rules live (manifests, selection, replacements, the reference c
 [#241](https://github.com/yonatankarp/re-roll/issues/241): built in `domain/kernel` on the recommendation; the other
 choice is a `domain/library` module.
 
+**Plugins are content only** (the owner, 2026-12-07). A rule system is written by us in Kotlin and built into the app:
+the modules under `plugins/` (today `plugins/dnd`) and their adapters are part of the game, compiled with it, and the
+layer keeps its name. What an outsider adds is content: adventures, rules data, art and narration, in the plugin folders
+that `adapters/output/content-yaml` scans. Content may later be loaded at run time, for example from a server, through a
+content adapter of its own (a package index, a signature check, an offline cache and a check of the SDK range), behind
+the same `ContentSource` port. So the public, versioned surface for outsiders is the content format: the manifests, the
+SDK version range and the content schemas. It is not a Kotlin API. The rule-system seams (`GameSystem`, `SystemFiles`,
+`SystemRecords`, and the UI's views to come) stay internal, and may change with any slice.
+
 The built modules only, generated from the same import data as the baseline (section 3.7): each layer's boundary
 holds its modules, each module's boundary its packages and the edges between them, and one arrow joins each pair of
 modules that depend on each other. `kotlin/tools/architecture` names the layers and modules in its settings
