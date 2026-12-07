@@ -9832,3 +9832,97 @@ gtimeout 10m` each, over the main files touched and the validator's survivors; l
 
 Not mutated: the Int bound on the runs (a mutant plays 2^31 runs), `Docs.kt` (back as it was before slice 31), and the
 test fixtures.
+
+## 40. Slice 32 in detail
+
+Saves stored in no encoding. The owner: the load and save ports are agnostic to how a save is stored, and the domain
+is not serializable at all; what is stored, and how, is the adapters' to decide, and the stored shape need not match
+the domain one to one. Until now the seam a rule system implements to have its things saved, `SystemJson`, handed it
+kotlinx-serialization-json's `JsonObject` and `save-json`'s own `Fields` and `Kinded`, so every rule system wrote JSON
+and depended on the JSON adapter (the D&D track's save code needed optional readers added inside `save-json`).
+
+The slice is two commits. The first adds the interface alone, so the D&D track can code against it at once: the new
+module `adapters/output/save`, shared by every save format, with no change to the domain, the application or
+`save-json`. The second moves the engine's own parts of a save onto it, makes `save-json` the JSON encoding of it,
+and moves d6's save code to it.
+
+### The interface (first commit)
+
+Module `adapters/output/save`, `api` on `application/port` (for `SaveFlaw`, and through it the domain's types). No
+serialization library. A rule system's save module (D&D's beside `plugins/dnd`, d6's in `fixtures/system-d6-files`)
+depends on it and on nothing of `save-json`.
+
+```kotlin
+// save.record: what a save stores, in no encoding, and reading it
+sealed interface Stored {
+    data class Text(val text: String)
+    data class Whole(val whole: Long) { constructor(whole: Int) }
+    data class Truth(val truth: Boolean)
+    class Listed(items: List<Stored>) { val items: List<Stored> }          // a copy; equal by items
+    class Record(fields: Map<String, Stored>) { val fields: Map<String, Stored> }  // a copy in the order given; equal by fields
+    data object None         // nothing said in place of a value: an optional field holding it reads as absent
+    data object Unreadable   // what a format read that is none of these (a number with a fraction): every reader refuses it
+}
+
+class Fields /* internal constructor */ {
+    fun text(key: String): String;                 fun textOrNull(key: String): String?
+    fun whole(key: String): Int;                   fun wholeOrNull(key: String): Int?          // an Int's range
+    fun longWhole(key: String): Long;              fun longWholeOrNull(key: String): Long?
+    fun truth(key: String): Boolean;               fun truthOrNull(key: String): Boolean?
+    fun <T> value(key: String, read: (String) -> T?): T;          fun <T> valueOrNull(...): T?
+    fun <T> record(key: String, read: (Fields) -> T): T;          fun <T> recordOrNull(...): T?
+    fun <T> list(key: String, item: Item<T>): List<T>;            fun <T> listOrNull(...): List<T>?
+    fun <K, T> map(key: String, name: (String) -> K?, item: Item<T>): Map<K, T>;  fun <K, T> mapOrNull(...): Map<K, T>?
+
+    class Item<out T> {      // how one value is read, as an item of a list or a map
+        companion object {
+            val text: Item<String>; val whole: Item<Int>; val longWhole: Item<Long>; val truth: Item<Boolean>
+            fun <T> value(read: (String) -> T?): Item<T>
+            fun <T> record(read: (Fields) -> T): Item<T>
+            fun <T> list(item: Item<T>): Item<List<T>>
+            fun <K, T> map(name: (String) -> K?, item: Item<T>): Item<Map<K, T>>
+        }
+    }
+
+    sealed interface Read<out T> { data class Value<out T>(val value: T); data class Refused(val flaw: SaveFlaw) }
+    companion object { fun <T> read(record: Stored.Record, read: (Fields) -> T): Read<T> }  // the record as a save's top, "save"
+}
+
+// save.system: the seam a rule system implements
+interface SystemRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> {
+    val system: PluginId
+    fun writeState(state: S): Stored.Record;   fun readState(fields: Fields): S
+    fun writeFrame(frame: F): Kinded;          fun readFrame(name: String, fields: Fields): F?    // and so for resumes,
+    fun writeResume(resume: R): Kinded;        fun readResume(name: String, fields: Fields): R?   // effects and events:
+    fun writeEffect(effect: E): Kinded;        fun readEffect(name: String, fields: Fields): E?   // none for a name not
+    fun writeEvent(event: V): Kinded;          fun readEvent(name: String, fields: Fields): V?    // its own
+}
+data class Kinded(name: String, fields: Map<String, Stored>)  // a lower camel case name; fields without "kind", a copy, as `fields: Stored.Record`
+```
+
+How it reads:
+
+- **Every refusal is a typed flaw at the field's place.** A field missing, of another kind, holding `None` or
+  `Unreadable`, a whole number past an `Int` for `whole`, a text that `read` gives none for or whose value refuses to be
+  built (`IllegalArgumentException`): `SaveFlaw.Malformed` at the place, `save.log.0.events.1.by`, a list's item at its
+  index, a map's name at the name, a record that its own reader refuses at the record. The first flaw found refuses the
+  whole save; nothing is half built. `Fields.read` gives `Read.Value` or `Read.Refused`, never an exception.
+- **Each reader has an optional twin**, `…OrNull`: a field missing or holding `None` gives null; one holding anything
+  else that does not read is refused as the required reader refuses it. Every field a save gains after saves exist is
+  read with one, so saves written before it still load.
+- **A rule system's own things are kinds**: `Kinded`'s name is one lower camel case word, and the save writes it as
+  `system:name` under `kind`; reading strips the prefix and asks the system, which gives none for a name not its own,
+  refused as `SaveFlaw.UnknownKind`.
+- **Writing**: a system builds `Stored` values (`Stored.Record(mapOf("luck" to Stored.Whole(3)))`) and `Kinded` ones.
+
+`SystemRecords` is today's `SystemJson` with `Stored.Record` for `JsonObject`; its ten members are unchanged, so a
+system's codec ports name for name: `Fields.whole`, `value`, `longWhole`; `values(key, read)` is now
+`list(key, Item.value(read))`, `objects(key, read)` is `list(key, Item.record(read))`, `fields(key, read)` is
+`record(key, read)`, and `longWholes(key, read)` is `map(key, read, Item.longWhole)`.
+
+Tests: `FieldsTest` (each kind read; an `Int`'s bounds; a value that names nothing or refuses; a record's field at its
+place, a record its value refuses; a list's item first, in the middle and last; lists of lists and of records; a map's
+order, a bad name and a bad value; the first flaw read; the top refused), `FieldsRefusedTest` (each reader given every
+other kind of value, nothing and the unreadable), `OptionalFieldsTest` (each optional reader present, missing, holding
+nothing, of another kind, unreadable, and a value naming nothing), `StoredTest` (copies, order, equality),
+`KindedTest` (moved from `save-json`).

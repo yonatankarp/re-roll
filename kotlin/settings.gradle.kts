@@ -74,6 +74,16 @@
 //                     out at its Table, once.
 //                     Depends on domain/kernel, domain/story and application/port; its tests
 //                     also use fixtures/system-d6.
+//   adapters/output/save
+//                     Driven adapter, shared by every save format: what a save stores, in no encoding, and the seam a
+//                     rule system implements to have its own things stored. record: Stored, the closed set of stored
+//                     values (text, whole, truth, a list, a record of named fields; none, and what a format read that
+//                     is none of them), and Fields, the reader of a stored record, a required and an optional reader
+//                     for each kind (record, whole, long whole, text, value, truth, list, map), whose refusals are the
+//                     application's SaveFlaw at the field's place. system: SystemRecords, a rule system's state,
+//                     frames, resumes, effects and events written as stored records and read back, each of its own
+//                     things a Kinded name the save namespaces with the system's id. Depends on application/port;
+//                     no serialization library.
 //   adapters/output/save-json
 //                     Driven adapter: saves written as JSON and kept as files, the only place a save is written.
 //                     save: JsonSaveFormat, the application's SaveFormat for one rule system: a save's format version,
@@ -162,6 +172,7 @@ include(":domain:run")
 include(":application:port")
 include(":application:usecase")
 include(":adapters:output:content-yaml")
+include(":adapters:output:save")
 include(":adapters:output:save-json")
 include(":adapters:input:bot")
 include(":adapters:input:blackbox")

@@ -38,6 +38,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [p29]: engine-slices.md#29-testingsystem-d6-files-d6-written-to-json
 [p30]: engine-slices.md#30-adaptersbot-the-random-bot
 [p31]: engine-slices.md#31-appheadless-wiring-milestone-a
+[p32]: engine-slices.md#40-slice-32-in-detail
 [bb]: blackbox.md
 [dseam]: dnd-slices.md#2-seam-fit
 [dseam2]: dnd-slices.md#22-proposed-seam-changes-for-the-engine-track
@@ -125,6 +126,7 @@ flowchart BT
     end
     subgraph layer_adapters["Adapters"]
         yaml["adapters/output/content-yaml<br/>module · built<br/>scans plugin roots, reads manifests, content entries and adventures, and opens a run of an adventure"]
+        save["adapters/output/save<br/>module · built<br/>what a save stores in no encoding: stored values, the record reader, a rule system's SystemRecords"]
         json["adapters/output/save-json<br/>module · built<br/>the save format, JSON through a rule system's SystemJson, and the file store"]
         bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
         bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
@@ -162,6 +164,8 @@ flowchart BT
     yaml --> story
     yaml --> port
     yaml -.->|"tests only"| d6
+    save --> port
+    save --> kernel
     json --> port
     json --> run
     json --> story
@@ -201,7 +205,7 @@ flowchart BT
     class ui,dndyaml,desktop planned
 ```
 
-The forty-one solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
+The forty-three solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
 adapter has an arrow to `application/usecase`: only the composition root depends on it, so the compiler keeps the
 adapters to the ports. The dashed `tests only` arrows are test
 dependencies in `domain/story`'s, `domain/run`'s, `application/usecase`'s, `adapters/output/content-yaml`'s and
@@ -220,6 +224,7 @@ play through `application/usecase`, its one dashed arrow.
 | `application/port`, `application/usecase` | built in part: playing (slice 22) and saves (slice 23). `application/port` holds `application.port.input` (`play`, `content`, `save`) and `application.port.output`, `api` on `domain/run`; `application/usecase` holds `application.usecase`, `api` on `application/port`, and the tests of both. Two modules since slice 30's validator round, so that no adapter can depend on the use cases: the adapters depend on `application/port`, and only `app/` modules on `application/usecase`. `Session`'s `standsIn`, `visited` and `scenes` (slice 30) are built, for the bot's report; the session layer (Later) is not | [22][p22], [23][p23], [31][p31] |
 | `adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes; JVM file access. It depends on `domain/kernel`, `domain/story` and `application/port` | [24][p24], [25][p25], [26][p26] |
 | `adapters/output/save-json` | built (slice 28): `json.save`, `JsonSaveFormat`, the application's `SaveFormat` for one rule system, with kotlinx-serialization-json's tree (no compiler plugin), the rule system's own things through the `SystemJson` it implements; `json.store`, `FileSaveStore`, the application's `SaveStore` as files, on the JVM. `api` on `application/port` and on the JSON library, whose tree is part of `SystemJson` | [28][p28] |
+| `adapters/output/save` | built (slice 32, its interface first): `save.record`, `Stored`, the closed set of values a save stores in no encoding, and `Fields`, the reader of a stored record, a required and an optional reader for each kind, whose refusals are the application's `SaveFlaw`; `save.system`, `SystemRecords`, the seam a rule system implements to have its own things stored, and `Kinded`. Every save format and every rule system's save code depends on it; it depends on no serialization library. `api` on `application/port` | [32][p32] |
 | `adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `app/headless` in slice 30's validator round | [30][p30] |
 | `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.json` (slice 28, which took slice 29 whole), `D6Json`, d6's `SystemJson`; `api` on `fixtures/system-d6`, `adapters/output/content-yaml` and `adapters/output/save-json` | [27][p27], [28][p28] |
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
@@ -257,6 +262,11 @@ flowchart BT
             package_yaml_run --> package_yaml_adventure
             package_yaml_run --> package_yaml_content
             package_yaml_run --> package_yaml_plugin
+        end
+        subgraph module_adapters_output_save["What a save stores, in no encoding — adapters/output/save"]
+            package_save_record["record"]
+            package_save_system["system"]
+            package_save_system --> package_save_record
         end
         subgraph module_adapters_output_save_json["Saves written as JSON files — adapters/output/save-json"]
             package_json_save["save"]
@@ -512,6 +522,8 @@ flowchart BT
     module_adapters_output_content_yaml --> module_application_port
     module_adapters_output_content_yaml --> module_domain_kernel
     module_adapters_output_content_yaml --> module_domain_story
+    module_adapters_output_save --> module_application_port
+    module_adapters_output_save --> module_domain_kernel
     module_adapters_output_save_json --> module_application_port
     module_adapters_output_save_json --> module_domain_kernel
     module_adapters_output_save_json --> module_domain_run
@@ -919,6 +931,16 @@ on the JVM). Both read the application's ports alone:
 | `json.save` | `application.port.input.play`, `application.port.output` | `run.log`, `run.start`, `run.state`, `run.turn`; `story.frame`, `story.scene`, `story.state`; `kernel.actor`, `kernel.check`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
 | `json.store` | `application.port.input.play`, `application.port.input.save`, `application.port.output` | none |
 
+`adapters/output/save`'s packages (built, slice 32). `save.record` is what a save stores, in no encoding (`Stored`),
+and the reader of a stored record (`Fields`), whose refusals are the application's `SaveFlaw`; `save.system` is the
+seam a rule system implements to have its own state, frames, resumes, effects and events stored (`SystemRecords`,
+`Kinded`), and reads `save.record`:
+
+| Package | Adapter packages | Kernel packages |
+|---|---|---|
+| `save.record` | `application.port.input.play` | none |
+| `save.system` | `save.record` | `kernel.decision`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system` |
+
 `adapters/input/bot`'s package (built, slice 30), the first driving adapter's. `bot` plays runs of an adventure at
 random and reports them: `RandomBot` starts each run through `StartRun`, answers through `AnswerDecision` and plays
 an ended run again through `ReplayRun`, reading the session's `standsIn`, `visited` and `scenes` for its `Report`;
@@ -956,7 +978,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/input/blackbox, adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
+modules: adapters/input/blackbox, adapters/input/bot, adapters/output/content-yaml, adapters/output/save, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
 module: adapters/input/blackbox -> application/port
 module: adapters/input/blackbox -> domain/kernel
 module: adapters/input/blackbox -> domain/run
@@ -968,6 +990,8 @@ module: adapters/input/bot -> domain/story
 module: adapters/output/content-yaml -> application/port
 module: adapters/output/content-yaml -> domain/kernel
 module: adapters/output/content-yaml -> domain/story
+module: adapters/output/save -> application/port
+module: adapters/output/save -> domain/kernel
 module: adapters/output/save-json -> application/port
 module: adapters/output/save-json -> domain/kernel
 module: adapters/output/save-json -> domain/run
@@ -1073,6 +1097,8 @@ run.state -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kerne
              story.adventure, story.frame, story.scene, story.state
 run.turn -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
             kernel.system, run.start, run.state, story.frame, story.scene, story.state
+save.record -> application.port.input.play
+save.system -> kernel.decision, kernel.event, kernel.frame, kernel.plugin, kernel.system, save.record
 story.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.system, story.finding, story.party,
                    story.scene, story.state
 story.finding -> kernel.check, kernel.encounter, story.scene
@@ -1271,6 +1297,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
+| `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
 <!-- end generated: index -->
 
