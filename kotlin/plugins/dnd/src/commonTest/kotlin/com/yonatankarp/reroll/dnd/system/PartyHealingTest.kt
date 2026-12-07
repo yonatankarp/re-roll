@@ -161,7 +161,7 @@ class PartyHealingTest {
         )
         val fight = besideAGoblin(cleric)
         val drinking = TurnChoice.Drink(ALLY, SrdItems.potionOfHealing, "Potion of Healing")
-        val expected = 1.4760151054687503
+        val expected = 1.4742853125000002
 
         // When
         val actual = fight.worthOfTheTurns(drinking)

@@ -20,14 +20,14 @@ private val A_BLESSING = RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of
 private val Spell.strikes: Automatic
     get() = when (val resolves = resolves) {
         is Automatic -> resolves
-        is Spell.Resolution.Attack -> error("$id makes a spell attack")
+        is Spell.Resolution.Attack, is Spell.Resolution.Save -> error("$id strikes with a roll")
     }
 
 class SpellAutomaticTest {
     @Test
     fun `magic missile cast a level above its own has four darts`() {
         // Given
-        val expected = Automatic.Targets.Darts(4)
+        val expected = Spell.Targets.Darts(4)
 
         // When
         val actual = MAGIC_MISSILE.strikes.targetsAbove(1)
@@ -39,7 +39,7 @@ class SpellAutomaticTest {
     @Test
     fun `bless cast a level above its own strikes up to four creatures`() {
         // Given
-        val expected = Automatic.Targets.Creatures(4)
+        val expected = Spell.Targets.Creatures(4)
 
         // When
         val actual = BLESS.strikes.targetsAbove(1)
@@ -51,7 +51,7 @@ class SpellAutomaticTest {
     @Test
     fun `cast with its own level's slot magic missile has its three darts`() {
         // Given
-        val expected = Automatic.Targets.Darts(3)
+        val expected = Spell.Targets.Darts(3)
 
         // When
         val actual = MAGIC_MISSILE.strikes.targetsAbove(0)
@@ -75,7 +75,7 @@ class SpellAutomaticTest {
     @Test
     fun `darts that add none for a higher slot do not upcast`() {
         // Given
-        val strikes = Automatic(Automatic.Side.Foes, Automatic.Targets.Darts(3), A_DART, emptyList())
+        val strikes = Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), A_DART, emptyList())
         val darts = Spell(testSpellId("flat-darts"), Spell.Level.of(1), 120, strikes)
         val expected = false
 
@@ -93,7 +93,7 @@ class SpellAutomaticTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Automatic.Side.Foes, Automatic.Targets.Darts(3), null, listOf(A_BLESSING))
+            Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), null, listOf(A_BLESSING))
         }.message
 
         // Then
@@ -107,7 +107,7 @@ class SpellAutomaticTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Automatic.Side.Foes, Automatic.Targets.Darts(3), A_DART, listOf(A_BLESSING))
+            Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), A_DART, listOf(A_BLESSING))
         }.message
 
         // Then
@@ -115,13 +115,13 @@ class SpellAutomaticTest {
     }
 
     @Test
-    fun `creatures struck with no bonus to give cannot be built`() {
+    fun `creatures struck with neither a bonus nor healing to give cannot be built`() {
         // Given
-        val expected = "A spell that strikes creatures without darts gives them bonuses, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them bonuses or healing, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Automatic.Side.Allies, Automatic.Targets.Creatures(3), null, emptyList())
+            Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), null, emptyList())
         }.message
 
         // Then
@@ -131,11 +131,11 @@ class SpellAutomaticTest {
     @Test
     fun `creatures struck with damage cannot be built`() {
         // Given
-        val expected = "A spell that strikes creatures without darts gives them bonuses, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them bonuses or healing, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Automatic.Side.Allies, Automatic.Targets.Creatures(3), A_DART, listOf(A_BLESSING))
+            Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), A_DART, listOf(A_BLESSING))
         }.message
 
         // Then
@@ -149,7 +149,7 @@ class SpellAutomaticTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Automatic.Side.Foes, Automatic.Targets.Darts(3), A_DART, emptyList(), moreTargets = -1)
+            Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), A_DART, emptyList(), moreTargets = -1)
         }.message
 
         // Then
@@ -162,7 +162,7 @@ class SpellAutomaticTest {
         val expected = "A spell makes at least one dart, not 0"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Automatic.Targets.Darts(0) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { Spell.Targets.Darts(0) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -174,7 +174,7 @@ class SpellAutomaticTest {
         val expected = "A spell strikes at least one creature, not 0"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Automatic.Targets.Creatures(0) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { Spell.Targets.Creatures(0) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -189,7 +189,7 @@ class SpellAutomaticTest {
         val actual = assertFailsWith<IllegalArgumentException> {
             Spell(
                 testSpellId("cantrip-darts"), Spell.Level.of(0), 120,
-                Automatic(Automatic.Side.Foes, Automatic.Targets.Darts(1), A_DART, emptyList(), moreTargets = 1),
+                Automatic(Spell.Side.Foes, Spell.Targets.Darts(1), A_DART, emptyList(), moreTargets = 1),
             )
         }.message
 

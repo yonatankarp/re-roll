@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.grid.Cover
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -18,16 +19,17 @@ internal class SavingThrow(val saved: Boolean, val rolled: DndEvent.RollReported
  * with a save its character is proficient in, 2 less for each level of Exhaustion, and what effects on it add to its
  * saves, rolled after the d20. A Strength or Dexterity save
  * fails without a roll while it is Paralyzed, Petrified, Stunned or Unconscious. A Dexterity save has Advantage while it
- * is Dodging and Disadvantage while it is Restrained.
+ * is Dodging and Disadvantage while it is Restrained, and adds what its [cover] adds to Armor Class.
  */
-internal fun Actor.rollSave(ability: Ability, dc: Dc, rulebook: Rulebook, dice: Dice): SavingThrow {
+internal fun Actor.rollSave(ability: Ability, dc: Dc, rulebook: Rulebook, dice: Dice, cover: Cover = Cover.None): SavingThrow {
     val physical = ability == Ability.Strength || ability == Ability.Dexterity
     val helpless = has(Condition.Paralyzed) || has(Condition.Petrified) || has(Condition.Stunned) || isUnconscious
     if (physical && helpless) return SavingThrow(saved = false, rolled = null)
     val dexterity = ability == Ability.Dexterity
     val edge = Edge.of(advantage = dexterity && dodging(rulebook), disadvantage = dexterity && has(Condition.Restrained))
     val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
-    val total = natural.value + saveBonus(ability, rulebook) + rolledBonus(RollBonus.Roll.SavingThrows, dice)
+    val covered = if (dexterity) cover.acBonus else 0
+    val total = natural.value + saveBonus(ability, rulebook) + rolledBonus(RollBonus.Roll.SavingThrows, dice) + covered
     val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
     return SavingThrow(rolled.success, rolled)
 }

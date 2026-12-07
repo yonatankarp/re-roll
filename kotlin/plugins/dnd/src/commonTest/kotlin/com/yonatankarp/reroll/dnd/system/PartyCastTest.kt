@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A party member the rules play casting Magic Missile or Bless: what the judge weighs each way of casting worth (darts
+// A party member the rules play casting Magic Missile or Bless (or, the cleric pregen knowing them, its healing): what the judge weighs each way of casting worth (darts
 // at one foe, or spread until each would drop; Bless on the allies worth most), less the slot's price, and what it then
 // chooses. A spell that begins Concentration is passed over while the caster's Concentration still holds someone up,
 // and worth half to a caster under two fifths of its Hit Points. The caster, played by the rules, on 5,5; goblin
@@ -30,9 +30,9 @@ private fun darts(aim: TurnChoice.Cast.Aim, slot: Int? = null) =
     TurnChoice.Cast(MAGIC_MISSILE_ID, aim, slot?.let(Spell.Level::of))
 
 private fun choosingWhereDartsGo(darts: Int, slot: Int? = null) =
-    darts(TurnChoice.Cast.Aim.Choose(Spell.Resolution.Automatic.Targets.Darts(darts)), slot)
+    darts(TurnChoice.Cast.Aim.Choose(Spell.Targets.Darts(darts)), slot)
 
-private val BLESSING_THREE = TurnChoice.Cast(BLESS_ID, TurnChoice.Cast.Aim.Choose(Spell.Resolution.Automatic.Targets.Creatures(3)))
+private val BLESSING_THREE = TurnChoice.Cast(BLESS_ID, TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
 
 private fun option(id: String) = Option.Id(id)
 
@@ -144,7 +144,7 @@ class PartyCastTest {
     fun `blessing the cleric and its ally is worth more than guiding bolt, and the cleric casts it`() {
         // Given
         val fight = aFight(aCleric(1), THE_ALLY, THE_GOBLIN)
-        val expected = 1.8659701757812501 to option("$BLESS_KEY|pick")
+        val expected = 1.8630871875000001 to option("$BLESS_KEY|pick")
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE) to fight.partyAnswer()
@@ -159,7 +159,7 @@ class PartyCastTest {
         val fight = aFight(
             aCleric(1).copy(concentratingOn = BLESSING), aCompanion(effects = blessedBy(PLAYER)) to Square(6, 5), THE_GOBLIN,
         )
-        val expected = 0.82647017578125 to option(GUIDING_BOLT_KEY + "|goblin")
+        val expected = 0.8235871875 to option(GUIDING_BOLT_KEY + "|goblin")
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE) to fight.partyAnswer()
@@ -182,9 +182,9 @@ class PartyCastTest {
     }
 
     @Test
-    fun `a cleric down to 3 hit points still blesses, at half its worth above guiding bolt`() {
+    fun `a cleric down to 3 hit points knowing no healing still blesses, at half its worth above guiding bolt`() {
         // Given
-        val fight = aFight(aCleric(1).copy(hp = 3), THE_ALLY, THE_GOBLIN)
+        val fight = aFight(aClericKnowingOnlyBlessAndGuidingBolt(1).copy(hp = 3), THE_ALLY, THE_GOBLIN)
         val expected = option("$BLESS_KEY|pick")
 
         // When
@@ -195,9 +195,11 @@ class PartyCastTest {
     }
 
     @Test
-    fun `a cleric down to 3 hit points facing two goblins dodges rather than bless at half its worth`() {
+    fun `a cleric down to 3 hit points knowing no healing facing two goblins dodges rather than bless at half its worth`() {
         // Given
-        val fight = aFight(aCleric(1).copy(hp = 3), THE_ALLY, THE_GOBLIN, aGoblin(GOBLIN_2) to Square(6, 4))
+        val fight = aFight(
+            aClericKnowingOnlyBlessAndGuidingBolt(1).copy(hp = 3), THE_ALLY, THE_GOBLIN, aGoblin(GOBLIN_2) to Square(6, 4),
+        )
         val expected = 2.007885861636513 to option("tactic:dodge")
 
         // When
@@ -345,7 +347,7 @@ class PartyCastTest {
             aCleric(1), anAlly() to Square(6, 5), THE_GOBLIN, aGoblin(GOBLIN_2) to Square(6, 4),
             aGoblin(GOBLIN_3) to Square(4, 4),
         ).at(Difficulty.Hard)
-        val expected = 1.6317090242578127
+        val expected = 1.6313111718750002
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE)
@@ -355,13 +357,55 @@ class PartyCastTest {
     }
 
     @Test
-    fun `a bless held only by a downed ally holds no one, so the cleric blesses again`() {
+    fun `a bless held only by a downed ally holds no one, so a cleric knowing no healing blesses again`() {
+        // Given
+        val fight = aFight(
+            aClericKnowingOnlyBlessAndGuidingBolt(1).copy(concentratingOn = BLESSING), aCompanion(hp = 0, effects = blessedBy(PLAYER)) to Square(6, 5),
+            aCompanion(ActorId("ally-2")) to Square(4, 5), THE_GOBLIN,
+        )
+        val expected = option("$BLESS_KEY|pick")
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric down to 3 hit points beside its ally heals itself with healing word rather than bless`() {
+        // Given
+        val fight = aFight(aCleric(1).copy(hp = 3), THE_ALLY, THE_GOBLIN)
+        val expected = option("$HEALING_WORD_KEY|player")
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric down to 3 hit points facing two goblins heals itself rather than dodge or bless`() {
+        // Given
+        val fight = aFight(aCleric(1).copy(hp = 3), THE_ALLY, THE_GOBLIN, aGoblin(GOBLIN_2) to Square(6, 4))
+        val expected = 2.0067023190789475 to option("$HEALING_WORD_KEY|player")
+
+        // When
+        val actual = fight.worthOfTheTurns(BLESSING_THREE) to fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with its bless held only by a downed ally the cleric heals that ally with healing word`() {
         // Given
         val fight = aFight(
             aCleric(1).copy(concentratingOn = BLESSING), aCompanion(hp = 0, effects = blessedBy(PLAYER)) to Square(6, 5),
             aCompanion(ActorId("ally-2")) to Square(4, 5), THE_GOBLIN,
         )
-        val expected = option("$BLESS_KEY|pick")
+        val expected = option("$HEALING_WORD_KEY|ally")
 
         // When
         val actual = fight.partyAnswer()

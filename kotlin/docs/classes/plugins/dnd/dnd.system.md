@@ -450,7 +450,7 @@ classDiagram
     class `TurnChoice.Cast.Aim.Choose` {
         <<data>>
         +id: String
-        +targets: Spell.Resolution.Automatic.Targets
+        +targets: Spell.Targets
         +words: String
     }
     class `TurnChoice.Cast.Aim.LowestHitPoints` {

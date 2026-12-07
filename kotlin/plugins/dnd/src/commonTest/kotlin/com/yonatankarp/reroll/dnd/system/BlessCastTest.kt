@@ -39,7 +39,7 @@ class BlessCastTest {
     fun `blessing the cleric and its ally spends the action and a slot, then begins concentration and blesses each`() {
         // Given
         val fight = theClericBesideItsAlly()
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), CONCENTRATING) + blessed(PLAYER) + blessed(ALLY) to
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, CONCENTRATING) + blessed(PLAYER) + blessed(ALLY) to
             listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(PLAYER)))
 
         // When
@@ -54,7 +54,7 @@ class BlessCastTest {
     fun `cast with a level 2 slot it spends that slot`() {
         // Given
         val fight = theClericBesideItsAlly(aCleric(3))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(2), CONCENTRATING) + blessed(PLAYER) + blessed(ALLY)
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(2), THE_TURNS_SLOT, CONCENTRATING) + blessed(PLAYER) + blessed(ALLY)
 
         // When
         val actual = fight.taking(blessingOf(listOf(PLAYER, ALLY), slot = 2)).events
@@ -68,7 +68,7 @@ class BlessCastTest {
         // Given
         val fight = theClericBesideItsAlly(aCleric(1).copy(effects = hiding(PLAYER)))
         val gaveAway = Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:hide"), null))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), gaveAway, CONCENTRATING) + blessed(ALLY)
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, gaveAway, CONCENTRATING) + blessed(ALLY)
 
         // When
         val actual = fight.taking(blessingOf(listOf(ALLY))).events
@@ -85,7 +85,7 @@ class BlessCastTest {
             anAlly().copy(effects = blessedBy(PLAYER)),
         )
         val ended = Occurrence.Own(DndEvent.ConcentrationEnded(PLAYER))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), ended, CONCENTRATING) + blessed(PLAYER)
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, ended, CONCENTRATING) + blessed(PLAYER)
 
         // When
         val actual = fight.taking(blessingOf(listOf(PLAYER))).events
@@ -130,7 +130,7 @@ class BlessCastTest {
         val wizard = aWizard(1).copy(concentratingOn = BLESSING)
         val fight = anArena(wizard to Square(5, 5), anAlly().copy(effects = blessedBy(PLAYER)) to Square(6, 5), aGoblin() to Square(5, 4))
         val atTheGoblin = TurnChoice.Cast.Aim.At(GOBLIN, TurnChoice.Use.Looks.Hurt(Wounds.Unhurt))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1))
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT)
 
         // When
         val actual = fight.taking(castingSpell(MAGIC_MISSILE_ID, atTheGoblin)).events

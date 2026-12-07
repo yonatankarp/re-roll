@@ -18,6 +18,7 @@ classDiagram
         +speed: Int
         +spellAbility: Ability?
         +spellAttackBonus: Int
+        +spellModifier: Int
         +spellSaveDc: Int
         +spells: List#lt;Spell#gt;
         +untrainedArmor: Boolean

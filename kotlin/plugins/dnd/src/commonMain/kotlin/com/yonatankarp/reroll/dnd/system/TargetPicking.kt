@@ -28,7 +28,7 @@ internal fun DndState.nextPick(
     val slot = caster.slotFor(KnownAction.Id.Cast(spell), chosen)
     val targets = automatic.targetsAbove(slot?.let(known::levelsAbove) ?: 0)
     if (picked.size >= targets.count) return null
-    val darts = targets is Spell.Resolution.Automatic.Targets.Darts
+    val darts = targets is Spell.Targets.Darts
     val perHit = automatic.damage?.amount?.doubledAverage(caster.numbers(rulebook))?.div(2.0) ?: 0.0
     val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
     val left = { target: Actor -> target.hp - perHit * picked.count { it == target.id } }

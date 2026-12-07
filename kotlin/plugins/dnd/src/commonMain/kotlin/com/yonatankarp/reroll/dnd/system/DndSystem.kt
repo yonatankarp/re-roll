@@ -172,16 +172,16 @@ class DndSystem(private val rulebook: Rulebook) :
                     is TurnChoice.Cast.Aim.Choose ->
                         SystemResult(next = listOf(Next.Run(DndFrame.ChooseTargets(frame.actor, choice.spell, choice.slot, emptyList()))))
                     is TurnChoice.Cast.Aim.At ->
-                        casting(state.cast(frame.actor, choice.spell, choice.slot) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }, frame.actor)
+                        casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }, frame.actor)
                     TurnChoice.Cast.Aim.LowestHitPoints ->
-                        casting(state.cast(frame.actor, choice.spell, choice.slot) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }, frame.actor)
+                        casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }, frame.actor)
                 }
             }
             is TurnChoice.Use -> {
                 val attacker = state.actors.getValue(frame.actor)
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
                 val slot = attacker.slotFor(frame.choice.action, frame.choice.slot)
-                val paid = listOfNotNull(slot?.let { Occurrence.Own(DndEvent.ResourceSpent(frame.actor, spellSlot(it), 1)) })
+                val paid = slot?.let { attacker.slotSpent(it, state) }.orEmpty().map { Occurrence.Own(it) }
                 val rolls = routine.map {
                     Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target, slot = slot))
                 }
@@ -196,7 +196,7 @@ class DndSystem(private val rulebook: Rulebook) :
             }
         }
         is DndFrame.ChooseTargets -> SystemResult(next = listOf(Next.Ask(state.targetsToPick(frame, rulebook))))
-        is DndFrame.CastAt -> casting(state.cast(frame.actor, frame.spell, frame.slot) { frame.picked.map(DndFrame.Dart.Aimed::At) }, frame.actor)
+        is DndFrame.CastAt -> casting(state.cast(frame.actor, frame.spell, frame.slot, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }, frame.actor)
         is DndFrame.Dart -> SystemResult(events = state.dartStruck(frame, rulebook, dice))
         DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.Move -> {
@@ -401,11 +401,11 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
-     * left with something that costs one, its Bonus Action left with a tactic it may take with it or a potion at hand, an
-     * off-hand attack to make, a feature it can use, or somewhere to move.
+     * left with something that costs one, a spell it can cast now, its Bonus Action left with a tactic it may take with it
+     * or a potion at hand, an off-hand attack to make, a feature it can use, or somewhere to move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
-        val canAct = budget.action && knownActions(rulebook).any(::canAfford)
+        val canAct = budget.action && knownActions(rulebook).any(::canAfford) || spells(rulebook).any(::canCastNow)
         val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
         val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
         val canUseFeature = featureUses(state, rulebook).isNotEmpty()

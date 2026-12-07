@@ -17,10 +17,18 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 
-// The options a turn offers for the spells that strike without a roll: Magic Missile's darts and Bless.
+// The options a turn offers for the spells cast without an attack roll: Magic Missile's darts, Bless, Sacred Flame,
+// Cure Wounds and Healing Word.
 
 const val MAGIC_MISSILE_KEY = "spell:srd52:spell/magic-missile"
 const val BLESS_KEY = "spell:srd52:spell/bless"
+const val SACRED_FLAME_KEY = "spell:srd52:spell/sacred-flame"
+const val CURE_WOUNDS_KEY = "spell:srd52:spell/cure-wounds"
+const val HEALING_WORD_KEY = "spell:srd52:spell/healing-word"
+
+/** The option that casts the spell of [key] at [creature], which looks as [looks] says, with a higher [slot] when named. */
+fun castAt(key: String, creature: ActorId, looks: String, slot: Int? = null) =
+    castOption(key, creature.value, "${creature.value} ($looks)", slot)
 
 /** The option that casts the spell of [key] as [aim] (an id) says, in [words], with a higher [slot] when one is named. */
 fun castOption(key: String, aim: String, words: String, slot: Int? = null) = Option(
@@ -49,6 +57,10 @@ val MAGIC_MISSILE_ID: Spell.Id = MAGIC_MISSILE.id
 
 /** Bless as the player's spell, by its id. */
 val BLESS_ID: Spell.Id = BLESS.id
+
+/** The player casting the spell of [id] at [creature] on its turn, with a higher [slot] when one is named. */
+fun castingAt(id: Spell.Id, creature: ActorId, slot: Int? = null): DndFrame =
+    castingSpell(id, TurnChoice.Cast.Aim.At(creature, TurnChoice.Use.Looks.HitPoints(0)), slot)
 
 /** The player choosing, on its turn, to cast [spell] as [aim] says, with a higher [slot] when one is named. */
 fun castingSpell(spell: Spell.Id, aim: TurnChoice.Cast.Aim, slot: Int? = null): DndFrame =

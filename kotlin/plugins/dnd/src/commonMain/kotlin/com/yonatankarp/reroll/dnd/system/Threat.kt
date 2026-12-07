@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -12,8 +13,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * The damage a round [actor] is likely to deal the other side with its best action, reckoned as [reckoning] says: of
  * each action it knows and can afford whatever it has left of its turn (a levelled spell only while it has a slot left
  * for it), its routine's average damage on each of the first six foes still standing in the Initiative order, spread
- * evenly over them, or what darts of a spell it can cast are likely to deal them. A foe deals the party's share of
- * it. None with no foe standing.
+ * evenly over them, or what a spell it can cast without an attack roll is likely to deal them ([castDamage]). A foe
+ * deals the party's share of it. None with no foe standing.
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
@@ -30,25 +31,55 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
         maxOf(most, each)
     }
     val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && reckoning.counts(it) }.fold(best) { most, spell ->
-        maxOf(most, castDamage(actor, spell, foes, rulebook))
+        maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
     return if (actor.side == Actor.Side.Party) bestCast else bestCast * (combat.partyShare ?: difficulty.share).fraction
 }
 
 /**
- * The damage [caster]'s [spell] is likely to deal [foes] when it strikes them with darts: a dart's damage on average as
- * each foe takes it, spread evenly over them, times its darts as cast with a slot of its own level. None for any other
- * spell.
+ * The damage [caster]'s [spell] is likely to deal [foes] when cast without an attack roll, spread evenly over them: with
+ * darts, a dart's damage on average as each foe takes it, times its darts as cast with a slot of its own level; with a
+ * saving throw, what one foe likely takes of it ([likelySaveDamage]). None for any other spell.
  */
-private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook): Double {
-    val automatic = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Automatic -> resolves
-        is Spell.Resolution.Attack -> return 0.0
+private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook, reckoning: Reckoning): Double =
+    when (val resolves = spell.resolves) {
+        is Spell.Resolution.Attack -> 0.0
+        is Spell.Resolution.Save ->
+            foes.sumOf { likelySaveDamage(caster, it, spell, resolves, rulebook, reckoning) } / foes.size
+        is Spell.Resolution.Automatic -> {
+            val damage = resolves.damage
+            if (damage == null) {
+                0.0
+            } else {
+                val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
+                val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
+                each * resolves.targets.count
+            }
+        }
     }
-    val damage = automatic.damage ?: return 0.0
-    val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
-    val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
-    return each * automatic.targets.count
+
+/**
+ * The damage [target] likely takes of [caster]'s [spell], saved against as [save] says: its average at the caster's
+ * tier as the target takes it, times the chance the save fails, a d20 plus the target's save bonus against the caster's
+ * spell save DC (every time when the [reckoning] is sure).
+ */
+internal fun likelySaveDamage(
+    caster: Actor,
+    target: Actor,
+    spell: Spell,
+    save: Spell.Resolution.Save,
+    rulebook: Rulebook,
+    reckoning: Reckoning = Reckoning.Likely,
+): Double {
+    val numbers = caster.numbers(rulebook)
+    val saved = when (reckoning) {
+        Reckoning.Sure -> 0.0
+        Reckoning.Likely, Reckoning.Free ->
+            ((D20_PLUS_ONE + target.saveBonus(save.ability, rulebook) - numbers.spellSaveDc) / D20_FACES).coerceIn(0.0, 1.0)
+    }
+    val damage = spell.damageAt(CantripTier.at(checkNotNull(caster.build) { "${caster.id.value} casts no spell" }.level))
+    val dealt = target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
+    return (1 - saved) * dealt
 }
 
 /**
@@ -92,16 +123,9 @@ internal fun DndState.likelyDamage(
 ): Double {
     val attack = action.attack
     val edge = likelyEdge(attacker, target, attack, rulebook)
-    val bonus = attack.bonus - EXHAUSTION_PENALTY * attacker.exhaustion.levels
-    val need = target.armorClass(rulebook) - bonus
-    val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
     val hit = when (reckoning) {
         Reckoning.Sure -> 1.0
-        Reckoning.Likely, Reckoning.Free -> when (edge) {
-            Edge.None -> once
-            Edge.Advantage -> 1 - (1 - once) * (1 - once)
-            Edge.Disadvantage -> once * once
-        }
+        Reckoning.Likely, Reckoning.Free -> hitChance(attacker, target, action, rulebook)
     }
     val numbers = attacker.numbers(rulebook)
     val response = target.damageResponse(rulebook)
@@ -113,6 +137,21 @@ internal fun DndState.likelyDamage(
         ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
     return hit * ((dealt + extra + sneak) * CRITICAL_WEIGHT)
+}
+
+/**
+ * The chance [attacker]'s [action] hits [target]: on a d20 plus its bonus (2 less for each level of the attacker's
+ * Exhaustion) against the target's Armor Class, at least one in twenty and at most nineteen, with the likely edge.
+ */
+internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAction, rulebook: Rulebook): Double {
+    val bonus = action.attack.bonus - EXHAUSTION_PENALTY * attacker.exhaustion.levels
+    val need = target.armorClass(rulebook) - bonus
+    val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
+    return when (likelyEdge(attacker, target, action.attack, rulebook)) {
+        Edge.None -> once
+        Edge.Advantage -> 1 - (1 - once) * (1 - once)
+        Edge.Disadvantage -> once * once
+    }
 }
 
 private const val FOES_WEIGHED = 6

@@ -18,6 +18,7 @@ classDiagram
     class `Spell` {
         value Id(id: ContentId)
         value Level(value: Int)
+        +castingTime: Spell.CastingTime
         +damageAt(tier: CantripTier) Damage
         +damageWith(slot: Spell.Level) Damage
         +id: Spell.Id
@@ -28,41 +29,62 @@ classDiagram
         +resolves: Spell.Resolution
         +upcasts: Boolean
     }
+    class `Spell.CastingTime` {
+        <<enum>>
+        Action
+        BonusAction
+    }
     class `Spell.Resolution` {
         <<sealed interface>>
     }
     class `Spell.Resolution.Attack` {
         ~damage(times: Int, more: Function1#lt;Spell.Resolution.Attack, DiceExpression?#gt;) Damage
+        +onHit: Spell.Resolution.Attack.OnHit?
         ~upcast: DiceExpression?
         ~upgrade: DiceExpression?
+    }
+    class `Spell.Resolution.Attack.OnHit` {
+        <<enum>>
+        OpenToTheNextAttack
     }
     class `Spell.Resolution.Automatic` {
         +bonuses: List#lt;RollBonus#gt;
         +damage: Damage?
+        +healing: Spell.Resolution.Automatic.Healing?
         +moreTargets: Int
-        +side: Spell.Resolution.Automatic.Side
-        +targets: Spell.Resolution.Automatic.Targets
-        +targetsAbove(levelsAbove: Int) Spell.Resolution.Automatic.Targets
+        +side: Spell.Side
+        +targets: Spell.Targets
+        +targetsAbove(levelsAbove: Int) Spell.Targets
     }
-    class `Spell.Resolution.Automatic.Side` {
+    class `Spell.Resolution.Automatic.Healing` {
+        +diceAbove(levelsAbove: Int) DiceExpression
+    }
+    class `Spell.Resolution.Save` {
+        +ability: Ability
+        ~dice: DiceExpression
+        ~type: DamageType
+        ~upgrade: DiceExpression?
+    }
+    class `Spell.Side` {
         <<enum>>
         Foes
         Allies
     }
-    class `Spell.Resolution.Automatic.Targets` {
+    class `Spell.Targets` {
         <<sealed interface>>
         +count: Int
     }
-    class `Spell.Resolution.Automatic.Targets.Creatures` {
+    class `Spell.Targets.Creatures` {
         <<data>>
         +count: Int
     }
-    class `Spell.Resolution.Automatic.Targets.Darts` {
+    class `Spell.Targets.Darts` {
         <<data>>
         +count: Int
     }
     class `SpellSlots` {
         +None: SpellSlots$
+        +countLeft(spent: Function1#lt;Spell.Level, Int#gt;) Int
         +isEmpty: Boolean
         +levelsLeft(spent: Function1#lt;Spell.Level, Int#gt;) List#lt;Spell.Level#gt;
         +multiclass(casters: List#lt;SpellSlots.Caster#gt;)$ SpellSlots?
@@ -73,12 +95,16 @@ classDiagram
         +level: Level
         +slots: SpellSlots
     }
-    `Spell.Resolution.Automatic.Targets` <|.. `Spell.Resolution.Automatic.Targets.Creatures`
-    `Spell.Resolution.Automatic.Targets` <|.. `Spell.Resolution.Automatic.Targets.Darts`
     `Spell.Resolution` <|.. `Spell.Resolution.Attack`
     `Spell.Resolution` <|.. `Spell.Resolution.Automatic`
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Side` : side
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Targets` : targets
+    `Spell.Resolution` <|.. `Spell.Resolution.Save`
+    `Spell.Targets` <|.. `Spell.Targets.Creatures`
+    `Spell.Targets` <|.. `Spell.Targets.Darts`
+    `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
+    `Spell.Resolution.Automatic` --> `Spell.Side` : side
+    `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `SpellSlots.Caster` --> `SpellSlots` : slots
+    `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Resolution` : resolves
 ```

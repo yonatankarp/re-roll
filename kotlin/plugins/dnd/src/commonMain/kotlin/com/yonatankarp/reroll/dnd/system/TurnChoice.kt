@@ -196,7 +196,7 @@ sealed interface TurnChoice {
     }
 
     /**
-     * Cast [spell], which strikes without a roll, as [aim] says; a levelled spell with the higher [slot] chosen, or else
+     * Cast [spell], cast without an attack roll, as [aim] says; a levelled spell with the higher [slot] chosen, or else
      * with the lowest slot that will do.
      */
     data class Cast(val spell: Spell.Id, val aim: Aim, val slot: Spell.Level? = null) : TurnChoice {
@@ -220,12 +220,12 @@ sealed interface TurnChoice {
             }
 
             /** At creatures chosen one by one, as many as it has [targets]. */
-            data class Choose(val targets: Spell.Resolution.Automatic.Targets) : Aim {
+            data class Choose(val targets: Spell.Targets) : Aim {
                 override val id get() = "pick"
                 override val words
                     get() = when (targets) {
-                        is Spell.Resolution.Automatic.Targets.Darts -> "choose where ${targets.count} go"
-                        is Spell.Resolution.Automatic.Targets.Creatures -> "choose up to ${targets.count} targets"
+                        is Spell.Targets.Darts -> "choose where ${targets.count} go"
+                        is Spell.Targets.Creatures -> "choose up to ${targets.count} targets"
                     }
             }
 

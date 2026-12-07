@@ -42,7 +42,7 @@ class PickTargetsTest {
     fun `choosing where the darts go asks for the first of three, at either goblin, and spends nothing`() {
         // Given
         val fight = theWizardFacingTwoGoblins()
-        val choosing = castingSpell(MAGIC_MISSILE_ID, TurnChoice.Cast.Aim.Choose(Spell.Resolution.Automatic.Targets.Darts(3)))
+        val choosing = castingSpell(MAGIC_MISSILE_ID, TurnChoice.Cast.Aim.Choose(Spell.Targets.Darts(3)))
         val expected = Played(
             emptyList(),
             fight,

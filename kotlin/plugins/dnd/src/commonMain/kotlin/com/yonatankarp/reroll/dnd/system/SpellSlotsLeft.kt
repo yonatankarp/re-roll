@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
 
 // Which spell slots a caster has left to cast a levelled spell with.
 
@@ -12,8 +14,30 @@ internal fun Actor.canAfford(action: KnownAction): Boolean = when (action.cost) 
     KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCast) ?: false
 }
 
-/** Whether [this] creature has what casting [spell] spends besides its action: a slot for a levelled spell. */
-internal fun Actor.canCast(spell: Spell): Boolean = spell.isCantrip || slotToSpend(spell) != null
+/**
+ * Whether [this] creature has what casting [spell] spends besides its action: for a levelled spell a slot, and no slot
+ * spent yet this turn, as only one spell slot is spent a turn.
+ */
+internal fun Actor.canCast(spell: Spell): Boolean =
+    spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn)
+
+/** Whether [this] creature can cast [spell] now: with the part of its turn the spell's casting time spends, and [canCast]. */
+internal fun Actor.canCastNow(spell: Spell): Boolean = when (spell.castingTime) {
+    Spell.CastingTime.Action -> budget.action
+    Spell.CastingTime.BonusAction -> budget.bonusAction
+} && canCast(spell)
+
+/** The part of a turn casting [spell] spends. */
+internal val Spell.CastingTime.part: Actor.Budget.Part
+    get() = when (this) {
+        Spell.CastingTime.Action -> Actor.Budget.Part.Action
+        Spell.CastingTime.BonusAction -> Actor.Budget.Part.BonusAction
+    }
+
+/** What [this] creature spends on a slot of [level]: the slot, and in a fight the turn's one slot. */
+internal fun Actor.slotSpent(level: Spell.Level, state: DndState): List<DndEvent> =
+    listOf(DndEvent.ResourceSpent(id, spellSlot(level), 1)) +
+        listOfNotNull(DndEvent.OncePerTurnUsed(id, SLOT_SPENT).takeIf { state.combat != null })
 
 /** The spell [action] casts, when it casts one [this] creature's character knows. */
 internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
@@ -42,6 +66,11 @@ internal fun Actor.slotFor(action: KnownAction.Id, chosen: Spell.Level?): Spell.
 
 /** The slot of [level] as the resource a cast spends. */
 internal fun spellSlot(level: Spell.Level): Actor.Resource = Actor.Resource.SpellSlot(level.value)
+
+/** How many spell slots [this] creature has left, of every level. */
+internal fun Actor.slotsLeftCount(): Int = build?.spellSlots?.countLeft { spent[spellSlot(it)] } ?: 0
+
+private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
 
 private fun Actor.slotsLeft(): List<Spell.Level> =
     build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()

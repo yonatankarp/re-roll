@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -9,34 +10,47 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
- * A spell: its level, its [range] in feet (5 for a touch), and how it [resolves]: with a spell attack roll, or landing
- * on its targets without a roll.
+ * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
+ * throw, or landing on its targets without a roll), and the part of a turn [castingTime] spends.
  */
-class Spell(val id: Id, val level: Level, val range: Int, val resolves: Resolution) {
+class Spell(
+    val id: Id,
+    val level: Level,
+    val range: Int,
+    val resolves: Resolution,
+    val castingTime: CastingTime = CastingTime.Action,
+) {
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
-        val upcasts = when (resolves) {
-            is Resolution.Attack -> {
-                require(resolves.upgrade == null || level.isCantrip) { "Only a cantrip grows with its caster's level" }
-                resolves.upcast != null
-            }
-            is Resolution.Automatic -> resolves.moreTargets > 0
+        val grows = when (resolves) {
+            is Resolution.Attack -> resolves.upgrade != null
+            is Resolution.Save -> resolves.upgrade != null
+            is Resolution.Automatic -> false
         }
+        require(!grows || level.isCantrip) { "Only a cantrip grows with its caster's level" }
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
     }
 
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip
 
-    /** Whether a higher slot adds anything to it: dice to its damage, or targets. */
+    /** Whether a higher slot adds anything to it: dice to its damage or healing, or targets. */
     val upcasts: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> resolves.upcast != null
-            is Resolution.Automatic -> resolves.moreTargets > 0
+            is Resolution.Save -> false
+            is Resolution.Automatic -> resolves.moreTargets > 0 || resolves.healing != null
         }
 
-    /** The damage a hit of its spell attack deals at [tier]: the upgrade's dice added once for each time grown. */
-    fun damageAt(tier: CantripTier): Damage = attack().damage(tier.upgrades) { it.upgrade }
+    /**
+     * The damage a hit of its spell attack, or a failed save against it, deals at [tier]: the upgrade's dice added once
+     * for each time grown.
+     */
+    fun damageAt(tier: CantripTier): Damage = when (resolves) {
+        is Resolution.Attack -> resolves.damage(tier.upgrades) { it.upgrade }
+        is Resolution.Save -> scaled(resolves.dice, resolves.upgrade, tier.upgrades, resolves.type)
+        is Resolution.Automatic -> error("$id deals no damage that grows")
+    }
 
     /**
      * The damage a hit of its spell attack deals cast with a slot of [slot], its own level or higher: the upcast dice
@@ -52,7 +66,32 @@ class Spell(val id: Id, val level: Level, val range: Int, val resolves: Resoluti
 
     private fun attack(): Resolution.Attack = when (resolves) {
         is Resolution.Attack -> resolves
-        is Resolution.Automatic -> error("$id makes no spell attack")
+        is Resolution.Save, is Resolution.Automatic -> error("$id makes no spell attack")
+    }
+
+    /** The part of its turn a caster spends casting a spell. */
+    enum class CastingTime { Action, BonusAction }
+
+    /** Which side of the caster a spell strikes. */
+    enum class Side { Foes, Allies }
+
+    /** What a spell strikes. */
+    sealed interface Targets {
+        val count: Int
+
+        /** [count] darts, each striking a creature of the caster's choice; several may strike the same one. */
+        data class Darts(override val count: Int) : Targets {
+            init {
+                require(count >= 1) { "A spell makes at least one dart, not $count" }
+            }
+        }
+
+        /** Up to [count] different creatures of the caster's choice. */
+        data class Creatures(override val count: Int) : Targets {
+            init {
+                require(count >= 1) { "A spell strikes at least one creature, not $count" }
+            }
+        }
     }
 
     /** How a spell does what it does once cast. */
@@ -67,18 +106,33 @@ class Spell(val id: Id, val level: Level, val range: Int, val resolves: Resoluti
             private val type: DamageType,
             internal val upgrade: DiceExpression?,
             internal val upcast: DiceExpression? = null,
+            val onHit: OnHit? = null,
         ) : Resolution {
-            internal fun damage(times: Int, more: (Attack) -> DiceExpression?): Damage {
-                val added = more(this)?.takeIf { it.die == dice.die }
-                    ?.let { DiceExpression(dice.count + it.count * times, dice.die) } ?: dice
-                return Damage(Amount(Amount.Rolled(added, null), null), type)
+            internal fun damage(times: Int, more: (Attack) -> DiceExpression?): Damage =
+                scaled(dice, more(this), times, type)
+
+            /** What a hit leaves on its target besides the damage. */
+            enum class OnHit {
+                /** The next attack roll against the target before the end of the caster's next turn has Advantage. */
+                OpenToTheNextAttack,
             }
         }
 
         /**
+         * A saving throw of [ability] against the caster's spell save DC, made by one foe: [dice] of [type] on a
+         * failure and nothing on a success, for a cantrip the dice it adds each time it grows with its caster's level.
+         */
+        class Save(
+            val ability: Ability,
+            internal val dice: DiceExpression,
+            internal val type: DamageType,
+            internal val upgrade: DiceExpression?,
+        ) : Resolution
+
+        /**
          * No roll: it strikes creatures on one [side] of the caster as its [targets] say, darts each dealing the
-         * [damage], or creatures each given the [bonuses], which last while its caster keeps Concentration on it. A
-         * higher slot adds [moreTargets] for each level above its own.
+         * [damage], or creatures each given the [bonuses], which last while its caster keeps Concentration on it, or
+         * each given the [healing]. A higher slot adds [moreTargets] for each level above its own.
          */
         class Automatic(
             val side: Side,
@@ -86,16 +140,17 @@ class Spell(val id: Id, val level: Level, val range: Int, val resolves: Resoluti
             val damage: Damage?,
             bonuses: List<RollBonus>,
             val moreTargets: Int = 0,
+            val healing: Healing? = null,
         ) : Resolution {
             val bonuses: List<RollBonus> = bonuses.toList()
 
             init {
                 when (targets) {
-                    is Targets.Darts -> require(damage != null && this.bonuses.isEmpty()) {
+                    is Targets.Darts -> require(damage != null && this.bonuses.isEmpty() && healing == null) {
                         "Each dart deals damage, and leaves nothing lasting"
                     }
-                    is Targets.Creatures -> require(damage == null && this.bonuses.isNotEmpty()) {
-                        "A spell that strikes creatures without darts gives them bonuses, and deals no damage"
+                    is Targets.Creatures -> require(damage == null && this.bonuses.isEmpty() != (healing == null)) {
+                        "A spell that strikes creatures without darts gives them bonuses or healing, and deals no damage"
                     }
                 }
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
@@ -110,26 +165,17 @@ class Spell(val id: Id, val level: Level, val range: Int, val resolves: Resoluti
                 }
             }
 
-            /** Which side of the caster a spell strikes. */
-            enum class Side { Foes, Allies }
-
-            /** What it strikes. */
-            sealed interface Targets {
-                val count: Int
-
-                /** [count] darts, each striking a creature of the caster's choice; several may strike the same one. */
-                data class Darts(override val count: Int) : Targets {
-                    init {
-                        require(count >= 1) { "A spell makes at least one dart, not $count" }
-                    }
+            /**
+             * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more
+             * dice of the same die for each level of a higher slot.
+             */
+            class Healing(private val dice: DiceExpression, private val upcast: DiceExpression) {
+                init {
+                    require(upcast.die == dice.die) { "A higher slot heals with dice of the spell's own die" }
                 }
 
-                /** Up to [count] different creatures of the caster's choice. */
-                data class Creatures(override val count: Int) : Targets {
-                    init {
-                        require(count >= 1) { "A spell strikes at least one creature, not $count" }
-                    }
-                }
+                /** The dice rolled cast [levelsAbove] its own level. */
+                fun diceAbove(levelsAbove: Int): DiceExpression = DiceExpression(dice.count + upcast.count * levelsAbove, dice.die)
             }
         }
     }
@@ -152,6 +198,12 @@ class Spell(val id: Id, val level: Level, val range: Int, val resolves: Resoluti
             fun of(value: Int): Level = requireNotNull(parse(value)) { "A spell's level is 0 to 9, not $value" }
         }
     }
+}
+
+/** [dice] with [more] added [times] over, when they roll the same die; dice of another die add nothing. */
+private fun scaled(dice: DiceExpression, more: DiceExpression?, times: Int, type: DamageType): Damage {
+    val added = more?.takeIf { it.die == dice.die }?.let { DiceExpression(dice.count + it.count * times, dice.die) } ?: dice
+    return Damage(Amount(Amount.Rolled(added, null), null), type)
 }
 
 private const val TOUCH = 5

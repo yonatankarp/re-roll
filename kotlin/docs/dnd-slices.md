@@ -2863,6 +2863,11 @@ Owed by later slices (from D20c):
    `combat/durations.ts` (`expiredEvents`, `lastsFor`), `combat/actions.ts` (`runAimArea`), `combat/queries.ts`
    (`aimsFor`), `targeting.ts` (`caughtBy`), `state.ts` (`removeConcentration`). Types: `Activation.Resolution.Save`,
    `DndResume.AimArea` and its frame, `Activation.Targeting.Area/Self`; event `SaveRolled`.
+ - **D21d. Sleep, areas, conditions and the rest of Concentration.** Size M. Split from D21c as built (below): aim-area
+   and who an area catches past cover and walls, with Sleep; `applyCondition` with its repeated save, second failure
+   and being shaken awake; `endsOnDamage` and `endsWithTempHp`; the rest of Concentration (the save on damage, ending
+   when the caster drops or is Incapacitated, Bless's minute); Mage Armor and Shield; Acid Arrow's later damage and its
+   half on a miss.
 Depends: D17, D9b, D11.
 Oracle: each SRD spell the cleric and wizard pregens have at levels 1 to 3, cast through `settle` with scripted
 dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tests/areas.test.ts`.
@@ -3022,6 +3027,97 @@ Owed by later slices (from D21b):
 - Still owed from D21a and D9b, not reached by D21b's two spells, now D21c's: Guiding Bolt's Advantage on the next
   attack at its target, Acid Arrow's 2d4 at the end of the target's next turn and its half damage on a miss, and
   Healing Word keeping a turn open (D17b and D24a's hand-on).
+
+Deviations (D21c as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles `oracle-dnd-d21c.ts`/`.out` and
+`oracle-dnd-d21c-policy.ts`/`.out`, with `oracle-dnd-d21c-realcleric.ts`/`.out` (D21b's policy cases with the real
+cleric) run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d21c.py` with `mutants-d21c-b*.json`,
+output `mutate-dnd-d21c.out`):
+- Split by content, not by mechanism as first suggested: areas play only for Sleep, which also needs `applyCondition`
+  with a repeated save, a second failure, being shaken awake, `endsOnDamage` and Concentration, so all of that is
+  D21d's. D21c plays the cleric pregen's other spells: Sacred Flame (a save), Cure Wounds and Healing Word (`heal`,
+  Healing Word a Bonus Action), Guiding Bolt's rider, the turn's one slot, and the party's healer.
+- Not built (rule 5), for the coordinator: half and full damage on a save and one damage roll shared by several
+  targets (TS `scaled`, `rollSharedDamage`). No played content reaches them: the pregens' spells through level 3 save
+  only in Sacred Flame (one foe, nothing on a success) and Sleep (no damage), and the shipped monsters make no save
+  attacks. `Resolution.Save` therefore deals its damage on a failure and none on a success. Nor `tempHp` (no pregen spell
+  through level 3 gives Temporary Hit Points, so D10's `endsWithTempHp` still has no producer), nor the `castAction` and
+  `castLeveled` marks (their readers, Battle Magic and Quickened Spell, are not modelled).
+- TS's `saveRolled` is D19c's `RollReported` with `Against.Save`; no new event.
+- Model: `Spell.castingTime` (`CastingTime.Action`, `BonusAction`); `Spell.Side` and `Spell.Targets` move up from
+  `Automatic`, as a save spell strikes too; `Resolution.Save` (ability, dice, type, a cantrip's upgrade);
+  `Automatic.healing` (`Healing`: dice plus the caster's spellcasting modifier, and dice of the same die for each higher
+  slot level; a creature spell gives bonuses or healing, never both); `Attack.onHit` (`OnHit.OpenToTheNextAttack`, an
+  enum as `spellcasting` cannot see `state`'s `Modifier`); `Character.spellModifier` made public, read through
+  `Actor.spellModifier`. `rollSave` takes the target's cover, added to a Dexterity save only (TS `rollSave`'s `cover`).
+- The offer (TS `turnOptions`): a spell striking one creature is a click on each creature in reach (TS `count === 1`),
+  for each slot as before; Sacred Flame at each foe in reach, the healing spells at each of the caster's side in reach,
+  the dying included and the dead not. A spell is offered while the part of the turn its casting time spends is left.
+- Casting (TS `castAction`, `payCosts`): the part of the turn, the slot, then in a fight the turn's `slotSpent` mark, then
+  the caster's hiding given away. The mark is written for every slot spent, spell attacks and Bless and Magic Missile
+  too (their tests now expect it). While it is set no levelled spell can be cast, offered or counted in the threat (TS
+  `canAfford`, whose threat keeps the turn's marks). Sacred Flame rolls its damage at the caster's tier first, whether
+  or not it lands, then the target saves against the spell save DC, a Dexterity save with its cover from the caster:
+  Sacred Flame's text ignores Half and Three-Quarters Cover, but its content says nothing of it and TS adds the cover, so
+  it is added here too. Healing (TS leaf `heal`): the dice and the caster's modifier, capped at the room left under the
+  maximum (a dying creature's from 0), reported even when 0; nothing, and no dice, on a creature that can't heal. The
+  healed amount is kept at 0 or more (TS could report less with a negative modifier; `Healed` can't be negative).
+- The turn goes on after acting while a spell can be cast now (TS `runAfterAction`'s `canAfford` over every action), so
+  Healing Word keeps a turn open after the action, unless the turn's slot is spent or none is left.
+- Guiding Bolt's hit leaves `OpenToTheNextAttack` on its target, from the spell, until the end of the caster's next
+  turn, after the damage (and after a defeat it causes); the next attack spends it as Help's opening is spent.
+- Threat (D20b's owed part, TS `expectedDamage`'s save case): a save spell counts its tier's average as the foe takes it,
+  times the chance the save fails, `(21 + save bonus - DC) / 20` kept to 0..1 (every time when sure), over the foes
+  weighed. The real cleric with both slots spent now threatens Sacred Flame's 2.25, not the mace's 2.12625.
+- Party policy (D20c's leftovers; TS `partyChoice`, `worth.ts`): the action and the Bonus Action are planned together,
+  the two pairs compared with the first winning a tie, the action taken first when it spends the slot. A healer with one
+  slot left (TS `lastSlot`: any levelled healing spell known) spends it only on healing. A slot is still spent only on a
+  fresh turn, so a cleric with its action spent passes rather than cast Healing Word, as TS does. Healing is worth, on
+  one down, the greater of its round and half an average foe's, twice for the player; on one standing, what it keeps it
+  standing through at the average heal (dice at `(sides + 1) / 2` and the caster's modifier). Sacred Flame is worth the
+  share of the foe's Hit Points it likely takes. Guiding Bolt adds its rider (TS `effectWorth` for `advantage` on
+  `attacksAgainst`): its hit chance times 0.15 of the greater of the target's round and an average foe's, over the
+  fight's likely rounds, nothing where the caster's own bolt already holds the target. Left out as unreachable or
+  equivalent: TS `healWorth`'s guards for the dead and for no healing (no dead creature is offered healing, and every
+  heal is positive) and `partyChoice`'s branch for a turn not fresh (such a turn offers only one of its two halves, so
+  the plans pick the same).
+- Earlier slices' tests changed: `clericPregen` knows Sacred Flame (a `cantrips` parameter) and Bless, Cure Wounds,
+  Healing Word and Guiding Bolt, as the pregen answers them (its other cantrips don't play). `PartySpellTest` moved to
+  that real pregen with TS's real answers (`oracle-dnd-d21c-policy.out` R1 to R5b, W1 to W3b): fresh it blesses, with
+  its Bonus Action spent or at a goblin on 3 it casts Sacred Flame, hurt it casts Cure Wounds before the potion, the
+  bolt is worth 0.8056237071093753 (0.9751145301562503 pressed, 1.2033346668750002 with a level 2 slot, as TS with
+  Channel Divinity spent, which is not modelled), and the pressed level 3 cleric heals itself with a level 2 slot.
+  `PartyCastTest`'s three Bless choices for a shaky or downed-held caster use a cleric knowing only Bless and Guiding
+  Bolt, as D21b's oracle did (`aClericKnowingOnlyBlessAndGuidingBolt`); its other values move to the real cleric
+  (`oracle-dnd-d21c-realcleric.out`), with three new tests for what the real cleric does there (it heals). Also
+  `PartyHealingTest`'s potion worth, `ThreatSlotsTest`, `AttackChoiceTest`'s cleric offers (and `GuidingBoltRiderTest`'s
+  mace hit of 5 is the oracle's), the slot mark in
+  `BlessCastTest`, `MagicMissileCastTest` and `SpellSlotCastTest`, and `SpellAutomaticTest`'s messages. Every replay,
+  six of them the cleric's, passes unchanged.
+- Dodge's Advantage on Dexterity saves (D18's owed item) plays here: Sacred Flame's save goes through `rollSave`, which
+  already gives it; `SacredFlameTest` checks both d20s are drawn after the d8, the higher first or last.
+- Tests: 74 new in `SacredFlameTest` (10), `HealingSpellOfferTest` (10), `HealingSpellCastTest` (11),
+  `HealingWordTurnTest` (3), `GuidingBoltRiderTest` (3), `PartyHealTest` (15), `SaveCoverTest` (4), `SpellHealingTest`
+  (6), `SpellSaveTest` (4), and in `PartySpellTest` (4), `PartyCastTest` (3) and `ThreatSlotsTest` (1). Each any/first
+  question has its deciding element first and later: the bolt's own opening alone and behind the cleric's Help, and the
+  healing spell before and after Guiding Bolt in what a cleric knows; the last slot at level 1 and as a level 2 slot.
+- Mutation: 49 mutants against those classes and the changed earlier ones, plus the control (D22's shop refusing an
+  item at exactly the gold left): 42 of the first 44 killed at once, and the two survivors (the rider's worth where the
+  bolt already holds the target, a heal's average die) killed by new tests (`PartySpellTest`'s goblins its own and
+  another's bolt opened, `PartyHealTest`'s Healing Word worth on the player at 2); then 5 more on the rider's source and
+  position and on the last slot's count and healer, all killed; the control survives.
+
+Owed by later slices (from D21c):
+- D21d, as listed above, with Sleep's edges (creatures that don't sleep), `walledApart` for any spell, Shield turning
+  Magic Missile aside, effects ending as a turn starts and a spell's duration running out (D11, D13, D14),
+  `concentrationDc` and the Concentration save (D17), the rest of saving throws (Sleep's Wisdom saves and their
+  repeats; D19c's plain path and Sacred Flame's are built), `immuneToCondition`'s producers (D13), and the threat and
+  worth of area spells.
+- Still unreached: a spell's gold cost turned into `Coins` (D12, D22), as no pregen spell through level 3 costs gold.
+- Whichever slice first plays them: half or full damage on a save and a damage roll shared by several targets;
+  `tempHp` and D10's `endsWithTempHp`; the `castAction` and `castLeveled` marks (Battle Magic, Quickened Spell);
+  Ray of Frost's slow, Spare the Dying (`stabilize`), Guidance (a bonus to checks) and Light (a zone, D28); a healing
+  worth for raising the dead.
+- D24c: Channel Divinity in the cleric's threat and choices (the level 3 oracle cases spend it to match).
 
 **D22. Treasure, gear, potions and the shop.** Size M.
 Scope: the `treasure` effect and the gear decision after it (equip, stow), drinking a potion in and out of a

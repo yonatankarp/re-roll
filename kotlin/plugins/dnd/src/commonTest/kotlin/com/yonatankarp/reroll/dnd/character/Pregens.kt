@@ -28,10 +28,13 @@ import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
+import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 // The four pregens of the SRD content, and the characters made by taking the first option everywhere. Each is the level
@@ -113,15 +116,25 @@ fun thiefPregen() = buildOf(
 )
 
 /**
- * The cleric pregen up to level 5, knowing the [levelled] spells at level 1 (Bless and [attack] for its levelled spell
- * attack); its later levels answer nothing (none of their spells plays yet).
+ * The cleric pregen up to level 5, knowing the [cantrips] (Sacred Flame) and the [levelled] spells at level 1 (Bless,
+ * Cure Wounds, Healing Word and [attack] for its levelled spell attack); its other cantrips, which don't play yet, are
+ * left out, and its later levels answer nothing.
  */
-fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT, levelled: List<Spell> = listOf(BLESS, attack)) = buildOf(
+fun clericPregen(
+    count: Int,
+    attack: Spell = GUIDING_BOLT,
+    levelled: List<Spell> = listOf(BLESS, CURE_WOUNDS, HEALING_WORD, attack),
+    cantrips: List<Spell> = listOf(SACRED_FLAME),
+) = buildOf(
     abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
         count,
         listOf(
-            level(CLERIC, skills(Medicine, Persuasion), spells(*levelled.toTypedArray()), skills(Perception), feats(ALERT)),
+            level(
+                CLERIC, skills(Medicine, Persuasion), spells(*cantrips.toTypedArray()), spells(*levelled.toTypedArray()),
+                skills(Perception),
+                feats(ALERT),
+            ),
             level(CLERIC),
             level(CLERIC),
             level(CLERIC),

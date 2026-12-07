@@ -102,11 +102,12 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the cleric beside a goblin may also cast bless, or guiding bolt with a slot it has`() {
-        // Given: the cleric knows Bless and Guiding Bolt, both level 1 spells, Bless first
+    fun `the cleric beside a goblin may also cast its spells, those with a slot while it has one`() {
+        // Given: the cleric knows Sacred Flame, then Bless, Cure Wounds, Healing Word and Guiding Bolt, level 1 spells
         val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) + blessOffer() +
-            atTheGoblin("spell:srd52:spell/guiding-bolt") + MOVE + THE_PLAYERS_TACTICS +
+        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) +
+            castAt(SACRED_FLAME_KEY, GOBLIN, "unhurt") + blessOffer() + castAt(CURE_WOUNDS_KEY, PLAYER, "10 HP") +
+            castAt(HEALING_WORD_KEY, PLAYER, "10 HP") + atTheGoblin("spell:srd52:spell/guiding-bolt") + MOVE + THE_PLAYERS_TACTICS +
             grapplingAndShoving(GOBLIN, dc = 11) + PASS
 
         // When
