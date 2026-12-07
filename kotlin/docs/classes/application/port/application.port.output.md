@@ -24,6 +24,10 @@ classDiagram
         <<interface>>
         +read(path: PicturePath)* Picture
     }
+    class `Presentation` {
+        +picture(scene: Scene.Id) PicturePath?
+        +title(scene: Scene.Id) String
+    }
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
         +read(text: SavedText)* SaveFormat.Read#lt;S, F, R, E, V#gt;

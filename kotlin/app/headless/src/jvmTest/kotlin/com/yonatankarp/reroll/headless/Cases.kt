@@ -104,6 +104,8 @@ private fun Any?.screen() = Screen(
     at("shown").at("details").entriesAsText().mapKeys { (choice, _) -> Option.Id(choice) },
     at("shown").at("party").items().map { it.sheet() },
     at("shown").at("playerDied").truth(),
+    at("shown").at("endsEarly").items().map { Option.Id(it.text()) }.toSet(),
+    at("shown").at("ending").textOrNull(),
 )
 
 private fun String.kind(): Line.Kind = when (this) {

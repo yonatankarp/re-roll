@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 

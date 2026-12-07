@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.yaml.art
 
-import com.yonatankarp.reroll.application.port.input.content.Picture
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import com.yonatankarp.reroll.yaml.plugin.outside
 import java.nio.file.Path

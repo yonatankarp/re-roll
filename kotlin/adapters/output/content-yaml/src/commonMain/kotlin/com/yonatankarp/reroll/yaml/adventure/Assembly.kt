@@ -100,7 +100,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         )
 
         val typed = scenes.mapNotNull { it.scene<C> { check -> check } }
-        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed) }
+        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed, drafts.scenes) }
         else outcome(of(scenes.mapNotNull { it.scene<Check> { check -> check ?: Unchecked } })) {
             StoryRead.Refused(findingsOf(emptyList()), it.references)
         }

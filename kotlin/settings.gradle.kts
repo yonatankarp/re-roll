@@ -170,9 +170,15 @@
 //                     (phone, tablet, desktop), a drawer (a sheet from below on a phone) and a confirmation.
 //                     shelf: the menu's shelf of adventure cards, listed by ListAdventures, with covers read by
 //                     ReadPicture and a filter past a handful; the setup of a new run, its settings from SettingsFor.
+//                     table: the game screen, a run started by StartRun and answered by AnswerDecision: the scene's
+//                     lines, its painting or the adventure's cover, the choices numbered across their groups (pressed,
+//                     tapped or picked by number key), a choice that ends the adventure early asked about first, the
+//                     party's sheets in a drawer, and the ending, the hero's death or the party's fall.
 //                     Depends on application/port; kotlinx-serialization is its own, for the routes.
-// To come, in this order, each with the tests that prove it:
-//   app/desktop       Compose Multiplatform UI, and the composition root of the game that ships.
+//   app/desktop       The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
+//                     packs (wired as app/headless wires them, until D&D plays) and their pictures, each run from a
+//                     RandomSeeds seed. ./gradlew :app:desktop:run plays it. Depends on the UI, application/usecase,
+//                     the YAML adapter and app/headless.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
 // Outside the hexagon:
@@ -210,4 +216,5 @@ include(":plugins:dnd")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
 include(":app:headless")
+include(":app:desktop")
 include(":tools:architecture")

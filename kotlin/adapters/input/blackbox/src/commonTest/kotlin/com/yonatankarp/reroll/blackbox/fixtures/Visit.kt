@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.blackbox.fixtures
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
@@ -68,6 +69,12 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
         }
 
     override val party: List<Sheet> get() = lands.party
+
+    override val endsEarly: Set<Option.Id> get() = emptySet()
+
+    override val ending: String? get() = null
+
+    override val picture: PicturePath? get() = null
 
     override val playerDied: Boolean
         get() = when (val ground = lands.at(at)) {

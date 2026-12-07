@@ -10784,3 +10784,131 @@ check saves reading 16 MiB of a huge file, the bound covers a file that grows wh
 Not fixed, as the brief asked: `Picture.Found` still copies its bytes in and out (rule 2 and `PictureTest` keep the
 picture immutable; the cap bounds what is copied). The validator's other survivors, a backslash in an index's file
 name and a card's minimum height, were not in the brief. The UI's owed items are in `ui-slices.md`'s "U1 in detail".
+
+## 44. U2, the game screen's engine side, in detail
+
+What the game screen needs of a run that U1 did not give (`ui-slices.md`'s U2): which choices end the adventure
+early, so the screen asks before taking one; the title of the ending come to; and the scene's painting. The content
+adapter now keeps each scene's title and art, which no rule reads, beside the story. The UI's half (the open book,
+the choices, the closing, the party's drawer, `app/desktop`) is in `ui-slices.md`'s "U2 in detail".
+
+Commits: the engine side (`f16fd15`), the UI and `app/desktop` (`e2fa428`), the mutation round (`4021875`), CI's
+pictures (`12172d3`), then these docs.
+
+### The API
+
+```kotlin
+// application/port: application.port.input.picture (moved from port.input.content)
+@JvmInline value class PicturePath   // as in section 43
+sealed interface Picture              // as in section 43
+interface ReadPicture                 // as in section 43
+
+// application.port.input.play
+interface Session {
+    /* … as before */
+    val endsEarly: Set<Option.Id>   // the choices that surely end the adventure while another carries it on
+    val ending: String?             // the title of the ending come to; none while it goes on or when it ended otherwise
+    val picture: PicturePath?       // the painting of the scene the story stands in
+}
+
+// application/port: application.port.output
+class Presentation(titles: Map<Scene.Id, String>, pictures: Map<Scene.Id, PicturePath>) {   // maps copied
+    fun title(scene: Scene.Id): String          // its own, or its id with each dash a space and a capital first
+    fun picture(scene: Scene.Id): PicturePath?
+}
+
+// application.usecase
+class BoundTable<…>(adventure, game, saves, view, internal val presentation: Presentation)   // fifth parameter, new
+
+// domain/run: run.turn
+fun <…> Game<…>.endsForCertain(state: GameState<…>, answer: Input.Answer): Boolean
+
+// adapters/output/content-yaml
+class Content.Read<…>(library, adventures, presentations: Map<PluginId, Presentation>, entries, notPlayed)   // yaml.content
+internal class SceneDraft(id, val title: String?, art, text, textVariants, choices)   // yaml.adventure: title kept
+internal class StoryRead.Built(…, scenes: List<SceneDraft>)                          // yaml.adventure
+internal fun presentationOf(root: String, scenes: List<SceneDraft>): Presentation     // yaml.adventure
+
+// adapters/input/blackbox
+data class Screen(/* … as before */, val endsEarly: Set<Option.Id>, val ending: String?)
+
+// app/headless
+installed(…)   // the opened table is handed the content's presentation of its adventure
+```
+
+Every new or changed type and member: `PicturePath`, `Picture`, `ReadPicture` (moved to `port.input.picture`);
+`Session.endsEarly`, `ending` and `picture` (new, implemented by `BoundSession`); `Presentation` (new,
+`port.output`); `BoundTable`'s `presentation`; `endsForCertain` (new, `run.turn`); `Content.Read.presentations`;
+`SceneDraft.title` (read before, now kept); `StoryRead.Built.scenes`; `presentationOf`; `Screen.endsEarly` and
+`ending`; `installed`'s binding.
+
+### Decisions
+
+- **The picture types move to their own package.** `Session` now names `PicturePath`, so `port.input.play` would name
+  `port.input.content`, which already names `play` (`StartRun` gives a `Table`): a cycle. `port.input.picture` holds
+  `PicturePath`, `Picture` and `ReadPicture`, and both `play` and `content` name it.
+- **A choice ends the adventure early as the old screen judged it.** Only the scene's own decision is tried, each
+  option as the screen draws it, through the run's pure step: it counts when the step comes to an ending (not a dead
+  end or a defeat) and the dice are where they were, since a check could go either way and only its roll decides, and
+  asking first must not give a pending roll away. When every choice would end the adventure, none is put to the
+  player, since nothing else carries it on. The rule system's decisions are never tried; they come back to the scene.
+  Trying an answer changes nothing.
+- **Rests and the system's actions are not filtered out.** The old screen tried only the scene's own choices, leaving
+  out the rests and system actions it folded into the scene's decision. Here a story decision holds the scene's
+  choices alone (`StoryFrame.ResolveChoice`), so there is nothing to leave out; the slice that folds rests or actions
+  into it keeps them out of `endsForCertain` (below, for the D&D track).
+- **The ending's title is the scene's**, its own title or else its id made readable (each dash a space, the first
+  letter a capital), as the old screen named it; none for a dead end, a death or a fall, whose words are the UI's.
+  The old screen's "Adventure complete", an ending with no scene, has no form here: a Kotlin run always ends in one.
+- **Titles and paintings are kept beside the story, not in it** (rule 1: no rule reads them). The content adapter
+  builds a `Presentation` from each adventure's scene drafts; `installed` hands it to the `BoundTable`. A scene's art
+  is read from under its plugin's folder; a path `PicturePath` refuses shows nothing rather than refusing the
+  adventure, since the story's own reading already checked it is one of the plugin's assets.
+- **`endsEarly` is worked out when read**, trying each option once. The UI reads it on its worker (`Page.of`), never
+  on the drawing thread.
+
+### Oracle
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/u2/oracle/ends.ts`: the old engine's certain `wouldEnd` for every
+option of every story decision along a d6 run, run with Node over the d6 packs for the seeds and answers of each
+test. `EndsForCertainTest` and `SessionEndingTest` expect its values; the haunted house's cellar lock from the seed
+`2` after `0` rolls and then comes to its escape, so it is no certain ending. The black-box cases already recorded
+`endsEarly` and `ending` on every screen; the black box now fills both, and all 17 d6 cases match.
+
+### Tests
+
+- `EndsForCertainTest` (`domain/run`, 9): turning back to the village ends the ambush for certain; checking the
+  treeline rolls, so it does not; driving the goblins off ends it on the safe road; the goblins' cost is the system's
+  decision, never tried; a locked door is a dead end, no ending; turning home from the gate ends the story; an answer
+  the gate does not offer ends nothing; forcing the cellar lock ends the house only by chance; the gatekeeper's cost
+  would end the story but is the system's and never tried. The gatehouse fixture gains a third choice, "Face the
+  gatekeeper", an encounter whose cost ends the story with no roll, for the last case.
+- `SessionEndingTest` (`application/usecase`, 11): `endsEarly` on the road, the fight (its one choice ends it, nothing
+  else carries on), the goblins' cost, the hallway, an ended ambush; `ending` for the safe road by its title, the
+  village by its name in words, none under way, none at a dead end; `picture` on the road and none in the fight.
+- `PresentationTest` (4): a title kept; a name of several words and of one made readable; the maps copied.
+- `ScenePresentationTest` (`content-yaml`, 4): a title written; none written; a painting under its plugin's folder; a
+  picture that is no painting shows nothing.
+- The black box's `Lands` and `Visit` fakes and the other `Session` fakes fill the new members.
+
+### Mutation round
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/mutants/run.py` (results in `out.txt`): 30 mutants over the
+engine side and the UI, each alone against its module's tests. Of the engine's ten, eight were killed at once (a dead
+end counted, `endsEarly` kept when every choice ends, an ending given for any end, the title fallback not capitalised
+or keeping its dashes, the painting's path missing its plugin's folder, the black box dropping `endsEarly` or
+`ending`). Two lived and are killed: `endsForCertain` counting a roll (now killed by the haunted house's cellar lock, a roll
+that comes to an ending) and counting the system's decisions (now killed by the gatehouse's gatekeeper, a cost that
+would end the story with no roll). The UI's are in `ui-slices.md`.
+
+### For the D&D track
+
+- `Session` has three new members; a D&D test's fake `Session` gives `emptySet()`, `null` and `null` unless it tests
+  them.
+- `BoundTable` takes a `Presentation`; D&D's composition root hands it the content's
+  (`content.presentations.getValue(id)`), as `installed` does. A test may give `Presentation(emptyMap(), emptyMap())`.
+- When rests or the system's actions are folded into the scene's decision, as the old game did, `endsForCertain` must
+  try only the scene's own choices, as the old screen did; a rest that ends nothing is harmless, but an action that
+  ends the story with no roll would be put to the player.
+- D&D's own decisions (a cost, a reaction) are never tried for `endsEarly`.
+- `PicturePath`, `Picture` and `ReadPicture` are imported from `application.port.input.picture`.

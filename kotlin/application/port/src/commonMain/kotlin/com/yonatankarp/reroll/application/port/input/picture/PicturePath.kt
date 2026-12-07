@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.application.port.input.content
+package com.yonatankarp.reroll.application.port.input.picture
 
 import kotlin.jvm.JvmInline
 

@@ -62,9 +62,9 @@ one will be.
 | 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | **Decided: B** (owner, 2026-12-07) | U1 |
 | 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | **Decided: B** (owner, 2026-12-07) | U2 |
 | 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
-| 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B** (owner, 2026-12-07) | U2, U9 |
+| 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B**, the die our own Compose die after the trial (owner, 2026-12-07) | U2, U9 |
 | 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | **Decided: A** (owner, 2026-12-07) | U4, U8 |
-| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Decided: B** (owner, 2026-12-07) | U5 |
+| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Re-decided: A**, Ogg Opus decoded by each platform (after U5's spike; was B) | U5 |
 | 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | **Decided: A** (owner, 2026-12-07) | U7 |
 | 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
 | 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | **Decided: A** (owner, 2026-12-07) | U6 |
@@ -215,6 +215,13 @@ showed: the book's left page is tall and the shipped paintings are wide, so the 
 U2 either gives each scene picture a tall crop or shows the wide picture at the top of the page with the scene's
 title or its first lines under it, and screenshots both on a real scene before choosing.
 
+**U2 tried both on the old road's paintings** (wide, 16:9 or so, on a left page about 500 by 700dp): the painting
+cut to fill the page, and the painting whole across the top of the page. Whole, it fills the top third and leaves
+the rest of the page bare, since the game has nothing of the scene's to put under it yet (no session gives a
+scene's title while it is under way, and its first lines are already on the right page). U2 cuts it to fill the page,
+a tall crop from the middle. The owner may still choose the other once they see the two pictures; it is one line of
+`Painting`.
+
 The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
 (`09`, `41`, `49`), and fights switch to a different layout (`21`).
 
@@ -324,8 +331,17 @@ announcements of the board can follow if wanted.
 
 ## Decision 9. Motion and dice
 
+**The die: our own Compose die** (the owner, 2026-12-07, after the die trial; option 1 of the three it showed). A d20
+drawn in 3D by our own code on a Compose canvas, in shared code with no library: it runs wherever Compose runs, on
+desktop, Android and iOS alike, adds no library to the app, and its licence is ours. The trial also tried a 3D engine
+embedded in Compose (Filament) and a roll rendered ahead of time in Blender and played back as frames. U9 builds the
+die; nothing of the trial's code is in the repository yet. The setting to turn motion down, and following the
+system's own "reduce motion" setting, still hold.
+
+What was decided before the trial, kept as history:
+
 **Decided: B, a rich 3D die** (the owner, 2026-12-07), "ideally from an already existing implementation". What
-follows from it:
+followed from it (the spike below is done: it was the die trial):
 
 - The slice that first draws the die, U2 or U9, starts with a spike that compares existing ways to show a 3D die in
   Compose Multiplatform on desktop, Android and iOS: an existing 3D library or engine that can be embedded in
@@ -372,8 +388,30 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 
 ## Decision 11. Sound and narration
 
+**Re-decided: A, our own sound port, with each platform's own decoder** (the owner, 2026-12-07, after the U5
+spike's two trials). Narration stays clip-only.
+
+- **One format.** The sound assets and the content format use Ogg Opus, and nothing else.
+- **Ours:** the mixer, the speaker output on each platform (`expect`/`actual`), and one small Ogg demuxer in shared
+  code (`commonMain`).
+- **Decoding, by platform.** Desktop (JVM): Concentus, the BSD-licensed Java port of libopus, its upstream source
+  vendored into the repository as a third-party module with its licence, not the orphaned
+  `io.github.jaredmdobson:concentus` jar. Android: `MediaExtractor` and `MediaCodec`, which decode Opus from API 21.
+  iOS: our demuxer feeding `AudioConverter` with the public `kAudioFormatOpus`.
+- **Why.** KiteAudio (Apache and BSD, pure Kotlin) worked in the first trial, but it is four months old with one main
+  maintainer. The platform decoders are kept by Apple and Google, and Concentus is a port of the reference library
+  under the same terms.
+- **Evidence.** The second trial matched libopus 1.6.1 on desktop and on the iOS 27 simulator: the largest
+  difference on a page 0.0057, the RMS difference 2.7e-4, and the frame counts exact.
+- **Owed to U5 and the mobile work:** a real iPhone, and the oldest iOS that works; Android at runtime, minding that
+  `MediaCodec` may apply the codec delay itself, so pre-skip is not trimmed twice; the converter's priming read from
+  its prime info, not the 120 frames seen on the simulator; CRC checks and chained Ogg streams.
+- U5 builds it; the trials' code is not in the repository.
+
+What was decided before the spike, kept as history:
+
 **Decided: B, ideally** (the owner, 2026-12-07): a multiplatform audio library, narration from recorded clips only;
-"if not possible we'd rethink". What follows from it:
+"if not possible we'd rethink". What followed from it:
 
 - U5 starts with a spike that tries the candidates in a build: Gadulka, Soundscape, and any newer one found by then.
   A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;

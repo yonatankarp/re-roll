@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.application.port.input.content.Picture
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.output.PictureSource
 
 /** Pictures held in memory, the bytes [hung] at each path; every path asked for is kept, in order. */

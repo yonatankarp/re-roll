@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.ui.shelf
+package com.yonatankarp.reroll.ui.frame
 
 import com.yonatankarp.reroll.ui.fixtures.JAMMED_COVER
 import com.yonatankarp.reroll.ui.fixtures.theGallery
