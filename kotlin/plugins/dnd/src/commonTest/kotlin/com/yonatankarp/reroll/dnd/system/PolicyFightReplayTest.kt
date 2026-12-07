@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 // PolicyRoadsideReplays and PolicyRearguardReplays log them: the answers and what came of them.
 
 /** [replay] played with the monsters on the rules' policy, its answers and moves written into the log. */
-private fun played(replay: Replay): List<String> = replayed(replay, monstersByPolicy = true)
+private fun played(replay: Replay): List<String> = replayed(replay, Playing.MonstersByPolicy)
 
 class PolicyFightReplayTest {
     @Test

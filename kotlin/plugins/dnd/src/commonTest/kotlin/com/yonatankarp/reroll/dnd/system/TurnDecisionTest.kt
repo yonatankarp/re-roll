@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -119,11 +120,11 @@ class TurnDecisionTest {
     }
 
     @Test
-    fun `the policy ends an ally's turn`() {
+    fun `the policy has an ally with nothing to hand strike the goblin with its bare hands`() {
         // Given
         val fight = aFight(fighter(PLAYER), fighter(ALLY), goblin(), index = 1)
         val turn = requireNotNull(THE_RULES.nextDecision(fight))
-        val expected = TurnChoice.Pass.option.id
+        val expected = Option.Id("unarmed-strike|goblin")
 
         // When
         val actual = THE_RULES.decidePolicy(turn, fight, noDice())

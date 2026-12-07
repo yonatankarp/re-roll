@@ -312,11 +312,11 @@ class PickTargetsTest {
     }
 
     @Test
-    fun `the rules' own policy takes the first choice of target offered`() {
+    fun `the rules' own policy adds the ally the cleric has not yet blessed`() {
         // Given
         val fight = theClericBeside()
         val asked = fight.askedBy(choosingTargets(BLESS_ID, listOf(PLAYER)))
-        val expected = Option.Id("cast")
+        val expected = Option.Id("+ally")
 
         // When
         val actual = ARENA_RULES.decidePolicy(asked, fight, ScriptedDice(emptyList()))

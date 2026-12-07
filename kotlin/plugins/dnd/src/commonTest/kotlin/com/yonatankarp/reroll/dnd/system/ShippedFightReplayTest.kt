@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 // rogue pregens.
 
 /** [replay] played with everyone answering by the script, and what happened written as the log writes it. */
-private fun played(replay: Replay): List<String> = replayed(replay, monstersByPolicy = false)
+private fun played(replay: Replay): List<String> = replayed(replay, Playing.ByTheScript)
 
 class ShippedFightReplayTest {
     @Test

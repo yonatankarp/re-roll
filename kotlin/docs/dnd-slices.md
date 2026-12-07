@@ -2738,6 +2738,109 @@ Owed by later slices (from D20b):
   outlast the party. The slices that model Sneak Attack, saves and areas, legendary actions and fog: their part of the
   threat. D21: a levelled spell counted only while a slot is left.
 
+Deviations (D20c as built, branch `claude/kotlin-dnd-rules-d13`; oracles `oracle-dnd-d20c.ts`/`.out` (fights set up by
+hand, run with an argument per section) and `oracle-dnd-d20c-replays.ts`/`.out` (the shipped fights with everyone on
+`decidePolicy`), run from the worktree with `RE_ROLL_ROOTS=plugins`; replays written by `gen-dnd-d20c-replays.py`;
+mutants `mutate-dnd-d20c.py`, output `mutate-dnd-d20c-final.out`):
+- Not split: D20c is the whole party path, so there is no D20d. A party member's turn and move (`partyTurn`,
+  `partyMove`), the player's too when a bot asks the policy for it, which is what the owed fleeing bot needed: the
+  flight rule lives in the policy, and a bot only has to call `decidePolicy` for the player's decisions.
+- What the oracle shows (TS `tacticalPolicy` over `choosePolicy`'s party path, `partyChoice`, `approach`, and
+  `makeJudge(...).worth` and `.dodgeWorth`):
+  - The turn: stand up; flee (offered to the player alone) when the foes still standing have more than three times the
+    side's Hit Points; pick up a weapon in reach; Move when `approach` finds a square; else the weighed choice; else Move
+    when `stepToward` finds a square; else Pass. Every tactic but the Dodge action is left out of that, then the shared
+    finish: a dying friend is made Stable instead of Pass, Move or an attack (the player first, then the most failed
+    saves, the first among equals; a friend with none only instead of Pass), never instead of Dodge, a potion, a
+    feature or picking up; a Bonus Action Dash before a walk that won't reach; then the choice, or a Bonus Action Hide,
+    the off-hand attack at the foe with the fewest Hit Points, walking on after a Dash, the first escape, Dash with no
+    movement left, Dodge beside a foe, Pass. The monsters' turn now ends through the same finish.
+  - The weighed choice: of attacks, potions, features and Dodge worth more than 0, a free one (Action Surge) first, then
+    the best for the Bonus Action (Second Wind, a potion), then the best for the action, the first listed among equals.
+  - Worth: an attack is its likely damage as a share of the foe's Hit Points (at most all of them) times the foe's threat
+    (at least a quarter of the mean foe's), three quarters for an Unarmed Strike by a creature that has mastered a
+    weapon, less a tenth of its reference for a thrown weapon with another like it at hand, half for the last. Healing
+    (Second Wind's dice and level, a potion's) keeps up to the room left: (risk times value times 2 for the player, plus
+    a twentieth of value) times the share of maximum Hit Points kept, risk being 1.25 less Hit Points over the worst
+    foe's sure round (every attack hitting), within 0 and 1, value the target's threat or half the mean foe's; nothing
+    while something stops it healing. Action Surge is the rate times the actor's threat. A use costs 0.15 of the
+    reference, a potion 0.3; the reference is the rate (the mean foe's threat over the mean foe's Hit Points) times the
+    most of 1, the free threat (weapons and cantrips) and half the threat. Dodge, only for the party's lowest with its
+    action left, keeps four tenths of the threat of every foe not Incapacitated that reaches it from where it stands or
+    a square it can move to.
+  - `approach`: none beside a foe that is not Incapacitated, or without the action; of the action's attacks at every
+    foe, those worth more than 1.2 times the best from here, best first; the first square by feet (the order found among
+    equals) from which a melee attack reaches, or a ranged one with no awake foe within 5 feet, and not through Total
+    Cover; else `stepToward` that foe at that attack's reach.
+  - The six all-policy replays (the fighter on roadside and rearguard at each difficulty) match TS answer for answer.
+- Built: `system/Judge.kt`, `system/PartyPolicy.kt`, `system/Approach.kt`, `system/FinishedTurn.kt` (the finish both
+  sides share, taken out of `monsterTurn`), `Reckoning` in `Threat.kt` (`likelyDamage` now internal), `Toward` and the
+  `toward` argument of `stepToward`, `foesInReach` out of `attacks`; `decidePolicy` sends a party member's turn and move
+  to the party's rules.
+- Deliberate differences and choices:
+  - Not played, as no modelled content reaches it: slots in the weighed choice (TS plans the Action and Bonus Action so
+    only one spends a slot, keeps a healer's last slot, halves a lasting spell when shaky, skips a second
+    Concentration), `slotPrice`, `horizon` and lasting effects, healing or raising another (only the actor heals
+    itself, so `healWorth` for a downed friend and `hurtWorth` on a friend are not built), areas, picked targets,
+    familiars, shapes, primers, the strike and after-hit decisions and `damageWorth`, zones' harm and layered walls,
+    the search step under fog, heights, and a choice aimed at the dying friend itself (heals).
+  - `approach` does not multiply by the routine's size: a character makes one attack until Extra Attack.
+  - Left out as never changing an answer here: TS's best of all on a turn that is not fresh (a turn offers only what is
+    left of it, so the free, Bonus Action, action order gives the same), Action Surge's worth 0 with the action left
+    (it is offered only once the action is spent), flight's standing filter (a creature down has no Hit Points), and
+    the death save first (a dying creature is offered nothing else).
+  - The free threat counts what costs only the action, as TS's does; casters' threats still differ from TS by spells not
+    modelled (the cleric's Sacred Flame, the wizard's Magic Missile), so the cleric's potion test is checked against the
+    oracle's cleric with Sacred Flame swapped for Resistance, which deals nothing.
+  - A party move asked with the action spent and no Dash: TS's `stepToward` finds no affordable attack and stays, Kotlin's
+    steps. The policy never asks it: it moves only with its action left, or after a Dash, where both step alike.
+  - Cleric and wizard companions play otherwise than TS until their spells are (D21): TS heals, blesses and casts
+    Sacred Flame or Magic Missile. A rogue's attacks differ by Sneak Attack (D24b). The tests and replays use fighters,
+    a rogue only bare-handed.
+- With D24b and D21a merged in before the final check (the coordinator's call), D20c also plays what they owed it:
+  - Cunning Action: the shared finish's Bonus Action Dash (when walking alone won't reach a foe) and Hide (with nothing
+    chosen); a party member that has Dashed steps by `stepToward` first, before `approach` (TS `dashTarget`), which
+    matters once a Bonus Action Dash leaves the action free. Disengage is never chosen, as in TS.
+  - Steady Aim weighed as TS weighs its two effects for one round: a quarter of the rogue's threat for its next attack's
+    Advantage while it has the action, less three tenths for standing still, each over the fight's likely length
+    (`horizon`: the foes' Hit Points over the party's threat, within 1 and 4). It is never worth taking, in TS or here;
+    the check that it already holds the rogue is left out, as it is offered only before it is used.
+  - Sneak Attack's dice (their average) in `likelyDamage` where the hit would deal them by the likely edge, so in the
+    judge's worth and in every threat, as TS's `extraDice`.
+  - Spell slots: a levelled spell's worth is its damage at the slot's level (Guiding Bolt's upcast die) less `slotPrice`
+    (0.6 less 0.6 times the pressure, within 0.03 and 0.5) per level, times the reference; one is chosen only on a fresh
+    turn, and when it is the best for the action it comes before the Bonus Action, as TS plans the two so the slot goes
+    first. A cantrip is never a slot.
+  - Not played: a healer keeping its last slot (TS `lastSlot`), since no healing spell is modelled (D21b), so a Kotlin
+    cleric may spend its last slot on Guiding Bolt where TS keeps it; Guiding Bolt's Advantage for the next attack
+    (D21b), so its worth is its damage alone: the oracle checks the spell tests with that rider taken off
+    (`--plain-bolt`), with the cleric's Sacred Flame, Bless, Cure Wounds and Healing Word taken off its build, and at
+    level 3 with Channel Divinity spent (not modelled, D24c); the Fire Bolt wizard's oracle drops Ray of Frost's slowing
+    and Magic Missile, neither modelled.
+- Earlier slices' tests changed: `TurnDecisionTest`'s ally (nothing to hand, no squares) now strikes bare-handed, as the
+  oracle does; `ReplayFixture.replayed` takes a `Playing` (by the script, monsters by policy, everyone by policy)
+  instead of a Boolean.
+- Tests: 124 new in `PartyAttackTest` (14), `PartyHealingTest` (14), `PartyDodgeTest` (7), `PartyTurnTest` (11),
+  `PartyStabiliseTest` (15), `PartyOffHandTest` (5), `PartyFleeingTest` (10), `PartyMoveTest` (19), `PartyRogueTest`
+  (14), `PartySpellTest` (9) and `PartyFightReplayTest` (6, with `PartyRoadsideReplays` and `PartyRearguardReplays`); fixtures in `PartyFixture.kt`
+  (a companion in its pregen's gear, made-up swordsman, harmless and ghost goblins). Fourteen compare the judge's worth
+  with the oracle's double exactly. The best target, the hurt goblin walked to, the dying friend helped and the off-hand
+  target are each tested first, in the middle and last; every policy test runs on dice that fail if drawn.
+- Mutation: 81 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; all 80 others
+  killed (the last 16 for D24b's and D21a's parts, four of them after new tests: the horizon at 4 and at 1, a wizard's
+  Fire Bolt with its Bonus Action spent, and walking on toward the nearer goblin after a Dash). Of the first run's 13 survivors, ten were killed by new tests (a blow capped at the foe's Hit Points, a
+  harmless goblin, the player's Second Wind, a rogue that deals nothing drinking, staying engaged beside a hurt goblin's
+  better target, the longsword-only walk to the middle goblin, stepping toward the hurt goblin over the nearer, a ghost
+  nothing hurts, a cornered companion dodging beside the dying player, difficult squares before a goblin) and three
+  were redundant code, removed (above); the death save first went the same way on a second run.
+
+Owed by later slices (from D20c):
+- D21b: a healer keeping its last slot (`lastSlot`) once a healing spell is known; Guiding Bolt's Advantage in its worth
+  (`effectWorth` for a modifier on a foe); healing others, Concentration, areas and picks, Bonus Action spells in the
+  slot plan, and lasting effects in the judge. D24c: Channel Divinity in the cleric's threat and choices.
+- The bot adapter: answer the player's decisions with `decidePolicy`. Fog (D28): the judge and the flight rule weigh only
+  the foes the party sees.
+
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
  - **D21a. Spell slots and upcasting.** Size M. As built (below): slots, the upcast choices and their dice, for the two
    levelled spell attacks D9b models. TS: `combat/effects/costs.ts`, `combat/queries.ts` (`upcastSlots`,
@@ -2871,20 +2974,38 @@ the worktree, mutants `mutate-dnd-d21b.py` with `mutants-d21b-*.json`, output `m
   wizard's threat differs" is gone: the wizard's threat is TS's (10.5 with a slot, 2.3625 without) and its shipped
   fights begin at TS's share (roadside 0.44755244755244755, rearguard 0.35804195804195804, both on Normal). No wizard
   replay exists, so `ReplayShareTest` gains no row; `ThreatDartsTest` checks those two fight starts.
-- The rules' policy answers a pick with its first option; companions pass their turns, so none is asked yet.
+- After D20c's party policy (merged into this slice; oracle `oracle-dnd-d21b-policy.ts`/`.out`): a party member the
+  rules play weighs these spells as TS's judge does (`worth.ts` `worth`, `worthOn`, `spread`, `effectWorth` for a
+  `bonus` modifier). All the darts at one creature are worth the damage they take of it; chosen one by one or at the
+  weakest, darts go to the creature worth most until it would drop (at a dart's average past its defences), then the
+  next. Bless is worth, on each creature it would bless, 0.12 of the greater of that creature's round and half an
+  average foe's, for each of its two bonuses, nothing where the caster's own Bless already holds it, on the creatures
+  worth most; less the slot's price either way. Choosing one by one is not weighed when the caster would pick no one.
+  In the plan of the turn (TS `partyChoice`): a cast spends the action and, levelled, a slot; a spell that begins
+  Concentration is passed over while what the caster concentrates on still holds a creature that is not down, and is
+  worth half to a caster under two fifths of its Hit Points. Picking (TS `pickPolicy`, `nextPick`): the next pick is
+  the creature in reach nearest to dropping once the darts aimed at it strike (any again for darts; for creatures each
+  once, and none any caster's Bless already holds), and once all would drop the one with least to spare; with no one
+  to add it casts, else turns back. The stabilising rule treats a cast as any action. `Reckoning.Free` leaves out a
+  spell with darts that spends a slot. D20c's `PartySpellTest` now uses a cleric knowing Guiding Bolt as its only
+  levelled spell, as D20c's oracle did; Guiding Bolt's own worth still lacks its Advantage rider (D20c's deviation).
+  The six all-policy replays and the six party replays pass unchanged.
 - Earlier slices' tests changed: the cleric fixture knows Bless before its attack spell and the wizard Magic Missile at
   level 1, as the pregens answer them, so `AttackChoiceTest` (three tests renamed) and `DrinkOfferedTest` list those
   options; `SpellTest`, `SpellUpcastTest` and `SrdSpells` build spell attacks through `spellAttack`, and a short range
   now reads "A spell reaches at least 5 feet"; `ChooseCharacterTest` and `ReplayFixture` name the new frames and
   events. The replays and `ReplayShareTest` pass unchanged.
-- Tests: 102 new in `MagicMissileOfferTest` (11), `BlessOfferTest` (4), `PickTargetsTest` (22),
+- Tests: 126 new in `MagicMissileOfferTest` (11), `BlessOfferTest` (4), `PickTargetsTest` (22),
   `PickTargetsSamenessTest` (6), `MagicMissileCastTest` (14), `BlessCastTest` (8), `BlessedRollTest` (9),
-  `ThreatDartsTest` (6), `SpellAutomaticTest` (15) and `ConcentrationTest` (7). The weakest foe for `all` is tested first in the order (equals), last (two goblins), past a
-  charmer and past Total Cover; a dart at a downed target with the first standing foe not the weakest.
+  `ThreatDartsTest` (6), `SpellAutomaticTest` (15), `ConcentrationTest` (7) and `PartyCastTest` (24). The weakest foe
+  for `all` is tested first in the order (equals), last (two goblins), past a charmer and past Total Cover; a dart at a downed target with the first standing foe not the weakest.
 - Mutation: 55 mutants against those classes, `AttackChoiceTest` and `DrinkOfferedTest`, plus the control (D22's shop
   refusing an item at exactly the gold left, which only D22's tests may kill): all 55 killed, three after new tests (a
   dart at a downed goblin among three, a bonus to saves alone on an attack roll, a bonus to attacks alone on a save),
-  and three on value equality by `PickTargetsSamenessTest`; the control survives.
+  and three on value equality by `PickTargetsSamenessTest`; the control survives. Then 18 on the party's casting
+  against `PartyCastTest`, `PickTargetsTest`, `PartySpellTest`, `ThreatDartsTest` and the policy replays, all killed,
+  four after new tests (no one left to bless, Bless on an ally weaker than half an average foe, a Bless held only by a
+  downed ally).
 
 Owed by later slices (from D21b):
 - D21c: saves, aim-area and Sleep, who an area catches past cover and walls (and `walledApart` for any spell), `heal`,
@@ -2895,7 +3016,9 @@ Owed by later slices (from D21b):
   Armor's Armor Class and `spellMod` (D9b), riders and modifier effects such as Shield (D16b, D17), with Shield turning
   Magic Missile aside, `immuneToCondition`'s producers (D13), the threat of save and area damage (D20b), a spell's gold
   cost (D12, D22) if one of its spells costs gold, and D10's `Damaged` ending the effects that end on damage.
-- D20c: a companion choosing a spell, a slot and its targets (TS `nextPick`, `policy.ts`), as D21a also owed it.
+- D20c's leftovers, now D21c's: a healer keeping its last slot (TS `lastSlot`, once a healing spell is known), and
+  Guiding Bolt's Advantage rider in its worth (`effectWorth` for a modifier on a foe). (A companion choosing a spell, a
+  slot and its targets, which D21a owed D20c, is played here, above.)
 - Still owed from D21a and D9b, not reached by D21b's two spells, now D21c's: Guiding Bolt's Advantage on the next
   attack at its target, Acid Arrow's 2d4 at the end of the target's next turn and its half damage on a miss, and
   Healing Word keeping a turn open (D17b and D24a's hand-on).

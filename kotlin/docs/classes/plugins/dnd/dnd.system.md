@@ -289,6 +289,11 @@ classDiagram
         +name: String
         +option: Option
     }
+    class `Judge` {
+        +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
+        +dodgeWorth(actor: Actor) Double
+        +worth(actor: Actor, choice: TurnChoice) Double?
+    }
     class `MasteryPlayed` {
         +events: List#lt;DndEvent#gt;
         +next: List#lt;DndFrame#gt;
@@ -329,6 +334,14 @@ classDiagram
         <<data>>
         +hp: Int
         +id: ActorId
+    }
+    class `Reckoning` {
+        <<enum>>
+        Likely
+        Free
+        Sure
+        +counts(action: KnownAction) Boolean
+        +counts(spell: Spell) Boolean
     }
     class `RolledCheck` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
@@ -395,6 +408,11 @@ classDiagram
     class `SpellCast` {
         +darts: List#lt;DndFrame.Dart#gt;
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+    }
+    class `Toward` {
+        <<data>>
+        +foe: Actor
+        +reach: Int
     }
     class `TurnChoice` {
         <<sealed interface>>
@@ -689,6 +707,7 @@ classDiagram
     `DndSystem` --> `Rulebook` : rulebook
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
+    `Judge` --> `Rulebook` : rulebook
     `MasteryPlayed` --> `DndFrame` : next
     `MoveTo` --> `Walk` : walks
     `PickTargets` *-- `PickTargets.Candidate` : candidates

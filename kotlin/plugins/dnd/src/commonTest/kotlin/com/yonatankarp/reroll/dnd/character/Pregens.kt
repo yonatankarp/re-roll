@@ -112,15 +112,15 @@ fun thiefPregen() = buildOf(
 )
 
 /**
- * The cleric pregen up to level 5, knowing Bless and [attack] for its levelled spell attack; its later levels answer
- * nothing (none of their spells plays yet).
+ * The cleric pregen up to level 5, knowing the [levelled] spells at level 1 (Bless and [attack] for its levelled spell
+ * attack); its later levels answer nothing (none of their spells plays yet).
  */
-fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT) = buildOf(
+fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT, levelled: List<Spell> = listOf(BLESS, attack)) = buildOf(
     abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
         count,
         listOf(
-            level(CLERIC, skills(Medicine, Persuasion), spells(BLESS, attack), skills(Perception), feats(ALERT)),
+            level(CLERIC, skills(Medicine, Persuasion), spells(*levelled.toTypedArray()), skills(Perception), feats(ALERT)),
             level(CLERIC),
             level(CLERIC),
             level(CLERIC),

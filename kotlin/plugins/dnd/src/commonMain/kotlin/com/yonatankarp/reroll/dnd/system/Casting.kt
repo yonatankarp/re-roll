@@ -56,7 +56,7 @@ private fun Actor.castChoices(spell: Spell, automatic: Automatic, state: DndStat
  * Cover: foes still standing that don't have it Charmed, or its own side, itself and the dying included, but not the
  * dead.
  */
-private fun DndState.inReachOf(caster: Actor, spell: Spell, side: Automatic.Side): List<Actor> {
+internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Automatic.Side): List<Actor> {
     val charmers = caster.effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }.toSet()
     return combat?.order.orEmpty().map(actors::getValue)
         .filter {
@@ -156,7 +156,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
 }
 
 /** The spell [this] creature knows by [id], which strikes without a roll, and how. */
-private fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
+internal fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
     val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
     return when (val resolves = spell.resolves) {
         is Automatic -> spell to resolves
