@@ -373,10 +373,11 @@ classDiagram
         #decideCheck(asked: DndCheck, state: DndState, dice: Dice) CheckResult#lt;DndEvent, DndFrame, DndResume#gt;
         +decidePolicy(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id
         +holds(predicate: DndPredicate, state: DndState) Boolean
+        ~isTactical(decision: Decision#lt;DndFrame, DndResume#gt;) Boolean
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
-        +tactical(decision: Decision#lt;DndFrame, DndResume#gt;) Boolean
+        +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
     class `Draft` {
         <<data>>

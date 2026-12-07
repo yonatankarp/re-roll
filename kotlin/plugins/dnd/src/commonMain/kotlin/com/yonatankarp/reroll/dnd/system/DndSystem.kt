@@ -397,12 +397,16 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     /**
-     * Whether [decision] is one of play the policy answers well enough to stand in for the player, as a bot that plays
+     * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, a missed attack, the hero's sheet,
-     * going up a level, the gear after a find and a Short Rest. The choice of character, which the policy never makes,
-     * and a shop, where it would only ever leave, stay the player's.
+     * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
+     * never makes, nor a shop, where it would only ever leave: those stay the player's.
      */
-    fun tactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
+    override fun tactical(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id? =
+        if (isTactical(decision)) decidePolicy(decision, state, dice) else null
+
+    /** Whether [decision] is one the policy answers when asked for its tactics. */
+    internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is PickTargets, is AimArea, is GearChoice, is ShortRestChoice,
         is LevelChoice,

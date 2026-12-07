@@ -5376,12 +5376,13 @@ Gap closed (D30, the hero's sheet and the tactical decisions, coordinator's deci
   (`<scratchpad>/d30/oracle-dnd-d30-build.ts`, `.out`: a ready rogue, a ready wizard and building yourself each answer
   `accept`). The choice of character stays refused by the policy, as the old one threw there too ("player has no
   character build"); it is never tactical, so a bot that plays sensibly never asks it.
-- `DndSystem.tactical(decision)`: the old `tactical`, by the decision's resume instead of its id's prefix. Tactical are
+- `DndSystem.isTactical(decision)`: the old `tactical`, by the decision's resume instead of its id's prefix; since the
+  engine's seam (`GameSystem.tactical`), `DndSystem.tactical(decision, state, dice)` answers with the policy where it
+  holds and null elsewhere. Tactical are
   a turn (a Death Saving Throw too), a move, picking targets, aiming an area, a missed attack's reroll, the sheet,
   levelling, and the gear after a find, at rest and in a Short Rest; not the choice of character, nor a shop (the old
   pattern names no `shop:`, so the old smart bot drew at random in a shop). Reactions, Heroic Inspiration and the
-  other kinds the old pattern names have no decision here yet. It is public with no reader in main code until the
-  engine track's tactical member and the bot's use case land (held for the owner); `TacticalTest` reads it.
+  other kinds the old pattern names have no decision here yet.
 - Mutation: `<scratchpad>/d30/mutate-dnd-d30-policy.py` (`mutants-d30-policy.out`), 12 and a control against
   `TacticalTest` and `SheetDecisionTest`: all killed.
 
@@ -5396,8 +5397,14 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
   one and dropped by the other, so the draws would differ. It needs a session member that tries a choice with the run's
   dice and reports any ending (the engine's).
-- `--smart` stays refused, exit 2, until the engine's tactical member and a use case answering with the system's policy
-  and the bot's dice land (held for the owner). `--check` stays refused: it plays every difficulty with `--smart`.
+- `--smart` is played through the engine's seam (engine plan, section 45): `RandomBot` asks `SuggestAnswer` with its
+  own dice before each draw and takes the answer suggested, drawing nothing then, as the old bot took `decidePolicy`
+  on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
+  where `isTactical` holds and null elsewhere. `--check` stays refused: no defeat bands are set.
+- `dndBot`, a second `main` in `app/headless` with its Gradle task, runs the same command line over the shipped D&D
+  adventures (`dndAdventures`). `SmartBotOnDndTest`: twenty smart runs at each difficulty, no failure.
+- Mutation (the smart part): `<scratchpad>/d30/mutate-dnd-d30b-smart.py` (`mutants-d30b-smart.out`), 7 and a control
+  against the bot's tests and `TacticalTest`: all killed (`PlayingSmartTest`, `TacticalTest`'s two tactics tests).
 - Mutation: `<scratchpad>/d30/mutate-dnd-d30b.py` (`mutants-d30b.out`), 13 and a control against the bot's tests:
   all killed (`CommandLineDifficultyTest`, `CommandLineArgumentsTest`).
 

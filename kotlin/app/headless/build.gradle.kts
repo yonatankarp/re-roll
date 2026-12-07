@@ -47,3 +47,13 @@ tasks.register<JavaExec>("bot") {
     mainClass = "com.yonatankarp.reroll.headless.BotKt"
     workingDir = repository
 }
+
+// The bot over the D&D adventures as they ship: ./gradlew :app:headless:dndBot --args="[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart]".
+tasks.register<JavaExec>("dndBot") {
+    description = "Plays the shipped D&D adventures with the bot and reports what it found."
+    group = "application"
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath = main.output.allOutputs + main.runtimeDependencyFiles
+    mainClass = "com.yonatankarp.reroll.headless.DndBotKt"
+    workingDir = repository
+}

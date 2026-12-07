@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 // The decisions the policy plays well enough to stand in for the player, as a bot that plays sensibly asks it to: all of
 // a fight's and of making and growing a hero, and the gear between fights; never the choice of character nor a shop.
@@ -40,9 +41,35 @@ class TacticalTest {
         val expected = decisions.map { (decision, tactical) -> decision?.resume?.let { it::class.simpleName } to tactical }
 
         // When
-        val actual = decisions.map { (decision, _) -> decision?.resume?.let { it::class.simpleName } to decision?.let(THE_RULES::tactical) }
+        val actual = decisions.map { (decision, _) -> decision?.resume?.let { it::class.simpleName } to decision?.let(THE_RULES::isTactical) }
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked for its tactics on the heros sheet the policy begins the adventure`() {
+        // Given
+        val sheet = theSheetDecisionAfter(readyHero(ROGUE))
+        val expected = Option.Id("accept")
+
+        // When
+        val actual = THE_RULES_WITH_COMPANIONS.tactical(sheet, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked for its tactics at a shop the policy leaves it to the player`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER)
+        val shop = run.shownWares()
+
+        // When
+        val actual = THE_RULES.tactical(shop, run, noDice())
+
+        // Then
+        assertNull(actual)
     }
 }

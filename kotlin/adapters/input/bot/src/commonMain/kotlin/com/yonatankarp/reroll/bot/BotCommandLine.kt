@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.turn.Input
@@ -23,6 +24,9 @@ private const val TOLD = 5
 /** The option that names the seeds' prefix. */
 private const val PREFIX = "--seed-prefix="
 
+/** The option that has every run played with its rule system's tactics. */
+private const val SMART = "--smart"
+
 /** The option that names the difficulty every run starts at. */
 private const val DIFFICULTY = "--difficulty="
 
@@ -30,11 +34,12 @@ private const val DIFFICULTY = "--difficulty="
 private val DIFFICULTY_SETTING = SystemSetting.Id("difficulty")
 
 /**
- * The random bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>]`: [runs] runs
+ * The bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart]`: [runs] runs
  * of every adventure [listAdventures] lists, in the order it lists them (by title), or of the one named, each
  * adventure's runs from seeds numbered after the prefix from 0 (`bot` when none is named, or an empty one), each
  * started at the difficulty named (none chosen when none is named, or a blank one) by the [StartRun] that [startRun]
- * gives for that prefix, answered through [answerDecision] and played again through [replayRun]. Of
+ * gives for that prefix, answered through [answerDecision], with [suggestAnswer]'s tactics where they suggest an
+ * answer under `--smart`, and played again through [replayRun]. Of
  * each adventure it tells how many runs stopped in each scene, the defeats, the scenes no run entered and the
  * failures, and the first five failures with their seed and inputs on the error stream.
  */
@@ -43,6 +48,7 @@ class BotCommandLine(
     private val startRun: (prefix: String) -> StartRun,
     private val answerDecision: AnswerDecision,
     private val replayRun: ReplayRun,
+    private val suggestAnswer: SuggestAnswer,
 ) {
     /**
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err]. Gives the
@@ -51,7 +57,7 @@ class BotCommandLine(
      */
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
         val (flags, words) = args.partition { it.startsWith("--") }
-        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) }?.let { flag ->
+        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) && it != SMART }?.let { flag ->
             err(refusal(flag))
             return 2
         }
@@ -61,7 +67,7 @@ class BotCommandLine(
             ?.let { mapOf(DIFFICULTY_SETTING to Option.Id(it)) }.orEmpty()
         var code = 0
         for (adventure in listAdventures().map { it.id }.filter { words.size < 2 || it.value == words[1] }) {
-            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings)
+            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, suggestAnswer.takeIf { SMART in flags })
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
                 is Tested.Refused -> 1.also { tested.issues.forEach { err(it.toString()) } }
@@ -118,10 +124,9 @@ private const val LINE_ENDS_AND_SPACES = "\t\n\u000B\u000C\r\u2028\u2029\uFEFF"
  * knows.
  */
 private fun refusal(flag: String): String = when (flag) {
-    "--smart" -> "--smart is not played yet: no session answers with its rule system's tactics"
     "--rests" -> "--rests is not played yet: no scene offers a rest"
     "--avoid-endings" -> "--avoid-endings is not played yet: no session tells which choices end the adventure as the dice fall"
-    "--check" -> "--check is not played yet: it plays every difficulty with --smart"
+    "--check" -> "--check is not played yet: no defeat bands are set"
     else -> "Unknown option $flag"
 }
 
