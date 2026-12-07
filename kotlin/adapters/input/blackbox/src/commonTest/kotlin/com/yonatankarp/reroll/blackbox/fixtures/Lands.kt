@@ -134,8 +134,11 @@ private const val GRAVE = "The grass closes over you."
 /** The hero who keeps the watch, poisoned. */
 internal val HOLLIS = Sheet(ActorId.PLAYER, "Hollis", "Human Fighter 1", listOf(Sheet.Row("HP", "3/12")), listOf("Poisoned"))
 
+/** The companion who keeps the watch beside the hero, unhurt. */
+internal val WREN = Sheet(ActorId("wren"), "Wren", "Elf Ranger 1", listOf(Sheet.Row("HP", "10/10")), emptyList())
+
 /**
- * The watch, kept by [HOLLIS]: fighting the wolf, whose small print says it is risky, tells of the wolf lunging and
+ * The watch, kept by [HOLLIS] and then [WREN]: fighting the wolf, whose small print says it is risky, tells of the wolf lunging and
  * falling before the field; running, with no small print, leads to the inn; from the field, walking on tells of the
  * hero bleeding out before the grave, where the story ends in defeat with the hero dead.
  */
@@ -152,7 +155,7 @@ internal fun theWatch(): Lands = Lands(
         "inn" to Ground.End(INN, EndReason.Ending),
         "grave" to Ground.End(GRAVE, EndReason.Defeat, playerDied = true),
     ),
-    listOf(HOLLIS),
+    listOf(HOLLIS, WREN),
 )
 
 /**

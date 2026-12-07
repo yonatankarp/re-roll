@@ -10428,7 +10428,19 @@ logged).
   reading its own resume, which it could not reach from a star-projected decision without a cast (rule 3).
 - **What is not there yet** (rule 5): the encounter type (the board's map, U9); `Sheet`'s sections, level and kind (U8
   and U3); a row's detail, note, mark, meter, looks and option (U8); the card, shop, creation, rolls, combat and cues
-  (U8, U9); the glossary terms (U11).
+  (U8, U9); the glossary terms (U11). Owed from the validator round:
+  - `Line` has no actor and no moment. The old journal put the speaker's name before a line, the game screen marked
+    the player's latest line, and a level gained was a moment of its own; a `Line` is a kind and a text only. Added
+    with the screen that first draws one of them (U2 for the journal and the latest line, U8 for levelling up).
+  - Nothing checks that `Session.choices` holds exactly the options of `pending`, each once and no other. A view that
+    drops or invents an option shows the player a list that answers differently. The black box gains the check, for
+    every case and screen, by milestone B.
+  - The black box's `details` holds the small print of `choices` alone. For D&D cases the old screen's small print
+    also came from rests and sheet actions (U8's to place), so `details` misses theirs until those are offered through
+    the view.
+  - `playerDied` across an ended run: whether the hero is dead once the story ends in defeat (`playerDied` or `ended`
+    being `Defeat`, the validator's M12) has no test, as no d6 adventure ends in a party's defeat. It is owed to the
+    first fixture or D&D case where the party falls.
 - **`installed` takes a view, not a factory over the run's content.** d6's view reads nothing of the content. If
   D&D's view needs the run's content (the old `describe` was handed it), `installed`'s parameter becomes
   `(Content.Read<T, E, P, C, N>) -> SystemView<S, F, R, V>`, called in the table callback with the content slice 33
@@ -10459,20 +10471,24 @@ groups, sheets and deaths. d6's own view is checked against the black-box golden
   spending luck told against the luck there was and each foe falling before the scene; the luck gained before the
   safe road; the system's words not among `told`; the haunted house's two scenes; a replay telling what its last
   answer told; a run taken up again from its save telling nothing.
-- `SessionShownTest` (8): the road's plain list; the goblin's cost under its heading with the luck to spend; nothing
-  offered once ended; the hero's luck at the start and spent, marked unlucky; alive, dead of spending luck, alive again.
+- `SessionShownTest` (10): the road's plain list; the goblin's cost under its heading with the luck to spend; the cost
+  drawn under two headings, in the view's order (through `SplitCost`); nothing offered once ended; the hero's luck at
+  the start and spent, marked unlucky; the hero's sheet before the hound's; alive, dead of spending luck, alive again.
+- `SessionToldTest` (+1): waiting in the echoing hall the first time tells of it echoing twice, as `ToldTest` has the
+  same run from `e1`.
 - `SheetTest` (2) and `ChoiceGroupTest` (1): each keeps its lists as given.
 - `D6ViewTest` (`fixtures/system-d6-files`, 6, over the shipped goblin ambush): the road's and the cost's options in a
   plain list as offered; no words for luck spent or foes falling, nor for a fight beginning; no sheet; no death.
 - `ShownTest` (`adapters/input/blackbox`, 13, the watch, a made-up adventure with words, small print, a sheet and a
   death, and the duel, whose ways are under two headings): a start's log; the system's words and the scene in order;
   the words not among `told`; an act's lines in turn; an act refused half way; a refusal and a save logging nothing;
-  only the choices with small print; the small print of a choice under a later heading; the party; the hero alive and
-  dead; a restart's own start.
+  only the choices with small print; the small print of a choice under a later heading; the party, Hollis before
+  Wren, in the session's order; the hero alive and dead; a restart's own start.
 - `PackageGraphUiTest` (+1): the UI may name what a session shows.
 - `BlackBoxCorpusTest`: all 17 d6 cases of milestone A match their recorded `log`, `details`, `party` and `playerDied`
   as well as their core screens and refusals; the `restart` and `saves-listing` tests compare them too.
-- The test views: `Chronicle` and `ShowsNothing` (usecase), `BoutUnseen` (save-json). The bot's `Walk` and the black
+- The test views: `Chronicle`, `SplitCost` and `ShowsNothing` (usecase), `BoutUnseen` (save-json). The usecase
+  shelf also holds the echoing hall. The bot's `Walk` and the black
   box's `Visit` fakes implement the new members.
 
 ### For the D&D track
@@ -10481,8 +10497,9 @@ groups, sheets and deaths. d6's own view is checked against the black-box golden
 `SystemView<DndState, DndFrame, DndResume, DndEvent>` with D&D's own state, frame, resume and event classes:
 
 - `line(occurrence, before)` is the old `describe`, handed the state from before the event: `Occurrence.Told` for the
-  events every system shares (a foe defeated, an encounter begun or ended, the party defeated), `Occurrence.Own` for
-  D&D's own; `null` for an event the log does not show. The engine puts the line in place among the scene lines, so
+  events every system shares (a foe defeated, an encounter begun or ended, the party defeated, and, once a D&D branch
+  is merged, an actor downed and a level gained), `Occurrence.Own` for D&D's own; `null` for an event the log does not
+  show. The engine puts the line in place among the scene lines, so
   "You are playing Corin Vale." comes before the first scene, as the `dnd` goldens have it.
 - `choices(pending, state)` is the old `optionGroups`: `Pending.OfStory` gives the scene's options (D&D's rests and
   sheet actions are U8's to place), `Pending.OfSystem` reads D&D's own resume to group a turn's options under Attacks,
@@ -10497,6 +10514,15 @@ groups, sheets and deaths. d6's own view is checked against the black-box golden
 - For milestone B and the gate: in the old game the screen's numbered `choices` came from the option groups plus rests
   and sheet actions, so a `dnd` case answering by place relies on that order; the black box numbers
   `pending.options`. Check the D&D cases' order when `DndView` lands.
+- **The merge breaks two exhaustive `when`s.** Both D&D branches, `claude/kotlin-dnd` and `claude/kotlin-dnd-rules`,
+  add `NarrativeEvent.ActorDowned` and `NarrativeEvent.LevelGained` to the kernel's shared events, and already give
+  them their arms in `domain/run`'s `Game` and story's test `Fixtures.kt`. Merging this branch into either breaks:
+  - `Chronicle.kt` (the usecase tests' view), which words every shared event in one `when`: neither branch has it, so
+    the merge adds an arm for each, words or `null`;
+  - `save/run/ToldRecords.kt` (`adapters/output/save`), which stores every shared event: `claude/kotlin-dnd-rules`
+    already stores both (`actorDowned`, `levelGained`), so its side is kept; `claude/kotlin-dnd` has no such file
+    yet, so a merge of this branch into it does not compile until `claude/kotlin-dnd-rules`' version arrives with it.
+  `architecture.md` 7.1 says the same.
 
 ### Mutation round
 
@@ -10513,6 +10539,29 @@ the d6 corpus), `told` with the system's words, no party, never dead. Two lived,
 with those tests. The 32nd, the black box reading the small print of the first group only, which no fake with one
 group could catch, is killed by the duel's test (`the small print of a choice under a later heading is shown`). A kill
 was checked to name failing tests (the load keeping the log's lines fails nine of `LoadRunTest`'s and its siblings').
+
+### Validator round
+
+The validator matched the old shell on 80 probe runs with no difference, and found:
+
+- **Four mutants lived**, each now killed by a new or changed test, planted alone and run against its module's tests,
+  each a failing test and not a compile error:
+  - the session's party cut to its first sheet (`take(1)` in `BoundSession.party`): `SessionShownTest`'s `the party
+    shows the heros sheet first and the hounds after it`, `Chronicle` showing the hound's sheet after the hero's;
+  - the session's choice groups reversed (`BoundSession.choices`): `SessionShownTest`'s `the goblins cost drawn under
+    two headings is shown in the order the view draws them`, through `SplitCost`, a view that draws d6's cost under
+    Luck and then Time;
+  - the session's `told` with a scene told twice given once (`distinct()`): `SessionToldTest`'s `waiting in the hall
+    the first time tells of it echoing twice`, over the echoing hall, now on the usecase shelf;
+  - the black box's party reversed (`BlackBox`'s screen): `ShownTest`'s `the party is shown in the order the session
+    gives it`, the watch kept by Hollis and then Wren.
+
+  The new expected values come from the test views themselves, except the echoing hall's, which `ToldTest`'s
+  oracle row for `e1` gives.
+- **Docs.** "For the D&D track" says how merging this branch into a D&D branch breaks `Chronicle.kt` and
+  `ToldRecords.kt`, and lists the two events those branches add among the shared ones; `architecture.md` 7.1 says so
+  too. "What is not there yet" records a line's actor and moment, the check of `choices` against `pending`'s options,
+  the D&D small print `details` misses, and the untested death in defeat.
 
 ## 43. U1, the shelf's cards, settings and pictures, in detail
 

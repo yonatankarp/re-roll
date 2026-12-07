@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.blackbox
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.blackbox.fixtures.HOLLIS
 import com.yonatankarp.reroll.blackbox.fixtures.Opening
+import com.yonatankarp.reroll.blackbox.fixtures.WREN
 import com.yonatankarp.reroll.blackbox.fixtures.aBlackBox
 import com.yonatankarp.reroll.blackbox.fixtures.aStart
 import com.yonatankarp.reroll.blackbox.fixtures.named
@@ -142,9 +143,9 @@ class ShownTest {
     }
 
     @Test
-    fun `the party is shown as the session gives it`() {
+    fun `the party is shown in the order the session gives it`() {
         // Given
-        val expected = listOf(HOLLIS)
+        val expected = listOf(HOLLIS, WREN)
 
         // When
         val actual = playedAtTheWatch().party

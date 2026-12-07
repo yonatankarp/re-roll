@@ -18,7 +18,7 @@ import com.yonatankarp.reroll.run.turn.Pending
  * A view of d6 that has words for what happens: luck changing, read from the luck had before, a fight beginning and
  * ending and a foe falling; nothing for a chance for the director. It lists a story's options plainly and gathers
  * the cost of winning through under a heading, with the luck there is to spend; it shows the hero's luck on a sheet,
- * marked unlucky below none, and the hero dead then.
+ * marked unlucky below none, and the hero dead then, and after the hero's sheet the hound's, which never changes.
  */
 internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> {
     override fun line(occurrence: Occurrence<LuckChanged>, before: D6State): String? = when (occurrence) {
@@ -49,7 +49,8 @@ internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged
 
     override fun party(state: D6State): List<Sheet> {
         val luck = state.luckOf(ActorId.PLAYER)
-        return listOf(Sheet(ActorId.PLAYER, "The hero", null, listOf(Sheet.Row("Luck", "$luck")), if (luck < 0) listOf("Unlucky") else emptyList()))
+        val hero = Sheet(ActorId.PLAYER, "The hero", null, listOf(Sheet.Row("Luck", "$luck")), if (luck < 0) listOf("Unlucky") else emptyList())
+        return listOf(hero, HOUND)
     }
 
     override fun playerDied(state: D6State): Boolean = state.luckOf(ActorId.PLAYER) < 0
@@ -58,3 +59,6 @@ internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged
 
     private fun plain(option: Option, detail: String? = null) = ChoiceGroup.Choice(option.id, option.label, detail)
 }
+
+/** The hound at the hero's heel, as the chronicle shows it. */
+internal val HOUND = Sheet(ActorId("hound"), "The hound", "At the hero's heel", emptyList(), emptyList())

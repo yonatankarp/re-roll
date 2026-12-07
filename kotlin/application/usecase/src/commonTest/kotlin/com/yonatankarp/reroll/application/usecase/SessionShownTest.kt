@@ -1,20 +1,25 @@
 package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
+import com.yonatankarp.reroll.application.fixtures.HOUND
+import com.yonatankarp.reroll.application.fixtures.Shelf
+import com.yonatankarp.reroll.application.fixtures.SplitCost
 import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
+import com.yonatankarp.reroll.application.fixtures.theAmbush
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The goblin ambush from bot-4, shown through the chronicle: the hero starts with no luck, takes time over the
-// goblin's cost, spends luck there is none of, and gains it back driving the goblins off.
+// goblin's cost, spends luck there is none of, and gains it back driving the goblins off. The hound follows the hero.
 class SessionShownTest {
     private fun hero(luck: String, vararg tags: String) =
-        listOf(Sheet(ActorId.PLAYER, "The hero", null, listOf(Sheet.Row("Luck", luck)), tags.toList()))
+        Sheet(ActorId.PLAYER, "The hero", null, listOf(Sheet.Row("Luck", luck)), tags.toList())
 
     private fun choice(id: String, label: String, detail: String? = null) = ChoiceGroup.Choice(Option.Id(id), label, detail)
 
@@ -45,6 +50,22 @@ class SessionShownTest {
     }
 
     @Test
+    fun `the goblins cost drawn under two headings is shown in the order the view draws them`() {
+        // Given
+        val splitCost = Shelf(GOBLIN_AMBUSH to Opened.Ready(theAmbush(view = SplitCost)))
+        val expected = listOf(
+            ChoiceGroup("Luck", listOf(choice("spendLuck", "Spend your luck"))),
+            ChoiceGroup("Time", listOf(choice("takeTime", "Take your time"))),
+        )
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = splitCost).answering("0").choices
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `nothing is offered once the story has ended`() {
         // Given
         val expected = emptyList<ChoiceGroup>()
@@ -62,7 +83,7 @@ class SessionShownTest {
         val expected = hero("0")
 
         // When
-        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4").party
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4").party.first()
 
         // Then
         assertEquals(expected, actual)
@@ -74,7 +95,19 @@ class SessionShownTest {
         val expected = hero("-1", "Unlucky")
 
         // When
-        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "takeTime", "spendLuck").party
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "takeTime", "spendLuck").party.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the party shows the heros sheet first and the hounds after it`() {
+        // Given
+        val expected = listOf(hero("0"), HOUND)
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4").party
 
         // Then
         assertEquals(expected, actual)
