@@ -4530,6 +4530,59 @@ Scope: `DndSystem.definition.contentKinds` complete for every kind modelled, the
 `Rulebook.of` findings wired to what the registry reports. Mostly a check that D6-D26 each registered their kind.
 Depends: E9 (registry) for the reader. Oracle: per-kind entry counts of TS `loadRun` for `srd52` + `goblin-ambush`.
 
+Deviations (D29a as built; the plan's D29, oracle `oracle-dnd-d29a.ts`):
+- `DndSystem.definition.contentKinds` names the ten kinds `plugins/dnd` models, each by its folder and the kind its
+  ids carry (`ContentKinds.kt`): `classes` class, `subclasses` subclass, `species` species, `backgrounds` background,
+  `feats` feat, `features` feature, `spells` spell, `equipment` item, `monsters` monster, `pregens` pregen. The TS
+  declares 48 folders; the other 38 (tables, traps, glossary and lore kinds, and more) have no class here (rule 5).
+- Not listed, and shipped in `srd52`: `conditions` (15 entries; TS reads them as glossary text, and play knows the
+  conditions as the `Condition` enum) and `companions` (4; no class yet). The YAML reader refuses a folder the
+  definition does not name (`Told.UnknownFolder`), so `srd52` cannot open under D&D until D29b settles them; see
+  D29b. Coordinator decision owed: list them as kinds whose entries D29b reports as `NotPlayedYet`, or have the
+  reader leave lore folders alone.
+- The per-kind counts cannot be checked in `plugins/dnd`, which reads no files. The oracle's counts for `srd52` +
+  `goblin-ambush` (TS `contentIds`, 1251 in all) are D29b's acceptance check: backgrounds 4, classes 12,
+  companions 4, conditions 15, equipment 205, feats 20, features 294, monsters 333 (332 of `srd52`, 1 of
+  `goblin-ambush`), pregens 4, species 9, spells 339, subclasses 12.
+- The `precedence` hook (S12) is `precedence(plugin)` in `dnd.system` (`Precedence.kt`): phb 0, monster-manual 1,
+  dmg 2, any other plugin 3 (an adventure too), srd52 4, as the oracle ranks them. S12 puts it on `SystemDefinition`,
+  which has no such member and which this slice may not change; nothing in the engine reads a rank yet (the manifest
+  reader checks a plugin's `precedence` list and drops it). So the hook is a plain function a behaviour test reads,
+  for the registry or D29b to call. Coordinator decision owed: the kernel member S12 asks for, on the engine track.
+  The 2014 rank (5) and the `edition` hook are not ported, as S12 says.
+- `Rulebook.of`'s findings against the registry's: `PregenTwice` cannot come from loaded content, since `Pregen.Id`
+  wraps a `ContentId` and the registry already refuses an id declared twice (`Library.Finding.DeclaredTwice`), and
+  ids of two plugins never clash. It stays as the guard of the public factory. `NoPregen` is D&D's own; it reaches
+  the player as a kernel `Issue` through D29b, which builds the rulebook from the library and words its findings
+  as `ContentIssues` words the registry's. A reference to nothing is the registry's `UnknownReference` over D29b's
+  decoded entries' `references`, so `Rulebook.of` gains no reference finding of its own.
+- Tests: `DndDefinitionTest`'s empty-folders test became the folder-to-kind map; `PrecedenceTest` (6), each rank from
+  the oracle and the five books met in an order that sorts every one. Mutation (`mutate-dnd-d29a.py`): 34 mutants and
+  a control against `DndDefinitionTest` and `PrecedenceTest`; the control survived, 33 were killed, and one survived:
+  checking the SRD after the leading books, which is equivalent since the SRD is none of them.
+
+**D29b. DndFiles: D&D read from YAML.** Size M.
+Scope: module `adapters/output/dnd-files` (owner: the D&D track), depending on `plugins/dnd`, `content-yaml` and
+`save-json`. `DndFiles`, D&D's `SystemFiles` and `StoryFiles`: each of D29a's content kinds decoded into its domain
+class, an adventure's encounters, checks, effects and predicates into D&D's; an unplayed piece dropped and reported
+as `NotPlayedYet` (Q3); the `Rulebook` built from the library in precedence order with its findings told as issues. That
+order is the played adventure first, then the plugins its manifest's `precedence:` list names, then the rest by
+D29a's `precedence` with ties by plugin id, and each plugin's entries by id; rank alone is not it (an adventure ranks
+3, as any unnamed book). The manifest reader checks the `precedence:` list and drops it, so keeping it is owed by the
+engine track. Settles the `conditions` and `companions` folders (D29a's deviations). Owed from D28: a
+battle map's `image` and `crop` into `Picture.of`, and a map's own `light`. Worked example: `fixtures/system-d6-files`
+(`D6Files`).
+Depends: D29a; the engine's `content-yaml` (built, engine slices 25 to 27). Oracle: D29a's per-kind counts of TS `loadRun` for `srd52` +
+`goblin-ambush`, and every shipped entry decoded or reported.
+
+**D29c. DndJson: D&D saved as JSON.** Size M.
+Scope: `DndJson`, D&D's `SystemJson`, in `adapters/output/dnd-files`: five slots (state, frames, resumes, effects,
+events), each kind written `Kinded` as `"dnd:<name>"` and read through `Fields`; fields added later are optional;
+one golden save holding every kind; a save that cannot be read is a `SaveFlaw`, never an exception. Worked example:
+`D6Json`.
+Depends: D29b's module; the engine's `save-json` (built, engine slice 28). Oracle: a run of `goblin-ambush` saved and loaded to the same
+state and decision, and the golden save read back whole.
+
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content
 adapter (section 5), D13 to D28.

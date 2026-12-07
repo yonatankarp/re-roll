@@ -617,8 +617,7 @@ class DndSystem(private val rulebook: Rulebook) :
             version = Version.of("1.0.0"),
             sdk = CaretRange.of("^1"),
             outcomes = Outcomes(listOf(SUCCESS, FAILURE)),
-            // Nothing reads the content kinds yet: the content adapter that will is still to come.
-            contentKinds = emptyMap(),
+            contentKinds = CONTENT_KINDS,
             settings = listOf(DIFFICULTY),
         )
 
