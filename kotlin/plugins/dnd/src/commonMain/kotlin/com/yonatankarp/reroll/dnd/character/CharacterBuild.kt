@@ -46,6 +46,12 @@ class CharacterBuild private constructor(
         /** Skills to be proficient in. */
         class Skills(values: Set<Skill>) : Answer {
             val values: Set<Skill> = values.toSet()
+
+            override fun equals(other: Any?): Boolean = other is Skills && other.values == values
+
+            override fun hashCode(): Int = values.hashCode()
+
+            override fun toString(): String = "Skills($values)"
         }
 
         /** Skills to be proficient in with expertise, which doubles the proficiency bonus with them. */
@@ -76,14 +82,26 @@ class CharacterBuild private constructor(
         /** Feats taken, as a Fighting Style or the human's Versatile. */
         class Feats(feats: List<Feat>) : Answer {
             val feats: List<Feat> = feats.toList()
+
+            override fun equals(other: Any?): Boolean = other is Feats && other.feats == feats
+
+            override fun hashCode(): Int = feats.hashCode()
+
+            override fun toString(): String = "Feats(${feats.map { it.id }})"
         }
 
         /** The variant picked of a feature that has them, as Divine Order's Thaumaturge. */
-        class Variant(val variant: Feature.Variant) : Answer
+        data class Variant(val variant: Feature.Variant) : Answer
 
         /** Weapons whose mastery property the character can use, named by their content. */
         class WeaponMastery(weapons: Set<ContentId>) : Answer {
             val weapons: Set<ContentId> = weapons.toSet()
+
+            override fun equals(other: Any?): Boolean = other is WeaponMastery && other.weapons == weapons
+
+            override fun hashCode(): Int = weapons.hashCode()
+
+            override fun toString(): String = "WeaponMastery($weapons)"
         }
 
         /** +1 or +2 to some abilities, never past [cap]. */
@@ -158,6 +176,42 @@ class CharacterBuild private constructor(
 
     /** The skills answered with expertise. */
     val expertise: Set<Skill> = levels.flatMap { entry ->
+        entry.answers.flatMap { answer ->
+            when (answer) {
+                is Answer.Expertise -> answer.values
+                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
+                is Answer.WeaponMastery, is Answer.Variant,
+                -> emptySet()
+            }
+        }
+    }.toSet()
+
+    /** The variants answered at any level, in the order answered. */
+    internal val pickedVariants: List<Feature.Variant> = levels.flatMap { entry ->
+        entry.answers.mapNotNull { answer ->
+            when (answer) {
+                is Answer.Variant -> answer.variant
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
+                is Answer.Subclass, is Answer.WeaponMastery,
+                -> null
+            }
+        }
+    }
+
+    /** The background's feat and every feat answered, in the order taken. */
+    internal val feats: List<Feat> = listOfNotNull(background.feat) + levels.flatMap { entry ->
+        entry.answers.flatMap { answer ->
+            when (answer) {
+                is Answer.Feats -> answer.feats
+                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Variant, is Answer.Spells,
+                is Answer.Subclass, is Answer.WeaponMastery,
+                -> emptyList()
+            }
+        }
+    }
+
+    /** The skills answered with expertise at every level but the last. */
+    internal val earlierExpertise: Set<Skill> = levels.dropLast(1).flatMap { entry ->
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Expertise -> answer.values
@@ -297,17 +351,7 @@ class CharacterBuild private constructor(
                 }
             }
         }).distinctBy { it.id }
-        val picked = levels.flatMap { entry ->
-            entry.answers.mapNotNull { answer ->
-                when (answer) {
-                    is Answer.Variant -> answer.variant
-                    is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                    is Answer.Subclass, is Answer.WeaponMastery,
-                    -> null
-                }
-            }
-        }
-        passives = features.flatMap { it.passivesWith(picked) }
+        passives = features.flatMap { it.passivesWith(pickedVariants) }
     }
 
     companion object {

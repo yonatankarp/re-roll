@@ -88,4 +88,4 @@ class LevelChoiceSamenessTest {
 }
 
 private fun aSpellChoiceOffering(spell: Spell) =
-    LevelChoice(ActorId.PLAYER, emptyList(), Level.of(2), CharacterClass.Choice.Spells, listOf(Pick.LearnedSpell(spell)))
+    LevelChoice(ActorId.PLAYER, emptyList(), Level.of(2), CharacterClass.Choice.Spells(1), listOf(Pick.LearnedSpell(spell)))

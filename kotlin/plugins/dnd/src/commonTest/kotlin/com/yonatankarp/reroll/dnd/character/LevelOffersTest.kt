@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
@@ -8,6 +9,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,7 +24,7 @@ class LevelOffersTest {
         val expected = listOf(Pick.Subclass(A_KEEN_SUBCLASS), Pick.Subclass(CHAMPION))
 
         // When
-        val actual = build.offered(CharacterClass.Choice.Subclass, twoWays, Level.of(3))
+        val actual = build.offered(CharacterClass.Choice.Subclass, twoWays, Level.of(3), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)
@@ -41,7 +43,8 @@ class LevelOffersTest {
 
         // When
         val actual = table.map { (known, _) ->
-            wizardPregen(1, levelled = known).built().offered(CharacterClass.Choice.Spells, WIZARD, Level.of(2))
+            wizardPregen(1, levelled = known).built()
+                .offered(CharacterClass.Choice.Spells(1), WIZARD, Level.of(2), NO_WEAPONS)
         }
 
         // Then
@@ -55,7 +58,7 @@ class LevelOffersTest {
         val expected = listOf(MAGE_ARMOR, MAGIC_MISSILE, SHIELD, SLEEP).map(Pick::LearnedSpell)
 
         // When
-        val actual = build.offered(CharacterClass.Choice.Spells, WIZARD, Level.of(2))
+        val actual = build.offered(CharacterClass.Choice.Spells(1), WIZARD, Level.of(2), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)
@@ -68,7 +71,7 @@ class LevelOffersTest {
         val expected = listOf(ACID_ARROW, MAGE_ARMOR, MAGIC_MISSILE, SHIELD).map(Pick::LearnedSpell)
 
         // When
-        val actual = build.offered(CharacterClass.Choice.Spells, WIZARD, Level.of(3))
+        val actual = build.offered(CharacterClass.Choice.Spells(1), WIZARD, Level.of(3), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)
@@ -82,7 +85,7 @@ class LevelOffersTest {
         val expected = emptyList<Pick>()
 
         // When
-        val actual = build.offered(CharacterClass.Choice.Spells, slotless, Level.of(2))
+        val actual = build.offered(CharacterClass.Choice.Spells(1), slotless, Level.of(2), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)
@@ -94,7 +97,7 @@ class LevelOffersTest {
         val expected = listOf(Skill.Arcana, Skill.History, Skill.Investigation).map(Pick::Expertise)
 
         // When
-        val actual = wizardPregen(1).built().offered(SCHOLAR, WIZARD, Level.of(2))
+        val actual = wizardPregen(1).built().goingUpIn(WIZARD).offered(SCHOLAR, WIZARD, Level.of(2), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)
@@ -108,12 +111,18 @@ class LevelOffersTest {
         val expected = listOf(Skill.History, Skill.Investigation).map(Pick::Expertise)
 
         // When
-        val actual = expert.offered(SCHOLAR, WIZARD, Level.of(2))
+        val actual = expert.goingUpIn(WIZARD).offered(SCHOLAR, WIZARD, Level.of(2), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)
     }
 }
+
+/** The build as it goes up a level in [characterClass], nothing answered there yet. */
+private fun CharacterBuild.goingUpIn(characterClass: CharacterClass) =
+    then(CharacterBuild.LevelEntry(characterClass, emptyList())).built()
+
+private val NO_WEAPONS = emptyMap<ContentId, Weapon>()
 
 private fun CharacterBuild.LevelEntry.with(answer: CharacterBuild.Answer) =
     CharacterBuild.LevelEntry(characterClass, answers + answer)

@@ -7,7 +7,9 @@ The classes of `com.yonatankarp.reroll.dnd.feature`, in `plugins/dnd`. Generated
 ```mermaid
 classDiagram
     class `Feat` {
+        value Id(id: ContentId)
         +grant: Feature?
+        +id: Feat.Id
     }
     class `Feature` {
         value Id(id: ContentId)
@@ -81,6 +83,7 @@ classDiagram
         All
     }
     class `Feature.Variant` {
+        +name: String
         +passives: List#lt;Passive#gt;
     }
     class `Passive` {

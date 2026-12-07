@@ -392,6 +392,7 @@ classDiagram
         +choice: CharacterClass.Choice
         +key: String
         +level: Level
+        +nth: Int
         +options: List#lt;Option#gt;
         +picks: List#lt;Pick#gt;
         +prompt: String
@@ -424,6 +425,13 @@ classDiagram
     class `PartySight` {
         +foes: Set#lt;ActorId#gt;
         +squares: Set#lt;Square#gt;
+    }
+    class `PickAhead` {
+        +character: CharacterBuild
+        +choice: CharacterClass.Choice
+        +level: Level
+        +nth: Int
+        +picks: List#lt;Pick#gt;
     }
     class `PickTargets` {
         +actor: ActorId
@@ -481,13 +489,19 @@ classDiagram
     }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
+        ~armour: Map#lt;ContentId, Armor#gt;
+        ~backgrounds: List#lt;Background#gt;
+        ~classes: List#lt;CharacterClass#gt;
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         +shield(item: ContentId) Shield?
+        ~shields: Map#lt;ContentId, Shield#gt;
+        ~species: List#lt;Species#gt;
         +weapon(item: ContentId) Weapon?
+        ~weapons: Map#lt;ContentId, Weapon#gt;
     }
     class `Rulebook.Finding` {
         <<sealed interface>>

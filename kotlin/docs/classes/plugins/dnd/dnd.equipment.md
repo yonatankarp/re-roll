@@ -50,6 +50,7 @@ classDiagram
     class `Weapon` {
         +abilityFor(abilities: AbilityScores) Ability
         +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
+        +averageDamage: Double
         +category: Weapon.Category
         +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
@@ -65,12 +66,15 @@ classDiagram
     }
     class `Weapon.BaseDamage` {
         <<sealed interface>>
+        +average: Double
         +dealt(ability: Ability, larger: Boolean)* Damage
     }
     class `Weapon.BaseDamage.Flat` {
+        +average: Double
         +dealt(ability: Ability, larger: Boolean) Damage
     }
     class `Weapon.BaseDamage.Rolled` {
+        +average: Double
         +dealt(ability: Ability, larger: Boolean) Damage
     }
     class `Weapon.Category` {
@@ -96,6 +100,7 @@ classDiagram
         Light
         Reach
         Thrown
+        TwoHanded
         Versatile
     }
     class `Weapon.Range` {

@@ -4007,6 +4007,87 @@ Depends: D25. Oracle: `tests/character.test.ts`, `tests/character-sheet.test.ts`
 Edge cases: point-buy budget 27 and cost table; standard array placed by class priority; a companion never takes
 a class already taken; species-first order.
 
+Deviations (D26a1 as built, companions made as a run starts, in worktree re-roll-dnd-d13; oracle `oracle-dnd-d26.ts`/`.out`
+run from the worktree with `RE_ROLL_ROOTS=plugins N=40`, scoping dump `scope-dnd-d26.ts`; mutants `mutate-dnd-d26.py`,
+outputs `mutate-dnd-d26-1.out` to `-5.out`, and `-6.out`, `-7.out` all again after merging D25b):
+- Split by the coordinator: D26a was well past Size M. D26a1 is companions: the origin steps, the first level's picks
+  of the four played classes, the finished character with its gear and tools, and `createRun` making them. D26a2, its
+  own claimed slice, is the species' and origin feats' own choices (Skillful, Versatile and the feat it gives with that
+  feat's choices, lineages, spellcasting ability) and all nine species. D26b is unchanged.
+- Dropped, decided by the coordinator: the player's step-by-step creation, its species-first order and its name step.
+  The TS reaches them only through the hidden "create" option, which section 1's table drops as an older-saves branch;
+  the sheet's "Build a hero yourself" (D26b) replaces it. Species-first order goes to D26b if the sheet uses it, and
+  is otherwise dropped. A companion is made class first, as the TS makes it, and is never asked a name.
+- S8 has not landed (no `Decision.text`) and `Actor` has no name, so names are owed to S8, not added. S9 has: `createRun`
+  reads each `RunSetup.Member.role`; `Member.name` stays unread.
+- What the oracle shows (TS `createRun` on seeds `comp-0` to `comp-39` with one companion, `five` with five, `first`
+  with the companion listed first, `solo` with the player alone; `startingGear` for each class on five sets of scores,
+  a martial class with no armour and a wizard one modifier more nimble than strong; `abilityPriority` of made-up
+  classes; `choiceOptions` for the rogue's masteries and for fighting styles when Alert is one): a companion draws its
+  class among those no companion before it took (among all once every class is taken; the player takes none), then a
+  species and a background among all, then once below 1 for each of the five scores placed and once for the increase
+  (each step prefers one option), then each pick of its first level among what it prefers when any is on offer, else
+  among all. The standard array goes by the class's priority (primary abilities, the spellcasting ability, then
+  Constitution, Dexterity, Wisdom, Charisma, Intelligence, Strength), the increase is +2 and +1 to the two background
+  abilities first in it. It carries its starting gear, then its class's tools the content has, then its background's,
+  each once, at its maximum Hit Points.
+- Content filtered in the oracle to what the rules play: the four classes; halfling and orc, the species with no choices
+  of their own and no trait that adds Hit Points (the dwarf's Dwarven Toughness does, and no passive plays it); the
+  played spells; Defense and Two-Weapon Fighting as the fighting styles (Archery and Great Weapon Fighting are not
+  played). With the dwarf and the seven other species in, every later die moves: D26a2's.
+- Where the data lives: the class states its first level's choices (`Skills` and `Expertise` with counts, `Cantrips`,
+  `Spells`, `WeaponMastery` with counts, `FightingStyle` with its feats, `Variant` of a feature), as D25a stated levels
+  2 and 3; the content loader infers them later from the table's scaling and the grants. A choice has a `count`, and
+  D25a's `Spells` and `Expertise` now carry it. The class gains its primary abilities (read only by `priority`) and its
+  `tools`; a `Background` its `tool` as a content id: the TS matches a background's printed tool name across books
+  (`toolByName`, keyed by name), which is the content adapter's to resolve. The `Rulebook` gains `classes`, `species`
+  and `backgrounds` in the content's order (the TS keeps the first of each name, the run's precedence: the adapter's
+  and the registry's, S12) and lends its weapons, armour and shields in order to the walk and the gear.
+- One walk for both ways of making picks (`LevelPicks.kt`): a level's choices in order, each as many picks as it counts,
+  what each offers counted against the character with the level's picks so far, a choice passed over at its first pick
+  that offers nothing. D25a's level-ups now go through it, and the player's level-up decision gains which pick of the
+  choice it is (`nth`: key `...:skills-1`, prompt "Choose a skill (2 of 4)."). Nothing in levels 2 and 3 asks a second
+  pick, so D25a's decisions are unchanged.
+- Expertise is offered among the skills the character is proficient in and was not expert in at an earlier level, as
+  the TS offers it: a rogue's second expertise pick may repeat its first (seed `comp-27` takes Investigation twice).
+  Kept so the dice match; flagged to the coordinator as a TS bug to fix or keep.
+- The policy prefers the weapons it would start with for a mastery, and a feature's first variant. The TS prefers the
+  variant that boosts cantrips for a class with cantrips, else one that doesn't; no played variant boosts cantrips, so
+  that is always the first (Protector). The TS lists spells that work first and prefers them; every played spell works,
+  so that changes nothing. The player's level-up bot (`levelPolicy`) works out the same pick again to apply this.
+- Answers are one per pick, as D25a's: the TS groups a choice's picks into one answer. What the build derives is equal.
+- Starting gear as the TS: the melee weapon with the highest average damage plus twice the modifier it attacks with
+  (no Two-Handed one beside a shield), the ranged one with the highest average, the armour of a trained type with the
+  highest Armor Class if it beats 10 plus the Dexterity modifier, the first shield if trained, each costing at most
+  7500 cp (no price counts as free), the first on a tie. `Weapon` gains `TwoHanded` and `averageDamage`. Feature items
+  are not given: no srd52 feature has items (as D25a).
+- Value equality where builds made apart must compare equal: `AbilityScores`, and the answers `Skills`, `Feats`,
+  `WeaponMastery` and `Variant` (D25a's build equality held only for shared instances). `Feat` gains an id and
+  `Feature.Variant` a name, for the options a level-up offers.
+- `createRun` no longer refuses a party with a companion: D13's owed typed refusal is settled by making companions.
+  With a companion and no class, species or background in the content, it fails a check, as the TS throws. `NoPregen`
+  stays: the player still needs a pregen until D26b.
+- D25b, merged before this commit, added Aid, Lesser Restoration and Shield of Faith to the cleric's list, so the
+  oracle's filter plays them too and a cleric companion's four spells are drawn among five first level ones.
+- Tests: 51 new in `CompanionBuildTest` (5), `CompanionDrawsTest` (4), `CompanionGearTest` (6), `PartyCompanionsTest`
+  (5), `StartingGearTest` (9), `LevelChoicePromptTest` (7), `CharacterClassPriorityTest` (4), `FirstLevelOffersTest`
+  (3), `AnswerSamenessTest` (4) and `AbilityScoresSamenessTest` (4); D13's refusal test removed, `LevelOffersTest` asks
+  Scholar of the character going up.
+- Mutation: 45 mutants against these classes only, the control (a Short Rest label) surviving and 44 killed. Seven
+  survived the first run (the spellcasting ability in the priority, twice the modifier, the average's half, mastery
+  limited to trained weapons, two answer equalities, a background's feat left out of fighting styles) and the
+  priority, gear, offers and sameness tests above now kill them. Ties are tested with the first of equals deciding
+  (the cleric's handaxe among the weapons that hit as hard), and mutants that take the last of ties are killed.
+
+Owed by later slices (from D26a1):
+- D26a2: the species' and origin feats' choices, the other seven species, Dwarven Toughness's Hit Points.
+- D26b: the sheet and point buy, and species-first order if the sheet uses it.
+- S8: typed names, the player's and a companion's (`RunSetup.Member.name`, a pregen's `hero`).
+- The content loader: inferring the first level's choices, a background's tool by name across books, a class's tools,
+  the fighting style feats.
+- Whichever slice first plays one: a variant that boosts cantrips (the policy's preference), a spell that does nothing
+  (offered last, not preferred).
+
 **D27. Surprise, hiding and searching.** Size S-M. The `surprise` effect and Disadvantage on initiative; Hide and
 Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
 `actions/hide.ts`, `fog.ts` (`unseenFoe`, `searchStep`). Depends: D18. Oracle: `tests/senses.test.ts` shipped cases.

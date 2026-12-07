@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
@@ -17,7 +18,8 @@ import kotlin.jvm.JvmInline
  * A class as a build reads it: its hit die, the saving throws it makes a character proficient in when taken first,
  * the [levels] it has data for, whether its slots are Pact Magic's, the weapons and armour it trains a character
  * with, the ability it casts spells with, if it casts any, the features and scaling numbers each level gives, what
- * each level asks of a character going up to it, its [subclasses] and its [spellList].
+ * each level asks of a character going up to it, its [subclasses], its [spellList], the abilities it relies on most and
+ * the [tools] a character of the class starts with.
  */
 class CharacterClass(
     val id: Id,
@@ -34,7 +36,14 @@ class CharacterClass(
     choices: Map<Level, List<Choice>>,
     subclasses: List<Subclass>,
     spellList: List<Spell>,
+    primaryAbilities: List<Ability>,
+    tools: List<ContentId>,
 ) {
+    private val primaryAbilities: List<Ability> = primaryAbilities.toList()
+
+    /** The tools, by their content, a character of the class starts with, as a Rogue's Thieves' Tools. */
+    val tools: List<ContentId> = tools.toList()
+
     private val grants: Map<Level, List<Feature>> = grants.mapValues { (_, features) -> features.toList() }
 
     private val scaling: Map<Level, Map<ScalingKey, Int>> = scaling.mapValues { (_, numbers) -> numbers.toMap() }
@@ -56,6 +65,13 @@ class CharacterClass(
         require(levels.isNotEmpty()) { "Class $id has no levels" }
     }
 
+    /**
+     * Every ability once, in the order a character of the class wants it high: its primary abilities, the one it casts
+     * with, then Constitution, Dexterity, Wisdom, Charisma, Intelligence and Strength.
+     */
+    val priority: List<Ability>
+        get() = (primaryAbilities + listOfNotNull(spellcastingAbility) + FALLBACK_PRIORITY).distinct()
+
     /** The features reaching [level] of the class grants, in the order listed. */
     fun grantsAt(level: Level): List<Feature> = grants[level].orEmpty()
 
@@ -65,23 +81,82 @@ class CharacterClass(
     /** What reaching [level] of the class asks, in the order asked: nothing where it asks nothing. */
     fun choicesAt(level: Level): List<Choice> = choices[level].orEmpty()
 
-    /** A question a level of the class asks the character going up to it, answered with one pick. */
+    /** A question a level of the class asks the character going up to it, answered with [count] picks, one at a time. */
     sealed interface Choice {
+        val count: Int
+
         /** Which of the class's subclasses to follow. */
-        data object Subclass : Choice
+        data object Subclass : Choice {
+            override val count: Int get() = 1
+        }
 
-        /** One more spell from the class's list, of a level the class has a slot for at that level. */
-        data object Spells : Choice
+        /** Cantrips from the class's list. */
+        data class Cantrips(override val count: Int) : Choice {
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
+        }
 
-        /** Expertise in one skill of [from] the character is proficient in and not yet expert in. */
-        class Expertise(from: List<Skill>) : Choice {
+        /** Spells from the class's list, of a level the class has a slot for at that level. */
+        data class Spells(override val count: Int) : Choice {
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
+        }
+
+        /** Proficiency in skills of [from] the character isn't proficient in. */
+        class Skills(override val count: Int, from: List<Skill>) : Choice {
             val from: List<Skill> = from.toList()
 
-            override fun equals(other: Any?): Boolean = other is Expertise && other.from == from
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
 
-            override fun hashCode(): Int = from.hashCode()
+            override fun equals(other: Any?): Boolean = other is Skills && other.count == count && other.from == from
 
-            override fun toString(): String = "Expertise($from)"
+            override fun hashCode(): Int = listOf(count, from).hashCode()
+
+            override fun toString(): String = "Skills($count of $from)"
+        }
+
+        /** Expertise in skills of [from] the character is proficient in and was not expert in at an earlier level. */
+        class Expertise(override val count: Int, from: List<Skill>) : Choice {
+            val from: List<Skill> = from.toList()
+
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
+
+            override fun equals(other: Any?): Boolean = other is Expertise && other.count == count && other.from == from
+
+            override fun hashCode(): Int = listOf(count, from).hashCode()
+
+            override fun toString(): String = "Expertise($count of $from)"
+        }
+
+        /** Weapons the class is proficient with whose mastery property the character hasn't taken yet. */
+        data class WeaponMastery(override val count: Int) : Choice {
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
+        }
+
+        /** A Fighting Style feat of [feats] the character hasn't taken yet. */
+        class FightingStyle(feats: List<Feat>) : Choice {
+            val feats: List<Feat> = feats.toList()
+
+            override val count: Int get() = 1
+
+            override fun equals(other: Any?): Boolean = other is FightingStyle && other.feats == feats
+
+            override fun hashCode(): Int = feats.hashCode()
+
+            override fun toString(): String = "FightingStyle(${feats.map { it.id }})"
+        }
+
+        /** One of the [feature]'s variants the character hasn't picked, as Divine Order's Protector. */
+        data class Variant(val feature: Feature) : Choice {
+            override val count: Int get() = 1
         }
     }
 
@@ -102,3 +177,12 @@ class CharacterClass(
         val fixedValue: Int get() = die.sides / 2 + 1
     }
 }
+
+private val FALLBACK_PRIORITY = listOf(
+    Ability.Constitution,
+    Ability.Dexterity,
+    Ability.Wisdom,
+    Ability.Charisma,
+    Ability.Intelligence,
+    Ability.Strength,
+)

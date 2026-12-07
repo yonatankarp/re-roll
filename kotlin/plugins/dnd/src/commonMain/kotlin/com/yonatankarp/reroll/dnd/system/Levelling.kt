@@ -1,9 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
-import com.yonatankarp.reroll.dnd.character.CharacterClass
-import com.yonatankarp.reroll.dnd.character.Pick
-import com.yonatankarp.reroll.dnd.character.offered
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -11,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -41,7 +39,7 @@ internal fun DndState.levelledUp(): Levelled {
  * Each living party member whose last class has data for its next level goes up in that class, in the party's order:
  * the others at once, answering what the level asks by the policy, then the player, who is asked.
  */
-internal fun DndState.partyAdvanced(dice: Dice): Levelled {
+internal fun DndState.partyAdvanced(rulebook: Rulebook, dice: Dice): Levelled {
     val events = mutableListOf<Occurrence<DndEvent>>()
     val next = mutableListOf<Next<DndFrame, DndResume>>()
     for (actor in actors.values) {
@@ -51,55 +49,48 @@ internal fun DndState.partyAdvanced(dice: Dice): Levelled {
         if (actor.id == ActorId.PLAYER) {
             next += Next.Run(DndFrame.BuildStep(actor.id, emptyList()))
         } else {
-            events += actor.advanced(build, build.autoAnswered(dice))
+            val answered = rulebook.picksByPolicy(build.lastClass, build.nextLevel(), dice, build::goingUpWith)
+            events += actor.advanced(build, answered)
         }
     }
     return SystemResult(events = events, next = next)
 }
 
-/** The player is asked the level's next choice, or takes the level once it has answered them all. */
-internal fun DndState.buildStepped(step: DndFrame.BuildStep): Levelled {
+/** The player is asked the level's next pick, or takes the level once it has answered them all. */
+internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook): Levelled {
     val actor = actors.getValue(step.actor)
     val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
-    val next = build.nextChoice(step.answered) ?: return SystemResult(events = actor.advanced(build, step.answered))
-    val asked = LevelChoice(actor.id, step.answered, next.level, next.choice, next.picks)
+    val next = rulebook.pickAhead(build, step.answered)
+        ?: return SystemResult(events = actor.advanced(build, step.answered))
+    val asked = LevelChoice(actor.id, step.answered, next.level, next.choice, next.picks, next.nth)
     return SystemResult(next = listOf(Next.Ask(Decision(asked.key, actor.id, asked.prompt, asked.options, asked))))
 }
 
-/** A pick among what [asked] offers, drawn from all of them alike. */
-internal fun levelPolicy(asked: LevelChoice, dice: Dice) = asked.options[dice.below(asked.options.size)].id
+/** The pick a companion would make of what [asked] offers. */
+internal fun DndState.levelPolicy(asked: LevelChoice, rulebook: Rulebook, dice: Dice): Option.Id {
+    val build = checkNotNull(actors.getValue(asked.actor).build) { "${asked.actor.value} has no character to advance" }
+    val ahead = checkNotNull(rulebook.pickAhead(build, asked.answered)) { "${asked.actor.value} has no pick ahead" }
+    val pick = rulebook.policyPick(ahead, build.lastClass, dice)
+    return asked.options[ahead.picks.indexOf(pick)].id
+}
 
 private fun DndState.playerLevel(): Level =
     checkNotNull(actors[ActorId.PLAYER]) { "There is no player in the run" }.build?.level ?: Level.of(1)
 
-/** A choice of the level the character goes up to, and what it offers. */
-private class ChoiceAhead(val level: Level, val choice: CharacterClass.Choice, val picks: List<Pick>)
+/** The level after the one [CharacterBuild.lastClass] is at. */
+private fun CharacterBuild.nextLevel(): Level =
+    checkNotNull(classLevels.getValue(lastClass.id).next) { "${lastClass.id} has no level after" }
 
-/**
- * The next of the level's choices that offers something once [answered] are taken, in the order the class asks them;
- * none when every choice is answered or offers nothing.
- */
-private fun CharacterBuild.nextChoice(answered: List<CharacterBuild.Answer>): ChoiceAhead? {
-    val characterClass = lastClass
-    val level = checkNotNull(classLevels.getValue(characterClass.id).next) { "${characterClass.id} has no level after" }
-    var taken = 0
-    for (choice in characterClass.choicesAt(level)) {
-        val picks = offered(choice, characterClass, level)
-        if (picks.isEmpty()) continue
-        if (taken == answered.size) return ChoiceAhead(level, choice, picks)
-        taken++
+/** The build going up a level in its last class with [answered] given there. */
+private fun CharacterBuild.goingUpWith(answered: List<CharacterBuild.Answer>): CharacterBuild =
+    when (val result = then(CharacterBuild.LevelEntry(lastClass, answered))) {
+        is CharacterBuild.Result.Built -> result.build
+        is CharacterBuild.Result.Refused -> error("${lastClass.id} can't go up a level: ${result.findings}")
     }
-    return null
-}
 
-/** The level's choices answered as the policy answers them. */
-private fun CharacterBuild.autoAnswered(dice: Dice): List<CharacterBuild.Answer> {
-    val answered = mutableListOf<CharacterBuild.Answer>()
-    while (true) {
-        val asked = nextChoice(answered) ?: return answered
-        answered += asked.picks[dice.below(asked.picks.size)].answer
-    }
-}
+/** The next pick the level [build] goes up to asks, [answered] given. */
+private fun Rulebook.pickAhead(build: CharacterBuild, answered: List<CharacterBuild.Answer>): PickAhead? =
+    nextPick(build.lastClass, build.nextLevel(), answered, build::goingUpWith)
 
 /** The level taken with [answered], with the Hit Points it adds, a raised Constitution's for every level counted. */
 private fun Actor.advanced(build: CharacterBuild, answered: List<CharacterBuild.Answer>): List<Occurrence<DndEvent>> {

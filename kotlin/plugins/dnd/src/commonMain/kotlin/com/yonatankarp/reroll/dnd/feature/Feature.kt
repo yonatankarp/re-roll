@@ -38,8 +38,8 @@ class Feature(
         return passives + chosen.flatMap { it.passives }
     }
 
-    /** One of the ways a feature can be taken, as Divine Order's Thaumaturge: what it does all the time. */
-    class Variant(passives: List<Passive>) {
+    /** One of the ways a feature can be taken, as Divine Order's Thaumaturge: its [name] and what it does all the time. */
+    class Variant(val name: String, passives: List<Passive>) {
         val passives: List<Passive> = passives.toList()
     }
 

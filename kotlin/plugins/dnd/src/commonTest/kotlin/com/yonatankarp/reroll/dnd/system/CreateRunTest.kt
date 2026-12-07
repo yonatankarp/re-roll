@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class CreateRunTest {
     @Test
@@ -69,21 +68,6 @@ class CreateRunTest {
 
         // When
         val actual = THE_RULES.createRun(setup(party = listOf(someone)))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a party with a companion is refused until companions can be built`() {
-        // Given
-        val companion = RunSetup.Member(ActorId("companion"), "Kim", RunSetup.Member.Role.Companion)
-        val expected = "These rules can't build a companion yet"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> {
-            THE_RULES.createRun(setup(party = listOf(THE_PLAYER, companion)))
-        }.message
 
         // Then
         assertEquals(expected, actual)

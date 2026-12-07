@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.Background
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
@@ -10,8 +13,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * The run's content as the D&D rules read it: the [pregens] the player may choose from, in the order the content lists
- * them, the armour among its items, the weapons and shields among them, its monsters, and every item as a merchant and
- * a pack see it. Built only by [Rulebook.of].
+ * them, the armour among its items, the weapons and shields among them, its monsters, every item as a merchant and a
+ * pack see it, and the [classes], [species] and [backgrounds] a companion is made from, each in the content's order,
+ * as the items are. Built only by [Rulebook.of].
  */
 class Rulebook private constructor(
     pregens: List<Pregen>,
@@ -20,14 +24,23 @@ class Rulebook private constructor(
     shields: Map<ContentId, Shield>,
     monsters: Map<Monster.Id, Monster>,
     items: Map<ContentId, Item>,
+    classes: List<CharacterClass>,
+    species: List<Species>,
+    backgrounds: List<Background>,
 ) {
     val pregens: List<Pregen> = pregens.toList()
 
-    private val armour: Map<ContentId, Armor> = armour.toMap()
+    internal val armour: Map<ContentId, Armor> = armour.toMap()
 
-    private val weapons: Map<ContentId, Weapon> = weapons.toMap()
+    internal val weapons: Map<ContentId, Weapon> = weapons.toMap()
 
-    private val shields: Map<ContentId, Shield> = shields.toMap()
+    internal val shields: Map<ContentId, Shield> = shields.toMap()
+
+    internal val classes: List<CharacterClass> = classes.toList()
+
+    internal val species: List<Species> = species.toList()
+
+    internal val backgrounds: List<Background> = backgrounds.toList()
 
     private val monsters: Map<Monster.Id, Monster> = monsters.toMap()
 
@@ -76,13 +89,16 @@ class Rulebook private constructor(
             shields: Map<ContentId, Shield>,
             monsters: Map<Monster.Id, Monster>,
             items: Map<ContentId, Item>,
+            classes: List<CharacterClass> = emptyList(),
+            species: List<Species> = emptyList(),
+            backgrounds: List<Background> = emptyList(),
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty()) add(Finding.NoPregen)
                 pregens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add(Finding.PregenTwice(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(Rulebook(pregens, armour, weapons, shields, monsters, items))
+            return Result.Built(Rulebook(pregens, armour, weapons, shields, monsters, items, classes, species, backgrounds))
         }
     }
 }

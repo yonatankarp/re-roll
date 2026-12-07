@@ -8,6 +8,24 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Intelligence
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
 import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.ability.Skill.Acrobatics
+import com.yonatankarp.reroll.dnd.ability.Skill.AnimalHandling
+import com.yonatankarp.reroll.dnd.ability.Skill.Arcana
+import com.yonatankarp.reroll.dnd.ability.Skill.Athletics
+import com.yonatankarp.reroll.dnd.ability.Skill.Deception
+import com.yonatankarp.reroll.dnd.ability.Skill.History
+import com.yonatankarp.reroll.dnd.ability.Skill.Insight
+import com.yonatankarp.reroll.dnd.ability.Skill.Intimidation
+import com.yonatankarp.reroll.dnd.ability.Skill.Investigation
+import com.yonatankarp.reroll.dnd.ability.Skill.Medicine
+import com.yonatankarp.reroll.dnd.ability.Skill.Nature
+import com.yonatankarp.reroll.dnd.ability.Skill.Perception
+import com.yonatankarp.reroll.dnd.ability.Skill.Performance
+import com.yonatankarp.reroll.dnd.ability.Skill.Persuasion
+import com.yonatankarp.reroll.dnd.ability.Skill.Religion
+import com.yonatankarp.reroll.dnd.ability.Skill.SleightOfHand
+import com.yonatankarp.reroll.dnd.ability.Skill.Stealth
+import com.yonatankarp.reroll.dnd.ability.Skill.Survival
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D10
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D6
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
@@ -17,6 +35,8 @@ import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
@@ -59,7 +79,8 @@ fun classId(text: String) = CharacterClass.Id(requireNotNull(ContentId.parse(tex
 
 /**
  * A class for a test: a d8, no saving throws, 20 levels without slots, simple weapons only, no armour, no
- * spellcasting, and no features or scaling numbers, unless the test says otherwise.
+ * spellcasting, no features or scaling numbers, no choices, no primary abilities and no tools, unless the test says
+ * otherwise.
  */
 fun characterClass(
     id: String = "test:class/plain",
@@ -75,9 +96,11 @@ fun characterClass(
     choices: Map<Level, List<CharacterClass.Choice>> = emptyMap(),
     subclasses: List<Subclass> = emptyList(),
     spellList: List<Spell> = emptyList(),
+    primaryAbilities: List<Ability> = emptyList(),
+    tools: List<ContentId> = emptyList(),
 ) = CharacterClass(
     classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting, grants, scaling, choices,
-    subclasses, spellList,
+    subclasses, spellList, primaryAbilities, tools,
 )
 
 private val SIMPLE_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple), null)
@@ -118,8 +141,19 @@ val FIGHTER = characterClass(
     weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM, HEAVY), shields = true),
     grants = mapOf(Level.of(1) to listOf(SECOND_WIND), Level.of(2) to listOf(ACTION_SURGE, TACTICAL_MIND)),
     scaling = FIGHTER_SCALING,
-    choices = mapOf(Level.of(3) to listOf(CharacterClass.Choice.Subclass)),
+    choices = mapOf(
+        Level.of(1) to listOf(
+            CharacterClass.Choice.Skills(
+                2,
+                listOf(Acrobatics, AnimalHandling, Athletics, History, Insight, Intimidation, Persuasion, Perception, Survival),
+            ),
+            CharacterClass.Choice.FightingStyle(listOf(DEFENSE, TWO_WEAPON_FIGHTING)),
+            CharacterClass.Choice.WeaponMastery(3),
+        ),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass),
+    ),
     subclasses = listOf(CHAMPION),
+    primaryAbilities = listOf(Strength, Dexterity),
 )
 /** The Rogue's sneakAttackD6 at each of its 20 levels: one more d6 every odd level. */
 private val ROGUE_SCALING = (1..20).associate { level ->
@@ -143,8 +177,30 @@ val ROGUE = characterClass(
         Level.of(3) to listOf(STEADY_AIM),
     ),
     scaling = ROGUE_SCALING,
-    choices = mapOf(Level.of(3) to listOf(CharacterClass.Choice.Subclass)),
+    choices = mapOf(
+        Level.of(1) to listOf(
+            CharacterClass.Choice.Skills(
+                4,
+                listOf(
+                    Acrobatics, Athletics, Deception, Insight, Intimidation, Investigation, Perception, Persuasion,
+                    SleightOfHand, Stealth,
+                ),
+            ),
+            CharacterClass.Choice.Expertise(
+                2,
+                listOf(
+                    Acrobatics, AnimalHandling, Arcana, Athletics, Deception, History, Insight, Intimidation,
+                    Investigation, Medicine, Nature, Perception, Performance, Persuasion, Religion, SleightOfHand,
+                    Stealth, Survival,
+                ),
+            ),
+            CharacterClass.Choice.WeaponMastery(2),
+        ),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass),
+    ),
     subclasses = listOf(THIEF),
+    primaryAbilities = listOf(Dexterity),
+    tools = listOf(srdItem("thieves-tools")),
 )
 /** The Cleric's divineSpark and channelDivinity, at the levels its table names them. */
 private val CLERIC_SCALING = (2..20).associate { level ->
@@ -171,14 +227,22 @@ val CLERIC = characterClass(
     grants = mapOf(Level.of(1) to listOf(DIVINE_ORDER), Level.of(2) to listOf(CHANNEL_DIVINITY)),
     scaling = CLERIC_SCALING,
     choices = mapOf(
-        Level.of(2) to listOf(CharacterClass.Choice.Spells),
-        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells),
+        Level.of(1) to listOf(
+            CharacterClass.Choice.Skills(2, listOf(History, Insight, Medicine, Persuasion, Religion)),
+            CharacterClass.Choice.Cantrips(3),
+            CharacterClass.Choice.Spells(4),
+            CharacterClass.Choice.Variant(DIVINE_ORDER),
+        ),
+        Level.of(2) to listOf(CharacterClass.Choice.Spells(1)),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells(1)),
     ),
     subclasses = listOf(LIFE_DOMAIN),
     spellList = listOf(AID, BLESS, CURE_WOUNDS, GUIDING_BOLT, HEALING_WORD, LESSER_RESTORATION, SACRED_FLAME, SHIELD_OF_FAITH),
+    primaryAbilities = listOf(Wisdom),
 )
 /** Scholar's expertise: one of the wizard's studies it is proficient in. */
 val SCHOLAR = CharacterClass.Choice.Expertise(
+    1,
     listOf(Skill.Arcana, Skill.History, Skill.Investigation, Skill.Medicine, Skill.Nature, Skill.Religion),
 )
 
@@ -191,11 +255,17 @@ val WIZARD = characterClass(
     "srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER), spellcasting = Intelligence,
     grants = mapOf(Level.of(1) to listOf(ARCANE_RECOVERY)),
     choices = mapOf(
-        Level.of(2) to listOf(SCHOLAR, CharacterClass.Choice.Spells),
-        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells),
+        Level.of(1) to listOf(
+            CharacterClass.Choice.Skills(2, listOf(Arcana, History, Insight, Investigation, Medicine, Nature, Religion)),
+            CharacterClass.Choice.Cantrips(3),
+            CharacterClass.Choice.Spells(4),
+        ),
+        Level.of(2) to listOf(SCHOLAR, CharacterClass.Choice.Spells(1)),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells(1)),
     ),
     subclasses = listOf(EVOKER),
     spellList = listOf(ACID_ARROW, FIRE_BOLT, MAGE_ARMOR, MAGIC_MISSILE, RAY_OF_FROST, SHIELD, SLEEP),
+    primaryAbilities = listOf(Intelligence),
 )
 
 val PALADIN = characterClass(
@@ -214,9 +284,19 @@ val WARLOCK = characterClass(
     armor = ArmorTraining(setOf(LIGHT), shields = false), spellcasting = Charisma,
 )
 
-val SOLDIER =
-    Background(setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation), SAVAGE_ATTACKER)
-val CRIMINAL =
-    Background(setOf(Dexterity, Constitution, Intelligence), setOf(Skill.SleightOfHand, Skill.Stealth), ALERT)
-val ACOLYTE = Background(setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion), MAGIC_INITIATE)
-val SAGE = Background(setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History), MAGIC_INITIATE)
+val SOLDIER = Background(
+    setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics, Skill.Intimidation), SAVAGE_ATTACKER,
+    srdItem("gaming-set"),
+)
+val CRIMINAL = Background(
+    setOf(Dexterity, Constitution, Intelligence), setOf(Skill.SleightOfHand, Skill.Stealth), ALERT,
+    srdItem("thieves-tools"),
+)
+val ACOLYTE = Background(
+    setOf(Intelligence, Wisdom, Charisma), setOf(Skill.Insight, Skill.Religion), MAGIC_INITIATE,
+    srdItem("calligrapher-s-supplies"),
+)
+val SAGE = Background(
+    setOf(Constitution, Intelligence, Wisdom), setOf(Skill.Arcana, Skill.History), MAGIC_INITIATE,
+    srdItem("calligrapher-s-supplies"),
+)

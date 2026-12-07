@@ -10,10 +10,10 @@ import kotlin.test.assertEquals
 // three variants, each with one passive.
 
 private val OWN = Passive.AdvantageOnChecks(Skill.Athletics)
-private val FIRST = Feature.Variant(listOf(Passive.AdvantageOnChecks(Skill.Arcana)))
-private val SECOND = Feature.Variant(listOf(Passive.AdvantageOnChecks(Skill.Nature)))
-private val THIRD = Feature.Variant(listOf(Passive.AdvantageOnChecks(Skill.Religion)))
-private val ANOTHER_FEATURES = Feature.Variant(listOf(Passive.AdvantageOnChecks(Skill.History)))
+private val FIRST = Feature.Variant("first", listOf(Passive.AdvantageOnChecks(Skill.Arcana)))
+private val SECOND = Feature.Variant("second", listOf(Passive.AdvantageOnChecks(Skill.Nature)))
+private val THIRD = Feature.Variant("third", listOf(Passive.AdvantageOnChecks(Skill.Religion)))
+private val ANOTHER_FEATURES = Feature.Variant("another features", listOf(Passive.AdvantageOnChecks(Skill.History)))
 
 private val A_FEATURE_WITH_VARIANTS = Feature(
     Feature.Id(requireNotNull(ContentId.parse("test:feature/ordered"))),

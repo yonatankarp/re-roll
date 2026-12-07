@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -41,19 +42,21 @@ private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
     /**
-     * The party as it sets out: the player with no character yet, at 1 Hit Point, at the difficulty chosen.
-     *
-     * Throws for a party with a companion. Companions are built with a class of their own only once characters can be
-     * made; until then such a party is a run these rules can't start, never one started without them, and the kernel
-     * has no typed way yet for a system to refuse a run.
+     * The party as it sets out, at the difficulty chosen: the player with no character yet, at 1 Hit Point, and each
+     * companion made in the party's order, each with a class no companion before it took while one is left.
      */
     override fun createRun(setup: RunSetup): DndState {
-        require(setup.party.none { it.role == RunSetup.Member.Role.Companion }) {
-            "These rules can't build a companion yet"
-        }
         val chosen = DIFFICULTY.resolve(setup.settings[DIFFICULTY.id])
         val difficulty = Difficulty.entries.first { DIFFICULTY_OPTIONS.getValue(it).id == chosen }
-        return DndState(setup.party.map { freshPlayer(it.id) }, difficulty = difficulty)
+        val taken = mutableSetOf<CharacterClass.Id>()
+        val party = setup.party.map { member ->
+            when (member.role) {
+                RunSetup.Member.Role.Player -> freshMember(member.id)
+                RunSetup.Member.Role.Companion -> rulebook.companion(freshMember(member.id), taken, setup.dice)
+                    .also { taken += checkNotNull(it.build).classes.first().id }
+            }
+        }
+        return DndState(party, difficulty = difficulty)
     }
 
     /** A check of a scene is made by the player's character, which must have been chosen. */
@@ -330,8 +333,8 @@ class DndSystem(private val rulebook: Rulebook) :
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
         DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
         is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
-        DndFrame.AdvanceParty -> state.partyAdvanced(dice)
-        is DndFrame.BuildStep -> state.buildStepped(frame)
+        DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
+        is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
     }
 
     override fun applyEffect(effect: DndEffect, state: DndState, dice: Dice): Result = when (effect) {
@@ -364,7 +367,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
-     * gear when that makes its character better. Going up a level, it picks among what each choice offers with a die.
+     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
      * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
      */
@@ -380,7 +383,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
-            is LevelChoice -> levelPolicy(asked, dice)
+            is LevelChoice -> state.levelPolicy(asked, rulebook, dice)
         }
     }
 
@@ -616,7 +619,7 @@ class DndSystem(private val rulebook: Rulebook) :
 }
 
 /** A party member as the run starts: no character, 1 Hit Point, a whole turn, and nothing carried. */
-private fun freshPlayer(id: ActorId) = Actor(
+private fun freshMember(id: ActorId) = Actor(
     id = id,
     side = Actor.Side.Party,
     hp = 1,

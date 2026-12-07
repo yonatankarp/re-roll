@@ -48,6 +48,9 @@ class Weapon(
         return Attack(ability, proficient, thrown.long, thrown.disadvantagePast, baseDamage.dealt(ability, larger = false))
     }
 
+    /** The damage a hit deals on average before any modifier: each die's middle, or the flat number. */
+    val averageDamage: Double get() = baseDamage.average
+
     /** The ability its attacks use: Dexterity for ammunition, the better of the two for Finesse, else Strength. */
     fun abilityFor(abilities: AbilityScores): Ability {
         val finesse = Property.Finesse in properties &&
@@ -66,14 +69,19 @@ class Weapon(
     enum class Mastery { Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex }
 
     /** The properties the rules read so far; the others arrive with the rules that read them. */
-    enum class Property { Ammunition, Finesse, Light, Reach, Thrown, Versatile }
+    enum class Property { Ammunition, Finesse, Light, Reach, Thrown, TwoHanded, Versatile }
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
     sealed interface BaseDamage {
         /** The damage of an attack made with [ability]; [larger] rolls a die one size larger. */
         fun dealt(ability: Ability, larger: Boolean): Damage
 
+        /** What a hit deals on average before any modifier. */
+        val average: Double
+
         class Rolled(private val dice: DiceExpression, private val type: DamageType) : BaseDamage {
+            override val average: Double get() = dice.count * (dice.die.sides + 1) / 2.0
+
             override fun dealt(ability: Ability, larger: Boolean): Damage {
                 val rolled = if (larger) DiceExpression(dice.count, oneSizeLarger(dice.die)) else dice
                 return Damage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = 0)), type)
@@ -84,6 +92,8 @@ class Weapon(
             init {
                 require(points >= 1) { "Flat damage is at least 1, not $points" }
             }
+
+            override val average: Double get() = points.toDouble()
 
             override fun dealt(ability: Ability, larger: Boolean): Damage =
                 Damage(Amount(null, modifierOf(ability, base = points)), type)

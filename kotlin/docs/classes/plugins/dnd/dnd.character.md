@@ -10,6 +10,7 @@ classDiagram
         +abilities: Set#lt;Ability#gt;
         +feat: Feat?
         +skills: Set#lt;Skill#gt;
+        +tool: ContentId?
     }
     class `Character` {
         +actions: List#lt;KnownAction#gt;
@@ -43,7 +44,9 @@ classDiagram
         ~armorTraining: ArmorTraining
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
+        ~earlierExpertise: Set#lt;Skill#gt;
         +expertise: Set#lt;Skill#gt;
+        ~feats: List#lt;Feat#gt;
         +features: List#lt;Feature#gt;
         +hitDice: List#lt;CharacterClass.HitDie#gt;
         +initiative: Int
@@ -53,6 +56,7 @@ classDiagram
         +maxHp: Int
         +of(baseAbilities: AbilityScores, species: Species, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
         +passives: List#lt;Passive#gt;
+        ~pickedVariants: List#lt;Feature.Variant#gt;
         +proficiency: Int
         +savingThrows: Set#lt;Ability#gt;
         +scaling: Map#lt;ScalingKey, Int#gt;
@@ -94,6 +98,7 @@ classDiagram
         +subclass: Subclass
     }
     class `CharacterBuild.Answer.Variant` {
+        <<data>>
         +variant: Feature.Variant
     }
     class `CharacterBuild.Answer.WeaponMastery` {
@@ -145,24 +150,51 @@ classDiagram
         +id: CharacterClass.Id
         +levels: Map#lt;Level, SpellSlots#gt;
         +pactMagic: Boolean
+        +priority: List#lt;Ability#gt;
         +savingThrows: Set#lt;Ability#gt;
         +scalingAt(level: Level) Map#lt;ScalingKey, Int#gt;
         +spellList: List#lt;Spell#gt;
         +spellcastingAbility: Ability?
         +subclasses: List#lt;Subclass#gt;
+        +tools: List#lt;ContentId#gt;
         +weaponTraining: WeaponTraining
     }
     class `CharacterClass.Choice` {
         <<sealed interface>>
+        +count: Int
+    }
+    class `CharacterClass.Choice.Cantrips` {
+        <<data>>
+        +count: Int
     }
     class `CharacterClass.Choice.Expertise` {
+        +count: Int
+        +from: List#lt;Skill#gt;
+    }
+    class `CharacterClass.Choice.FightingStyle` {
+        +count: Int
+        +feats: List#lt;Feat#gt;
+    }
+    class `CharacterClass.Choice.Skills` {
+        +count: Int
         +from: List#lt;Skill#gt;
     }
     class `CharacterClass.Choice.Spells` {
-        <<data object>>
+        <<data>>
+        +count: Int
     }
     class `CharacterClass.Choice.Subclass` {
         <<data object>>
+        +count: Int
+    }
+    class `CharacterClass.Choice.Variant` {
+        <<data>>
+        +count: Int
+        +feature: Feature
+    }
+    class `CharacterClass.Choice.WeaponMastery` {
+        <<data>>
+        +count: Int
     }
     class `CharacterClass.HitDie` {
         <<enum>>
@@ -182,15 +214,35 @@ classDiagram
         +answer: CharacterBuild.Answer
         +skill: Skill
     }
+    class `Pick.FightingStyle` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +feat: Feat
+    }
     class `Pick.LearnedSpell` {
         <<data>>
         +answer: CharacterBuild.Answer
         +spell: Spell
     }
+    class `Pick.Mastery` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +weapon: ContentId
+    }
+    class `Pick.Proficiency` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +skill: Skill
+    }
     class `Pick.Subclass` {
         <<data>>
         +answer: CharacterBuild.Answer
         +subclass: Subclass
+    }
+    class `Pick.Variant` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +variant: Feature.Variant
     }
     class `Pregen` {
         value Id(id: ContentId)
@@ -227,12 +279,21 @@ classDiagram
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.TooManyLevels`
     `CharacterBuild.Result` <|.. `CharacterBuild.Result.Built`
     `CharacterBuild.Result` <|.. `CharacterBuild.Result.Refused`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.Cantrips`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Expertise`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.FightingStyle`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.Skills`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Spells`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Subclass`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.Variant`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.WeaponMastery`
     `Pick` <|.. `Pick.Expertise`
+    `Pick` <|.. `Pick.FightingStyle`
     `Pick` <|.. `Pick.LearnedSpell`
+    `Pick` <|.. `Pick.Mastery`
+    `Pick` <|.. `Pick.Proficiency`
     `Pick` <|.. `Pick.Subclass`
+    `Pick` <|.. `Pick.Variant`
     `CharacterBuild.Answer.Abilities` *-- `CharacterBuild.Answer.Abilities.Cap` : cap
     `CharacterBuild.Answer.Subclass` --> `Subclass` : subclass
     `CharacterBuild.Finding.NoLevelData` ..> `CharacterClass` : characterClass
@@ -251,9 +312,13 @@ classDiagram
     `CharacterClass` --> `Subclass` : subclasses
     `Character` --> `CharacterBuild` : build
     `Pick.Expertise` --> `CharacterBuild.Answer` : answer
+    `Pick.FightingStyle` --> `CharacterBuild.Answer` : answer
     `Pick.LearnedSpell` --> `CharacterBuild.Answer` : answer
+    `Pick.Mastery` --> `CharacterBuild.Answer` : answer
+    `Pick.Proficiency` --> `CharacterBuild.Answer` : answer
     `Pick.Subclass` --> `CharacterBuild.Answer` : answer
     `Pick.Subclass` --> `Subclass` : subclass
+    `Pick.Variant` --> `CharacterBuild.Answer` : answer
     `Pick` --> `CharacterBuild.Answer` : answer
     `Pregen` --> `CharacterBuild` : build
 ```
