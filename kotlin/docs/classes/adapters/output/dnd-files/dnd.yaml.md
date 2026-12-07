@@ -66,6 +66,10 @@ classDiagram
         +scaling: Map#lt;ScalingKey, Int#gt;
         +slots: SpellSlots
     }
+    class `CostPart` {
+        +pool: Pool?
+        +turn: Feature.Activation.Cost?
+    }
     class `DiceDamage` {
         +dice: DiceExpression
         +type: DamageType
@@ -236,6 +240,40 @@ classDiagram
     class `Leaf.NoMoving` {
         <<data object>>
     }
+    class `MonsterEntry` {
+        +id: ContentId
+        +monster: Monster?
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `MonsterTrait` {
+        <<sealed interface>>
+    }
+    class `MonsterTrait.Absorbs` {
+        <<data>>
+        +types: Set#lt;DamageType#gt;
+    }
+    class `MonsterTrait.AdvantageDamage` {
+        <<data>>
+        +dice: DiceExpression
+    }
+    class `MonsterTrait.BonusTactics` {
+        <<data>>
+        +tactics: Set#lt;Tactic#gt;
+    }
+    class `MonsterTrait.ImmuneTo` {
+        <<data>>
+        +type: DamageType
+    }
+    class `MonsterTrait.Resists` {
+        <<data>>
+        +type: DamageType
+    }
+    class `MonsterTrait.VulnerableTo` {
+        <<data>>
+        +type: DamageType
+    }
     class `NotPlayedYet` {
         <<data>>
         +at: String
@@ -272,6 +310,58 @@ classDiagram
     class `Part.Lasting` {
         +lasts: Lasts
         +modifier: Given
+    }
+    class `PregenEntry` {
+        +background: ContentId
+        +backgroundIncrease: Map#lt;Ability, Int#gt;
+        +base: AbilityScores
+        +equipment: List#lt;ContentId#gt;
+        +id: ContentId
+        +levels: List#lt;PregenEntry.Level#gt;
+        +name: String
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +species: ContentId
+    }
+    class `PregenEntry.Answer` {
+        <<sealed interface>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `PregenEntry.Answer.Expertise` {
+        +references: List#lt;ContentId#gt;
+        +skills: Set#lt;Skill#gt;
+    }
+    class `PregenEntry.Answer.Feats` {
+        +feats: List#lt;ContentId#gt;
+        +references: List#lt;ContentId#gt;
+    }
+    class `PregenEntry.Answer.Skills` {
+        +references: List#lt;ContentId#gt;
+        +skills: Set#lt;Skill#gt;
+    }
+    class `PregenEntry.Answer.Spells` {
+        +references: List#lt;ContentId#gt;
+        +spells: List#lt;ContentId#gt;
+    }
+    class `PregenEntry.Answer.Variant` {
+        +feature: ContentId
+        +references: List#lt;ContentId#gt;
+        +variant: String
+    }
+    class `PregenEntry.Answer.WeaponMastery` {
+        +references: List#lt;ContentId#gt;
+        +weapons: Set#lt;ContentId#gt;
+    }
+    class `PregenEntry.Level` {
+        +answers: List#lt;PregenEntry.Answer#gt;
+        +characterClass: ContentId
+        +hitPointGain: Int
+        +references: List#lt;ContentId#gt;
+    }
+    class `PrintedAction` {
+        +attackWithTheAction: Boolean
+        +played: Monster.Action?
     }
     class `Resolved` {
         <<sealed interface>>
@@ -394,6 +484,8 @@ classDiagram
     `DndEntry` <|.. `EquipmentEntry`
     `DndEntry` <|.. `FeatEntry`
     `DndEntry` <|.. `FeatureEntry`
+    `DndEntry` <|.. `MonsterEntry`
+    `DndEntry` <|.. `PregenEntry`
     `DndEntry` <|.. `SpeciesEntry`
     `DndEntry` <|.. `SpellEntry`
     `DndEntry` <|.. `SubclassEntry`
@@ -420,6 +512,12 @@ classDiagram
     `Leaf` <|.. `Leaf.Heal`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
+    `MonsterTrait` <|.. `MonsterTrait.Absorbs`
+    `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
+    `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
+    `MonsterTrait` <|.. `MonsterTrait.Resists`
+    `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
@@ -427,6 +525,12 @@ classDiagram
     `Part` <|.. `Part.FlatHeal`
     `Part` <|.. `Part.Heal`
     `Part` <|.. `Part.Lasting`
+    `PregenEntry.Answer` <|.. `PregenEntry.Answer.Expertise`
+    `PregenEntry.Answer` <|.. `PregenEntry.Answer.Feats`
+    `PregenEntry.Answer` <|.. `PregenEntry.Answer.Skills`
+    `PregenEntry.Answer` <|.. `PregenEntry.Answer.Spells`
+    `PregenEntry.Answer` <|.. `PregenEntry.Answer.Variant`
+    `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
     `SpellResolved` <|.. `SpellResolved.Attack`
@@ -453,8 +557,12 @@ classDiagram
     `Gold` --> `Found` : price
     `Keys` --> `Found` : found
     `Keys` --> `NotPlayedYet` : notPlayedSoFar
+    `MonsterEntry` --> `NotPlayedYet` : notPlayed
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
+    `PregenEntry.Level` --> `PregenEntry.Answer` : answers
+    `PregenEntry` *-- `PregenEntry.Level` : levels
+    `PregenEntry` --> `NotPlayedYet` : notPlayed
     `Resolved.Effects` --> `Leaf` : leaves
     `SpeciesEntry` --> `NotPlayedYet` : notPlayed
     `SpeciesEntry` --> `OriginQuestion` : questions

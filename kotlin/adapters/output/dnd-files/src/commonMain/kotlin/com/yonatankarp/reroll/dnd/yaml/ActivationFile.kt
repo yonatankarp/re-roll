@@ -36,14 +36,14 @@ internal val ACTIVATION: Reads<Feature.Activation> = Keys.map {
 }
 
 // One part of what an activation costs: a part of the turn, or a use of a pool.
-private class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?)
+internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?)
 
 private val TURN_PARTS = mapOf(
     "action" to CostPart(Feature.Activation.Cost.Action, null),
     "bonusAction" to CostPart(Feature.Activation.Cost.BonusAction, null),
 )
 
-private val COST_PART: Reads<CostPart> = { value, at, found ->
+internal val COST_PART: Reads<CostPart> = { value, at, found ->
     when (value) {
         is Yaml.Mapping -> Keys.map {
             if (has("gold")) {

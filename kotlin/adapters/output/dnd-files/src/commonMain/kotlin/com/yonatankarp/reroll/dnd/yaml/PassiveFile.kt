@@ -103,7 +103,8 @@ private fun Keys.sneakAttack(): List<Passive>? {
     return if (dice != null && count != null && allPlayed) listOf(Passive.SneakAttack(Amount.Rolled(dice, count))) else null
 }
 
-private val TACTICS = mapOf(
+/** The tactics the rules let a creature take with its Bonus Action, by the content's word for each. */
+internal val TACTICS = mapOf(
     "dash" to Tactic.Dash,
     "disengage" to Tactic.Disengage,
     "hide" to Tactic.Hide,

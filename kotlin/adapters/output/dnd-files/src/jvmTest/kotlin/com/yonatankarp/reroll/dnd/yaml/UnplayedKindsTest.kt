@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An entry of a kind the rules do not play, or do not read yet, is kept by its id and told whole as not played.
+// An entry of a kind the rules do not play is kept by its id and told whole as not played.
 class UnplayedKindsTest {
     @Test
     fun `a condition is told whole as not played yet`() {
@@ -24,18 +24,6 @@ class UnplayedKindsTest {
 
         // When
         val actual = shipped<UnplayedEntry>("srd52:companion/draconic-spirit").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an entry of a kind not read yet is told whole as not played yet`() {
-        // Given
-        val expected = listOf(NotPlayedYet("", "monster"))
-
-        // When
-        val actual = shipped<UnplayedEntry>("srd52:monster/goblin-warrior").notPlayed
 
         // Then
         assertEquals(expected, actual)

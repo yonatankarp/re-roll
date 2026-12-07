@@ -1,0 +1,26 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+
+/** What a stat block's passive gives the monster, as far as the rules play it. */
+internal sealed interface MonsterTrait {
+    /** Resistance to one type of damage. */
+    data class Resists(val type: DamageType) : MonsterTrait
+
+    /** Vulnerability to one type of damage. */
+    data class VulnerableTo(val type: DamageType) : MonsterTrait
+
+    /** Immunity to one type of damage. */
+    data class ImmuneTo(val type: DamageType) : MonsterTrait
+
+    /** Damage of these types heals it rather than hurts it. */
+    data class Absorbs(val types: Set<DamageType>) : MonsterTrait
+
+    /** Tactics it can take with its Bonus Action. */
+    data class BonusTactics(val tactics: Set<Tactic>) : MonsterTrait
+
+    /** Dice its hits deal besides when the attack roll had Advantage. */
+    data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
+}

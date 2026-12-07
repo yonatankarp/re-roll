@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
@@ -119,14 +120,14 @@ class ShippedAdventureTest {
     }
 
     @Test
-    fun `its own monster is kept by its id and told whole as not played yet`() {
+    fun `its own monster plays as the chief the rules are tested with`() {
         // Given
         val chief = requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))
-        val expected = listOf(NotPlayedYet("", "monster"))
+        val expected = seen(SrdMonsters.goblinChief)
 
         // When
         val actual = when (val read = goblinAmbush.second) {
-            is Content.Read -> listOfNotNull(read.library.entry(chief)).filterIsInstance<UnplayedEntry>().single().notPlayed
+            is Content.Read -> listOfNotNull(read.library.entry(chief)).filterIsInstance<MonsterEntry>().single().monster?.let(::seen)
             is Content.Refused -> error("Refused: ${read.issues}")
         }
 

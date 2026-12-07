@@ -4777,6 +4777,89 @@ Owed by later slices (from D29b1c):
 - Each slice that plays one: the riders and the shapes told here (areas of every shape and side, saves for half,
   upcast saves, triggers, reactions to other things, multiple targets of an attack, durations, concentration attacks).
 
+Deviations (D29b as built, part 1d, D29b1d; oracles `oracle-dnd-d29b1d.ts` (every monster of srd52 and goblin-ambush as
+the old loader holds it, with what `deriveStats`, `sensesOf` and `damageResponses` make of each; `pregens` mode, the four
+pregens), `oracle-dnd-d29b1d-parse.ts` over `d29b1d-snippets.txt` and `d29b1d-snippets-pregens.txt` (each snippet the
+tests read, parsed by the old schemas), the survey `survey-d29b1d.py` and the comparison `compare-d29b1d.py` of a
+throwaway dump of every read monster (`d29b1d/ZzDumpTest.kt.txt`, not committed) against the oracle; mutants
+`mutate-dnd-d29b1d.py`):
+- Monsters and pregens are read into `MonsterEntry` and `PregenEntry`, replacing their `UnplayedEntry`. Every srd52
+  monster (332) and pregen (4) reads, and goblin-ambush's chief. No kind is left that is read as `UnplayedEntry` but
+  conditions and companions.
+- `MonsterEntry` holds the domain's own `Monster`, which names no other content, or null where the stat block cannot
+  play as written. What is read: `ac`, `hp` (at least 1), the walking `speed`, `abilities`, `proficiency`, `initiative`,
+  `creatureType` (in any case, as the old refine lower-cased it), `multiattack` (default 1), `text` kept whole (the
+  routines and the senses read it), and from the passives: `modifier` resistance, vulnerability and immunity and
+  `absorb` into one `DamageResponse`, `bonusTactics` into the tactics, and `extraDamage` with `dice` and `when:
+  advantage` alone into `advantageDamage`. An action plays when it costs the action alone, targets one foe within a
+  number of feet, and is an attack of `type: weapon` with a `flatBonus` and damage, nothing on a hit or a miss. Every
+  other piece is told at its place: speeds other than walking, `saves`, `features`, `shapes`, `legendary`,
+  `legendaryResistance`, `lairActions`, each passive kind and modifier kind not listed (conditionImmunity 330 times), a
+  passive's `bloodied`, `while` and the rest, an action's `recharge`, `perDay`, `shapes` and `rolled`, a cost other than
+  the action (a part told already, as `reaction`, is not told again as `cost`), targeting of an ally or oneself or more
+  than one creature, a spell attack, a bonus worked out from an ability, an attack's `normalRange` (none shipped; the
+  domain's `Attack.Range` could hold one, but checking it against the targeting's range is left for when one ships),
+  and a second `extraDamage` with Advantage (the first is dealt).
+- Action places: each action is known by its printed place (`KnownAction.Id.Printed`), and a Multiattack's routines
+  count every attack that costs the action, so dropping an action can shift the ids of later ones (and the old game's,
+  breaking trace parity, Q4) or change what a Multiattack makes. So a stat block is built only when the actions that
+  play are its first ones, and, when any plays, no attack costing the action is left out; otherwise it is told whole
+  (`NotPlayedYet("", "monster")`, beside each piece told) and `monster` is null. Of srd52's 332, 287 play and 45 are
+  told whole (15 with an action that plays after one left out, 30 with an attack left out while another plays); the
+  rule is not finer (only where a Multiattack sentence prints), since the adapter does not read the sentence.
+  Coordinator decision owed: a `Monster.Action` that keeps its printed place would let those 45 play their attacks.
+- Sizes: small, medium and large are read and play as now; tiny, huge and gargantuan are told by their value (25, 34
+  and 15 in srd52, by the oracle; D19d wrote 35 Huge), since moving through a creature's space, Push and Shove's
+  limits and a Tiny creature's drag differ for them against a Medium party. Large plays as Medium; the old game reads a
+  Large size besides only for a monster's Hit Dice from its Hit Points (a passive not played) and hiding behind a
+  larger creature (Naturally Stealthy, a species trait not played). Species tell every size (D29b1b), since a Small
+  character's size changes what it moves through.
+- Pregens: `PregenEntry` is a draft by id, as `CharacterBuild` holds resolved content: its name, base scores, species,
+  background, background increase (1 or 2 per ability), each level's class, `hitPointGain` and picks, and its equipment;
+  all of these are its `references`. The picks read are the six kinds the shipped pregens use: `skills` (with
+  `expertise: true` an `Answer.Expertise`), `spells`, `feats`, `weaponMastery`, and one `variant` of a feature (by its
+  id); `features`, `weapons`, `tools`, `subclass`, `abilities` and `spellAbility` picks are told by kind, and a pick's
+  `feat`, `orExpertise`, `bonus`, `freeCast` and `ability`, and a second variant, are told and the pick left out. The
+  pregen's `hero` (the character's own name) is told: nothing plays it (D13, S8).
+- Deliberate differences, each a value the domain cannot hold or a word `Problem` lacks: an ability score outside 1 to
+  30, a monster's or a pregen's (`TooSmall(1)`, `TooBig(30)`; the old schema took any whole number); a stat block with
+  no `creatureType` (the old schema's was optional; `Monster` needs one); an attack reaching less than 5 feet
+  (`TooSmall(5)` at the targeting; the old took any); a creature type the rules do not know told as `NotOneOf` the
+  fourteen (the old "must be a creature type"); `expertise: false` as `NotOneOf("true")` (the old "Invalid input:
+  expected true"); a pick of an unknown kind lists the kinds read first, then those told (the old order differs); a
+  monster's, a pregen's or a variant's name of spaces only (`Blank`). An action's name is refused only when empty, as D8 kept.
+- What is read and the rules' fixtures differ: the fixtures' texts start at the actions, so the xorn's printed
+  Darkvision 60 is the oracle's, checked apart from the fixtures; the cleric's and wizard's fixtures keep only the picks
+  a build reads, so their picks are checked against the oracle; `hitPointGain` is kept and not checked against the
+  rule's Hit Points (D9a works them out).
+- Every monster read against the oracle (`compare-d29b1d.py`): each of the 288 that play (with the chief) has the old
+  game's Armor Class, Hit Points, proficiency, Initiative, walking speed, creature type, Multiattack, each action's
+  place, bonus, reach and damage dice, the routines, the senses, the damage defences, the tactics and the Advantage
+  dice, except the troll's and the giant seahorse's tactics (their `bonusTactics` move at half speed or safely, told);
+  the 45 told whole are exactly those the oracle's actions put out of place.
+- Shared files touched, a word each: `ActivationFile.kt`'s `CostPart` and `COST_PART` and `PassiveFile.kt`'s `TACTICS`
+  became internal, read by the monster readers. `UnplayedKindsTest`'s case for a kind not read yet went, there being
+  none, and `ShippedAdventureTest`'s chief now plays as `SrdMonsters.goblinChief`.
+- Tests (73 new): `MonstersTest` (5: the seven SRD stat blocks the rules are tested with, three monsters' senses, the
+  287 and 45, the 45 told whole, the told sizes), `MonsterActionsTest` (15), `MonsterPassivesTest` (10),
+  `MonsterNotPlayedTest` (7), `MonsterFlawsTest` (11), `PregensTest` (10), `PregenAnswersTest` (9), `PregenFlawsTest`
+  (6); `ShippedAdventureTest`'s chief rewritten. Every snippet is parsed by the old schemas: each is taken, and each refused
+  one refused with the same words, but for the deliberate differences above. Mutation: a control and 64 mutants,
+  counted by these classes alone; the control survived and all 64 were killed, four after new tests (an attack at an
+  ally, one printing no bonus, one that also spends a use, a stat block naming nothing) and three after the cases that
+  put the deciding action in the middle of those left out; one mutant was equivalent and its code went (a cost part
+  is a turn or a pool, never both).
+
+Owed by later slices (from D29b1d):
+- Coordinator decision: a `Monster.Action` keeping its printed place, so a stat block with an action left out before
+  one that plays, or an attack left out, still plays (45 in srd52).
+- D29b2: monsters into the `Rulebook` (only those whose `monster` is not null; an encounter fielding one told whole
+  cannot play); each pregen's draft resolved into a `Pregen` (its picks into `CharacterBuild.Answer`s, a variant by
+  id, the class that plays where a higher-precedence plugin names the same); a `hitPointGain` that differs from the
+  rule's told; every `NotPlayedYet` surfaced.
+- Each slice that plays one: the passives, speeds, sizes, saving throws, actions and picks told here; sizes with the
+  slice that models them (D19d).
+
 Deviations (D29b as built, part 3, D29b3; oracles `oracle-dnd-d29b3.ts` (D&D's effect and predicate names, every
 system part of the shipped goblin-ambush as the old loader holds it, and the fog's picture key) and
 `oracle-dnd-d29b3-parse.ts` over `d29b3-snippets-all.txt` (each snippet the tests read, parsed by the old schemas: taken

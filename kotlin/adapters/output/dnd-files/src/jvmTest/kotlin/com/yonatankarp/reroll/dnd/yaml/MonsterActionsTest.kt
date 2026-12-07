@@ -1,0 +1,235 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A stat block's action plays when it is a plain attack that costs the action; any other is told and left out, and a
+// stat block whose actions would play out of their printed places is told whole.
+class MonsterActionsTest {
+    // The places of the actions a stat block plays, or null where it plays nothing.
+    private fun MonsterEntry.playedPlaces() = monster?.stats()?.actions?.map { it.id }
+
+    @Test
+    fun `an action that is no attack is told and the attack before it plays`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution", "save")) to listOf(KnownAction.Id.Printed(0))
+
+        // When
+        val read = aMonsterWith("actions: [$A_CLAW, $A_ROAR]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an action left out before one that plays leaves the stat block told whole`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster")) to null
+
+        // When
+        val read = aMonsterWith("actions: [$A_ROAR, $A_CLAW]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack left out after one that plays leaves the stat block told whole`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.onHit", "onHit"), NotPlayedYet("", "monster")) to null
+
+        // When
+        val read = aMonsterWith("actions: [$A_CLAW, ${anAttack("Trip", TRIP)}]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an action that plays among those left out leaves the stat block told whole`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("actions.0.activation.resolution", "save"),
+            NotPlayedYet("actions.2.activation.resolution", "save"),
+            NotPlayedYet("", "monster"),
+        ) to null
+
+        // When
+        val read = aMonsterWith("actions: [$A_ROAR, $A_CLAW, $A_ROAR]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack left out among other actions left out leaves the stat block told whole`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("actions.1.activation.resolution", "save"),
+            NotPlayedYet("actions.2.activation.resolution.onHit", "onHit"),
+            NotPlayedYet("actions.3.activation.resolution", "save"),
+            NotPlayedYet("", "monster"),
+        ) to null
+
+        // When
+        val read = aMonsterWith("actions: [$A_CLAW, $A_ROAR, ${anAttack("Trip", TRIP)}, $A_ROAR]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block whose every action is left out plays with none`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save")) to emptyList<KnownAction.Id>()
+
+        // When
+        val read = aMonsterWith("actions: [$A_ROAR]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell attack is told by its type`() {
+        // Given
+        val spell = clawResolvedBy(
+            "{ kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: fire }] }",
+        )
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.type", "spell"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Fire Bolt", spell)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at two creatures is told by its targeting`() {
+        // Given
+        val twoFoes = "{ cost: [action], targeting: { creatures: 2, range: 5, side: enemy }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "creatures"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Sweep", twoFoes)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at an ally is told by its targeting`() {
+        // Given
+        val ally = "{ cost: [action], targeting: { creatures: 1, range: 5, side: ally }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "targeting"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Shove Aside", ally)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack with a bonus action is told by its cost`() {
+        // Given
+        val bonusAction = "{ cost: [bonusAction], targeting: { creatures: 1, range: 5, side: enemy }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Jab", bonusAction)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack that also spends a use is told by its cost`() {
+        // Given
+        val spends = "{ cost: [action, { resource: 'day:bite' }], targeting: { creatures: 1, range: 5, side: enemy }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Bite", spends)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reaction is told by the reaction alone`() {
+        // Given
+        val reaction = "{ cost: [reaction], targeting: { creatures: 1, range: 5, side: enemy }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.cost.0", "reaction"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Riposte", reaction)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack that recharges is told and left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.recharge", "recharge")) to emptyList<KnownAction.Id>()
+
+        // When
+        val read = aMonsterWith("actions: [{ name: Claw, recharge: 5, activation: ${clawResolvedBy(CLAW_ATTACK)} }]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack whose bonus is worked out from an ability is told`() {
+        // Given
+        val computed = clawResolvedBy(
+            "{ kind: attack, attack: { type: weapon, ability: str }, damage: [{ amount: { dice: 1d6 }, type: slashing }] }",
+        )
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.ability", "ability"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Slam", computed)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack printing no bonus to hit is told`() {
+        // Given
+        val noBonus = clawResolvedBy("{ kind: attack, attack: { type: weapon }, damage: [{ amount: { dice: 1d6 }, type: slashing }] }")
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack", "ability"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Slam", noBonus)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
+
+// A plain claw's resolution: +4 to hit for 1d6 + 2 Slashing damage.
+private const val CLAW_ATTACK =
+    "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: slashing }] }"
+
+// An attack that costs the action, +4 to hit for 1d6 Piercing damage, that knocks the one it hits Prone.
+private val TRIP = clawResolvedBy(
+    "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: piercing }], " +
+        "onHit: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }] }",
+)
