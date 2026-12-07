@@ -12,6 +12,9 @@ classDiagram
         +text: String?
         +title: String
     }
+    class `NumberKeys` {
+        +picked(event: KeyEvent) Int?
+    }
     class `Page` {
         <<data>>
         +choices: List#lt;ChoiceGroup#gt;

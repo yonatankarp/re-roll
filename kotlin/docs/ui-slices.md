@@ -1177,7 +1177,10 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
 - **Choices**: each a card with its number, its label, its small print and, for one that ends the adventure early,
   "Ends the adventure"; titled groups under a subheading; numbered across the groups in the order drawn. A press,
   a tap, or the digit 1 to 9 picks one: the page takes the keyboard's focus each time it changes, so the digits work
-  with nothing clicked first.
+  with nothing clicked first. A digit picks by the character it types (the number pad's too) or by being one of the
+  digit row's keys (AZERTY's top row types `&é"` unshifted); a held key picks once, its repeats ignored until it is
+  let go; nothing is picked with Alt, Ctrl, ⌘ or Shift held, or behind the party's drawer, and a question's dialog
+  holds the keyboard.
 - **Ending early**: a choice in `endsEarly` is put to the player first ("End the adventure here? “…” ends this
   adventure. Other choices carry the story on."), Keep playing preferred; nothing else is taken meanwhile.
 - **A refused answer** is told in the game's words above the choices, in a polite live region, and goes once an
@@ -1215,6 +1218,12 @@ decision 7). The owner may still choose the other.
   holding the session: a session is the holder's, the screen draws plain data.
 - The old game's ending with no scene ("Adventure complete") has no Kotlin form: a story that ends always stands in
   a scene.
+- A digit key is matched by the character it types and by Compose's `Key`, never by the key's physical place (the
+  web's `KeyboardEvent.code`), which Compose Multiplatform's shared key events do not carry. `Key` comes from the
+  platform's key code: on Android the key's place; on the desktop AWT's virtual key, which for AZERTY's top row is
+  expected to be the digit's but is not checked on each system. Nor do the shared events say a key repeats, so the
+  page counts a digit held from its press to its release: a key let go where the page cannot see it (over a dialog)
+  is forgotten when the question is put away.
 
 **Visible differences from today's screens** (`09`, `17`, `33`, `48`):
 
@@ -1226,6 +1235,26 @@ decision 7). The owner may still choose the other.
   that ends early says so on its card before it is pressed.
 - A choice's number is on its card, and the digits pick it without a click first.
 - Leaving a run asks first; today's Menu leaves at once.
+
+**The validator's fix round**. The validator failed U2a on five findings, each fixed with a test that kills its
+mutant alone:
+
+- A second press while the game worked on the first could put a choice of the page before to the player, and taking
+  it sent it to the next page's session. `PlayHolder.choose` now takes nothing while the game works or when the page
+  shown does not offer the choice, and a new page puts away any question left open (`PlayHolderTest`, +3).
+- The digit keys lacked the old game's guards: held-key repeats, Alt, Ctrl, ⌘ and Shift, a drawer open, and the
+  digit row on AZERTY. `NumberKeys` holds them (`NumberKeysTest`, 6: the number pad, the digit row typing `&`, zero,
+  a held key, a key let go, the four held keys); `Play` ignores digits behind the party's drawer and starts the keys
+  afresh after a question (`PlayTest`, +2). The old game's guard against a text field has nothing to guard here: the
+  page has none.
+- A painting already shown being read again lived (mutant M19): the test now walks from the fight to the hollow,
+  both showing the cover, which is read once.
+- The holder's picture assertions name their expected and actual values.
+- These docs: decision 11's row names who re-decided it; section 44 no longer points at scratch files.
+
+Of 16 mutants planted one at a time over the fix (the two guards in `choose`, the question put away, M19, each
+match, guard and the held key in `NumberKeys`, the drawer and the fresh start in `Play`), all were killed, each by
+its new test. No screenshot changes.
 
 **Owed** (U2b, or the slice named):
 
@@ -1240,6 +1269,10 @@ decision 7). The owner may still choose the other.
   them (`play-fight-phone`).
 - An adventure that cannot be played shows the plate, not its cover (`play-refused-desktop`): the cover is read only
   once a run starts.
+- For the mobile port (its U-slice): `PlayRoute` keeps its `PlayHolder` in `remember`, so an Android recreation (a
+  rotation, a change of theme or language) drops the holder and starts the run again from a new seed. The port must
+  hold it in state that outlives a recreation (a `ViewModel`, or saveable state carrying the run's save once U3 gives
+  one).
 
 ### U3. Saves
 

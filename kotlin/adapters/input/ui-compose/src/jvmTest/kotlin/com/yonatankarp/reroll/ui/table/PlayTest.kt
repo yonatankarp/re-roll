@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -171,6 +174,47 @@ class PlayTest {
 
         // When
         onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        waitForIdle()
+        val actual = chosen
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no number key picks a choice while the party's drawer is open`() = inADesktopWindow {
+        // Given
+        val chosen = mutableListOf<Option.Id>()
+        setContent { aPlay(at("road"), onChoose = { chosen += it.option }) }
+        onNodeWithText(PARTY).performClick()
+        val expected = emptyList<Option.Id>()
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        waitForIdle()
+        val actual = chosen
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The question's dialog holds the keyboard, so the number key that raised it is let go unseen by the page.
+    @Test
+    fun `a number key that raised a question picks again once the question is put away`() = inADesktopWindow {
+        // Given
+        val chosen = mutableListOf<Option.Id>()
+        var screen by mutableStateOf(at("road"))
+        setContent {
+            aPlay(screen, onChoose = { chosen += it.option; screen = at("road", asking = it) }, onKeepPlaying = { screen = at("road") })
+        }
+        onAllNodes(isRoot()).onFirst().performKeyInput { keyDown(Key.Two) }
+        waitForIdle()
+        onAllNodes(isRoot()).onFirst().performKeyInput { keyUp(Key.Two) }
+        onNodeWithText(KEEP_PLAYING).performClick()
+        val expected = listOf(TURN_HOME, TURN_HOME)
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Two) }
         waitForIdle()
         val actual = chosen
 

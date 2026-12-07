@@ -29,11 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -72,10 +68,13 @@ fun Play(
     var party by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(page) { focus.requestFocus() }
+    // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
+    // its putting away, starts the keys afresh.
+    val numbers = remember(screen.asking) { NumberKeys() }
     val keys = Modifier.onPreviewKeyEvent { event ->
-        val choice = DIGITS.indexOf(event.key).takeIf { it >= 0 }?.let { page?.numbered?.getOrNull(it) }
-        // While a choice is asked about, its dialog holds the keyboard, so no digit reaches the page.
-        if (event.type == KeyEventType.KeyDown && choice != null) onChoose(choice)
+        val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
+        // The party's drawer leaves the page in view and may leave it the keyboard, but nothing is picked behind it.
+        if (choice != null && !party) onChoose(choice)
         choice != null
     }
     val leaf: @Composable ColumnScope.() -> Unit = {
@@ -177,6 +176,3 @@ private val WidthClass.banner: Dp
 
 /** The most of the page the choices take before they scroll, leaving the rest to the scene. */
 private const val CHOICES_SHARE = 0.6f
-
-/** The keys that pick the first choice to the ninth. */
-private val DIGITS = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)

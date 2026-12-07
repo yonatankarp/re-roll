@@ -50,7 +50,8 @@ class PlayHolder(
 
     /**
      * Takes [choice]: answered at once, or, when it ends the adventure while another choice carries it on, put to the
-     * player first. Nothing is taken while a choice is being asked about.
+     * player first. Nothing is taken while a choice is being asked about or the game works on an answer, and a choice
+     * the page shown does not offer, as one pressed on the page before, is never taken.
      */
     fun choose(choice: ChoiceGroup.Choice) {
         val screen = shown.value
@@ -59,7 +60,7 @@ class PlayHolder(
             is PlayScreen.Run.Playing -> run.page
         }
         when {
-            screen.asking != null -> Unit
+            working || choice !in page.numbered || screen.asking != null -> Unit
             choice.option in page.endsEarly -> shown.update { it.copy(asking = choice) }
             else -> answer(choice.option)
         }
@@ -105,7 +106,7 @@ class PlayHolder(
         val path = next.picture ?: adventure.cover
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { readPicture.bitmap(it) } }
         painted = path
-        shown.update { it.copy(run = PlayScreen.Run.Playing(page), picture = picture, refusal = null) }
+        shown.update { it.copy(run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, asking = null) }
     }
 
     private fun work(job: suspend () -> Unit) {
