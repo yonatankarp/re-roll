@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
+import com.yonatankarp.reroll.ui.look.Sizes
 
 /** What the game is made with, and the credit the book's fonts ask for. */
 @Composable
 fun About() {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         Text("A game of solo adventures, played one choice at a time.", style = MaterialTheme.typography.bodyLarge)
         Text("Fonts", style = MaterialTheme.typography.labelMedium)
         Text(

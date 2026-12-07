@@ -31,6 +31,28 @@ class ContrastTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `every focus ring stands out from its button and the ground the button stands on at 3 to 1`() {
+        // Given
+        val rings = listOf(
+            "the preferred button's ring on its red" to (ButtonLook.Filled.ring to ButtonLook.Filled.rest),
+            "the preferred button's ring on the page" to (ButtonLook.Filled.ring to Palette.parchment),
+            "the preferred button's ring on a panel" to (ButtonLook.Filled.ring to Palette.panel),
+            "a plain button's ring on the button" to (ButtonLook.Plain.ring to ButtonLook.Plain.rest),
+            "a plain button's ring on the page" to (ButtonLook.Plain.ring to Palette.parchment),
+            "a plain button's ring on a panel" to (ButtonLook.Plain.ring to Palette.panel),
+            "a bar button's ring on the button" to (ButtonLook.Leather.ring to ButtonLook.Leather.rest),
+            "a bar button's ring on the bar" to (ButtonLook.Leather.ring to Palette.leather),
+        )
+        val expected = emptyList<String>()
+
+        // When
+        val actual = rings.filter { (_, colours) -> contrast(colours.first, colours.second) < NON_TEXT }.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** WCAG's contrast ratio between two colours, from 1 (none) to 21 (black on white). */
     private fun contrast(text: Color, ground: Color): Float {
         val (lighter, darker) = listOf(text.luminance(), ground.luminance()).sortedDescending()
@@ -40,5 +62,8 @@ class ContrastTest {
     private companion object {
         /** WCAG AA's least contrast for text. */
         const val AA = 4.5f
+
+        /** WCAG's least contrast for what is not text, a control's outline among it. */
+        const val NON_TEXT = 3f
     }
 }

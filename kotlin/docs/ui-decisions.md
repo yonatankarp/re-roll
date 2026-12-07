@@ -523,11 +523,16 @@ desktop-only code creeps into it. "Compile only" means CI builds the shared code
 app is made or shipped, and no phone is needed.
 
 - **A. An Android build from U0, compile only.** Catches the likeliest slips: desktop windows and menus, Java's
-  desktop drawing and sound, and any library we pick that has no Android version. Costs: Google's Android build
+  desktop drawing and sound, and any library we pick that has no Android version. (As built, U0: it catches them
+  because it compiles against Android's own library alone; the build tools had also put the desktop's Java on its
+  classpath, which let AWT, Swing and Java sound through until U0's fix round took it off. The architecture check in
+  `tools/architecture` also refuses the UI naming the desktop's Java, as a second guard.) Costs: Google's Android build
   plugin and the Android SDK enter the build (CI's Linux machines carry the SDK; a computer that builds the UI needs
   it installed once); builds get somewhat slower; one more version to keep in step with Compose and Kotlin. Limit:
   Android has Java's own file and settings APIs too, so A does not catch those; the UI rules (section 8 of the plan)
-  forbid them in shared code, and review catches them. The engine's modules build for desktop Java only today;
+  forbid them in shared code, and the architecture check refuses `java.io.File` and `java.util.prefs` in the UI by
+  name (U0's fix round), though not every file or settings API Java has.
+  The engine's modules build for desktop Java only today;
   Android should be able to use them as they are, to be checked in U0.
 - **B. Android and iOS builds from U0, compile only.** As A, plus an iOS build on CI's macOS machine. Catches
   everything, Java's file and settings APIs included, since iOS has no Java. Costs: the engine's core modules

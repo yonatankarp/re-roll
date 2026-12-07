@@ -241,7 +241,7 @@ the driving ports and the kernel types they name.
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
 | `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` will not depend on a fixture | [31][p31] |
 | `adapters/output/dnd-files` | planned, the D&D track's: D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
-| `adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`; `ui.shelf`, the menu's shelf (`ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`); `ui`, `ReRoll`. All of it in `commonMain`, for the JVM and, compiled as a check, Android. `api` on `application/port`; Compose, the navigation library and kotlinx-serialization (its routes) are its own | [UI plan][ui], [U0][u0] |
+| `adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`; `ui.shelf`, the menu's shelf (`ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`); `ui`, `ReRoll`. All of it in `commonMain`, for the JVM and, compiled as a check, Android. `api` on `application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own | [UI plan][ui], [U0][u0] |
 | `app/desktop` | planned (U2): the window and the composition root of the game that ships | [UI plan][ui] |
 
 Where the plugin rules live (manifests, selection, replacements, the reference check) is
@@ -528,7 +528,13 @@ but `adapters/output/content-yaml`, `adapters/output/save-json`, `adapters/input
 its report as JSON) and `adapters/input/ui-compose` (whose navigation library knows each screen by a `@Serializable`
 route, since U0) names a serialization library, kotlinx-serialization or snakeyaml: the build files keep it off
 `adapters/output/save` and every rule system's save code, and this says so again of the code as written (slice 32's
-validator round). The result is the baseline in section 3.7,
+validator round). Three more keep the UI, `adapters/input/ui-compose`, to its place (U0's fix round): it may name
+kotlinx-serialization only in `ui.frame`, where its routes are declared; a package of it may refer to no package of
+ours but its own, the application's driving ports (`application.port.input`) and the packages those refer to, since
+`application/port` hands `domain/run` on as an `api` and the compiler would let it name a run's state; and it may not
+name the desktop's Java (`java.awt`, `java.applet`, `java.desktop`, `javax.swing`, `javax.sound`, `javax.imageio`,
+`javax.print`) or `java.io.File` and `java.util.prefs`, which Android has and iOS has not. The result is the
+baseline in section 3.7,
 which `check` compares with the code.
 
 The package diagrams of sections 3.2 to 3.6 are drawn by hand from that baseline, at the sha or slice in their headings.
@@ -844,7 +850,7 @@ and of the domain only the vocabulary they are written in:
 `ui.look` is the book's theme and reads nothing of ours; `ui.frame` is the frame every screen is shown in, on the look;
 `ui.shelf` is the menu's shelf, its state held by `ShelfHolder` over `ListAdventures`; `ui` holds `ReRoll`, the
 screens in the frame. It reads the application's driving ports alone, and of the domain only the plugin id they list
-adventures by. The Compose resources' generated accessors sit in `ui.look.resources`, which no main file declares, so
+adventures by; the generator refuses it any package beyond its own, the driving ports and what they name. The Compose resources' generated accessors sit in `ui.look.resources`, which no main file declares, so
 they give no edge:
 
 | Package | UI packages | Application packages | Kernel packages |

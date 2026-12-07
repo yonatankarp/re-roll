@@ -19,8 +19,20 @@ private val ENCODINGS = setOf(
     "adapters/output/content-yaml",
     "adapters/output/save-json",
     "adapters/input/bot",
-    "adapters/input/ui-compose",
+    UI,
 )
+
+/** The Compose UI, a driving adapter whose code is all shared, for the desktop now and the phones later. */
+private const val UI = "adapters/input/ui-compose"
+
+/** The one package of the UI that may name kotlinx-serialization: the frame's, where the screens' routes are. */
+private const val ROUTES = "$ROOT.ui.frame"
+
+/**
+ * The application's driving ports. The UI may name these, the packages they name, and its own packages: nothing else
+ * of the game, so neither a run's state nor a rule system.
+ */
+private const val DRIVING_PORTS = "$ROOT.application.port.input"
 
 /**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
@@ -29,8 +41,16 @@ private val ENCODINGS = setOf(
  * an import or in code, on one line or split across several; the longest declared package a name starts with is the
  * one meant. Comments are not read, nor what a text or a character in quotes holds, but for the code in a template.
  * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
- * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module, and a
- * package of a module outside [ENCODINGS] that names a serialization library. Test sources are not read.
+ * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module, a
+ * package of a module outside [ENCODINGS] that names a serialization library, and so is a package of the [UI]:
+ * - that names kotlinx-serialization outside [ROUTES];
+ * - that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages they refer to;
+ * - that names Java the shared code may not use, there being none of it on a phone: the desktop's windows and drawing
+ *   (`java.awt`, `javax.swing`, `java.applet`, `javax.imageio`, `javax.print`, the `java.desktop` module), its sound
+ *   (`javax.sound`), and the desktop's files and preferences (`java.io.File`, `java.util.prefs`), which Android has
+ *   but iOS has not.
+ *
+ * Test sources are not read.
  */
 class PackageGraph(sources: Map<String, List<String>>) {
     val packagesOf: Map<String, Set<String>>
@@ -66,11 +86,26 @@ class PackageGraph(sources: Map<String, List<String>>) {
         check(intoUseCases.isEmpty()) {
             "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
         }
-        val serializing = codes.filterKeys { it !in ENCODINGS }.values.flatten().flatMap { code ->
-            serialization.findAll(code).map { "${parse(code).first} -> ${it.value}" }
-        }.distinct().sorted()
+        val serializing = named(codes.filterKeys { it !in ENCODINGS }.values.flatten(), serialization)
         check(serializing.isEmpty()) {
             "Only ${ENCODINGS.sorted()} may name a serialization library: ${serializing.joinToString("; ")}"
+        }
+        val ui = codes[UI].orEmpty()
+        val serializingUi = named(ui, serialization).filterNot { it.startsWith("$ROUTES ->") }
+        check(serializingUi.isEmpty()) {
+            "The UI may name a serialization library only in $ROUTES, where its routes are: ${serializingUi.joinToString("; ")}"
+        }
+        val drivingPorts = packageEdges.filterKeys { it == DRIVING_PORTS || it.startsWith("$DRIVING_PORTS.") }
+        val readable = packagesOf[UI].orEmpty() + drivingPorts.keys + drivingPorts.values.flatten()
+        val beyondPorts = packageEdges.filterKeys { moduleOf[it] == UI }
+            .flatMap { (from, to) -> (to - readable).map { "$from -> $it" } }
+        check(beyondPorts.isEmpty()) {
+            "The UI may name only its own packages, the application's driving ports and what they name: " +
+                beyondPorts.joinToString("; ")
+        }
+        val desktopOnly = named(ui, desktopJava)
+        check(desktopOnly.isEmpty()) {
+            "The UI's shared code may not name the desktop's Java: ${desktopOnly.joinToString("; ")}"
         }
     }
 }
@@ -79,6 +114,17 @@ private val reference = Regex("""\b${Regex.escape(ROOT)}(?:\.\w+)+""")
 
 // A name of kotlinx-serialization's, or of a package with a snakeyaml segment, such as snakeyaml-engine-kmp's.
 private val serialization = Regex("""\bkotlinx\.serialization\b|\b(?:\w+\.)*snakeyaml\b""")
+
+// The desktop's own Java: its windows, drawing, sound and printing, and the files and preferences iOS lacks.
+private val desktopJava = Regex(
+    """\b(?:java\.awt|java\.applet|java\.desktop|javax\.swing|javax\.sound|javax\.imageio|javax\.print|java\.util\.prefs)\b""" +
+        """|\bjava\.io\.File\b""",
+)
+
+/** Each name [pattern] finds in the [codes] of a module, after the package of the file it is found in, sorted. */
+private fun named(codes: List<String>, pattern: Regex): List<String> = codes.flatMap { code ->
+    pattern.findAll(code).map { "${parse(code).first} -> ${it.value}" }
+}.distinct().sorted()
 
 private val declaration = Regex("""^\s*package\s+([\w.]+)""", RegexOption.MULTILINE)
 

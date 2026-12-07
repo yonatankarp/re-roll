@@ -31,6 +31,7 @@ classDiagram
         +accentInk: Color
         +accentPressed: Color
         +age: Color
+        +brass: Color
         +edge: Color
         +glow: Color
         +gold: Color
@@ -42,5 +43,24 @@ classDiagram
         +panel: Color
         +parchment: Color
         +pressed: Color
+        +sheen: Color
+    }
+    class `Sizes` {
+        <<object>>
+        +apart: Dp
+        +card: Dp
+        +cardLift: Dp
+        +column: Dp
+        +drawer: Dp
+        +drawerLift: Dp
+        +fingertip: Dp
+        +line: Dp
+        +margin: Dp
+        +near: Dp
+        +page: Dp
+        +ring: Dp
+        +row: Dp
+        +rule: Dp
+        +sheetFoot: Dp
     }
 ```

@@ -325,7 +325,9 @@ mobile rule; this makes it explicit for the board. Every board action done by ke
 on a square or a foe previews what would happen, and a second tap or Confirm does it; a drag on the hero's token
 moves it; two fingers pinch to zoom.
 
-Today: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves.
+Today: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves,
+and Ctrl or ⌘ with `=`, `-` and `0` make the text larger, smaller and the book's own size again (this last left out
+of the list when the owner decided; it is one of today's keys all the same, and comes with the rest in U2).
 
 Whatever is chosen here, touch is the main way to play on phones and tablets: every action can be done by tap or
 drag. The keyboard is an addition for desktop players (and tablets with a keyboard), never the only way to do
@@ -544,11 +546,16 @@ desktop-only code creeps into it. "Compile only" means CI builds the shared code
 app is made or shipped, and no phone is needed.
 
 - **A. An Android build from U0, compile only.** Catches the likeliest slips: desktop windows and menus, Java's
-  desktop drawing and sound, and any library we pick that has no Android version. Costs: Google's Android build
+  desktop drawing and sound, and any library we pick that has no Android version. (As built, U0: it catches them
+  because it compiles against Android's own library alone; the build tools had also put the desktop's Java on its
+  classpath, which let AWT, Swing and Java sound through until U0's fix round took it off. The architecture check in
+  `tools/architecture` also refuses the UI naming the desktop's Java, as a second guard.) Costs: Google's Android build
   plugin and the Android SDK enter the build (CI's Linux machines carry the SDK; a computer that builds the UI needs
   it installed once); builds get somewhat slower; one more version to keep in step with Compose and Kotlin. Limit:
   Android has Java's own file and settings APIs too, so A does not catch those; the UI rules (section 8 of the plan)
-  forbid them in shared code, and review catches them. The engine's modules build for desktop Java only today;
+  forbid them in shared code, and the architecture check refuses `java.io.File` and `java.util.prefs` in the UI by
+  name (U0's fix round), though not every file or settings API Java has.
+  The engine's modules build for desktop Java only today;
   Android should be able to use them as they are, to be checked in U0.
 - **B. Android and iOS builds from U0, compile only.** As A, plus an iOS build on CI's macOS machine. Catches
   everything, Java's file and settings APIs included, since iOS has no Java. Costs: the engine's core modules
@@ -566,7 +573,7 @@ becomes the mobile port's first step.
 
 | Rule (`kotlin/CLAUDE.md`) | In the UI |
 |---|---|
-| 1 Hexagonal | `adapters/input/ui-compose` depends on `application` only, and calls use cases. It never imports `domain/run`, a rule system or another adapter; `tools/architecture`'s edge check enforces it. The module names kotlinx-serialization only if the navigation library's typed routes need it (decision 4), as the adapter's own choice; `tools/architecture` then allows it there. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
+| 1 Hexagonal | `adapters/input/ui-compose` depends on `application/port` only, and calls use cases. Its code names only its own packages, the driving ports (`application.port.input`) and the packages those ports name: of `domain/run`, the start, turn and log packages whose types the ports carry (`Seed`, `Input`, `Step`, `Resumption`), never a run's state; of `domain/story` and the kernel, likewise only what the ports carry; never a rule system or another adapter. The build cannot stop more, since `application/port` hands `domain/run` on as an `api`; `tools/architecture` refuses any other package (U0's fix round). The module names kotlinx-serialization only for the navigation library's typed routes (decision 4), as the adapter's own choice, and `tools/architecture` allows it only in `ui.frame`, where the routes are declared. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
 | 2 DDD | The UI holds no game state. Its screen states are plain immutable data classes built from a `Session`; a new session gives a new state. What the player has chosen goes through `AnswerDecision`, never into a field of the UI. |
 | 3 Plugin pattern | The UI never names D&D or d6, in code or in tests. It draws the generic views of section 4.1; a D&D-only word appears only as text a rule system supplied. |
 | 4 SRP | One screen, one state holder, one file each; a reusable piece (the top bar, a choice list, a card) is its own file. |
@@ -861,7 +868,10 @@ on every push (decision 15). Decision 15's open question is answered: the engine
 shared `commonMain` metadata compiles against them; the engine needs no change for Android. `settings.gradle.kts` adds
 `google()` for the Android plugin and AndroidX. The SDK is found through `ANDROID_HOME` (`local.properties` is
 ignored by git); the plugin installs the Android 37.1 platform on first use, here and on CI's runner, whose Android SDK
-is used as it comes.
+is used as it comes; `compileSdk` (37.1) and `minSdk` (24) are versions in `libs.versions.toml`. The Android compile
+runs with `noJdk`: the Kotlin plugin's JDK toolchain put the desktop's JDK on its classpath beside `android.jar`, so
+AWT, Swing, Java sound and ImageIO compiled for Android until U0's fix round took it off (a validator's finding);
+now it refuses them. `tools/architecture` refuses them by name as well (Architecture, below).
 
 **Versions**, each in `gradle/libs.versions.toml` only, checked on 2026-12-07:
 
@@ -874,27 +884,39 @@ is used as it comes.
 | Navigation Event (`navigationevent-compose`) | `1.1.0` | The platform's back, which the navigation library already uses; the drawer answers it before the screens. The version Compose `1.13.0` names |
 | Material 3 Adaptive (`adaptive`) | `1.3.0` | The width classes (decision 6). The newest stable; Compose `1.13.0` names `1.4.0-alpha01`, an alpha |
 | Roborazzi (`roborazzi-compose-desktop` and its Gradle plugin) | `1.81.0` | The current release (2 December 2026, GitHub releases of takahirom/roborazzi), with Compose Desktop support (its `compose_multiplatform.md`) |
-| `kotlinx-coroutines-test` | `1.11.0` | The current release on Maven Central, for the holder's tests |
+| `kotlinx-coroutines-core` and `kotlinx-coroutines-test` | `1.11.0` | The current release on Maven Central: the holder's worker and its `StateFlow` (core, named in the module's own dependencies rather than taken through Compose), and the holder's tests |
 
 **The look** (`ui.look`, section 5.3). `Palette`: today's colours by role, parchment, panel, ink, muted, gold, edge,
-accent and the leather's, with a pressed shade for each surface a button sits on, and the page's glow and age.
-`Faces`: the Solbera fonts, copied unchanged (renamed with underscores, which Compose resources need) into
+accent and the leather's, with a pressed shade for each surface a button sits on, the page's glow, age and sheen, and
+brass, the preferred button's focus ring. `Sizes`: the book's sizes by role, the space between things, the page's, the
+reading column's and the drawer's widths, the cards' heights, the lines and rings, so no screen writes a size of its
+own. `Faces`: the Solbera fonts, copied unchanged (renamed with underscores, which Compose resources need) into
 `composeResources/font/`, with their CC BY-SA 4.0 licence and an attribution in `composeResources/files/fonts/`, and
 credited in About; `app/desktop/fonts/` keeps its copies, which the Tauri app still loads. `bookType`: the book's type
 in Material's slots (the game's name, a page's heading, a section's heading, what is read, a hint, a button, a small
-label in capitals). `BookTheme`: Material 3 with our colour scheme, type and shapes, Material's ripple off. `BookButton`
-with `ButtonLook` (filled, plain, on the leather): at least 48dp tall, darker while pressed. `Heading`, `Subheading`
-over a gold rule, and `paper`, the page's gradient. Every text colour is checked against its ground for WCAG AA.
+label in capitals). `BookTheme`: Material 3 with our colour scheme, type and shapes (small for a button, medium for a
+card, large for the drawer beside the page, rounded at its lower left alone), Material's ripple off. `BookButton` with
+`ButtonLook` (filled, plain, on the leather): at least 48dp either way, darker while pressed, a 3dp ring in its look's
+ring colour while it has the keyboard's focus, each ring at 3:1 or more against its button and the ground it stands on
+(WCAG's contrast for what is not text). A button that is not enabled looks faded, is read out as unavailable and does
+nothing, but keeps its place in the keyboard's order and its focus, as today's `aria-disabled` buttons do. `Heading`,
+`Subheading` over a gold rule, and `paper`, the page's three gradients, today's. Every text colour is checked against
+its ground for WCAG AA.
 
 **The frame** (`ui.frame`). `Frame` puts the leather `TopBar` (the name, A− and A+, About) above the screen the
-navigation library has on top. `Route` is the closed set of screens, typed; U0's one screen is `Route.Shelf`. The
+navigation library has on top. The name keeps to one line: where a phone's width and the largest text leave it too
+little room it is drawn smaller, down to a button label's size, and cut short only past that, so the bar keeps its
+height and every button stays in the window (at 400dp and 175% it was three lines and the bar about 187dp tall).
+`Route` is the closed set of screens, typed; U0's one screen is `Route.Shelf`. The
 platform's back goes back a screen: Android's Back and the phones' gestures through the library, and Esc in a desktop
 window through Compose Desktop's own window, which turns Esc into a back; no key handler of ours. `WidthClass` (phone,
 tablet, desktop) is read once from `material3-adaptive` at Material's breakpoints, 600dp and 840dp (a window of
 exactly 840dp is a desktop), and handed to the screens. `TextSize` has today's five steps (100% to 175%), applied as
-a font scale on top of the system's own, so the system's text size counts too. `Drawer`: a sheet from below on a
-phone; on a tablet or desktop a narrow panel from the right, below the bar, as tall as what it holds, the page left in
-view and undimmed, and back closes it before it reaches the screen. `Confirmation`: the question and two answers,
+a font scale on top of the system's own, so the system's text size counts too. `Drawer`: headed by its title
+and a Close button in both forms; a sheet from below on a phone, which a swipe down or a tap above it also closes, with
+no drag handle (Material's took the keyboard's first step and could not be pressed by it); on a tablet or desktop a
+narrow panel from the right, below the bar, as tall as what it holds, the page left in view and undimmed; and in both,
+back closes it before it reaches the screen. `Confirmation`: the question and two answers,
 the safe one filled; putting the question away answers the safe one. `About` holds the game's line and the fonts'
 credit.
 
@@ -910,21 +932,27 @@ screens in the frame in the book's look, the entry `app/desktop` will call.
 - The shelf shows ids, not titles and covers (U1), and no filter (U1 shows it only past a handful of adventures).
 - No "Shipped (2)" heading over the cards (section 3, words for players).
 - About is a button on the bar opening a drawer, since there is no journal yet; today it is in the journal drawer.
-- A− and A+ cannot be pressed at their ends; today they stay pressable and do nothing. Ctrl or ⌘ with `=`, `-` and
-  `0` are not built yet; they come with decision 8's keys.
+- A− and A+ at their ends are as today's: they stay in the keyboard's order and keep its focus, are said to be
+  unavailable, look faded and do nothing. Ctrl or ⌘ with `=`, `-` and `0` are not built yet; they come with decision
+  8's keys in U2.
 - The text size is kept while the app runs, not across launches: keeping preferences is U5's.
-- No dark scheme. Today's page follows the system's dark mode; section 5.3 does not ask for it, so it waits for a
-  slice that does (the owner may want it before the release).
-- No drop cap: it needs a scene's text (U2).
-- Focus is shown by a ring, a 3dp border in the button's look's ring colour (the heading red on the page, ink on the
+- No dark scheme. Today's page follows the system's dark mode; section 5.3 does not ask for it, and U5 builds it
+  with the preferences.
+- No drop cap: it needs a scene's text, and U2 builds it.
+- Focus is shown by a ring, a 3dp border in the button's look's ring colour (the heading red on the page, brass on the
   preferred red button, the bar's light ink on the leather), since the ripple's focus layer is off with the ripple. A
   click gives a button focus too, so About wears its ring while its drawer is open.
+- The phone's sheet has a Close button and no drag handle; today's journal drawer has a Close.
+- A button's label sits 16dp from its sides, not Material's 24dp, so the bar's three buttons and the name fit a phone
+  at the largest text.
 
 **Tests** (`src/jvmTest`, rule 9; fakes in `ui.fixtures`: `Bookcase`, a `ContentSource` in memory read through the
-real `ListAdventuresService`, and `WatchedListing`, a `ListAdventures` that notes the thread it is asked on):
+real `ListAdventuresService`, `WatchedListing`, a `ListAdventures` that notes the thread it is asked on, and
+`HeldListing`, one that gives nothing until it is closed):
 
 - `ShelfHolderTest` (5): listing until listed; the adventures in the order the game lists them; an empty bookcase;
   listed once however often the state is read; listed on the worker, off the drawing thread.
+- `ShelfRouteTest` (1): the game's own shelf, the holder as the route builds it, lists off the thread that draws.
 - `ShelfTest` (6): each adventure by its id; an empty shelf says so; while listing it does not; a phone's column, a
   tablet's two to a row, a desktop's three.
 - `FrameNavigationTest` (3), with a second screen of the tests' own: the frame opens on its start; going to another
@@ -933,22 +961,38 @@ real `ListAdventuresService`, and `WatchedListing`, a `ListAdventures` that note
   does not have; it is seen in `app/desktop` (U2).
 - `FrameWidthTest` (2): the frame reads a phone's window and a desktop's and lays the shelf out for each.
 - `WidthClassTest` (1): the width class at 360, 599, 600, 839, 840 and 1280dp.
-- `TextSizeTest` (4): a step up scales the page's text by a step; down again restores it; neither end can be passed.
-- `DrawerTest` (5): About opens the credit; on a desktop at the right with the page in view; on a phone from below;
-  Close; the platform's back closes it and stays on the screen.
-- `ConfirmationTest` (3): each answer by its button; the question shown with both. That putting it away keeps
-  playing is Material's dialog's, whose Esc a test scene cannot send.
+- `TextSizeTest` (8): the steps up give today's sizes, 100, 115, 130, 150 and 175 percent, read off the page's
+  heading, the largest among them; a step down after a step up restores the size; at each end its button leaves the
+  text as it is, and is said to be unavailable (two each); the system's text size (a font scale of 1.3) scales the
+  page's text too, as section 3 promises; opening About keeps the size the player chose.
+- `TopBarTest` (3): on a phone at the largest text the name keeps to one line, the bar is no taller than a desktop's,
+  and every control of the bar is inside the window.
+- `DrawerTest` (10): About opens the credit; on a desktop at the right, and with the page's heading in view beside
+  it; on a phone from below; Close puts it away on a desktop and on a phone; the platform's back puts it away and
+  stays on the screen, on a desktop and on a phone; a tap above the phone's sheet puts it away; on a phone the
+  keyboard's first step in the sheet reaches Close, and Enter puts the sheet away.
+- `ConfirmationTest` (6): each answer by its button; the question shown with both; putting the question away (a
+  click outside it) keeps playing; Keep playing drawn as the button to prefer (filled with the accent), End the
+  adventure as a plain one (the panel). Esc a test scene cannot send; it is Material's dialog's.
 - `TouchTargetTest` (2): every control of the frame, the shelf and the open drawer is at least 48dp both ways, on a
   phone and on a desktop.
-- `FocusTest` (2): the keyboard's first step (Tab) lands on A+, the bar's first button that can be pressed (A− cannot
-  at the regular size); a button with the keyboard's focus looks different from itself at rest, its ring.
-- `ContrastTest` (1): every text colour on its ground at AA (4.5:1).
-- `PicturesTest` (7): the screenshot tests, below.
+- `FocusTest` (3): the keyboard's first step (Tab) lands on A−, which stays in the keyboard's order at the book's own
+  size; A+ keeps the keyboard's focus when Enter takes it to the largest size; a button with the keyboard's focus
+  looks different from itself at rest, its ring.
+- `ContrastTest` (2): every text colour on its ground at AA (4.5:1); every focus ring against its button and the
+  grounds it stands on at 3:1.
+- `PicturesTest` (11): the screenshot tests, below.
 
-**Screenshots.** `PicturesTest` renders the shelf (three adventures, and none) and About's drawer at 1280 by 800 and
-400 by 860, and the colour and type sheet (every colour, typeface and style, and the buttons) at 1280 by 1500. Each
-takes the whole window, sheets included, once the fonts have loaded, and passes it to Roborazzi under an explicit name
-in `src/jvmTest/screenshots/`. A local `check` sets no Roborazzi mode, so it renders and compares nothing. CI's kotlin
+Mutants planted and killed in the fix round: the phone's sheet with `onDismissRequest = {}`; the holder's default
+worker made `Dispatchers.Unconfined`; `BookButton` handing `enabled` to Material's button (focus lost at an end);
+Keep playing drawn plain; `ui.shelf` naming `run.state.GameState`.
+
+**Screenshots.** `PicturesTest` renders the shelf (three adventures, none, and still listing) and About's drawer at
+1280 by 800 and 400 by 860, the shelf at a tablet's 700 by 1000 (two to a row) and on a phone at the largest text, and
+the colour and type sheet (every colour, typeface and style, and the buttons, the preferred one wearing its ring) at
+1280 by 1500: eleven pictures. Each takes the whole window, sheets included, once the fonts have loaded, and passes it
+to Roborazzi under an explicit name in `src/jvmTest/screenshots/`.
+A local `check` sets no Roborazzi mode, so it renders and compares nothing. CI's kotlin
 job runs `check -Proborazzi.test.verify=true`: a picture that differs from the committed one, or has none, fails the
 job, and the job keeps what it rendered as the `ui-screenshots` artifact (`<name>_actual.png`, and `<name>_compare.png`
 beside a committed one). A picture is accepted by looking at it and committing `<name>_actual.png` as
@@ -956,8 +1000,12 @@ beside a committed one). A picture is accepted by looking at it and committing `
 
 **Architecture.** The module depends on `application/port` (and through it the kernel's `PluginId`); its tests on
 `application/usecase`. `tools/architecture` names it in `ArchitectureSettings`, hides the serializer that the plugin
-writes for a route, and lets it name kotlinx-serialization (`ENCODINGS`); `kotlin/CLAUDE.md` gains section 8's UI
-rules.
+writes for a route, and lets it name kotlinx-serialization (`ENCODINGS`), in `ui.frame` alone, where the routes are
+declared. Since `application/port` hands `domain/run` on as an `api`, the compiler lets the UI name any of it, so the
+check (U0's fix round) refuses a UI package naming a package of ours beyond its own, the driving ports and the
+packages those name, and refuses the UI naming the desktop's Java (`java.awt`, `java.applet`, `java.desktop`,
+`javax.swing`, `javax.sound`, `javax.imageio`, `javax.print`) and `java.io.File` and `java.util.prefs`, which Android
+has and iOS has not. `kotlin/CLAUDE.md` gains section 8's UI rules.
 
 ### U1. Menu and setup
 
@@ -975,7 +1023,11 @@ rules.
   as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7),
   at desktop and phone widths: the scene's painting, its text, what was told, the choices by click, tap and number
   key, a refused answer said in plain words; the early-ending confirmation; the ending screen with Play again. After
-  a load the scene itself is shown, since `told` is then empty (slice 23's owed note).
+  a load the scene itself is shown, since `told` is then empty (slice 23's owed note). Today's keys (decision 8),
+  the text size's among them (Ctrl or ⌘ with `=`, `-` and `0`). Esc in the window goes back, through Compose
+  Desktop's window, which turns it into the platform's back (U0's tests send that back straight to the dispatcher,
+  having no window); a test in `app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
+  which needs a scene's text.
 - **The die**: if this slice draws a roll as a die, it starts with U9's 3D die spike (decision 9) instead.
 - **Before**: `09`, `17`, `33`, `48`.
 - **Owner gets**: **the first build to play**, d6 `goblin-ambush` and `haunted-house` from start to ending.
@@ -1001,7 +1053,10 @@ rules.
   runs on Android and iOS; and is maintained. If none passes, the slice stops and the owner decides again, with A,
   our own sound port, as the fallback put to them.
 - **Scope**: ambience per adventure, music, effects, recorded narration (decision 11), through the library the spike
-  picks; the Sound panel; the preferences store (4.2), desktop's `actual` only.
+  picks; the Sound panel; the preferences store (4.2), desktop's `actual` only, which keeps the text size across
+  launches. The dark scheme: today's page follows the system's dark mode (`style.css`'s
+  `prefers-color-scheme: dark` colours), a second `Palette` that U0 left out, following the system as today's
+  does.
 - **Before**: `13`.
 
 ### U6. Installers and updates for the three desktop systems

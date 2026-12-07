@@ -17,14 +17,18 @@ kotlin {
         namespace = "com.yonatankarp.reroll.ui"
         // Compose Multiplatform 1.13 compiles against Android 37.1; 24 is the oldest Android it runs on.
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(libs.versions.android.compileSdk.major.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdk.minor.get().toInt()
+            }
         }
-        minSdk = 24
+        minSdk = libs.versions.android.minSdk.get().toInt()
     }
     sourceSets {
         commonMain.dependencies {
             // The UI drives the game through the application's use cases, and reads only their ports.
             api(project(":application:port"))
+            // The shelf's holder lists off the drawing thread and publishes its state as a StateFlow.
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
@@ -56,3 +60,7 @@ tasks.withType<Test> { useJUnitPlatform() }
 
 // The Android compile check runs with every check, though Android has no tests of its own.
 tasks.named("check") { dependsOn("compileAndroidMain") }
+
+// The toolchain's JDK would otherwise sit on the Android compile's classpath beside android.jar, and let desktop Java
+// (AWT, Swing, Java sound) through; Android compiles against android.jar alone.
+tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>("compileAndroidMain") { compilerOptions.noJdk = true }

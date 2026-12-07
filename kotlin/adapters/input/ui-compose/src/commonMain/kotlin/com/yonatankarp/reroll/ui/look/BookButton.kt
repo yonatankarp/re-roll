@@ -4,7 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -14,13 +16,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 /**
  * A button of the book: [label] on it, [description] read out where the label alone says too little. It is at least
- * 48dp tall, a fingertip, and darkens while pressed, since on touch the press is all the feedback a player gets. With the
- * keyboard's focus it wears its look's ring, a thicker border, so a player moving by keyboard sees where they are.
+ * 48dp either way, a fingertip, and darkens while pressed, since on touch the press is all the feedback a player gets.
+ * With the keyboard's focus it wears its look's ring, a thicker border, so a player moving by keyboard sees where they
+ * are. One that is not [enabled] looks faded, is read out as unavailable and does nothing when pressed, but keeps its
+ * place in the keyboard's order and the focus it has.
  */
 @Composable
 fun BookButton(
@@ -35,21 +39,25 @@ fun BookButton(
     val pressed by presses.collectIsPressedAsState()
     val focused by presses.collectIsFocusedAsState()
     Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
-        enabled = enabled,
+        onClick = { if (enabled) onClick() },
+        modifier = modifier
+            .heightIn(min = Sizes.fingertip)
+            .widthIn(min = Sizes.fingertip)
+            .semantics {
+                contentDescription = description
+                if (!enabled) disabled()
+            },
         shape = MaterialTheme.shapes.small,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (pressed) look.pressed else look.rest,
-            contentColor = look.text,
-            disabledContainerColor = look.rest,
-            disabledContentColor = look.text.copy(alpha = DISABLED),
+            containerColor = if (pressed && enabled) look.pressed else look.rest,
+            contentColor = if (enabled) look.text else look.text.copy(alpha = DISABLED),
         ),
         border = when {
-            !enabled -> BorderStroke(1.dp, look.border.copy(alpha = DISABLED))
-            focused -> BorderStroke(3.dp, look.ring)
-            else -> BorderStroke(1.dp, look.border)
+            focused -> BorderStroke(Sizes.ring, look.ring)
+            enabled -> BorderStroke(Sizes.line, look.border)
+            else -> BorderStroke(Sizes.line, look.border.copy(alpha = DISABLED))
         },
+        contentPadding = PaddingValues(horizontal = Sizes.margin, vertical = Sizes.near),
         interactionSource = presses,
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge)

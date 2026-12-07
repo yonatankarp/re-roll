@@ -36,4 +36,6 @@ private val parchment = lightColorScheme(
     scrim = Palette.ink,
 )
 
-private val shapes = Shapes(small = RoundedCornerShape(6.dp), medium = RoundedCornerShape(8.dp), large = RoundedCornerShape(12.dp))
+// Small for a button, medium for a card, large for a drawer beside the page, rounded only where it stands free of the
+// window's edges.
+private val shapes = Shapes(small = RoundedCornerShape(6.dp), medium = RoundedCornerShape(8.dp), large = RoundedCornerShape(bottomStart = 8.dp))

@@ -16,5 +16,8 @@ const val ABOUT = "About"
 /** A word of the fonts' credit in About. */
 const val SOLBERA = "Solbera"
 
-/** The side drawer's button that puts it away. */
+/** The game's name, on the bar. */
+const val RE_ROLL = "Re-roll"
+
+/** A drawer's button that puts it away. */
 const val CLOSE = "Close"

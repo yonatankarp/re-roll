@@ -28,6 +28,9 @@ object Palette {
     /** Headings, and the button to press when there is one to prefer. */
     val accent = Color(0xFF58180D)
 
+    /** The ring the preferred button wears while it has the keyboard's focus: it stands out on its red and the page alike. */
+    val brass = Color(0xFF9C7A2E)
+
     /** Text on [accent]. */
     val accentInk = Color(0xFFFBF6E9)
 
@@ -51,4 +54,7 @@ object Palette {
 
     /** The age gathering in the page's lower right. */
     val age = Color(0x38C9AD6A)
+
+    /** A sheen in the middle of the page, a little above and right of its centre. */
+    val sheen = Color(0x40FFFFFF)
 }

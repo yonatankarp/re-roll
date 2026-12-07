@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 /** A page's heading, in deep red small capitals. */
 @Composable
@@ -22,7 +21,7 @@ fun Heading(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun Subheading(text: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }) {
-        Text(text, Modifier.padding(bottom = 2.dp), style = MaterialTheme.typography.titleMedium)
-        HorizontalDivider(thickness = 2.dp, color = Palette.gold)
+        Text(text, Modifier.padding(bottom = Sizes.rule), style = MaterialTheme.typography.titleMedium)
+        HorizontalDivider(thickness = Sizes.rule, color = Palette.gold)
     }
 }

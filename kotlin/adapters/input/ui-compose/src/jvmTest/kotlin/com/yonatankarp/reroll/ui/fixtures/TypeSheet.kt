@@ -16,8 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -34,7 +38,10 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Subheading
 import com.yonatankarp.reroll.ui.look.paper
 
-/** One sheet of the look: every colour of the palette, every typeface and every style of type, and the buttons. */
+/**
+ * One sheet of the look: every colour of the palette, every typeface and every style of type, and the buttons, the one to
+ * prefer wearing its ring as if the keyboard had stepped to it.
+ */
 @Composable
 fun aTypeSheet() {
     BookTheme {
@@ -64,8 +71,10 @@ fun aTypeSheet() {
                 Text("What is read: Two dead horses block the trail, and the crows have been at them.", style = MaterialTheme.typography.bodyLarge)
                 Text("A hint or a credit, quieter.", style = MaterialTheme.typography.bodyMedium)
                 Text("A small label in capitals", style = MaterialTheme.typography.labelMedium)
+                val focus = remember { FocusRequester() }
+                LaunchedEffect(focus) { focus.requestFocus() }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookButton("The button to prefer", {}, look = ButtonLook.Filled)
+                    BookButton("The button to prefer", {}, Modifier.focusRequester(focus), look = ButtonLook.Filled)
                     BookButton("Any other button", {})
                     BookButton("Not now", {}, enabled = false)
                     Box(Modifier.background(Palette.leather).padding(8.dp)) { BookButton("On the bar", {}, look = ButtonLook.Leather) }
@@ -96,6 +105,7 @@ private val colours = listOf(
     "gold" to Palette.gold,
     "edge" to Palette.edge,
     "accent" to Palette.accent,
+    "brass" to Palette.brass,
     "accent ink" to Palette.accentInk,
     "pressed" to Palette.pressed,
     "accent pressed" to Palette.accentPressed,
@@ -104,4 +114,5 @@ private val colours = listOf(
     "leather pressed" to Palette.leatherPressed,
     "glow" to Palette.glow,
     "age" to Palette.age,
+    "sheen" to Palette.sheen,
 )
