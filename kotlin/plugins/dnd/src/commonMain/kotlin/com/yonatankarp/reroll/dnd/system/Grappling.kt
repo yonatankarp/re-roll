@@ -50,7 +50,7 @@ internal fun Actor.unarmedDc(rulebook: Rulebook): Dc {
 
 /** Each grapple holding [this] creature, offered to escape. */
 internal fun Actor.escaping(state: DndState, rulebook: Rulebook): List<TurnChoice> =
-    grapples().map { TurnChoice.Escape(it.caster, it.source, state.escapeDc(it, rulebook)) }
+    grapples().map { TurnChoice.Escape(it.caster, it.source, state.escapeDc(it, rulebook), it.caster in state.actors) }
 
 /**
  * What [this] creature may grapple or shove: each foe still standing within 5 feet, in the order, grappled unless it

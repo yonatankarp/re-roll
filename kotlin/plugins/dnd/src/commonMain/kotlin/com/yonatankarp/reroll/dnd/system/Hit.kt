@@ -119,9 +119,28 @@ private fun DndState.partyShare(target: Actor, amount: Int): Int =
     if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
 /** The damage these events deal [target], all told. */
-internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int =
-    filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>()
-        .filter { it.actor == target }.sumOf { it.amount }
+internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf { occurrence ->
+    when (occurrence) {
+        is Occurrence.Own -> occurrence.event.damageTo(target)
+        is Occurrence.Told -> 0
+    }
+}
+
+/** The damage this event deals [target]: a hurt's amount, and nothing for any other event. */
+private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
+    is DndEvent.Damaged -> if (actor == target) amount else 0
+    is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled, DndEvent.TurnAdvanced,
+    DndEvent.CombatEnded, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
+    is DndEvent.DamageShareLowered, is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded,
+    is DndEvent.EffectEnded, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
+    is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent, is DndEvent.ResourceRestored,
+    is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted,
+    is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
+    is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested,
+    is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
+    is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded,
+    -> 0
+}
 
 /** The state after the rules' own [events]. */
 private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->

@@ -126,6 +126,22 @@ class DragPlacementTest {
     }
 
     @Test
+    fun `a dead goblin on the square crossed takes no room, so the dragged goblin is put there`() {
+        // Given
+        val fight = theFighterHolding(
+            aGoblin(GOBLIN_2, hp = 0) to Square(5, 7),
+            terrain = walledOn(Square(4, 6), Square(4, 7), Square(6, 6), Square(6, 7)),
+        )
+        val expected = aWalk(30, Square(5, 6), Square(5, 7), Square(5, 8), dragged = listOf(draggedTo(GOBLIN, 5, 7)))
+
+        // When
+        val actual = fight.walkTo(Square(5, 8))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `down a dead end past an ally, the goblin has no room, so the fighter lets go`() {
         // Given
         val fight = theFighterHolding(anAlly() to Square(5, 7), terrain = aCorridor(Square(5, 9)))

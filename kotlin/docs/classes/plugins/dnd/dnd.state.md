@@ -59,7 +59,6 @@ classDiagram
     }
     class `Actor` {
         value Exhaustion(levels: Int)
-        value TurnMark(name: String)
         +budget: Actor.Budget
         +build: CharacterBuild?
         +cannotHeal: Boolean
@@ -137,6 +136,16 @@ classDiagram
         +get(resource: Actor.Resource) Int
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
+    }
+    class `Actor.TurnMark` {
+        <<sealed interface>>
+        value Named(name: String)
+        +of(name: String)$ Actor.TurnMark
+        +parse(name: String)$ Actor.TurnMark?
+    }
+    class `Actor.TurnMark.LightAttack` {
+        <<data>>
+        +action: KnownAction.Id
     }
     class `AttackOutcome` {
         <<sealed interface>>
@@ -486,6 +495,7 @@ classDiagram
     `Actor.Resource` <|.. `Actor.Resource.HitDice`
     `Actor.Resource` <|.. `Actor.Resource.Pool`
     `Actor.Resource` <|.. `Actor.Resource.SpellSlot`
+    `Actor.TurnMark` <|.. `Actor.TurnMark.LightAttack`
     `AttackOutcome` <|.. `AttackOutcome.Hit`
     `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
@@ -560,6 +570,7 @@ classDiagram
     `Actor` *-- `Actor.Inventory` : inventory
     `Actor` *-- `Actor.Side` : side
     `Actor` *-- `Actor.Spent` : spent
+    `Actor` *-- `Actor.TurnMark` : usedThisTurn
     `Actor` --> `ActiveEffect` : effects
     `Actor` ..> `ActiveEffect` : concentratingOn
     `Combat` *-- `Combat.Dropped` : dropped
@@ -568,7 +579,7 @@ classDiagram
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
-    `DndEvent.OncePerTurnUsed` ..> `Actor` : mark
+    `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
     `DndEvent.ResourceSpent` --> `Actor.Resource` : resource

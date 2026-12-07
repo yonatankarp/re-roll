@@ -2603,6 +2603,29 @@ outputs `mutate-dnd-d19d-a.out` to `-d.out`):
 Owed by later slices (from D19d):
 - Sizes: the drag at the plain cost for a Tiny creature or one two sizes smaller, and Abduct. The stat blocks that
   grapple: their hold's reach (`holdFeet`) and the monsters' policy dragging what they hold.
+- Sizes, owed to the slice that loads monsters from content (nothing in Kotlin does yet; the stat blocks are built in
+  code): srd52 has 35 Huge, 15 Gargantuan and 25 Tiny monsters, and its loader reports each size it cannot play as a
+  typed `NotPlayedYet` finding until sizes are modelled, since Push, Shove and Grapple's size limits and a Tiny
+  creature's drag cost differ from what is played now.
+
+After review (D19, review round; the other Mac's second review, items 5 to 8, oracles `oracle-dnd-review2-5.ts`/`.out`
+and `oracle-dnd-review2-7.ts`/`.out`, mutants `mutate-dnd-review2-c.py`/`.out`):
+- A dead creature takes no room where a dragged one is put; nothing tested it. New case: the fighter on 5,5 holding a
+  goblin on 5,4, a dead goblin on 5,7, walls on 4,6, 4,7, 6,6 and 6,7, the fighter walking to 5,8: the goblin is
+  dragged onto 5,7 (`DragPlacementTest`).
+- The escape from a grapple whose grappler is gone from the run reads "Escape the grapple (Athletics or Acrobatics,
+  DC 10)", as TS's label does; `TurnChoice.Escape` carries whether the grappler is `present` (`GrappleChoiceTest`).
+- Exhaustive `when` in place of `filterIsInstance` over sealed types in `damageTo` (`Hit.kt`) and the monster's attack
+  (`MonsterPolicy.kt`). Other `filterIsInstance` calls over sealed types remain in later slices' code (passives,
+  modifiers, answers, `FinishedTurn`), outside this review.
+- `Actor.TurnMark` is sealed: `Named` (the marks known by name) and `LightAttack(action)`, the typed mark the off-hand
+  attack reads instead of a "light:" prefix on a name. `FinishMove` keeps its own copy of what it drags
+  (`FinishMoveTest`).
+- `OffHandTest` split into `OffHandOfferTest`, `OffHandAttackTest` and `OffHandFixture`; `EscapeTest`'s rogue test is
+  named for the one thing it checks.
+- Mutation: 9 mutants and a control (the control surviving): 8 killed, the review's among them (a dead creature taking
+  room, the grappler always named, the dragged list not copied). One equivalent: `damageTo` counting damage to anyone,
+  since a hit's events only ever damage its target.
 
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the

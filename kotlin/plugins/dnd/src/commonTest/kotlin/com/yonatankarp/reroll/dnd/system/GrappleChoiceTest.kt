@@ -3,15 +3,18 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What a turn offers with an Unarmed Strike and against a grapple. The player alone grapples and shoves, last of its
 // tactics: each foe still standing within 5 feet, grappled unless it holds it already, shoved Prone unless Prone,
 // shoved away where it can go. Anyone with its action may escape each grapple holding it, one for each grappler and
-// source, after Dodge. The fighter (DC 13) on 5,5 and a goblin warrior (DC 9) on 5,4, the first creature's turn.
+// source, after Dodge, naming the grappler while it is still in the run. The fighter (DC 13) on 5,5 and a goblin
+// warrior (DC 9) on 5,4, the first creature's turn.
 
 private val PLAYER = ActorId.PLAYER
+private val GHOST_GRAPPLER = ActorId("ghost")
 private val PASS = TurnChoice.Pass.option
 private val AT_THE_GOBLIN =
     listOf("weapon:srd52:item/longsword", "weapon:srd52:item/shortbow").map { attackOption(it, GOBLIN, "unhurt") } +
@@ -117,6 +120,23 @@ class GrappleChoiceTest {
 
         // When
         val actual = fight.offeredTurn()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a grapple whose grappler is gone is offered as the grapple, unnamed, against dc 10`() {
+        // Given
+        val held = thePlayer(SRD_FIGHTER, effects = listOf(grappledBy(GHOST_GRAPPLER)))
+        val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
+        val expected = Option(
+            Option.Id("tactic:escape|ghost|tactic:grapple"),
+            "Escape the grapple (Athletics or Acrobatics, DC 10)",
+        )
+
+        // When
+        val actual = fight.offeredTurn().single { it.id.value.startsWith("tactic:escape") }
 
         // Then
         assertEquals(expected, actual)

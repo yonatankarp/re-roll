@@ -161,7 +161,7 @@ class RemarkableAthleteTest {
         // Given: the goblin's grapple against DC 9; the higher d20 makes it, so no d10 is rolled
         val held = thePlayer(SRD_FIGHTER, effects = listOf(grappledBy(GOBLIN))).copy(build = A_LEVEL_THREE_FIGHTER)
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
-        val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9))
+        val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9), present = true)
         val dice = ScriptedDice(listOf(3, 4, 9))
         val expected = rolled(natural = 4, total = 9, dc = 9) to listOf(9)
 

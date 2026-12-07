@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -24,7 +25,7 @@ private val UNHURT = TurnChoice.Use.Looks.Hurt(Wounds.Unhurt)
 
 /** The mark a throw of the dagger, a Light weapon, leaves on the turn. */
 private val THREW_A_LIGHT_WEAPON =
-    Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("light:throw:srd52:item/dagger")))
+    Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.LightAttack(KnownAction.Id.Thrown(srdItem("dagger")))))
 
 private fun theWizardAndAGoblin() = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 9))
 
