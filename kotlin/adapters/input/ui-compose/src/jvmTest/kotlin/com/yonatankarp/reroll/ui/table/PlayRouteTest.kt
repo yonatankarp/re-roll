@@ -262,9 +262,9 @@ class PlayRouteTest {
         onNodeWithText("Take the hill path", substring = true).performClick()
         while (!shows(THE_AMBUSH_READS)) mainClock.advanceTimeByFrame()
         val coming = pageNow()
-        mainClock.advanceTimeBy(TURN_MILLIS + A_FEW_FRAMES)
+        mainClock.advanceTimeBy(QUARTER_SECOND + A_FEW_FRAMES)
         val settled = pageNow()
-        mainClock.advanceTimeBy(TURN_MILLIS + A_FEW_FRAMES)
+        mainClock.advanceTimeBy(QUARTER_SECOND + A_FEW_FRAMES)
         val expected = listOf(false, true)
 
         // When
@@ -286,8 +286,28 @@ class PlayRouteTest {
 
         const val HILL_PATH = "Take the hill path"
 
+        /** How long a page takes to come in, as the book's quiet turn sets it. */
+        const val QUARTER_SECOND = 250L
+
         /** Long enough for a fade begun on the next frame to finish, and far short of another quarter second. */
         const val A_FEW_FRAMES = 50L
+    }
+
+    @Test
+    fun `on a phone at the largest text a fight's choices leave the scene's lines room to be read`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        take(HILL_PATH, THE_AMBUSH_READS)
+        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        waitForIdle()
+        val expected = true
+
+        // When
+        val actual = onNodeWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNode().boundsInRoot.height > 0f
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

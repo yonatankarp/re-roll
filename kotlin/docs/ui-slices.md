@@ -1289,13 +1289,27 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
 - **An adventure that cannot be played** shows its cover, read when the run is refused, not the plate.
 
 Tests added: `FillsSharplyTest` (1 table of 9 rows: half again exactly and a pixel past, each way, 1x against 2x and
-1.5x, the old road's small painting, a painting made smaller), `PlayTest` +4 (the small painting whole above its
-title; the same cover whole on a screen of two pixels to a dp; the drop-capped scene read out whole; a phone's fight
-with every choice in view), `PlayRouteTest` +3 (the window titled by the run's adventure and scene; none once left; a
-new page fading in over a quarter of a second, then still), `PlayHolderTest` +1 (a refused adventure's cover read),
-`TextSizeKeysTest` +1 (the shelf just opened), `SessionEndingTest` +2 (section 45). The play pictures change with the
-drop cap, the road's small painting shown whole, the refused screen's cover and the phone's fight; CI's run made the
-new ones, looked at and committed.
+1.5x, the old road's small painting, a painting made smaller), `PlayTest` +6 (the small painting whole above its
+title; the same cover whole on a screen of two pixels to a dp; the drop-capped scene read out whole; a scene of three
+lines running on under the cap past one of one line; a scene of two lines no taller beside the cap than one of one; a
+phone's fight with its last choice wholly in view), `PlayRouteTest` +4 (the window titled by the run's adventure and
+scene; none once left; a new page fading in over a quarter of a second, then still; at the largest text on a phone a
+fight's choices leaving the scene's lines room), `PlayHolderTest` +1 (a refused adventure's cover read),
+`TextSizeKeysTest` +1 (the shelf just opened), `SessionEndingTest` +2 (section 45). CI's run 47938293088 made the 16
+play pictures that change (the drop cap everywhere, the road's small painting shown whole, the refused screen's cover,
+the phone's fight with every choice), each looked at and committed.
+
+**The mutation round.** 21 mutants planted one at a time over U2b, each against its module's tests: the 1.5 limit,
+its edge and its maximum, the fallback never taken, the caption dropped, the page's size in dp rather than pixels, the
+page's title lost, the fade snapped, slowed or left off the page, the choices capped at 60% or never, the rest of a
+scene under the cap dropped, the cap beside one line, a refused adventure's cover unread, the window's title without
+the scene or kept after leaving, the frame taking no keyboard, the scene's title only at an ending or its raw name,
+and the refusal put under the choices. 16 were killed at once (two first written so they did not compile, and planted
+again in a form that did). Five lived and are killed by tests made stronger or added: the slowed fade (the test had
+read the fade's own length, and now waits a quarter of a second of its own), the choices capped and uncapped (the
+phone's fight now asks that its last choice be wholly in view, not only above the window's edge, and a new test asks
+the lines keep room at the largest text), the rest of the scene dropped and the cap beside one line (two drop-cap
+tests measure a scene against a shorter one).
 
 **Deferred from U2b, and why**:
 

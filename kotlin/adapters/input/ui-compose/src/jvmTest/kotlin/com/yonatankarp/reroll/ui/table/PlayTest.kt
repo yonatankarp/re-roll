@@ -1,11 +1,17 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.runtime.CompositionLocalProvider
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import androidx.compose.runtime.Composable
@@ -17,10 +23,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -488,12 +492,54 @@ class PlayTest {
         val expected = true
 
         // When
-        val window = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
-        val actual = boundsOf(RUN_FOR_IT_LABEL).bottom <= window.bottom
+        val lastChoice = onNodeWithText(RUN_FOR_IT_LABEL).fetchSemanticsNode()
+        val actual = lastChoice.boundsInRoot.height == lastChoice.size.height.toFloat()
 
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a scene longer than two lines runs on under its drop cap past one that fits beside it`() = inADesktopWindow {
+        // Given
+        setContent {
+            BookTheme {
+                Column(Modifier.width(PAGE_WIDTH)) {
+                    StoryLines(listOf(Line(Line.Kind.Scene, THE_ROAD_READS)))
+                    StoryLines(listOf(Line(Line.Kind.Scene, THE_AMBUSH_READS)))
+                }
+            }
+        }
+        val expected = true
+
+        // When
+        val actual = heightOf(THE_ROAD_READS) > heightOf(THE_AMBUSH_READS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene of two lines stands beside its drop cap no taller than a scene of one`() = inADesktopWindow {
+        // Given
+        setContent {
+            BookTheme {
+                Column(Modifier.width(PAGE_WIDTH)) {
+                    StoryLines(listOf(Line(Line.Kind.Scene, TWO_LINES_READ)))
+                    StoryLines(listOf(Line(Line.Kind.Scene, THE_AMBUSH_READS)))
+                }
+            }
+        }
+        val expected = heightOf(THE_AMBUSH_READS)
+
+        // When
+        val actual = heightOf(TWO_LINES_READ)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun ComposeUiTest.heightOf(text: String): Dp = boundsOf(text).let { it.bottom - it.top }
 
     private fun ComposeUiTest.tagged(tag: String): Int = onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size
 
@@ -516,5 +562,11 @@ class PlayTest {
         const val DENSE_HEIGHT = 1600
 
         const val RUN_FOR_IT_LABEL = "Run for it"
+
+        /** A scene that reads in two lines beside the drop cap on a page [PAGE_WIDTH] wide. */
+        const val TWO_LINES_READ = "The old road climbs east between the pines. Somewhere ahead a crow calls twice."
+
+        /** About as wide as a desktop's right page. */
+        val PAGE_WIDTH = 500.dp
     }
 }
