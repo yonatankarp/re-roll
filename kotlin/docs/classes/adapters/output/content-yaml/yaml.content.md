@@ -9,16 +9,32 @@ classDiagram
     class `Content`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         <<sealed interface>>
     }
+    class `Content.NotPlayed` {
+        <<data>>
+        +at: String
+        +file: String
+        +of(plugin: PluginId, file: String, notPlayed: NotPlayedYet)$ Content.NotPlayed
+        +piece: String
+        +plugin: PluginId
+    }
     class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
+        +entries: List#lt;T#gt;
         +library: Library#lt;T#gt;
+        +notPlayed: List#lt;Content.NotPlayed#gt;
     }
     class `Content.Refused` {
         +issues: List#lt;Issue#gt;
     }
+    class `Precedence` {
+        +issues: List#lt;Issue#gt;
+        +of(catalog: Catalog, selected: Selection.Selected, files: SystemFiles#lt;*#gt;)$ Precedence
+        +order: List#lt;PluginId#gt;
+    }
     class `SystemFiles`~out T : ContentEntry~ {
         <<interface>>
         +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
+        +rank(plugin: PluginId) Int
     }
     class `Told`~out T : ContentEntry~ {
         <<sealed interface>>
@@ -34,6 +50,7 @@ classDiagram
         +entry: T
         +file: String
         +kind: ContentKind
+        +notPlayed: List#lt;NotPlayedYet#gt;
         +plugin: PluginId
         +written: Yaml
     }
@@ -140,4 +157,5 @@ classDiagram
     `Told.Found` <|.. `Told.Unreadable`
     `Told` <|.. `Told.Found` : Told#lt;Nothing#gt;
     `Told` <|.. `Told.Handed` : Told#lt;T#gt;
+    `Content.Read` --> `Content.NotPlayed` : notPlayed
 ```

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 
 /** What comes of reading the content of a run's plugins: its library and its adventures, or everything in the way. */
 sealed interface Content<
@@ -18,7 +19,19 @@ sealed interface Content<
     out C : Check,
     out N : Encounter,
     > {
-    /** [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load. */
+    /**
+     * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load.
+     *
+     * [entries] holds every entry that plays under its own id, so none another replaces: the entries of the plugin
+     * that comes first in the run's precedence, then the next one's, and each plugin's by id, code unit by code unit.
+     * The precedence is the adventure played, then the plugins its manifest's `precedence` names, in that order, then
+     * the rest by the rule system's rank of each, lower first, and by id. Where entries of two plugins share a name,
+     * the first of them in this order is the one that wins.
+     *
+     * [notPlayed] holds each piece of the content its rule system reads and does not play yet: plugin by plugin as
+     * they load, each one's entries file by file and item by item, then its adventure's story, in the order the system
+     * is asked for its parts; then those of the entries that play as another, in the order they are read.
+     */
     class Read<
         out T : ContentEntry,
         out E : SystemEffect,
@@ -28,8 +41,12 @@ sealed interface Content<
         > internal constructor(
         val library: Library<T>,
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
+        entries: List<T>,
+        notPlayed: List<NotPlayed>,
     ) : Content<T, E, P, C, N> {
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
+        val entries: List<T> = entries.toList()
+        val notPlayed: List<NotPlayed> = notPlayed.toList()
     }
 
     /** [issues] is never empty, each in the order it was found. */
@@ -38,6 +55,23 @@ sealed interface Content<
 
         init {
             require(this.issues.isNotEmpty()) { "Content is refused for something" }
+        }
+    }
+
+    /**
+     * A piece of [plugin]'s content that its rule system reads and does not play yet, told and refusing nothing: the
+     * [piece], in the content's own word for it, [at] its place in the [file], as `3.levels.0` for the fourth item of
+     * a content file, or as the system's part of a story file is placed when it is refused.
+     */
+    data class NotPlayed(val plugin: PluginId, val file: String, val at: String, val piece: String) {
+        init {
+            require(piece.isNotBlank()) { "A piece not played yet is named" }
+        }
+
+        internal companion object {
+            /** [notPlayed], a piece of a value at its place in the [file] of [plugin]. */
+            fun of(plugin: PluginId, file: String, notPlayed: NotPlayedYet) =
+                NotPlayed(plugin, file, notPlayed.at, notPlayed.piece)
         }
     }
 }

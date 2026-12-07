@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.yaml.plugin
 
-import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.yaml.plugin.Catalog.Finding
 import java.io.IOException
 import java.nio.file.FileSystemException
@@ -68,11 +67,11 @@ fun scanPlugins(storage: Path, roots: List<String>): Catalog {
             }
             for ((name, files) in plugins) {
                 val pluginRoot = "$prefix/$name"
-                val manifest = read(storage, name, "$pluginRoot/$MANIFEST", folder, findings) ?: continue
+                val written = read(storage, name, "$pluginRoot/$MANIFEST", folder, findings) ?: continue
                 val first = firstAt[name]
                 if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
                 else firstAt[name] = pluginRoot
-                met += Catalog.Plugin(folder, pluginRoot, manifest, files)
+                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence)
             }
         }
     }
@@ -86,9 +85,9 @@ private fun read(
     path: String,
     folder: KindFolder,
     findings: MutableList<Finding>,
-): PluginManifest? {
+): ManifestRead.Written? {
     // What cannot be read gives no manifest either, which is told too.
-    fun unreadable(reason: String): PluginManifest? = null.also {
+    fun unreadable(reason: String): ManifestRead.Written? = null.also {
         findings += Finding.Unreadable(name, path, reason)
         findings += Finding.Malformed(name, path, Flaw("", Problem.WrongShape(Shape.Map, Shape.Absent)))
     }
@@ -101,15 +100,15 @@ private fun read(
         is YamlDocument.Read -> document.yaml
         is YamlDocument.Unreadable -> return unreadable(document.reason)
     }
-    val (id, kind, manifest) = when (val read = ManifestRead.of(yaml)) {
+    val (id, kind, written) = when (val read = ManifestRead.of(yaml)) {
         is ManifestRead.Refused -> return null.also { findings += read.flaws.map { Finding.Malformed(name, path, it) } }
         is ManifestRead.World -> Triple(read.id, Kind.World, null)
-        is ManifestRead.Written -> Triple(read.manifest.id, read.kind, read.manifest)
+        is ManifestRead.Written -> Triple(read.manifest.id, read.kind, read)
     }
     return when {
         id.value != name -> null.also { findings += Finding.IdNotFolder(name, path, id) }
         kind != folder.kind -> null.also { findings += Finding.KindNotFolder(name, path, kind, folder) }
-        else -> manifest
+        else -> written
     }
 }
 

@@ -79,6 +79,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     private val standIns = mutableMapOf<Scene.Id, List<Finding>>()
     private val blankResults = mutableMapOf<Outcomes.Name, String>()
     private val aboveMax = mutableListOf<Finding>()
+    private val notPlayed = mutableListOf<StoryRead.NotPlayed>()
     private var named = 0
 
     fun read(): StoryRead<E, P, C, N> {
@@ -99,7 +100,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         )
 
         val typed = scenes.mapNotNull { it.scene<C> { check -> check } }
-        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it) }
+        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed) }
         else outcome(of(scenes.mapNotNull { it.scene<Check> { check -> check ?: Unchecked } })) {
             StoryRead.Refused(findingsOf(emptyList()), it.references)
         }
@@ -159,6 +160,12 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             false
     }
 
+    /** What [read] plays, each piece of it not played yet told in [file], the part being at [place] there. */
+    private fun <T> played(read: Decoded.Read<T>, file: StoryFile, place: String): T {
+        notPlayed += read.notPlayed.map { StoryRead.NotPlayed(file, it.within(place)) }
+        return read.value
+    }
+
     private fun fresh(): Slug = requireNotNull(Slug.parse("$unnamed-${named++}"))
 
     private fun standIn(findings: List<Finding>): Scene.Id = Scene.Id(fresh()).also { standIns[it] = findings }
@@ -173,7 +180,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                     null -> StoryEffect.Goto(standIn(listOf(Finding.NoSuchEffect(file, system.id, draft.name))))
                     is Decoded.Refused ->
                         StoryEffect.Goto(standIn(read.flaws.map { Finding.PartRefused(file, draft.name, it) }))
-                    is Decoded.Read -> StoryEffect.System(read.value)
+                    is Decoded.Read -> StoryEffect.System(played(read, file, draft.name))
                 }
             }
         },
@@ -184,7 +191,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         is ConditionDraft.Leaf.System -> when (val read = story.predicate(draft.name, draft.args)) {
             null -> visit(listOf(Finding.NoSuchPredicate(file, system.id, draft.name)))
             is Decoded.Refused -> visit(read.flaws.map { Finding.PartRefused(file, draft.name, it) })
-            is Decoded.Read -> Condition.System(read.value)
+            is Decoded.Read -> Condition.System(played(read, file, draft.name))
         }
     }
 
@@ -232,7 +239,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             }
             is ChoiceDraft.Act.Check -> {
                 val (check, after) = when (val read = story.check(act.check)) {
-                    is Decoded.Read -> read.value to emptyList()
+                    is Decoded.Read -> played(read, StoryFile.Scenes, "$scene.check") to emptyList()
                     is Decoded.Refused -> null to listOf(visit(read.flaws.map { Finding.CheckRefused(scene, it) }))
                 }
                 val results = act.results.associate { (name, effects) ->
@@ -272,7 +279,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         Beat(draft.id, draft.scene, draft.condition?.let { condition(it, StoryFile.Beats) }, draft.weight)
 
     private fun encounter(draft: EncounterDraft<N>): EncounterOutcomes<E, N> = EncounterOutcomes(
-        draft.encounter,
+        draft.encounter.also { notPlayed += draft.notPlayed.map { StoryRead.NotPlayed(StoryFile.Encounters, it) } },
         draft.onVictory?.let { effects(it, StoryFile.Encounters) },
         draft.onDefeat?.let { effects(it, StoryFile.Encounters) },
         draft.onFlee?.let { effects(it, StoryFile.Encounters) },

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.output.ContentSource
+import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.kernel.check.Check
@@ -33,6 +34,6 @@ fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffec
     files: SystemFiles<T>,
     story: StoryFiles<E, P, C, N>,
     records: SystemRecords<S, F, R, E, V>,
-): ContentSource = YamlContentSource(storage, roots, system.definition, files, story) { id, adventure ->
-    BoundTable(id, Game(system, adventure), JsonSaveFormat(records))
+): ContentSource = YamlContentSource(storage, roots, system.definition, files, story) { id, adventure, _ ->
+    Opened.Ready(BoundTable(id, Game(system, adventure), JsonSaveFormat(records)))
 }

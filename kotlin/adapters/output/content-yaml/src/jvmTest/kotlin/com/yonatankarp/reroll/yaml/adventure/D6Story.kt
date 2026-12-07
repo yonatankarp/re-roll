@@ -9,18 +9,23 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 private val RISKS = listOf("low", "high")
 
+// A key of any part that the stand-in reads and does not play yet.
+private const val LATER = "later"
+
 /**
  * The adapter tests' stand-in for d6's own reader of its parts of an adventure (`D6Files`, which the adapter's tests do
  * not depend on), recording what it is asked. It reads them as d6 does: `d6:gainLuck` with a whole `amount` of 1 or more,
  * `d6:hasLuck` with a whole `atLeast` of 1 or more, a check of a `risk` that is `low` or `high`, each a map of that
- * key alone; and an encounter of an `id` and `foes`, a list of one content id or more, whatever else it holds. It
- * records each part it is asked for: an effect and a predicate by name, a check, an encounter by its id, or by what
+ * key alone; and an encounter of an `id` and `foes`, a list of one content id or more, whatever else it holds. Any of
+ * them may also hold a key `later`, which it reads and does not play yet, and tells so. It records each part it is
+ * asked for: an effect and a predicate by name, a check, an encounter by its id, or by what
  * stands in the id's place, and the keys it is handed.
  */
 internal class D6Story : StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
@@ -47,7 +52,7 @@ internal class D6Story : StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
             unknown(map, listOf("risk")),
         )
         return if (risk == null || flaws.isNotEmpty()) Decoded.Refused(flaws)
-        else Decoded.Read(D6Check(Risk.entries.first { it.name.lowercase() == risk }))
+        else Decoded.Read(D6Check(Risk.entries.first { it.name.lowercase() == risk }), later(map))
     }
 
     override fun encounter(encounter: Yaml.Mapping): Decoded<D6Encounter> {
@@ -68,7 +73,7 @@ internal class D6Story : StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
         }
         if (items != null && items.isEmpty()) flaws += Flaw("foes", Problem.TooFew(1))
         return if (id == null || flaws.isNotEmpty()) Decoded.Refused(flaws)
-        else Decoded.Read(D6Encounter(Encounter.Id(id), read))
+        else Decoded.Read(D6Encounter(Encounter.Id(id), read), later(encounter))
     }
 
     // A map of [key] alone, a whole number of 1 or more.
@@ -84,12 +89,15 @@ internal class D6Story : StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
             else -> null
         }
         val flaws = listOfNotNull(flaw, unknown(map, listOf(key)))
-        return if (number == null || flaws.isNotEmpty()) Decoded.Refused(flaws) else Decoded.Read(make(number.toInt()))
+        return if (number == null || flaws.isNotEmpty()) Decoded.Refused(flaws)
+        else Decoded.Read(make(number.toInt()), later(map))
     }
 
     private fun unknown(map: Yaml.Mapping, keys: List<String>): Flaw? =
-        map.entries.map { it.first }.filter { it !in keys }.takeIf { it.isNotEmpty() }
+        map.entries.map { it.first }.filter { it !in keys + LATER }.takeIf { it.isNotEmpty() }
             ?.let { Flaw("", Problem.UnknownKeys(it)) }
+
+    private fun later(map: Yaml.Mapping): List<NotPlayedYet> = listOfNotNull(map[LATER]?.let { NotPlayedYet(LATER, LATER) })
 
     private fun refused(at: String, problem: Problem) = Decoded.Refused(listOf(Flaw(at, problem)))
 }

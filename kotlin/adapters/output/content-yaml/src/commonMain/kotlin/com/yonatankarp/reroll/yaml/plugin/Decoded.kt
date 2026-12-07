@@ -2,7 +2,13 @@ package com.yonatankarp.reroll.yaml.plugin
 
 /** What a rule system makes of a value of a plugin's file: its own class of one, or each thing wrong with it. */
 sealed interface Decoded<out T> {
-    class Read<out T>(val value: T) : Decoded<T>
+    /**
+     * The [value] the system plays, and each piece of what was written that it reads and does not play yet, in the
+     * order the system found them, each at its place in the value. Those pieces are told, and refuse nothing.
+     */
+    class Read<out T>(val value: T, notPlayed: List<NotPlayedYet> = emptyList()) : Decoded<T> {
+        val notPlayed: List<NotPlayedYet> = notPlayed.toList()
+    }
 
     /** Each thing wrong with the value, at its place in the value, in the order the system checks them. */
     class Refused(flaws: List<Flaw>) : Decoded<Nothing> {
