@@ -2,8 +2,8 @@ package com.yonatankarp.reroll.bot.fixtures
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
-import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Replayed
+import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -83,6 +84,9 @@ internal data class Walk(
             ?: Answered.Refused(Step.Refused.NotOffered(option))
         is Place.End -> Answered.Refused(Step.Refused.NothingWaiting)
     }
+
+    // It has no rule system, so no tactics to suggest.
+    override fun suggested(dice: Dice): Option.Id? = null
 
     override fun replayed(): Replayed = Replayed.Again(this)
 

@@ -120,8 +120,13 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
+    }
+    class `SuggestAnswer` {
+        <<interface>>
+        +invoke(session: Session, dice: Dice)* Option.Id?
     }
     class `Table` {
         <<interface>>

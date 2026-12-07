@@ -15,7 +15,6 @@ import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
-import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
@@ -42,7 +41,7 @@ fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffec
 ): ContentSource = YamlContentSource(storage, roots, definition, files, story) { id, adventure, content ->
     when (val played = bound(id, adventure, content)) {
         is Bound.Ready -> Opened.Ready(
-            BoundTable(id, Game(played.system, adventure), JsonSaveFormat(played.records), played.view, content.presentations.getValue(id)),
+            BoundTable(id, played.system, adventure, JsonSaveFormat(played.records), played.view, content.presentations.getValue(id)),
         )
         is Bound.Refused -> Opened.Refused(played.issues)
     }

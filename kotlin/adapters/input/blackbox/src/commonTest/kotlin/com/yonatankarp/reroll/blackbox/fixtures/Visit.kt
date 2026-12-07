@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
@@ -88,6 +89,9 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
             ?: Answered.Refused(Step.Refused.NotOffered(option))
         is Ground.End -> Answered.Refused(Step.Refused.NothingWaiting)
     }
+
+    // It has no rule system, so no tactics to suggest.
+    override fun suggested(dice: Dice): Option.Id? = null
 
     override fun replayed(): Replayed = error("The black box replays nothing")
 

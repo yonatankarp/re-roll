@@ -108,7 +108,7 @@ flowchart TB
 | Headless game and bot | built: the bot (slice 30, `adapters/input/bot`: `RandomBot`) and its command line (slice 31, `BotCommandLine`), wired for d6 by `app/headless` with its `NumberedSeeds`, whose `main` is `./gradlew :app:headless:bot`; a harness that never ships. Milestone A reached (slice 31) | [30][p30], [31][p31] |
 | Black-box runner | built (slice 31): a JVM test of `app/headless` that plays each d6 case through `adapters/input/blackbox`'s `BlackBox` and compares every screen; D30 runs the D&D `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
-| Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) and D13 to D26b, D27, D28a and D28b on `claude/kotlin-dnd-rules` | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`, and D30's `SuggestAnswer`, the rule system's tactics asked with the asker's dice through the kernel's open `GameSystem.tactical`, never logged) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) and D13 to D26b, D27, D28a and D28b on `claude/kotlin-dnd-rules` | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play; what a system does not play yet told as `NotPlayedYet`, and a run's entries listed by precedence and handed to its table (slice 33) | [24][p24] to [27][p27], [33][p33]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat`, the encoding of what a save stores in `adapters/output/save` (slice 32) | [28][p28], [32][p32] |
 
@@ -1220,7 +1220,8 @@ module: plugins/dnd -> domain/kernel
 application.port.input.content -> application.port.input.picture, application.port.input.play, kernel.content,
                                   kernel.decision, kernel.plugin, kernel.system
 application.port.input.play -> application.port.input.picture, application.port.input.shown, kernel.decision,
-                               kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene, story.state
+                               kernel.dice, kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene,
+                               story.state
 application.port.input.save -> application.port.input.play, kernel.content, kernel.plugin
 application.port.input.shown -> kernel.actor, kernel.decision
 application.port.output -> application.port.input.content, application.port.input.picture, application.port.input.play,
@@ -1229,8 +1230,8 @@ application.port.output -> application.port.input.content, application.port.inpu
                            story.scene
 application.usecase -> application.port.input.content, application.port.input.picture, application.port.input.play,
                        application.port.input.save, application.port.input.shown, application.port.output, kernel.check,
-                       kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
-                       run.log, run.start, run.state, run.turn, story.scene, story.state
+                       kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin,
+                       kernel.system, run.log, run.start, run.state, run.turn, story.adventure, story.scene, story.state
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
             story.state
@@ -1297,7 +1298,7 @@ fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventur
 headless -> application.port.output, application.usecase, blackbox, bot, dnd.character, dnd.rulebook, dnd.save,
             dnd.system, dnd.view, dnd.view.words, dnd.yaml, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
             fixtures.d6.yaml, json.save, json.store, kernel.check, kernel.content, kernel.decision, kernel.encounter,
-            kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, run.start, run.state, save.system,
+            kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, run.start, save.system,
             story.adventure, yaml.adventure, yaml.content, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
@@ -1614,6 +1615,7 @@ classDiagram
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
     class `NarrativeEvent` {
         <<sealed interface>>
@@ -2276,6 +2278,7 @@ classDiagram
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
+        ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
         ~view: SystemView#lt;S, F, R, V#gt;
     }
     class `ChoiceGroup` {
@@ -2489,6 +2492,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }
@@ -2964,6 +2968,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }
@@ -3139,6 +3144,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }

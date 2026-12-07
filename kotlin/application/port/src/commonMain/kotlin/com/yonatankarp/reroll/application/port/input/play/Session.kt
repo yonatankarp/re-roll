@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
@@ -78,6 +79,12 @@ interface Session {
 
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
     fun answer(option: Option.Id): Answered
+
+    /**
+     * The answer the rule system's tactics suggest to the decision waiting, drawing on [dice], which are the asker's;
+     * null where they suggest none. The session and its run stay as they were.
+     */
+    fun suggested(dice: Dice): Option.Id?
 
     /** The session its seed and inputs play to when played again from the start, or the answer refused on the way. */
     fun replayed(): Replayed
