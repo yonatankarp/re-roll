@@ -1200,7 +1200,7 @@ What slice 27 (d6 read from YAML) added. Apply it after everything above.
 
 New module `fixtures/system-d6-files`, `jvmTest`, package `fixtures.d6.yaml`: fixtures `Storages.kt` (`anAdventure`,
 `anAdventureWith`, `items`, `inAdventure`), `Scenes.kt` (`gainingLuck`, `askingLuck`, `checking`, `fighting`),
-`D6Shelf.kt` (`D6Tables`, `d6Adventures`, `shippedTable`, `contentOf`, `told`), `NoSaves.kt`, `AskedLuck.kt`,
+`D6Shelf.kt` (`d6Adventures`, `shippedTable`, `contentOf`, `told`), `D6Tables.kt`, `NoSaves.kt`, `AskedLuck.kt`,
 `Rolls.kt` (a copy of the adapter tests' own), `Screen.kt` and `Recorded.kt` (a black-box case read); tests
 `FoesTest`, `TricksTest`, `EncountersTest`, `StoryPartsTest`, `PartsReadTest`, `DifferencesTest`, `ShippedPacksTest`,
 `ShippedTablesTest`, `BlackBoxTest`. Moved from `adapters/output/content-yaml`'s `jvmTest`: `ShippedAdventuresTest`

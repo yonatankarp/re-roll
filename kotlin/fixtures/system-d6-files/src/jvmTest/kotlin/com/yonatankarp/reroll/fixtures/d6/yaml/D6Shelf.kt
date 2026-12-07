@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.fixtures.d6.yaml
 
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.output.Opened
-import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.fixtures.d6.D6Encounter
 import com.yonatankarp.reroll.fixtures.d6.D6Entry
@@ -12,7 +11,6 @@ import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
-import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
@@ -31,14 +29,6 @@ internal typealias D6Adventure = Adventure<GainLuck, HasLuck, D6Check, D6Encount
 
 /** What a run of d6 reads: its library of foes and tricks, and its adventures. */
 internal typealias D6Content = Content<D6Entry, GainLuck, HasLuck, D6Check, D6Encounter>
-
-/** Sets each adventure it is handed out at a table of d6, as whoever wires d6 does, and records it in [adventures]. */
-internal class D6Tables {
-    val adventures = mutableListOf<D6Adventure>()
-
-    fun table(id: PluginId, adventure: D6Adventure): Table =
-        BoundTable(id, Game(D6System, adventure), NoSaves).also { adventures += adventure }
-}
 
 /** The d6 adventures under [roots] of [storage], read through d6's own files and set out by [tables]. */
 internal fun d6Adventures(storage: Path, vararg roots: String, tables: D6Tables = D6Tables()) =

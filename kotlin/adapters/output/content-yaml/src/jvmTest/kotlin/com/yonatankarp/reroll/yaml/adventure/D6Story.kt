@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 private val RISKS = listOf("low", "high")
 
 /**
- * How the d6 rule system reads its parts of an adventure: `d6:gainLuck` with a whole `amount` of 1 or more,
+ * The adapter tests' stand-in for d6's own reader of its parts of an adventure (`D6Files`, which the adapter's tests do
+ * not depend on), recording what it is asked. It reads them as d6 does: `d6:gainLuck` with a whole `amount` of 1 or more,
  * `d6:hasLuck` with a whole `atLeast` of 1 or more, a check of a `risk` that is `low` or `high`, each a map of that
  * key alone; and an encounter of an `id` and `foes`, a list of one content id or more, whatever else it holds. It
  * records each part it is asked for: an effect and a predicate by name, a check, an encounter by its id, or by what

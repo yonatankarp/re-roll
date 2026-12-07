@@ -11,22 +11,25 @@ class DifferencesTest {
     @Test
     fun `a whole number d6 asks for is one the game can hold and is told only the bound it is past`() {
         // Given
-        val expected = listOf(
-            "d6:gainLuck.amount: $PAST_INT",
-            "d6:gainLuck.amount: $PAST_INT",
-            "d6:gainLuck.amount: Too small: expected number to be >=1",
-            "d6:hasLuck.atLeast: $PAST_INT",
-            "d6:hasLuck.atLeast: $PAST_INT",
-            "0.menace: Too big: expected number to be <=6",
-            "0.menace: Too small: expected number to be >=1",
+        val expected: List<Pair<String, List<String>>> = listOf(
+            "amount: 3000000000" to listOf("d6:gainLuck.amount: $PAST_INT"),
+            "amount: 1e20" to listOf("d6:gainLuck.amount: $PAST_INT"),
+            "amount: -1e20" to listOf("d6:gainLuck.amount: Too small: expected number to be >=1"),
+            "atLeast: 3000000000" to listOf("d6:hasLuck.atLeast: $PAST_INT"),
+            "atLeast: 1e20" to listOf("d6:hasLuck.atLeast: $PAST_INT"),
+            "menace: 1e20" to listOf("0.menace: Too big: expected number to be <=6"),
+            "menace: -1e20" to listOf("0.menace: Too small: expected number to be >=1"),
         )
 
         // When
-        val actual = (
-            listOf("3000000000", "1e20", "-1e20").map { gainingLuck("{ amount: $it }") } +
-                listOf("3000000000", "1e20").map { askingLuck("{ atLeast: $it }") } +
-                listOf("1e20", "-1e20").map { anAdventureWith(FOES, "{ id: 'a:foe/m', name: M, menace: $it }") }
-            ).flatMap { storage -> storage.told().map { it.message } }
+        val actual = expected.map { (written, _) ->
+            val storage = when (written.substringBefore(':')) {
+                "amount" -> gainingLuck("{ $written }")
+                "atLeast" -> askingLuck("{ $written }")
+                else -> anAdventureWith(FOES, "{ id: 'a:foe/m', name: M, $written }")
+            }
+            written to storage.told().map { it.message }
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -10,20 +10,33 @@ private const val RISK = "start.check.risk: Invalid option: expected one of \"lo
 // each thing wrong with it at its place in the scene that holds it.
 class StoryPartsTest {
     @Test
-    fun `a check is a risk that is low or high and nothing else`() {
+    fun `a checks risk is low or high`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
             "{ risk: medium }" to listOf(RISK),
             "{}" to listOf(RISK),
             "{ risk: 3 }" to listOf(RISK),
             "{ risk: LOW }" to listOf(RISK),
+            "{ risk: high }" to emptyList(),
+            "{ risk: low }" to emptyList(),
+        )
+
+        // When
+        val actual = expected.map { (check, _) -> check to checking(check).told().map { it.message } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check is a map of its risk and no other key`() {
+        // Given
+        val expected: List<Pair<String, List<String>>> = listOf(
             "{ risk: low, zeta: 1, alpha: 2 }" to listOf("start.check: Unrecognized keys: \"zeta\", \"alpha\""),
             "{ zeta: 1, risk: x }" to listOf(RISK, "start.check: Unrecognized key: \"zeta\""),
             "low" to listOf("start.check: Invalid input: expected object, received string"),
             "~" to listOf("start.check: Invalid input: expected object, received null"),
             "[low]" to listOf("start.check: Invalid input: expected object, received array"),
-            "{ risk: high }" to emptyList(),
-            "{ risk: low }" to emptyList(),
         )
 
         // When
@@ -46,6 +59,21 @@ class StoryPartsTest {
             "{ amount: '1' }" to listOf("d6:gainLuck.amount: Invalid input: expected number, received string"),
             "{ amount: .nan }" to listOf("d6:gainLuck.amount: Invalid input: expected number, received NaN"),
             "{}" to listOf("d6:gainLuck.amount: Invalid input: expected number, received undefined"),
+            "{ amount: 3 }" to emptyList(),
+            "{ amount: 2147483647 }" to emptyList(),
+        )
+
+        // When
+        val actual = expected.map { (args, _) -> args to gainingLuck(args).told().map { it.message } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `luck gained is a map of its amount and no other key`() {
+        // Given
+        val expected: List<Pair<String, List<String>>> = listOf(
             "{ amount: 2, zeta: 1, alpha: 2 }" to listOf("d6:gainLuck: Unrecognized keys: \"zeta\", \"alpha\""),
             "{ zeta: 1, amount: 0 }" to listOf(
                 "d6:gainLuck.amount: Too small: expected number to be >=1",
@@ -54,8 +82,6 @@ class StoryPartsTest {
             "x" to listOf("d6:gainLuck: Invalid input: expected object, received string"),
             "~" to listOf("d6:gainLuck: Invalid input: expected object, received null"),
             "[1]" to listOf("d6:gainLuck: Invalid input: expected object, received array"),
-            "{ amount: 3 }" to emptyList(),
-            "{ amount: 2147483647 }" to emptyList(),
         )
 
         // When
@@ -74,9 +100,22 @@ class StoryPartsTest {
             "{ atLeast: x }" to listOf("d6:hasLuck.atLeast: Invalid input: expected number, received string"),
             "{ atLeast: true }" to listOf("d6:hasLuck.atLeast: Invalid input: expected number, received boolean"),
             "{}" to listOf("d6:hasLuck.atLeast: Invalid input: expected number, received undefined"),
+            "{ atLeast: 2 }" to emptyList(),
+        )
+
+        // When
+        val actual = expected.map { (args, _) -> args to askingLuck(args).told().map { it.message } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asking for luck is a map of its least and no other key`() {
+        // Given
+        val expected: List<Pair<String, List<String>>> = listOf(
             "{ atLeast: 1, amount: 2 }" to listOf("d6:hasLuck: Unrecognized key: \"amount\""),
             "x" to listOf("d6:hasLuck: Invalid input: expected object, received string"),
-            "{ atLeast: 2 }" to emptyList(),
         )
 
         // When

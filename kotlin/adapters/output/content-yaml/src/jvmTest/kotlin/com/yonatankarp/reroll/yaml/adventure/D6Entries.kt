@@ -17,7 +17,8 @@ internal class D6Entry(
 ) : ContentEntry
 
 /**
- * How the d6 rule system reads its content, as far as these tests need it: a map with a content `id`, a `replaces`
+ * The adapter tests' stand-in for d6's own reader of its content (`D6Files`), laxer than it: a foe of an id alone is
+ * read. It reads, as far as these tests need it, a map with a content `id`, a `replaces`
  * that may be left out, and, for a foe, a `trick` that may be left out, which is what it names. The rest of what a
  * foe or a trick holds is d6's own to check.
  */
