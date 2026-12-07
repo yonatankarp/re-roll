@@ -5016,6 +5016,28 @@ Owed by later slices (from D29b2a):
 - Reprinted entries left out of what plays, owed by D29b1a: `reprint` is checked and not kept, and srd52 and the
   shipped adventures have none; it waits for content that has them.
 
+Deviations (D29b as built, part 2b, D29b2b: shipped fights replayed on the rulebook read from content; the expected logs
+are the TS oracle's of the earlier fight slices, `ShippedFightReplays.kt`, `FighterFightReplays.kt` and
+`RogueFightReplays.kt`; mutants `mutate-dnd-d29b2b.py`):
+- The replay fixture plays on a `PlayedOn`: rules, fights by name and pregens by name, `THE_FIXTURES` unless told
+  otherwise (`aFightBegun`, `replayed`, `replayedRun`, and `fighting`'s rules). `LoadedFightReplayTest` reads
+  goblin-ambush and srd52 as they ship, assembles the rulebook (`assembled`), takes the roadside and rearguard
+  encounters as `DndFiles` read them (`RecordedParts`) and the four pregens from the rulebook, and plays the script.
+  `adapters/output/dnd-files` now shares `FighterFightReplays.kt` and `RogueFightReplays.kt` too.
+- Tests (8): the cleric's four scripted fights (roadside on Normal and Story, rearguard on Normal and Hard), the
+  fighter's roadside on Normal (Sap and Vex), the rogue's roadside (Sneak Attack, Savage Attacker) and rearguard on
+  Normal, each logging line for line what the TS oracle logged; and the rearguard on Hard played by the rules' policy
+  for everyone, logging what it logs on the fixtures. No difference was found.
+- Mutation: a control and 27 mutants in the assembly and the readers, counted by `LoadedFightReplayTest` alone; the
+  control survived, 18 were killed (weapons, armour, shields or monsters lost, a pregen's spells, masteries or feats
+  dropped, a background's feat, class grants, feature passives, a monster's Hit Points, Armor Class, Multiattack,
+  attack bonus or Initiative, a weapon's properties, an armour's base, a start square flipped), and 9 survive by what
+  the fights read: skills and Expertise picked, the cleric's Divine Order variant, the human's traits, a feature's
+  uses and the order of its passives play no part in these fights; class scaling numbers are equivalent at level 1,
+  where Sneak Attack's count falls back to its printed 1d6 and the script spends no Second Wind; every fielded line
+  writes its count; nobody hides, so armour's stealth is not read. Initiative was killed at +20 (at +1 the order is
+  unchanged).
+
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
 (owner: the D&D track; a rule system's save mapping is an adapter, and no module under `plugins/` depends on one),

@@ -196,9 +196,9 @@ fun begunOnFaces(state: DndState, encounter: DndEncounter, vararg faces: Int): B
     return Begun(events, faces.take(faces.size - dice.left.size).map(::d20))
 }
 
-/** [state] once [encounter] has begun on the seed named. */
-fun DndState.fighting(encounter: DndEncounter, seed: String): DndState =
-    after(THE_RULES.startEncounter(encounter, NO_WAY_OUT, this, seeded(seed)).events)
+/** [state] once [encounter] has begun on the seed named, under the [rules] (the fixtures' unless told otherwise). */
+fun DndState.fighting(encounter: DndEncounter, seed: String, rules: DndSystem = THE_RULES): DndState =
+    after(rules.startEncounter(encounter, NO_WAY_OUT, this, seeded(seed)).events)
 
 val NO_WAY_OUT = Encounter.Options(canFlee = false, standOffWins = false, defeatContinues = false)
 
