@@ -248,9 +248,13 @@ fun attacked(state: DndState, attacker: ActorId, action: KnownAction.Id, target:
     return Attacked(result.events, faces.take(faces.size - dice.left.size))
 }
 
-/** [attacker]'s attack roll at [target] as the log keeps it: the d20, the total, the Armor Class, and what came of it. */
+/**
+ * [attacker]'s attack roll with [action] at [target] as the log keeps it: the d20, the total, the Armor Class, and what
+ * came of it.
+ */
 fun reported(
     attacker: ActorId,
+    action: KnownAction.Id,
     natural: Int,
     total: Int,
     target: ActorId,
@@ -258,7 +262,7 @@ fun reported(
     outcome: AttackOutcome,
 ): Occurrence<DndEvent> = Occurrence.Own(
     DndEvent.RollReported(
-        attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome),
+        attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome, action),
     ),
 )
 

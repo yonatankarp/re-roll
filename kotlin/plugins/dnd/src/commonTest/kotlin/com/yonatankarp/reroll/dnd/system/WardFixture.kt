@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -38,7 +39,7 @@ fun shieldFrom(caster: ActorId = ActorId.PLAYER) = ActiveEffect(
 
 /** [caster] casting Shield with its Reaction and a slot of [slot]: 5 more Armor Class until its next turn starts. */
 fun shieldTaken(caster: ActorId = ActorId.PLAYER, slot: Int = 1): List<Occurrence<DndEvent>> = listOf(
-    DndEvent.BudgetSpent(caster, Actor.Budget.Part.Reaction),
+    DndEvent.BudgetSpent(caster, Actor.Budget.Part.Reaction, SHIELD.id),
     DndEvent.ResourceSpent(caster, Actor.Resource.SpellSlot(slot), 1),
     DndEvent.EffectAdded(caster, shieldFrom(caster)),
 ).map { Occurrence.Own(it) }

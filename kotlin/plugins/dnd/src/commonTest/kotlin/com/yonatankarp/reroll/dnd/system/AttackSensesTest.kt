@@ -17,7 +17,7 @@ class AttackSensesTest {
     fun `the fighter swings at a blinded goblin with blindsight beside it with no advantage`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aBlindsightGoblin(GOBLIN, Condition.Blinded) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 15, 20, GOBLIN, 15, A_HIT)), listOf(15, 4).take(1))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT)), listOf(15, 4).take(1))
 
         // When
         val actual = fight.attackRolled(PLAYER, LONGSWORD, GOBLIN, 15, 4)
@@ -30,7 +30,7 @@ class AttackSensesTest {
     fun `a blinded goblin with blindsight slashes at the fighter beside it with no disadvantage`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aBlindsightGoblin(GOBLIN, Condition.Blinded) to Square(5, 4))
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT)), listOf(15, 4).take(1))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT)), listOf(15, 4).take(1))
 
         // When
         val actual = fight.attackRolled(GOBLIN, SCIMITAR, PLAYER, 15, 4)
@@ -43,7 +43,7 @@ class AttackSensesTest {
     fun `the fighter swings with advantage at a blinded goblin warrior beside it`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aGoblin(effects = listOf(given(Condition.Blinded, by = PLAYER))) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 15, 20, GOBLIN, 15, A_HIT)), listOf(4, 15).take(2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT)), listOf(4, 15).take(2))
 
         // When
         val actual = fight.attackRolled(PLAYER, LONGSWORD, GOBLIN, 4, 15)
@@ -56,7 +56,7 @@ class AttackSensesTest {
     fun `the invisible fighter swings at a blindsight goblin beside it with no advantage`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Invisible) to Square(5, 5), aBlindsightGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 4, 9, GOBLIN, 15, A_MISS)), listOf(4, 15).take(1))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 4, 9, GOBLIN, 15, A_MISS)), listOf(4, 15).take(1))
 
         // When
         val actual = fight.attackRolled(PLAYER, LONGSWORD, GOBLIN, 4, 15)
@@ -69,7 +69,7 @@ class AttackSensesTest {
     fun `a blindsight goblin slashes at the invisible fighter beside it with no disadvantage`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Invisible) to Square(5, 5), aBlindsightGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT)), listOf(15, 4).take(1))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT)), listOf(15, 4).take(1))
 
         // When
         val actual = fight.attackRolled(GOBLIN, SCIMITAR, PLAYER, 15, 4)
@@ -82,7 +82,7 @@ class AttackSensesTest {
     fun `the invisible fighter shoots a truesight goblin 30 feet off with no advantage`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Invisible) to Square(5, 5), aTruesightGoblin() to Square(5, 11))
-        val expected = Attacked(listOf(reported(PLAYER, 4, 7, GOBLIN, 15, A_MISS)), listOf(4, 15).take(1))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 4, 7, GOBLIN, 15, A_MISS)), listOf(4, 15).take(1))
 
         // When
         val actual = fight.attackRolled(PLAYER, SHORTBOW, GOBLIN, 4, 15)
@@ -95,7 +95,7 @@ class AttackSensesTest {
     fun `the invisible fighter shoots with advantage at a truesight goblin 35 feet off`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Invisible) to Square(5, 5), aTruesightGoblin() to Square(5, 12))
-        val expected = Attacked(listOf(reported(PLAYER, 15, 18, GOBLIN, 15, A_HIT)), listOf(4, 15).take(2))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 15, 18, GOBLIN, 15, A_HIT)), listOf(4, 15).take(2))
 
         // When
         val actual = fight.attackRolled(PLAYER, SHORTBOW, GOBLIN, 4, 15)
@@ -108,7 +108,7 @@ class AttackSensesTest {
     fun `the fighter shoots with disadvantage at an invisible goblin in the darkness, even the two together`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aGoblin(effects = listOf(given(Condition.Invisible, by = GOBLIN))) to Square(5, 15))
-        val expected = Attacked(listOf(reported(PLAYER, 4, 7, GOBLIN, 15, A_MISS)), listOf(15, 4).take(2))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 4, 7, GOBLIN, 15, A_MISS)), listOf(15, 4).take(2))
 
         // When
         val actual = fight.attackRolled(PLAYER, SHORTBOW, GOBLIN, 15, 4)

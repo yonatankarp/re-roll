@@ -127,6 +127,13 @@ val EVERY_CLASS_CHOICE: List<CharacterClass.Choice> = listOf(
     CharacterClass.Choice.Variant(DIVINE_ORDER),
 )
 
+/** An area aimed: the goblin caught on one square and nobody on the other. */
+private val AIMED = anAim(listOf(THE_GOBLIN))
+
+private fun anAim(caught: List<ActorId>) = AimArea(
+    PLAYER, MAGIC_MISSILE.id, FIRST_LEVEL, listOf(AimArea.Aim(Square(4, 4), caught), AimArea.Aim(Square(5, 4), emptyList())),
+)
+
 /** Every question the rules ask, and every alternative one holds. */
 val EVERY_RESUME: List<DndResume> = listOf(
     GearChoice(
@@ -140,7 +147,7 @@ val EVERY_RESUME: List<DndResume> = listOf(
 ) + EVERY_CLASS_CHOICE.mapIndexed { nth, choice ->
     LevelChoice(PLAYER, listOf(skills(Skill.Insight)), Level.of(3), choice, EVERY_PICK, nth)
 } + listOf(
-    AimArea(PLAYER, MAGIC_MISSILE.id, FIRST_LEVEL, listOf(AimArea.Aim(Square(4, 4), "goblin"), AimArea.Aim(Square(5, 4), ""))),
+    AIMED,
     AimArea(PLAYER, MAGIC_MISSILE.id, null, emptyList()),
     TurnOf(PLAYER, EVERY_TURN_CHOICE),
     A_HERO_BEING_MADE,
@@ -175,3 +182,6 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
     DndEffect.LevelUp,
     DndEffect.Drink(srdItem("potion-of-healing")),
 )
+
+/** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */
+val EVERY_RESUME_AS_FIRST_SAVED: List<DndResume> = EVERY_RESUME.map { if (it == AIMED) anAim(emptyList()) else it }

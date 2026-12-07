@@ -234,6 +234,7 @@ class DndState(
             )
             is DndEvent.CharacterChosen -> actor.copy(
                 build = event.build,
+                pregen = event.pregen,
                 hp = event.hp,
                 inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
             )

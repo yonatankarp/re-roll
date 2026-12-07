@@ -301,7 +301,7 @@ internal fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
 internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook): Decision<DndFrame, DndResume> {
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
-    val aims = aimsFor(caster, area.spell, area.sphere, rulebook).map { AimArea.Aim(it.square, describeCaught(it.caught)) }
+    val aims = aimsFor(caster, area.spell, area.sphere, rulebook).map { AimArea.Aim(it.square, it.caught.map(Actor::id)) }
     val asked = AimArea(frame.actor, frame.spell, frame.slot, aims)
     val key = KnownAction.Id.Cast(frame.spell).key
     return Decision(

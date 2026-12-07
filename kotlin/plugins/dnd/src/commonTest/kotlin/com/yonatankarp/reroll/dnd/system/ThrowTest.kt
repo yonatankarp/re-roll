@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -143,10 +144,10 @@ class ThrowTest {
         val threw = DndFrame.TakeAction(PLAYER, choice)
         val expected = listOf(
             FrameRun(threw, listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)), THREW_A_LIGHT_WEAPON)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, GOBLIN), listOf(reported(PLAYER, 15, 19, GOBLIN, 15, A_HIT))),
+            FrameRun(DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, GOBLIN), listOf(reported(PLAYER, THROWN_DAGGER, 15, 19, GOBLIN, 15, A_HIT))),
             FrameRun(
                 DndFrame.ApplyHit(PLAYER, THROWN_DAGGER, GOBLIN, critical = false, edge = Edge.None),
-                listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 5, critical = false, massive = false))),
+                listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 5, critical = false, massive = false, type = DamageType.Piercing))),
             ),
             FrameRun(DndFrame.CheckCombatEnd, emptyList()),
             FrameRun(DndFrame.ThrowWeapon(PLAYER, THE_DAGGER, GOBLIN), landed(Square(5, 9))),

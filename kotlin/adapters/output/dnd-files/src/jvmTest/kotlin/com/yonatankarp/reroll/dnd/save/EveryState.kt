@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.ELF
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.THIEF
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
@@ -93,15 +94,22 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
-/** The player's cleric, dying, under every effect, having done once-a-turn things and spent of each resource. */
-val THE_DYING_CLERIC = Actor(
+/**
+ * The player's cleric, dying, under every effect, having done once-a-turn things and spent of each resource, playing
+ * the [pregen] it was chosen as.
+ */
+fun theDyingCleric(pregen: Pregen.Id?) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), EVERY_EFFECT, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
     listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
+    pregen = pregen,
 )
+
+/** The dying cleric, chosen as the cleric pregen. */
+val THE_DYING_CLERIC = theDyingCleric(SRD_CLERIC.id)
 
 /** The wood elf thief beside the cleric. */
 val THE_THIEF = Actor(
@@ -144,9 +152,9 @@ val THE_FIGHT = Combat(
     listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
 )
 
-/** A state holding something of every kind it keeps. */
-val EVERY_STATE = DndState(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR),
+/** A state holding something of every kind it keeps, its creatures [actors]. */
+private fun aStateOfEveryKind(actors: List<Actor>) = DndState(
+    actors,
     Coins.of(12345),
     Difficulty.Hard,
     THE_FIGHT,
@@ -156,3 +164,9 @@ val EVERY_STATE = DndState(
     revealed = mapOf(THE_PICTURE.id to setOf(Square(1, 1), Square(2, 2))),
     xp = Xp.of(450),
 )
+
+/** A state holding something of every kind it keeps. */
+val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR))
+
+/** That state as the first golden save held it, when a creature kept no pregen. */
+val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))

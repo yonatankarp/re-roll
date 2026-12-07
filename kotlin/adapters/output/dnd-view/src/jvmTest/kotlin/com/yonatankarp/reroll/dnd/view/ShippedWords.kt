@@ -65,6 +65,7 @@ val SHIPPED_NAMES = mapOf(
     "srd52:spell/magic-missile" to "Magic Missile",
     "srd52:spell/ray-of-frost" to "Ray of Frost",
     "srd52:spell/sacred-flame" to "Sacred Flame",
+    "srd52:spell/shield" to "Shield",
     "srd52:spell/shield-of-faith" to "Shield of Faith",
     "srd52:spell/sleep" to "Sleep",
 )

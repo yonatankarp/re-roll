@@ -572,6 +572,7 @@ flowchart BT
             package_dnd_state --> package_dnd_progression
             package_dnd_state --> package_dnd_rest
             package_dnd_state --> package_dnd_shop
+            package_dnd_state --> package_dnd_spellcasting
             package_dnd_state --> package_dnd_treasure
             package_dnd_system --> package_dnd_ability
             package_dnd_system --> package_dnd_action
@@ -1267,8 +1268,8 @@ dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, 
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
              dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
-             dnd.progression, dnd.rest, dnd.shop, dnd.treasure, kernel.actor, kernel.content, kernel.encounter,
-             kernel.event, kernel.system
+             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor, kernel.content,
+             kernel.encounter, kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
               dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid,
               dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
@@ -1280,7 +1281,7 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
                    dnd.feature, dnd.formula, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words, kernel.actor,
                    kernel.decision, run.turn
-dnd.view.line -> dnd.state, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
+dnd.view.line -> dnd.state, dnd.system, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
 dnd.view.sheet -> application.port.input.shown, dnd.character, dnd.state, dnd.system, dnd.view.words, kernel.actor
 dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.fog, dnd.state, dnd.system,
                   dnd.treasure, kernel.actor, kernel.content

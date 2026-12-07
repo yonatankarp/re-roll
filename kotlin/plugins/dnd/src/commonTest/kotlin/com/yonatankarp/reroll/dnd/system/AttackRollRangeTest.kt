@@ -19,9 +19,9 @@ private fun theFighterShooting(vararg others: Pair<Actor, Square>, faces: List<I
     PLAYER, SHORTBOW, GOBLIN, *faces.toIntArray(),
 )
 
-private val A_PLAIN_MISS = Attacked(listOf(reported(PLAYER, 10, 13, GOBLIN, 15, A_MISS)), listOf(10))
+private val A_PLAIN_MISS = Attacked(listOf(reported(PLAYER, SHORTBOW, 10, 13, GOBLIN, 15, A_MISS)), listOf(10))
 
-private val A_HAMPERED_MISS = Attacked(listOf(reported(PLAYER, 3, 6, GOBLIN, 15, A_MISS)), listOf(15, 3))
+private val A_HAMPERED_MISS = Attacked(listOf(reported(PLAYER, SHORTBOW, 3, 6, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
 class AttackRollRangeTest {
     @Test
@@ -164,7 +164,7 @@ class AttackRollRangeTest {
     fun `the goblin's shortbow at the fighter beside it has disadvantage`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 3, 7, PLAYER, 19, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 3, 7, PLAYER, 19, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 15, 3)
@@ -179,7 +179,7 @@ class AttackRollRangeTest {
         val fight = anArena(
             aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 10), anAlly() to Square(6, 5),
         )
-        val expected = Attacked(listOf(reported(GOBLIN, 3, 7, PLAYER, 19, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 3, 7, PLAYER, 19, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 15, 3)
@@ -194,7 +194,7 @@ class AttackRollRangeTest {
         val fight = anArena(
             aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 10), aGoblin(GOBLIN_2, hp = 0) to Square(6, 4),
         )
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT)), listOf(15))
+        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 15, 19, PLAYER, 19, A_HIT)), listOf(15))
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 15)
@@ -207,7 +207,7 @@ class AttackRollRangeTest {
     fun `a stat block's shortbow has no long range, so 80 feet off it has no edge`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 20))
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT)), listOf(15))
+        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 15, 19, PLAYER, 19, A_HIT)), listOf(15))
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 15)
@@ -220,7 +220,7 @@ class AttackRollRangeTest {
     fun `a spell attack at a goblin beside the caster has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, CAST_FIRE_BOLT, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, CAST_FIRE_BOLT, GOBLIN, 15, 3)
@@ -233,7 +233,7 @@ class AttackRollRangeTest {
     fun `a dagger thrown at a goblin beside the thrower has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, THROWN_DAGGER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, THROWN_DAGGER, GOBLIN, 15, 3)
@@ -272,7 +272,7 @@ class AttackRollRangeTest {
     fun `a dagger thrown 25 feet, past its normal range of 20, has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 9), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, THROWN_DAGGER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, THROWN_DAGGER, GOBLIN, 15, 3)
@@ -285,7 +285,7 @@ class AttackRollRangeTest {
     fun `a spell attack 120 feet off has no long range to hamper it`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 28), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, CAST_FIRE_BOLT, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, CAST_FIRE_BOLT, GOBLIN, 10)

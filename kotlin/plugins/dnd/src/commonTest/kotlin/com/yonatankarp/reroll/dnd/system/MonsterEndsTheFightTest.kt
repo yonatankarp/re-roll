@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -55,8 +56,8 @@ class MonsterEndsTheFightTest {
         // Given: on run-1 the goblin rolls a 20 and its doubled scimitar dice deal 9
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Action)),
-            reported(GOBLIN, 20, 24, PLAYER, 12, A_CRITICAL_HIT),
-            damagedBy(PLAYER, 9, critical = true),
+            reported(GOBLIN, SCIMITAR, 20, 24, PLAYER, 12, A_CRITICAL_HIT),
+            damagedBy(PLAYER, 9, DamageType.Slashing, critical = true),
             downed(PLAYER),
             Occurrence.Told(NarrativeEvent.EncounterEnded(A_FIGHT, Encounter.Outcome.Defeat)),
             Occurrence.Own(DndEvent.CombatEnded),

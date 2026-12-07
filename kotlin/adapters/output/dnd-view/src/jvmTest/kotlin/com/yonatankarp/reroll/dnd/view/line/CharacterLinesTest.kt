@@ -38,7 +38,7 @@ class CharacterLinesTest {
     @Test
     fun `choosing the fighter pregen names its hero and what it is`() {
         // Given
-        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, SRD_FIGHTER.equipment, 12)
+        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, SRD_FIGHTER.equipment, 12, SRD_FIGHTER.id)
         val expected = "You are playing Hollis Brand, a Human Fighter."
 
         // When
@@ -207,10 +207,10 @@ class CharacterLinesTest {
     }
 
     @Test
-    fun `a pregen grown to its third level is still its hero`() {
+    fun `a hero saved before its pregen was kept and grown to its third level is still the pregens hero`() {
         // Given
         val gained = NarrativeEvent.LevelGained(ActorId.PLAYER)
-        val third = HOLLIS_CHOSEN.withHollis(build = fighterPregen(3).built())
+        val third = HOLLIS_CHOSEN.withHollis(build = fighterPregen(3).built(), pregen = null)
         val expected = "Hollis Brand reaches level 3, with 12 HP."
 
         // When
@@ -248,7 +248,7 @@ class CharacterLinesTest {
     @Test
     fun `choosing the last pregen names its hero`() {
         // Given
-        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_WIZARD.build, SRD_WIZARD.equipment, 6)
+        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_WIZARD.build, SRD_WIZARD.equipment, 6, SRD_WIZARD.id)
         val expected = "You are playing Corin Vale, a Human Wizard."
 
         // When

@@ -1,11 +1,15 @@
 package com.yonatankarp.reroll.dnd.view.line
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
+import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
 import com.yonatankarp.reroll.dnd.view.told
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -18,6 +22,11 @@ import kotlin.test.assertNull
 // and Goblin Warrior 2.
 
 private val ROADSIDE = Encounter.Id("roadside")
+
+/** A goblin warrior's Shortbow, the second of its stat block's actions. */
+private val GOBLIN_SHORTBOW = KnownAction.Id.Printed(1)
+
+private fun withSkill(skill: Skill) = DndEvent.RollReported.Against.Check.Made.WithSkill(skill)
 
 class FightLinesTest {
     @Test
@@ -117,7 +126,7 @@ class FightLinesTest {
     }
 
     @Test
-    fun `the hero hitting a goblin is told with the roll and its armour class`() {
+    fun `an attack saved before its weapon was kept is told as an attack, with the roll and the armour class`() {
         // Given
         val hit = AttackOutcome.Hit(critical = false)
         val roll = DndEvent.RollReported(
@@ -133,13 +142,13 @@ class FightLinesTest {
     }
 
     @Test
-    fun `a goblin missing the hero is told as a miss`() {
+    fun `a goblin missing the hero with its shortbow is told as a miss`() {
         // Given
         val roll = DndEvent.RollReported(
-            ROADSIDE_GOBLIN_1, D20Face.of(3), 7,
-            DndEvent.RollReported.Against.Attack(ActorId.PLAYER, 19, AttackOutcome.Miss),
+            ROADSIDE_GOBLIN_2, D20Face.of(15), 19,
+            DndEvent.RollReported.Against.Attack(ActorId.PLAYER, 21, AttackOutcome.Miss, GOBLIN_SHORTBOW),
         )
-        val expected = "Goblin Warrior 1 attacks Hollis Brand: rolled 3, total 7 against AC 19, miss."
+        val expected = "Goblin Warrior 2 uses Shortbow on Hollis Brand: rolled 15, total 19 against AC 21, miss."
 
         // When
         val actual = told(roll)
@@ -149,10 +158,12 @@ class FightLinesTest {
     }
 
     @Test
-    fun `a check that succeeds is told with its dc`() {
+    fun `a check that succeeds is told with its skill and its dc`() {
         // Given
-        val roll = DndEvent.RollReported(ActorId.PLAYER, D20Face.of(14), 16, DndEvent.RollReported.Against.Check(Dc.of(12)))
-        val expected = "Check: rolled 14, total 16 against DC 12, success."
+        val roll = DndEvent.RollReported(
+            ActorId.PLAYER, D20Face.of(14), 16, DndEvent.RollReported.Against.Check(Dc.of(12), withSkill(Skill.Perception)),
+        )
+        val expected = "Perception check: rolled 14, total 16 against DC 12, success."
 
         // When
         val actual = told(roll)
@@ -164,8 +175,23 @@ class FightLinesTest {
     @Test
     fun `a check that fails is told as a failure`() {
         // Given
-        val roll = DndEvent.RollReported(ActorId.PLAYER, D20Face.of(4), 9, DndEvent.RollReported.Against.Check(Dc.of(13)))
-        val expected = "Check: rolled 4, total 9 against DC 13, failure."
+        val roll = DndEvent.RollReported(
+            ActorId.PLAYER, D20Face.of(4), 9, DndEvent.RollReported.Against.Check(Dc.of(13), withSkill(Skill.Athletics)),
+        )
+        val expected = "Athletics check: rolled 4, total 9 against DC 13, failure."
+
+        // When
+        val actual = told(roll)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check saved before its skill was kept is told as a check`() {
+        // Given
+        val roll = DndEvent.RollReported(ActorId.PLAYER, D20Face.of(14), 16, DndEvent.RollReported.Against.Check(Dc.of(12)))
+        val expected = "Check: rolled 14, total 16 against DC 12, success."
 
         // When
         val actual = told(roll)
@@ -190,12 +216,12 @@ class FightLinesTest {
     }
 
     @Test
-    fun `damage taken is told with its amount`() {
+    fun `damage taken is told with its amount and its type`() {
         // Given
-        val expected = "Goblin Warrior 1 takes 3 damage."
+        val expected = "Goblin Warrior 1 takes 3 slashing damage."
 
         // When
-        val actual = told(DndEvent.Damaged(ROADSIDE_GOBLIN_1, 3, critical = false, massive = false))
+        val actual = told(DndEvent.Damaged(ROADSIDE_GOBLIN_1, 3, critical = false, massive = false, DamageType.Slashing))
 
         // Then
         assertEquals(expected, actual)
@@ -204,10 +230,22 @@ class FightLinesTest {
     @Test
     fun `damage from a critical hit says so`() {
         // Given
-        val expected = "Goblin Warrior 1 takes 7 damage from a critical hit."
+        val expected = "Goblin Warrior 1 takes 9 piercing damage from a critical hit."
 
         // When
-        val actual = told(DndEvent.Damaged(ROADSIDE_GOBLIN_1, 7, critical = true, massive = false))
+        val actual = told(DndEvent.Damaged(ROADSIDE_GOBLIN_1, 9, critical = true, massive = false, DamageType.Piercing))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage saved before its type was kept is told with its amount alone`() {
+        // Given
+        val expected = "Goblin Warrior 1 takes 3 damage."
+
+        // When
+        val actual = told(DndEvent.Damaged(ROADSIDE_GOBLIN_1, 3, critical = false, massive = false))
 
         // Then
         assertEquals(expected, actual)

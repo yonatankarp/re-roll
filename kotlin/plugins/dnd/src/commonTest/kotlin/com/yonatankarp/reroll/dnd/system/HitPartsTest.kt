@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
 import com.yonatankarp.reroll.dnd.ability.Skill.Insight
@@ -47,7 +48,10 @@ class HitPartsTest {
     @Test
     fun `a goblin's d4 with advantage goes with the first part only`() {
         // Given: 2 on the d4 and 4 on the d6 make 8 Slashing, then 3 Poison
-        val expected = Dealt(listOf(damagedBy(PLAYER, 8), damagedBy(PLAYER, 3)), listOf(2, 4, 3))
+        val expected = Dealt(
+            listOf(damagedBy(PLAYER, 8, DamageType.Slashing), damagedBy(PLAYER, 3, DamageType.Poison)),
+            listOf(2, 4, 3),
+        )
 
         // When
         val actual = dealtIn(aMadeUpGoblinOnTheFighter("two-part"), GOBLIN, SCIMITAR, PLAYER, 2, 4, 3, edge = Edge.Advantage)
@@ -60,7 +64,11 @@ class HitPartsTest {
     fun `a critical hit with advantage rolls every part's dice twice, the d4s first`() {
         // Given: the fighter at 30 takes 2 + 1 + 4 + 3 + 2 Slashing and 2 + 1 Poison
         val expected = Dealt(
-            listOf(damagedBy(PLAYER, 12, critical = true), damagedBy(PLAYER, 3, critical = true)), listOf(2, 1, 4, 3, 2, 1),
+            listOf(
+                damagedBy(PLAYER, 12, DamageType.Slashing, critical = true),
+                damagedBy(PLAYER, 3, DamageType.Poison, critical = true),
+            ),
+            listOf(2, 1, 4, 3, 2, 1),
         )
 
         // When
@@ -76,7 +84,7 @@ class HitPartsTest {
     @Test
     fun `two parts of one type are dealt at once`() {
         // Given
-        val expected = Dealt(listOf(damagedBy(PLAYER, 9)), listOf(4, 3))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 9, DamageType.Slashing)), listOf(4, 3))
 
         // When
         val actual = dealtIn(aMadeUpGoblinOnTheFighter("same-type"), GOBLIN, SCIMITAR, PLAYER, 4, 3)
@@ -88,7 +96,7 @@ class HitPartsTest {
     @Test
     fun `parts rolling below 0 count as 0, so only the poison hurts`() {
         // Given: 1 - 3 and 3 - 3 Slashing, then 2 Poison
-        val expected = Dealt(listOf(damagedBy(PLAYER, 2)), listOf(1, 3, 2))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 2, DamageType.Poison)), listOf(1, 3, 2))
 
         // When
         val actual = dealtIn(aMadeUpGoblinOnTheFighter("weak"), GOBLIN, SCIMITAR, PLAYER, 1, 3, 2)
@@ -100,7 +108,8 @@ class HitPartsTest {
     @Test
     fun `a part below 0 takes nothing from another of its type`() {
         // Given: 1 - 3 counts as 0 and 4 - 3 is 1 Slashing, then 2 Poison
-        val expected = Dealt(listOf(damagedBy(PLAYER, 1), damagedBy(PLAYER, 2)), listOf(1, 4, 2))
+        val expected =
+            Dealt(listOf(damagedBy(PLAYER, 1, DamageType.Slashing), damagedBy(PLAYER, 2, DamageType.Poison)), listOf(1, 4, 2))
 
         // When
         val actual = dealtIn(aMadeUpGoblinOnTheFighter("weak"), GOBLIN, SCIMITAR, PLAYER, 1, 4, 2)
@@ -112,7 +121,8 @@ class HitPartsTest {
     @Test
     fun `parts at 1 each are added before they are dealt`() {
         // Given: 4 - 3 and 4 - 3 Slashing, then 2 Poison
-        val expected = Dealt(listOf(damagedBy(PLAYER, 2), damagedBy(PLAYER, 2)), listOf(4, 4, 2))
+        val expected =
+            Dealt(listOf(damagedBy(PLAYER, 2, DamageType.Slashing), damagedBy(PLAYER, 2, DamageType.Poison)), listOf(4, 4, 2))
 
         // When
         val actual = dealtIn(aMadeUpGoblinOnTheFighter("weak"), GOBLIN, SCIMITAR, PLAYER, 4, 4, 2)
@@ -126,7 +136,7 @@ class HitPartsTest {
         // Given: 7 is 6
         val stone = aGoblin(effects = listOf(given(Condition.Petrified, by = GOBLIN)), statBlock = testMonster("slash-vulnerable"))
         val fight = anArena(thePlayer(SRD_FIGHTER).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK)) to Square(5, 5), stone to Square(5, 4))
-        val expected = Dealt(listOf(damagedBy(GOBLIN, 6)), listOf(4))
+        val expected = Dealt(listOf(damagedBy(GOBLIN, 6, DamageType.Slashing)), listOf(4))
 
         // When
         val actual = dealtIn(fight, PLAYER, LONGSWORD, GOBLIN, 4)
@@ -139,7 +149,7 @@ class HitPartsTest {
     fun `savage attacker never rolls a spell twice`() {
         // Given
         val fight = anArena(thePlayer(A_FIGHTER_KNOWING_FIRE_BOLT) to Square(5, 10), aGoblin(hp = 30) to Square(5, 4))
-        val expected = Dealt(listOf(damagedBy(GOBLIN, 7)), listOf(7))
+        val expected = Dealt(listOf(damagedBy(GOBLIN, 7, DamageType.Fire)), listOf(7))
 
         // When
         val actual = dealtIn(fight, PLAYER, CAST_FIRE_BOLT, GOBLIN, 7)

@@ -23,7 +23,7 @@ private fun theShot(rows: List<String>, vararg others: Pair<Actor, Square>, face
 )
 
 private fun aShotAt(armorClass: Int, natural: Int) =
-    Attacked(listOf(reported(PLAYER, natural, natural + 3, GOBLIN, armorClass, A_MISS)), listOf(natural))
+    Attacked(listOf(reported(PLAYER, SHORTBOW, natural, natural + 3, GOBLIN, armorClass, A_MISS)), listOf(natural))
 
 class AttackRollCoverTest {
     @Test
@@ -167,7 +167,7 @@ class AttackRollCoverTest {
         // Given
         val around = FIELD.marked('h', Square(4, 4), Square(6, 4), Square(4, 5), Square(6, 5))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4), terrain = terrainOf(around))
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10)
@@ -181,7 +181,7 @@ class AttackRollCoverTest {
         // Given
         val corners = FIELD.marked('#', Square(5, 4), Square(6, 5))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(6, 4), terrain = terrainOf(corners))
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10)

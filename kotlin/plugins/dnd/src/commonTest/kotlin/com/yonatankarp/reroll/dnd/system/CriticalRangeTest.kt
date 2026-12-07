@@ -32,7 +32,7 @@ class CriticalRangeTest {
     @Test
     fun `an 18 is a critical hit when the widest range comes last`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 18, 23, GOBLIN, 30, A_CRITICAL_HIT)), listOf(18))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 18, 23, GOBLIN, 30, A_CRITICAL_HIT)), listOf(18))
 
         // When
         val actual = atTheIronclad(theFighterWith(A_KEEN_SUBCLASS)).longswordAtTheIronclad(18)
@@ -44,7 +44,7 @@ class CriticalRangeTest {
     @Test
     fun `an 18 is a critical hit when the widest range comes first`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 18, 23, GOBLIN, 30, A_CRITICAL_HIT)), listOf(18))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 18, 23, GOBLIN, 30, A_CRITICAL_HIT)), listOf(18))
 
         // When
         val actual = atTheIronclad(theFighterWith(A_KEEN_FIRST_SUBCLASS)).longswordAtTheIronclad(18)
@@ -56,7 +56,7 @@ class CriticalRangeTest {
     @Test
     fun `a 17 below every range misses`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 17, 22, GOBLIN, 30, A_MISS)), listOf(17))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 17, 22, GOBLIN, 30, A_MISS)), listOf(17))
 
         // When
         val actual = atTheIronclad(theFighterWith(A_KEEN_SUBCLASS)).longswordAtTheIronclad(17)
@@ -68,7 +68,7 @@ class CriticalRangeTest {
     @Test
     fun `at fighter level 5 the subclass's third range makes a 17 a critical hit`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 17, 23, GOBLIN, 30, A_CRITICAL_HIT)), listOf(17))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 17, 23, GOBLIN, 30, A_CRITICAL_HIT)), listOf(17))
 
         // When
         val actual = atTheIronclad(theFighterWith(A_KEEN_SUBCLASS, fighterLevels = 5)).longswordAtTheIronclad(17)
@@ -80,7 +80,7 @@ class CriticalRangeTest {
     @Test
     fun `a fighter 3 and rogue 2 has only its fighter levels' ranges, so a 17 misses`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 17, 23, GOBLIN, 30, A_MISS)), listOf(17))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 17, 23, GOBLIN, 30, A_MISS)), listOf(17))
 
         // When
         val actual =

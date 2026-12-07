@@ -1,17 +1,22 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made as CheckMade
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -24,8 +29,8 @@ private val PLAYER = ActorId.PLAYER
 
 private val HOLD_PERSON = EVERY_EFFECT.first()
 
-/** Every D&D event, in the order they are declared. */
-val EVERY_EVENT: List<DndEvent> = listOf(
+/** Every D&D event, in the order they are declared, as the first golden save held them. */
+val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
     DndEvent.Damaged(PLAYER, 9, critical = true, massive = false),
     DndEvent.Healed(PLAYER, 4),
     DndEvent.TempHpGained(PLAYER, 3),
@@ -81,3 +86,38 @@ val EVERY_EVENT: List<DndEvent> = listOf(
         THE_ROGUE, D20Face.of(20), 26, DndEvent.RollReported.Against.Attack(THE_GOBLIN, 15, AttackOutcome.Hit(critical = true)),
     ),
 )
+
+/**
+ * The events with what they have kept since the first golden save: damage's type, the spell a Reaction cast, the
+ * pregen chosen, what a check was made with and for, and the action an attack was made with.
+ */
+val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
+    DndEvent.Damaged(PLAYER, 9, critical = true, massive = false, type = DamageType.Necrotic),
+    DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction, SHIELD.id),
+    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(12), 15, DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithSkill(Skill.Perception)),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(9), 8, DndEvent.RollReported.Against.Check(Dc.of(10), CheckMade.OfAbility(Ability.Strength)),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(7), 9, DndEvent.RollReported.Against.Check(Dc.of(13), CheckMade.ToEscape(Skill.Acrobatics)),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(14), 16, DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.ToStudy(Skill.Arcana, THE_GOBLIN)),
+    ),
+    DndEvent.RollReported(
+        THE_GOBLIN, D20Face.of(1), 5, DndEvent.RollReported.Against.Attack(PLAYER, 18, AttackOutcome.Miss, KnownAction.Id.Printed(1)),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(11), 16,
+        DndEvent.RollReported.Against.Attack(
+            THE_GOBLIN, 15, AttackOutcome.Hit(critical = false), KnownAction.Id.Cast(GUIDING_BOLT.id),
+        ),
+    ),
+)
+
+/** Every D&D event, in the order they are declared, then each with what it has kept since the first golden save. */
+val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE
+

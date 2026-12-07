@@ -24,7 +24,7 @@ class CheckEdgeTest {
         // Given
         val poisoned = theFighter(Condition.Poisoned)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 2, total = 5, dc = 12), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 2, total = 5), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(poisoned, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-0")
@@ -38,7 +38,7 @@ class CheckEdgeTest {
         // Given
         val frightened = theFighter(Condition.Frightened)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 2, total = 5, dc = 12), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 2, total = 5), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(frightened, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-0")
@@ -52,7 +52,7 @@ class CheckEdgeTest {
         // Given
         val both = theFighter(Condition.Poisoned, Condition.Frightened)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 2, total = 5, dc = 12), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 2, total = 5), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(both, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-0")
@@ -66,7 +66,7 @@ class CheckEdgeTest {
         // Given
         val poisoned = theFighter(Condition.Poisoned)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 4, total = 7, dc = 12), GM_OPPORTUNITY), listOf(d20(4), d20(15)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 4, total = 7), GM_OPPORTUNITY), listOf(d20(4), d20(15)))
 
         // When
         val actual = checkedOn(poisoned, PERCEPTION_TO_SPOT_THE_AMBUSH, 4, 15)
@@ -79,7 +79,7 @@ class CheckEdgeTest {
     fun `a prone character rolls its check as usual`() {
         // Given
         val prone = theFighter(Condition.Prone)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 19, total = 22, dc = 12)), listOf(d20(19)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 19, total = 22)), listOf(d20(19)))
 
         // When
         val actual = checked(prone, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-0")
@@ -92,7 +92,7 @@ class CheckEdgeTest {
     fun `a blinded character rolls its check as usual`() {
         // Given
         val blinded = theFighter(Condition.Blinded)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 19, total = 22, dc = 12)), listOf(d20(19)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 19, total = 22)), listOf(d20(19)))
 
         // When
         val actual = checked(blinded, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-0")
@@ -105,7 +105,7 @@ class CheckEdgeTest {
     fun `a level of exhaustion takes 2 off the check`() {
         // Given
         val tired = theFighter(exhaustion = 1)
-        val expected = Checked(FAILURE, listOf(rolled(natural = 6, total = 7, dc = 12), GM_OPPORTUNITY), listOf(d20(6)))
+        val expected = Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 6, total = 7), GM_OPPORTUNITY), listOf(d20(6)))
 
         // When
         val actual = checked(tired, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-2")
@@ -118,7 +118,7 @@ class CheckEdgeTest {
     fun `two levels of exhaustion take 4 off the check`() {
         // Given
         val tired = theFighter(exhaustion = 2)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 19, total = 18, dc = 12)), listOf(d20(19)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 19, total = 18)), listOf(d20(19)))
 
         // When
         val actual = checked(tired, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-0")
@@ -132,7 +132,7 @@ class CheckEdgeTest {
         // Given
         val spent = theFighter(exhaustion = 5)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 6, total = -1, dc = 12), GM_OPPORTUNITY), listOf(d20(6)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 6, total = -1), GM_OPPORTUNITY), listOf(d20(6)))
 
         // When
         val actual = checked(spent, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-2")
@@ -145,7 +145,7 @@ class CheckEdgeTest {
     fun `a poisoned and exhausted character keeps the lower d20 and takes 2 off it`() {
         // Given
         val poorly = theFighter(Condition.Poisoned, exhaustion = 1)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 12, total = 13, dc = 12)), listOf(d20(19), d20(12)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 12, total = 13)), listOf(d20(19), d20(12)))
 
         // When
         val actual = checked(poorly, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-1")

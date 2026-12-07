@@ -5312,14 +5312,68 @@ enjoying the story."; "The book's monsters as written. A fight far beyond your p
 winnable."; "Your party takes half as much damage again, softened only in a fight it couldn't hope to win."), Story's
 undo, and the variant rules the old setup listed after it.
 
+Deviations (D29d3 as built, the event fields and ids the view needs):
+- New fields, each optional and null by default, so a save written before reads as it was: `Damaged.type`,
+  `BudgetSpent.spell` (the spell a Reaction was taken to cast on its own: Shield, from `Wards`; an Opportunity Attack's
+  Reaction names none, as in the old game), `CharacterChosen.pregen` (null for a hero built on the sheet),
+  `RollReported.Against.Check.made` (`Made`: `WithSkill`, `OfAbility`, `ToEscape`, and `ToStudy` with the foe) and
+  `RollReported.Against.Attack.action` (the `KnownAction.Id`). `Actor.pregen` is folded from `CharacterChosen` and stored
+  with the actor; a pregen id the content does not hold leaves the save unreadable there. `AimArea.Aim` holds the
+  creatures caught (`caught`, ids) in place of the rules' phrase, and the rules' own option label is built from them.
+- The old game labelled rolls with strings; the rules keep ids and closed sets and the view words them: "<Skill> check",
+  "Escape (<Skill>) check", a study that succeeds "<Skill> (<foe>: AC <n>) check", and an attack "<attacker> uses <the
+  weapon, the spell, the stat block's action, Throw <weapon>, Unarmed Strike> on <target>". `Names.actionOf`, moved
+  from `TurnWords`, names an action for both the turn's options and the roll's line. A Reaction cast on its own reads
+  "<name> uses Shield.", and damage "takes 3 slashing damage".
+- `DeathSaveRolled` gets no natural roll: its one emitter passes the natural roll as `counts` (the d20 there never
+  rerolls), so a second field would always equal the first and nothing could read a difference; the line already shows
+  the natural roll. Owed below, for the first feature that changes the die.
+- A game saved before: a check without `made` reads "Check: ...", an attack without `action` "<attacker> attacks
+  <target>", damage without `type` "takes 3 damage", a character with no pregen is named for the pregen its build is or
+  grew from (D29d1's rule), and an aimed area's squares read as catching nobody (the old record kept only the rules'
+  phrase, which is never parsed). The first golden save is kept as `every-dnd-kind-as-first-saved.json` and read by
+  `DndSavedAsJsonTest` as `EVERY_KIND_AS_FIRST_SAVED`; `every-dnd-kind.json` is written anew, the old entries byte for
+  byte as they were and one more of each new field after them (`EVERY_EVENT_TOLD_SINCE`, the cleric's pregen, the
+  caught goblin).
+- Deliberate differences: a plain ability check reads "Strength check" where the old label was the ability's code ("Str
+  check"), and a skill of two words "Sleight of Hand check" where the old one ran it together ("SleightOfHand check"),
+  as D29d1b did for the level-up words.
+- A study's lore names Armor Class only. The old lore also listed the foe's vulnerabilities, resistances and
+  immunities, which no shipped goblin-ambush monster has; reading them needs the rules' damage defences made public for
+  the view. Owed below.
+- Companions: no creature gets a character but by `CharacterChosen`, so the pregen is set there only.
+
+Oracle: `<scratchpad>/d29d3/oracle-dnd-d29d3.ts` (`.out`): seeded goblin-ambush turns told by the old `describe`, with
+each event's raw label, type and natural roll: the pregens' shortbows and the goblins' Shortbow, a thrown dagger, Fire
+Bolt, Ray of Frost, Guiding Bolt, and Study by the fighter and the rogue. `oracle-dnd-d29d3-events.ts` (`.out`): the old
+`describe` of hand-made events whose labels the old rules wrote as literals (Stealth, Perception, Medicine, Escape with
+Athletics and with Acrobatics, a scene's ability check and two-word skill, a failed study, an Unarmed Strike, Shield's
+Reaction and an unlabelled one, a death save, bludgeoning damage). `oracle-dnd-d29d3-pregen.ts` (a character named for
+the name it was chosen under whatever its build) and `oracle-dnd-d29d3-caught.ts` (three caught). `ShownFightLines.kt`
+now holds the old game's lines of D29d1's two fights as the oracle printed them, and the view matches them line for
+line with no substitution. The damage types the rules' own tests now expect are their content's, checked against the
+oracle's fights for the shortbow, the Shortbow, the dagger, Fire Bolt, Ray of Frost and Guiding Bolt.
+
+Tests: in `plugins/dnd`, every test whose expected events hold an attack roll, a check, damage, Shield's Reaction or a
+pregen chosen now expects the new field (the fixtures `reported`, `damagedBy` and `rolled` take it), and 3 new
+(`CharacterChosenTest`, `ActorSamenessTest`). In `dnd-files`, `DndSavedAsJsonTest` reads the first golden save,
+`DamagedDndSaveTest` refuses a pregen the content does not hold, and `EVERY_EVENT_TOLD_SINCE` goes through every round
+trip. In `dnd-view`, `RolledLinesTest` (12), `PregenNamesTest` (2), `AreaChoicesTest` (3), and in `FightLinesTest` and
+`CharacterLinesTest` the old wording kept as a save from before.
+
+Mutation: `<scratchpad>/d29d3/mutate-dnd-d29d3.py` (`mutants.out`), 47 mutants and a control, each run alone against the
+slice's own test classes in the rules, the save and the view. 44 were killed at once, one did not apply and was
+rewritten, then killed, and two lived and are killed by new tests (an actor's equality ignoring its pregen: `two
+creatures chosen as different pregens are not the same`; three caught joined by "and" alone: `a square catching three
+goblins names the last after and`).
+
 Owed by later slices (from D29d1):
 - D29d1b: done, see its Deviations above.
 - D29d1c: done, see its Deviations above. Owed from it: `dnd-files` reads the rules `text` of spell, feature and
   equipment entries, and headless's `LibraryWords.text` answers from it, so the played game shows the small print's text.
-- D29d3: the creatures an aimed area catches (`AimArea.Aim`, from D29d1b), and optional, append-only fields on
-  `RollReported` (what was rolled), `Damaged` (the damage type), `BudgetSpent`
-  (the reaction's name), `CharacterChosen` (the pregen's id) and `DeathSaveRolled` (the natural roll), with their
-  emitters, `EventRecords` and the golden save; the view then words them as the old game did.
+- D29d3: done, see its Deviations above. Owed from it: a study's lore beyond Armor Class (the foe's vulnerabilities,
+  resistances and immunities), which needs the rules' damage defences read by the view; `DeathSaveRolled`'s natural roll,
+  once a feature first turns a death save's d20 into another.
 - D30: build `DndView(rulebook, words)` in the table callback, `ContentWords` answered from the run's content; the
   pregen's `hero` is read (`PregenFile` tells it as not played today). Check the D&D black-box cases' option order.
 

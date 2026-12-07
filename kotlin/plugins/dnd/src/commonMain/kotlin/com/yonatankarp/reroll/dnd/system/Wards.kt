@@ -39,7 +39,7 @@ internal fun Actor.wardedFrom(total: Int, armorClass: Int, critical: Boolean, ru
     } ?: return emptyList()
     val slot = checkNotNull(slotToSpend(spell))
     return listOf(
-        DndEvent.BudgetSpent(id, spell.castingTime.part),
+        DndEvent.BudgetSpent(id, spell.castingTime.part, spell.id),
         DndEvent.ResourceSpent(id, spellSlot(slot), 1),
         DndEvent.EffectAdded(id, wardOf(this, spell, ward)),
     )

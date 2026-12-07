@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -20,8 +21,8 @@ private val PLAYER = ActorId.PLAYER
 private fun DndState.missOf(action: KnownAction.Id, vararg faces: Int) =
     ARENA_RULES.runFrame(DndFrame.ApplyMiss(PLAYER, action, GOBLIN), this, ScriptedDice(faces.toList())).let { it.events to it.next }
 
-private fun dealing(amount: Int) =
-    listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, amount, critical = false, massive = false))) to
+private fun dealing(amount: Int, type: DamageType = DamageType.Fire) =
+    listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, amount, critical = false, massive = false, type = type))) to
         listOf(Next.Run(DndFrame.CheckCombatEnd))
 
 class PotentCantripTest {
@@ -78,7 +79,7 @@ class PotentCantripTest {
     @Test
     fun `ray of frost rolling 7 deals 3`() {
         // Given
-        val expected = dealing(3)
+        val expected = dealing(3, DamageType.Cold)
 
         // When
         val actual = facingAGoblin(anEvoker()).missOf(CAST_RAY_OF_FROST, 7)

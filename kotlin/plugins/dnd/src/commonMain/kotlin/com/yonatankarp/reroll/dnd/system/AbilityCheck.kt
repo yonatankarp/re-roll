@@ -34,6 +34,7 @@ internal fun Actor.rollCheck(
     state: DndState,
     rulebook: Rulebook,
     dice: Dice,
+    made: DndEvent.RollReported.Against.Check.Made = check.made,
 ): RolledCheck {
     val (ability, skill) = when (check) {
         is DndCheck.OfSkill -> check.skill.ability to check.skill
@@ -50,7 +51,7 @@ internal fun Actor.rollCheck(
     val natural = dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural
     val rolled = natural.value + checkBonus(ability, skill, rulebook)
     val rescue = rescued(rolled, check.dc.value, rulebook, dice)
-    val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc))
+    val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))
     return RolledCheck(rescue.spent, report)
 }
 
@@ -85,9 +86,17 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
 /** A check made in a fight: what it gave, its [total], and whether it succeeded. */
 internal class CheckInAFight(val events: List<Occurrence<DndEvent>>, val total: Int, val success: Boolean)
 
-/** [actor]'s [check] in a fight: the roll, then the end of the Help that gave it Advantage, if any. */
-internal fun DndState.checkedInAFight(actor: Actor, check: DndCheck, rulebook: Rulebook, dice: Dice): CheckInAFight {
-    val rolled = actor.rollCheck(check, this, rulebook, dice)
+/**
+ * [actor]'s [check] in a fight, reported as [made]: the roll, then the end of the Help that gave it Advantage, if any.
+ */
+internal fun DndState.checkedInAFight(
+    actor: Actor,
+    check: DndCheck,
+    rulebook: Rulebook,
+    dice: Dice,
+    made: DndEvent.RollReported.Against.Check.Made = check.made,
+): CheckInAFight {
+    val rolled = actor.rollCheck(check, this, rulebook, dice, made)
     val helped = actor.effects.any {
         it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
     }
@@ -136,3 +145,10 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
 private const val EXHAUSTION_PENALTY = 2
 
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)
+
+/** What a check is made with, as its report tells it when nothing more is told. */
+private val DndCheck.made: DndEvent.RollReported.Against.Check.Made
+    get() = when (this) {
+        is DndCheck.OfSkill -> DndEvent.RollReported.Against.Check.Made.WithSkill(skill)
+        is DndCheck.OfAbility -> DndEvent.RollReported.Against.Check.Made.OfAbility(ability)
+    }

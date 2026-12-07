@@ -3,14 +3,12 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** The words for what [actor] can do with its turn at [state], each naming creatures and gear as the player knows them. */
 internal class TurnWords(
-    private val rulebook: Rulebook,
     private val names: Names,
     private val actor: ActorId,
     private val state: DndState,
@@ -63,14 +61,7 @@ internal class TurnWords(
     }
 
     /** What an action is called: its weapon, its spell, the stat block's own action, or a bare hand. */
-    private fun action(id: KnownAction.Id): String = when (id) {
-        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.actions?.getOrNull(id.index)
-            ?.name ?: "an action"
-        is KnownAction.Id.Wielded -> names.nameOf(id.weapon)
-        is KnownAction.Id.Thrown -> "Throw ${names.nameOf(id.weapon)}"
-        KnownAction.Id.UnarmedStrike -> "Unarmed Strike"
-        is KnownAction.Id.Cast -> names.nameOf(id.spell.content)
-    }
+    private fun action(id: KnownAction.Id): String = names.actionOf(actor, id, state)
 
     private fun aimed(aim: TurnChoice.Cast.Aim): String = when (aim) {
         is TurnChoice.Cast.Aim.At -> "${name(aim.target)} (${aim.looks.text})"

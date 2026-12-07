@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.view.words
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.fog.unseenFoe
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -13,7 +15,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 internal class Names(private val rulebook: Rulebook, private val words: ContentWords) {
     /**
      * What [id] is called at [state]: a monster by its stat block's name, numbered when more than one of it is in the
-     * run, in the order they joined; a character by the hero of the pregen it plays; anyone else by its id.
+     * run, in the order they joined; a character by the hero of the pregen it was chosen as, or, in a save from before
+     * that was kept, of the pregen its build is; anyone else by its id.
      */
     fun of(id: ActorId, state: DndState): String {
         val actor = state.actors[id] ?: return id.value
@@ -22,8 +25,12 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
             val same = state.actors.values.filter { it.monster == monster }
             return if (same.size > 1) "$name ${same.indexOf(actor) + 1}" else name
         }
-        return actor.build?.let(::heroOf) ?: id.value
+        return actor.pregen?.let(::heroOf) ?: actor.build?.let(::heroOf) ?: id.value
     }
+
+    /** The hero who plays [pregen], or the pregen's own name when it names none; null when the run has no such pregen. */
+    fun heroOf(pregen: Pregen.Id): String? =
+        rulebook.pregens.find { it.id == pregen }?.let { words.hero(it.id) ?: it.name }
 
     /** Whether [id] is a foe the party does not see now. */
     fun unseen(id: ActorId, state: DndState): Boolean = state.unseenFoe(id, rulebook)
@@ -32,8 +39,17 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
      * The hero who plays [build]: that of the pregen it is, or grew from by taking more levels, or the pregen's own
      * name when it names no hero; null when it is no pregen's.
      */
-    fun heroOf(build: CharacterBuild): String? =
-        rulebook.pregens.find { it.build.grewInto(build) }?.let { words.hero(it.id) ?: it.name }
+    fun heroOf(build: CharacterBuild): String? = rulebook.pregens.find { it.build.grewInto(build) }?.let { heroOf(it.id) }
+
+    /** What [actor]'s action [id] is called at [state]: its weapon, its spell, the stat block's own action, or a bare hand. */
+    fun actionOf(actor: ActorId, id: KnownAction.Id, state: DndState): String = when (id) {
+        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.actions?.getOrNull(id.index)
+            ?.name ?: "an action"
+        is KnownAction.Id.Wielded -> nameOf(id.weapon)
+        is KnownAction.Id.Thrown -> "Throw ${nameOf(id.weapon)}"
+        KnownAction.Id.UnarmedStrike -> "Unarmed Strike"
+        is KnownAction.Id.Cast -> nameOf(id.spell.content)
+    }
 
     /** What [build] is: its species and the class it began in, "Human Fighter". */
     fun kindOf(build: CharacterBuild): String =

@@ -130,10 +130,19 @@ fun checkedOn(state: DndState, check: DndCheck, vararg faces: Int): Checked {
     return Checked(result.outcome, result.events, faces.take(faces.size - dice.left.size).map(::d20))
 }
 
-/** The player's roll as the log keeps it. */
-fun rolled(natural: Int, total: Int, dc: Int): Occurrence<DndEvent> =
+/** The player's roll for [check] as the log keeps it. */
+fun rolled(check: DndCheck, natural: Int, total: Int): Occurrence<DndEvent> {
+    val made = when (check) {
+        is DndCheck.OfSkill -> DndEvent.RollReported.Against.Check.Made.WithSkill(check.skill)
+        is DndCheck.OfAbility -> DndEvent.RollReported.Against.Check.Made.OfAbility(check.ability)
+    }
+    return rolled(made, natural, total, check.dc.value)
+}
+
+/** The player's roll of a check [made] so, against [dc], as the log keeps it. */
+fun rolled(made: DndEvent.RollReported.Against.Check.Made, natural: Int, total: Int, dc: Int): Occurrence<DndEvent> =
     Occurrence.Own(
-        DndEvent.RollReported(ActorId.PLAYER, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc))),
+        DndEvent.RollReported(ActorId.PLAYER, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), made)),
     )
 
 /** A d20 drawn from seeded dice, by the face it showed. */
@@ -156,3 +165,6 @@ fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER) = Actor(
     heroicInspiration = false,
     monster = null,
 )
+
+/** A check with Athletics to escape a grapple, as the log keeps it. */
+val ESCAPED_WITH_ATHLETICS = DndEvent.RollReported.Against.Check.Made.ToEscape(Skill.Athletics)

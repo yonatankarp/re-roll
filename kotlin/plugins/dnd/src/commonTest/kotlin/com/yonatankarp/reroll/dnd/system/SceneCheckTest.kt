@@ -18,7 +18,7 @@ class SceneCheckTest {
     fun `the fighter spots the ambush on exactly the DC`() {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 9, total = 12, dc = 12)), listOf(d20(9)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 9, total = 12)), listOf(d20(9)))
 
         // When
         val actual = checked(fighter, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-6")
@@ -32,7 +32,7 @@ class SceneCheckTest {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 8, total = 11, dc = 12), GM_OPPORTUNITY), listOf(d20(8)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 8, total = 11), GM_OPPORTUNITY), listOf(d20(8)))
 
         // When
         val actual = checked(fighter, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-3")
@@ -45,7 +45,7 @@ class SceneCheckTest {
     fun `the rogue's expertise doubles the proficiency bonus on perception`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 6, total = 12, dc = 12)), listOf(d20(6)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 6, total = 12)), listOf(d20(6)))
 
         // When
         val actual = checked(rogue, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-2")
@@ -58,7 +58,7 @@ class SceneCheckTest {
     fun `the cleric adds its wisdom and proficiency to perception`() {
         // Given
         val cleric = aRunAs(SRD_CLERIC)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 7, total = 12, dc = 12)), listOf(d20(7)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 7, total = 12)), listOf(d20(7)))
 
         // When
         val actual = checked(cleric, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-10")
@@ -72,7 +72,7 @@ class SceneCheckTest {
         // Given
         val wizard = aRunAs(SRD_WIZARD)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 8, total = 11, dc = 12), GM_OPPORTUNITY), listOf(d20(8)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 8, total = 11), GM_OPPORTUNITY), listOf(d20(8)))
 
         // When
         val actual = checked(wizard, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-5")
@@ -85,7 +85,7 @@ class SceneCheckTest {
     fun `the fighter is proficient in athletics from the soldier's background`() {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 8, total = 13, dc = 13)), listOf(d20(8)))
+        val expected = Checked(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 8, total = 13)), listOf(d20(8)))
 
         // When
         val actual = checked(fighter, ATHLETICS_TO_FORCE_THE_DOOR, "check-3")
@@ -99,7 +99,7 @@ class SceneCheckTest {
         // Given
         val rogue = aRunAs(SRD_ROGUE)
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 13, total = 12, dc = 13), GM_OPPORTUNITY), listOf(d20(13)))
+            Checked(FAILURE, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 13, total = 12), GM_OPPORTUNITY), listOf(d20(13)))
 
         // When
         val actual = checked(rogue, ATHLETICS_TO_FORCE_THE_DOOR, "check-14")
@@ -112,7 +112,7 @@ class SceneCheckTest {
     fun `the cleric adds a little strength to athletics`() {
         // Given
         val cleric = aRunAs(SRD_CLERIC)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 13, total = 14, dc = 13)), listOf(d20(13)))
+        val expected = Checked(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 13, total = 14)), listOf(d20(13)))
 
         // When
         val actual = checked(cleric, ATHLETICS_TO_FORCE_THE_DOOR, "check-14")
@@ -125,7 +125,7 @@ class SceneCheckTest {
     fun `the wizard forces the door on exactly the DC`() {
         // Given
         val wizard = aRunAs(SRD_WIZARD)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 14, total = 13, dc = 13)), listOf(d20(14)))
+        val expected = Checked(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 14, total = 13)), listOf(d20(14)))
 
         // When
         val actual = checked(wizard, ATHLETICS_TO_FORCE_THE_DOOR, "check-7")
@@ -138,7 +138,7 @@ class SceneCheckTest {
     fun `the cleric is proficient in persuasion`() {
         // Given
         val cleric = aRunAs(SRD_CLERIC)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 7, total = 10, dc = 10)), listOf(d20(7)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERSUASION_TO_CHARM_THE_PEDDLER, natural = 7, total = 10)), listOf(d20(7)))
 
         // When
         val actual = checked(cleric, PERSUASION_TO_CHARM_THE_PEDDLER, "check-10")
@@ -151,7 +151,7 @@ class SceneCheckTest {
     fun `the fighter persuades with its bare charisma`() {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
-        val expected = Checked(FAILURE, listOf(rolled(natural = 9, total = 9, dc = 10), GM_OPPORTUNITY), listOf(d20(9)))
+        val expected = Checked(FAILURE, listOf(rolled(PERSUASION_TO_CHARM_THE_PEDDLER, natural = 9, total = 9), GM_OPPORTUNITY), listOf(d20(9)))
 
         // When
         val actual = checked(fighter, PERSUASION_TO_CHARM_THE_PEDDLER, "check-6")
@@ -165,7 +165,7 @@ class SceneCheckTest {
         // Given
         val rogue = aRunAs(SRD_ROGUE)
         val dexterity = DndCheck.OfAbility(Ability.Dexterity, Dc.of(10))
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 10, total = 13, dc = 10)), listOf(d20(10)))
+        val expected = Checked(SUCCESS, listOf(rolled(dexterity, natural = 10, total = 13)), listOf(d20(10)))
 
         // When
         val actual = checkedOn(rogue, dexterity, 10)
@@ -180,7 +180,7 @@ class SceneCheckTest {
         val fighter = aRunAs(SRD_FIGHTER)
         val intelligence = DndCheck.OfAbility(Ability.Intelligence, Dc.of(10))
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 10, total = 9, dc = 10), GM_OPPORTUNITY), listOf(d20(10)))
+            Checked(FAILURE, listOf(rolled(intelligence, natural = 10, total = 9), GM_OPPORTUNITY), listOf(d20(10)))
 
         // When
         val actual = checkedOn(fighter, intelligence, 10)
@@ -195,7 +195,7 @@ class SceneCheckTest {
         val fighter = aRunAs(SRD_FIGHTER)
         val hardest = DndCheck.OfSkill(PERCEPTION_TO_SPOT_THE_AMBUSH.skill, Dc.of(30))
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 20, total = 23, dc = 30), GM_OPPORTUNITY), listOf(d20(20)))
+            Checked(FAILURE, listOf(rolled(hardest, natural = 20, total = 23), GM_OPPORTUNITY), listOf(d20(20)))
 
         // When
         val actual = checkedOn(fighter, hardest, 20)
@@ -209,7 +209,7 @@ class SceneCheckTest {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
         val easiest = DndCheck.OfSkill(PERCEPTION_TO_SPOT_THE_AMBUSH.skill, Dc.of(1))
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 1, total = 4, dc = 1)), listOf(d20(1)))
+        val expected = Checked(SUCCESS, listOf(rolled(easiest, natural = 1, total = 4)), listOf(d20(1)))
 
         // When
         val actual = checkedOn(fighter, easiest, 1)
