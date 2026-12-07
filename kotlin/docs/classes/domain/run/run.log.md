@@ -24,10 +24,16 @@ classDiagram
     class `Resumption.Finding` {
         <<sealed interface>>
     }
+    class `Resumption.Finding.AnotherSeed` {
+        <<data object>>
+    }
     class `Resumption.Finding.AnotherSystem` {
         <<data>>
         +playing: PluginId
         +saved: PluginId
+    }
+    class `Resumption.Finding.AnsweredUnasked` {
+        <<data object>>
     }
     class `Resumption.Finding.Damaged` {
         <<data object>>
@@ -62,7 +68,9 @@ classDiagram
         +seed: Seed
         +system: PluginId
     }
+    `Resumption.Finding` <|.. `Resumption.Finding.AnotherSeed`
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`
+    `Resumption.Finding` <|.. `Resumption.Finding.AnsweredUnasked`
     `Resumption.Finding` <|.. `Resumption.Finding.Damaged`
     `Resumption.Finding` <|.. `Resumption.Finding.NoRunStart`
     `Resumption.Finding` <|.. `Resumption.Finding.StartedTwice`

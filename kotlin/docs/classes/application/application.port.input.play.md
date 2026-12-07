@@ -31,7 +31,8 @@ classDiagram
         +saved: PluginId
     }
     class `Loaded.Finding.Unreadable` {
-        <<data object>>
+        <<data>>
+        +flaw: SaveFlaw
     }
     class `Loaded.Finding.Unresumable` {
         <<data>>
@@ -47,8 +48,44 @@ classDiagram
         <<interface>>
         +invoke(session: Session)* Session
     }
+    class `SaveFlaw` {
+        <<sealed interface>>
+        +said: String
+    }
+    class `SaveFlaw.AnotherSystem` {
+        <<data>>
+        +reading: PluginId
+        +said: String
+        +saved: PluginId
+    }
+    class `SaveFlaw.Garbled` {
+        <<data object>>
+        +said: String
+    }
+    class `SaveFlaw.Malformed` {
+        <<data>>
+        +at: String
+        +said: String
+    }
+    class `SaveFlaw.NewerFormat` {
+        <<data>>
+        +said: String
+        +version: Int
+    }
+    class `SaveFlaw.UnknownFormat` {
+        <<data>>
+        +said: String
+        +version: Int
+    }
+    class `SaveFlaw.UnknownKind` {
+        <<data>>
+        +at: String
+        +kind: String
+        +said: String
+    }
     class `SavedText` {
         <<value>>
+        +text: String
     }
     class `Session` {
         <<interface>>
@@ -75,7 +112,14 @@ classDiagram
     `Loaded.Finding` <|.. `Loaded.Finding.Unresumable`
     `Loaded` <|.. `Loaded.Playing`
     `Loaded` <|.. `Loaded.Refused`
+    `SaveFlaw` <|.. `SaveFlaw.AnotherSystem`
+    `SaveFlaw` <|.. `SaveFlaw.Garbled`
+    `SaveFlaw` <|.. `SaveFlaw.Malformed`
+    `SaveFlaw` <|.. `SaveFlaw.NewerFormat`
+    `SaveFlaw` <|.. `SaveFlaw.UnknownFormat`
+    `SaveFlaw` <|.. `SaveFlaw.UnknownKind`
     `Answered.Next` --> `Session` : session
+    `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
 ```

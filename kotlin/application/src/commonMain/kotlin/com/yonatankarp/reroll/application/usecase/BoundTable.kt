@@ -57,7 +57,10 @@ class BoundTable<
      * have. A run taken up again has told nothing yet.
      */
     override fun load(text: SavedText): Loaded {
-        val save = saves.read(text) ?: return Loaded.Refused(listOf(Loaded.Finding.Unreadable))
+        val save = when (val read = saves.read(text)) {
+            is SaveFormat.Read.Saved -> read.save
+            is SaveFormat.Read.Unreadable -> return Loaded.Refused(listOf(Loaded.Finding.Unreadable(read.flaw)))
+        }
         if (save.header.adventure != adventure) {
             return Loaded.Refused(listOf(Loaded.Finding.AnotherAdventure(save.header.adventure, adventure)))
         }

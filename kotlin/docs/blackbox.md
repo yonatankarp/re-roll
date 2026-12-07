@@ -131,8 +131,11 @@ The Kotlin runner (owed: `engine-slices.md` 14.4) does, for each case file:
 
 (Until it is built, `fixtures/system-d6-files`' `BlackBoxTest` plays the d6 cases marked `A` that answer one option at
 a time, by id, number or label, from the d6 packs as they ship, and compares their core screens: the read and the
-play the runner needs are there; the adapter's own work, resolving every command, `act`, the refusal codes and saves,
-is not. `engine-slices.md` section 36.)
+play the runner needs are there; the adapter's own work, resolving every command, `act` and the refusal codes, is
+not. `engine-slices.md` section 36. Its `SaveLoadBlackBoxTest` plays the two `save-load` cases the same way, each save
+and load through `SaveRun` and `LoadRun` with the JSON format and a file store in a fresh folder, a load at a table
+the packs open anew, and compares their core screens and the `noSuchSave` refusal; a save, and a load refused, show
+the run as it stood with nothing told. `engine-slices.md` section 37.)
 
 1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
    until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).

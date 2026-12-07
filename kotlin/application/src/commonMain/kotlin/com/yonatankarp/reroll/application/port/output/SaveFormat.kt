@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.output
 
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.event.SystemEvent
@@ -13,6 +14,27 @@ interface SaveFormat<S : SystemState, F : SystemFrame, R : Resume<F>, E : System
     /** [save], written as text. */
     fun write(save: Save<S, F, R, E, V>): SavedText
 
-    /** The save [text] holds, as it was written; none when the text cannot be read as one. */
-    fun read(text: SavedText): Save<S, F, R, E, V>?
+    /** The save [text] holds, as it was written, or why the text cannot be read as one. */
+    fun read(text: SavedText): Read<S, F, R, E, V>
+
+    /** What reading a text as a save gave. */
+    sealed interface Read<
+        out S : SystemState,
+        out F : SystemFrame,
+        out R : Resume<F>,
+        out E : SystemEffect,
+        out V : SystemEvent,
+        > {
+        /** The text holds [save]. */
+        data class Saved<
+            out S : SystemState,
+            out F : SystemFrame,
+            out R : Resume<F>,
+            out E : SystemEffect,
+            out V : SystemEvent,
+            >(val save: Save<S, F, R, E, V>) : Read<S, F, R, E, V>
+
+        /** The text cannot be read as a save, for [flaw]. */
+        data class Unreadable(val flaw: SaveFlaw) : Read<Nothing, Nothing, Nothing, Nothing, Nothing>
+    }
 }

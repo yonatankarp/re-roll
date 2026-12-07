@@ -5,10 +5,15 @@ import kotlin.io.path.readText
 
 /**
  * A black-box case recorded from the d6 packs: the [adventure] and the [seed] a run of it starts from, and each step:
- * the answer given, as an option id, label or number, and the screen it led to. The first step is the start, which
- * answers nothing.
+ * the command given, an answer as an option id, label or number, or a save or load by name, the screen it led to,
+ * and the refusal it met, if any, in the [refusals]. The first step is the start, which answers nothing.
  */
-internal class Recorded(val adventure: String, val seed: String, val steps: List<Pair<Any?, Screen>>) {
+internal class Recorded(
+    val adventure: String,
+    val seed: String,
+    val steps: List<Pair<Any?, Screen>>,
+    val refusals: List<String?>,
+) {
     /** Each answer, as the id of the option it names on the screen before it. */
     val answers: List<String>
         get() = steps.zipWithNext { (_, before), (command, _) -> before.optionFor(command) }
@@ -24,13 +29,14 @@ internal class Recorded(val adventure: String, val seed: String, val steps: List
                 adventure,
                 steps.first().at("command").at("start").at("seed").text(),
                 steps.map { it.at("command") to it.at("screen").screen() },
+                steps.map { it.at("refused").textOrNull() },
             )
         }
     }
 }
 
 // The option a command names on this screen: its number counted from 1, its id, or its label in any case.
-private fun Screen.optionFor(command: Any?): String = when (command) {
+internal fun Screen.optionFor(command: Any?): String = when (command) {
     is Int -> choices[command - 1].first
     is String -> choices.find { it.first == command }?.first
         ?: choices.single { it.second.equals(command, ignoreCase = true) }.first

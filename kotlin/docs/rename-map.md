@@ -1221,3 +1221,43 @@ Made after slice 27.
 Test sources, `adapters/output/content-yaml`'s `jvmTest`, package `yaml.run`: `Sources.kt` gains `aTale` (from
 `RefusedChoiceTest`) and `manifest`'s `version`; new `RefusedSystemsTest` (the ring and the systems, from
 `RefusedChoiceTest`'s table).
+
+## Slice 28
+
+What slice 28 (the save format and the file store, with d6's JSON, slice 29 taken whole) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `StoryState`'s parts (`visits`, `flags`, `clocks`, `attitudes`, `resources`, `revealed`, `fired`), private | public, each read only; a factory `StoryState(scene, visits, …, ended)` builds one from its parts, each a copy, and refuses a visit count or a clock below 1 and a resource below 0 |
+| `StoryFrame.ResolveChoice(scene, answer)`, an internal constructor | public: one read from a save says what was answered then |
+| `Seed`, built only from text that is not empty | gains `Seed.parse(text)`, none for empty text, and `Seed.playDice` (internal), where a run started from it begins to roll |
+| `Game.resume` | also refuses `Resumption.Finding.AnotherSeed` (the run starts at other play dice than the seed gives) and `AnsweredUnasked` (an answer names another decision than the one waiting); folds the log once, and only when nothing else is wrong |
+| `SaveFormat.read(text): Save?` | `read(text): SaveFormat.Read`, `Saved(save)` or `Unreadable(flaw)` |
+| `Loaded.Finding.Unreadable`, an object | `Loaded.Finding.Unreadable(flaw: SaveFlaw)` |
+| `SavedText`'s text, private | `SavedText(text)`, public, so a format writes one and a store keeps it |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `loadSave`'s refusals (`engine/run/save.ts`): not JSON, an unknown format version, another system, `Invalid save file`, `Invalid event in save` | `sealed interface SaveFlaw` (`application.port.input.play`): `Garbled`, `NewerFormat(version)`, `UnknownFormat(version)`, `AnotherSystem(saved, reading)`, `Malformed(at)`, `UnknownKind(at, kind)`, each with `said` |
+| `SaveFileSchema`, `createSave`, the JSON half of `loadSave` | `class JsonSaveFormat<S, F, R, E, V>(system: SystemJson<…>) : SaveFormat<…>` (`json.save`, new module `adapters/output/save-json`), with `RunJson`, `StoryJson`, `ToldJson` and `OwnKinds` (internal) |
+| a system's `kinds` and `assertNamespaced` (`engine/kernel/system.ts`) | `interface SystemJson<S, F, R, E, V>`: `system`, and a write and a read of its state, frames, resumes, effects and events; `Kinded(name, fields)`, a system's thing as saved, namespaced by the save; `Fields`, the fields of a saved object read at its place |
+| `platform/node/storage.ts`'s `replaceAtomically` and `read` under `saves/` | `class FileSaveStore(root) : SaveStore` (`json.store`, JVM) |
+| the d6 fixture's state, frames, resume, effect and event as JSON | `object D6Json : SystemJson<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>` (`fixtures.d6.json`, `fixtures/system-d6-files`) |
+
+### Test sources
+
+New module `adapters/output/save-json`: `commonTest`, package `json.fixtures`: `Bout.kt` (the bout, a rule system of
+its own: `Corner`, `Ring`, `Move`, `Exchange`, `Bell`, `Breathe`, `Winded`, `Bout`), `BoutJson.kt`, `TheRing.kt` (the
+ring adventure, `ringTable`, `aBout`, `answered`), `EveryKind.kt` (`everyKind`, `EVERY_KIND`), `SaveTexts.kt`
+(`aSaveText`, `aSaveTextWith`, `anEntry`); package `json.save`: `EveryKindTest`, `DamagedHeaderTest`,
+`DamagedLogTest`, `KindedTest`, `PlayedBoutTest`. `jvmTest`, package `json.store`: `FileSaveStoreTest`,
+`SavedToFilesTest`. `fixtures/system-d6-files`' `jvmTest`: package `fixtures.d6.json`, `EveryD6Kind.kt`, `D6JsonTest`,
+`SavePointsTest`; package `fixtures.d6.yaml`, `SaveLoadBlackBoxTest`, `D6Tables` binds `JsonSaveFormat(D6Json)`,
+`NoSaves` is gone, `Recorded` keeps each step's refusal. In `domain/story`: `StoryStatePartsTest`. In `domain/run`:
+`ResumeMismatchTest`, `SeedTest`'s `parse`; the resume tests save each log under the seed it was played from. In
+`application`: `SaveFlawTest`, `LoadRunKeptLogTest` (was `LoadRunSeedTest`).

@@ -148,6 +148,27 @@
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: every pack under plugins/ and tests/fixtures can be chosen, so no recorded case meets a refused choice.",
       "plan": "engine-slices.md#35-slice-26b-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "save-checked-against-its-log",
+      "what": "A save whose seed is not the one its log was played from, whose answer names another decision than the one the run waited on, or that holds a blank answer, a blank decision id or an empty seed is refused as it is loaded; the old game loads each, the blank ones and the empty seed as they are, another seed or decision to diverge later.",
+      "visible": "no",
+      "tolerate": "Nothing: a session saves only the seed and the answers its run played, and the corpus loads only saves the game wrote.",
+      "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "save-refusal-words",
+      "what": "A save file that cannot be read is refused in words of its own: \"The save file isn't a save\" where the old game says it isn't valid JSON, and \"Invalid save file: nothing readable at <place>\" or \"Invalid save file: unknown kind \\\"<kind>\\\" at <place>\" where the old game lists its schema's issues or says the event is invalid. A bare word read as JSON is malformed, not text that is not JSON. The rule system is checked before the shape of the log, and keys the format does not read are passed over, where the old game checks the shape first and refuses a key it does not know.",
+      "visible": "no",
+      "tolerate": "Nothing: the contract compares only the refusal code of a load, never its words, and the corpus loads no damaged file.",
+      "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "save-files-by-adventure",
+      "what": "Saves are kept as <saves>/<adventure>/<name>.json, the name with every character but lower case letters, digits, - and _ written as %xx of its UTF-8 bytes; the old game keeps saves/<adventure>-<name>.json with the name as given, so two names could share a file.",
+      "visible": "no",
+      "tolerate": "Nothing: the contract names a save only by its name, and no case saves under two names that would share an old file.",
+      "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
     }
   ]
 }

@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.run.fixtures.sceneId
 import com.yonatankarp.reroll.run.fixtures.system
 import com.yonatankarp.reroll.run.fixtures.taken
 import com.yonatankarp.reroll.run.fixtures.turnsOf
+import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.run.turn.Input
@@ -39,7 +40,7 @@ class ResumePlayOnTest {
 
     // The fight from mid: the player attacks, the monster blocks and attacks back, and the save is made while the
     // player has its blow to meet.
-    private val midAttack = aSaveOf(arena.logOf("mid", "0", "act"), system = THE_SKIRMISH)
+    private val midAttack = aSaveOf(arena.logOf("mid", "0", "act"), system = THE_SKIRMISH, seed = Seed("mid"))
 
     @Test
     fun `a fight saved in the middle of an attack waits on the same blow when taken up`() {
@@ -86,7 +87,7 @@ class ResumePlayOnTest {
 
         // When
         val actual = (1..log.size).map { saved ->
-            val resumed = checkNotNull(arena.resume(aSaveOf(log.take(saved), system = THE_SKIRMISH)).taken)
+            val resumed = checkNotNull(arena.resume(aSaveOf(log.take(saved), system = THE_SKIRMISH, seed = Seed("mid"))).taken)
             arena.playedOn(resumed, answers.drop(saved - 1))
         }
 
@@ -107,7 +108,7 @@ class ResumePlayOnTest {
 
         // When
         val actual = (1..log.size).map { saved ->
-            val resumed = checkNotNull(arena.resume(aSaveOf(log.take(saved), system = THE_SKIRMISH)).taken)
+            val resumed = checkNotNull(arena.resume(aSaveOf(log.take(saved), system = THE_SKIRMISH, seed = Seed("mid"))).taken)
             val end = arena.playedOn(resumed, answers.drop(saved - 1)).lastOrNull()?.second ?: resumed
             Triple(end.dice, end.story.scene, end.story.ended)
         }
@@ -129,7 +130,7 @@ class ResumePlayOnTest {
 
         // When
         val actual = (1..log.size).map { saved ->
-            goblins.playedOn(checkNotNull(goblins.resume(aSaveOf(log.take(saved))).taken), answers.drop(saved - 1))
+            goblins.playedOn(checkNotNull(goblins.resume(aSaveOf(log.take(saved), seed = Seed("ambush"))).taken), answers.drop(saved - 1))
         }
 
         // Then
@@ -151,7 +152,7 @@ class ResumePlayOnTest {
 
         // When
         val actual = (1..log.size).map { saved ->
-            val resumed = checkNotNull(goblins.resume(aSaveOf(log.take(saved))).taken)
+            val resumed = checkNotNull(goblins.resume(aSaveOf(log.take(saved), seed = Seed("ambush"))).taken)
             val end = goblins.playedOn(resumed, answers.drop(saved - 1)).lastOrNull()?.second ?: resumed
             Triple(end.dice, end.story.scene, end.story.ended)
         }

@@ -22,8 +22,19 @@ classDiagram
     }
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
-        +read(text: SavedText)* Save#lt;S, F, R, E, V#gt;?
+        +read(text: SavedText)* SaveFormat.Read#lt;S, F, R, E, V#gt;
         +write(save: Save#lt;S, F, R, E, V#gt;)* SavedText
+    }
+    class `SaveFormat.Read`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `SaveFormat.Read.Saved`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<data>>
+        +save: Save#lt;S, F, R, E, V#gt;
+    }
+    class `SaveFormat.Read.Unreadable` {
+        <<data>>
+        +flaw: SaveFlaw
     }
     class `SaveStore` {
         <<interface>>
@@ -36,4 +47,6 @@ classDiagram
     }
     `Opened` <|.. `Opened.Ready`
     `Opened` <|.. `Opened.Refused`
+    `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
+    `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
 ```

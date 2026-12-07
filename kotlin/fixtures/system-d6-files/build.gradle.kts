@@ -7,9 +7,11 @@ kotlin {
     jvm()
     sourceSets {
         commonMain.dependencies {
-            // The d6 rule system, read through the seams the YAML adapter asks of a rule system.
+            // The d6 rule system, read through the seams the YAML adapter asks of a rule system, and saved through
+            // the one the JSON save format asks of it.
             api(project(":fixtures:system-d6"))
             api(project(":adapters:output:content-yaml"))
+            api(project(":adapters:output:save-json"))
         }
         commonTest.dependencies { implementation(kotlin("test")) }
         // The black-box cases are JSON, which the YAML reader reads as it is.

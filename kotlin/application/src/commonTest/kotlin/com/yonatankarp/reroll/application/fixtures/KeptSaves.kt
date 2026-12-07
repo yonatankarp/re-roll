@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.fixtures
 
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.kernel.decision.Resume
@@ -11,8 +12,8 @@ import com.yonatankarp.reroll.run.log.Save
 
 /**
  * A save format that writes nothing out: it keeps each save as it was handed over, under a text of its own that names
- * it, and reads that text back as exactly that save. Text it never wrote cannot be read. It counts its writes and
- * reads.
+ * it, and reads that text back as exactly that save. Text it never wrote cannot be read, as nothing readable at the
+ * text itself. It counts its writes and reads.
  */
 internal class KeptSaves<S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> :
     SaveFormat<S, F, R, E, V> {
@@ -29,8 +30,8 @@ internal class KeptSaves<S : SystemState, F : SystemFrame, R : Resume<F>, E : Sy
         return text
     }
 
-    override fun read(text: SavedText): Save<S, F, R, E, V>? {
+    override fun read(text: SavedText): SaveFormat.Read<S, F, R, E, V> {
         read++
-        return kept[text]
+        return kept[text]?.let { SaveFormat.Read.Saved(it) } ?: SaveFormat.Read.Unreadable(SaveFlaw.Malformed(text.text))
     }
 }

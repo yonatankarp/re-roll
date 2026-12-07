@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.application.fixtures.screen
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.unplayable
 import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
@@ -94,10 +95,10 @@ class LoadRunRefusedTest {
     }
 
     @Test
-    fun `text its format cannot read is refused as unreadable`() {
+    fun `text its format cannot read is refused as unreadable for what the format found`() {
         // Given
         keeping.chest.write(kept, SavedText("scribbles"))
-        val expected = listOf(Loaded.Finding.Unreadable)
+        val expected = listOf(Loaded.Finding.Unreadable(SaveFlaw.Malformed("scribbles")))
 
         // When
         val actual = loadRun(kept).refusal

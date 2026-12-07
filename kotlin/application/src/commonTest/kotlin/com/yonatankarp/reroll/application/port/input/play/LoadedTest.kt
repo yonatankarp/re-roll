@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.application.port.input.play
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
 import com.yonatankarp.reroll.application.fixtures.PARLOUR
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.log.Resumption
 import kotlin.test.Test
@@ -21,7 +22,7 @@ class LoadedTest {
         val expected = listOf(anotherAdventure)
 
         // When
-        findings += Loaded.Finding.Unreadable
+        findings += Loaded.Finding.Unreadable(SaveFlaw.Garbled)
         val actual = refused.findings
 
         // Then

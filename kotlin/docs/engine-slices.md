@@ -2120,8 +2120,8 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 | 26a | `adapters/output/content-yaml` | adventures read from their story files, every issue of an adventure plugin | 15, 25 |
 | 26b | `adapters/output/content-yaml` | implements `ContentSource`: selection and scan issues, one table per adventure | 22, 26a |
 | 27 | `fixtures/system-d6-files` | d6 read from YAML | 25 |
-| 28 | `adapters/output/save-json` | the save format and the file store | 23 |
-| 29 | `fixtures/system-d6-files` | d6 written to JSON | 27, 28 |
+| 28 | `adapters/output/save-json` | the save format and the file store (built, section 37, with 29) | 23 |
+| 29 | `fixtures/system-d6-files` | d6 written to JSON (built in 28, section 37) | 27, 28 |
 | 30 | `adapters/input/bot` | the random bot | 23 |
 | 31 | `app/headless` | wiring. **MILESTONE A** | 26, 27, 29, 30 |
 
@@ -2585,6 +2585,8 @@ number or label).
 
 #### 28. adapters/save-json: the save format and the file store
 
+Built, with slice 29: section 37.
+
 - Module `adapters/output/save-json` (new; depends on `application`), package `json.save`. The JSON library enters
   `libs.versions.toml` here.
 - `SystemJson<…>`: what a rule system supplies to be written to JSON and read back: its state, frames, resumes and
@@ -2604,6 +2606,8 @@ number or label).
   classes: slice 15".
 
 #### 29. testing/system-d6-files: d6 written to JSON
+
+Built in slice 28 (section 37): `D6Json` in `fixtures.d6.json`, and its tests.
 
 - Module `fixtures/system-d6-files`. `D6Json : SystemJson<…>`: `D6State`, `D6Frame`, `ChooseCost`, `LuckChanged`.
 - Tests: every frame and event d6 emits in its own tests survives a round trip; a save made while d6 waits on the
@@ -2640,13 +2644,13 @@ number or label).
 
 | Note (section) | Slice |
 |---|---|
-| `@Serializable`, serializers, names to classes (2) | 25 to 29: each adapter's typed seam |
+| `@Serializable`, serializers, names to classes (2) | 25 to 29: each adapter's typed seam. 28 (built, 37): no serializer and no annotation; a system names each of its classes in its `SystemJson`'s writes (`Kinded`) and maps each name back in its reads, `D6Json` d6's; the save's own classes are named in `json.save` |
 | `ContentEntry` (2) | 13 (built: `kernel.content.ContentEntry`, read by `Library.of`) |
 | `Content`, `SystemContext`, `RunSetup.content` (2) | not built (9) |
 | `Encounter.references`, `SystemEffect.references` (2, 8) | 15 (built, 21): read by `Adventure.references`; 26a (built, 33): `readContent` hands them to `Library.of` as what the adventure's plugin names |
 | d6 `Foe`, `Trick` (2) | 27 (built, 36: `D6Entry.Foe`, `D6Entry.Trick`; their references, a foe's trick, `D6ContentTest`, `FoesTest`) |
 | `GameEvent` marker (2) | built in 7a; deleted in 14 (20): nothing holds the families together |
-| `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below) |
+| `Kind`, `SystemDefinition.kinds` (2) | deleted in 11 (17): each file adapter names a system's classes in its own typed seam, 25 to 29; its two rules are owed checks of 28 (below; built, 37) |
 | `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 (built, 27: `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, last of the piece; `PartyDefeatedTest`, `PartyDefeatedCasinoTest`) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
@@ -2700,7 +2704,7 @@ number or label).
 | `Rules` over a system calls `resolveCheck`, never `decideCheck`; a group's name for an outcome (13, fix round) | 18 (built, 25: `decideCheck` is `protected`, so `SystemRules` cannot reach it, the compiler's pin; the goblins' `notMiss` and the casino's `notMiss` result are reached by a hit in the traces) |
 | `direct` on a dice answer at or above the total weight (13, fix round) | 18 (settled, 25: the piece's `SeededDice` never gives one); stays a deliberate difference |
 | a new `StoryState` field joins the `StoryStateTest` snapshot (13, fix round) | standing: every slice that adds one; none to milestone A is planned to |
-| `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 |
+| `AfterEncounter`, `Director`, beats fired, last encounter in a save (13) | 28 (built, 37: `afterEncounter`, `director`, the story's `fired` and `lastEncounter`; `EveryKindTest`) |
 | `startEncounter` takes the options (13, "23") | 9 |
 | `Encounter.Outcome.Defeat` and `Flee` have no emitter (13) | D14 |
 | `NarrativeEvent.PartyDefeated` removed for want of an emitter, a reader and a test (16, fix round) | D14 (emits it) or 20 (`Told(PartyDefeated)` is followed by `AdventureEnded(Defeat)`), whichever lands first, adds it with its first behaviour test. Back in the kernel on its own branch, with the fold's test; the loop's reaction built in 20 (27) |
@@ -2711,15 +2715,15 @@ number or label).
 | `Occurrence` is a `GameEvent`; the story's `Rules` returns `…<SystemEvent>` (16) | 14 (built, 20): the system's answer left `StoryResult.events`, `GameEvent` went and the supertype with it |
 | the story's test fold tells a `StoryEvent` from an `Occurrence` by a type test (13, 16) | 14 (built, test half: the driver folds `made.events` and `events` apart, and the tests' one stream is the sealed `Logged`), 16 (built, 23: the run's fold opens a `Happened` by an exhaustive `when`) |
 | `Happened.Told`, `Happened.Own` of slice 16 repeat `Occurrence.Told`, `Occurrence.Own` (16) | 16 (built, 23: `Happened.OfSystem(occurrence: Occurrence<V>)`) |
-| a saved occurrence says which family it is of (16) | 28, 29 |
+| a saved occurrence says which family it is of (16) | 28 (built, 37, 29 taken with it): an event's kind says its family, the run's, the story's and what was told under names of the save's own, a system's own namespaced `system:name`; `EveryKindTest`, `D6JsonTest` |
 | `Decision` has no equality, so `Next.Ask` is not a data class (17) | 16 (built, 23: both data classes; `Decision`'s constructor is private and its `invoke` copies the options) |
 | answering goes through `Decision.answered`, never `decision.resume.answered` (17) | 19 (built, 26: `step` answers through `Decision.answered`, after its own `accepts` check) |
 | first behaviour pin of `decidePolicy`'s typed decision and of `nextDecision`'s (17) | 20 (built, 27: the skirmish's `nextDecision` gives a `Decision<Move, Cue>` whose answer is the skirmish's own `Move`, and its policy opens `decision.resume`, a `Cue`, by an exhaustive `when`) |
 | a `Next.Ask` on top of what a handler asked for stops the step; `next` is pushed last first (17) | 18 (built, 25: `[Ask, Run]` and `[Run, Ask]` in `SettleOrderTest`) |
-| a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28, 29 |
+| a saved wait: the decision's parts and the system's resume, written by the system's seam (17) | 28 (built, 37, 29 taken with it): `waiting` holds the decision's id, actor, prompt and options in order, and its resume through `SystemJson.writeResume`; `EveryKindTest`, `D6JsonTest`, `SavePointsTest` (saved while d6 waits on its cost) |
 | the replay frame's resume is the kernel's own, neither `OwnResume` nor the story's (17) | Later (S11) |
 | the policy answers a question asked in the middle of a step: TS hands `decidePolicy` a decision the engine built, resume `kernel:replay` (17, validator) | Later (S11): a typed question and a seam member of its own, since `decidePolicy` takes only a `Decision<OwnFrame, OwnResume>` |
-| "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28: owed checks of the `SystemJson` contract, beside the TS load checks it replaces (`engine/run/save.ts` 233-270) |
+| "a name is `system:name`" (TS `assertNamespaced`, `engine/kernel/system.ts` 455-504) and "two classes cannot share a name", deleted with `Kind` (17, validator) | 28 (built, 37): the first by construction: a system gives a `Kinded` name, one lower camel case word, and the save writes it as `system:name`, so it cannot write one of another namespace (`KindedTest`); a kind of another system or of none the system knows is `UnknownKind` when read (`DamagedLogTest`). The second per slot: each class of a system (frame, resume, effect, event) has its own write and read, so names are told apart within a slot only, and each system's golden save, read back as the save it was written from, fails when two classes of a slot share a name (`D6JsonTest`, `EveryKindTest`'s bout) |
 | once `Decision` has value equality including its resume, the scene's lambda resume makes two `offer()` calls unequal (17, validator) | 16 (built, 23: `StoryDecision.Asked.OnOffer(scene, options)`, a data class; slice 19 compares only the pending decision's id (26)); 21 (built, 28: `ResumePlayOnTest` compares the decision a resumed fight waits on whole, a system's); 22 (built, 29: a session's `equals` compares the decision it waits on whole, the scene's `OnOffer` included) |
 | a test pins that answering goes through `Decision.answered`, since the public `resume` skips its check (17, validator) | 19 (built, 26: `an option the rule systems decision does not offer is refused though the decision would take any`, over the croupier's resume, which takes any answer; with `accepts` checked first, `resume.answered` in place of `Decision.answered` alone is an equivalent mutant, recorded there) |
 | TS asks `nextDecision` while a story frame is on top of the stack: only a system frame on top suppresses it (`engine/run/turn.ts` 157-164) (17, validator) | 18 (built, 25: asked with a story frame or nothing on top, and any decision stops the run; `SettleSystemDecisionTest`, with the old engine's counts), 20 (built, 27: a decision for an actor who is not the player is answered by the policy; `PolicyTest`, `PolicyNothingStackedTest`) |
@@ -2776,7 +2780,7 @@ number or label).
 | `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (the bot's replay check) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (a save's seed); 30: the bot never makes one |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (a case's `start`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30: the bot never makes one |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26a (built, 33) refuses, as a finding of reading the file, a variant whose options' weights, or beats whose weights, sum past `Int.MAX_VALUE` (`DifferencesTest`). No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 | a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
@@ -2790,12 +2794,12 @@ number or label).
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
-| a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 turns the failed construction into a finding of an unreadable save |
+| a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 (built, 37) turns the failed construction into a finding of an unreadable save, `Malformed` at the answer's option or at the input (`DamagedLogTest`) |
 | the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | owed, by 31. 22 (built, 29) gives every core field of the screen through `Session`; 23 (built, 30) gives `save`, `load` and `noSuchSave` through `SaveRun` and `LoadRun`; 27 (built, 36) reads the packs, and its `BlackBoxTest` plays the twelve d6 cases that answer one option at a time (by id, number or label) to their core screens from the packs as they ship. What the adapter itself owes is listed in sections 29 and 30, and section 36: resolving a command to an option (a number, an id, a label without case, `choose`), an `act` of several answers, the refusal codes, saves |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | owed, 31 (milestone A: the d6 cases); D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
-| a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decides; the domain `Save` holds no plugin list |
+| a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
@@ -2805,7 +2809,7 @@ number or label).
 | a content source of several rule systems: the old `loadRun` takes every installed system (35) | Later: the shipped game has one; a source of several is a list of what each system's line wires, when a second ships |
 | `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 (built, 36: `0.id: must not be blank`, a recorded difference, `blank-encounter-id`; `DifferencesTest`) |
 | the wiring of a `YamlContentSource` (35, validator round): its `SystemDefinition` and the `Game`'s system from one object; its roots checked when it is built; its tables kept for good in a map that is not synchronized | 31 (the root), and the UI, which may open adventures from more than one thread and keeps a session long |
-| `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
+| `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (built, 37: `Seed.parse` reads a save's seed; a save's setting choice is an `Option.Id`, so a blank one is `Malformed`, as a blank answer is); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
 
@@ -8046,7 +8050,7 @@ round), d6 21, tools/architecture 29.
 | `GotTest`, `StoryReadTest` | a flawed value and a refused adventure cannot be made of nothing, and keep copies |
 
 Every expected issue, order, call and value is the oracle's, but for the recorded differences, which are the
-decision. Test files are under 260 lines.
+decision. Test files are under 290 lines.
 
 ### Mutation pass
 
@@ -8692,3 +8696,259 @@ null for other names (the adapter's words for it are the adapter's, `StoryPartsT
 - **Numbers past `Int`**: tell `AboveWhole` only where the schema's own bound has not refused the number, so a bounded
   number is told what zod tells it.
 - `Problem.UnknownKeys(keys)` is public; it refuses an empty list.
+
+## 37. Slice 28 in detail
+
+New module `adapters/output/save-json`: `json.save`, the save format, `JsonSaveFormat`, generic over a rule system's
+classes and handed the `SystemJson` the system implements; `json.store`, `FileSaveStore`, a file for each save. Slice
+29 is taken whole: `D6Json`, d6's `SystemJson`, in `fixtures/system-d6-files`' new package `fixtures.d6.json`, and
+every d6 run the packs play can now be saved and loaded. The domain and the application gain what a format in
+another module needs to read and build, and the checks only a save read from outside meets.
+
+Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice28/`, run with Node 26 over the old engine's
+source: `oracle-load.ts` (output `oracle-load.out`) builds a save of the goblin ambush (`bot-4`, the cost decision
+waiting) with the old `createSave`, then damages it one way at a time and prints what `loadSave` says: text that is
+not JSON, cut short or empty; an array; format versions 99, 2, 0, -1, 1.5 and `"1"`; another system, alone and with a
+damaged log; an event of no kind it knows, one of `d6:` it does not have, one of another system; a blank option, a
+blank decision id, an answer naming another decision; an empty seed and another seed; the log or the seed missing; a
+key it does not know; an input of no kind it knows. The old event kinds in that save confirmed the names kept here.
+The black-box goldens `kotlin/testing/blackbox/cases/d6/*/save-load.json` are the old game's screens, recorded.
+
+### What was built
+
+```kotlin
+// json.save (adapters/output/save-json, common)
+interface SystemJson<S, F, R, E, V> {
+    val system: PluginId
+    fun writeState(state: S): JsonObject;  fun readState(fields: Fields): S
+    fun writeFrame(frame: F): Kinded;      fun readFrame(name: String, fields: Fields): F?     // and so for
+    fun writeResume(resume: R): Kinded;    fun readResume(name: String, fields: Fields): R?    // resumes, effects
+    fun writeEffect(effect: E): Kinded;    fun readEffect(name: String, fields: Fields): E?    // and events: none for
+    fun writeEvent(event: V): Kinded;      fun readEvent(name: String, fields: Fields): V?     // a name not its own
+}
+data class Kinded(name, fields)          // a lower camel case name, fields without "kind", a copy
+class Fields                              // whole, value, values, wholes: what a system reads; the rest internal
+class JsonSaveFormat<S, F, R, E, V>(system: SystemJson<S, F, R, E, V>) : SaveFormat<S, F, R, E, V>
+internal class RunJson, StoryJson, OwnKinds; internal object ToldJson; internal class Flawed (an exception, caught in read)
+
+// json.store (adapters/output/save-json, JVM)
+class FileSaveStore(root: Path) : SaveStore
+
+// fixtures.d6.json (fixtures/system-d6-files, common)
+object D6Json : SystemJson<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>
+
+// application, changed
+sealed interface SaveFlaw { val said: String }   // Garbled, NewerFormat, UnknownFormat, AnotherSystem, Malformed, UnknownKind
+sealed interface SaveFormat.Read                  // Saved(save), Unreadable(flaw); SaveFormat.read gives one
+data class Loaded.Finding.Unreadable(flaw)        // was an object
+value class SavedText(val text: String)           // its text public
+
+// domain, changed
+StoryState(scene, visits, flags, clocks, attitudes, resources, revealed, fired, lastEncounter, ended)  // parts public
+StoryFrame.ResolveChoice(scene, answer)           // constructor public
+Seed.parse(text): Seed?; internal val Seed.playDice
+Resumption.Finding.AnotherSeed, Resumption.Finding.AnsweredUnasked
+```
+
+A save as JSON, its keys in the order written:
+
+```json
+{ "formatVersion": 1, "system": "d6", "adventure": "goblin-ambush", "seed": "bot-4",
+  "log": [ { "input": { "kind": "start", "settings": {} }, "events": [ { "kind": "runStarted", "state": { … } }, … ] },
+           { "input": { "kind": "answer", "decision": "scene:road", "option": "0" }, "events": [ … ] } ] }
+```
+
+Every object of several kinds names its kind under `kind`. The save's own: inputs `start` (`settings`, an object of
+setting to option) and `answer` (`decision`, `option`); the run's events `runStarted` (`state`), `diceRolled` (`rolls`,
+each `below` and `value`, in the order rolled; `dice`), `framePushed` (`frame`), `framePopped`; the story's
+`sceneEntered`, `flagSet`, `clockAdvanced`, `attitudeAdjusted`, `resourceAdjusted`, `secretRevealed`, `clueRevealed`,
+`beatFired`, `checkResolved`, `adventureEnded` (`reason`: `ending`, `deadEnd`, `defeat`); what a system told,
+`actorDefeated`, `encounterStarted`, `encounterEnded` (`outcome`: `victory`, `defeat`, `flee`), `gmOpportunity`,
+`partyDefeated`; what a run waits on, the story's frames `applyEffects` (`effects`, in order), `enterScene`,
+`director`, `afterEncounter` (`encounter`, `effects`), `resolveChoice` (`scene`, `answer`), and `waiting` (`decision`:
+`id`, `actor`, `prompt`, `options` in order, each `id` and `label`, and `resume`); the story's effects `setFlag`,
+`goto`, `advanceClock`, `adjustAttitude`, `adjustResource`, `startEncounter`, `reveal`. A run's state is `dice` (`a`,
+`b`, `c`, `d`), `stack` (its top last), `story` (`scene`, `visits`, `flags`, `clocks`, `attitudes`, `resources`,
+`revealed`, `fired`, `lastEncounter`, `ended`; a scene, an encounter's end or an ending not yet come is left out) and
+`system`, the object the system writes. A system's own frame, resume, effect or event is the object of its `Kinded`
+fields with `kind` `system:name`; d6's are `d6:round` and `d6:payCost` (`encounter`, `remaining` in order, `cost`:
+`spendLuck` or `takeTime`), `d6:chooseCost` (`encounter`, `remaining`), `d6:gainLuck` (`amount`) and `d6:luckChanged`
+(`actor`, `by`), and its state `{ "luck": { actor: luck } }`.
+
+Reading, the first flaw found refuses the whole text, as a `SaveFlaw`, never an exception:
+
+| Read | Flaw, words |
+|---|---|
+| text the JSON library cannot parse (empty, cut short, a trailing comma) | `Garbled`, "The save file isn't a save" |
+| JSON that is not an object (an array, a number, text, `null`, a bare word) | `Malformed("save")` |
+| `formatVersion` not a whole number, or missing | `Malformed("save.formatVersion")` |
+| `formatVersion` above 1 | `NewerFormat(v)`, "Unknown save format v: this save was made by a newer version of Re-roll" |
+| `formatVersion` below 1 | `UnknownFormat(v)`, "Unknown save format v" |
+| `system` another system's id | `AnotherSystem(saved, reading)`, `This save uses the "saved" system, not "reading"` |
+| `system`, `adventure` not a plugin id; `seed` empty; `log` not a list | `Malformed` at it |
+| a kind neither the save's own nor the system's (`madeUp`, `d6:madeUp`, `other:x`, `d6:`) | `UnknownKind(at, kind)`, `Invalid save file: unknown kind "kind" at at` |
+| a field missing, of another shape (text for a number, a number for text, a list for an object) or that names nothing (`Gate` for a scene, a blank option) | `Malformed(at)`, "Invalid save file: nothing readable at at", `at` the field's place, `save.log.1.input.option` |
+| a thing its domain cannot hold (a clock advanced to 0, dice that rolled nothing, no effects, an option with a blank label, `GainLuck(0)`, a blank decision id) | `Malformed` at the thing |
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **The JSON library: kotlinx-serialization-json 1.13.0**, the current release, multiplatform and maintained by
+   JetBrains, its tree API only (`Json.parseToJsonElement`, `JsonObject`, `buildJsonObject`): no compiler plugin, no
+   `@Serializable`, so the domain stays free of it (rule 1) and the save's names are written by hand where they are
+   read. A hand-written codec over a small tree of its own would be about the same size for writing, but its parser
+   (strings with escapes and surrogates, numbers, nesting depth) would be new code to test and keep, for nothing the
+   library does not already do; and a rule system's seam would then speak that tree instead of the library's. It
+   enters the version catalog here and is `api` of the module, since `SystemJson` writes and reads its tree.
+2. **The seam has five slots, not four**: state, frames, resumes, effects and events. The plan listed four; an
+   `ApplyEffects` or `AfterEncounter` frame holds the system's own effects (`d6:gainLuck`), so a save needs them too.
+3. **A system names its things; the save namespaces them**: a `Kinded` name is one lower camel case word, and the save
+   writes `system:name`. The old engine checked at registration that a kind was namespaced (`assertNamespaced`);
+   here no other kind can be written. Reading strips the system's prefix and asks the system; a kind of another
+   system, or one with no name after the prefix, is `UnknownKind`.
+4. **`Fields`, not the library's tree, is what a system reads**: it reads a field at its place and turns every refusal,
+   a missing key, another shape, a value a domain constructor refuses, into `Malformed` at that place, through an
+   exception of its own (`Flawed`) that `read` catches. So a system's reader stays a plain expression
+   (`LuckChanged(fields.value("actor", ::ActorId), fields.whole("by"))`) and never builds a half-read thing. Public are
+   only the readers d6 needs (`whole`, `value`, `values`, `wholes`); the rest are internal until a system reads them.
+5. **Format version 1, no migrations**: Kotlin saves are a clean break, so there is nothing older to migrate.
+   `formatVersion` is checked before anything else, as the old engine checks it.
+6. **The header holds the system, the adventure and the seed, no plugin list or hashes** (14.4): "needs the plugin"
+   and "has changed since this save" stay Later (14.5, content hash). A run is taken up under the content as it is
+   now; a log it cannot take is `Damaged`.
+7. **Leniency: keys the format does not read are passed over** (a `plugins` list, a field a later version adds). The
+   old schema was strict. This lets a later version add an optional field (the party, 14.4) without a new format
+   version, and a save that holds more than this version reads still loads.
+8. **The seed is checked against the log, and each answer against what the run waited on** (decision 12 of
+   section 30, and the seed in its row for 28 in that section's owed table). Both are the domain's, in `Game.resume`:
+   `AnotherSeed` when the run's start stands at other play dice than `Seed.playDice` gives, and `AnsweredUnasked`
+   when an answer names another decision than the one the run waited on before it, which asks the system's
+   `nextDecision` once for each answer where the old engine asked once (`ResumeUnsettledTest`). The log is folded only
+   when nothing else is wrong, once, entry by entry (`runningFold`), so `Damaged` can no longer stand beside another
+   finding of the header; a thrown fold of a log whose header is sound is still `Damaged`.
+9. **`StoryState`'s parts are public and it has a factory from them**, which refuses what no fold makes: a visit count
+   or a clock below 1, a resource below 0. `ResolveChoice`'s constructor is public; a forged answer is refused when
+   the frame runs, `Damaged`, as any log the story cannot take.
+10. **`FileSaveStore`**: `<root>/<adventure>/<name>.json`, the name with every character but `a`-`z`, `0`-`9`, `-` and
+    `_` written as `%xx` of its UTF-8 bytes, so two names never share a file (case, `/`, `..`, the empty name). The
+    old engine wrote `saves/<adventure>-<name>.json`, the name as given, so `a-b`'s `c` and `a`'s `b-c` shared a file.
+    A save is written beside its file, flushed, then moved over it atomically, and the written copy removed if the
+    move fails, as `replaceAtomically` does; a folder that a link leads out of the root is refused, as the old
+    storage refuses a path whose real path escapes it (an `IOException`: the port has no refusal, and a failing disk
+    throws the same way).
+11. **Slice 29 is taken whole**, as the brief allowed: `D6Json` and its tests (the golden of every d6 thing, the runs
+    of both packs saved at every point, the black-box `save-load` cases), since the round trips the slice owes could
+    not be shown without it.
+
+### Deliberate differences from the old engine
+
+Each registered in `differences.json` (`save-checked-against-its-log`, `save-refusal-words`, `save-files-by-adventure`),
+all `visible: no`:
+
+- A save whose seed is not the one its log was played from, whose answer names another decision than the one waiting,
+  or that holds a blank answer, a blank decision id or an empty seed is refused; the old game loads each (the blank
+  ones and the empty seed as they are; another seed or decision to diverge later).
+- Refusal words: "The save file isn't a save" where the old says it "isn't valid JSON"; `Invalid save file: nothing
+  readable at …` and `Invalid save file: unknown kind "…" at …` name the place, where the old printed zod's issues or
+  `Invalid event in save`. A bare word read as JSON (`scribbles`) is malformed, where the old says it is not JSON.
+  The system is checked before the log's shape (the old checked the shape first); keys not read are passed over.
+- Saves are kept in a folder for each adventure, each name encoded, not `saves/<adventure>-<name>.json`.
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `SystemJson`, its ten members | `JsonSaveFormat` (through `RunJson`, `StoryJson`, `OwnKinds`) | `EveryKindTest`, `D6JsonTest` |
+| `Kinded`, `name`, `fields` | `OwnKinds.write` | `KindedTest`, `EveryKindTest` |
+| `Fields.whole`, `value`, `values`, `wholes` | `D6Json`, `RunJson`, `StoryJson` | `D6JsonTest`, `DamagedLogTest` |
+| `JsonSaveFormat` | the composition root (31); `D6Tables` in tests | every test of the module |
+| `FileSaveStore` | the composition root (31) | `FileSaveStoreTest`, `SavedToFilesTest`, `SavePointsTest` |
+| `SaveFlaw` and its six, `said` | `JsonSaveFormat`; `said` by whoever shows a refused load | `SaveFlawTest`, the damaged tests |
+| `SaveFormat.Read` | `BoundTable.load` | `LoadRunRefusedTest`, `LoadedTest` |
+| `StoryState`'s parts and factory | `StoryJson` | `StoryStatePartsTest`, `EveryKindTest` |
+| `Seed.parse` | `JsonSaveFormat` | `SeedTest`, `DamagedHeaderTest` |
+| `AnotherSeed`, `AnsweredUnasked` | `Game.resume` | `ResumeMismatchTest`, `LoadRunKeptLogTest` |
+
+### Tests
+
+Kernel 219, story 210 (202), run 254 (243), application 117 (111), adapters/output/content-yaml 167,
+adapters/output/save-json 43 (new), fixtures/system-d6 22, fixtures/system-d6-files 47 (37), tools/architecture 31.
+
+| File | Tests |
+|---|---|
+| `EveryKindTest` | the save holding every kind written as its golden JSON, the golden read as that save, written and read back; a story with no scene, no encounter ended and no end written without them |
+| `DamagedHeaderTest` | not JSON (empty, cut short, a trailing comma, `{scribbles`); not an object, a bare word; versions above 1 (whatever else the save holds), below 1, not whole; another system before the log; a system, adventure or seed naming none; an empty log; keys not read |
+| `DamagedLogTest` | an event of no kind; a kind of another system, of none, unprefixed; a frame, resume and effect of no kind; an input of no kind; a blank or missing option, a blank decision; ten fields of another shape; four things their domain cannot hold; a name or an item of the story naming nothing; nulls for none |
+| `KindedTest` | names refused, names taken, a kind among the fields, a copy |
+| `PlayedBoutTest` | the bout saved at every point and saved again the same; saved while the bell waits and at the gate, played on as the run that never stopped; saved after the defeat |
+| `FileSaveStoreTest` | read back; nothing under another name; a save replaced; names differing in case or in characters a file cannot hold kept apart; names encoded (`a`-`z`, digits, `-`, `_`, capitals, a space, UTF-8, `/`, `..`, a tab); nothing left beside a save, nor when it cannot take its place; a folder a link leads out of; the saves reached through a link |
+| `SavedToFilesTest` | through `SaveRunService` and `LoadRunService` with the files: saved while the bell waits and played on, saved after the defeat, saved over, a file cut short refused as no save |
+| `D6JsonTest` | d6's golden of every kind written and read; a kind d6 does not have; a d6 field that does not read; luck held by an actor with no name |
+| `SavePointsTest` | every save point of goblin-ambush `bot-4` [0, takeTime, spendLuck, 0] (the cost decision waiting), `bot-0` [1], haunted-house `bot-3` [0, 0, 0] (an ending) and [1, 0], each saved to a `FileSaveStore` in a temp folder, loaded through `LoadRunService`, read back equal, and played on to the same screens and final save as the run that never stopped |
+| `SaveLoadBlackBoxTest` | the goblin ambush's and the haunted house's `save-load` goldens through `SaveRun` and `LoadRun`, screen by screen |
+| `StoryStatePartsTest` | built from a played story's parts and read part by part; a copy; carries on as the played one; refuses a visit or clock below 1 and a resource below 0, takes 1, 1 and 0 |
+| `SeedTest` (added) | `parse`: an empty text names no seed, one of a character or more the seed it reads as |
+| `ResumeMismatchTest` | another seed; another system and seed in that order; no run start before another seed; an answer lost in the middle; the first and the last answer naming another decision; the scene answered where the cost was asked; an answer after the end; every answer matching |
+| `SaveFlawTest` | each flaw's words; another system that is this one refused; equal at one place, different at another place, kind, version or system |
+| `LoadRunKeptLogTest` (replaces `LoadRunSeedTest`) | the log loaded is the log played (the key found offers the locked door), saved again as loaded; another seed refused |
+
+Every refusal's words are the old engine's where the check is the same (`oracle-load.out`), or the recorded
+difference; every screen is the recorded golden's. Test files are under 290 lines.
+
+### Mutation pass
+
+One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice28/clone-a`, `clone-b`), never in the
+worktree, `nice -n 15 gtimeout 10m` each, the module's own `jvmTest` (with `:fixtures:system-d6-files:jvmTest` for
+`D6Json`, `:domain:run:jvmTest` for `Resume` and `Seed`, `:domain:story:jvmTest` for `StoryState`,
+`:application:jvmTest` for `SaveFlaw` and `BoundTable`). Runner `mut.py`, list `gen.py` (`muts-a.json`,
+`muts-b.json`), verdicts with the killing tests in `muts-a.out` and `muts-b.out`; those that lived, run again after
+the tests they called for, in `muts-r.json`, `muts-r2.json` and their `.out`.
+
+**175 mutants: 169 killed, 6 lived, each explained** (157 killed in the first run, 12 more once the tests they called
+for were added).
+
+- `StoryJson` 35, `JsonSaveFormat` 19, `RunJson` 18, `FileSaveStore` 18, `Fields` 16, `D6Json` 13, `Resume` 12,
+  `BoundTable` 9, `SaveFlaw` 7, `StoryState` 7, `ToldJson` 6, `Kinded` 5, `Kinds` 4, `OwnKinds` 4, `Seed` 2: each kind's
+  name misspelt, two names swapped, a field written under another key, read from another, or not read; an optional
+  part written as null, or read as none always; a list reversed or read from 1; the end reasons' and outcomes' words
+  swapped; the version's bounds off by one, its checks swapped, the system unchecked or checked after the log; the
+  seed not parsed; places dropped from a flaw; `refusedAs` and `built` letting a refusal through; the run events read
+  after the told; the encoding's kept characters widened, its hex unpadded, the root check dropped or inverted; the
+  seed check, the answers check and its order in `resume` dropped or inverted; the factory's bounds off by one; each
+  flaw's words.
+- **Lived at first and killed by a test added for it**: null read as a missing field (`fl-null-not-none`); a story
+  list reversed (`fl-values-reversed`) and the places of a name and an item that name nothing (`fl-named-place`,
+  `fl-values-place`); a truth read from text (`fl-truth-from-string`); the system read before the version
+  (`jf-system-before-version`, a newer save whose system is a number); a decision's actor always the player
+  (`rj-actor-player`, the golden's bell now rung for the player's second); the scene written as null
+  (`sj-scene-null-written`); a system's kind read without its prefix (`ok-unprefixed-read`); one hex digit for a byte
+  below 16 (`fs-hex-short`, a name starting with a tab); the temp file kept when the move fails (`fs-temp-kept`, a
+  folder where the save would go); an answer taken when nothing waits (`rs-answer-null-ok`).
+- **Lived, equivalent**: `jf-newer-equal` (`version >= 1 && version != 1` is `version > 1`); `rj-story-before-system`
+  and `ok-fields-first` (no run event shares a story event's name, and `Kinded` holds no `kind`, so the order tried and
+  the order of keys written change nothing read); `fs-no-replace` (an atomic move replaces the file it lands on, on
+  every file system the game runs on).
+- **Lived, not observable in a test**: `fs-no-force` (the flush to the disk shows only when the machine stops) and
+  `fs-not-atomic` (a move that is not one step shows only when it is cut in the middle).
+
+Not mutated: the data declarations whose only change is a public constructor or part (`ResolveChoice`, `SavedText`,
+`Loaded.Finding.Unreadable`, `SaveFormat.Read`, `Resumption`'s findings), `Flawed`, and the test fixtures.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 31 | Wires `JsonSaveFormat(D6Json)` and a `FileSaveStore` in the saves folder; the black-box runner, whose `save` and `load` are `SaveLoadBlackBoxTest`'s. |
+| Later | The save header's plugin list and hashes (14.5); a save listing (`saves-listing.json`, the session layer); migrations, when a second format version exists. |
+
+### For the D&D track, when it merges this
+
+- **`DndJson : SystemJson<DndState, DndFrame, DndResume, DndEffect, DndEvent>`**, in the D&D file adapter's module
+  beside its `SystemFiles`, one object: `system` is the D&D system's id; a `when` over each sealed class for its
+  write, each case one `Kinded` name, and a `when (name)` for its read giving null for a name not its own.
+- **What it reads will need more of `Fields`**: nested objects and lists of objects (a creature's sheet, the board),
+  optional fields, text. `Fields` keeps those internal until a reader needs them: D13's save is that reader, and
+  makes `fields`, `objects`, `valueOrNull`, `text` and `truth` public in the same change.
+- **A field a later version adds is optional**: the save passes over keys it does not read, so a D&D field added
+  after saves exist reads as its default when it is missing, never as a new format version.
+- **Its golden save**: one save holding every kind of the system's, written and read back against a JSON text, as
+  `EVERY_D6_KIND`, is what proves no two classes of a slot share a name.

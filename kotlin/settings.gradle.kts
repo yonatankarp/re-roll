@@ -70,6 +70,17 @@
 //                     out at its Table, once.
 //                     Depends on domain/kernel, domain/story and application, whose ports alone it reads; its tests
 //                     also use fixtures/system-d6.
+//   adapters/output/save-json
+//                     Driven adapter: saves written as JSON and kept as files, the only place JSON appears.
+//                     save: JsonSaveFormat, the application's SaveFormat for one rule system: a save's format version,
+//                     whose run it is and its log, every run, story and told event, frame and effect under its own
+//                     name, and the rule system's own things through the SystemJson it implements, each a Kinded name
+//                     and fields the save namespaces with the system's id, read back from the Fields of its object.
+//                     A text it cannot read is a SaveFlaw, the first found, never an exception.
+//                     store: FileSaveStore, the application's SaveStore: a folder for each adventure, a file for each
+//                     save, replaced whole. JVM code.
+//                     Depends on application, whose ports alone it reads, and on kotlinx-serialization-json, whose
+//                     tree a SystemJson writes and reads.
 //   adapters/input    Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI): none
 //                     built yet.
 //   fixtures/system-d6
@@ -78,14 +89,14 @@
 //   fixtures/system-d6-files
 //                     d6 read from YAML: D6Files reads its foes and tricks and its parts of an adventure through the
 //                     YAML adapter's SystemFiles and StoryFiles, each refusal in the words its author is told, so the
-//                     d6 fixture packs open through YamlContentSource and play. Tests only; never shipped. Depends on
-//                     fixtures/system-d6 and adapters/output/content-yaml.
+//                     d6 fixture packs open through YamlContentSource and play. d6 written to JSON: D6Json, d6's
+//                     SystemJson, so its runs are saved and loaded. Tests only; never shipped. Depends on
+//                     fixtures/system-d6, adapters/output/content-yaml and adapters/output/save-json.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
-//   adapters/output/* Driven adapters for application's ports: JSON saves. The only place a file format appears.
-//                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
-//                     manifest's precedence and drops it.
 //   app/desktop       Compose Multiplatform UI, and the one place that wires adapters and plugins together.
+// "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
+// drops it.
 // Outside the hexagon:
 //   tools/architecture Generates docs/classes and the generated parts of docs/architecture.md from every other module,
 //                     and its tests fail when they are out of date. Depends on every module; nothing depends on it.
@@ -104,6 +115,7 @@ include(":domain:story")
 include(":domain:run")
 include(":application")
 include(":adapters:output:content-yaml")
+include(":adapters:output:save-json")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
 include(":tools:architecture")

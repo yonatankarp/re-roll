@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
 import com.yonatankarp.reroll.fixtures.d6.D6Frame
@@ -54,7 +55,10 @@ internal class Keeping {
 
     /** What [session] holds as a save. */
     fun saveOf(session: Session): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> =
-        checkNotNull(saves.read(session.saved()))
+        when (val read = saves.read(session.saved())) {
+            is SaveFormat.Read.Saved -> read.save
+            is SaveFormat.Read.Unreadable -> error("Not a save of this shelf: ${read.flaw.said}")
+        }
 
     /** [save] written in this shelf's format and kept in the chest under [name]. */
     fun keep(name: SaveName, save: Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>) =

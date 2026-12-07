@@ -19,8 +19,8 @@ sealed interface Loaded {
 
     /** What is wrong with a save. */
     sealed interface Finding {
-        /** The text cannot be read as a save. */
-        data object Unreadable : Finding
+        /** The text cannot be read as a save, for [flaw]. */
+        data class Unreadable(val flaw: SaveFlaw) : Finding
 
         /** The save is of a run of the adventure [saved], and the table has [playing] set out. */
         data class AnotherAdventure(val saved: PluginId, val playing: PluginId) : Finding {

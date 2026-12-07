@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
@@ -26,6 +27,11 @@ import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.json.save.Fields
+import com.yonatankarp.reroll.json.save.JsonSaveFormat
+import com.yonatankarp.reroll.json.save.Kinded
+import com.yonatankarp.reroll.json.save.SystemJson
+import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -89,6 +95,7 @@ val architectureSettings = Settings(
         "domain/run" to "A run of the game",
         "application" to "Use cases and their ports",
         "adapters/output/content-yaml" to "Plugins read from YAML files",
+        "adapters/output/save-json" to "Saves written as JSON files",
         "fixtures/system-d6" to "The d6 rule system for tests",
         "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
     ),
@@ -140,6 +147,13 @@ val architectureSettings = Settings(
                 ReplayRun::class, ReplayRunService::class, SavedText::class, SaveFormat::class, Loaded::class,
                 SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, LoadRun::class,
                 LoadRunService::class, Restored::class,
+            ),
+        ),
+        View(
+            "saves",
+            listOf(
+                SaveFormat::class, SaveStore::class, SavedText::class, SaveFlaw::class, JsonSaveFormat::class,
+                SystemJson::class, Kinded::class, Fields::class, FileSaveStore::class,
             ),
         ),
     ),
