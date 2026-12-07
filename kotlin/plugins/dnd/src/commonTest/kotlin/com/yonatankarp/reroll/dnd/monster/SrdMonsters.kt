@@ -31,13 +31,16 @@ private fun immuneTo(vararg types: DamageType) =
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
-    val goblinWarrior = Monster(
+    val goblinWarrior = goblinWarriorPrinting(null)
+
+    /** A goblin warrior with [text] printed, as one made up with senses. */
+    fun goblinWarriorPrinting(text: String?) = Monster(
         15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
         listOf(
             action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
             action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
         ),
-        null,
+        text,
         initiative = 2,
         speed = 30,
         damageResponse = DamageResponse.None,

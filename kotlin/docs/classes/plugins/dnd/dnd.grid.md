@@ -133,6 +133,12 @@ classDiagram
         +nearestOpen(from: Square, taken: Set#lt;Square#gt;) Square?
         +width: Int
     }
+    class `Light` {
+        <<enum>>
+        Bright
+        Dim
+        Dark
+    }
     class `LongJump` {
         <<data>>
         +runUp: Int
@@ -156,6 +162,7 @@ classDiagram
         +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
         +grid: GridSize
         +isDifficult(square: Square) Boolean
+        +light(square: Square) Light
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
         +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;
@@ -210,7 +217,7 @@ classDiagram
     `Placement` --> `Square` : positions
     `Terrain.Reach` --> `Square` : path, square
     `Terrain` --> `GridSize` : grid
-    `Terrain` --> `Square` : difficult, half, threeQuarters
+    `Terrain` --> `Square` : dark, difficult, dim, half, threeQuarters
     `Terrain` --> `Walls` : walls
     `Walls` *-- `Walls.Corner` : openCorners
     `Walls` --> `Square` : squares

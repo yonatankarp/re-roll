@@ -39,7 +39,7 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
                 Tactic.Dash -> if (canDash) choices += TurnChoice.Dash(speed, bonus)
                 Tactic.Disengage -> if (took(Tactic.Disengage) == 0) choices += TurnChoice.Disengage(bonus)
                 Tactic.Dodge -> if (took(Tactic.Dodge) == 0) choices += TurnChoice.Dodge(bonus)
-                Tactic.Hide -> if (mayHide(state)) choices += TurnChoice.Hide(bonus)
+                Tactic.Hide -> if (mayHide(state, rulebook)) choices += TurnChoice.Hide(bonus)
             }
         }
     }
@@ -52,7 +52,7 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     choices += escaping(state, rulebook)
     if (id != ActorId.PLAYER) return choices
     choices += TurnChoice.Disengage(action)
-    if (mayHide(state)) choices += TurnChoice.Hide(action)
+    if (mayHide(state, rulebook)) choices += TurnChoice.Hide(action)
     return choices + helping(state) + grapplingAndShoving(state, rulebook)
 }
 

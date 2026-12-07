@@ -52,9 +52,9 @@ class Battlemap private constructor(
     companion object {
         /**
          * Reads a map from one string per row and one code per square: # a wall, ~ difficult terrain, h half cover,
-         * t three-quarters cover, and . d x w ground that is open as far as walking and cover go. Gives the map, or
-         * everything wrong with it, in the order it is checked. Whether the party can walk to the
-         * monsters is asked only of a map 2 to 60 squares each way.
+         * t three-quarters cover, d Dim Light, x Darkness, and . w ground that is open as far as walking and cover go (d
+         * and x too). Gives the map, or everything wrong with it, in the order it is checked. Whether the party can walk
+         * to the monsters is asked only of a map 2 to 60 squares each way.
          */
         fun of(columns: Int, rows: Int, codes: List<String>, party: List<Square>, monsters: List<Square>): Result {
             fun open(square: Square) =
@@ -84,7 +84,8 @@ class Battlemap private constructor(
             }.toSet()
             val terrain = Terrain(
                 GridSize(columns, rows), Walls(marked('#'), emptySet()),
-                difficult = marked('~'), half = marked('h'), threeQuarters = marked('t'),
+                difficult = marked('~'), half = marked('h'), threeQuarters = marked('t'), dim = marked('d'),
+                dark = marked('x'),
             )
             return Result.Built(Battlemap(terrain, party.toList(), monsters.toList()))
         }

@@ -34,8 +34,9 @@ internal fun DndState.provokedByFleeing(mover: Actor, rulebook: Rulebook): List<
 
 /**
  * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of: none once it took the Disengage, nor
- * while it is Invisible or hidden. A foe makes one with its Reaction, and not while it is down, Incapacitated or
- * Blinded, nor when it has no square. It attacks with the first action it knows that is not a spell and reaches 10 feet
+ * while it is hidden. A foe makes one with its Reaction, and only on a mover it sees: not while the foe is Blinded
+ * beyond its Blindsight, the mover is Invisible to it or stands where it is too dark for it; nor while the foe is down
+ * or Incapacitated, nor when it has no square. It attacks with the first action it knows that is not a spell and reaches 10 feet
  * or less, of those whose reach the mover leaves.
  */
 private fun DndState.provoked(
@@ -44,11 +45,12 @@ private fun DndState.provoked(
     leaves: (reach: Int, foe: Square) -> Boolean,
 ): List<OpportunityAttack> {
     val combat = combat ?: return emptyList()
-    val unseen = mover.has(Condition.Invisible) || mover.hiddenAt != null
-    if (mover.took(Tactic.Disengage) > 0 || unseen) return emptyList()
+    if (mover.took(Tactic.Disengage) > 0 || mover.hiddenAt != null) return emptyList()
     return combat.order.map(actors::getValue).filter { it.side != mover.side }.mapNotNull { foe ->
         val at = combat.placement.positions[foe.id]
-        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || foe.has(Condition.Blinded)) {
+        val unseen = blindedTo(foe, mover, rulebook) || unseenInvisible(mover, foe, rulebook) ||
+            !sees(foe, squareOf(mover), rulebook)
+        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || unseen) {
             return@mapNotNull null
         }
         foe.knownActions(rulebook)

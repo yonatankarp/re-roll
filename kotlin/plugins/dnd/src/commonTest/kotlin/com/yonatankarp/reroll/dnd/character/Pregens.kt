@@ -59,9 +59,10 @@ fun fighterPregenMastering(vararg items: String) = buildOf(
     ),
 )
 
-fun fighterPregen(count: Int) = buildOf(
+fun fighterPregen(count: Int, species: Species = HUMAN) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
     upTo(count, listOf(FIGHTER_LEVEL_1, level(FIGHTER), level(FIGHTER, subclass(CHAMPION)))),
+    species = species,
 )
 
 /**

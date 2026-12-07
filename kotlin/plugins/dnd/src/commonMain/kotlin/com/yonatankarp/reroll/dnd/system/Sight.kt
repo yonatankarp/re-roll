@@ -1,7 +1,10 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.grid.Light
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -56,3 +59,39 @@ internal fun Actor.frightenedInSight(state: DndState): Boolean = effects.any { e
     if (positions == null || source == null || positions[id] == null) return@any true
     positions[source.id] != null && !source.isDead && state.coverAgainst(this, source) != Cover.Total
 }
+
+/** The light on [square]: Bright Light out of a fight, and on no square at all. */
+internal fun DndState.lightAt(square: Square?): Light =
+    if (square == null) Light.Bright else combat?.terrain?.light(square) ?: Light.Bright
+
+/** How far it sees without light: its stat block's printed senses, or the Darkvision its species gives. */
+internal fun Actor.senses(rulebook: Rulebook): Senses {
+    val build = build ?: return statBlock(rulebook).senses()
+    val darkvision = build.species.traits.flatMap { it.passives }.filterIsInstance<Passive.Darkvision>()
+    return Senses(darkvision.maxOfOrNull { it.feet } ?: 0, 0, 0)
+}
+
+/** Where it stands in this fight: null out of one, or with no square. */
+internal fun DndState.squareOf(actor: Actor): Square? = combat?.placement?.positions?.get(actor.id)
+
+/** The feet between two squares, 0 when either is missing. */
+private fun feet(from: Square?, to: Square?): Int = if (from == null || to == null) 0 else from.feetTo(to)
+
+/**
+ * Whether [viewer] sees [at] from where it stands: in Bright or Dim Light, and in Darkness only by a sense that reaches
+ * it. Being Blinded is asked apart ([blindedTo]).
+ */
+internal fun DndState.sees(viewer: Actor, at: Square?, rulebook: Rulebook): Boolean =
+    viewer.senses(rulebook).sees(feet(squareOf(viewer), at), lightAt(at))
+
+/** Whether [viewer] is Blinded and its Blindsight, if any, doesn't reach [target]. */
+internal fun DndState.blindedTo(viewer: Actor, target: Actor, rulebook: Rulebook): Boolean =
+    viewer.has(Condition.Blinded) && !viewer.senses(rulebook).blindsightReaches(feetBetween(viewer, target))
+
+/**
+ * Whether [target] is Invisible to [viewer]: neither Blindsight nor Truesight reaches it. A creature always sees
+ * itself.
+ */
+internal fun DndState.unseenInvisible(target: Actor, viewer: Actor, rulebook: Rulebook): Boolean =
+    target.id != viewer.id && target.has(Condition.Invisible) &&
+        !viewer.senses(rulebook).seesInvisibleAt(feetBetween(viewer, target))

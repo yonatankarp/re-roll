@@ -27,6 +27,13 @@ sealed interface Passive {
     /** The extra attack with a Light weapon in the other hand keeps the ability modifier, as Two-Weapon Fighting's. */
     data object TwoWeaponFighting : Passive
 
+    /** Darkvision reaching [feet], as a dragonborn's 60 feet. */
+    data class Darkvision(val feet: Int) : Passive {
+        init {
+            require(feet >= 1) { "Darkvision reaches at least 1 foot, not $feet" }
+        }
+    }
+
     /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
     data object InitiativeAdvantage : Passive
 

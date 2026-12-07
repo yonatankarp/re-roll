@@ -332,6 +332,7 @@ flowchart BT
             package_dnd_creature --> package_dnd_ability
             package_dnd_creature --> package_dnd_action
             package_dnd_creature --> package_dnd_formula
+            package_dnd_creature --> package_dnd_grid
             package_dnd_damage --> package_dnd_formula
             package_dnd_encounter --> package_dnd_grid
             package_dnd_encounter --> package_dnd_treasure
@@ -379,6 +380,7 @@ flowchart BT
             package_dnd_system --> package_dnd_character
             package_dnd_system --> package_dnd_check
             package_dnd_system --> package_dnd_condition
+            package_dnd_system --> package_dnd_creature
             package_dnd_system --> package_dnd_damage
             package_dnd_system --> package_dnd_dice
             package_dnd_system --> package_dnd_difficulty
@@ -510,7 +512,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D22, D23 and D24a)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D22, D23, D24a and D28a)
 
 ```mermaid
 flowchart BT
@@ -524,7 +526,7 @@ flowchart BT
     dnd_equipment["dnd.equipment<br/>package · built<br/>weapons, armour, shields, Armor Class, items"]
     dnd_feature["dnd.feature<br/>package · built<br/>features, feats, passives, uses"]
     dnd_character["dnd.character<br/>package · built<br/>classes, subclasses, species, backgrounds, a build"]
-    dnd_creature["dnd.creature<br/>package · built<br/>a creature's statistics"]
+    dnd_creature["dnd.creature<br/>package · built<br/>a creature's statistics and senses"]
     dnd_monster["dnd.monster<br/>package · built<br/>monsters and multiattack"]
     dnd_grid["dnd.grid<br/>package · built<br/>squares, the battlemap, cover, areas"]
     dnd_condition["dnd.condition<br/>package · built<br/>conditions"]
@@ -554,6 +556,7 @@ flowchart BT
     dnd_creature --> dnd_ability
     dnd_creature --> dnd_action
     dnd_creature --> dnd_formula
+    dnd_creature --> dnd_grid
     dnd_damage --> dnd_formula
     dnd_equipment --> dnd_ability
     dnd_equipment --> dnd_damage
@@ -599,6 +602,7 @@ flowchart BT
     dnd_system --> dnd_character
     dnd_system --> dnd_check
     dnd_system --> dnd_condition
+    dnd_system --> dnd_creature
     dnd_system --> dnd_damage
     dnd_system --> dnd_dice
     dnd_system --> dnd_difficulty
@@ -732,7 +736,7 @@ dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.formula, dnd.progression,
                  dnd.spellcasting, kernel.content
 dnd.check -> dnd.ability, kernel.check
-dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
+dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid, kernel.content
 dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
 dnd.encounter -> dnd.grid, dnd.treasure, kernel.content, kernel.encounter
@@ -747,9 +751,9 @@ dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.c
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter,
              dnd.feature, dnd.grid, dnd.health, dnd.monster, dnd.rest, dnd.shop, dnd.treasure, kernel.actor,
              kernel.content, kernel.encounter, kernel.event, kernel.system
-dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
-              dnd.encounter, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.monster, dnd.rest,
-              dnd.shop, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
+dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
+              dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.monster,
+              dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
               kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
               kernel.version
 kernel.check -> kernel.decision, kernel.event, kernel.frame

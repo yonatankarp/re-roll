@@ -3,8 +3,9 @@ package com.yonatankarp.reroll.dnd.grid
 import kotlin.math.sign
 
 /**
- * The ground a fight is on: its grid, its [walls], the squares of difficult terrain, and the squares that give half
- * or three-quarters cover to whatever is aimed across them.
+ * The ground a fight is on: its grid, its [walls], the squares of difficult terrain, the squares that give half
+ * or three-quarters cover to whatever is aimed across them, and the squares in Dim Light and in Darkness (the rest are
+ * in Bright Light).
  */
 class Terrain(
     val grid: GridSize,
@@ -12,10 +13,21 @@ class Terrain(
     difficult: Set<Square>,
     half: Set<Square>,
     threeQuarters: Set<Square>,
+    dim: Set<Square> = emptySet(),
+    dark: Set<Square> = emptySet(),
 ) {
     private val difficult = difficult.toSet()
     private val half = half.toSet()
     private val threeQuarters = threeQuarters.toSet()
+    private val dim = dim.toSet()
+    private val dark = dark.toSet()
+
+    /** The light on [square]: Darkness where the map marks it, Dim Light where it marks that, and Bright Light elsewhere. */
+    fun light(square: Square): Light = when (square) {
+        in dark -> Light.Dark
+        in dim -> Light.Dim
+        else -> Light.Bright
+    }
 
     /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
     class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>) {
@@ -65,7 +77,7 @@ class Terrain(
         }
     }
 
-    private fun with(walls: Walls) = Terrain(grid, walls, difficult, half, threeQuarters)
+    private fun with(walls: Walls) = Terrain(grid, walls, difficult, half, threeQuarters, dim, dark)
 
     /**
      * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
@@ -178,21 +190,24 @@ class Terrain(
             .associate { it.square to it.feet }
 
     /** This ground with [more] squares of difficult terrain, as the squares of creatures that hamper a mover. */
-    fun withDifficult(more: Set<Square>): Terrain = Terrain(grid, walls, difficult + more, half, threeQuarters)
+    fun withDifficult(more: Set<Square>): Terrain =
+        Terrain(grid, walls, difficult + more, half, threeQuarters, dim, dark)
 
     /**
      * This ground with only [squares] as difficult terrain, as a climber finds it: with no heights on the map, it goes
      * up and over what slows a walker.
      */
-    fun withDifficultOnly(squares: Set<Square>): Terrain = Terrain(grid, walls, squares, half, threeQuarters)
+    fun withDifficultOnly(squares: Set<Square>): Terrain = Terrain(grid, walls, squares, half, threeQuarters, dim, dark)
 
     override fun equals(other: Any?): Boolean = other is Terrain && other.grid == grid && other.walls == walls &&
-        other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters
+        other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters &&
+        other.dim == dim && other.dark == dark
 
-    override fun hashCode(): Int = listOf(grid, walls, difficult, half, threeQuarters).hashCode()
+    override fun hashCode(): Int = listOf(grid, walls, difficult, half, threeQuarters, dim, dark).hashCode()
 
     override fun toString(): String =
-        "Terrain(grid=$grid, walls=$walls, difficult=$difficult, half=$half, threeQuarters=$threeQuarters)"
+        "Terrain(grid=$grid, walls=$walls, difficult=$difficult, half=$half, threeQuarters=$threeQuarters, " +
+            "dim=$dim, dark=$dark)"
 
     /**
      * Where a creature on [start] ends up pushed [feet] straight away from [from], 5 feet at a step, stopping before

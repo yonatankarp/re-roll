@@ -12,7 +12,8 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * from the conditions on either creature, Dodge, a grapple held by another, a ranged attack with a foe beside the
  * attacker, a Prone target (Advantage from within 5 feet, and for a melee attack reaching 5 feet from wherever it
  * stands, since it will step beside it; Disadvantage otherwise), and the effects on the attacker's next attack or that
- * opened the target to it. Sight and reactions are left out.
+ * opened the target to it, and a creature Blinded beyond its Blindsight, or the other Invisible to it. Light and
+ * reactions are left out.
  */
 internal fun DndState.likelyEdge(attacker: Actor, target: Actor, attack: Attack, rulebook: Rulebook): Edge {
     val close = feetBetween(attacker, target) <= BESIDE || (attack.range.isMelee && attack.range.feet <= BESIDE)
@@ -20,11 +21,12 @@ internal fun DndState.likelyEdge(attacker: Actor, target: Actor, attack: Attack,
         it.side != attacker.side && !it.isDown && !it.isIncapacitated && feetBetween(it, attacker) <= BESIDE
     }
     val advantage = attacker.nextAttackHas(Modifier.AdvantageOnItsNextAttack) ||
-        target.nextAttackHas(Modifier.OpenToTheNextAttack) || attacker.has(Condition.Invisible) ||
-        target.has(Condition.Blinded) || OPEN.any(target::has) || (target.has(Condition.Prone) && close)
+        target.nextAttackHas(Modifier.OpenToTheNextAttack) || unseenInvisible(attacker, target, rulebook) ||
+        blindedTo(target, attacker, rulebook) || OPEN.any(target::has) || (target.has(Condition.Prone) && close)
     val disadvantage = crowded || target.dodging(rulebook) || attacker.grappledAwayFrom(target) ||
         (target.has(Condition.Prone) && !close) || attacker.nextAttackHas(Modifier.DisadvantageOnItsNextAttack) ||
-        HAMPERED.any(attacker::has) || attacker.has(Condition.Blinded) || target.has(Condition.Invisible)
+        HAMPERED.any(attacker::has) || blindedTo(attacker, target, rulebook) ||
+        unseenInvisible(target, attacker, rulebook)
     return Edge.of(advantage, disadvantage)
 }
 

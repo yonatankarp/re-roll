@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  *
  * The d20 has Advantage and Disadvantage from the conditions on either creature, from a target Prone within 5 feet
  * (beyond, Disadvantage), from a ranged attack with a foe beside the attacker or past its normal range, from a creature
- * that can't see the other, Blinded or Invisible, Advantage at a target that Help opened to the next attack,
+ * that can't see the other (Blinded beyond its Blindsight, the other Invisible to it, or the other's square too dark
+ * for it), Advantage at a target that Help opened to the next attack,
  * Disadvantage at a target that is Dodging, and either from an effect on the attacker's next attack. The total is the d20, the attack's bonus, what effects on the
  * attacker add to its attack rolls (rolled after the d20), and 2 less for each level of Exhaustion; it hits at the target's Armor Class with its cover added. A natural 1 misses, and a d20 the attacker
  * lands Critical Hits on (a natural 20 for most) hits as one; so does any hit from within 5 feet on a target that is
@@ -51,11 +52,13 @@ internal fun DndState.attackRoll(
     }
     val longRange = attack.range.normal?.let { feet > it } ?: false
     val advantage = aimed.openingsSpent().isNotEmpty() || attacking.nextAttackHas(Modifier.AdvantageOnItsNextAttack) ||
-        attacking.has(Condition.Invisible) || aimed.has(Condition.Blinded) ||
-        HELPLESS.any(aimed::has) || aimed.isUnconscious || (aimed.has(Condition.Prone) && close)
+        !sees(aimed, squareOf(attacking), rulebook) || unseenInvisible(attacking, aimed, rulebook) ||
+        blindedTo(aimed, attacking, rulebook) || HELPLESS.any(aimed::has) || aimed.isUnconscious ||
+        (aimed.has(Condition.Prone) && close)
     val disadvantage = crowded || longRange || (aimed.has(Condition.Prone) && !close) ||
         attacking.grappledAwayFrom(aimed) || HAMPERING.any(attacking::has) || attacking.frightenedInSight(this) ||
-        attacking.has(Condition.Blinded) || aimed.has(Condition.Invisible) || aimed.dodging(rulebook) ||
+        !sees(attacking, squareOf(aimed), rulebook) || blindedTo(attacking, aimed, rulebook) ||
+        unseenInvisible(aimed, attacking, rulebook) || aimed.dodging(rulebook) ||
         attacking.nextAttackHas(Modifier.DisadvantageOnItsNextAttack)
     val edge = Edge.of(advantage, disadvantage)
     val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural

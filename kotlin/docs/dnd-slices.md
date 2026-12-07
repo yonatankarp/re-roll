@@ -3426,6 +3426,65 @@ Oracle: `revealedSquares` on the road map from each start; `knownFoes` before an
 Edge cases: dim light and darkvision; a foe heard but unseen; revealed squares only grow; monsters know everything.
 Deliberate difference: no `MAPS_KEPT` cache.
 
+D28 is built in two commits: D28a, light and senses (`sight.ts`), and D28b, the fog of war (`fog.ts` and its readers).
+
+Deviations (D28a as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d28a.ts`/`.out` run from the
+worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d28a.py`, outputs `mutate-dnd-d28a-a.out` to `-c.out`):
+- The oracle runs TS's `lightAt`, `sensesOf`, `seeing`, `blindedTo` and `seesInvisible` on a fight set up by hand (30 by
+  30, Dim Light down column 10, Darkness on every row from 15 down), the `attackRoll` frame on scripted d20s, `move`
+  for Opportunity Attacks, `nextDecision` for Hide, and `makeJudge` threats, with goblin warriors made up to print
+  Darkvision 60 ft., Blindsight 10 ft. or Truesight 30 ft. in their text.
+- What the oracle shows:
+  - A square is in Darkness where the map marks x, in Dim Light where it marks d, and in Bright Light elsewhere, out of
+    a fight, and on no square at all.
+  - A monster's senses are read from its text ("Darkvision 60 ft.", any case, the farthest of a sense printed twice); a
+    character's Darkvision comes from its species' traits. The goblin warrior and the chief print no text, so no
+    shipped monster has a sense, and every pregen is human.
+  - A viewer sees a square in Bright or Dim Light however far, and one in Darkness only within its Blindsight,
+    Truesight or Darkvision. Feet to or from no square are 0, so a viewer with no square sees in Darkness only with a
+    sense, and no square at all is in Bright Light. Being Blinded is not part of seeing a square.
+  - Blinded counts only beyond the viewer's Blindsight; Invisible only beyond its Blindsight and Truesight, never to
+    itself.
+  - An attack at a creature on a square the attacker doesn't see has Disadvantage, and one from a square the target
+    doesn't see has Advantage, alongside Blinded and Invisible read through the senses. The judge reads Blinded and
+    Invisible through the senses too, but not the light.
+  - A foe makes an Opportunity Attack only on a mover it sees: not one Blinded beyond its Blindsight, not one the mover
+    is Invisible to, and not one on a square too dark for it; each foe is asked apart.
+  - Hide is offered when each foe standing is Blinded to the hider, sees it from behind at least Three-Quarters Cover,
+    or doesn't see its square at all. Dim Light is seen, so it hides nothing.
+- Built: `grid.Light`; `Terrain`'s squares in Dim Light and in Darkness (`Battlemap.of` reads d and x) and
+  `Terrain.light`; `creature.Senses` (Darkvision, Blindsight, Truesight in feet); `Monster.senses` from its text;
+  `Passive.Darkvision` on a species trait; in `system/Sight.kt`, `lightAt`, `Actor.senses`, `squareOf`, `sees`,
+  `blindedTo` and `unseenInvisible`, read by the attack roll, `likelyEdge`, Opportunity Attacks and `mayHide`.
+- Deliberate differences and choices:
+  - `seeing`'s three answers become one yes or no (`sees`): nothing in the rules tells "clear" from "dim" (TS reads only
+    "none"), so the third answer has no reader.
+  - A map's own light (`light: dim` or `dark` for the whole map) is not built: no shipped map sets it and the battle map
+    is read from codes. The content adapter adds it with the map's other fields.
+  - A species' Darkvision is a typed passive, `Passive.Darkvision(feet)`, which the content adapter gives a trait
+    named Darkvision (or one whose text starts with it), with its feet from the text or 60; TS reads the trait's name
+    and text each time.
+  - Not played, as no modelled content has them: zones (Darkness, Fog Cloud and the like, `obscuring`, `hazed`), light
+    a creature or spell sheds (`lit`, `glows`, `shaded`, `revealed`), `sightLimit`, Devil's Sight, seeing one's own
+    Darkness, X-ray vision, See Invisibility and True Seeing's effects, `outlined`, Umbral Sight, the swallowed
+    attacker's `inside`, `whereItWorks` and Nature's Mantle's `dimHide`, and senses from companions' text and from
+    feats or items (Blind Fighting, Goggles of Night).
+- Earlier slices' code changed: Opportunity Attacks ask each foe whether it sees the mover, where Invisible was asked
+  once for all; `mayHide` takes the rulebook. `SrdMonsters.goblinWarriorPrinting(text)` and
+  `fighterPregen(count, species)` are new fixture seams.
+- Tests: 92 new in `LightTest` (7), `SensesTest` (10), `PrintedSensesTest` (7), `SeeingTest` (12), `BlindedToTest`
+  (11), `AttackInTheDarkTest` (8), `AttackSensesTest` (8), `MoverUnseenTest` (8), `HideInTheDarkTest` (10) and
+  `ThreatSensesTest` (11). The foe with Darkvision that keeps the fighter from hiding is tested first, in the middle
+  and last of three; the foe with Blindsight that provokes is first and second of two.
+- Mutation: 49 mutants and a control (D15's run-up), against these classes; the control survived, as did one
+  equivalent mutant (Dim Light checked before Darkness: a map gives a square one code, so no square is both). Four
+  survived the first run and were killed by new tests: corners opened on dark ground (the ground's copy dropped its
+  Darkness), a Darkvision goblin with no square, and a blinded goblin with Blindsight and a goblin facing an Invisible
+  fighter in the judge's threat of the goblin.
+
+Owed by D28b (from D28a): `sees` from another square than the viewer's (the fog's `seenFrom`), and every item of D27's
+"Owed by later slices" about the fog.
+
 **D29. Content kinds and references for the registry.** Size S.
 Scope: `DndSystem.definition.contentKinds` complete for every kind modelled, the `precedence` hook (S12), and
 `Rulebook.of` findings wired to what the registry reports. Mostly a check that D6-D26 each registered their kind.

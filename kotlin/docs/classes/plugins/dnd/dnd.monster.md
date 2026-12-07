@@ -12,6 +12,7 @@ classDiagram
         +bonusTactics: Set#lt;Tactic#gt;
         +damageResponse: DamageResponse
         +initiative: Int
+        +senses() Senses
         +speed: Int
         +stats() Stats
     }

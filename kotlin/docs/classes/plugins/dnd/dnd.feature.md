@@ -69,6 +69,10 @@ classDiagram
         <<data>>
         +from: D20Face
     }
+    class `Passive.Darkvision` {
+        <<data>>
+        +feet: Int
+    }
     class `Passive.InitiativeAdvantage` {
         <<data object>>
     }
@@ -110,6 +114,7 @@ classDiagram
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
+    `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`

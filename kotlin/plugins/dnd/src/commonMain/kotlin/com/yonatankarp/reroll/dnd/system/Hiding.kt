@@ -18,14 +18,15 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 internal val HIDE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:hide")
 
 /**
- * Whether [this] creature may Hide: not when it is hidden already, and only when each foe still standing either is
- * Blinded or sees it from behind at least Three-Quarters Cover.
+ * Whether [this] creature may Hide: not when it is hidden already, and only when each foe still standing is Blinded
+ * to it, sees it only from behind at least Three-Quarters Cover, or doesn't see its square at all.
  */
-internal fun Actor.mayHide(state: DndState): Boolean {
+internal fun Actor.mayHide(state: DndState, rulebook: Rulebook): Boolean {
     if (hiddenAt != null) return false
     val combat = state.combat ?: return false
     return combat.order.map(state.actors::getValue).filter { it.side != side && !it.isDown }.all { foe ->
-        foe.has(Condition.Blinded) || state.coverAgainst(foe, this) in HIDING_COVER
+        state.blindedTo(foe, this, rulebook) || state.coverAgainst(foe, this) in HIDING_COVER ||
+            !state.sees(foe, state.squareOf(this), rulebook)
     }
 }
 
