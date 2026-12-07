@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Shop
@@ -131,6 +132,35 @@ sealed interface DndFrame : SystemFrame {
         override fun hashCode(): Int = listOf(actor, spell, slot, picked).hashCode()
 
         override fun toString(): String = "CastAt(actor=$actor, spell=$spell, slot=$slot, picked=$picked)"
+    }
+
+    /**
+     * [actor] chooses, one by one, the creatures its [feature]'s way of being used at [activation] works on, having
+     * [picked] those so far.
+     */
+    class ChooseFeatureTargets(val actor: ActorId, val feature: Feature.Id, val activation: Int, picked: List<ActorId>) :
+        DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is ChooseFeatureTargets && other.actor == actor &&
+            other.feature == feature && other.activation == activation && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, feature, activation, picked).hashCode()
+
+        override fun toString(): String =
+            "ChooseFeatureTargets(actor=$actor, feature=$feature, activation=$activation, picked=$picked)"
+    }
+
+    /** [actor] uses its [feature]'s way of being used at [activation] on the creatures it [picked]. */
+    class UseFeatureOn(val actor: ActorId, val feature: Feature.Id, val activation: Int, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is UseFeatureOn && other.actor == actor &&
+            other.feature == feature && other.activation == activation && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, feature, activation, picked).hashCode()
+
+        override fun toString(): String = "UseFeatureOn(actor=$actor, feature=$feature, activation=$activation, picked=$picked)"
     }
 
     /** [actor] aims its [spell]'s area, cast with the higher [slot] chosen or else the lowest that will do. */

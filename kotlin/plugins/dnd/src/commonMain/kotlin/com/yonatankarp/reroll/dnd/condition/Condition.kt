@@ -23,6 +23,14 @@ enum class Condition {
 
     /** It leaves the creature no speed: Grappled, Restrained, or any condition that incapacitates. */
     val holdsInPlace: Boolean get() = this == Grappled || this == Restrained || incapacitates
+
+    companion object {
+        /** Every condition, from the one that hampers a creature most to the one that hampers it least. */
+        val worstFirst: List<Condition> = listOf(
+            Paralyzed, Petrified, Stunned, Unconscious, Incapacitated, Restrained, Blinded, Charmed, Frightened,
+            Poisoned, Grappled, Prone, Deafened, Invisible,
+        )
+    }
 }
 
 private val INCAPACITATING = setOf(

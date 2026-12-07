@@ -155,24 +155,38 @@ sealed interface TurnChoice {
     }
 
     /**
-     * [user] uses its [feature], named [name], in its way of being used at [activation] among the feature's: on itself,
-     * or on [target], which looks as it does to the one choosing.
+     * [user] uses its [feature], named [name], in its way of being used at [activation] among the feature's, where [aim]
+     * says: on itself, on one creature, or on several chosen one by one.
      */
     data class UseFeature(
         val user: ActorId,
         val feature: Feature.Id,
         val activation: Int,
         val name: String,
-        val target: Target? = null,
+        val aim: Aim = Aim.Itself,
     ) : TurnChoice {
         override val option
-            get() = Option(
-                Option.Id("feature:$feature:$activation|${(target?.id ?: user).value}"),
-                target?.let { "$name: ${it.id.value} (${it.looks.text})" } ?: name,
-            )
+            get() = when (aim) {
+                Aim.Itself -> Option(Option.Id("feature:$feature:$activation|${user.value}"), name)
+                is Aim.At -> Option(Option.Id("feature:$feature:$activation|${aim.id.value}"), "$name: ${aim.id.value} (${aim.looks.text})")
+                is Aim.Choose -> Option(Option.Id("feature:$feature:$activation|pick"), "$name: choose up to ${aim.count} targets")
+            }
 
-        /** The creature a feature is used on, and how it looks. */
-        data class Target(val id: ActorId, val looks: Use.Looks)
+        /** Whom a feature is used on. */
+        sealed interface Aim {
+            /** The one using it. */
+            data object Itself : Aim
+
+            /** The creature [id], which looks as it does to the one choosing. */
+            data class At(val id: ActorId, val looks: Use.Looks) : Aim
+
+            /** Up to [count] creatures, chosen one by one. */
+            data class Choose(val count: Int) : Aim {
+                init {
+                    require(count >= 1) { "A feature works on at least one creature, not $count" }
+                }
+            }
+        }
     }
 
     /** What taking a tactic spends: the turn's action, or its Bonus Action where a feature allows. */

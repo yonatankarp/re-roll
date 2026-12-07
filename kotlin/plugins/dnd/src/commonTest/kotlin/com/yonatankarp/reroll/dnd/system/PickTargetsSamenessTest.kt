@@ -17,7 +17,7 @@ private fun theWizardFacingTwoGoblins() =
     anArena(aWizard(1) to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2, hp = 4) to Square(6, 4))
 
 private fun aPick(picked: List<ActorId>) = PickTargets(
-    PLAYER, MAGIC_MISSILE_ID, null, listOf(PickTargets.Candidate(GOBLIN, 10), PickTargets.Candidate(GOBLIN_2, 4)), 3,
+    PLAYER, Picking.OfSpell(MAGIC_MISSILE_ID, null), listOf(PickTargets.Candidate(GOBLIN, 10), PickTargets.Candidate(GOBLIN_2, 4)), 3,
     true, picked,
 )
 

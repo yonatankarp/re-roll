@@ -36,6 +36,9 @@ sealed interface Modifier {
     /** Its Armor Class is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
     data class ArmorClassBonus(val bonus: Int) : Modifier
 
+    /** Its Hit Point maximum is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
+    data class MaxHpBonus(val bonus: Int) : Modifier
+
     /** At the end of its turn it takes [dice] of [type], and the effect ends. */
     data class DamageAtTurnEnd(val dice: DiceExpression, val type: DamageType) : Modifier
 }

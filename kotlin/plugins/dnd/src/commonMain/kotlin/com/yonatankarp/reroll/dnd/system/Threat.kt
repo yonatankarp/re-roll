@@ -54,7 +54,9 @@ private fun featureDamage(
 ): Double = when (val effect = activation.effect) {
     is Feature.Activation.Effect.SaveDamage ->
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
-    is Feature.Activation.Effect.Heal, Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim -> 0.0
+    is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
+    Feature.Activation.Effect.SteadyAim,
+    -> 0.0
 }
 
 /**

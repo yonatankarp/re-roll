@@ -37,16 +37,16 @@ class Spell(
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
         require(concentration == null || concentration >= 1) { "A spell held with Concentration lasts a minute or more" }
         require((concentration != null) == lingers) {
-            "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses or a condition"
+            "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up or a condition"
         }
     }
 
-    /** Whether what it leaves on the creatures it strikes lasts: bonuses given, or a condition from a failed save. */
+    /** Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition from a failed save. */
     private val lingers: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> false
             is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
-            is Resolution.Automatic -> resolves.bonuses.isNotEmpty()
+            is Resolution.Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Resolution.Automatic.Ward.HeldArmorClass
         }
 
     /** A cantrip, cast without a spell slot. */
@@ -199,8 +199,8 @@ class Spell(
         /**
          * No roll: it strikes creatures on one [side] of the caster as its [targets] say, darts each dealing the
          * [damage], or creatures each given the [bonuses], which last while its caster keeps Concentration on it, or
-         * each given the [healing], or each given the [ward]. A higher slot adds [moreTargets] for each level above its
-         * own.
+         * each given the [healing], the [ward], the [toughness] or the [cure]. A higher slot adds [moreTargets] for each
+         * level above its own.
          */
         class Automatic(
             val side: Side,
@@ -210,17 +210,20 @@ class Spell(
             val moreTargets: Int = 0,
             val healing: Healing? = null,
             val ward: Ward? = null,
+            val toughness: Toughness? = null,
+            val cure: Cure? = null,
         ) : Resolution {
             val bonuses: List<RollBonus> = bonuses.toList()
 
             init {
-                val gives = listOf(this.bonuses.isNotEmpty(), healing != null, ward != null).count { it }
+                val gives = listOf(this.bonuses.isNotEmpty(), healing != null, ward != null, toughness != null, cure != null)
+                    .count { it }
                 when (targets) {
                     is Targets.Darts -> require(damage != null && gives == 0) {
                         "Each dart deals damage, and leaves nothing lasting"
                     }
                     is Targets.Creatures -> require(damage == null && gives == 1) {
-                        "A spell that strikes creatures without darts gives them bonuses, healing or a ward, and deals no damage"
+                        "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
                     }
                 }
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
@@ -250,6 +253,36 @@ class Spell(
                         require(bonus >= 1) { "A ward raises Armor Class by 1 or more, not $bonus" }
                     }
                 }
+
+                /** Its Armor Class is [bonus] higher while its caster keeps Concentration on the spell. */
+                data class HeldArmorClass(val bonus: Int) : Ward {
+                    init {
+                        require(bonus >= 1) { "A ward raises Armor Class by 1 or more, not $bonus" }
+                    }
+                }
+            }
+
+            /**
+             * Its Hit Point maximum rises by [points] until the fight ends, and it regains [points] Hit Points, more
+             * with its caster's features for healing cast with a slot, as Aid gives.
+             */
+            data class Toughness(val points: Int) {
+                init {
+                    require(points >= 1) { "Toughness raises Hit Points by 1 or more, not $points" }
+                }
+            }
+
+            /** It is rid of the worst of these [conditions] it has, if any, as Lesser Restoration ends one. */
+            class Cure(conditions: Set<Condition>) {
+                val conditions: Set<Condition> = conditions.toSet()
+
+                init {
+                    require(this.conditions.isNotEmpty()) { "A cure ends at least one condition" }
+                }
+
+                /** The worst of its conditions among those a creature [has], or null when it has none of them. */
+                fun worstOf(has: (Condition) -> Boolean): Condition? =
+                    Condition.worstFirst.firstOrNull { it in conditions && has(it) }
             }
 
             /**

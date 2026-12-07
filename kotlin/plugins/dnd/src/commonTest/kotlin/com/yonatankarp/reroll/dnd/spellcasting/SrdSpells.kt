@@ -14,7 +14,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
 // play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
-// Cure Wounds and Healing Word, Sleep, Shield and Mage Armor.
+// Cure Wounds and Healing Word, Sleep, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
+// of Faith, which a cleric may learn.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -163,4 +164,31 @@ val MAGE_ARMOR = Spell(
         Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
         ward = Automatic.Ward.BaseArmorClass(13),
     ),
+)
+
+/**
+ * Level 2, 30 feet: up to three of the caster's side have their Hit Point maximum raised by 5 and regain 5 Hit Points.
+ * Its higher slots don't play.
+ */
+val AID = Spell(
+    spellId("aid"), Spell.Level.of(2), 30,
+    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), null, emptyList(), toughness = Automatic.Toughness(5)),
+)
+
+/** Level 2, a touch, the Bonus Action: one of the caster's side is rid of Blinded, Deafened, Paralyzed or Poisoned. */
+val LESSER_RESTORATION = Spell(
+    spellId("lesser-restoration"), Spell.Level.of(2), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        cure = Automatic.Cure(setOf(Condition.Blinded, Condition.Deafened, Condition.Paralyzed, Condition.Poisoned)),
+    ),
+    Spell.CastingTime.BonusAction,
+)
+
+/** Level 1, 60 feet, the Bonus Action: one of the caster's side has an Armor Class 2 higher while the caster concentrates. */
+val SHIELD_OF_FAITH = Spell(
+    spellId("shield-of-faith"), Spell.Level.of(1), 60,
+    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), ward = Automatic.Ward.HeldArmorClass(2)),
+    Spell.CastingTime.BonusAction,
+    concentration = 10,
 )

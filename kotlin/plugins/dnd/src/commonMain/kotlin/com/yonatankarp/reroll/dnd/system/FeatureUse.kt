@@ -29,8 +29,13 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
                     Feature.Activation.Reach.Itself -> return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name))
                     is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet)
                     is Feature.Activation.Reach.Foe -> state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook)
+                    is Feature.Activation.Reach.BloodiedAllies -> {
+                        val bloodied = state.bloodiedReached(this, reaches, rulebook)
+                        val choose = TurnChoice.UseFeature(id, feature.id, index, name, TurnChoice.UseFeature.Aim.Choose(reaches.count))
+                        return@flatMap if (bloodied.isEmpty()) emptyList() else listOf(choose)
+                    }
                 }
-                reached.map { TurnChoice.UseFeature(id, feature.id, index, name, TurnChoice.UseFeature.Target(it.id, it.looks(rulebook))) }
+                reached.map { TurnChoice.UseFeature(id, feature.id, index, name, TurnChoice.UseFeature.Aim.At(it.id, it.looks(rulebook))) }
             }
     }
 
@@ -55,14 +60,12 @@ internal fun featureUsed(
 ): List<Occurrence<DndEvent>> {
     val user = state.actors.getValue(use.user)
     val (feature, activation) = user.activationOf(use)
-    val taken = when (activation.cost) {
-        Feature.Activation.Cost.Action -> listOf(DndEvent.BudgetSpent(user.id, Actor.Budget.Part.Action))
-        Feature.Activation.Cost.BonusAction -> listOf(DndEvent.BudgetSpent(user.id, Actor.Budget.Part.BonusAction))
-        Feature.Activation.Cost.Free -> emptyList()
+    val paid = user.paidFor(activation)
+    val target = when (val aim = use.aim) {
+        TurnChoice.UseFeature.Aim.Itself -> user
+        is TurnChoice.UseFeature.Aim.At -> state.actors.getValue(aim.id)
+        is TurnChoice.UseFeature.Aim.Choose -> error("${use.feature} works on creatures chosen one by one")
     }
-    val spent = listOfNotNull(activation.spends?.let { DndEvent.ResourceSpent(user.id, Actor.Resource.of(it.name), 1) })
-    val paid = (taken + spent + user.givenAway()).map { Occurrence.Own(it) }
-    val target = state.actors.getValue(use.target?.id ?: user.id)
     val done = when (val effect = activation.effect) {
         // Nothing is rolled while something stops it regaining Hit Points.
         is Feature.Activation.Effect.Heal -> if (target.cannotHeal) {
@@ -74,6 +77,7 @@ internal fun featureUsed(
             val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
             state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice)
         }
+        is Feature.Activation.Effect.SharedHeal -> error("${use.feature} is shared among creatures chosen one by one")
         Feature.Activation.Effect.ExtraAction ->
             listOf(DndEvent.ActionRegained(user.id), DndEvent.OncePerTurnUsed(user.id, SURGED)).map { Occurrence.Own(it) }
         Feature.Activation.Effect.SteadyAim -> {
@@ -89,6 +93,55 @@ internal fun featureUsed(
         }
     }
     return paid + done
+}
+
+/** What [this] creature pays to use a feature in its way of being used [activation]: the part of its turn, a use, and its hiding. */
+private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {
+    val taken = when (activation.cost) {
+        Feature.Activation.Cost.Action -> listOf(DndEvent.BudgetSpent(id, Actor.Budget.Part.Action))
+        Feature.Activation.Cost.BonusAction -> listOf(DndEvent.BudgetSpent(id, Actor.Budget.Part.BonusAction))
+        Feature.Activation.Cost.Free -> emptyList()
+    }
+    val spent = listOfNotNull(activation.spends?.let { DndEvent.ResourceSpent(id, Actor.Resource.of(it.name), 1) })
+    return (taken + spent + givenAway()).map { Occurrence.Own(it) }
+}
+
+/**
+ * [frame]'s user uses its feature on the creatures it picked: it pays as for any feature, then rolls the healing once and
+ * shares it out, the one with the most room first (the first picked of equals), each up to half its Hit Point maximum
+ * (a dying one's from 0); each picked, in the order picked, regains its share, if any and if it can regain Hit Points.
+ */
+internal fun featureUsedOn(
+    frame: DndFrame.UseFeatureOn,
+    state: DndState,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val user = state.actors.getValue(frame.actor)
+    val feature = checkNotNull(user.build?.features?.find { it.id == frame.feature }) { "${user.id.value} has no ${frame.feature}" }
+    val activation = checkNotNull(feature.activations.getOrNull(frame.activation)) {
+        "${frame.feature} has no way of being used at ${frame.activation}"
+    }
+    val heal = when (val effect = activation.effect) {
+        is Feature.Activation.Effect.SharedHeal -> effect
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
+        Feature.Activation.Effect.SteadyAim,
+        -> error("${frame.feature} works on one creature")
+    }
+    val paid = user.paidFor(activation)
+    val picked = frame.picked.map(state.actors::getValue)
+    val room = { target: Actor -> maxOf(0, target.maxHp(rulebook) / 2 - maxOf(target.hp, 0)) }
+    var left = heal.amount.roll(user.numbers(rulebook), dice, 1)
+    val shares = picked.sortedByDescending(room).associate { target ->
+        val share = minOf(left, room(target))
+        left -= share
+        target.id to share
+    }
+    val healed = picked.mapNotNull { target ->
+        val share = shares.getValue(target.id)
+        if (share > 0 && !target.cannotHeal) Occurrence.Own(DndEvent.Healed(target.id, share)) else null
+    }
+    return paid + healed
 }
 
 /**
@@ -108,6 +161,13 @@ private fun DndState.alliesReached(user: Actor, feet: Int): List<Actor> = combat
     .filter { it.side == user.side && !it.isDead }
     .filter { feetBetween(user, it) <= feet && coverAgainst(user, it) != Cover.Total }
 
+/**
+ * The creatures of [user]'s side that a feature reaching as [reaches] says can work on: those in reach ([alliesReached])
+ * that are Bloodied, at half their Hit Point maximum or less, the dying included.
+ */
+internal fun DndState.bloodiedReached(user: Actor, reaches: Feature.Activation.Reach.BloodiedAllies, rulebook: Rulebook): List<Actor> =
+    alliesReached(user, reaches.feet).filter { it.hp * 2 <= it.maxHp(rulebook) }
+
 /** Whether this creature has a use left of the feature it counts in [pool]; none when no feature of its counts it. */
 internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean {
     val uses = build?.features.orEmpty().firstNotNullOfOrNull { feature -> feature.uses?.takeIf { it.pool == pool } }
@@ -123,7 +183,7 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage -> true
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal -> true
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
     }

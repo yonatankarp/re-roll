@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -217,10 +218,14 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     }
 
     /**
-     * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, the bonuses it gives, each a
-     * twelfth or so of the round of the one given it (at least half an average foe's) while the fight lasts, or its
-     * ward's base Armor Class, a twentieth of an average foe's round while the fight lasts, each nothing where the
-     * caster's same spell already gives it; or its healing on average cast [levels] above its own level ([healWorth]).
+     * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, the bonuses it gives or the
+     * Armor Class its ward holds up with Concentration, each a twelfth or so of the round of the one given it (at least
+     * half an average foe's) while the fight lasts, or its ward's base Armor Class, a twentieth of an average foe's round
+     * while the fight lasts, each nothing where the caster's same spell already gives it; its healing on average cast
+     * [levels] above its own level ([healWorth]); its toughness, a twentieth of an average foe's round for the raised
+     * maximum (nothing where the caster's same spell already raises it) and what healing its points is worth; or ending
+     * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
+     * of its round and half an average foe's.
      */
     private fun worthOn(
         actor: Actor,
@@ -240,10 +245,28 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         } ?: 0.0
         val warded = when (automatic.ward) {
             is Spell.Resolution.Automatic.Ward.BaseArmorClass -> if (already) 0.0 else ARMOURED * meanFoeThreat
+            is Spell.Resolution.Automatic.Ward.HeldArmorClass -> each
             is Spell.Resolution.Automatic.Ward.RaisedArmorClass -> error("$spell is cast with the Reaction, never on a turn")
             null -> 0.0
         }
-        return hurt + each * automatic.bonuses.size + healing + warded
+        val toughened = automatic.toughness?.let { toughness ->
+            (if (already) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, toughness.points.toDouble())
+        } ?: 0.0
+        val cured = automatic.cure?.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
+        return hurt + each * automatic.bonuses.size + healing + warded + toughened + cured
+    }
+
+    /** How much [condition] hampers a creature, as a share of its round. */
+    private fun hampering(condition: Condition): Double = when (condition) {
+        Condition.Paralyzed -> PARALYZED
+        Condition.Petrified, Condition.Stunned, Condition.Unconscious -> 1.0
+        Condition.Incapacitated -> INCAPACITATED
+        Condition.Restrained -> RESTRAINED
+        Condition.Blinded -> BLINDED
+        Condition.Charmed, Condition.Frightened -> CHARMED
+        Condition.Poisoned -> POISONED
+        Condition.Prone -> PRONE
+        Condition.Grappled, Condition.Deafened, Condition.Invisible -> SLIGHTLY
     }
 
     /** A dart's damage on average as [target] takes it; none for a spell without darts. */
@@ -254,15 +277,20 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
 
     /**
      * A feature's worth: what it does to the creature it reaches, less a little for the use it spends. Healing is worked
-     * out from the one using it; one more action (offered only once the actor's own is spent) is worth a round of what
-     * it deals.
+     * out from the one using it; healing shared among creatures chosen one by one is weighed as if each of those it
+     * would heal most got all of it; one more action (offered only once the actor's own is spent) is worth a round of
+     * what it deals.
      */
     private fun featureWorth(actor: Actor, use: TurnChoice.UseFeature): Double {
         val (_, activation) = actor.activationOf(use)
-        val target = use.target?.let { state.actors.getValue(it.id) } ?: actor
+        val target = when (val aim = use.aim) {
+            TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.Choose -> actor
+            is TurnChoice.UseFeature.Aim.At -> state.actors.getValue(aim.id)
+        }
         val gained = when (val effect = activation.effect) {
             is Feature.Activation.Effect.Heal ->
                 healWorth(target, effect.amount.doubledAverage(actor.numbers(rulebook)) / 2.0)
+            is Feature.Activation.Effect.SharedHeal -> sharedHealWorth(actor, effect, activation.reaches)
             is Feature.Activation.Effect.SaveDamage ->
                 hurtWorth(target, likelySaveDamage(actor, target, effect.ability, effect.damage, SavedDamage.Half, rulebook))
             Feature.Activation.Effect.ExtraAction -> rate * threat(actor)
@@ -271,6 +299,21 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         if (gained <= 0) return gained
         val used = if (activation.spends == null) 0.0 else A_USE
         return gained - used * reference(actor)
+    }
+
+    /**
+     * What [actor]'s [heal], shared among creatures it [reaches] chosen one by one, is worth: for the most it may choose of
+     * those it would heal most, what all of the heal on average is worth to each ([healWorth]).
+     */
+    private fun sharedHealWorth(actor: Actor, heal: Feature.Activation.Effect.SharedHeal, reaches: Feature.Activation.Reach): Double {
+        val bloodied = when (reaches) {
+            is Feature.Activation.Reach.BloodiedAllies -> reaches
+            Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.Foe ->
+                error("A shared heal works on creatures chosen one by one")
+        }
+        val each = heal.amount.doubledAverage(actor.numbers(rulebook)) / 2.0
+        return state.bloodiedReached(actor, bloodied, rulebook).map { healWorth(it, each) }
+            .sortedDescending().take(bloodied.count).sumOf { maxOf(0.0, it) }
     }
 
     /**
@@ -356,6 +399,13 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val DODGED = 0.4
         const val BLESSED = 0.12
         const val INCAPACITATED = 0.9
+        const val PARALYZED = 1.2
+        const val RESTRAINED = 0.45
+        const val BLINDED = 0.4
+        const val CHARMED = 0.35
+        const val POISONED = 0.25
+        const val PRONE = 0.15
+        const val SLIGHTLY = 0.1
         const val OPENED = 0.15
         const val LINGERING = 0.75
         const val ARMOURED = 0.05

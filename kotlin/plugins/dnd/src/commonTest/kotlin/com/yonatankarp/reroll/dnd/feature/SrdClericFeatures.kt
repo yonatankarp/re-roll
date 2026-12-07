@@ -8,10 +8,13 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.formula.SrdFormulas
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.spellcasting.AID
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
 
 // The Cleric's features of plugins/rules/srd52 (features/core.yaml) through level 3, and the Life Domain's, as far as
 // the rules read them.
@@ -76,7 +79,31 @@ val CHANNEL_DIVINITY = Feature(
 val DISCIPLE_OF_LIFE =
     Feature(featureId("disciple-of-life"), "Disciple of Life", listOf(Passive.SlotHealing(Formula(2, emptyList(), null))), null, emptyList())
 
-/** Life Domain Spells: Bless and Cure Wounds always prepared from level 3 (its Aid and Lesser Restoration don't play). */
+/** Life Domain Spells: Aid, Bless, Cure Wounds and Lesser Restoration always prepared from level 3. */
 val LIFE_DOMAIN_SPELLS = Feature(
-    featureId("life-domain-spells"), "Life Domain Spells", listOf(Passive.PreparedSpells(listOf(BLESS, CURE_WOUNDS))), null, emptyList(),
+    featureId("life-domain-spells"),
+    "Life Domain Spells",
+    listOf(Passive.PreparedSpells(listOf(AID, BLESS, CURE_WOUNDS, LESSER_RESTORATION))),
+    null,
+    emptyList(),
+)
+
+/**
+ * Preserve Life: as an action spending a use of Channel Divinity, five times the Cleric level shared out among up to 20
+ * Bloodied creatures of the cleric's side within 30 feet, each healed up to half its Hit Point maximum.
+ */
+val PRESERVE_LIFE = Feature(
+    featureId("preserve-life"),
+    "Preserve Life",
+    emptyList(),
+    null,
+    listOf(
+        Feature.Activation(
+            Feature.Activation.Cost.Action,
+            CHANNEL_DIVINITY_USES,
+            Feature.Activation.Effect.SharedHeal(SrdFormulas.preserveLife),
+            null,
+            Feature.Activation.Reach.BloodiedAllies(30, 20),
+        ),
+    ),
 )

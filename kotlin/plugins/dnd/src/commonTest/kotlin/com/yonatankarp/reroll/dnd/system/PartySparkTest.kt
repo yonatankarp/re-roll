@@ -36,7 +36,7 @@ private fun theFight(
 /** The companion's spark of [way] (1 Radiant, 2 Necrotic) at the goblin. */
 private fun sparkingTheGoblin(way: Int, kind: String) = TurnChoice.UseFeature(
     ALLY, CHANNEL_DIVINITY.id, way, "Channel Divinity (Divine Spark, $kind)",
-    TurnChoice.UseFeature.Target(GOBLIN, TurnChoice.Use.Looks.HitPoints(10)),
+    TurnChoice.UseFeature.Aim.At(GOBLIN, TurnChoice.Use.Looks.HitPoints(10)),
 )
 
 private val RADIANT = sparkingTheGoblin(1, "Radiant")

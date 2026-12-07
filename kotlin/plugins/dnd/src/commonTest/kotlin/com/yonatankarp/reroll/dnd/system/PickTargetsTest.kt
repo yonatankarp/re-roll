@@ -47,7 +47,7 @@ class PickTargetsTest {
             emptyList(),
             fight,
             PickTargets(
-                PLAYER, MAGIC_MISSILE_ID, null,
+                PLAYER, Picking.OfSpell(MAGIC_MISSILE_ID, null),
                 listOf(PickTargets.Candidate(GOBLIN, 10), PickTargets.Candidate(GOBLIN_2, 4)), 3, true, emptyList(),
             ),
         )

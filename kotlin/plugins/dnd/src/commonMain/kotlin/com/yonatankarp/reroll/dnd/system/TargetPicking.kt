@@ -38,10 +38,16 @@ internal fun DndState.nextPick(
     return free.sortedWith(standing.thenBy { if (left(it) > 0) left(it) else -left(it) }).firstOrNull()?.id
 }
 
-/** The rules' answer to [asked] for the creature choosing: add whom [nextPick] picks, else cast, else turn back. */
+/**
+ * The rules' answer to [asked] for the creature choosing: add whom [nextPick] picks for a spell, or [nextFeaturePick]
+ * for a feature, else cast, else turn back.
+ */
 internal fun DndState.pickPolicy(asked: PickTargets, rulebook: Rulebook): Option.Id {
     val caster = actors.getValue(asked.actor)
-    val next = nextPick(caster, asked.spell, asked.slot, asked.picked, rulebook)
+    val next = when (val picking = asked.picking) {
+        is Picking.OfSpell -> nextPick(caster, picking.spell, picking.slot, asked.picked, rulebook)
+        is Picking.OfFeature -> nextFeaturePick(caster, picking.feature, picking.activation, asked.picked, rulebook)
+    }
     if (next != null) return Option.Id("+${next.value}")
     val ids = asked.options.map { it.id }
     return ids.find { it.value == "cast" } ?: ids.last()

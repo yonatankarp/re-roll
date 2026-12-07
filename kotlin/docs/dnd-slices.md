@@ -3893,6 +3893,99 @@ Owed by later slices (from D25a):
 - The first level-up slice past level 3: the Ability Score Improvement and feats as level choices, Constitution raised
   by one, options and variants asked at a level, and feature items granted on a level.
 
+Deviations (D25b as built, the spells and features owed to D25, local branch `claude/kotlin-dnd-rules-lane2`; oracle
+`oracle-dnd-d25b.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, and `oracle-dnd-d25b-levels.ts` (D25a's
+oracle with `EXTRA=aid,lesser-restoration,shield-of-faith`, output `-levels.out`, unchanged output `-levels-base.out`);
+mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
+- Scope: Preserve Life, Aid, Lesser Restoration and Shield of Faith, each with the party's worth, played with level 1 to 3
+  clerics built by fixtures as D24 built them. `LIFE_DOMAIN` now grants Preserve Life after Disciple of Life and Life
+  Domain Spells, and Life Domain Spells prepares Aid, Bless, Cure Wounds and Lesser Restoration (the content's order), so a
+  Life cleric's spells end `..., Guiding Bolt, Aid, Lesser Restoration` as in TS (`LifeDomainSpellsTest`, two renamed).
+  Shield of Faith is known by a fixture cleric that answers it after its other levelled spells; no pregen learns it.
+- Picking for a feature (D21b's decision made to serve one, owed by D24c and D24e): `Picking` (`OfSpell(spell, slot)`,
+  `OfFeature(feature, activation, name)`) names what is picked for in the decision (`key`, the TS id part) and its prompt
+  and done option (`name`: a spell's key as before, a feature's name, "Cast Preserve Life (1 of 20)" as TS), and says what
+  picking again and being done lead to. `PickTargets` holds a `Picking` in place of its spell and slot, and one function
+  builds the decision for both (`pickDecision`), so the feature's id is `dnd5.5e:targets:player:1|feature:srd52:feature/
+  preserve-life:0|20|<picked>`. New frames `ChooseFeatureTargets` and `UseFeatureOn` (value equality) keep the spell's
+  `ChooseTargets`/`CastAt` as they were. `TurnChoice.UseFeature.target` became a sealed `Aim` (`Itself`, `At`, `Choose(count)`,
+  option `|pick`, "Preserve Life: choose up to 20 targets"); `Feature.Activation.Reach.BloodiedAllies(feet, count)` and
+  `Effect.SharedHeal(amount)`.
+- Preserve Life (TS `sharedHealing`): offered once, with the action and a use of Channel Divinity, the turn's slot mark no
+  bar, while a creature of the cleric's side within 30 feet, not behind Total Cover and not dead, is Bloodied (Hit Points
+  times two at most the maximum: 6 of 12 and 8 of 17 are, 7 and 9 are not; the dying are), after Channel Divinity's ways.
+  Taking it asks whom, before anything is paid; turning back pays nothing. Used: the action, the use, the hiding given
+  away, then five times the Cleric level rolled once (no dice) and shared out, the most room first and the first picked of
+  equals (a stable sort, as TS), each up to half its maximum rounded down (a dying one's from 0); each picked, in the order
+  picked, regains its share when it has one and can regain Hit Points. The share of one that can't is lost all the same,
+  as TS. Candidates are re-read when asked, so one healed past half drops out of later picks.
+- Aid (TS leaf `modifier` maxHp, then `heal`): offered as a pick of up to three in reach (30 feet, the dying included);
+  cast: the action, a level 2 slot, the turn's slot mark, the hiding, then for each picked in order `EffectAdded`
+  (`Modifier.MaxHpBonus(5)`, lasting until the fight ends, as Mage Armor's 8 hours) and `Healed` of 5 plus Disciple of Life's
+  2 and the slot's level, at most the room the raised maximum leaves (an unhurt ally of 12 regains 5); one that can't regain
+  Hit Points is raised only. `Actor.maxHp` adds each source's raise once (TS: aided twice stays 17). The fight's end clears
+  the raise and leaves the Hit Points above the maximum (29 of 24), as TS; no clamp. Its higher slots (TS `addBonus: 5`) are
+  not modelled: no fixture cleric has a level 3 slot (rule 5). Aid counts as a healing spell for the last slot the party's
+  healer keeps (TS `heals`: a `heal` leaf).
+- Lesser Restoration (TS leaf `cure`, `cureFor`): a touch (5 feet) at each of the cleric's side, the dying included,
+  whatever ails it, with the Bonus Action, a level 2 slot and the turn's slot mark; it ends the worst of its conditions
+  the creature has (`Condition.worstFirst`, TS `WORST_FIRST`: Paralyzed before Blinded before Poisoned before Deafened),
+  every effect giving it (`ConditionRemoved`), and nothing when it has none. Its disease is not modelled (no disease is).
+- Shield of Faith: `Ward.HeldArmorClass(2)`, with the Bonus Action and a level 1 slot at each of the side within 60 feet:
+  Concentration begun (ending any other, so a Bless ends), then `ArmorClassBonus(2)` while concentrating, running out ten
+  minutes on (round 101). A spell holding a ward up needs Concentration (`Spell` refuses it without).
+- `Automatic` gives exactly one of bonuses, healing, a ward, `Toughness(points)` or `Cure(conditions)`.
+- The party (TS `worth.ts`): Preserve Life is weighed as TS does, each of the most it may heal (20) among the Bloodied in
+  reach valued at all 15 Hit Points (`healWorth`, not divided, not capped at half), less 0.15 of the reference for the use:
+  4.998562500000001 with itself at 8 and the player at 3, 4.811062500000001 with the player alone, so the Life cleric
+  preserves life where it sparked the player; with the player down it is worth the spark's 8.54555625 and the spark,
+  offered first, is taken. Its picks (TS `nextPick`): the one standing with the fewest Hit Points, then the dying, first in
+  the order of equals. Aid: per creature, a twentieth of an average foe's round for the raise (TS `maxHp` bonus, nothing
+  where the caster's own already raises it) and `healWorth` of 5 (no Disciple of Life, as TS); spread over its best three.
+  Lesser Restoration: TS `CONDITION_WORTH` of the condition it would end (Paralyzed 1.2, Blinded 0.4, Poisoned 0.25,
+  Deafened 0.1) times the greater of the creature's round and half an average foe's (`Judge.hampering` lists all fourteen
+  as TS's table does, the ones TS leaves out at its 0.1). Shield of Faith: Bless's twelfth or so of the greater of the
+  creature's round and half an average foe's, nothing where the caster's own already wards it.
+- Not reached, so not built (rule 5): `tempHp` and `endsWithTempHp` (none of these spells gives Temporary Hit Points;
+  2024 Aid raises the maximum), the `castAction` and `castLeveled` marks (their readers, Battle Magic and Quickened Spell,
+  are not modelled), full damage on a successful save (no modelled spell or feature has `onSuccessDamage: full`).
+  Comprehend Languages does nothing in a fight or a scene the rules play. Remarkable Athlete (line 2018) was played by D24a.
+- Stabilising (TS `actions/policy.ts`): a dying friend in reach is made Stable instead of the chosen option when that
+  option is not aimed at the dying one and ends the turn, moves or spends the action. Kotlin's `FinishedTurn` gave way
+  for any feature never, so a Life cleric preserved life with the player dying beside it where TS helps the player
+  (oracle PW8 to PW10). Now a feature used with the action gives way unless it is aimed at the dying one: Preserve Life's
+  pick and a spark at a foe do, a spark healing the dying one does not (PW3), and the bonus or free features never.
+- Found, for the coordinator (predates D25b, not changed here): Kotlin gives way for every attack and spell cast, where TS
+  keeps one aimed at the dying friend and one not spending the action. So a cleric companion whose plan is Healing Word
+  (a Bonus Action) on the dying player stabilises it instead (oracle AW3: TS casts Healing Word), and a Cure Wounds or
+  Aid aimed at the dying one would be swapped too. No test here asserts it.
+- Decision for the coordinator: the cleric class's `spellList` still lacks Shield of Faith, Aid and Lesser Restoration,
+  which D25a handed here, so the cleric's levels 2 and 3 still ask no spell (recorded, not played). Adding them makes
+  level 2 ask Shield of Faith and level 3 Aid or Lesser Restoration (TS offers both, though Life Domain Spells then
+  prepares them), and a companion cleric draws a die for each (`oracle-dnd-d25b-levels.out` against `-levels-base.out`):
+  D25a's `PlayerLevelUpTest` (the cleric's third level) and `LevelPolicyTest` (a cleric companion whose level offers
+  nothing) fail, and any replay in which a cleric levels up draws more dice.
+- Earlier slices' tests changed: `PickTargetsTest`, `PickTargetsSamenessTest` (a `Picking`), `ChannelDivinityFixture`,
+  `PartySparkTest`, `PartyChannelDivinityTest` (`Aim.At`), `ChooseCharacterTest` (the two frames),
+  `SpellAutomaticTest`, `SpellHealingTest`, `SpellWardTest` (the one-gift message). Shipped and policy replays unchanged.
+- Tests: 137 new in `PreserveLifeOfferTest` (18), `PreserveLifePickTest` (13), `PreserveLifeHealTest` (8),
+  `PartyPreserveLifeTest` (23), `AidTest` (16), `LesserRestorationTest` (16), `ShieldOfFaithTest` (9),
+  `PartyClericSpellsTest` (18) and `SpellGiftsTest` (16), every value from the oracle. The worst condition first, in the
+  middle and last; the most room first, a tie and the pool running out at the middle pick; the Bloodied edge each side of
+  half for an even and an odd maximum.
+- Mutation, counted by these classes and `LifeDomainSpellsTest`, `PickTargetsTest`, `PickTargetsSamenessTest` only: 55
+  mutants and the control (D22's resale rounding), which survives. All 55 killed, three after new tests (Lesser
+  Restoration on an ally with nothing to hand facing the chief, whose round is below half an average foe's; Aid chosen
+  with the last slot, three of the side hurt; Second Wind kept with a dying friend beside, as it spends no action). Left
+  out as equivalent: the shared heal's `maxOf(0.0, …)` (a heal is never worth less than nothing), its ranking and the stop
+  at 20 (no fight has 20 Bloodied), the feature key's way index (Preserve Life has one way) and the held ward in the
+  Reaction's `raisedBy` (only a spell cast with the Reaction reaches it).
+
+Owed by later slices (from D25b):
+- The cleric class's spell list (see the decision above), Aid's higher slots once a cleric has a level 3 slot, Lesser
+  Restoration's disease, and stabilising for attacks and spells as TS does (above).
+- Still unreached: `tempHp`/`endsWithTempHp`, the `castAction`/`castLeveled` marks, full damage on a successful save.
+
 **D26. Creating a character.** Size L → split.
  - **D26a. Step-by-step creation and companions.** Size M. Origin steps (class, background, species, scores,
    increase), name, `finishedCharacter`, starting gear, `buildCompanion` in `createRun`. TS: `character.ts`

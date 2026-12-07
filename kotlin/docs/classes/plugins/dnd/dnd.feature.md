@@ -45,6 +45,9 @@ classDiagram
         +ability: Ability
         +damage: Damage
     }
+    class `Feature.Activation.Effect.SharedHeal` {
+        +amount: Amount
+    }
     class `Feature.Activation.Effect.SteadyAim` {
         <<data object>>
     }
@@ -53,6 +56,11 @@ classDiagram
     }
     class `Feature.Activation.Reach.Ally` {
         <<data>>
+        +feet: Int
+    }
+    class `Feature.Activation.Reach.BloodiedAllies` {
+        <<data>>
+        +count: Int
         +feet: Int
     }
     class `Feature.Activation.Reach.Foe` {
@@ -159,8 +167,10 @@ classDiagram
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Foe`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Itself`
     `Passive` <|.. `Passive.AdvantageOnChecks`

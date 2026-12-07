@@ -75,8 +75,9 @@ class Feature(
         enum class Cost { Action, BonusAction, Free }
 
         /**
-         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included, or one foe
-         * within [Foe.feet].
+         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included, one foe
+         * within [Foe.feet], or up to [BloodiedAllies.count] creatures of its side within [BloodiedAllies.feet] that
+         * are Bloodied, itself included, chosen one by one.
          */
         sealed interface Reach {
             data object Itself : Reach
@@ -92,6 +93,13 @@ class Feature(
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
             }
+
+            data class BloodiedAllies(val feet: Int, val count: Int) : Reach {
+                init {
+                    require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
+                    require(count >= 1) { "A feature works on at least one creature, not $count" }
+                }
+            }
         }
 
         /** What using it does to the creature it reaches. */
@@ -101,6 +109,13 @@ class Feature(
              * cleric's Wisdom modifier, worked out from the one using it.
              */
             class Heal(val amount: Amount) : Effect
+
+            /**
+             * The [amount], worked out from the one using it and rolled once, is shared out among the creatures it
+             * works on, the one with the most room first, each healed up to half its Hit Point maximum, as Preserve
+             * Life's five times the Cleric level.
+             */
+            class SharedHeal(val amount: Amount) : Effect
 
             /**
              * It makes a saving throw of [ability] against the user's spell save DC, taking the [damage], worked out

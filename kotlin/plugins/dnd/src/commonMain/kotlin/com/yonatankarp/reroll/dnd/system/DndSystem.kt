@@ -172,8 +172,13 @@ class DndSystem(private val rulebook: Rulebook) :
                 events = drunkInFight(frame.choice, state, rulebook, dice),
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
             )
-            is TurnChoice.UseFeature ->
-                SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
+            is TurnChoice.UseFeature -> when (frame.choice.aim) {
+                is TurnChoice.UseFeature.Aim.Choose -> SystemResult(
+                    next = listOf(Next.Run(DndFrame.ChooseFeatureTargets(frame.actor, frame.choice.feature, frame.choice.activation, emptyList()))),
+                )
+                TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.At ->
+                    SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
+            }
             is TurnChoice.Cast -> {
                 val choice = frame.choice
                 when (val aim = choice.aim) {
@@ -207,6 +212,8 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         is DndFrame.ChooseTargets -> SystemResult(next = listOf(Next.Ask(state.targetsToPick(frame, rulebook))))
         is DndFrame.CastAt -> casting(state.cast(frame.actor, frame.spell, frame.slot, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }, frame.actor)
+        is DndFrame.ChooseFeatureTargets -> SystemResult(next = listOf(Next.Ask(state.featureTargetsToPick(frame, rulebook))))
+        is DndFrame.UseFeatureOn -> SystemResult(events = featureUsedOn(frame, state, rulebook, dice), next = doneActing(frame.actor))
         is DndFrame.Dart -> SystemResult(events = state.dartStruck(frame, rulebook, dice))
         is DndFrame.AimingArea -> SystemResult(next = listOf(Next.Ask(state.aimToChoose(frame, rulebook))))
         is DndFrame.CastInArea -> SystemResult(events = state.castInArea(frame, rulebook, dice), next = doneActing(frame.actor))

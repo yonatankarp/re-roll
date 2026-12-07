@@ -114,14 +114,20 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
     val targets = automatic.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
     val darts = targets is Spell.Targets.Darts
     val candidates = inReachOf(caster, spell, automatic.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
-    val pick = PickTargets(frame.actor, frame.spell, frame.slot, candidates, targets.count, darts, frame.picked)
-    val key = KnownAction.Id.Cast(frame.spell).key
-    val count = targets.count
-    val asked = if (darts) "where each of $count goes" else "up to $count targets"
+    return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, targets.count, darts, frame.picked))
+}
+
+/**
+ * The decision of who [pick]'s creature adds or takes back next; it is told apart by the round, what it picks for, how
+ * many it picks and those picked.
+ */
+internal fun DndState.pickDecision(pick: PickTargets): Decision<DndFrame, DndResume> {
+    val count = pick.count
+    val asked = if (pick.darts) "where each of $count goes" else "up to $count targets"
     return Decision(
-        "dnd5.5e:targets:${frame.actor.value}:${combat?.round ?: 0}|$key|$count|${frame.picked.joinToString(",") { it.value }}",
-        frame.actor,
-        "$key: choose $asked (${frame.picked.size} of $count).",
+        "dnd5.5e:targets:${pick.actor.value}:${combat?.round ?: 0}|${pick.picking.key}|$count|${pick.picked.joinToString(",") { it.value }}",
+        pick.actor,
+        "${pick.picking.name}: choose $asked (${pick.picked.size} of $count).",
         pick.options,
         pick,
     )
@@ -180,9 +186,13 @@ internal fun DndState.cast(
             is Spell.Targets.Creatures -> {
                 val healing = resolves.healing
                 val ward = resolves.ward
+                val toughness = resolves.toughness
+                val cure = resolves.cure
                 val struck = when {
                     healing != null -> chosenTargets().flatMap { healedBy(casting, healing, levels, slot, it, rulebook, dice) }
-                    ward != null -> chosenTargets().map { DndEvent.EffectAdded(it, wardOf(casting, known, ward)) }
+                    ward != null -> warded(casting, known, ward, chosenTargets())
+                    toughness != null -> chosenTargets().flatMap { toughened(casting, known, toughness, slot, it, rulebook) }
+                    cure != null -> chosenTargets().mapNotNull { target -> curedOf(cure, target) }
                     else -> blessed(casting, known, resolves, chosenTargets())
                 }
                 SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
@@ -214,6 +224,25 @@ private fun DndState.blessed(caster: Actor, spell: Spell, automatic: Automatic, 
         }
     }
 }
+
+/**
+ * [caster]'s [spell] gives each of the [targets] its [ward]; one held with Concentration first begins it, ending any
+ * Concentration the caster had, and lasts at most the spell's minutes.
+ */
+private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, targets: List<ActorId>): List<DndEvent> =
+    when (ward) {
+        is Automatic.Ward.HeldArmorClass -> {
+            val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+            val runsOut = runsOutAfter(caster, spell)
+            concentrationBegun(caster, source) + targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward, runsOut)) }
+        }
+        is Automatic.Ward.BaseArmorClass, is Automatic.Ward.RaisedArmorClass ->
+            targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward)) }
+    }
+
+/** The worst of [cure]'s conditions [target] has, ended; nothing when it has none of them. */
+private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
+    cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
 
 /** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
 private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =

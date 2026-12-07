@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 
@@ -36,4 +39,27 @@ private fun Actor.slotHealing(slot: Spell.Level?, rulebook: Rulebook): Int {
     if (slot == null) return 0
     return build?.passives.orEmpty().filterIsInstance<Passive.SlotHealing>()
         .sumOf { it.bonus.evaluate(numbers(rulebook)) + slot.value }
+}
+
+/**
+ * [target] toughened by [caster]'s [spell] cast with the [slot] spent: its Hit Point maximum rises by the [toughness]'s
+ * points until the fight ends, then it regains as many, and what the caster's features add to healing cast with a slot,
+ * at most the room the raised maximum leaves (a dying one's from 0), reported even when there is none. A creature that
+ * can't regain Hit Points has its maximum raised all the same.
+ */
+internal fun DndState.toughened(
+    caster: Actor,
+    spell: Spell,
+    toughness: Spell.Resolution.Automatic.Toughness,
+    slot: Spell.Level?,
+    target: ActorId,
+    rulebook: Rulebook,
+): List<DndEvent> {
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.MaxHpBonus(toughness.points)), ActiveEffect.Lasts.UntilEnded)
+    val raised = DndEvent.EffectAdded(target, effect)
+    val toughened = apply(raised).actors.getValue(target)
+    if (toughened.cannotHeal) return listOf(raised)
+    val room = maxOf(0, toughened.maxHp(rulebook) - maxOf(toughened.hp, 0))
+    return listOf(raised, DndEvent.Healed(target, minOf(toughness.points + caster.slotHealing(slot, rulebook), room)))
 }

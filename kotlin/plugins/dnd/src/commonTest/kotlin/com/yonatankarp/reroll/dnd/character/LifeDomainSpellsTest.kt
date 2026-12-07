@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.dnd.character
 
+import com.yonatankarp.reroll.dnd.spellcasting.AID
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
+import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,10 +15,10 @@ import kotlin.test.assertEquals
 
 class LifeDomainSpellsTest {
     @Test
-    fun `a life cleric knowing only guiding bolt has bless and cure wounds prepared after it`() {
+    fun `a life cleric knowing only guiding bolt has aid, bless, cure wounds and lesser restoration prepared after it`() {
         // Given
         val build = clericPregen(3, levelled = listOf(GUIDING_BOLT), domain = LIFE_DOMAIN).built()
-        val expected = listOf(SACRED_FLAME, GUIDING_BOLT, BLESS, CURE_WOUNDS).map { it.id }
+        val expected = listOf(SACRED_FLAME, GUIDING_BOLT, AID, BLESS, CURE_WOUNDS, LESSER_RESTORATION).map { it.id }
 
         // When
         val actual = build.spells.map { it.id }
@@ -39,10 +41,10 @@ class LifeDomainSpellsTest {
     }
 
     @Test
-    fun `a life cleric that answered bless and cure wounds has each once, where it answered them`() {
+    fun `a life cleric that answered bless and cure wounds has each once, where it answered them, then aid and lesser restoration`() {
         // Given: the pregen's Bless, Cure Wounds, Healing Word and Guiding Bolt
         val build = clericPregen(3, domain = LIFE_DOMAIN).built()
-        val expected = listOf(SACRED_FLAME, BLESS, CURE_WOUNDS, HEALING_WORD, GUIDING_BOLT).map { it.id }
+        val expected = listOf(SACRED_FLAME, BLESS, CURE_WOUNDS, HEALING_WORD, GUIDING_BOLT, AID, LESSER_RESTORATION).map { it.id }
 
         // When
         val actual = build.spells.map { it.id }

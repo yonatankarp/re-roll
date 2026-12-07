@@ -61,16 +61,26 @@ classDiagram
     }
     class `Spell.Resolution.Automatic` {
         +bonuses: List#lt;RollBonus#gt;
+        +cure: Spell.Resolution.Automatic.Cure?
         +damage: Damage?
         +healing: Spell.Resolution.Automatic.Healing?
         +moreTargets: Int
         +side: Spell.Side
         +targets: Spell.Targets
         +targetsAbove(levelsAbove: Int) Spell.Targets
+        +toughness: Spell.Resolution.Automatic.Toughness?
         +ward: Spell.Resolution.Automatic.Ward?
+    }
+    class `Spell.Resolution.Automatic.Cure` {
+        +conditions: Set#lt;Condition#gt;
+        +worstOf(has: Function1#lt;Condition, Boolean#gt;) Condition?
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
+    }
+    class `Spell.Resolution.Automatic.Toughness` {
+        <<data>>
+        +points: Int
     }
     class `Spell.Resolution.Automatic.Ward` {
         <<sealed interface>>
@@ -78,6 +88,10 @@ classDiagram
     class `Spell.Resolution.Automatic.Ward.BaseArmorClass` {
         <<data>>
         +base: Int
+    }
+    class `Spell.Resolution.Automatic.Ward.HeldArmorClass` {
+        <<data>>
+        +bonus: Int
     }
     class `Spell.Resolution.Automatic.Ward.RaisedArmorClass` {
         <<data>>
@@ -135,6 +149,7 @@ classDiagram
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
+    `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.HeldArmorClass`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
@@ -144,7 +159,9 @@ classDiagram
     `Spell.Targets` <|.. `Spell.Targets.Creatures`
     `Spell.Targets` <|.. `Spell.Targets.Darts`
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Cure` : cure
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Toughness` : toughness
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Ward` : ward
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets

@@ -114,10 +114,10 @@ private fun Actor.concentrates(choice: TurnChoice): Boolean =
 private fun Actor.heals(choice: TurnChoice): Boolean =
     choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.heals == true
 
-/** Whether this spell heals the creatures it strikes. */
+/** Whether this spell heals the creatures it strikes: with its healing, or with its toughness. */
 private val Spell.heals: Boolean
     get() = when (val resolves = resolves) {
-        is Spell.Resolution.Automatic -> resolves.healing != null
+        is Spell.Resolution.Automatic -> resolves.healing != null || resolves.toughness != null
         is Spell.Resolution.Attack, is Spell.Resolution.Save -> false
     }
 

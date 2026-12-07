@@ -79,11 +79,19 @@ internal val Actor.criticalFrom: D20Face
         }
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
 
-/** Its maximum Hit Points: its character's, or its stat block's. */
 /** [this] creature's spellcasting ability modifier: 0 for one without a character, or with no spellcasting ability. */
 internal fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?.spellModifier ?: 0
 
-internal fun Actor.maxHp(rulebook: Rulebook): Int = build?.maxHp ?: statBlock(rulebook).stats().maxHp
+/**
+ * Its maximum Hit Points: its character's, or its stat block's, raised by what its effects add, once for each source
+ * however many such effects that source leaves.
+ */
+internal fun Actor.maxHp(rulebook: Rulebook): Int {
+    val own = build?.maxHp ?: statBlock(rulebook).stats().maxHp
+    val raised = effects.filter { it.modifier is Modifier.MaxHpBonus }.distinctBy { it.source }
+        .mapNotNull { it.modifier }.filterIsInstance<Modifier.MaxHpBonus>().sumOf { it.bonus }
+    return own + raised
+}
 
 /**
  * How it takes damage: a stat block's printed defences, none for a character so far, and Resistance to everything

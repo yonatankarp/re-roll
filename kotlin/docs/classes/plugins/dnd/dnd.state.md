@@ -466,6 +466,10 @@ classDiagram
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
+    class `Modifier.MaxHpBonus` {
+        <<data>>
+        +bonus: Int
+    }
     class `Modifier.NoHealing` {
         <<data object>>
     }
@@ -538,6 +542,7 @@ classDiagram
     `Modifier` <|.. `Modifier.CannotMove`
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `Modifier` <|.. `Modifier.Slowed`

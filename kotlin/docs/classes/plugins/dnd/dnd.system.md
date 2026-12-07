@@ -168,6 +168,12 @@ classDiagram
     class `DndFrame.CheckCombatEnd` {
         <<data object>>
     }
+    class `DndFrame.ChooseFeatureTargets` {
+        +activation: Int
+        +actor: ActorId
+        +feature: Feature.Id
+        +picked: List#lt;ActorId#gt;
+    }
     class `DndFrame.ChooseSomethingElse` {
         <<data object>>
     }
@@ -318,6 +324,12 @@ classDiagram
         +actor: ActorId
         +source: ActiveEffect.Source
     }
+    class `DndFrame.UseFeatureOn` {
+        +activation: Int
+        +actor: ActorId
+        +feature: Feature.Id
+        +picked: List#lt;ActorId#gt;
+    }
     class `DndPredicate` {
         <<sealed interface>>
     }
@@ -421,13 +433,37 @@ classDiagram
         +darts: Boolean
         +options: List#lt;Option#gt;
         +picked: List#lt;ActorId#gt;
-        +slot: Spell.Level?
-        +spell: Spell.Id
+        +picking: Picking
     }
     class `PickTargets.Candidate` {
         <<data>>
         +hp: Int
         +id: ActorId
+    }
+    class `Picking` {
+        <<sealed interface>>
+        +again(actor: ActorId, picked: List#lt;ActorId#gt;)* DndFrame
+        +done(actor: ActorId, picked: List#lt;ActorId#gt;)* DndFrame
+        +key: String
+        +name: String
+    }
+    class `Picking.OfFeature` {
+        <<data>>
+        +activation: Int
+        +again(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +done(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +feature: Feature.Id
+        +key: String
+        +name: String
+    }
+    class `Picking.OfSpell` {
+        <<data>>
+        +again(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +done(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +key: String
+        +name: String
+        +slot: Spell.Level?
+        +spell: Spell.Id
     }
     class `Reckoning` {
         <<enum>>
@@ -718,16 +754,26 @@ classDiagram
     class `TurnChoice.UseFeature` {
         <<data>>
         +activation: Int
+        +aim: TurnChoice.UseFeature.Aim
         +feature: Feature.Id
         +name: String
         +option: Option
-        +target: TurnChoice.UseFeature.Target?
         +user: ActorId
     }
-    class `TurnChoice.UseFeature.Target` {
+    class `TurnChoice.UseFeature.Aim` {
+        <<sealed interface>>
+    }
+    class `TurnChoice.UseFeature.Aim.At` {
         <<data>>
         +id: ActorId
         +looks: TurnChoice.Use.Looks
+    }
+    class `TurnChoice.UseFeature.Aim.Choose` {
+        <<data>>
+        +count: Int
+    }
+    class `TurnChoice.UseFeature.Aim.Itself` {
+        <<data object>>
     }
     class `TurnOf` {
         +actor: ActorId
@@ -770,6 +816,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CastInArea`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
+    `DndFrame` <|.. `DndFrame.ChooseFeatureTargets`
     `DndFrame` <|.. `DndFrame.ChooseSomethingElse`
     `DndFrame` <|.. `DndFrame.ChooseTargets`
     `DndFrame` <|.. `DndFrame.ChoosingGear`
@@ -798,6 +845,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
+    `DndFrame` <|.. `DndFrame.UseFeatureOn`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`
@@ -813,6 +861,8 @@ classDiagram
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
+    `Picking` <|.. `Picking.OfFeature`
+    `Picking` <|.. `Picking.OfSpell`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
@@ -829,6 +879,9 @@ classDiagram
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.LowestHitPoints`
     `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.HitPoints`
     `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.Hurt`
+    `TurnChoice.UseFeature.Aim` <|.. `TurnChoice.UseFeature.Aim.At`
+    `TurnChoice.UseFeature.Aim` <|.. `TurnChoice.UseFeature.Aim.Choose`
+    `TurnChoice.UseFeature.Aim` <|.. `TurnChoice.UseFeature.Aim.Itself`
     `TurnChoice` <|.. `TurnChoice.Cast`
     `TurnChoice` <|.. `TurnChoice.Dash`
     `TurnChoice` <|.. `TurnChoice.DeathSave`
@@ -868,6 +921,7 @@ classDiagram
     `MasteryPlayed` --> `DndFrame` : next
     `MoveTo` --> `Walk` : walks
     `PickTargets` *-- `PickTargets.Candidate` : candidates
+    `PickTargets` --> `Picking` : picking
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
@@ -881,8 +935,8 @@ classDiagram
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
     `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
-    `TurnChoice.UseFeature.Target` --> `TurnChoice.Use.Looks` : looks
-    `TurnChoice.UseFeature` *-- `TurnChoice.UseFeature.Target` : target
+    `TurnChoice.UseFeature.Aim.At` --> `TurnChoice.Use.Looks` : looks
+    `TurnChoice.UseFeature` *-- `TurnChoice.UseFeature.Aim` : aim
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
     `Walk` *-- `Walk.Dragged` : dragged

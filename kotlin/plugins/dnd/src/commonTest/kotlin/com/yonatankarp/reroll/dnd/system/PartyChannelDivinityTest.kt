@@ -38,7 +38,7 @@ private fun theFight(cleric: Actor, playerHp: Int? = null, playerAt: Square = Sq
 /** The companion's Divine Spark on [target], which has [hp] Hit Points. */
 private fun sparking(target: ActorId, hp: Int) = TurnChoice.UseFeature(
     ALLY, CHANNEL_DIVINITY.id, 0, "Channel Divinity (Divine Spark)",
-    TurnChoice.UseFeature.Target(target, TurnChoice.Use.Looks.HitPoints(hp)),
+    TurnChoice.UseFeature.Aim.At(target, TurnChoice.Use.Looks.HitPoints(hp)),
 )
 
 class PartyChannelDivinityTest {

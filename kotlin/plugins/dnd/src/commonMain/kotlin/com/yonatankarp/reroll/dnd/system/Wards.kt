@@ -8,20 +8,21 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
 
-// Spells that ward a creature by its Armor Class: Mage Armor's base cast on a turn, and Shield's bonus cast with the
-// Reaction when an attack roll hits.
+// Spells that ward a creature by its Armor Class: Mage Armor's base and Shield of Faith's bonus cast on a turn, and
+// Shield's bonus cast with the Reaction when an attack roll hits.
 
 /**
- * The effect [caster]'s [spell] leaves with its [ward]: a base Armor Class until the fight ends, or a bonus to it until
- * the caster's next turn starts.
+ * The effect [caster]'s [spell] leaves with its [ward]: a base Armor Class until the fight ends, a bonus to it until
+ * the caster's next turn starts, or one while the caster keeps Concentration, running out as [runsOut] says.
  */
-internal fun wardOf(caster: Actor, spell: Spell, ward: Ward): ActiveEffect {
+internal fun wardOf(caster: Actor, spell: Spell, ward: Ward, runsOut: ActiveEffect.RunsOut? = null): ActiveEffect {
     val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
     val (modifier, lasts) = when (ward) {
         is Ward.BaseArmorClass -> Modifier.ArmorClassBase(ward.base) to ActiveEffect.Lasts.UntilEnded
         is Ward.RaisedArmorClass -> Modifier.ArmorClassBonus(ward.bonus) to ActiveEffect.Lasts.UntilCastersNextTurn
+        is Ward.HeldArmorClass -> Modifier.ArmorClassBonus(ward.bonus) to ActiveEffect.Lasts.WhileConcentrating
     }
-    return ActiveEffect(source, caster.id, ActiveEffect.What.Changes(modifier), lasts)
+    return ActiveEffect(source, caster.id, ActiveEffect.What.Changes(modifier), lasts, runsOut)
 }
 
 /**
@@ -54,7 +55,7 @@ private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
     return when (val resolves = spell.resolves) {
         is Spell.Resolution.Automatic -> when (val ward = resolves.ward) {
             is Ward.RaisedArmorClass -> ward
-            is Ward.BaseArmorClass, null -> null
+            is Ward.BaseArmorClass, is Ward.HeldArmorClass, null -> null
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save -> null
     }

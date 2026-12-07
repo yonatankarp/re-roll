@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -25,7 +26,7 @@ internal fun DndState.finishedTurn(
     chosen: TurnChoice,
     rulebook: Rulebook,
 ): TurnChoice {
-    stabilising(choices, chosen)?.let { return it }
+    stabilising(actor, choices, chosen)?.let { return it }
     val bonusDash = choices.firstOrNull { it is TurnChoice.Dash && it.spending == TurnChoice.Spending.BonusAction }
     if (chosen is TurnChoice.Move && bonusDash != null && actor.budget.action) {
         val step = stepToward(actor, rulebook)
@@ -47,8 +48,8 @@ internal fun DndState.finishedTurn(
     return TurnChoice.Pass
 }
 
-/** The dying friend to make Stable instead of [chosen], if any. */
-private fun DndState.stabilising(choices: List<TurnChoice>, chosen: TurnChoice): TurnChoice.Stabilise? {
+/** The dying friend [actor] makes Stable instead of [chosen], if any. */
+private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen: TurnChoice): TurnChoice.Stabilise? {
     val dying = choices.filterIsInstance<TurnChoice.Stabilise>()
         .sortedWith(
             compareByDescending<TurnChoice.Stabilise> { it.ally == ActorId.PLAYER }
@@ -57,17 +58,25 @@ private fun DndState.stabilising(choices: List<TurnChoice>, chosen: TurnChoice):
         .firstOrNull() ?: return null
     val failures = actors.getValue(dying.ally).deathSaves.failures
     val urgent = dying.ally == ActorId.PLAYER || failures > 0 || chosen == TurnChoice.Pass
-    return dying.takeIf { chosen.givesWayToStabilising && urgent }
+    return dying.takeIf { actor.givesWayToStabilising(chosen, dying.ally) && urgent }
 }
 
-/** Whether making a dying friend Stable comes before this choice: ending the turn, moving, an attack or a spell cast. */
-private val TurnChoice.givesWayToStabilising: Boolean
-    get() = when (this) {
+/**
+ * Whether making the [dying] friend Stable comes before [choice]: ending the turn, moving, an attack or a spell cast, or
+ * a feature used with the action on any but the dying one.
+ */
+private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boolean =
+    when (choice) {
         TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use, is TurnChoice.Cast -> true
+        is TurnChoice.UseFeature -> activationOf(choice).second.cost == Feature.Activation.Cost.Action &&
+            when (val aim = choice.aim) {
+                TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.Choose -> true
+                is TurnChoice.UseFeature.Aim.At -> aim.id != dying
+            }
         TurnChoice.DeathSave, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
-        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature,
+        is TurnChoice.Flee, is TurnChoice.Drink,
         -> false
     }
 

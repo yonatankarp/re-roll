@@ -24,7 +24,7 @@ fun usingDivineSpark(target: ActorId, user: ActorId = ActorId.PLAYER) = DndFrame
     user,
     TurnChoice.UseFeature(
         user, CHANNEL_DIVINITY.id, 0, "Channel Divinity (Divine Spark)",
-        TurnChoice.UseFeature.Target(target, TurnChoice.Use.Looks.HitPoints(0)),
+        TurnChoice.UseFeature.Aim.At(target, TurnChoice.Use.Looks.HitPoints(0)),
     ),
 )
 
@@ -50,7 +50,7 @@ private fun sparkingAt(foe: ActorId, way: Int, kind: String, user: ActorId) = Dn
     user,
     TurnChoice.UseFeature(
         user, CHANNEL_DIVINITY.id, way, "Channel Divinity (Divine Spark, $kind)",
-        TurnChoice.UseFeature.Target(foe, TurnChoice.Use.Looks.HitPoints(0)),
+        TurnChoice.UseFeature.Aim.At(foe, TurnChoice.Use.Looks.HitPoints(0)),
     ),
 )
 
