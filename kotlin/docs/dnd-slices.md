@@ -2677,6 +2677,18 @@ Owed by later slices (from D20a):
   replays' injected share becoming the computed one. A bot playing the player: fleeing when the foes outlast the party. The slices that model heals, areas, slot spells, reactions and the
   rest above: their branches of the monster policy.
 
+After review (D20a, review round; the other Mac's second review, item 1, oracle `oracle-dnd-review2-1.ts`/`.out`):
+- A monster's action that ends the fight queues its `AfterAction` behind `CheckCombatEnd`; in a fight the story carries
+  on from after a defeat the fight's end removes the monsters, and `AfterAction` looked the monster up and threw. It now
+  does nothing once the fight is over, as TS's `runAfterAction` returns nothing without `state.combat`. The other frames
+  that can run after a fight's end were checked and already stop or find nothing: `AttackRoll`, `ThrowWeapon`,
+  `FinishMove`, `Escape`, `MasteryMiss`, `TurnEndDamage` (a creature gone; a party member still there takes its tick,
+  as TS's `lingeringTick` does), `EndTurn` and `FinishTurn`; `ConcentrationSave`, `MasteryHit` and the darts run before
+  the fight is looked at.
+- Test: `MonsterEndsTheFightTest`, the wizard at 2 Hit Points beside a goblin warrior on `run-1` (a 20, 9 damage):
+  the goblin's action played through to the fight's end and nothing after. `anArena` takes the fight's options.
+- Mutation: dropping the check throws in that test (the review's crash).
+
 Deviations (D20b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20b.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mutate-dnd-d20b-a.out` to `-e.out`):
 - Split: D20b is the judge's threat and pressure and the share of damage a fight starts at (`worth.ts` `makeJudge`'s

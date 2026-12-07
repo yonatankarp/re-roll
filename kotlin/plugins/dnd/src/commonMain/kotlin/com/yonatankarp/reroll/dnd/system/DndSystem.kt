@@ -291,7 +291,11 @@ class DndSystem(private val rulebook: Rulebook) :
             val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook)
             if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
         }
-        is DndFrame.AfterAction -> if (state.actors.getValue(frame.actor).keepsActing(state)) SystemResult() else endTurn(state, dice)
+        // An action that ended the fight leaves nothing to do after it, and the monsters gone with the fight.
+        is DndFrame.AfterAction -> when {
+            state.combat == null || state.actors.getValue(frame.actor).keepsActing(state) -> SystemResult()
+            else -> endTurn(state, dice)
+        }
         is DndFrame.ApplyHit -> {
             val dealt = state.hit(
                 frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot,

@@ -29,6 +29,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Attack rolls made in a fight set up by hand on open ground of 30 by 30 squares (or the ground a test draws), each
@@ -187,13 +188,17 @@ fun given(condition: Condition, by: ActorId) =
 
 /**
  * A fight between the creatures [standing], each on its square, the first one's turn, on [terrain] (open ground of 30
- * by 30 unless the test draws some).
+ * by 30 unless the test draws some), with no way out unless [options] give one.
  */
-fun anArena(vararg standing: Pair<Actor, Square>, terrain: Terrain = openGround(30, 30)): DndState {
+fun anArena(
+    vararg standing: Pair<Actor, Square>,
+    terrain: Terrain = openGround(30, 30),
+    options: Encounter.Options = NO_WAY_OUT,
+): DndState {
     val combat = Combat(
         A_FIGHT, standing.map { it.first.id }, 0, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
-        terrain, NO_WAY_OUT, null, 0, emptyMap(), null,
+        terrain, options, null, 0, emptyMap(), null,
         emptyList(),
     )
     return DndState(standing.map { it.first }, combat = combat)
