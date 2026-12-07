@@ -10334,3 +10334,180 @@ full check, and found:
   adapter never asked for a stand-in, and it does not police a story part's piece at `""`; the contract is the
   system's, in `StoryFiles`' KDoc.
 - **A twin's pieces point at keys nobody wrote.** "Placed in its file" now says so.
+
+## 42. U7, the shown seam, in detail
+
+The engine side of how a rule system's screens reach the UI (`ui-slices.md` 4.1 and U7; decision 12, A: generic views
+any system fills, the UI never names a rule system). A driven port, `SystemView`, generic in the system's types, held
+by the `BoundTable` as its `SaveFormat` is; plain view data that the driving ports carry; four new `Session` members
+the UI and the black box read alike; d6's view; the composition root's line takes it; the black box fills `shown`'s
+`log`, `details`, `party` and `playerDied` from them. The other members of 4.1 (card, shop, creation, rolls, combat,
+cues) are U8's and U9's and are not begun. Drawing the lines and grouped choices waits for the game screen (U2).
+
+Commits: the interface with d6's view and the session's tests (`9601735`, pushed first so the D&D track can code
+against it); the black box (`5bc0535`); `kotlin/CLAUDE.md`'s layout on its own (`bc51ca1`); then these docs and the
+mutation round.
+
+### The API
+
+```kotlin
+// application/port: application.port.input.shown, the plain data a session carries (the UI may name it)
+data class Line(val kind: Kind, val text: String) { enum class Kind { Scene, Event } }
+data class ChoiceGroup /* private constructor, choices copied */ (val title: String?, val choices: List<Choice>) {
+    data class Choice(val option: Option.Id, val label: String, val detail: String?)
+}
+data class Sheet /* private constructor, lists copied */ (
+    val actor: ActorId, val title: String, val subtitle: String?, val summary: List<Row>, val tags: List<String>,
+) { data class Row(val label: String, val value: String) }
+
+// application/port: application.port.output
+interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
+    fun line(occurrence: Occurrence<V>, before: S): String?          // none: the player is told nothing of it
+    fun choices(pending: Pending<F, R>, state: S): List<ChoiceGroup>  // the story's decision or the system's
+    fun party(state: S): List<Sheet>                                  // the player's first; none before a character
+    fun playerDied(state: S): Boolean
+}
+
+// application.port.input.play
+interface Session {
+    // … as before; told is now the scene lines of lines
+    val lines: List<Line>            // every line the last input told, in order; none after a load
+    val choices: List<ChoiceGroup>   // the pending decision's options grouped; none once ended
+    val party: List<Sheet>
+    val playerDied: Boolean
+}
+
+// application.usecase
+class BoundTable<S, C, N, F, E, P, V, R>(adventure, game, saves, internal val view: SystemView<S, F, R, V>)
+internal data class BoundSession(table, seed, log, state, waiting, override val lines: List<Line>)   // was told
+
+// domain/run: run.log
+sealed interface Telling<out S, out V> {
+    data class Scene(val text: String) : Telling<Nothing, Nothing>
+    data class Said<out S, out V>(val occurrence: Occurrence<V>, val before: S) : Telling<S, V>
+}
+fun Game<…>.told(before: GameState<S, F, R, E>?, events: List<Happened<…>>): List<Telling<S, V>>   // was List<String>
+
+// app/headless
+fun installed(storage, roots, system, files, story, records, view: SystemView<S, F, R, V>): ContentSource
+// fixtures/system-d6-files: fixtures.d6.view
+object D6View : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
+
+// adapters/input/blackbox
+data class Screen(/* the seven core fields */, val log: List<Line>, val details: Map<Option.Id, String>,
+    val party: List<Sheet>, val playerDied: Boolean)
+```
+
+Every new or changed type and member: `Line`, `Line.Kind`, `ChoiceGroup`, `ChoiceGroup.Choice`, `Sheet`, `Sheet.Row`
+(new, `application.port.input.shown`); `SystemView` and its four members (new, `application.port.output`);
+`Session.lines`, `choices`, `party`, `playerDied` (new) and `Session.told` (now derived); `BoundTable.view` and
+`BoundTable.lines(tellings)` (new), the constructor's fourth argument; `BoundSession`'s `lines` in place of `told`, and
+its `told`, `choices`, `party` and `playerDied`; `Telling`, `Telling.Scene`, `Telling.Said` (new, `run.log`) and
+`Game.told`'s result; `installed`'s `view` parameter; `d6Adventures` passing `D6View`; `D6View` (new);
+`Screen.log`, `details`, `party`, `playerDied` (new) and how `BlackBox` fills `told` (the scene lines of what it
+logged).
+
+### Decisions
+
+- **Where the view data lives.** 4.1 said "a new `application` package, `shown`". It is `application.port.input.shown`
+  in `application/port`: the application splits by role first (rule 11), and this is what the driving ports carry. The
+  architecture check lets the UI name any package under the driving ports, so the UI may name it
+  (`PackageGraphUiTest`, `the ui may name what a session shows`). `SystemView` names those types from `port.output`,
+  as `SaveFormat` names `port.input.play`'s; `port.input` names nothing of `port.output`.
+- **One walk of what was told.** The words for an event are read against the system's state just before it, so a foe
+  an event takes away still has a name, while a scene's text is read just after it is entered. `domain/run`'s `told`
+  already walked the events with that ordering; it now gives `Telling`s, a scene's text or what the system said with
+  its state before, and the table words each through its view. `Session.told` is the scene lines of `lines`, so the
+  two cannot drift. The domain names no view: words are the application's to ask for.
+- **Which events are worded.** Only what the rule system said (`Happened.OfSystem`): the events every system shares
+  (`Occurrence.Told`) and its own (`Occurrence.Own`). The run's own events and the story's are never worded, as the old
+  shell worded only narrative and namespaced events.
+- **`choices` takes the typed `Pending<F, R>`**, not `Decision<*, *>`: a system groups its own decision's options by
+  reading its own resume, which it could not reach from a star-projected decision without a cast (rule 3).
+- **What is not there yet** (rule 5): the encounter type (the board's map, U9); `Sheet`'s sections, level and kind (U8
+  and U3); a row's detail, note, mark, meter, looks and option (U8); the card, shop, creation, rolls, combat and cues
+  (U8, U9); the glossary terms (U11).
+- **`installed` takes a view, not a factory over the run's content.** d6's view reads nothing of the content. If
+  D&D's view needs the run's content (the old `describe` was handed it), `installed`'s parameter becomes
+  `(Content.Read<T, E, P, C, N>) -> SystemView<S, F, R, V>`, called in the table callback with the content slice 33
+  hands it; `BoundTable` does not change.
+- **d6's view is not silent on choices.** As the old recorder's stub did, it lists each decision's options as one
+  untitled group, in the order offered, with no small print; an empty list would leave the game screen nothing to
+  draw. It has no words, no sheets and no deaths.
+- **The black box gathers lines, not texts.** An act's answers each add their lines; a refusal and a save log nothing;
+  `details` holds only the choices with small print, by option id, as the recorder wrote it.
+
+### Oracle
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/oracle/shown-oracle.ts`: the old shell (`createGame` and the
+headless driver) over the d6 packs with a d6 view that words its events (luck changing from the luck had before, a
+fight beginning and ending, a foe falling, nothing for a chance for the director), titles d6's cost group with the
+luck there is to spend, shows the hero's luck on a sheet, and calls the hero dead below no luck. Played: the goblin
+ambush from bot-4 (`0`, `takeTime`, `spendLuck`, `0`) and the haunted house from bot-3 (`0`, `0`, `0`). The usecase
+tests' `Chronicle` words d6 the same way, so `SessionLinesTest` and `SessionShownTest` expect the oracle's lines,
+groups, sheets and deaths. d6's own view is checked against the black-box goldens (no words, `details` `{}`, `party`
+`[]`, `playerDied` false).
+
+### Tests
+
+- `ToldTest` (`domain/run`, 8): its tellings as `Telling.Scene`; the table of what can happen now tells the system's own
+  event and its telling of a chance as `Telling.Said` with the hallway's state; what the system says is told with its
+  state from before it and before the scene it led to.
+- `SessionLinesTest` (9): a start's scene; the fight beginning in the system's words; taking time telling nothing;
+  spending luck told against the luck there was and each foe falling before the scene; the luck gained before the
+  safe road; the system's words not among `told`; the haunted house's two scenes; a replay telling what its last
+  answer told; a run taken up again from its save telling nothing.
+- `SessionShownTest` (8): the road's plain list; the goblin's cost under its heading with the luck to spend; nothing
+  offered once ended; the hero's luck at the start and spent, marked unlucky; alive, dead of spending luck, alive again.
+- `SheetTest` (2) and `ChoiceGroupTest` (1): each keeps its lists as given.
+- `D6ViewTest` (`fixtures/system-d6-files`, 6, over the shipped goblin ambush): the road's and the cost's options in a
+  plain list as offered; no words for luck spent or foes falling, nor for a fight beginning; no sheet; no death.
+- `ShownTest` (`adapters/input/blackbox`, 13, the watch, a made-up adventure with words, small print, a sheet and a
+  death, and the duel, whose ways are under two headings): a start's log; the system's words and the scene in order;
+  the words not among `told`; an act's lines in turn; an act refused half way; a refusal and a save logging nothing;
+  only the choices with small print; the small print of a choice under a later heading; the party; the hero alive and
+  dead; a restart's own start.
+- `PackageGraphUiTest` (+1): the UI may name what a session shows.
+- `BlackBoxCorpusTest`: all 17 d6 cases of milestone A match their recorded `log`, `details`, `party` and `playerDied`
+  as well as their core screens and refusals; the `restart` and `saves-listing` tests compare them too.
+- The test views: `Chronicle` and `ShowsNothing` (usecase), `BoutUnseen` (save-json). The bot's `Walk` and the black
+  box's `Visit` fakes implement the new members.
+
+### For the D&D track
+
+`DndView`, in the planned `adapters/output/dnd-view` (depending on `plugins/dnd` and `application/port`), implements
+`SystemView<DndState, DndFrame, DndResume, DndEvent>` with D&D's own state, frame, resume and event classes:
+
+- `line(occurrence, before)` is the old `describe`, handed the state from before the event: `Occurrence.Told` for the
+  events every system shares (a foe defeated, an encounter begun or ended, the party defeated), `Occurrence.Own` for
+  D&D's own; `null` for an event the log does not show. The engine puts the line in place among the scene lines, so
+  "You are playing Corin Vale." comes before the first scene, as the `dnd` goldens have it.
+- `choices(pending, state)` is the old `optionGroups`: `Pending.OfStory` gives the scene's options (D&D's rests and
+  sheet actions are U8's to place), `Pending.OfSystem` reads D&D's own resume to group a turn's options under Attacks,
+  Actions, Move; each `Choice` carries the option's id, the label as drawn and its small print (a rest's, a price).
+- `party(state)` is the old `sheets`: the player's first, each `Sheet(actor, title, subtitle, summary, tags)` with
+  `Sheet.Row(label, value)` for HP and AC; sections come with U8.
+- `playerDied(state)` is the old `playerDied`.
+- The D&D root's line is `installed(storage, listOf("plugins"), dndSystem, DndFiles, DndFiles, DndRecords, DndView)`;
+  if `DndView` needs the run's content, change `installed`'s `view` to a function of the run's `Content.Read`, called
+  in the table callback beside `Rulebook.of` (section 41's D29b2 snippet gains `, DndView` as `BoundTable`'s fourth
+  argument).
+- For milestone B and the gate: in the old game the screen's numbered `choices` came from the option groups plus rests
+  and sheet actions, so a `dnd` case answering by place relies on that order; the black box numbers
+  `pending.options`. Check the D&D cases' order when `DndView` lands.
+
+### Mutation round
+
+`/private/tmp/claude-501/s/881077021664/scratchpad/mutants.py` (results in `mutants.out`): 32 mutants, each alone,
+against the tests of the module it is in (the black box's corpus too), a kill being a failing test and not a compile
+error. Of the first 30, 28 were killed at once: what the system said read against the state after it, or never told; scenes dropped;
+the system's words logged as scenes, or dropped; lines in reverse order; `told` holding the system's words; a replay
+wording its whole log; a load keeping the log's lines; the session's choices, party and death constant; d6's view
+dropping or reordering an option, adding a heading, listing nothing for its own decision, giving the label as small
+print, wording every event, giving a sheet; the black box showing an empty small print for none, the label as small
+print, an act logging only its last answer, a refusal and a save logging the session's lines (in `ShownTest` and in
+the d6 corpus), `told` with the system's words, no party, never dead. Two lived, the copies of `Sheet`'s summary and
+`ChoiceGroup`'s choices; `SheetTest` and `ChoiceGroupTest` now kill them, and `Sheet`'s tags not copied, planted
+with those tests. The 32nd, the black box reading the small print of the first group only, which no fake with one
+group could catch, is killed by the duel's test (`the small print of a choice under a later heading is shown`). A kill
+was checked to name failing tests (the load keeping the log's lines fails nine of `LoadRunTest`'s and its siblings').

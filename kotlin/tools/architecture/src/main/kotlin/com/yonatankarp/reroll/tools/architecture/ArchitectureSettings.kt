@@ -17,11 +17,15 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
 import com.yonatankarp.reroll.application.port.input.save.Saved
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.application.port.output.SeedSource
+import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
@@ -65,6 +69,7 @@ import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Replayed
 import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.log.Save
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
@@ -161,7 +166,7 @@ val architectureSettings = Settings(
             listOf(
                 Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class,
                 Turn::class, Pending::class, Input::class, Step::class, LogEntry::class, Save::class, Replayed::class,
-                Resumption::class,
+                Resumption::class, Telling::class,
             ),
         ),
         View(
@@ -172,7 +177,8 @@ val architectureSettings = Settings(
                 StartRunService::class, Started::class, AnswerDecision::class, AnswerDecisionService::class,
                 ReplayRun::class, ReplayRunService::class, SessionReplayed::class, SavedText::class, SaveFormat::class,
                 Loaded::class, SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, Saved::class,
-                LoadRun::class, LoadRunService::class, Restored::class,
+                LoadRun::class, LoadRunService::class, Restored::class, SystemView::class, Line::class,
+                ChoiceGroup::class, Sheet::class,
             ),
         ),
         View(

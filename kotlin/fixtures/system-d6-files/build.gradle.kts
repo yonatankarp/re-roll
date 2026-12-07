@@ -7,11 +7,12 @@ kotlin {
     jvm()
     sourceSets {
         commonMain.dependencies {
-            // The d6 rule system, read through the seams the YAML adapter asks of a rule system, and stored through
-            // the one every save format asks of it, in no encoding.
+            // The d6 rule system, read through the seams the YAML adapter asks of a rule system, stored through the
+            // one every save format asks of it, in no encoding, and shown through the application's view of a system.
             api(project(":fixtures:system-d6"))
             api(project(":adapters:output:content-yaml"))
             api(project(":adapters:output:save"))
+            api(project(":application:port"))
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
