@@ -129,7 +129,9 @@ What the player can observe after the command, in two parts:
 ## 2. How a case is run
 
 The Kotlin runner, `BlackBoxCorpusTest` in `app/headless`'s tests (engine slice 31, `engine-slices.md` section 39;
-`./gradlew :app:headless:jvmTest`), does, for each case file:
+`./gradlew :app:headless:jvmTest`), reads the corpus and plays the cases it lists, by their names and milestones. It
+refuses a corpus or a case written under another contract than `blackbox/1`, a case file that names another pack,
+adventure, name or milestone than the corpus does, and a case file the corpus does not list. For each case file, it:
 
 1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
    until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).
@@ -150,7 +152,12 @@ The milestone a case is marked with says when it must pass:
 
 A case marked `gate` needs something Later in the plan: the session layer (`saves`, `delete`), rests and scene
 actions (S10), or the D&D haunted house. `restart` is played by a start from the new seed (slice 31), so the d6
-`restart` case passes in full; `saves-listing` passes up to its first `saves`, which is owed.
+`restart` case passes in full. `saves-listing` is played whole: its first four steps pass; steps 5 to 7 (`saves`,
+`delete first`, `saves`) are owed to the session layer (`engine-slices.md` 14.5, Later); step 8, `load first`,
+differs only because `delete` is owed: the first save is still there and is taken up, where the old game refused it
+as `noSuchSave` and left the run where it stood; steps 9 and 10 pass. The session layer must make steps 5 to 8 pass:
+list the saves as recorded (an autosave and the player's own, each with its name, adventure, the steps played and
+whether it ended, no paths or times), and delete a save so that loading it is `noSuchSave`.
 
 **Milestone A is reached** (slice 31): all 17 d6 cases marked `A`, 11 of `goblin-ambush` and 6 of `haunted-house`,
 show every recorded core screen and refusal.

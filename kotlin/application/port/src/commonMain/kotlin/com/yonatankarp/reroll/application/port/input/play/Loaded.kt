@@ -19,17 +19,35 @@ sealed interface Loaded {
 
     /** What is wrong with a save. */
     sealed interface Finding {
+        /** What is wrong, in the words a player is told. */
+        val said: String
+
         /** The text cannot be read as a save, for [flaw]. */
-        data class Unreadable(val flaw: SaveFlaw) : Finding
+        data class Unreadable(val flaw: SaveFlaw) : Finding {
+            override val said: String get() = flaw.said
+        }
 
         /** The save is of a run of the adventure [saved], and the table has [playing] set out. */
         data class AnotherAdventure(val saved: PluginId, val playing: PluginId) : Finding {
             init {
                 require(saved != playing) { "A save of the adventure being played is of no other" }
             }
+
+            override val said: String get() = "This save is of the adventure \"$saved\", not \"$playing\""
         }
 
         /** The run the save holds cannot be taken up again, for [finding]. */
-        data class Unresumable(val finding: Resumption.Finding) : Finding
+        data class Unresumable(val finding: Resumption.Finding) : Finding {
+            override val said: String
+                get() = when (finding) {
+                    is Resumption.Finding.AnotherSystem -> "This save uses the \"${finding.saved}\" system, not \"${finding.playing}\""
+                    Resumption.Finding.NoRunStart -> "The save has no run start"
+                    Resumption.Finding.StartedTwice -> "The save starts its run more than once"
+                    Resumption.Finding.AnotherSeed -> "The save's run did not start from the seed it names"
+                    Resumption.Finding.AnsweredUnasked -> "The save answers a decision its run was not waiting on"
+                    Resumption.Finding.Damaged -> "The save is damaged: what it holds cannot happen under the rules and the adventure as they are"
+                    Resumption.Finding.Unsettled -> "The save leaves its run before it settled"
+                }
+        }
     }
 }

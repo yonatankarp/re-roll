@@ -11,6 +11,8 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.story.state.EndReason
 import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import java.nio.file.Path
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 
 /** The repository, whose `tests/fixtures` holds the d6 packs and whose `kotlin/testing/blackbox` holds the cases. */
@@ -19,22 +21,32 @@ internal val repository: Path = Path.of(requireNotNull(System.getProperty("rerol
 /** Where the black-box cases and their corpus are kept. */
 private val blackbox: Path = repository.resolve("kotlin/testing/blackbox")
 
+/** The contract the cases are recorded under, the only one the runner plays. */
+private const val CONTRACT = "blackbox/1"
+
+/** A case as the corpus lists it: the [adventure] of the [pack] it plays, its [name], and the [milestone] it must pass by. */
+internal data class Listed(val pack: String, val adventure: String, val name: String, val milestone: String)
+
 /**
- * A black-box case recorded from the old game: the [adventure] of the [pack] it plays, its [name], the [milestone] it
- * must pass by, and each step: the command given and what it showed, its core screen and its refusal. The first step
- * is the start.
+ * A black-box case recorded from the old game: what it is, [listed] as its own file names it, and each step: the
+ * command given and what it showed, its core screen and its refusal. The first step is the start.
  */
-internal class Case(val pack: String, val adventure: String, val name: String, val milestone: String, val steps: List<Pair<Command, Played.Shown>>) {
+internal class Case(val listed: Listed, val steps: List<Pair<Command, Played.Shown>>) {
     val commands: List<Command> get() = steps.map { it.first }
 
     val shown: List<Played> get() = steps.map { it.second }
 
     companion object {
-        /** The case [name] of the d6 pack's [adventure], as recorded; its JSON is read as the YAML it also is. */
+        /**
+         * The case [name] of the d6 pack's [adventure], as recorded; its JSON is read as the YAML it also is. A case
+         * recorded under another contract than the runner's is refused.
+         */
         fun of(adventure: String, name: String): Case {
             val case = Load().loadOne(blackbox.resolve("cases/d6/$adventure/$name.json").readText())
+            val contract = case.at("contract").text()
+            require(contract == CONTRACT) { "The case $adventure/$name is recorded under $contract, not $CONTRACT" }
             return Case(
-                case.at("pack").text(), case.at("adventure").text(), case.at("name").text(), case.at("milestone").text(),
+                Listed(case.at("pack").text(), case.at("adventure").text(), case.at("name").text(), case.at("milestone").text()),
                 case.at("steps").items().map { step ->
                     step.at("command").command() to Played.Shown(step.at("screen").screen(), step.at("refused").refusal())
                 },
@@ -43,16 +55,21 @@ internal class Case(val pack: String, val adventure: String, val name: String, v
     }
 }
 
-/** Each case the corpus lists, by its pack, adventure, name and milestone. */
-internal val corpus: List<List<String>> by lazy {
-    Load().loadOne(blackbox.resolve("corpus.json").readText()).at("cases").items().map { case ->
-        listOf("pack", "adventure", "name", "milestone").map { case.at(it).text() }
+/** Each case the corpus lists, in its order; a corpus written under another contract than the runner's is refused. */
+internal val corpus: List<Listed> by lazy {
+    val corpus = Load().loadOne(blackbox.resolve("corpus.json").readText())
+    val contract = corpus.at("contract").text()
+    require(contract == CONTRACT) { "The corpus is written under $contract, not $CONTRACT" }
+    corpus.at("cases").items().map { case ->
+        Listed(case.at("pack").text(), case.at("adventure").text(), case.at("name").text(), case.at("milestone").text())
     }
 }
 
-/** The name of each case file of the d6 pack's [adventure]. */
-internal fun casesOf(adventure: String): List<String> =
-    blackbox.resolve("cases/d6/$adventure").toFile().list().orEmpty().map { it.removeSuffix(".json") }.sorted()
+/** Each d6 case kept as a file, by the folder of its adventure and its name, whatever the corpus lists. */
+internal fun keptCases(): List<Pair<String, String>> =
+    blackbox.resolve("cases/d6").listDirectoryEntries().sorted().flatMap { adventure ->
+        adventure.listDirectoryEntries().sorted().map { adventure.name to it.name.removeSuffix(".json") }
+    }
 
 private fun Any?.command(): Command = when (this) {
     is Number -> Command.Choose(Pick.Place(toDouble()))
@@ -98,7 +115,7 @@ private fun Any?.refusal(): Refusal? = when (val code = textOrNull()) {
     else -> error("No refusal: $code")
 }
 
-private fun Any?.at(key: String): Any? = when (this) {
+internal fun Any?.at(key: String): Any? = when (this) {
     is Map<*, *> -> this[key]
     else -> error("Not a map: $this")
 }
@@ -113,7 +130,7 @@ private fun Any?.entriesAsText(): Map<String, String> = when (this) {
     else -> error("Not a map: $this")
 }
 
-private fun Any?.items(): List<Any?> = when (this) {
+internal fun Any?.items(): List<Any?> = when (this) {
     is List<*> -> this
     else -> error("Not a list: $this")
 }
@@ -123,7 +140,7 @@ private fun Any?.textOrNull(): String? = when (this) {
     else -> text()
 }
 
-private fun Any?.text(): String = when (this) {
+internal fun Any?.text(): String = when (this) {
     is String -> this
     else -> error("Not text: $this")
 }

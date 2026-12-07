@@ -46,15 +46,15 @@ internal sealed interface CroupierFrame : SystemFrame {
     data class Countdown(val left: Int) : CroupierFrame
 }
 
-/** The croupier's question answered: it deals the [call] it held. */
-internal data class Raise(val call: Call) : Resume<CroupierFrame> {
-    override fun answered(answer: Option.Id): CroupierFrame = CroupierFrame.Deal(call)
+/** The croupier's question answered: it deals the [call] it held, unless its wheel [jams], a fault in its rules. */
+internal data class Raise(val call: Call, val jams: Boolean = false) : Resume<CroupierFrame> {
+    override fun answered(answer: Option.Id): CroupierFrame = if (jams) error("The croupier's wheel jams") else CroupierFrame.Deal(call)
 }
 
-/** The croupier asking the player to cash in, and then making [call]. */
-internal fun cashIn(call: Call) = Decision(
+/** The croupier asking the player to cash in, and then making [call], unless its wheel [jams]. */
+internal fun cashIn(call: Call, jams: Boolean = false) = Decision(
     "croupier:cash-in", ActorId.PLAYER, "Cash in your marks?", listOf(Option(Option.Id("cash-in"), "Cash in")),
-    Raise(call),
+    Raise(call, jams),
 )
 
 /** An effect the croupier was handed: the effect, the run's marks as it was handed them, and the d6 it rolled. */

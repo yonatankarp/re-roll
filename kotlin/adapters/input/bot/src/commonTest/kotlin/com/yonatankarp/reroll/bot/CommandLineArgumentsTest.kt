@@ -25,11 +25,32 @@ class CommandLineArgumentsTest {
         assertEquals(expected, actual)
     }
 
+    // Each row writes the same kind of number another way: an exponent, a radix, spaces and line ends around it, a
+    // point, a sign, a leading nought.
+    @Test
+    fun `runs written as any whole number from one are played that many times`() {
+        // Given
+        val asked = listOf(
+            "1e2" to 100, "0x10" to 16, "0o17" to 15, "0B11" to 3, " 3" to 3, "\u00a03\ufeff" to 3, "\u20283\t" to 3,
+            "3.0" to 3, "+3" to 3, ".3e1" to 3, "3." to 3, "30e-1" to 3, "010" to 10,
+        )
+        val expected = asked.map { (_, runs) -> "crossroads: $runs runs" }
+
+        // When
+        val actual = asked.map { (written, _) -> ranWith(written, trails = crossroads).out.first() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `runs that are no whole number from one are refused and nothing is played`() {
         // Given
-        val asked = listOf("0", "-3", "1.5", "many")
-        val expected = asked.map { Ran(emptyList(), listOf("The runs must be a whole number from 1, not $it"), 2) }
+        val asked = listOf(
+            "0", "-3", "1.5", "many", "", "-0x10", "0x", "1_0", "\u001c3", "\u200b3", "Infinity", "1e400", "3d", "1f", "0x1p3",
+            "2147483648",
+        )
+        val expected = asked.map { Ran(emptyList(), listOf("The runs must be a whole number from 1 to 2147483647, not $it"), 2) }
 
         // When
         val actual = asked.map { ranWith(it, trails = crossroads) }
@@ -68,7 +89,7 @@ class CommandLineArgumentsTest {
     @Test
     fun `the adventure named is the only one played`() {
         // Given
-        val trails = mapOf("pit" to aDeadEnd(), "crossroads" to aCrossroadsTo(EndReason.Ending))
+        val trails = mapOf("pit" to aDeadEnd(), "crossroads" to aCrossroadsTo(EndReason.Ending), "crossroads-east" to aDeadEnd())
         val expected = Ran(listOf("crossroads: 2 runs", "  Final scenes: {\"beyond\":2}", "  Party defeats: 0", "  Unvisited scenes: unseen", "  Failures: 0"), emptyList(), 0)
 
         // When

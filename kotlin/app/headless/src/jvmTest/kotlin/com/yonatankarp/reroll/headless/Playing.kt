@@ -12,6 +12,6 @@ internal fun Case.played(): List<Played> {
     return commands.map(box::play)
 }
 
-/** The d6 cases of [adventure] the corpus marks for [milestone], each as recorded. */
-internal fun casesFor(adventure: String, milestone: String): List<Case> =
-    corpus.filter { (pack, of, _, marked) -> pack == "d6" && of == adventure && marked == milestone }.map { Case.of(adventure, it[2]) }
+/** The d6 cases the corpus marks for [milestone], in its order, each as recorded. */
+internal fun casesFor(milestone: String): List<Case> =
+    corpus.filter { it.pack == "d6" && it.milestone == milestone }.map { Case.of(it.adventure, it.name) }

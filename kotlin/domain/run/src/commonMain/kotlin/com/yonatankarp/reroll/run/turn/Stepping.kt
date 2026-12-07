@@ -20,8 +20,9 @@ import com.yonatankarp.reroll.run.state.Stacked
  * The run at [state] carried on by [answer]. The answer must be to the decision the run waits on, and one of its
  * options; otherwise it is refused, for the first of those it fails, and nothing happens. Taken, the decision's own
  * frame for the answer goes on top, over the decision taken off where it waited on top, and the run settles from
- * there. An answer the rules refuse to play (an [IllegalArgumentException], their way of saying so) is refused as
- * [Step.Refused.Unplayable] in their words, and nothing happens: only a run taken up from a damaged save meets one.
+ * there. An answer the rules refuse to play when handed it (an [IllegalArgumentException] from the decision's
+ * answering, their way of saying so) is refused as [Step.Refused.Unplayable] in their words, and nothing happens: only
+ * a run taken up from a damaged save meets one. Anything thrown while the run then settles is a fault and escapes.
  */
 fun <
     S : SystemState,
@@ -34,17 +35,18 @@ fun <
     R : Resume<F>,
     > Game<S, C, N, F, E, P, V, R>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V> {
     val pending = pending(state) ?: return Step.Refused.NothingWaiting
-    return try {
-        val answered: List<Happened<S, F, R, E, V>> = when (pending) {
+    // Only the rules' answering is their refusal: what settling the run throws afterwards is a fault, and escapes.
+    val answered: List<Happened<S, F, R, E, V>> = try {
+        when (pending) {
             is Pending.OfStory -> refusal(pending.decision, answer)?.let { return it }
                 ?: listOf(pushed(Stacked.Story(pending.decision.answered(answer.option))))
             is Pending.OfSystem -> refusal(pending.decision, answer)?.let { return it }
                 ?: (takenOff(state) + pushed(Stacked.System(pending.decision.answered(answer.option))))
         }
-        Step.Taken(settle(answered.fold(state, ::apply), answered))
     } catch (refused: IllegalArgumentException) {
-        Step.Refused.Unplayable(refused.message.orEmpty())
+        return Step.Refused.Unplayable(refused.message.orEmpty())
     }
+    return Step.Taken(settle(answered.fold(state, ::apply), answered))
 }
 
 private fun refusal(decision: Decision<Frame, *>, answer: Input.Answer): Step.Refused? = when {

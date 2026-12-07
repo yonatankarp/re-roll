@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.blackbox.fixtures.playedAfterAStart
 import com.yonatankarp.reroll.blackbox.fixtures.theGate
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.start.Seed
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,6 +58,18 @@ class SavingTest {
 
         // When
         val actual = aBlackBox(Opening(gate)).playedAfterAStart(place(1), Command.Save("crossroads"), place(1), Command.Load("crossroads")).last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save is loaded by its name as written capitals and all`() {
+        // Given
+        val expected = Played.Shown(gate.screenAt("road", listOf("The road winds on.")), null)
+
+        // When
+        val actual = aBlackBox(Opening(gate)).playedAfterAStart(place(1), Command.Save("Crossroads"), place(1), Command.Load("Crossroads")).last()
 
         // Then
         assertEquals(expected, actual)
@@ -110,16 +123,19 @@ class SavingTest {
     @Test
     fun `a save that cannot be taken up stops the case with why`() {
         // Given
-        val another = Loaded.Finding.AnotherAdventure(PluginId.of("moors"), LANDS)
         val restored = listOf(
             Restored.NotRead("The save file isn't a save"),
             Restored.Unplayable(listOf(Issue("lands", null, "no ending to come to"), Issue("lands", "scenes.yaml", "unknown scene"))),
-            Restored.Refused(listOf(another)),
+            Restored.Refused(listOf(Loaded.Finding.AnotherAdventure(PluginId.of("moors"), LANDS))),
+            Restored.Refused(listOf(Loaded.Finding.Unresumable(Resumption.Finding.NoRunStart), Loaded.Finding.Unresumable(Resumption.Finding.Damaged))),
         )
         val expected = listOf(
             Played.Stopped("The save file isn't a save"),
             Played.Stopped("[lands] no ending to come to\n[lands] scenes.yaml: unknown scene"),
-            Played.Stopped("The save cannot be taken up: [$another]"),
+            Played.Stopped("This save is of the adventure \"moors\", not \"lands\""),
+            Played.Stopped(
+                "The save has no run start\nThe save is damaged: what it holds cannot happen under the rules and the adventure as they are",
+            ),
         )
 
         // When

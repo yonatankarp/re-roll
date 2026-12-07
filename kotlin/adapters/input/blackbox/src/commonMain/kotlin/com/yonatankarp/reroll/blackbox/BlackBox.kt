@@ -97,7 +97,7 @@ class BlackBox(
         Restored.NoSuchSave -> refused(Refusal.NoSuchSave)
         is Restored.NotRead -> Played.Stopped(restored.said)
         is Restored.Unplayable -> Played.Stopped(restored.issues.joinToString("\n"))
-        is Restored.Refused -> Played.Stopped("The save cannot be taken up: ${restored.findings}")
+        is Restored.Refused -> Played.Stopped(restored.findings.joinToString("\n") { it.said })
     }
 
     // The run goes on from here, and shows what it told since the command before; a refusal tells nothing new.

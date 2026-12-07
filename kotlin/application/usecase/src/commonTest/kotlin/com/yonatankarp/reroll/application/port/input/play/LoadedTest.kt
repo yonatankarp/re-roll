@@ -114,4 +114,36 @@ class LoadedTest {
         // Then
         assertNotEquals(expected, actual)
     }
+
+    @Test
+    fun `each finding of a save is told in its own words`() {
+        // Given
+        val expected = listOf(
+            "The save file isn't a save",
+            "This save is of the adventure \"lighthouse\", not \"goblin-ambush\"",
+            "This save uses the \"tarot\" system, not \"d6\"",
+            "The save has no run start",
+            "The save starts its run more than once",
+            "The save's run did not start from the seed it names",
+            "The save answers a decision its run was not waiting on",
+            "The save is damaged: what it holds cannot happen under the rules and the adventure as they are",
+            "The save leaves its run before it settled",
+        )
+
+        // When
+        val actual = listOf(
+            Loaded.Finding.Unreadable(SaveFlaw.Garbled),
+            anotherAdventure,
+            Loaded.Finding.Unresumable(Resumption.Finding.AnotherSystem(PluginId.of("tarot"), PluginId.of("d6"))),
+            Loaded.Finding.Unresumable(Resumption.Finding.NoRunStart),
+            Loaded.Finding.Unresumable(Resumption.Finding.StartedTwice),
+            Loaded.Finding.Unresumable(Resumption.Finding.AnotherSeed),
+            Loaded.Finding.Unresumable(Resumption.Finding.AnsweredUnasked),
+            Loaded.Finding.Unresumable(Resumption.Finding.Damaged),
+            Loaded.Finding.Unresumable(Resumption.Finding.Unsettled),
+        ).map { it.said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -9,7 +9,6 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.AccessDeniedException
 import java.nio.file.FileAlreadyExistsException
-import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
@@ -77,16 +76,16 @@ class FileSaveStore(private val root: Path) : SaveStore {
         if (!path.toRealPath().startsWith(root.toRealPath())) throw IOException("$path leads out of $root")
     }
 
-    // The file system's words, which name the file but leave out why where the reason is permission or a file
-    // already there.
+    // The file system's words, which name the file but give no reason where it is permission or a file already
+    // there: a folder of saves that is a link to no folder is there, as a file is.
     private fun said(failed: IOException): String {
-        if (failed !is FileSystemException || failed.reason != null) return failed.message.orEmpty()
         val reason = when (failed) {
             is AccessDeniedException -> "Permission denied"
-            is FileAlreadyExistsException -> "File exists"
-            else -> failed::class.simpleName
+            is FileAlreadyExistsException ->
+                if (Files.isSymbolicLink(Path.of(failed.file))) "A link that leads to no folder" else "File exists"
+            else -> null
         }
-        return "${failed.message}: $reason"
+        return listOfNotNull(failed.message, reason).joinToString(": ")
     }
 
     // Every character of it is one byte, so its length is the bytes a file system counts.

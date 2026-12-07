@@ -1387,3 +1387,27 @@ New module `application/usecase` holds every test of `application` (same package
 `NumberedSeedsTest` moves to `app/headless`. In `fixtures/system-d6-files`: `bot/SeedsAfter.kt`; `BotRuns.kt` gains
 `recordedGroups`. In `app/headless`: `HandsOver.kt`, `NumberedSeedsTest`. In `tools/architecture`:
 `PackageGraphBackticksTest`.
+
+## Slice 31, validator round
+
+What the fixes to slice 31 changed. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Game.step` read an `IllegalArgumentException` anywhere in the step, settling too, as `Step.Refused.Unplayable` | only one from the decision's answering (`Resume.answered`); one thrown while the run settles escapes |
+| `Loaded.Finding`, no words of its own; the black box stopped a refused load with the findings' `toString` | `Loaded.Finding.said`, each finding in the words a player is told (the old `loadSave`'s where it had them: `"The save has no run start"`, `"The save starts its run more than once"`, `"This save uses the … system, not …"`); the black box stops with each finding's words, a line each |
+| `BotCommandLine` read the runs with `toIntOrNull` | as a number is written (`app/cli/bot.ts`'s `Number(args[0])`): decimal with a sign, a point or an exponent, hexadecimal, octal or binary, spaces around; whole, from 1 to 2147483647 |
+| `FileSaveStore`: a reason-less file system error other than permission or a file there told by its class's name | by its message alone; a folder of saves that is a link to no folder says so (`A link that leads to no folder`) where `File exists` was said |
+| `packagePage` (`tools/architecture`): a package that showed no class got a line in place of its diagram | removed: no package reaches it, so every page draws its diagram |
+
+### Test sources
+
+In `domain/run`: `StepUnplayableTest` gains the croupier's settling into a scene the casino does not have. In
+`application/usecase`: `LoadedTest` gains the findings' words. In `adapters/input/blackbox`: `SavingTest` gains a save
+named with capitals. In `adapters/output/save-json`: `FileSaveStoreLimitsTest` gains the folder that is a link to
+nothing. In `app/headless`: `Cases.kt` reads the corpus as `Listed` and refuses another contract (`keptCases`),
+`Playing.kt`'s `casesFor(milestone)`, `RollsOneFaceOtherwise.kt` (a `ReplayRun`), `ReplayedOtherwiseTest`,
+`DiceRolledOnD6Test` over the new recording `kotlin/testing/bot/dice.tsv`, `BotProgramTest` (the program in a process
+of its own). In `tools/architecture`: `tavern/Cask.kt` and `DocsTest`'s two page tests removed.

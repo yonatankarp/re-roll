@@ -46,7 +46,7 @@ class BotCommandLine(
             err(refusal(flag))
             return 2
         }
-        val runs = words.getOrNull(0)?.let { it.toIntOrNull()?.takeIf { runs -> runs >= 1 } ?: return refusedRuns(it, err) } ?: RUNS
+        val runs = words.getOrNull(0)?.let { runsWritten(it) ?: return refusedRuns(it, err) } ?: RUNS
         val prefix = flags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.ifEmpty { null } ?: "bot"
         var code = 0
         for (adventure in listAdventures().filter { words.size < 2 || it.value == words[1] }) {
@@ -60,7 +60,7 @@ class BotCommandLine(
     }
 
     private fun refusedRuns(written: String, err: (String) -> Unit): Int {
-        err("The runs must be a whole number from 1, not $written")
+        err("The runs must be a whole number from 1 to ${Int.MAX_VALUE}, not $written")
         return 2
     }
 
@@ -77,6 +77,30 @@ class BotCommandLine(
         return if (report.failures.isEmpty()) 0 else 1
     }
 }
+
+/**
+ * The runs [written] asks for, a whole number from 1 to the most an Int holds, however a number is written: in
+ * decimal, signed or not, with a point and an exponent or without (`3`, `+3`, `3.0`, `.3e1`, `1e2`), or whole in
+ * hexadecimal, octal or binary after `0x`, `0o` or `0b` (`0x10`), with spaces and line ends around it; or none.
+ */
+private fun runsWritten(written: String): Int? {
+    val text = written.trim { it in LINE_ENDS_AND_SPACES || it.category == CharCategory.SPACE_SEPARATOR }
+    val number = RADIX.matchEntire(text)?.let { text.drop(2).toLongOrNull(RADIXES.getValue(text[1].lowercaseChar()))?.toDouble() }
+        ?: text.takeIf { DECIMAL.matches(it) }?.toDouble()
+    return number?.takeIf { it >= 1 && it <= Int.MAX_VALUE && it % 1.0 == 0.0 }?.toInt()
+}
+
+/** A number written in decimal: a sign or none, digits with a point among them or before them, an exponent or none. */
+private val DECIMAL = Regex("[+-]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?")
+
+/** A whole number written in hexadecimal, octal or binary, unsigned, after the prefix that names its radix. */
+private val RADIX = Regex("0([xX][0-9a-fA-F]+|[oO][0-7]+|[bB][01]+)")
+
+/** The radix each prefix names, by its letter in lower case. */
+private val RADIXES = mapOf('x' to 16, 'o' to 8, 'b' to 2)
+
+/** What is dropped around the runs written, beside every space separator. */
+private const val LINE_ENDS_AND_SPACES = "\t\n\u000B\u000C\r\u2028\u2029\uFEFF"
 
 /** Why the command line refuses [flag]: an option only the D&D bot plays (its tactics, rests, endings, difficulty and their check), or none it knows. */
 private fun refusal(flag: String): String =

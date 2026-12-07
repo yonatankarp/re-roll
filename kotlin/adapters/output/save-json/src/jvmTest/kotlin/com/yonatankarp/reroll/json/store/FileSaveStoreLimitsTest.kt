@@ -130,4 +130,17 @@ class FileSaveStoreLimitsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a save whose adventures folder is a link to nothing is not kept and says why`() {
+        // Given
+        root.resolve("the-ring").createSymbolicLinkPointingTo(root.resolve("gone"))
+        val expected = Saved.NotKept("${root.resolve("the-ring")}: A link that leads to no folder")
+
+        // When
+        val actual = saves.write(slot("slot"), SavedText("saved"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

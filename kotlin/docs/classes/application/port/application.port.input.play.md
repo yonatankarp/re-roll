@@ -24,19 +24,23 @@ classDiagram
     }
     class `Loaded.Finding` {
         <<sealed interface>>
+        +said: String
     }
     class `Loaded.Finding.AnotherAdventure` {
         <<data>>
         +playing: PluginId
+        +said: String
         +saved: PluginId
     }
     class `Loaded.Finding.Unreadable` {
         <<data>>
         +flaw: SaveFlaw
+        +said: String
     }
     class `Loaded.Finding.Unresumable` {
         <<data>>
         +finding: Resumption.Finding
+        +said: String
     }
     class `Loaded.Playing` {
         +session: Session
