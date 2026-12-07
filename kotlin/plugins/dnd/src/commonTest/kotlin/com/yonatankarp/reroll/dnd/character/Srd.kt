@@ -12,6 +12,9 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D10
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D6
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
@@ -19,18 +22,16 @@ import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
-import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
+import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
 import com.yonatankarp.reroll.dnd.feature.STEADY_AIM
-import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
-import com.yonatankarp.reroll.dnd.equipment.Weapon
-import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
+import com.yonatankarp.reroll.dnd.spellcasting.AID
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
@@ -38,12 +39,14 @@ import com.yonatankarp.reroll.dnd.spellcasting.FULL_CASTER
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HALF_CASTER
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
+import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.PACT_MAGIC
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD_OF_FAITH
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
@@ -172,7 +175,7 @@ val CLERIC = characterClass(
         Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells),
     ),
     subclasses = listOf(LIFE_DOMAIN),
-    spellList = listOf(BLESS, CURE_WOUNDS, GUIDING_BOLT, HEALING_WORD, SACRED_FLAME),
+    spellList = listOf(AID, BLESS, CURE_WOUNDS, GUIDING_BOLT, HEALING_WORD, LESSER_RESTORATION, SACRED_FLAME, SHIELD_OF_FAITH),
 )
 /** Scholar's expertise: one of the wizard's studies it is proficient in. */
 val SCHOLAR = CharacterClass.Choice.Expertise(

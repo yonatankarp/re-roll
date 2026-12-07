@@ -1,13 +1,19 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.CLERIC
+import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.expertise
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.spells
+import com.yonatankarp.reroll.dnd.character.subclass
+import com.yonatankarp.reroll.dnd.spellcasting.AID
+import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD_OF_FAITH
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
@@ -70,10 +76,31 @@ class LevelPolicyTest {
     }
 
     @Test
+    fun `a companion cleric draws shield of faith, then its subclass, then aid or lesser restoration`() {
+        // Given
+        val seeds = listOf("a", "b")
+        val expected = listOf(
+            listOf(level(CLERIC, spells(SHIELD_OF_FAITH)), level(CLERIC, subclass(LIFE_DOMAIN), spells(AID))),
+            listOf(level(CLERIC, spells(SHIELD_OF_FAITH)), level(CLERIC, subclass(LIFE_DOMAIN), spells(LESSER_RESTORATION))),
+        )
+
+        // When
+        val actual = seeds.map { seed ->
+            val dice = seeded(seed)
+            val second = aPartyOf(thePlayerAsPregen(SRD_FIGHTER), aCompanionPlaying(SRD_CLERIC.build)).playingOut(DndFrame.AdvanceParty, dice)
+            val third = second.state.playingOut(DndFrame.AdvanceParty, dice)
+            listOf(second.advances.first().entry, third.advances.first().entry)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a companion whose level offers nothing draws no die`() {
         // Given
         val dice = seeded("a")
-        val party = aPartyOf(thePlayerAsPregen(SRD_FIGHTER), aCompanionPlaying(SRD_CLERIC.build))
+        val party = aPartyOf(thePlayerAsPregen(SRD_FIGHTER), aCompanionPlaying(SRD_FIGHTER.build))
         val expected = emptyList<Dice.Roll>()
 
         // When

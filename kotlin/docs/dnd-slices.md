@@ -3855,8 +3855,8 @@ and `-unfiltered.out` (UNFILTERED=1); mutants `mutate-dnd-d25.py`, outputs `muta
 - The oracle filters the content to the spells and subclasses the Kotlin rules model, so the TS offers and the dice
   drawn over them equal Kotlin's. Unfiltered, the TS offers every class spell, "(story only)" ones last: the cleric's
   level 2 offers Bane to Shield of Faith, the wizard's Burning Hands onward. Kotlin offers only the spells its content
-  models (D21e's Mage Armor and Shield included), so a cleric pregen's levels 2 and 3 ask no spell yet (Shield of Faith
-  and Aid are D25b), and the wizard pregen, which knows all four of its level 1 spells, is asked none at level 2. The
+  models (D21e's Mage Armor and Shield included), so a cleric pregen's level 2 asks Shield of Faith and its level 3 Aid
+  or Lesser Restoration (since D25b, levels), and the wizard pregen, which knows all four of its level 1 spells, is asked none at level 2. The
   decision remains the coordinator's whether spells the rules can't play should be offered as story-only picks.
 - Where the data lives: the class carries what each level asks (`CharacterClass.choicesAt`, stated, as the content
   loader will later infer from grants and the `preparedSpells` table), its `subclasses` and its `spellList`, in the
@@ -3959,12 +3959,14 @@ mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
   keeps one aimed at the dying friend and one not spending the action. So a cleric companion whose plan is Healing Word
   (a Bonus Action) on the dying player stabilises it instead (oracle AW3: TS casts Healing Word), and a Cure Wounds or
   Aid aimed at the dying one would be swapped too. No test here asserts it.
-- Decision for the coordinator: the cleric class's `spellList` still lacks Shield of Faith, Aid and Lesser Restoration,
-  which D25a handed here, so the cleric's levels 2 and 3 still ask no spell (recorded, not played). Adding them makes
-  level 2 ask Shield of Faith and level 3 Aid or Lesser Restoration (TS offers both, though Life Domain Spells then
-  prepares them), and a companion cleric draws a die for each (`oracle-dnd-d25b-levels.out` against `-levels-base.out`):
-  D25a's `PlayerLevelUpTest` (the cleric's third level) and `LevelPolicyTest` (a cleric companion whose level offers
-  nothing) fail, and any replay in which a cleric levels up draws more dice.
+- Levels (second commit, "D25b, levels", the coordinator's decision): the cleric class's `spellList` gains Aid, Lesser
+  Restoration and Shield of Faith, so the cleric's level 2 asks Shield of Faith and its level 3 Aid or Lesser Restoration
+  (TS offers both though Life Domain Spells then prepares them), and a companion cleric draws a die for each (oracle
+  `oracle-dnd-d25b-levels.ts`, D25a's with `EXTRA=aid,lesser-restoration,shield-of-faith`, `-levels.out` against
+  `-levels-base.out`). D25a's `PlayerLevelUpTest` takes the cleric's third level with Aid, its first option, and gains
+  two tests (the second level's lone Shield of Faith; Aid or Lesser Restoration for a cleric knowing Shield of Faith);
+  `LevelPolicyTest`'s companion whose level offers nothing is now the fighter, and a cleric companion draws Shield of
+  Faith, then its subclass, then Aid (seed a) or Lesser Restoration (seed b).
 - Earlier slices' tests changed: `PickTargetsTest`, `PickTargetsSamenessTest` (a `Picking`), `ChannelDivinityFixture`,
   `PartySparkTest`, `PartyChannelDivinityTest` (`Aim.At`), `ChooseCharacterTest` (the two frames),
   `SpellAutomaticTest`, `SpellHealingTest`, `SpellWardTest` (the one-gift message). Shipped and policy replays unchanged.
@@ -3982,7 +3984,7 @@ mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
   Reaction's `raisedBy` (only a spell cast with the Reaction reaches it).
 
 Owed by later slices (from D25b):
-- The cleric class's spell list (see the decision above), Aid's higher slots once a cleric has a level 3 slot, Lesser
+- Aid's higher slots once a cleric has a level 3 slot, Lesser
   Restoration's disease, and stabilising for attacks and spells as TS does (above).
 - Still unreached: `tempHp`/`endsWithTempHp`, the `castAction`/`castLeveled` marks, full damage on a successful save.
 
