@@ -9,6 +9,7 @@ classDiagram
     class `Game`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: Adventure#lt;E, P, C, N#gt;
         +apply(state: GameState#lt;S, F, R, E#gt;, happened: Happened#lt;S, F, R, E, V#gt;) GameState#lt;S, F, R, E#gt;
+        +sceneIds: List#lt;Scene.Id#gt;
         ~system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
     }
     class `GameState`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {

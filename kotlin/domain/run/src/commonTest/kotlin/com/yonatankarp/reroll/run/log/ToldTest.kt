@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.fixtures.DIRECTOR
@@ -26,7 +27,6 @@ import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

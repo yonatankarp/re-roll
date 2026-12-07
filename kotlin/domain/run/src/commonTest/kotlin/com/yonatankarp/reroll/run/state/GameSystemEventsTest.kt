@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.state
 
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -8,8 +10,8 @@ import com.yonatankarp.reroll.run.fixtures.Tale
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aRunOnTheFerry
 import com.yonatankarp.reroll.run.fixtures.crossing
-import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.ended
+import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.onTheFerry
@@ -17,8 +19,6 @@ import com.yonatankarp.reroll.run.fixtures.own
 import com.yonatankarp.reroll.run.fixtures.told
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
-import com.yonatankarp.reroll.testing.d6.D6State
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

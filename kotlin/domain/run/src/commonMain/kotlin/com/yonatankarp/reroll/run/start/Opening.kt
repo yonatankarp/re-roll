@@ -49,7 +49,7 @@ fun <
     val state = system.createRun(RunSetup(settings, party, world))
     // The frames are listed in the order they run, and the stack runs from its top, its last.
     val stack = adventure.opening(world).reversed().map { Stacked.Story(it) }
-    return RunEvent.RunStarted(GameState(RngState.fromSeed("$seed:play"), stack, adventure.begin(), state))
+    return RunEvent.RunStarted(GameState(seed.playDice, stack, adventure.begin(), state))
 }
 
 // How the game names the player's character to a rule system.

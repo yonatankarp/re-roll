@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.fixtures.Archivist
 import com.yonatankarp.reroll.run.fixtures.Croupier
@@ -15,9 +16,9 @@ import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.shown
 import com.yonatankarp.reroll.run.fixtures.taken
 import com.yonatankarp.reroll.run.fixtures.turnsOf
+import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.turn.pending
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -75,12 +76,12 @@ class ResumeTest {
         assertEquals(expected, actual)
     }
 
-    // The goblins from ambush to their end, with a cost paid each way: the run has ended, so seeing it settled asks
-    // nothing, and the system is asked to fold its two events and nothing else.
+    // The goblins from ambush to their end, with a cost paid each way: nothing is played again, and the system is
+    // asked to fold its two events, each once, beside what the run waited on before each answer.
     @Test
-    fun `taking up a save of an ended run asks the rule system only to fold its own events each once in order`() {
+    fun `taking up a save of an ended run plays nothing and asks the rule system to fold its own events each once in order`() {
         // Given
-        val save = aSaveOf(Game(D6System, goblinAmbush).logOf("ambush", "0", "takeTime", "spendLuck", "0"))
+        val save = aSaveOf(Game(D6System, goblinAmbush).logOf("ambush", "0", "takeTime", "spendLuck", "0"), seed = Seed("ambush"))
         val archivist = Archivist()
         val expected = listOf(
             luck("player" to 1, "companion-1" to 2, "companion-2" to 2, "companion-3" to 2) to luckChanged("player", -1),
@@ -135,7 +136,7 @@ class ResumeTest {
         val expected = Resumption.Resumed(game.turnsOf("chips").single().state)
 
         // When
-        val actual = game.resume(aSaveOf(log, system = PluginId.of("croupier")))
+        val actual = game.resume(aSaveOf(log, system = PluginId.of("croupier"), seed = Seed("chips")))
 
         // Then
         assertEquals(expected, actual)

@@ -1,5 +1,10 @@
 package com.yonatankarp.reroll.run.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
@@ -20,11 +25,6 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.kernel.version.CaretRange
 import com.yonatankarp.reroll.kernel.version.Version
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
 
 /** How many marks the croupier has made in a run. */
 internal data class Tally(val marks: Int) : SystemState
@@ -46,15 +46,15 @@ internal sealed interface CroupierFrame : SystemFrame {
     data class Countdown(val left: Int) : CroupierFrame
 }
 
-/** The croupier's question answered: it deals the [call] it held. */
-internal data class Raise(val call: Call) : Resume<CroupierFrame> {
-    override fun answered(answer: Option.Id): CroupierFrame = CroupierFrame.Deal(call)
+/** The croupier's question answered: it deals the [call] it held, unless its wheel [jams], a fault in its rules. */
+internal data class Raise(val call: Call, val jams: Boolean = false) : Resume<CroupierFrame> {
+    override fun answered(answer: Option.Id): CroupierFrame = if (jams) error("The croupier's wheel jams") else CroupierFrame.Deal(call)
 }
 
-/** The croupier asking the player to cash in, and then making [call]. */
-internal fun cashIn(call: Call) = Decision(
+/** The croupier asking the player to cash in, and then making [call], unless its wheel [jams]. */
+internal fun cashIn(call: Call, jams: Boolean = false) = Decision(
     "croupier:cash-in", ActorId.PLAYER, "Cash in your marks?", listOf(Option(Option.Id("cash-in"), "Cash in")),
-    Raise(call),
+    Raise(call, jams),
 )
 
 /** An effect the croupier was handed: the effect, the run's marks as it was handed them, and the d6 it rolled. */

@@ -45,5 +45,11 @@ sealed interface Step<
         data class NotOffered(val option: Option.Id) : Refused {
             override val said: String get() = "Unknown option \"$option\""
         }
+
+        /**
+         * The rule system cannot play the answer from where the run stands, as told by [said]: what the run holds was
+         * damaged before it was taken up, since the rules play every answer they offer.
+         */
+        data class Unplayable(override val said: String) : Refused
     }
 }

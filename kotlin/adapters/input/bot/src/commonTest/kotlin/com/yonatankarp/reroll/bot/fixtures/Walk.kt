@@ -1,0 +1,74 @@
+package com.yonatankarp.reroll.bot.fixtures
+
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.play.Replayed
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.frame.Frame
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.run.turn.Step
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.state.EndReason
+
+/** The start a walk begins with: no setting chosen. */
+internal val START: Input = Input.Start(emptyMap())
+
+// A walk answers through itself, so nothing ever resumes a decision of its own.
+private val walkedOn = Resume<Frame> { error("A walk answers its decisions itself") }
+
+/**
+ * A session of a run along [trail] from [seed]: [inputs] put in so far, standing at [at], having entered [been] in
+ * that order. Two walks that stand in the same place, got there the same way, are equal, and so are their saves.
+ */
+internal data class Walk(
+    val trail: Trail,
+    override val seed: Seed,
+    override val inputs: List<Input>,
+    val at: String,
+    val been: List<String>,
+) : Session {
+    override val adventure: PluginId get() = PluginId.of("trail")
+
+    override val pending: Decision<*, *>?
+        get() = when (val place = trail.at(at)) {
+            is Place.Fork -> Decision("scene:$at", ActorId.PLAYER, at, place.ways.map { Option(Option.Id(it.first), it.first) }, walkedOn)
+            is Place.End -> null
+        }
+
+    override val ended: EndReason?
+        get() = when (val place = trail.at(at)) {
+            is Place.Fork -> null
+            is Place.End -> place.reason
+        }
+
+    override val scene: String get() = at
+
+    override val told: List<String> get() = listOf(at)
+
+    override val standsIn: Scene.Id? get() = sceneOrNone(at)
+
+    override val visited: Set<Scene.Id> get() = been.mapNotNull(::sceneOrNone).toSet()
+
+    override val scenes: List<Scene.Id> get() = trail.places.mapNotNull { sceneOrNone(it.first) }
+
+    override fun answer(option: Option.Id): Answered = when (val place = trail.at(at)) {
+        is Place.Fork -> place.ways.firstOrNull { it.first == option.value }
+            ?.let { (_, next) -> Answered.Next(copy(inputs = inputs + Input.Answer("scene:$at", option), at = next, been = been + next)) }
+            ?: Answered.Refused(Step.Refused.NotOffered(option))
+        is Place.End -> Answered.Refused(Step.Refused.NothingWaiting)
+    }
+
+    override fun replayed(): Replayed = Replayed.Again(this)
+
+    // What a save of the walk would hold: its seed, its inputs and where they led, through which places.
+    override fun saved(): SavedText = SavedText("$seed $inputs $at $been")
+}
+
+/** A walk along [trail] from [seed], at its start. */
+internal fun Trail.walkedFrom(seed: String): Walk = Walk(this, Seed(seed), listOf(START), start, listOf(start))

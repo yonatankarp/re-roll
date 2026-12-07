@@ -1,7 +1,23 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.story.fixtures.D6
+import com.yonatankarp.reroll.story.fixtures.Lure
 import com.yonatankarp.reroll.story.fixtures.caravan
+import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.foe
+import com.yonatankarp.reroll.story.fixtures.goto
+import com.yonatankarp.reroll.story.fixtures.lure
+import com.yonatankarp.reroll.story.fixtures.npcId
+import com.yonatankarp.reroll.story.fixtures.sceneId
+import com.yonatankarp.reroll.story.party.Party
+import com.yonatankarp.reroll.story.scene.Beat
+import com.yonatankarp.reroll.story.scene.Choice
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
+import com.yonatankarp.reroll.story.scene.Npc
+import com.yonatankarp.reroll.story.scene.Scene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,6 +42,33 @@ class AdventureContentTest {
 
         // When
         val actual = caravan.references
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The gate's one way on lures a jackal and a hawk to a scene the adventure has none of; the pack is wolves, and
+    // the guide is who the rules say.
+    @Test
+    fun `an adventure that does not hold together names the rule systems content all the same`() {
+        // Given
+        val gate = Scene<Lure, Nothing, D6Check>(
+            sceneId("gate"), "The gate.", emptyList(),
+            listOf(Choice.Direct(null, "Set out", null, effects(lure("jackal", "hawk"), goto("nowhere")))),
+        )
+        val pack = EncounterOutcomes<Lure, D6Encounter>(D6Encounter(Encounter.Id("pack"), listOf(foe("wolf"))), null, null, null)
+        val guide = Npc(npcId("guide"), 0, emptyList(), foe("guide"))
+        val expected = listOf("wolf", "guide", "jackal", "hawk").map(::foe)
+
+        // When
+        val result = Adventure.of<Lure, Nothing, D6Check, D6Encounter>(
+            D6, sceneId("gate"), emptyMap(), listOf(gate), listOf(guide), emptyList(), emptyList(), emptyList(),
+            emptyList<Beat<Nothing>>(), listOf(pack), Party(),
+        )
+        val actual = when (result) {
+            is AdventureResult.Refused -> result.references
+            is AdventureResult.Built -> emptyList()
+        }
 
         // Then
         assertEquals(expected, actual)

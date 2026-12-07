@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -17,8 +19,6 @@ import com.yonatankarp.reroll.story.fixtures.start
 import com.yonatankarp.reroll.story.fixtures.toldEnded
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.StoryEffect
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

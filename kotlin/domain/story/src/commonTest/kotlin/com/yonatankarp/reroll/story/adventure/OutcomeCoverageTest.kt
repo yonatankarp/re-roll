@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.Risk
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.Reference
@@ -24,8 +26,6 @@ import com.yonatankarp.reroll.story.fixtures.twice
 import com.yonatankarp.reroll.story.fixtures.uncovered
 import com.yonatankarp.reroll.story.fixtures.undeclared
 import com.yonatankarp.reroll.story.scene.Choice
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.Risk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

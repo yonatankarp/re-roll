@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.start
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.run.fixtures.ALERT
 import com.yonatankarp.reroll.run.fixtures.ASLEEP
 import com.yonatankarp.reroll.run.fixtures.CLEAR
@@ -15,7 +16,6 @@ import com.yonatankarp.reroll.run.fixtures.theNightWatch
 import com.yonatankarp.reroll.run.fixtures.theWeather
 import com.yonatankarp.reroll.run.fixtures.toDo
 import com.yonatankarp.reroll.run.state.Game
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

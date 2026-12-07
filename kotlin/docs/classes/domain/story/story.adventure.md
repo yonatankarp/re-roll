@@ -16,6 +16,7 @@ classDiagram
         +party: Party
         +references: List#lt;ContentId#gt;
         +scene(id: Scene.Id) Scene#lt;E, P, C#gt;
+        +sceneIds: List#lt;Scene.Id#gt;
         ~secret(id: Secret.Id) Secret
         ~startScene: Scene.Id
         ~variants: List#lt;Variant#lt;E#gt;#gt;
@@ -28,6 +29,7 @@ classDiagram
     }
     class `AdventureResult.Refused` {
         +findings: List#lt;Finding#gt;
+        +references: List#lt;ContentId#gt;
     }
     `AdventureResult` <|.. `AdventureResult.Built` : AdventureResult#lt;E, P, C, N#gt;
     `AdventureResult` <|.. `AdventureResult.Refused` : AdventureResult#lt;Nothing, Nothing, Nothing, Nothing#gt;

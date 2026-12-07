@@ -1,25 +1,49 @@
 package com.yonatankarp.reroll.tools.architecture
 
-import com.yonatankarp.reroll.application.content.ContentSource
-import com.yonatankarp.reroll.application.content.ListAdventures
-import com.yonatankarp.reroll.application.content.Opened
-import com.yonatankarp.reroll.application.content.StartRun
-import com.yonatankarp.reroll.application.content.Started
-import com.yonatankarp.reroll.application.play.AnswerDecision
-import com.yonatankarp.reroll.application.play.Answered
-import com.yonatankarp.reroll.application.play.BoundTable
-import com.yonatankarp.reroll.application.play.Loaded
-import com.yonatankarp.reroll.application.play.ReplayRun
-import com.yonatankarp.reroll.application.play.SaveFormat
-import com.yonatankarp.reroll.application.play.SavedText
-import com.yonatankarp.reroll.application.play.SeedSource
-import com.yonatankarp.reroll.application.play.Session
-import com.yonatankarp.reroll.application.play.Table
-import com.yonatankarp.reroll.application.save.LoadRun
-import com.yonatankarp.reroll.application.save.Restored
-import com.yonatankarp.reroll.application.save.SaveName
-import com.yonatankarp.reroll.application.save.SaveRun
-import com.yonatankarp.reroll.application.save.SaveStore
+import com.yonatankarp.reroll.application.port.input.content.ListAdventures
+import com.yonatankarp.reroll.application.port.input.content.StartRun
+import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.Replayed as SessionReplayed
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
+import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Table
+import com.yonatankarp.reroll.application.port.input.save.LoadRun
+import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.input.save.SaveRun
+import com.yonatankarp.reroll.application.port.input.save.Saved
+import com.yonatankarp.reroll.application.port.output.ContentSource
+import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.application.port.output.SaveStore
+import com.yonatankarp.reroll.application.port.output.SeedSource
+import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
+import com.yonatankarp.reroll.application.usecase.BoundTable
+import com.yonatankarp.reroll.application.usecase.ListAdventuresService
+import com.yonatankarp.reroll.application.usecase.LoadRunService
+import com.yonatankarp.reroll.application.usecase.ReplayRunService
+import com.yonatankarp.reroll.application.usecase.SaveRunService
+import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.blackbox.BlackBox
+import com.yonatankarp.reroll.blackbox.Command
+import com.yonatankarp.reroll.blackbox.Pick
+import com.yonatankarp.reroll.blackbox.Played
+import com.yonatankarp.reroll.blackbox.Refusal
+import com.yonatankarp.reroll.blackbox.Screen
+import com.yonatankarp.reroll.bot.BotCommandLine
+import com.yonatankarp.reroll.bot.BotRun
+import com.yonatankarp.reroll.bot.Outcome
+import com.yonatankarp.reroll.bot.RandomBot
+import com.yonatankarp.reroll.bot.Report
+import com.yonatankarp.reroll.bot.Tested
+import com.yonatankarp.reroll.headless.NumberedSeeds
+import com.yonatankarp.reroll.json.save.JsonSaveFormat
+import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -51,6 +75,11 @@ import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Pending
 import com.yonatankarp.reroll.run.turn.Step
 import com.yonatankarp.reroll.run.turn.Turn
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.run.StoredSaves
+import com.yonatankarp.reroll.save.system.Kinded
+import com.yonatankarp.reroll.save.system.SystemRecords
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.frame.StoryDecision
 import com.yonatankarp.reroll.story.frame.StoryFrame
@@ -74,17 +103,24 @@ val architectureSettings = Settings(
         "application" to "Application",
         "adapters" to "Adapters",
         "plugins" to "Plugins (rule systems)",
-        "testing" to "Testing",
+        "fixtures" to "Fixtures (test-only rule systems)",
         "app" to "Apps",
     ),
     domains = mapOf(
         "domain/kernel" to "Rule-system seam and shared vocabulary",
         "domain/story" to "Adventures and scenes",
         "domain/run" to "A run of the game",
-        "application" to "Use cases and their ports",
-        "adapters/content-yaml" to "Plugins read from YAML files",
-        "testing/system-d6" to "The d6 rule system for tests",
+        "application/port" to "The application's ports",
+        "application/usecase" to "The use cases",
+        "adapters/output/content-yaml" to "Plugins read from YAML files",
+        "adapters/output/save" to "What a save stores, in no encoding",
+        "adapters/output/save-json" to "Saves written as JSON files",
+        "adapters/input/bot" to "The random bot",
+        "adapters/input/blackbox" to "The black box: a case's commands played",
+        "app/headless" to "The headless game: d6 wired, the bot's command line",
         "plugins/dnd" to "The D&D 5.5e rule system",
+        "fixtures/system-d6" to "The d6 rule system for tests",
+        "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
     ),
     hiddenMembers = listOf(
         // What the compiler writes for a data class, a value class and an enum.
@@ -129,9 +165,34 @@ val architectureSettings = Settings(
             "playing",
             listOf(
                 Table::class, Session::class, Answered::class, BoundTable::class, ContentSource::class, Opened::class,
-                SeedSource::class, ListAdventures::class, StartRun::class, Started::class, AnswerDecision::class,
-                ReplayRun::class, SavedText::class, SaveFormat::class, Loaded::class, SaveName::class, SaveStore::class,
-                SaveRun::class, LoadRun::class, Restored::class,
+                SeedSource::class, ListAdventures::class, ListAdventuresService::class, StartRun::class,
+                StartRunService::class, Started::class, AnswerDecision::class, AnswerDecisionService::class,
+                ReplayRun::class, ReplayRunService::class, SessionReplayed::class, SavedText::class, SaveFormat::class,
+                Loaded::class, SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, Saved::class,
+                LoadRun::class, LoadRunService::class, Restored::class,
+            ),
+        ),
+        View(
+            "saves",
+            listOf(
+                SaveFormat::class, SaveStore::class, Saved::class, SavedText::class, SaveFlaw::class,
+                JsonSaveFormat::class, StoredSaves::class, SystemRecords::class, Kinded::class, Stored::class, Fields::class,
+                FileSaveStore::class,
+            ),
+        ),
+        View(
+            "bot",
+            listOf(
+                RandomBot::class, Tested::class, Report::class, BotRun::class, Outcome::class, NumberedSeeds::class,
+                SeedSource::class, StartRun::class, AnswerDecision::class, ReplayRun::class, SessionReplayed::class,
+                Session::class, BotCommandLine::class, ListAdventures::class,
+            ),
+        ),
+        View(
+            "black box",
+            listOf(
+                BlackBox::class, Command::class, Pick::class, Played::class, Screen::class, Refusal::class,
+                StartRun::class, AnswerDecision::class, SaveRun::class, LoadRun::class, Session::class,
             ),
         ),
     ),

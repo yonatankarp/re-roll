@@ -4,60 +4,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
+// The packages and modules the sources refer to, and what of it is refused.
 class PackageGraphTest {
-    @Test
-    fun `an import refers to the longest package it starts with`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "import $ROOT.inn.kitchen.oven.Bread"),
-                aSourceFile("inn.kitchen", ""),
-                aSourceFile("inn.kitchen.oven", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen.oven")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a fully qualified name in code is a reference`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "val bread = $ROOT.inn.kitchen.Bread()"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a name in a comment is no reference`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "// like $ROOT.inn.kitchen.Bread\n/** see\n * [$ROOT.inn.kitchen.Bread] */"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = emptySet<String>()
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
+    private companion object {
+        const val THE_ENCODINGS = "[adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json]"
     }
 
     @Test
@@ -147,6 +97,202 @@ class PackageGraphTest {
 
         // When
         val actual = assertFailsWith<IllegalStateException> { PackageGraph(town) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter that reads the applications use cases is refused`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "application/port" to listOf(aSourceFile("application.port.output", "")),
+            "adapters/output/inn" to listOf(
+                aSourceFile("inn.hall", "import $ROOT.application.port.output.Shelf"),
+                aSourceFile("inn.cellar", "import $ROOT.application.usecase.Tap"),
+            ),
+            "adapters/input/bard" to listOf(aSourceFile("bard.song", "val tap = $ROOT.application.usecase.Tap()")),
+        )
+        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
+            "$ROOT.bard.song -> $ROOT.application.usecase; $ROOT.inn.cellar -> $ROOT.application.usecase"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter that reads the use cases after a comment or across lines is refused`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "adapters/output/inn" to listOf(
+                aSourceFile("inn.cellar", "/* a note */ import $ROOT.application.usecase.Tap"),
+                aSourceFile("inn.hall", "import $ROOT.application\n    .usecase.Tap"),
+                aSourceFile("inn.yard", "fun tap(tap: $ROOT.application\n    .usecase.Tap) = tap"),
+            ),
+        )
+        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
+            "$ROOT.inn.cellar -> $ROOT.application.usecase; $ROOT.inn.hall -> $ROOT.application.usecase; " +
+            "$ROOT.inn.yard -> $ROOT.application.usecase"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter that reads a package within the use cases module is refused`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", ""), aSourceFile("application.usecase.tables", "")),
+            "adapters/output/inn" to listOf(aSourceFile("inn.cellar", "import $ROOT.application.usecase.tables.Tap")),
+        )
+        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
+            "$ROOT.inn.cellar -> $ROOT.application.usecase.tables"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter may read the applications ports and a module outside the adapters its use cases`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "application/port" to listOf(aSourceFile("application.port.output", "")),
+            "adapters/output/inn" to listOf(aSourceFile("inn.hall", "import $ROOT.application.port.output.Shelf")),
+            "app/tavern" to listOf(aSourceFile("tavern", "import $ROOT.application.usecase.Tap")),
+        )
+        val expected = mapOf(
+            "adapters/output/inn" to setOf("application/port"),
+            "app/tavern" to setOf("application/usecase"),
+            "application/port" to emptySet(),
+            "application/usecase" to emptySet(),
+        )
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The quote in the template's text, escaped, would end the text early if read as text's own quote.
+    @Test
+    fun `an adapter that reads the use cases after text whose template holds a quote is refused`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "adapters/output/inn" to listOf(
+                aSourceFile(
+                    "inn.cellar",
+                    "internal val quote = \"\${\"\\\"\"}/*\"\ninternal val tap: Any = $ROOT.application.usecase.Tap::class",
+                ),
+            ),
+        )
+        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
+            "$ROOT.inn.cellar -> $ROOT.application.usecase"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the save adapter that names kotlinx serialization is refused`() {
+        // Given
+        val game = mapOf(
+            "adapters/output/save" to listOf(
+                aSourceFile("save.record", "import kotlinx.serialization.json.JsonObject"),
+                aSourceFile("save.run", "val json = kotlinx\n    .serialization.json.Json"),
+            ),
+        )
+        val expected = "Only $THE_ENCODINGS may name a serialization library: " +
+            "$ROOT.save.record -> kotlinx.serialization; $ROOT.save.run -> kotlinx.serialization"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule system that names snakeyaml is refused`() {
+        // Given
+        val game = mapOf(
+            "plugins/tavern" to listOf(aSourceFile("tavern.menu", "import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings")),
+        )
+        val expected = "Only $THE_ENCODINGS may name a serialization library: " +
+            "$ROOT.tavern.menu -> it.krzeminski.snakeyaml"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the yaml content adapter the json save format and the bots command line may name a serialization library`() {
+        // Given
+        val game = mapOf(
+            "adapters/output/content-yaml" to listOf(aSourceFile("yaml.plugin", "import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings")),
+            "adapters/output/save-json" to listOf(aSourceFile("json.save", "import kotlinx.serialization.json.Json")),
+            "adapters/input/bot" to listOf(aSourceFile("bot", "import kotlinx.serialization.json.JsonObject")),
+        )
+        val expected = mapOf(
+            "adapters/input/bot" to emptySet<String>(),
+            "adapters/output/content-yaml" to emptySet(),
+            "adapters/output/save-json" to emptySet(),
+        )
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a module whose comments and text alone name a serialization library is not refused`() {
+        // Given
+        val game = mapOf(
+            "adapters/output/save" to listOf(
+                aSourceFile("save.record", "// not kotlinx.serialization\nval note = \"written with snakeyaml\""),
+            ),
+        )
+        val expected = mapOf("adapters/output/save" to emptySet<String>())
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter whose text alone names the use cases is not refused`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "adapters/output/inn" to listOf(aSourceFile("inn.cellar", "val note = \"import $ROOT.application.usecase.Tap\"")),
+        )
+        val expected = mapOf("adapters/output/inn" to emptySet<String>(), "application/usecase" to emptySet())
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
 
         // Then
         assertEquals(expected, actual)

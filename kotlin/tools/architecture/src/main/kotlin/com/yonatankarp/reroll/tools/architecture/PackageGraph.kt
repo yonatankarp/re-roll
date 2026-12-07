@@ -4,11 +4,27 @@ package com.yonatankarp.reroll.tools.architecture
 const val ROOT = "com.yonatankarp.reroll"
 
 /**
+ * The module of the application's use cases, which no adapter depends on: an adapter reads the application's ports
+ * alone. The build files keep the adapters off it; this check says so again of the code as written.
+ */
+private const val USE_CASES = "application/usecase"
+
+/**
+ * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
+ * adapter, the JSON save format, and the bot's command line, which writes its report as JSON. Everything else, a
+ * rule system's save code above all, stores and reads through the save adapter's records in no encoding.
+ */
+private val ENCODINGS = setOf("adapters/output/content-yaml", "adapters/output/save-json", "adapters/input/bot")
+
+/**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
  *
  * [sources] are the texts of every main source file, by module. A file refers to a package of ours by naming it in
- * an import or in code; the longest declared package a name starts with is the one meant. Comment lines are not read.
- * Same-package references give no edge. A cycle between packages or between modules is refused.
+ * an import or in code, on one line or split across several; the longest declared package a name starts with is the
+ * one meant. Comments are not read, nor what a text or a character in quotes holds, but for the code in a template.
+ * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
+ * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module, and a
+ * package of a module outside [ENCODINGS] that names a serialization library. Test sources are not read.
  */
 class PackageGraph(sources: Map<String, List<String>>) {
     val packagesOf: Map<String, Set<String>>
@@ -16,7 +32,8 @@ class PackageGraph(sources: Map<String, List<String>>) {
     val moduleEdges: Map<String, Set<String>>
 
     init {
-        val files = sources.mapValues { (_, texts) -> texts.map(::parse) }
+        val codes = sources.mapValues { (_, texts) -> texts.map(::code) }
+        val files = codes.mapValues { (_, read) -> read.map(::parse) }
         packagesOf = files.mapValues { (_, parsed) -> parsed.map { it.first }.toSortedSet() }
         val moduleOf = packagesOf.flatMap { (module, packages) -> packages.map { it to module } }
             .groupBy({ it.first }, { it.second })
@@ -38,18 +55,126 @@ class PackageGraph(sources: Map<String, List<String>>) {
                 "A cycle between $kind: ${cycles.joinToString("; ") { it.joinToString(" <-> ") }}"
             }
         }
+        val intoUseCases = packageEdges.filterKeys { moduleOf.getValue(it).startsWith("adapters/") }
+            .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == USE_CASES }.map { "$from -> $it" } }
+        check(intoUseCases.isEmpty()) {
+            "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
+        }
+        val serializing = codes.filterKeys { it !in ENCODINGS }.values.flatten().flatMap { code ->
+            serialization.findAll(code).map { "${parse(code).first} -> ${it.value}" }
+        }.distinct().sorted()
+        check(serializing.isEmpty()) {
+            "Only ${ENCODINGS.sorted()} may name a serialization library: ${serializing.joinToString("; ")}"
+        }
     }
 }
 
 private val reference = Regex("""\b${Regex.escape(ROOT)}(?:\.\w+)+""")
 
-/** A file's package and the names of ours it mentions outside comments. */
-private fun parse(text: String): Pair<String, List<String>> {
-    val code = text.lines().map { it.trim().replace("`", "") }
-        .filterNot { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }
-    val name = code.first { it.startsWith("package ") }.removePrefix("package ").trim()
-    return name to code
-        .filterNot { it.startsWith("package ") }.flatMap { line -> reference.findAll(line).map { it.value } }
+// A name of kotlinx-serialization's, or of a package with a snakeyaml segment, such as snakeyaml-engine-kmp's.
+private val serialization = Regex("""\bkotlinx\.serialization\b|\b(?:\w+\.)*snakeyaml\b""")
+
+private val declaration = Regex("""^\s*package\s+([\w.]+)""", RegexOption.MULTILINE)
+
+// A dot with spaces or line breaks around it, as a name split across lines is written.
+private val splitDot = Regex("""\s*\.\s*(?=\w)""")
+
+/** The code of a source [text], with each name whole however its lines split it. */
+private fun code(text: String): String = Code(text).read().replace(splitDot, ".")
+
+/** A file's package and the names of ours its [code] mentions. */
+private fun parse(code: String): Pair<String, List<String>> {
+    val name = requireNotNull(declaration.find(code)) { "A source file declares no package" }.groupValues[1]
+    return name to reference.findAll(code.replaceFirst(declaration, "")).map { it.value }.toList()
+}
+
+/**
+ * The code of a source [text]: without its comments, from `//` to the end of the line and from `/*` to the `*/` that
+ * closes it, these nesting, and without what a text or a character in quotes holds, but with the code a text holds
+ * in `${…}`, read as code again. A comment or a template leaves a space, so the words on either side stay apart. A
+ * name in backticks is kept without them, whatever it holds: a quote there opens no text, a slash no comment.
+ */
+private class Code(private val text: String) {
+    private val kept = StringBuilder()
+    private var at = 0
+
+    fun read(): String {
+        code(inTemplate = false)
+        return kept.toString()
+    }
+
+    /** Code up to the end, or, in a template, up to the `}` that closes it. */
+    private fun code(inTemplate: Boolean) {
+        var braces = 0
+        while (at < text.length) {
+            when {
+                text.startsWith("//", at) -> at = text.indexOf('\n', at).takeIf { it >= 0 } ?: text.length
+                text.startsWith("/*", at) -> comment()
+                text.startsWith(RAW, at) -> quoted(RAW)
+                text[at] == '"' -> quoted("\"")
+                text[at] == '\'' -> character()
+                text[at] == '`' -> backticked()
+                inTemplate && text[at] == '}' && braces == 0 -> {
+                    at++
+                    return
+                }
+                else -> {
+                    if (text[at] == '{') braces++
+                    if (text[at] == '}') braces--
+                    kept.append(text[at++])
+                }
+            }
+        }
+    }
+
+    /** A name in backticks, kept without them; it ends at the next backtick or, unclosed, at the end of its line. */
+    private fun backticked() {
+        val end = text.indexOfAny(charArrayOf('`', '\n'), at + 1).takeIf { it >= 0 } ?: text.length
+        kept.append(text, at + 1, end)
+        at = if (end < text.length && text[end] == '`') end + 1 else end
+    }
+
+    private fun comment() {
+        var depth = 0
+        do {
+            when {
+                text.startsWith("/*", at) -> depth++.also { at += 2 }
+                text.startsWith("*/", at) -> depth--.also { at += 2 }
+                else -> at++
+            }
+        } while (depth > 0 && at < text.length)
+        kept.append(' ')
+    }
+
+    /** A text in [quote]s; a raw one, in three, has no escapes and closes on the last three of a run of quotes. */
+    private fun quoted(quote: String) {
+        at += quote.length
+        while (at < text.length) {
+            when {
+                quote != RAW && text[at] == '\\' -> at += 2
+                text.startsWith("${'$'}{", at) -> {
+                    at += 2
+                    code(inTemplate = true)
+                    kept.append(' ')
+                }
+                text.startsWith(quote, at) && !(quote == RAW && text.startsWith("$RAW\"", at)) -> {
+                    at += quote.length
+                    return
+                }
+                else -> at++
+            }
+        }
+    }
+
+    private fun character() {
+        at++
+        while (at < text.length && text[at] != '\'') at += if (text[at] == '\\') 2 else 1
+        at++
+    }
+
+    private companion object {
+        const val RAW = "\"\"\""
+    }
 }
 
 /** Groups of nodes that reach each other, each sorted. */

@@ -523,7 +523,7 @@ What slice 13 (content entries, replacements, the library) added. Apply it after
 | TypeScript | Kotlin |
 |---|---|
 | `ContentEntry` (`engine/kernel/system.ts`): `id`, `replaces`; the `references` closure of its kind | `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
-| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's |
+| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's. `playsAs` is resolved by the YAML adapter (internal `Twin`, `twinsRead`, `yaml.content`, slice 27's validator round): a twin is filled from the entry it plays as before the system decodes it |
 | the content half of `loadRun` (`engine/run/loader.ts`): `addEntry`, the replacement pass, `checkReference` | `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
 | `Registry.content(id)` | `Library.entry(id: ContentId): T?` |
 | `Registry.contentIds()`, `precedence`, `pluginHash` | not built: Later |
@@ -976,3 +976,472 @@ New in `adapters/content-yaml`: `commonTest`: `Manifests.kt` (`TOME`, `tomeWith`
 `ManifestKeptTest.kt`, `ManifestVersionTest.kt`, `YamlDocumentTest.kt`; `jvmTest`: `Storage.kt` (`aStorage`, a folder
 of roots written for one test; `Catalog.issues()`, `installedSeen()`), `MainAndExtra.kt`, `ScanOrderTest.kt`,
 `ScanSelectionTest.kt`, `ScanFilesTest.kt`, `ScanManifestTest.kt`, `ScanCopiesTest.kt`, `ShippedPluginsTest.kt`.
+
+## Slice 25
+
+What slice 25 (content entries read from a plugin's content folders through the system's seam) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| internal `Yaml` (`yaml.plugin`) | public `sealed interface Yaml`: a rule system's decoder reads an item of a content file from it. `Mapping` and `Sequence` have internal constructors, so only the YAML reader makes one |
+| `Problem` (zod's messages for a manifest) | of any value of a plugin's file; gains `NotContentId` ("must look like plugin:kind/name") |
+| `Catalog(met: List<Pair<KindFolder, PluginManifest>>, findings)` | `Catalog(met: List<Catalog.Plugin>, findings)`; internal `Catalog.plugin(id)`: the first copy met, as the old catalog's `plugins.get(id)` |
+| the old `PluginRecord { manifest, root, files }` | internal `Catalog.Plugin(folder, root, manifest, files)`: the files named from the plugin's folder, in the order listed |
+| private `fileText`, `FileText`, `extensionOf` in `PluginScan.kt` | internal, read by the content reader too |
+| `SystemDefinition.contentKinds`, a `shortcut` comment saying it moves out with the content adapter | kept, its comment says what it is; the content adapter is its first reader |
+
+### New in main code
+
+Package `com.yonatankarp.reroll.yaml.content` in `adapters/content-yaml`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `ContentKind.parse(raw)` (`contentKind({ idPrefix, schema, references })`), one per content folder | `interface SystemFiles<out T : ContentEntry> { fun entry(folder: String, item: Yaml): SystemFiles.Decoded<T> }`: the system's one decoder; which folders and which kind of id each holds stays `SystemDefinition.contentKinds` |
+| `Parsed<T>`: `{ ok: true, entry, references }` or `{ ok: false, error }` | `SystemFiles.Decoded`: `Entry(entry)` (the references are the entry's own, `ContentEntry.references`) or `Refused(flaws)`, never empty, each a `Flaw` relative to the item |
+| the content half of `loadRun` (`parseContentFile`, `addEntry`, the issues of the replace and reference checks) | `fun <T : ContentEntry> readContent(storage: Path, catalog: Catalog, selected: Selection.Selected, files: SystemFiles<T>): Content<T>` (JVM) |
+| `LoadResult` for content: `{ ok: true, registry }` or `{ ok: false, issues }` | `Content`: `Read(library: Library<T>)` or `Refused(issues: List<Issue>)` |
+| the issues of reading a content file | internal `Told.Found`: `UnknownFolder`, `NotYaml`, `Unreadable(reason)`, `NotAList`, `Malformed(item, flaw)`, `KindNotFolder(entry, kind)` (the folder's half of "must start with"); an entry handed on is `Told.Handed`. Slice 27's validator round adds the twin issues `PlaysAsUnknown`, `PlaysAsUnrequired`, `PlaysAsAnotherKind`, and `Told.Handed.written`, the item it was read from |
+| `zodIssues(plugin, path, error, String(index))` | `Told.Malformed`: the item's place before the flaw's, `2.links.1` |
+| each issue of the library check, in the entry's file | internal `issuesOf(told, found)`: each `Library.Finding` in the old words, `NotOwn` and `DeclaredTwice` at the declaration they are of |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `content/DecodedTest.kt`, `content/ToldTest.kt`; `jvmTest`:
+`content/Card.kt` (an entry of the test system), `content/CardFiles.kt` (its `SystemFiles`, which records each item
+it is handed), `content/Coins.kt` (`coins`, the test system's definition with `cards/` and `tokens/`; `coinsPlugin`,
+`story`, `content`, `Content.issues()`, `Content.plays(ids)`), `content/ContentOrderTest.kt`,
+`content/ContentDeclaringTest.kt`, `content/ContentFilesTest.kt`, `content/ContentFindingsTest.kt`. `Storage.plugin`
+(`plugin/Storage.kt`) takes the system a plugin is written for, `d6` by default.
+
+## Slice 25, validator round
+
+| Before | After |
+|---|---|
+| `data object Yaml.TrueOrFalse` | `data class Yaml.TrueOrFalse(value: Boolean)`: a decoder reads true and false apart |
+| `require` that `Catalog.Finding.InstalledTwice` is not in its own folder | gone: a root given twice holds its own copies |
+| `scanPlugins` reads each root as written | a root is the folder its path leads to (`y/`, `./y`, `z/../y` are `y`); a root or kind folder that is a file holds no plugin |
+| `Content.Refused(issues)` | keeps a copy, never empty |
+
+## Slice 26a
+
+What slice 26a (an adventure's story files read into its parts and put together, and every issue of an adventure
+plugin) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `SystemFiles.Decoded<out T : ContentEntry>`: `Entry(entry)`, `Refused(flaws)` (`yaml.content`) | top-level `Decoded<out T>` (`yaml.plugin`): `Read(value)`, `Refused(flaws)`; a system decodes its entries and its adventure parts with it |
+| `Problem` | gains `stops` (whether a value is no value of its kind at all, which a choice between readings passes over) and the words of the story's schema: `Missing`, `NotRecord`, `NotWhole`, `AboveWhole`, `BelowWhole`, `TooSmall`, `NotPositive`, `TooBig`, `Blank`, `TooShort`, `TooFew`, `NotSlug`, `ChoicePlace`, `OutsideAssets`, `DotSegments`, `NeedsBound`, `FewerCompanions`, `InvalidInput`, `InvalidKey`; `NotDistribution` is `NotOneOf(options)`, `NoSuchKind` names its kinds |
+| private `mapping()`, `sequence()`, `text()` in `ManifestReader.kt` | internal extensions of `Yaml` beside it, with `number()` and `trueOrFalse()` |
+| `readContent(storage, catalog, selected, files): Content<T>` | `readContent(storage, catalog, selected, files, story: StoryFiles<E, P, C, N>): Content<T, E, P, C, N>`: reads each adventure plugin's story files where they are listed, tells a YAML file of a plugin's own folder that is no story file "unknown file", puts each adventure together after its plugin's files, and hands what each adventure names to `Library.of` as `named`, keyed by its plugin |
+| `Content.Read(library)` | `Content.Read(library, adventures)`: the adventure of each adventure plugin, by id |
+| `Told.Found` | gains `UnknownFile` and `InStory(finding)` |
+| `AdventureResult.Refused(findings)` (`story.adventure`) | `Refused(findings, references)`: what the parts name all the same, so a run tells what else is wrong in the same go |
+
+### New in main code
+
+Package `com.yonatankarp.reroll.yaml.adventure` in `adapters/content-yaml`; the module's `api` gains `domain/story`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `GameSystem.storyEffects[name].schema`, `storyPredicates[name].schema`, `checkSchema`, `encounters.parse` | `interface StoryFiles<out E, out P, out C, out N>`: `effect(name, args): Decoded<E>?`, `predicate(name, args): Decoded<P>?` (null: no such name), `check(check): Decoded<C>`, `encounter(encounter: Yaml.Mapping): Decoded<N>` (the item without the story's three keys) |
+| `STORY_FILES`, `StoryFile` | internal `enum StoryFile(word)` |
+| `validateAdventure` (`engine/story/adventure.ts`) | internal `readAdventure(documents, files, system, story): StoryRead` |
+| `AdventureResult { adventure, issues, contentReferences }` | internal `StoryRead`: `Built(adventure)` or `Refused(findings, references)`, each `StoryRead.Finding` with its `StoryFile` and the old words |
+| zod's `safeParse` of `AdventureInfoSchema`, `SceneSchema`, `NpcSchema`, `FactionSchema`, `SecretSchema`, `VariantSchema`, `BeatSchema`, `EncounterOutcomesSchema`, `StoryEffectSchema`, `ConditionSchema` | internal `Read` (scalars, lists, records, `either` for a union, `ofKind` for a discriminated union), `Fields` (a strict object), `Got` (a value or its flaws); the drafts `EffectDraft`, `ConditionDraft`, `ChoiceDraft`, `SceneDraft` (with the scene's `art`; its `title` and `ambience`, an `Ambience`, were kept for the screen until slice 26a's validator round), `FactionDraft`, `VariantDraft`, `BeatDraft`, `EncounterDraft`, `Info` (its `title` and `blurb` kept until the same round), and `Cast` (NPCs, secrets); `StoryDrafts.of(documents, encounter)` |
+| the checks of `validateAdventure` past the schemas | `Adventure.of`, through internal `Assembly`: the system's parts asked once each, and what cannot be built as written standing in for itself (`ScenePart`, `ChoicePart`, `Unchecked`) |
+
+### Test sources
+
+New in `adapters/content-yaml`: `commonTest`: `plugin/DecodedTest.kt` (moved from `content/`), `adventure/GotTest.kt`,
+`adventure/StoryReadTest.kt`; `jvmTest`: `adventure/D6Story.kt` (d6's `StoryFiles`, which records each part it is
+asked for), `adventure/D6Entries.kt` (d6's foes and tricks, as far as the packs need), `adventure/Adventures.kt`
+(`A`, `anAdventure`, `anAdventureWith`, `d6Plugin`, `Storage.read`, `inAdventure`), `adventure/Standing.kt` (`Standing`,
+a story's place by name; `Luck`, d6's rules as a condition asks them), `adventure/Rolls.kt`, and the tests
+`SceneShapesTest`, `EffectAndConditionShapesTest`, `AdventureInfoTest`, `StoryItemsTest`, `StoryFilesTest`,
+`NumbersTest`, `StoryFindingsTest`, `SystemPartsTest`, `AdventurePluginTest`, `ConditionsTest`, `OpeningTest`,
+`ShippedAdventuresTest`, `ShippedStoriesTest`, `DifferencesTest`. `content/Coins.kt`'s `content` reads with `D6Story`.
+`story`'s `AdventureContentTest` gains `an adventure that does not hold together names the rule systems content all
+the same`.
+
+## Restructure by role
+
+The application and the adapters split by role first, then by subdomain (`kotlin/CLAUDE.md`, rule 11), and the test
+rule system moved under `fixtures/`. No behaviour changed: the same 960 tests by module, class and name, before and
+after. A branch cut before it is brought up to date by replacing the left column with the right one, in this order:
+modules, packages, then each type's import.
+
+### Gradle modules and folders
+
+| Old | New |
+|---|---|
+| `:adapters:content-yaml` (`kotlin/adapters/content-yaml`) | `:adapters:output:content-yaml` (`kotlin/adapters/output/content-yaml`) |
+| `:testing:system-d6` (`kotlin/testing/system-d6`) | `:fixtures:system-d6` (`kotlin/fixtures/system-d6`) |
+| `kotlin/testing/blackbox` | unchanged: data, no module |
+| `docs/classes/adapters/content-yaml/*.md` | `docs/classes/adapters/output/content-yaml/*.md` |
+| `docs/classes/testing/system-d6/testing.d6.md` | `docs/classes/fixtures/system-d6/fixtures.d6.md` |
+| `docs/classes/application/application.{content,play,save}.md` | `docs/classes/application/application.{port.input.content,port.input.play,port.input.save,port.output,usecase}.md` |
+
+Driving adapters go under `adapters/input/`, driven ones under `adapters/output/`. None is named `in` or `out`, since
+`in` is a Kotlin keyword.
+
+### Packages
+
+| Old | New |
+|---|---|
+| `com.yonatankarp.reroll.testing.d6` | `com.yonatankarp.reroll.fixtures.d6` (every type unchanged) |
+| `com.yonatankarp.reroll.application.content` | split into `application.port.input.content` and `application.port.output` |
+| `com.yonatankarp.reroll.application.play` | split into `application.port.input.play`, `application.port.output` and `application.usecase` |
+| `com.yonatankarp.reroll.application.save` | split into `application.port.input.save` and `application.port.output` |
+| `com.yonatankarp.reroll.yaml.*` | unchanged |
+
+### Every application type
+
+The six use cases became interfaces of the same name in `port.input`. Each is implemented in `usecase` by a class (or,
+where it holds nothing, an object) named for it with `Service` after it. Code that built a use case, `StartRun(content, seeds)`,
+now builds its implementation, `StartRunService(content, seeds)`; code that called `AnswerDecision(session, option)`
+or `ReplayRun(session)` now calls `AnswerDecisionService(…)` or `ReplayRunService(…)`.
+
+| Old (`com.yonatankarp.reroll.application.…`) | New (`com.yonatankarp.reroll.application.…`) |
+|---|---|
+| `content.ListAdventures` (class) | `port.input.content.ListAdventures` (interface); `usecase.ListAdventuresService` (class) |
+| `content.StartRun` (class) | `port.input.content.StartRun` (interface); `usecase.StartRunService` (class) |
+| `content.Started` | `port.input.content.Started` |
+| `content.ContentSource` | `port.output.ContentSource` |
+| `content.Opened` | `port.output.Opened` |
+| `play.AnswerDecision` (object) | `port.input.play.AnswerDecision` (interface); `usecase.AnswerDecisionService` (object) |
+| `play.ReplayRun` (object) | `port.input.play.ReplayRun` (interface); `usecase.ReplayRunService` (object) |
+| `play.Session` | `port.input.play.Session` |
+| `play.Answered` | `port.input.play.Answered` |
+| `play.Table` | `port.input.play.Table` |
+| `play.Loaded` | `port.input.play.Loaded` |
+| `play.SavedText` | `port.input.play.SavedText` |
+| `play.SeedSource` | `port.output.SeedSource` |
+| `play.SaveFormat` | `port.output.SaveFormat` |
+| `play.BoundTable` | `usecase.BoundTable` |
+| `play.BoundSession` (internal) | `usecase.BoundSession` (internal) |
+| `save.SaveRun` (class) | `port.input.save.SaveRun` (interface); `usecase.SaveRunService` (class) |
+| `save.LoadRun` (class) | `port.input.save.LoadRun` (interface); `usecase.LoadRunService` (class) |
+| `save.Restored` | `port.input.save.Restored` |
+| `save.SaveName` | `port.input.save.SaveName` |
+| `save.SaveStore` | `port.output.SaveStore` |
+
+`Table`, `Loaded` and `SavedText` stay with `Session` in `port.input.play`: `Table.load` takes a `SavedText` and gives
+`Loaded`, `Session.saved` gives a `SavedText`, and `port.output` (`Opened.Ready`'s table, `SaveStore`'s texts) reads
+them. Were `SavedText` in `port.output`, `port.input.play` and `port.output` would read each other.
+
+### Test sources
+
+Every test class keeps its name; only package lines, imports and the use cases built (`…Service`) changed.
+
+| Old (`application/src/commonTest/…/application/`) | New |
+|---|---|
+| `content/ListAdventuresTest.kt`, `content/StartRunTest.kt` | `usecase/` |
+| `content/RefusedTest.kt` | `port/input/content/` |
+| `play/ReplayRunTest.kt`, `play/SessionAnswerTest.kt`, `play/SessionEqualityTest.kt`, `play/SessionRefusedTest.kt`, `play/SessionStartTest.kt`, `play/SessionToldTest.kt` | `usecase/` |
+| `play/LoadedTest.kt`, `play/SavedTextTest.kt` | `port/input/play/` |
+| `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`, `save/LoadRunSeedTest.kt`, `save/SaveRunTest.kt` | `usecase/` |
+| `save/RestoredTest.kt`, `save/SaveNameTest.kt` | `port/input/save/` |
+| `fixtures/*` | unchanged |
+
+## Slice 26b
+
+What slice 26b (choosing a run's plugins, what a refused choice tells, and `ContentSource`) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Selection.Selected.order` (`kernel.selection`) | `Selection.order`, on both outcomes: `Refused(order, findings)` names the plugins that load too |
+| `scanPlugins(storage, roots)` | refuses a root outside the storage, or written from the top of the file system, with `IllegalArgumentException("path escapes storage root: <root>/rules")` |
+| `adapters/output/content-yaml`'s `api` | gains `application` |
+
+### New in main code
+
+Package `com.yonatankarp.reroll.yaml.run` in `adapters/output/content-yaml`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `scanPlugins` and `loadRun` behind the session (`engine/shell/session.ts`'s `listAdventures`, `openFresh`, `loadFresh`), and `createRunContext`'s `Adventure "…" is not loaded` | `class YamlContentSource<T, E, P, C, N>(storage, roots, system: SystemDefinition, files: SystemFiles<T>, story: StoryFiles<E, P, C, N>, table: (PluginId, Adventure<E, P, C, N>) -> Table) : ContentSource` (JVM) |
+| the issues `resolveOrder` and `resolveSystem` push, and `loadRun`'s selected plugins' scan issues | internal `Selection.Refused.issues(catalog)`, `Catalog.issuesOf(plugins)` (`ChoiceIssues.kt`) |
+
+### Test sources
+
+New in `adapters/output/content-yaml`'s `jvmTest`, package `yaml.run`: `LaidTable.kt` (a `Table` numbered as laid),
+`Tables.kt` (the function from an adventure to its table, recording each adventure handed), `Sources.kt`
+(`D6Source`, `Storage.source`, `Storage.manifest`, `Storage.story`, `D6Source.issuesOf`, `D6Source.tableOf`, `told`),
+and the tests `RefusedChoiceTest`, `ChosenRunTest`, `OpenTablesTest`. `ScanRootsTest` gains two tests. In
+`domain/kernel`: `SelectionRefusedOrderTest`.
+
+## Slice 27
+
+What slice 27 (d6 read from YAML) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Problem.UnknownKeys` (`yaml.plugin`), a data class with an internal constructor | a public class of one key or more, its keys a copy of the list handed over; equal by its keys |
+| `kotlin/settings.gradle.kts`'s note that the content adapter owes d6 its `Foe` and `Trick` | gone: settled |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| the d6 fixture's `FoeSchema` and `TrickSchema` (`tests/fixtures/system-d6/index.ts`), their entries and `references` | `sealed interface D6Entry : ContentEntry` with `D6Entry.Foe(id, replaces, trick)` and `D6Entry.Trick(id, replaces)` (`fixtures.d6`, `fixtures/system-d6`); a foe's name and menace, and an entry's `playsAs`, `reprint` and `library`, are read and checked, not kept |
+| the d6 fixture's `contentKinds` schemas, `checkSchema`, `encounters.schema`, and the schemas of `d6:gainLuck` and `d6:hasLuck` | `object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter>` (`fixtures.d6.yaml`, new module `fixtures/system-d6-files`), with its readers `Item` and `Values` (internal) |
+
+### Test sources
+
+New module `fixtures/system-d6-files`, `jvmTest`, package `fixtures.d6.yaml`: fixtures `Storages.kt` (`anAdventure`,
+`anAdventureWith`, `items`, `inAdventure`), `Scenes.kt` (`gainingLuck`, `askingLuck`, `checking`, `fighting`),
+`D6Shelf.kt` (`d6Adventures`, `shippedTable`, `contentOf`, `told`), `D6Tables.kt`, `NoSaves.kt`, `AskedLuck.kt`,
+`Rolls.kt` (a copy of the adapter tests' own), `Screen.kt` and `Recorded.kt` (a black-box case read); tests
+`FoesTest`, `TricksTest`, `EncountersTest`, `StoryPartsTest`, `PartsReadTest`, `DifferencesTest`, `ShippedPacksTest`,
+`ShippedTablesTest`, `BlackBoxTest`. Moved from `adapters/output/content-yaml`'s `jvmTest`: `ShippedAdventuresTest`
+(was `yaml.adventure`, now read through `D6Files`, its rule system's stand-in `Luck` now `AskedLuck`), and
+`OpenTablesTest`'s `the adventures the d6 packs ship open each at its table` (now `ShippedTablesTest`). New in the
+adapter's `commonTest`: `UnknownKeysTest`. In `fixtures/system-d6`, `D6ContentTest` gains a test of what a foe and a
+trick name.
+
+## Slice 26b, validator round
+
+Made after slice 27.
+
+| Before | After |
+|---|---|
+| `scanPlugins` checks each root as it scans it | checks every root first, and refuses the empty root too (`path escapes storage root: /rules`) |
+| `PackageGraph` (`tools/architecture`) refuses cycles | also refuses a package of a module under `adapters/` that refers to `application.usecase` |
+
+Test sources, `adapters/output/content-yaml`'s `jvmTest`, package `yaml.run`: `Sources.kt` gains `aTale` (from
+`RefusedChoiceTest`) and `manifest`'s `version`; new `RefusedSystemsTest` (the ring and the systems, from
+`RefusedChoiceTest`'s table).
+
+## Slice 28
+
+What slice 28 (the save format and the file store, with d6's JSON, slice 29 taken whole) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `StoryState`'s parts (`visits`, `flags`, `clocks`, `attitudes`, `resources`, `revealed`, `fired`), private | public, each read only; a factory `StoryState(scene, visits, …, ended)` builds one from its parts, each a copy, and refuses a visit count or a clock below 1 and a resource below 0 |
+| `StoryFrame.ResolveChoice(scene, answer)`, an internal constructor | public: one read from a save says what was answered then |
+| `Seed`, built only from text that is not empty | gains `Seed.parse(text)`, none for empty text, and `Seed.playDice` (internal), where a run started from it begins to roll |
+| `Game.resume` | also refuses `Resumption.Finding.AnotherSeed` (the run starts at other play dice than the seed gives) and `AnsweredUnasked` (an answer names another decision than the one waiting); folds the log once, and only when nothing else is wrong |
+| `SaveFormat.read(text): Save?` | `read(text): SaveFormat.Read`, `Saved(save)` or `Unreadable(flaw)` |
+| `Loaded.Finding.Unreadable`, an object | `Loaded.Finding.Unreadable(flaw: SaveFlaw)` |
+| `SavedText`'s text, private | `SavedText(text)`, public, so a format writes one and a store keeps it |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `loadSave`'s refusals (`engine/run/save.ts`): not JSON, an unknown format version, another system, `Invalid save file`, `Invalid event in save` | `sealed interface SaveFlaw` (`application.port.input.play`): `Garbled`, `NewerFormat(version)`, `UnknownFormat(version)`, `AnotherSystem(saved, reading)`, `Malformed(at)`, `UnknownKind(at, kind)`, each with `said` |
+| `SaveFileSchema`, `createSave`, the JSON half of `loadSave` | `class JsonSaveFormat<S, F, R, E, V>(system: SystemJson<…>) : SaveFormat<…>` (`json.save`, new module `adapters/output/save-json`), with `RunJson`, `StoryJson`, `ToldJson` and `OwnKinds` (internal) |
+| a system's `kinds` and `assertNamespaced` (`engine/kernel/system.ts`) | `interface SystemJson<S, F, R, E, V>`: `system`, and a write and a read of its state, frames, resumes, effects and events; `Kinded(name, fields)`, a system's thing as saved, namespaced by the save; `Fields`, the fields of a saved object read at its place |
+| `platform/node/storage.ts`'s `replaceAtomically` and `read` under `saves/` | `class FileSaveStore(root) : SaveStore` (`json.store`, JVM) |
+| the d6 fixture's state, frames, resume, effect and event as JSON | `object D6Json : SystemJson<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>` (`fixtures.d6.json`, `fixtures/system-d6-files`) |
+
+### Test sources
+
+New module `adapters/output/save-json`: `commonTest`, package `json.fixtures`: `Bout.kt` (the bout, a rule system of
+its own: `Corner`, `Ring`, `Move`, `Exchange`, `Bell`, `Breathe`, `Winded`, `Bout`), `BoutJson.kt`, `TheRing.kt` (the
+ring adventure, `ringTable`, `aBout`, `answered`), `EveryKind.kt` (`everyKind`, `EVERY_KIND`), `SaveTexts.kt`
+(`aSaveText`, `aSaveTextWith`, `anEntry`); package `json.save`: `EveryKindTest`, `DamagedHeaderTest`,
+`DamagedLogTest`, `KindedTest`, `PlayedBoutTest`. `jvmTest`, package `json.store`: `FileSaveStoreTest`,
+`SavedToFilesTest`. `fixtures/system-d6-files`' `jvmTest`: package `fixtures.d6.json`, `EveryD6Kind.kt`, `D6JsonTest`,
+`SavePointsTest`; package `fixtures.d6.yaml`, `SaveLoadBlackBoxTest`, `D6Tables` binds `JsonSaveFormat(D6Json)`,
+`NoSaves` is gone, `Recorded` keeps each step's refusal. In `domain/story`: `StoryStatePartsTest`. In `domain/run`:
+`ResumeMismatchTest`, `SeedTest`'s `parse`; the resume tests save each log under the seed it was played from. In
+`application`: `SaveFlawTest`, `LoadRunKeptLogTest` (was `LoadRunSeedTest`).
+
+## Slice 30
+
+What slice 30 (the random bot) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Adventure`'s scenes, private | gains `sceneIds`, the id of each scene in the order the adventure lists them |
+| `Game`'s adventure, internal | `Game.sceneIds`, the adventure's, so the application reads the scenes without the adventure |
+| `Session`: the scene's text (`scene`), no scene id, no visits | gains `standsIn` (the scene the story stands in, by id), `visited` (every scene the run entered) and `scenes` (the adventure's, in its order), from `StoryState.scene`, `StoryState.visits` and `Game.sceneIds` |
+| `D6Files` read `playsAs` as a content id | as text, since the content reader has already found the entry it names (slice 27's follow-up) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `testAdventure` and `playRun` (`engine/tools/bot.ts`), random play only | `class RandomBot(startRun, answerDecision, replayRun, limit)` (`bot`, new module `adapters/input/bot`): `test(adventure, runs): Tested` |
+| `testAdventure`'s seeds, `${seedPrefix ?? "bot"}-${index}` | `class NumberedSeeds(prefix) : SeedSource` |
+| `BotRun` (`seed`, `outcome`, `inputs`, `log`, `state`, `scenes`) | `BotRun(seed, inputs, outcome)`; where it stopped and what it entered are the outcome's |
+| `BotRun.outcome`, `"ending" \| "deadEnd" \| "defeat" \| "tooLong"`, and a run that threw | `sealed interface Outcome`: `Ended(reason, scene, visited, replay)` for an ending or a defeat, `DeadEnd(scene, visited)`, `TooLong(scene, visited)`, `Broke(said)`; `Outcome.Played` the first three; `failed` |
+| the replay check, `Replay diverged`, a replay that throws | `Outcome.Ended.Replay`: `Same`, `Diverged`, `Refused(said)` |
+| `BotReport` (`runs`, `failures`, `endings`, `defeats`, `unvisitedScenes`) and `BotFailure` | `Report`: `runs` (each `BotRun`), `failures` (the runs that failed), `endings` (`Map<Scene.Id?, Int>`, none for a run before any scene), `defeats`, `unvisited` |
+| an adventure that does not load, before the bot runs | `sealed interface Tested`: `Reported(report)` or `Refused(issues)` |
+| `smart`, `rests`, `avoidEndings`, `settings`, `onState` | not ported: the D&D track's and Later (section 38 of the plan) |
+
+### Test sources
+
+New module `adapters/input/bot`: `commonTest`, package `bot.fixtures`: `Trail.kt` (`Place`, `Trail`, `scene`,
+`aLineOfForks`, `reversed`, `rotated`, `anEndAtOnce`, `aLoop`, `aCrossroadsTo`), `Walk.kt` (a `Session` along a
+trail, `START`, `walkedFrom`), `Playing.kt` (`TRAIL`, `aBotOn`, `reported`, `inputs`), and the fakes `OpensTrail`,
+`OpensNothing`, `Answering`, `AnswersRefused`, `AnswersThrowing`, `ReplaysTheSame`, `ReplaysElsewhere`,
+`ReplaysThrowing`; package `bot`: `NumberedSeedsTest`, `PickingTest`, `StoppingTest`, `FailingTest`, `OutcomeTest`,
+`ReportTest`, `TestingAnAdventureTest`. `fixtures/system-d6-files`' `jvmTest`, package `fixtures.d6.bot`: `BotRuns.kt`
+(the recorded rows, `kotlin/testing/bot/d6.tsv`, and the bot's own written as they are), `RandomBotOnD6Test`. In
+`domain/story`: `AdventureScenesTest`. In `domain/run`: `GameScenesTest`. In `application`: `SessionScenesTest`.
+
+## Slice 28, validator round
+
+What the fixes to slice 28 changed, after slice 30. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `pending` with nothing on top asked the scene what it offers, even in none | asks only when the run stands in a scene; otherwise waits on none |
+| `replay(seed, inputs): Replayed`, a refused answer thrown as an `IllegalArgumentException` | `replay(seed, inputs): Replayed`, now sealed: `Replayed.Played(state, log)` (the old `Replayed`) or `Replayed.Refused(reason: Step.Refused)` |
+| `Session.replayed(): Session`, `ReplayRun(session): Session`, throwing | `Session.replayed(): Replayed`, `ReplayRun(session): Replayed` (`port.input.play.Replayed`: `Again(session)`, `Refused(reason)`) |
+| `SaveStore.write(name, text)`, `SaveRun(session, name)`, nothing given back, an `IOException` thrown | each gives `Saved` (`port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`) |
+| `SaveStore.read(name): SavedText?`, an `IOException` thrown | `SaveStore.read(name): SaveStore.Read` (`Found(text)`, `Missing`, `NotRead(said)`); `Restored.NotRead(said)` added |
+| `FileSaveStore.read` checked the adventure's folder | checks the save file's own real path too |
+| `SaveFlaw.NewerFormat(version: Int)`, `UnknownFormat(version: Int)`, `AnotherSystem(saved: PluginId, reading)` | `NewerFormat(version: String)`, `UnknownFormat(version: String)`, `AnotherSystem(saved: String, reading)`: what the save writes |
+| `Fields.whole`, `longWholes`: digits only, `longWholes` up to `Long` | whole numbers as JSON writes them (`1.0`, `1e3`), up to 2^53 - 1 from 0; `Fields.wholeAsWritten` for the format version |
+| `PackageGraph`'s `withoutComments`, text kept | `Code`: comments and text dropped, a template's code read as code |
+
+### Test sources
+
+In `domain/run`: `ResumeNoSceneTest`; `Logged.kt` gains `played`. In `application`: `fixtures/RefusingChest.kt`;
+`Playing.kt` gains `Replayed.session` and `Replayed.refusal`. In `adapters/output/save-json`: `FileSaveStoreLimitsTest`.
+In `adapters/input/bot`: `fixtures/ReplaysRefused.kt`. In `tools/architecture`: `PackageGraphTest.kt` split into
+`PackageGraphReadingTest` and `PackageGraphTest`.
+
+## Slice 31
+
+What slice 31 (the wiring, milestone A) added. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `YamlContentSource`'s roots checked by the first scan | checked when the source is built (`checkRoots`, shared with `scanPlugins`) |
+
+### New in main code
+
+| TypeScript | Kotlin |
+|---|---|
+| `createGame` with the installed systems, and `openHeadless` (`app/cli/headless-game.ts`) | `installed(storage, roots, system, files, story, json): ContentSource` and `d6Adventures(storage, roots)` (`headless`, new module `app/headless`): the composition root, d6 only |
+| `app/cli/bot.ts`, its arguments and its printed report | `class BotCommandLine(listAdventures, startRun, answerDecision, replayRun)` (`bot`): `run(args, out, err): Int`; `botCommandLine(content)` and `main` (`headless`), `./gradlew :app:headless:bot` |
+| `createDriver` (`engine/tools/headless.ts`) as the recorder drives it, and the recorder's `perform`, `observe` and `refusal` (`app/cli/record-blackbox.ts`) | `class BlackBox(startRun, answerDecision, saveRun, loadRun)` (`blackbox`, new module `adapters/input/blackbox`): `play(command): Played`; `blackBox(content, saves)` (`headless`) wires it |
+| the recorder's `Command` (a number, a string, `choose`, `act`, `save`, `load`, `restart`, `saves`, `delete`) | `sealed interface Command`: `Start`, `Choose(pick)`, `Act(ids)`, `Save`, `Load`, `Restart`, `ListSaves`, `Delete`; `sealed interface Pick`: `Place(number)`, `Text(text)` |
+| `observe(screen, told)` | `data class Screen(scene, told, decision, actor, prompt, choices, ended)`, the core screen |
+| the step's `refused` code | `enum class Refusal`: `NotAChoice`, `Ambiguous`, `NoSuchSave` |
+| a step's screen or a thrown error | `sealed interface Played`: `Shown(screen, refused)`, `Stopped(said)`, `Owed(command)` |
+| `play.ts` (text play) | not ported: Later (14.5) |
+
+### Test sources
+
+New module `adapters/input/blackbox`: `commonTest`, package `blackbox.fixtures`: `Lands.kt` (`Way`, `Ground`,
+`Lands`, `theGate`, `theGateReordered`, `theCamp`, `theHut`, `aPassLabelled`), `Visit.kt` (a `Session` over the lands),
+`Playing.kt` (`aBlackBox`, `aStart`, `playedAfterAStart`, `place`, `named`), and the fakes `Opening`, `Closed`,
+`Answering`, `AnsweringOnce`, `Keeping`, `Fetching`, `Saving`, `Loading`; package `blackbox`: `ChoosingByPlaceTest`,
+`ChoosingByNameTest`, `ChoosingByLabelTest`, `ActingTest`, `StartingTest`, `SavingTest`, `CommandTest`. In `adapters/input/bot`:
+`fixtures/Shelf.kt`, `fixtures/OpensTrails.kt`, `fixtures/CommandLine.kt`, `Trail.kt` gains `sceneOrNone` and `BEFORE_ANY_SCENE`, `CommandLineArgumentsTest`,
+`CommandLineReportTest`. In `adapters/output/content-yaml`: `SourceRootsTest`. New module `app/headless`: `jvmTest`,
+package `headless`: `Cases.kt` (a recorded case read), `Playing.kt`, `OneSeed.kt`, `BlackBoxCorpusTest`,
+`BotOnD6Test`, `SavedMidRunTest`. Removed from `fixtures/system-d6-files`: `BlackBoxTest`, `SaveLoadBlackBoxTest` and
+`Recorded.kt`, which the runner replaces.
+
+## Slice 30, validator round
+
+What the fixes to slices 30 and 28 changed, after slice 31. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| module `application` (`:application`), the ports and the use cases | two modules: `application/port` (`:application:port`) holds `application.port.input` and `application.port.output`; `application/usecase` (`:application:usecase`) holds `application.usecase` and the tests of both. Packages unchanged |
+| the adapters' `api(project(":application"))` | `api(project(":application:port"))`; `app/headless` depends on `:application:usecase` |
+| `PackageGraph`'s rule: no adapter package refers to the package `application.usecase` or one under it | no adapter package refers to a package of the module `application/usecase`, kept as a second check behind the build files |
+| `Code` read a backticked name as code, so a quote in it opened a text | reads it whole as the name, up to its closing backtick or the line's end |
+| `NumberedSeeds` (`bot`, `adapters/input/bot`) | `NumberedSeeds` (`headless`, `app/headless`) |
+| `BotCommandLine(listAdventures, startRun: (SeedSource) -> StartRun, …)` | `BotCommandLine(listAdventures, startRun: (prefix: String) -> StartRun, …)`: the wiring gives each prefix its seeds |
+| `RandomBot` compared the session played again with its own (`==`) | compares what each would save (`saved()`) |
+| `RandomBot` caught an `IllegalArgumentException` from an answer as `Broke` | catches nothing of the kind: `step` gives the refusal |
+| `Game.step`: an answer the rules cannot play threw an `IllegalArgumentException` | `Step.Refused.Unplayable(said)`, in the rules' words, nothing happened |
+| `FileSaveStore.read`: a folder or file that `exists()` denied was `Missing` | only a save not there is `Missing`; one that cannot be searched or read, or a link to itself, is `NotRead`; a name too long to be kept is `Missing` without a look |
+| `NotKept(said)`, `NotRead(said)` from a file system error: its message, a bare path where the error has no reason | the path and the reason: `Permission denied`, `No such file or directory`, `File exists` where the error gives none |
+
+### Test sources
+
+New module `application/usecase` holds every test of `application` (same packages). In `domain/run`:
+`turn/StepUnplayableTest`. In `adapters/input/bot`: `fixtures/SeedsAfter.kt`, `fixtures/ReplaysUntold.kt`;
+`NumberedSeedsTest` moves to `app/headless`. In `fixtures/system-d6-files`: `bot/SeedsAfter.kt`; `BotRuns.kt` gains
+`recordedGroups`. In `app/headless`: `HandsOver.kt`, `NumberedSeedsTest`. In `tools/architecture`:
+`PackageGraphBackticksTest`.
+
+## Slice 31, validator round
+
+What the fixes to slice 31 changed. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Game.step` read an `IllegalArgumentException` anywhere in the step, settling too, as `Step.Refused.Unplayable` | only one from the decision's answering (`Resume.answered`); one thrown while the run settles escapes |
+| `Loaded.Finding`, no words of its own; the black box stopped a refused load with the findings' `toString` | `Loaded.Finding.said`, each finding in the words a player is told (the old `loadSave`'s where it had them: `"The save has no run start"`, `"The save starts its run more than once"`, `"This save uses the … system, not …"`); the black box stops with each finding's words, a line each |
+| `BotCommandLine` read the runs with `toIntOrNull` | as a number is written (`app/cli/bot.ts`'s `Number(args[0])`): decimal with a sign, a point or an exponent, hexadecimal, octal or binary, spaces around; whole, from 1 to 2147483647 |
+| `FileSaveStore`: a reason-less file system error other than permission or a file there told by its class's name | by its message alone; a folder of saves that is a link to no folder says so (`A link that leads to no folder`) where `File exists` was said |
+| `packagePage` (`tools/architecture`): a package that showed no class got a line in place of its diagram | removed: no package reaches it, so every page draws its diagram |
+
+### Test sources
+
+In `domain/run`: `StepUnplayableTest` gains the croupier's settling into a scene the casino does not have. In
+`application/usecase`: `LoadedTest` gains the findings' words. In `adapters/input/blackbox`: `SavingTest` gains a save
+named with capitals. In `adapters/output/save-json`: `FileSaveStoreLimitsTest` gains the folder that is a link to
+nothing. In `app/headless`: `Cases.kt` reads the corpus as `Listed` and refuses another contract (`keptCases`),
+`Playing.kt`'s `casesFor(milestone)`, `RollsOneFaceOtherwise.kt` (a `ReplayRun`), `ReplayedOtherwiseTest`,
+`DiceRolledOnD6Test` over the new recording `kotlin/testing/bot/dice.tsv`, `BotProgramTest` (the program in a process
+of its own). In `tools/architecture`: `tavern/Cask.kt` and `DocsTest`'s two page tests removed.
+
+## Slice 32
+
+Saves stored in no encoding: what a save stores moved out of the JSON adapter into `adapters/output/save`, and
+`save-json` is its JSON encoding. No TypeScript name changes meaning here; the rows are Kotlin's own.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `interface SystemJson<S, F, R, E, V>` (`json.save`), `writeState` giving a `JsonObject` | `interface SystemRecords<S, F, R, E, V>` (`save.system`, new module `adapters/output/save`), `writeState` giving a `Stored.Record`; its ten members otherwise the same |
+| `Kinded(name, fields: Map<String, JsonElement>)` (`json.save`) | `Kinded(name, fields: Map<String, Stored>)` (`save.system`), its `fields` a `Stored.Record` |
+| `Fields` (`json.save`) over a `JsonObject`: `whole`, `value`, `values`, `longWholes` public; `text`, `truth`, `valueOrNull`, `fields`, `objects`, `wholes`, `truths`, `texts`, `wholeAsWritten`, `ofKind`, `top` internal | `Fields` (`save.record`) over a `Stored.Record`: `text`, `whole`, `longWhole`, `truth`, `value`, `record`, `list`, `map`, each with an `…OrNull` twin, `Fields.Item` for a list's or a map's items, `Fields.read` and `Fields.Read`; `ofKind` internal. `values(k, r)` is `list(k, Item.value(r))`, `objects` is `list(k, Item.record(r))`, `fields` is `record`, `wholes`, `truths`, `texts` and `longWholes` are `map(k, name, Item.whole / truth / value(r) / longWhole)`; `wholeAsWritten` and `top` are `JsonSaveFormat`'s own |
+| `RunJson`, `StoryJson`, `ToldJson`, `OwnKinds`, `Kinds.kt`, `Flawed` (`json.save`, internal) | `RunRecords`, `StoryRecords`, `ToldRecords`, `Kinds.kt` (`save.run`), `OwnKinds` (`save.system`), `Flawed` (`save.record`), internal, writing and reading `Stored` values |
+| `JsonSaveFormat(system: SystemJson)`: the save's whole layout | `JsonSaveFormat(system: SystemRecords)`: the format version, the refusals only a text meets, and `StoredSaves`' records as JSON |
+| `object D6Json : SystemJson<…>` (`fixtures.d6.json`) | `object D6Records : SystemRecords<…>` (`fixtures.d6.save`); its module depends on `adapters/output/save`, and on `save-json` in its tests only |
+| `installed(…, json: SystemJson)` (`app/headless`) | `installed(…, records: SystemRecords)` |
+
+### New in main code
+
+| Before | After |
+|---|---|
+| kotlinx-serialization-json's `JsonElement` as what a rule system wrote | `sealed interface Stored` (`save.record`): `Text`, `Whole`, `Truth`, `Listed`, `Record`, `None`, `Unreadable` |
+| the layout of a save inside `JsonSaveFormat` | `class StoredSaves<S, F, R, E, V>(system: SystemRecords)` (`save.run`): `write(save): Stored.Record`, `read(record): SaveFormat.Read` |
+| the JSON tree built and read by hand in each codec | `JsonValues` (`json.save`, internal): stored values as JSON and back |
+
+### Test sources
+
+New module `adapters/output/save`, `commonTest`: package `save.record`, `TheCorner.kt` (`Bell`, `bell`, `actor`,
+`theCorner`, `theCornerWith`, `everyValueBut`), `FieldsTest`, `FieldsRefusedTest`, `OptionalFieldsTest`, `StoredTest`;
+package `save.system`, `KindedTest` (moved from `save-json`), `OwnKindsTest`. In `adapters/output/save-json`:
+`BoutJson.kt` is `BoutRecords.kt`, `JsonValuesTest`, and `EveryKindTest` gains the golden text written key for key.
+In `fixtures/system-d6-files`: package `fixtures.d6.json` is `fixtures.d6.save`, `D6JsonTest` is
+`D6SavedAsJsonTest` (and gains the golden text written key for key), `D6RecordsTest`.

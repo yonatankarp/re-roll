@@ -1,5 +1,10 @@
 package com.yonatankarp.reroll.run.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.run.state.Game
@@ -9,15 +14,10 @@ import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.adventure.AdventureResult
 import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Choice
-import com.yonatankarp.reroll.story.scene.EncounterOutcomes
 import com.yonatankarp.reroll.story.scene.Effects
+import com.yonatankarp.reroll.story.scene.EncounterOutcomes
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.StoryState
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
 
 /**
  * The arena: at the start the party may fight, and then goes on to the end, where the adventure ends. What the

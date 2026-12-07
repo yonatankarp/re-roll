@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.story.fixtures.D6
 import com.yonatankarp.reroll.story.fixtures.NO_ENCOUNTERS
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
@@ -42,8 +44,6 @@ import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Variant
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

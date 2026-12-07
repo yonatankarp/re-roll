@@ -1,5 +1,15 @@
 package com.yonatankarp.reroll.run.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.Cost
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -24,16 +34,6 @@ import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.Cost
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.D6State
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /** A run of the crossing under the d6 system, as the tests hold it. */
 internal typealias D6Run = GameState<D6State, D6Frame, ChooseCost, GainLuck>
@@ -75,7 +75,7 @@ internal fun round(encounter: String, vararg remaining: String) =
 
 private fun foe(name: String): ContentId = requireNotNull(ContentId.parse("d6-base:foe/$name"))
 
-internal fun luck(vararg luck: Pair<String, Int>) = D6State(luck.associate { (actor, by) -> ActorId(actor) to by })
+internal fun luck(vararg luck: Pair<String, Int>) = D6State(luck.associate { (actor, by) -> ActorId(actor) to by.toLong() })
 
 internal fun luckChanged(actor: String, by: Int) = LuckChanged(ActorId(actor), by)
 

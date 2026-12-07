@@ -10,7 +10,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             // The fixture rule system, so a run is tested against a real one. Main code sees the kernel and story only.
-            implementation(project(":testing:system-d6"))
+            implementation(project(":fixtures:system-d6"))
         }
     }
 }

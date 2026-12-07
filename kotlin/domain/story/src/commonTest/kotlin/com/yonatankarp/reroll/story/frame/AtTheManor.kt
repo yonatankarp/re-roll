@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.Logged
@@ -9,8 +11,6 @@ import com.yonatankarp.reroll.story.fixtures.manor
 import com.yonatankarp.reroll.story.fixtures.manorStories
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.StoryEvent
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 // The manor's stories by name: "fresh" has begun and stands nowhere; "busy" stands in the hall, lit, with dread at 2,
 // the crow at 5 and one flask of oil; "ended" is the busy one over. Dread stops at 5, the tide at 3, dusk at 1.
