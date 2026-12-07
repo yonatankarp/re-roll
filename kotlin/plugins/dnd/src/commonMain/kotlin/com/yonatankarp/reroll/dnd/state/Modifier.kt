@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.dice.RollBonus
+
 /** What an effect changes about the creature it is on, other than giving it a condition. */
 sealed interface Modifier {
     /** It regains no Hit Points while the effect lasts. */
@@ -22,4 +24,7 @@ sealed interface Modifier {
 
     /** It can't move: its speed is 0 while the effect lasts. */
     data object CannotMove : Modifier
+
+    /** Its rolls of one kind add the [bonus]'s dice while the effect lasts. */
+    data class Adds(val bonus: RollBonus) : Modifier
 }

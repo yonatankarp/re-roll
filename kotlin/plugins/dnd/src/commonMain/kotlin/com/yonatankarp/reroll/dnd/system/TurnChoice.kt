@@ -189,6 +189,48 @@ sealed interface TurnChoice {
             }
         }
     }
+
+    /**
+     * Cast [spell], which strikes without a roll, as [aim] says; a levelled spell with the higher [slot] chosen, or else
+     * with the lowest slot that will do.
+     */
+    data class Cast(val spell: Spell.Id, val aim: Aim, val slot: Spell.Level? = null) : TurnChoice {
+        override val option
+            get() = KnownAction.Id.Cast(spell).key.let { key ->
+                Option(
+                    Option.Id("$key|${aim.id}" + slot?.let { "|${it.value}" }.orEmpty()),
+                    "$key: ${aim.words}" + slot?.let { " (level ${it.value} slot)" }.orEmpty(),
+                )
+            }
+
+        /** Where a spell goes. */
+        sealed interface Aim {
+            val id: String
+            val words: String
+
+            /** All of it at [target], which [looks] as it does to the one choosing. */
+            data class At(val target: ActorId, val looks: Use.Looks) : Aim {
+                override val id get() = target.value
+                override val words get() = "${target.value} (${looks.text})"
+            }
+
+            /** At creatures chosen one by one, as many as it has [targets]. */
+            data class Choose(val targets: Spell.Resolution.Automatic.Targets) : Aim {
+                override val id get() = "pick"
+                override val words
+                    get() = when (targets) {
+                        is Spell.Resolution.Automatic.Targets.Darts -> "choose where ${targets.count} go"
+                        is Spell.Resolution.Automatic.Targets.Creatures -> "choose up to ${targets.count} targets"
+                    }
+            }
+
+            /** Each dart at the foe with the fewest Hit Points as it flies. */
+            data object LowestHitPoints : Aim {
+                override val id get() = "all"
+                override val words get() = "lowest HP first"
+            }
+        }
+    }
 }
 
 /** How an option names an action: by its kind and what it is made with. */

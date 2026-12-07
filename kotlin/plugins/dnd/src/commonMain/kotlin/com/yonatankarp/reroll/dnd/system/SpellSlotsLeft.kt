@@ -9,8 +9,11 @@ import com.yonatankarp.reroll.dnd.state.Actor
 /** Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell. */
 internal fun Actor.canAfford(action: KnownAction): Boolean = when (action.cost) {
     KnownAction.Cost.Action -> true
-    KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::slotToSpend) != null
+    KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCast) ?: false
 }
+
+/** Whether [this] creature has what casting [spell] spends besides its action: a slot for a levelled spell. */
+internal fun Actor.canCast(spell: Spell): Boolean = spell.isCantrip || slotToSpend(spell) != null
 
 /** The spell [action] casts, when it casts one [this] creature's character knows. */
 internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
@@ -24,7 +27,7 @@ internal fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOr
 /** The higher slots worth offering for [spell]: those left above the one it would spend, if a higher slot adds to it. */
 internal fun Actor.upcastSlots(spell: Spell): List<Spell.Level> {
     val lowest = slotToSpend(spell)
-    if (spell.upcast == null || lowest == null) return emptyList()
+    if (!spell.upcasts || lowest == null) return emptyList()
     return slotsLeft().filter { it > lowest }
 }
 

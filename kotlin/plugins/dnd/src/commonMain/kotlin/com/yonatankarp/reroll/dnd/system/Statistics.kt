@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -102,3 +103,6 @@ internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<K
     val stats = statBlock(rulebook).stats()
     return stats.routines?.get(action) ?: List(stats.multiattack) { action }
 }
+
+/** The spells it can cast, in the order its character knows them: none for a stat block. */
+internal fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()

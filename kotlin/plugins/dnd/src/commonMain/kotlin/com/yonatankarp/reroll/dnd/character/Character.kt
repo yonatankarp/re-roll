@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.armorClass
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** A character as it plays: its build and what it has on and to hand, with the numbers they give. */
@@ -73,10 +74,13 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
     val speed: Int = build.speedIn(armour)
 
+    /** The spells it knows, in the order answered, which it can cast unless it wears armour it isn't trained with. */
+    val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spells
+
     /**
      * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike, then
-     * each spell known in the order answered, unless the character wears armour it isn't trained with. A weapon is
-     * swung in both hands unless a shield is held; a cantrip deals the damage of its tier at the character's level.
+     * each spell it can cast that makes a spell attack, in the order answered. A weapon is swung in both hands unless a
+     * shield is held; a cantrip deals the damage of its tier at the character's level.
      */
     val actions: List<KnownAction> = buildList {
         val wielded = equipped.mapNotNull { item ->
@@ -95,13 +99,16 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         }
         val unarmed = attackOf(Weapon.unarmedStrike(build.abilities))
         add(KnownAction(KnownAction.Id.UnarmedStrike, unarmed, KnownAction.Cost.Action))
-        if (!untrainedArmor) {
-            val tier = CantripTier.at(build.level)
-            for (spell in build.spells) {
-                val range = Attack.Range(spell.range, normal = null)
-                val cast = Attack(spellAttackBonus, listOf(spell.damageAt(tier)), range)
-                val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
-                add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
+        val tier = CantripTier.at(build.level)
+        for (spell in spells) {
+            when (spell.resolves) {
+                is Spell.Resolution.Attack -> {
+                    val range = Attack.Range(spell.range, normal = null)
+                    val cast = Attack(spellAttackBonus, listOf(spell.damageAt(tier)), range)
+                    val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
+                    add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
+                }
+                is Spell.Resolution.Automatic -> Unit
             }
         }
     }

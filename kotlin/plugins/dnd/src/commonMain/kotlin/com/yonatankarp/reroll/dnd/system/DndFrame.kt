@@ -93,6 +93,51 @@ sealed interface DndFrame : SystemFrame {
         DndFrame
 
     /**
+     * [actor] chooses, one by one, the creatures its [spell] strikes, cast with the higher [slot] chosen or else the
+     * lowest that will do, having [picked] those so far (a creature once for each dart aimed at it).
+     */
+    class ChooseTargets(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is ChooseTargets && other.actor == actor &&
+            other.spell == spell && other.slot == slot && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, spell, slot, picked).hashCode()
+
+        override fun toString(): String = "ChooseTargets(actor=$actor, spell=$spell, slot=$slot, picked=$picked)"
+    }
+
+    /** [actor] casts its [spell] at the creatures it [picked], with the higher [slot] chosen or else the lowest that will do. */
+    class CastAt(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is CastAt && other.actor == actor && other.spell == spell &&
+            other.slot == slot && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, spell, slot, picked).hashCode()
+
+        override fun toString(): String = "CastAt(actor=$actor, spell=$spell, slot=$slot, picked=$picked)"
+    }
+
+    /** One dart of [caster]'s [spell] strikes where it is [aimed], dealing the spell's damage. */
+    data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {
+        /** Where a dart goes. */
+        sealed interface Aimed {
+            /** At [target], or at the first foe still standing in the Initiative order once the target is down. */
+            data class At(val target: ActorId) : Aimed
+
+            /**
+             * At the foe still standing with the fewest Hit Points, the first in the Initiative order of equals, not
+             * behind Total Cover from the caster and not one that has it Charmed.
+             */
+            data object LowestHitPoints : Aimed
+        }
+    }
+
+    /** The creature whose turn it is chose to do something else after all. */
+    data object ChooseSomethingElse : DndFrame
+
+    /**
      * [actor] has done what it chose: whoever's turn it is ends it when nothing is left for it to do, or when it is
      * down or Incapacitated.
      */

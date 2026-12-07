@@ -89,6 +89,12 @@ classDiagram
     class `DndFrame.CarryOn` {
         <<data object>>
     }
+    class `DndFrame.CastAt` {
+        +actor: ActorId
+        +picked: List#lt;ActorId#gt;
+        +slot: Spell.Level?
+        +spell: Spell.Id
+    }
     class `DndFrame.CharacterChosen` {
         <<data>>
         +pregen: Pregen
@@ -96,11 +102,36 @@ classDiagram
     class `DndFrame.CheckCombatEnd` {
         <<data object>>
     }
+    class `DndFrame.ChooseSomethingElse` {
+        <<data object>>
+    }
+    class `DndFrame.ChooseTargets` {
+        +actor: ActorId
+        +picked: List#lt;ActorId#gt;
+        +slot: Spell.Level?
+        +spell: Spell.Id
+    }
     class `DndFrame.ChoosingGear` {
         <<sealed interface>>
         +step: Int
     }
     class `DndFrame.CompanionsSpend` {
+        <<data object>>
+    }
+    class `DndFrame.Dart` {
+        <<data>>
+        +aimed: DndFrame.Dart.Aimed
+        +caster: ActorId
+        +spell: Spell.Id
+    }
+    class `DndFrame.Dart.Aimed` {
+        <<sealed interface>>
+    }
+    class `DndFrame.Dart.Aimed.At` {
+        <<data>>
+        +target: ActorId
+    }
+    class `DndFrame.Dart.Aimed.LowestHitPoints` {
         <<data object>>
     }
     class `DndFrame.EndTurn` {
@@ -283,6 +314,22 @@ classDiagram
         +action: KnownAction.Id
         +foe: Actor
     }
+    class `PickTargets` {
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +candidates: List#lt;PickTargets.Candidate#gt;
+        +count: Int
+        +darts: Boolean
+        +options: List#lt;Option#gt;
+        +picked: List#lt;ActorId#gt;
+        +slot: Spell.Level?
+        +spell: Spell.Id
+    }
+    class `PickTargets.Candidate` {
+        <<data>>
+        +hp: Int
+        +id: ActorId
+    }
     class `RolledCheck` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +report: DndEvent.RollReported
@@ -345,9 +392,43 @@ classDiagram
         +gear: Boolean
         +options: List#lt;Option#gt;
     }
+    class `SpellCast` {
+        +darts: List#lt;DndFrame.Dart#gt;
+        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+    }
     class `TurnChoice` {
         <<sealed interface>>
         +option: Option
+    }
+    class `TurnChoice.Cast` {
+        <<data>>
+        +aim: TurnChoice.Cast.Aim
+        +option: Option
+        +slot: Spell.Level?
+        +spell: Spell.Id
+    }
+    class `TurnChoice.Cast.Aim` {
+        <<sealed interface>>
+        +id: String
+        +words: String
+    }
+    class `TurnChoice.Cast.Aim.At` {
+        <<data>>
+        +id: String
+        +looks: TurnChoice.Use.Looks
+        +target: ActorId
+        +words: String
+    }
+    class `TurnChoice.Cast.Aim.Choose` {
+        <<data>>
+        +id: String
+        +targets: Spell.Resolution.Automatic.Targets
+        +words: String
+    }
+    class `TurnChoice.Cast.Aim.LowestHitPoints` {
+        <<data object>>
+        +id: String
+        +words: String
     }
     class `TurnChoice.Dash` {
         <<data>>
@@ -516,15 +597,21 @@ classDiagram
     `DndEffect` <|.. `DndEffect.VisitShop`
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearAtRest`
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
+    `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
+    `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.LowestHitPoints`
     `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`
+    `DndFrame` <|.. `DndFrame.CastAt`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
+    `DndFrame` <|.. `DndFrame.ChooseSomethingElse`
+    `DndFrame` <|.. `DndFrame.ChooseTargets`
     `DndFrame` <|.. `DndFrame.ChoosingGear`
     `DndFrame` <|.. `DndFrame.CompanionsSpend`
+    `DndFrame` <|.. `DndFrame.Dart`
     `DndFrame` <|.. `DndFrame.EndTurn`
     `DndFrame` <|.. `DndFrame.Equip`
     `DndFrame` <|.. `DndFrame.Escape`
@@ -551,6 +638,7 @@ classDiagram
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
+    `DndResume` <|.. `PickTargets`
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
@@ -565,8 +653,12 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.At`
+    `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Choose`
+    `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.LowestHitPoints`
     `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.HitPoints`
     `TurnChoice.Use.Looks` <|.. `TurnChoice.Use.Looks.Hurt`
+    `TurnChoice` <|.. `TurnChoice.Cast`
     `TurnChoice` <|.. `TurnChoice.Dash`
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
@@ -588,6 +680,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.UseFeature`
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
+    `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
@@ -598,10 +691,14 @@ classDiagram
     `GearChoice` --> `DndFrame.ChoosingGear` : step
     `MasteryPlayed` --> `DndFrame` : next
     `MoveTo` --> `Walk` : walks
+    `PickTargets` *-- `PickTargets.Candidate` : candidates
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
     `ShopChoice` --> `DndFrame.ShopStep` : step
+    `SpellCast` --> `DndFrame.Dart` : darts
+    `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
+    `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending
     `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
     `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending

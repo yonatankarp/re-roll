@@ -19,6 +19,7 @@ classDiagram
         +spellAbility: Ability?
         +spellAttackBonus: Int
         +spellSaveDc: Int
+        +spells: List#lt;Spell#gt;
         +untrainedArmor: Boolean
     }
     class `Character.Equipped` {

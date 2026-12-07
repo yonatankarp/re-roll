@@ -47,6 +47,9 @@ class DrinkOfferedTest {
             "unarmed-strike|goblin",
             "spell:srd52:spell/fire-bolt|goblin",
             "spell:srd52:spell/ray-of-frost|goblin",
+            "spell:srd52:spell/magic-missile|goblin",
+            "spell:srd52:spell/magic-missile|pick",
+            "spell:srd52:spell/magic-missile|all",
         )
 
         // When

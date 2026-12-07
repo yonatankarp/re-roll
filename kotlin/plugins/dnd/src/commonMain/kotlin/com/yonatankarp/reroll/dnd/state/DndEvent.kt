@@ -65,6 +65,12 @@ sealed interface DndEvent : SystemEvent {
     data class EffectEnded(override val actor: ActorId, val source: ActiveEffect.Source, val caster: ActorId?) :
         ToActor
 
+    /** The [actor] began to concentrate on the spell that is the [source] of the effects it keeps up. */
+    data class ConcentrationStarted(override val actor: ActorId, val source: ActiveEffect.Source) : ToActor
+
+    /** The [actor]'s Concentration ended, and every effect it kept up with it, on whichever creature. */
+    data class ConcentrationEnded(val actor: ActorId) : DndEvent
+
     /** The [actor] no longer has [condition], whatever gave it. */
     data class ConditionRemoved(override val actor: ActorId, val condition: Condition) : ToActor
 

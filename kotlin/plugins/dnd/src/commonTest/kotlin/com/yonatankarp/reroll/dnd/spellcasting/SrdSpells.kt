@@ -1,46 +1,88 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-// The spell attacks of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3:
-// level, damage on a hit, a cantrip's dice added at each tier, range, and a levelled spell's dice added for each level
-// of a higher slot.
+// The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
+// play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, and a levelled spell's
+// dice added for each level of a higher slot), Magic Missile and Bless.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
+
+/**
+ * A spell that makes a spell attack: [dice] of [type] on a hit, a cantrip's [upgrade] at each tier, out to [range] feet,
+ * and a levelled spell's [upcast] dice for each level of a higher slot.
+ */
+fun spellAttack(
+    id: Spell.Id,
+    level: Spell.Level,
+    dice: DiceExpression,
+    type: DamageType,
+    upgrade: DiceExpression?,
+    range: Int,
+    upcast: DiceExpression? = null,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast))
 
 /** The id of a spell made up for a test. */
 fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
 
 /** A made-up cantrip of [dice] Fire that adds [upgrade] at each tier, out to 120 feet. */
-fun aMadeUpCantrip(name: String, dice: String, upgrade: String) = Spell(
+fun aMadeUpCantrip(name: String, dice: String, upgrade: String) = spellAttack(
     testSpellId(name), Spell.Level.of(0), DiceExpression.of(dice), DamageType.Fire, DiceExpression.of(upgrade), 120,
 )
 
-val FIRE_BOLT = Spell(
+val FIRE_BOLT = spellAttack(
     spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, DiceExpression.of("1d10"),
     range = 120,
 )
-val RAY_OF_FROST = Spell(
+val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
     range = 60,
 )
-val GUIDING_BOLT = Spell(
+val GUIDING_BOLT = spellAttack(
     spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
     upcast = DiceExpression.of("1d6"),
 )
-val ACID_ARROW = Spell(
+val ACID_ARROW = spellAttack(
     spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null, range = 90,
     upcast = DiceExpression.of("1d4"),
 )
 
 /** Guiding Bolt made up with 1d8 more for each higher slot level, unlike its d6s. */
-val ODD_BOLT = Spell(
+val ODD_BOLT = spellAttack(
     testSpellId("odd-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
     upcast = DiceExpression.of("1d8"),
 )
 
 /** Guiding Bolt made up with nothing more for a higher slot. */
 val FLAT_BOLT =
-    Spell(testSpellId("flat-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120)
+    spellAttack(testSpellId("flat-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120)
+
+/** Level 1, 120 feet: three darts of 1d4 + 1 Force at foes, one more for each higher slot level. */
+val MAGIC_MISSILE = Spell(
+    spellId("magic-missile"), Spell.Level.of(1), 120,
+    Automatic(
+        Automatic.Side.Foes, Automatic.Targets.Darts(3),
+        Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), Formula(1, emptyList(), null)), DamageType.Force),
+        emptyList(), moreTargets = 1,
+    ),
+)
+
+/** Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot. */
+val BLESS = Spell(
+    spellId("bless"), Spell.Level.of(1), 30,
+    Automatic(
+        Automatic.Side.Allies, Automatic.Targets.Creatures(3), null,
+        listOf(
+            RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
+            RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),
+        ),
+        moreTargets = 1,
+    ),
+)
