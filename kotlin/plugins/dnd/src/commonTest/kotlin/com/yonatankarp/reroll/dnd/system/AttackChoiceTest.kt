@@ -73,13 +73,14 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its cantrips, magic missile or sleep`() {
+    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its cantrips, magic missile, sleep or mage armor`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin(
             "weapon:srd52:item/dagger", "throw:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
             "spell:srd52:spell/ray-of-frost",
-        ) + magicMissileOffers(GOBLIN) + SLEEP_OFFER + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
+        ) + magicMissileOffers(GOBLIN) + SLEEP_OFFER + castAt(MAGE_ARMOR_KEY, PLAYER, "8 HP") + MOVE + THE_PLAYERS_TACTICS +
+            studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
@@ -90,10 +91,11 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `90 feet off, fire bolt and magic missile reach the goblin and ray of frost does not`() {
+    fun `90 feet off, fire bolt and magic missile reach the goblin and ray of frost does not, and mage armor is the wizard's own`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 22), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(SHORTBOW_KEY, "spell:srd52:spell/fire-bolt") + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
+        val expected = atTheGoblin(SHORTBOW_KEY, "spell:srd52:spell/fire-bolt") + magicMissileOffers(GOBLIN) +
+            castAt(MAGE_ARMOR_KEY, PLAYER, "8 HP") + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()

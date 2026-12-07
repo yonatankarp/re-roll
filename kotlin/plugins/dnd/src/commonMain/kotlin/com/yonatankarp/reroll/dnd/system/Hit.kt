@@ -59,7 +59,7 @@ internal fun DndState.hit(
         val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
-    val rider = hitting.riderOf(action, target).map { Occurrence.Own(it) }
+    val rider = hitting.riderOf(action, target, slot).map { Occurrence.Own(it) }
     return events + after(events).dealt(target, byType, critical, rulebook) + rider
 }
 

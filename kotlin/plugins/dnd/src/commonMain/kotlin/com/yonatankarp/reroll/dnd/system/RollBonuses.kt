@@ -19,7 +19,8 @@ private fun bonusOf(effect: ActiveEffect): RollBonus? = when (val what = effect.
     is ActiveEffect.What.Changes -> when (val modifier = what.modifier) {
         is Modifier.Adds -> modifier.bonus
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.ArmorClassBase,
+        is Modifier.ArmorClassBonus, is Modifier.DamageAtTurnEnd,
         -> null
     }
     is ActiveEffect.What.Has, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null

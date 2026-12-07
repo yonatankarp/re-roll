@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A creature's numbers in play: a character's from its build and the gear at hand, a monster's from its stat block.
@@ -49,9 +50,18 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
 internal fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
     character(rulebook)?.actions ?: statBlock(rulebook).stats().actions
 
-/** Its Armor Class: its character's in its gear at hand, or its stat block's. */
-internal fun Actor.armorClass(rulebook: Rulebook): Int =
-    character(rulebook)?.armorClass ?: statBlock(rulebook).stats().armorClass
+/**
+ * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
+ * better of that and each base its effects give it, as Mage Armor's. Then what its effects raise it by.
+ */
+internal fun Actor.armorClass(rulebook: Rulebook): Int {
+    val character = character(rulebook)
+    val own = character?.armorClass ?: statBlock(rulebook).stats().armorClass
+    val modifiers = effects.mapNotNull { it.modifier }
+    val bases = modifiers.filterIsInstance<Modifier.ArmorClassBase>().mapNotNull { character?.armorClassUnarmored(it.base) }
+    val raised = modifiers.filterIsInstance<Modifier.ArmorClassBonus>().sumOf { it.bonus }
+    return (bases + own).max() + raised
+}
 
 /** The lowest d20 its attack rolls land as Critical Hits on: a 20, or less with a feature such as Improved Critical. */
 internal val Actor.criticalFrom: D20Face

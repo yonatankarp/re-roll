@@ -13,14 +13,15 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
 // play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
-// added for each level of a higher slot, and what a hit leaves), Sacred Flame, Magic Missile, Bless, Cure Wounds and
-// Healing Word, and Sleep.
+// added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
+// Cure Wounds and Healing Word, Sleep, Shield and Mage Armor.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
 /**
  * A spell that makes a spell attack: [dice] of [type] on a hit, a cantrip's [upgrade] at each tier, out to [range] feet,
- * a levelled spell's [upcast] dice for each level of a higher slot, and what a hit leaves on its target ([onHit]).
+ * a levelled spell's [upcast] dice for each level of a higher slot, what a hit leaves on its target ([onHit]), and half
+ * the damage on a miss when it [halvesOnAMiss].
  */
 fun spellAttack(
     id: Spell.Id,
@@ -31,7 +32,8 @@ fun spellAttack(
     range: Int,
     upcast: DiceExpression? = null,
     onHit: Spell.Resolution.Attack.OnHit? = null,
-) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit))
+    halvesOnAMiss: Boolean = false,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
 
 /** The id of a spell made up for a test. */
 fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
@@ -54,9 +56,15 @@ val GUIDING_BOLT = spellAttack(
     spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
     upcast = DiceExpression.of("1d6"), onHit = Spell.Resolution.Attack.OnHit.OpenToTheNextAttack,
 )
+/**
+ * Level 2, 90 feet: 4d4 Acid and 2d4 Acid at the end of the target's next turn, half the 4d4 on a miss, 1d4 more to
+ * both for each higher slot level.
+ */
 val ACID_ARROW = spellAttack(
     spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null, range = 90,
     upcast = DiceExpression.of("1d4"),
+    onHit = Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
+    halvesOnAMiss = true,
 )
 
 /** A cantrip, 60 feet: one foe makes a Dexterity save or takes 1d8 Radiant, 1d8 more at each tier. */
@@ -136,4 +144,23 @@ val SLEEP = Spell(
         Spell.Resolution.Save.Sphere(5),
     ),
     concentration = 1,
+)
+
+/** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */
+val SHIELD = Spell(
+    spellId("shield"), Spell.Level.of(1), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        ward = Automatic.Ward.RaisedArmorClass(5),
+    ),
+    Spell.CastingTime.Reaction,
+)
+
+/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
+val MAGE_ARMOR = Spell(
+    spellId("mage-armor"), Spell.Level.of(1), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        ward = Automatic.Ward.BaseArmorClass(13),
+    ),
 )

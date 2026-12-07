@@ -87,7 +87,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             val spell = checkNotNull(actor.spellOf(actionId))
             KnownAction(actionId, Attack(known.attack.bonus, listOf(spell.damageWith(upcast)), known.attack.range), known.cost)
         } ?: known
-        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook)) + riderWorth(actor, action, target)
+        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook)) +
+            riderWorth(actor, action, target, level)
         if (gained <= 0) return gained
         val masterless = if (actionId == KnownAction.Id.UnarmedStrike && actor.mastersAWeapon()) BARE_HANDED else 1.0
         val thrown = actionId.thrownWeapon?.let { weapon ->
@@ -98,11 +99,13 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     }
 
     /**
-     * What [actor]'s spell attack [action]'s rider is worth on [target], times the chance it hits: the next attack at it
-     * having Advantage, three twentieths of the greater of its round and an average foe's, for one round of the fight's
-     * likely length; nothing where the actor's same spell already holds it, and nothing for an attack without one.
+     * What [actor]'s spell attack [action]'s rider, cast with a slot of [level] if levelled, is worth on [target], times
+     * the chance it hits, for one round of the fight's likely length: the next attack at it having Advantage, three
+     * twentieths of the greater of its round and an average foe's; or the damage it takes as its turn ends, three
+     * quarters of its average as the target takes it, as a share of its Hit Points. Nothing where the actor's same
+     * spell already holds it, and nothing for an attack without one.
      */
-    private fun riderWorth(actor: Actor, action: KnownAction, target: Actor): Double {
+    private fun riderWorth(actor: Actor, action: KnownAction, target: Actor, level: Spell.Level?): Double {
         val spell = actor.spellOf(action.id) ?: return 0.0
         val onHit = when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> resolves.onHit
@@ -112,6 +115,11 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         if (target.effects.any { it.source == source && it.caster == actor.id }) return 0.0
         val worth = when (onHit) {
             Spell.Resolution.Attack.OnHit.OpenToTheNextAttack -> OPENED * maxOf(threat(target), meanFoeThreat) / horizon
+            is Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd -> {
+                val later = checkNotNull(spell.laterDamageWith(checkNotNull(level) { "${action.id} is cast with a slot" }))
+                val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
+                hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
+            }
         }
         return state.hitChance(actor, target, action, rulebook) * worth
     }
@@ -210,9 +218,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
 
     /**
      * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, the bonuses it gives, each a
-     * twelfth or so of the round of the one given it (at least half an average foe's) while the fight lasts, and
-     * nothing where the caster's same spell already gives it, or its healing on average cast [levels] above its own
-     * level ([healWorth]).
+     * twelfth or so of the round of the one given it (at least half an average foe's) while the fight lasts, or its
+     * ward's base Armor Class, a twentieth of an average foe's round while the fight lasts, each nothing where the
+     * caster's same spell already gives it; or its healing on average cast [levels] above its own level ([healWorth]).
      */
     private fun worthOn(
         actor: Actor,
@@ -230,7 +238,12 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             val dice = healing.diceAbove(levels)
             healWorth(target, dice.count * (dice.die.sides + 1) / 2.0 + actor.spellModifier(rulebook))
         } ?: 0.0
-        return hurt + each * automatic.bonuses.size + healing
+        val warded = when (automatic.ward) {
+            is Spell.Resolution.Automatic.Ward.BaseArmorClass -> if (already) 0.0 else ARMOURED * meanFoeThreat
+            is Spell.Resolution.Automatic.Ward.RaisedArmorClass -> error("$spell is cast with the Reaction, never on a turn")
+            null -> 0.0
+        }
+        return hurt + each * automatic.bonuses.size + healing + warded
     }
 
     /** A dart's damage on average as [target] takes it; none for a spell without darts. */
@@ -344,6 +357,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val BLESSED = 0.12
         const val INCAPACITATED = 0.9
         const val OPENED = 0.15
+        const val LINGERING = 0.75
+        const val ARMOURED = 0.05
         const val BARE_HANDED = 0.75
         const val THROWN_ONE_OF_MORE = 0.1
         const val THROWN_THE_LAST = 0.5

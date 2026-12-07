@@ -12,6 +12,7 @@ classDiagram
         +caster: ActorId
         +endsOnDamage: Boolean
         +lasts: ActiveEffect.Lasts
+        +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
         +runsOut: ActiveEffect.RunsOut?
         +shaken: Boolean
@@ -435,8 +436,21 @@ classDiagram
     class `Modifier.AdvantageOnItsNextAttack` {
         <<data object>>
     }
+    class `Modifier.ArmorClassBase` {
+        <<data>>
+        +base: Int
+    }
+    class `Modifier.ArmorClassBonus` {
+        <<data>>
+        +bonus: Int
+    }
     class `Modifier.CannotMove` {
         <<data object>>
+    }
+    class `Modifier.DamageAtTurnEnd` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
@@ -506,7 +520,10 @@ classDiagram
     `Modifier` <|.. `Modifier.Adds`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.ArmorClassBase`
+    `Modifier` <|.. `Modifier.ArmorClassBonus`
     `Modifier` <|.. `Modifier.CannotMove`
+    `Modifier` <|.. `Modifier.DamageAtTurnEnd`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
@@ -518,6 +535,7 @@ classDiagram
     `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
     `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
     `ActiveEffect` *-- `ActiveEffect.What` : what
+    `ActiveEffect` --> `Modifier` : modifier
     `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget
     `Actor` *-- `Actor.DeathSaves` : deathSaves

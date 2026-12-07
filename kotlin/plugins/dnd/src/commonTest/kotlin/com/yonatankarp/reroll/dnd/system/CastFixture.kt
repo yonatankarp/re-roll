@@ -18,7 +18,7 @@ import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 
 // The options a turn offers for the spells cast without an attack roll: Magic Missile's darts, Bless, Sacred Flame,
-// Cure Wounds, Healing Word and Sleep.
+// Cure Wounds, Healing Word, Sleep and Mage Armor.
 
 const val MAGIC_MISSILE_KEY = "spell:srd52:spell/magic-missile"
 const val BLESS_KEY = "spell:srd52:spell/bless"
@@ -26,6 +26,7 @@ const val SACRED_FLAME_KEY = "spell:srd52:spell/sacred-flame"
 const val CURE_WOUNDS_KEY = "spell:srd52:spell/cure-wounds"
 const val HEALING_WORD_KEY = "spell:srd52:spell/healing-word"
 const val SLEEP_KEY = "spell:srd52:spell/sleep"
+const val MAGE_ARMOR_KEY = "spell:srd52:spell/mage-armor"
 
 /** Sleep's offer: casting it, its area aimed next. */
 val SLEEP_OFFER = castOption(SLEEP_KEY, "aim", "aim it")

@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 
 /** What an effect changes about the creature it is on, other than giving it a condition. */
@@ -27,4 +29,13 @@ sealed interface Modifier {
 
     /** Its rolls of one kind add the [bonus]'s dice while the effect lasts. */
     data class Adds(val bonus: RollBonus) : Modifier
+
+    /** While it wears no armour, its Armor Class is [base] plus its Dexterity modifier, if that is better. */
+    data class ArmorClassBase(val base: Int) : Modifier
+
+    /** Its Armor Class is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
+    data class ArmorClassBonus(val bonus: Int) : Modifier
+
+    /** At the end of its turn it takes [dice] of [type], and the effect ends. */
+    data class DamageAtTurnEnd(val dice: DiceExpression, val type: DamageType) : Modifier
 }

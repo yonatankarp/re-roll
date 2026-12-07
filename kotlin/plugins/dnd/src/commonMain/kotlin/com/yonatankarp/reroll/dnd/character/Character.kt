@@ -72,6 +72,13 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         worn + inArmor
     }
 
+    /**
+     * Its Armor Class with [base] plus its Dexterity modifier in place of the 10 of no armour, and the shield's bonus as
+     * ever; null while it wears armour.
+     */
+    fun armorClassUnarmored(base: Int): Int? =
+        if (armour.isEmpty()) armorClass(build.abilities, null, shield, build.armorTraining, base) else null
+
     /** Whether any armour worn is of a type neither its classes nor its features train it with. */
     val untrainedArmor: Boolean = build.untrainedIn(armour)
 

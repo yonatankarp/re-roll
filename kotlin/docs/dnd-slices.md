@@ -3213,6 +3213,90 @@ Owed by later slices (from D21d):
   (D13's `immuneToCondition`), Total Cover inside an area larger than 5 feet, the turn's creature rather than the caster
   in `runsOut` (a reaction cast), Concentration lost to a condition (`focusLost`), and the items above.
 
+Deviations (D21e as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles `oracle-dnd-d21e.ts`/`.out` and
+`oracle-dnd-d21e-policy.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`; mutants `mutate-dnd-d21e.py` with
+`mutants-d21e-*.json`, output `mutate-dnd-d21e.out`):
+- Scope: Mage Armor, Shield and Acid Arrow's rider, with the party's worth of each. The wizard pregen fixture now knows
+  Magic Missile, Shield, Sleep and Mage Armor (`WIZARD_LEVELLED`, the pregen's order), so its offers gain
+  `spell:srd52:spell/mage-armor|player` after Sleep (`AttackChoiceTest` (two, one renamed), `DrinkOfferedTest`,
+  `MagicMissileOfferTest`). No wizard is in any replay, and every replay and policy test passes unchanged. Shield of
+  Faith, Aid and Comprehend Languages stay with D25, as no pregen fixture learns them yet.
+- Model: `Spell.CastingTime.Reaction`; `Resolution.Automatic.ward` (`Ward.BaseArmorClass(base)`, 10 or more, Mage
+  Armor's 13; `Ward.RaisedArmorClass(bonus)`, 1 or more, Shield's 5), creatures struck without darts given exactly one
+  of bonuses, healing or a ward; `Resolution.Attack.onHit` is now sealed (`OpenToTheNextAttack`,
+  `DamageAtItsTurnEnd(dice, type)`) and `Attack.halvesOnAMiss`; `Spell.laterDamageWith(slot)` adds the upcast dice to
+  the later damage as to the hit (TS `scaling.ts`'s `lingeringDamage`). Modifiers `ArmorClassBase`, `ArmorClassBonus`
+  and `DamageAtTurnEnd(dice, type)`; `ActiveEffect.modifier`. Frames `TurnEndDamage(actor, source)` and `FinishTurn`;
+  `ApplyMiss` carries the slot. `equipment.armorClass` takes the unarmoured base (10 by default).
+- Armor Class (TS `bestAc`): a character wearing no armour takes the better of its own and each base an effect gives
+  (13 plus Dexterity, the shield's bonus as ever); in armour the base is ignored (the rogue in leather keeps 14); then
+  each raise is added. TS adds a raise once per source; no source played leaves two raises on one creature (a second
+  Shield needs a Reaction the first's turn gives back only as it ends), so the sum is plain (its mutant was equivalent).
+  The attack roll, the threat and the gear policy all read it, so foes' threat and every worth follow a ward (TS too).
+- Mage Armor (TS `castAction`, leaf `modifier`): offered and cast as Cure Wounds is, a touch at each of the caster's side
+  in reach, the dying included, armoured or already warded or not (TS checks neither), no higher slot offered. It
+  spends the action, the slot and the turn's slot mark, gives the caster's hiding away, begins no Concentration (a Sleep
+  held stays held), and leaves `ArmorClassBase(13)` lasting until ended. TS writes 8 hours (round + 4800) and its fight's
+  end clears a friend's long spell; the fight ends long before, and the fold of the fight's end clears it here, so no
+  `runsOut` is written. TS's `castAction` and `castLeveled` marks stay unwritten as before.
+- Shield (TS `reactionFor`, `runAfterReaction`, `recheckHit`): when an attack roll hits a creature that knows a spell
+  cast with the Reaction raising its Armor Class, with its Reaction, a slot of any level and no Incapacitating condition,
+  not on a Critical Hit, and the total (the report's, against the Armor Class with cover) is below that Armor Class
+  and the raise, it is cast: the Reaction, the lowest slot left (a level 2 one once level 1 is spent), then
+  `ArmorClassBonus(5)` until the caster's next turn starts. The turn's slot mark neither stops it nor is written (TS
+  `canAfford` checks the mark only for a spell cast on its user's own turn), and no hiding is given away. The roll stays
+  reported as a hit, and the attack then misses: what a miss sets off follows (nothing for a goblin's), no damage die
+  is drawn. Deliberate difference, as the plan said: TS asks the player (`dnd5.5e:reaction:player`, "Take the hit");
+  here it is taken unasked whenever it turns the hit, which is what TS's policy answers for a companion and a bot, so
+  companions match TS exactly. TS's `isDown` guard is left out: an attack at a creature down goes to the first foe
+  still standing, so no warded creature is ever down. Shield turning Magic Missile aside: no foe casts it. Shield has
+  no worth: TS gives a reaction none, and its policy always takes it. Its targets (one of the caster's side within 5
+  feet, TS `self`) are never read, as a spell cast with the Reaction is never offered on a turn; it wards its caster.
+  It writes no `runsOut` (it lasts until the caster's next turn starts), so D21d's item about the turn's creature in
+  `runsOut` for a reaction cast stays unreached.
+- D18b's owed item (TS `movement.ts`): a creature that knows a spell cast with the Reaction makes no Opportunity Attack
+  with a bare Unarmed Strike (the wizard with nothing to hand), whether or not it has a slot left, as TS.
+- Acid Arrow's hit (TS `onHit` modifier `lingeringDamage`): after the damage, even a defeat, it leaves
+  `DamageAtTurnEnd(2d4 Acid)` (3d4 with a level 3 slot), never doubled by a Critical Hit, until the end of the caster's
+  next turn. Its miss (TS `runApplyMiss`, `missDamage: half`): half the slot's dice all told, rounded down, through
+  `ApplyMiss` as Potent Cantrip's; a miss kept after Heroic Inspiration is offered deals nothing, as TS.
+- Turn's end (TS `endOfTurn`, `lingeringFrames`, `runLingeringTick`): for a creature not dead, one `TurnEndDamage` frame
+  for each source of such damage on it, then `FinishTurn` (the repeated saves, the turn passing and the stand-off, as
+  `EndTurn` did). A tick rolls the dice, deals them as any damage, ends every effect from that source on the creature,
+  then looks at the fight: a goblin dropped by its acid with another standing lets the turn pass; the last one dropped
+  ends the fight and no turn passes. The acid comes before the repeated save, so a sleeper's acid wakes it first (an
+  acid-immune sleeper loses the acid unhurt and then saves). Left out: TS's save against a tick, `near`, the caster's
+  mastered dice and the Concentration save after one (only foes take acid; no foe concentrates), a tick on a creature
+  dead by then (the frame is queued only for a creature alive, and only one source plays).
+- Party (TS `worth.ts`): Acid Arrow's rider is worth its hit chance times what three quarters of the later dice's
+  average, as the target takes it, are as a share of its Hit Points (TS `modifierWorth` `lingeringDamage` with a span of
+  one round); nothing where the caster's own acid already burns it, but counted where another's does. The threat and
+  likely damage ignore the rider and the half on a miss, as TS. Mage Armor is worth a twentieth of an average foe's
+  round (TS `acFormula`, lasting the fight), nothing where the caster's own already holds the creature, less the slot's
+  price; never worth the slot in any oracle case (-0.583 for a level 1 wizard before a goblin), so the companion still
+  casts Magic Missile. A ward raised with the Reaction is never weighed (it is never offered on a turn).
+- Tests: 79 new in `MageArmorOfferTest` (8), `MageArmorCastTest` (9), `ShieldReactionTest` (17), `ShieldWardTest` (5),
+  `AcidArrowHitTest` (4), `AcidArrowMissTest` (5), `AcidArrowTurnEndTest` (8), `PartyWardTest` (6), `PartyAcidTest` (8),
+  `SpellWardTest` (7) and `OpportunityAttackerTest` (2); `SpellAutomaticTest` (one renamed) and `SpellHealingTest` take
+  the new message; `MADE_UP_GOBLINS` gains an acid-immune goblin. The reaction's edges: a total of 12 (the Armor Class),
+  14, 16 and 17 (five above), a Critical Hit below 17 (a goblin worn out by Exhaustion), the Reaction, slots, the slot
+  mark and Incapacitated, cover added, and a hit redirected from a downed ally.
+- Mutation, counted by D21e's own classes and the earlier ones it changed: 58 mutants and the control (D22's shop
+  refusing an item at exactly the gold left), which survives. 53 killed, six after new tests (the worn-out goblin's
+  Critical Hit, the rogue in leather, half cover, the redirected hit, the acid-immune sleeper and the dead goblin's turn);
+  two equivalent (a base replacing a better Armor Class, never better unarmoured; the last reaction spell first, as the
+  wizard knows one); three showed unreachable code, removed (Shield's `isDown`, a tick's second dead check, the raise
+  once per source). Taken before the fast-forward to D24e (d793c2a8); the five in the files that merge touched (the
+  half on a miss three times, the ward's cast twice) were run again after it, all killed, the control surviving.
+  `PotentCantrip.kt` is now `HalfDamage.kt`, holding D24e's half on a save beside the half on a miss.
+
+Owed by later slices (from D21e):
+- D25: Shield of Faith, Aid and Comprehend Languages once the pregens' level-ups learn them; the `castAction` and
+  `castLeveled` marks as before.
+- Whichever slice first plays them: asking the player before a reaction (S11 or a decision, as TS does for Shield);
+  Shield turning Magic Missile aside; two casters' acid or raises on one creature; a save, `near` or mastered dice on
+  damage at a turn's end, and the Concentration save after it; Mage Armor's 8 hours outside a fight.
+
 **D22. Treasure, gear, potions and the shop.** Size M.
 Scope: the `treasure` effect and the gear decision after it (equip, stow), drinking a potion in and out of a
 fight, the shop (stock, prices, discount, buying and selling), `HasGold`/`SpendGold`.

@@ -79,6 +79,12 @@ class Spell(
      */
     fun damageWith(slot: Level): Damage = attack().damage(levelsAbove(slot)) { it.upcast }
 
+    /**
+     * What a hit of its spell attack, cast with a slot of [slot], leaves to deal at the end of the target's next turn:
+     * the later dice with the upcast dice added once for each level above its own. None for a spell leaving no damage.
+     */
+    fun laterDamageWith(slot: Level): Resolution.Attack.OnHit.DamageAtItsTurnEnd? = attack().laterDamage(levelsAbove(slot))
+
     /** How many levels a slot of [slot], its own level or higher, is above the spell's. */
     fun levelsAbove(slot: Level): Int {
         require(slot >= level) { "A spell of level ${level.value} is cast with a slot of its level or higher, not ${slot.value}" }
@@ -90,8 +96,11 @@ class Spell(
         is Resolution.Save, is Resolution.Automatic -> error("$id makes no spell attack")
     }
 
-    /** The part of its turn a caster spends casting a spell. */
-    enum class CastingTime { Action, BonusAction }
+    /**
+     * The part of a turn a caster spends casting a spell: its action, its Bonus Action, or its Reaction, taken when an
+     * attack roll hits it.
+     */
+    enum class CastingTime { Action, BonusAction, Reaction }
 
     /** Which side of the caster a spell strikes. */
     enum class Side { Foes, Allies }
@@ -119,8 +128,9 @@ class Spell(
     sealed interface Resolution {
         /**
          * A spell attack roll at one creature: [dice] of [type] on a hit, for a cantrip the dice it adds each time it
-         * grows with its caster's level, for a levelled spell the dice it adds for each level of a higher slot. Dice of
-         * another die than its own add nothing.
+         * grows with its caster's level, for a levelled spell the dice it adds for each level of a higher slot, to the
+         * hit and to what it leaves alike. Dice of another die than its own add nothing. A miss deals half the hit's
+         * damage, rounded down, when it [halvesOnAMiss].
          */
         class Attack(
             private val dice: DiceExpression,
@@ -128,14 +138,27 @@ class Spell(
             internal val upgrade: DiceExpression?,
             internal val upcast: DiceExpression? = null,
             val onHit: OnHit? = null,
+            val halvesOnAMiss: Boolean = false,
         ) : Resolution {
             internal fun damage(times: Int, more: (Attack) -> DiceExpression?): Damage =
                 scaled(dice, more(this), times, type)
 
             /** What a hit leaves on its target besides the damage. */
-            enum class OnHit {
+            sealed interface OnHit {
                 /** The next attack roll against the target before the end of the caster's next turn has Advantage. */
-                OpenToTheNextAttack,
+                data object OpenToTheNextAttack : OnHit
+
+                /** At the end of the target's next turn it takes [dice] of [type], once. */
+                data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : OnHit
+            }
+
+            /**
+             * What its hit leaves [onHit] deals at the end of the target's turn, cast [levelsAbove] its own level: the
+             * upcast dice added once for each level when they roll the same die.
+             */
+            internal fun laterDamage(levelsAbove: Int): OnHit.DamageAtItsTurnEnd? = when (val later = onHit) {
+                is OnHit.DamageAtItsTurnEnd -> later.copy(dice = added(later.dice, upcast, levelsAbove))
+                OnHit.OpenToTheNextAttack, null -> null
             }
         }
 
@@ -176,7 +199,8 @@ class Spell(
         /**
          * No roll: it strikes creatures on one [side] of the caster as its [targets] say, darts each dealing the
          * [damage], or creatures each given the [bonuses], which last while its caster keeps Concentration on it, or
-         * each given the [healing]. A higher slot adds [moreTargets] for each level above its own.
+         * each given the [healing], or each given the [ward]. A higher slot adds [moreTargets] for each level above its
+         * own.
          */
         class Automatic(
             val side: Side,
@@ -185,16 +209,18 @@ class Spell(
             bonuses: List<RollBonus>,
             val moreTargets: Int = 0,
             val healing: Healing? = null,
+            val ward: Ward? = null,
         ) : Resolution {
             val bonuses: List<RollBonus> = bonuses.toList()
 
             init {
+                val gives = listOf(this.bonuses.isNotEmpty(), healing != null, ward != null).count { it }
                 when (targets) {
-                    is Targets.Darts -> require(damage != null && this.bonuses.isEmpty() && healing == null) {
+                    is Targets.Darts -> require(damage != null && gives == 0) {
                         "Each dart deals damage, and leaves nothing lasting"
                     }
-                    is Targets.Creatures -> require(damage == null && this.bonuses.isEmpty() != (healing == null)) {
-                        "A spell that strikes creatures without darts gives them bonuses or healing, and deals no damage"
+                    is Targets.Creatures -> require(damage == null && gives == 1) {
+                        "A spell that strikes creatures without darts gives them bonuses, healing or a ward, and deals no damage"
                     }
                 }
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
@@ -206,6 +232,23 @@ class Spell(
                 return when (targets) {
                     is Targets.Darts -> Targets.Darts(count)
                     is Targets.Creatures -> Targets.Creatures(count)
+                }
+            }
+
+            /** What a spell does to the Armor Class of each creature it strikes. */
+            sealed interface Ward {
+                /** While it wears no armour its Armor Class is [base] plus its Dexterity modifier, until the fight ends. */
+                data class BaseArmorClass(val base: Int) : Ward {
+                    init {
+                        require(base >= 10) { "A base Armor Class is at least the 10 of no armour, not $base" }
+                    }
+                }
+
+                /** Its Armor Class is [bonus] higher until its caster's next turn starts. */
+                data class RaisedArmorClass(val bonus: Int) : Ward {
+                    init {
+                        require(bonus >= 1) { "A ward raises Armor Class by 1 or more, not $bonus" }
+                    }
                 }
             }
 
@@ -245,9 +288,11 @@ class Spell(
 }
 
 /** [dice] with [more] added [times] over, when they roll the same die; dice of another die add nothing. */
-private fun scaled(dice: DiceExpression, more: DiceExpression?, times: Int, type: DamageType): Damage {
-    val added = more?.takeIf { it.die == dice.die }?.let { DiceExpression(dice.count + it.count * times, dice.die) } ?: dice
-    return Damage(Amount(Amount.Rolled(added, null), null), type)
-}
+private fun added(dice: DiceExpression, more: DiceExpression?, times: Int): DiceExpression =
+    more?.takeIf { it.die == dice.die }?.let { DiceExpression(dice.count + it.count * times, dice.die) } ?: dice
+
+/** [added] dice of [type] as damage. */
+private fun scaled(dice: DiceExpression, more: DiceExpression?, times: Int, type: DamageType): Damage =
+    Damage(Amount(Amount.Rolled(added(dice, more, times), null), null), type)
 
 private const val TOUCH = 5

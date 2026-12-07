@@ -24,6 +24,7 @@ classDiagram
         +damageWith(slot: Spell.Level) Damage
         +id: Spell.Id
         +isCantrip: Boolean
+        +laterDamageWith(slot: Spell.Level) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
         +range: Int
@@ -34,19 +35,29 @@ classDiagram
         <<enum>>
         Action
         BonusAction
+        Reaction
     }
     class `Spell.Resolution` {
         <<sealed interface>>
     }
     class `Spell.Resolution.Attack` {
         ~damage(times: Int, more: Function1#lt;Spell.Resolution.Attack, DiceExpression?#gt;) Damage
+        +halvesOnAMiss: Boolean
+        ~laterDamage(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
         +onHit: Spell.Resolution.Attack.OnHit?
         ~upcast: DiceExpression?
         ~upgrade: DiceExpression?
     }
     class `Spell.Resolution.Attack.OnHit` {
-        <<enum>>
-        OpenToTheNextAttack
+        <<sealed interface>>
+    }
+    class `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack` {
+        <<data object>>
     }
     class `Spell.Resolution.Automatic` {
         +bonuses: List#lt;RollBonus#gt;
@@ -56,9 +67,21 @@ classDiagram
         +side: Spell.Side
         +targets: Spell.Targets
         +targetsAbove(levelsAbove: Int) Spell.Targets
+        +ward: Spell.Resolution.Automatic.Ward?
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
+    }
+    class `Spell.Resolution.Automatic.Ward` {
+        <<sealed interface>>
+    }
+    class `Spell.Resolution.Automatic.Ward.BaseArmorClass` {
+        <<data>>
+        +base: Int
+    }
+    class `Spell.Resolution.Automatic.Ward.RaisedArmorClass` {
+        <<data>>
+        +bonus: Int
     }
     class `Spell.Resolution.Save` {
         value Sphere(radius: Int)
@@ -109,6 +132,10 @@ classDiagram
         +level: Level
         +slots: SpellSlots
     }
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd`
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
+    `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
+    `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution` <|.. `Spell.Resolution.Attack`
@@ -118,6 +145,7 @@ classDiagram
     `Spell.Targets` <|.. `Spell.Targets.Darts`
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Ward` : ward
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail

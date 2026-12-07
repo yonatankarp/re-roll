@@ -3,7 +3,14 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.WIZARD_LEVELLED
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -14,8 +21,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What a creature strikes at a foe leaving its reach with: each character the first weapon it knows that reaches 10 feet
-// or less, else its Unarmed Strike; a stat block the first of its actions whose reach is left, wherever it is printed. A
-// goblin warrior on 5,4 beside the player on 5,5 walks to 5,2, its turn, unless the test says otherwise.
+// or less, else its Unarmed Strike unless it keeps its Reaction for Shield; a stat block the first of its actions whose
+// reach is left, wherever it is printed. A goblin warrior on 5,4 beside the player on 5,5 walks to 5,2, its turn, unless
+// the test says otherwise.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -38,6 +46,10 @@ private fun provokingTheFighter(to: Square, attack: Pair<ActorId, KnownAction.Id
         Next.Run(DndFrame.AttackRoll(attack.first, attack.second, PLAYER)), Next.Run(DndFrame.FinishMove(PLAYER, to, 5)),
         Next.Run(DndFrame.CheckCombatEnd),
     )
+
+/** The wizard pregen as the player knowing the [levelled] spells, with nothing to hand. */
+private fun aWizardEmptyHanded(levelled: List<Spell>) =
+    thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled).built(), inventory = Actor.Inventory(emptyList(), emptyList()))
 
 private fun aGoblinBeside(pregen: Pregen) = anArena(aGoblin() to Square(5, 4), thePlayer(pregen) to Square(5, 5))
 
@@ -97,6 +109,32 @@ class OpportunityAttackerTest {
             aGoblin() to Square(5, 4), anAlly() to Square(5, 5), thePlayer(SRD_FIGHTER) to Square(20, 20),
         )
         val expected = theGoblinProvoking(ALLY to UNARMED_STRIKE)
+
+        // When
+        val actual = fight.walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard with nothing to hand keeps its reaction for shield and strikes at no one`() {
+        // Given
+        val fight = anArena(aGoblin() to Square(5, 4), aWizardEmptyHanded(WIZARD_LEVELLED) to Square(5, 5))
+        val expected = theGoblinProvoking()
+
+        // When
+        val actual = fight.walking(GOBLIN, Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard with nothing to hand that knows no shield strikes with its unarmed strike`() {
+        // Given
+        val fight = anArena(aGoblin() to Square(5, 4), aWizardEmptyHanded(listOf(MAGIC_MISSILE, SLEEP, MAGE_ARMOR)) to Square(5, 5))
+        val expected = theGoblinProvoking(PLAYER to UNARMED_STRIKE)
 
         // When
         val actual = fight.walking(GOBLIN, Square(5, 2))

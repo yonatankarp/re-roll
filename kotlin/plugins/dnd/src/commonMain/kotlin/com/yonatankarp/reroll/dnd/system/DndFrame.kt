@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
@@ -86,8 +87,16 @@ sealed interface DndFrame : SystemFrame {
     /** [attacker] keeps its miss at [target]. */
     data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
 
-    /** What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip gives. */
-    data class ApplyMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+    /**
+     * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
+     * itself gives, a levelled spell's cast with a slot of [slot].
+     */
+    data class ApplyMiss(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val slot: Spell.Level? = null,
+    ) : DndFrame
 
     /** What [attacker]'s miss with its [action] at [target] does by its mastery. */
     data class MasteryMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
@@ -158,6 +167,12 @@ sealed interface DndFrame : SystemFrame {
 
     /** The turn of whoever's turn it is ends, and the next one's begins. */
     data object EndTurn : DndFrame
+
+    /** What the effect from [source] on [actor] deals it as its turn ends. */
+    data class TurnEndDamage(val actor: ActorId, val source: ActiveEffect.Source) : DndFrame
+
+    /** The turn of whoever's turn it is ends, once what its end deals is dealt, and the next one's begins. */
+    data object FinishTurn : DndFrame
 
     /** Whether the fight is over: one side beaten, or the player's character dead. */
     data object CheckCombatEnd : DndFrame

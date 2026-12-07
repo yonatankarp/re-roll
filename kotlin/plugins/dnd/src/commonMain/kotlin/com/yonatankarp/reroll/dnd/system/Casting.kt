@@ -134,8 +134,8 @@ internal class SpellCast(val events: List<Occurrence<DndEvent>>, val darts: List
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the part of the turn its casting time
  * spends, then the slot, and gives the caster's hiding away. Darts strike one at a time, after. A saving throw's
- * damage is rolled once, first, then each target saves. Creatures it strikes are healed, or given its bonuses once the caster
- * has begun to concentrate on it, ending any Concentration it had.
+ * damage is rolled once, first, then each target saves. Creatures it strikes are healed, given its ward, or given its
+ * bonuses once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
     caster: ActorId,
@@ -179,10 +179,11 @@ internal fun DndState.cast(
                 SpellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
             is Spell.Targets.Creatures -> {
                 val healing = resolves.healing
-                val struck = if (healing != null) {
-                    chosenTargets().flatMap { healedBy(casting, healing, levels, slot, it, rulebook, dice) }
-                } else {
-                    blessed(casting, known, resolves, chosenTargets())
+                val ward = resolves.ward
+                val struck = when {
+                    healing != null -> chosenTargets().flatMap { healedBy(casting, healing, levels, slot, it, rulebook, dice) }
+                    ward != null -> chosenTargets().map { DndEvent.EffectAdded(it, wardOf(casting, known, ward)) }
+                    else -> blessed(casting, known, resolves, chosenTargets())
                 }
                 SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
             }

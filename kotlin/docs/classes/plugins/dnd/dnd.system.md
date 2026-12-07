@@ -113,6 +113,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +slot: Spell.Level?
         +target: ActorId
     }
     class `DndFrame.AttackRoll` {
@@ -211,6 +212,9 @@ classDiagram
         <<data>>
         +rest: Rest
     }
+    class `DndFrame.FinishTurn` {
+        <<data object>>
+    }
     class `DndFrame.GearAtRest` {
         <<data>>
         +step: Int
@@ -292,6 +296,11 @@ classDiagram
         +target: ActorId
         +thrower: ActorId
         +weapon: ContentId
+    }
+    class `DndFrame.TurnEndDamage` {
+        <<data>>
+        +actor: ActorId
+        +source: ActiveEffect.Source
     }
     class `DndPredicate` {
         <<sealed interface>>
@@ -741,6 +750,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Escape`
     `DndFrame` <|.. `DndFrame.FinishMove`
     `DndFrame` <|.. `DndFrame.FinishRest`
+    `DndFrame` <|.. `DndFrame.FinishTurn`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.LeaveShop`
@@ -756,6 +766,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Stow`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
+    `DndFrame` <|.. `DndFrame.TurnEndDamage`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`

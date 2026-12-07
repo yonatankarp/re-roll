@@ -274,7 +274,7 @@ class DndSystem(private val rulebook: Rulebook) :
             SystemResult(events = played.events.map { Occurrence.Own(it) }, next = played.next.map { Next.Run(it) })
         }
         is DndFrame.ApplyMiss -> SystemResult(
-            events = state.missDealt(frame.attacker, frame.action, frame.target, rulebook, dice),
+            events = state.missDealt(frame.attacker, frame.action, frame.target, frame.slot, rulebook, dice),
             next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
         )
         is DndFrame.MasteryMiss -> {
@@ -299,6 +299,11 @@ class DndSystem(private val rulebook: Rulebook) :
             SystemResult(events = dealt, next = kept + mastery + Next.Run(DndFrame.CheckCombatEnd))
         }
         DndFrame.EndTurn -> endTurn(state, dice)
+        is DndFrame.TurnEndDamage -> {
+            val dealt = state.turnEndDamaged(frame, rulebook, dice)
+            if (dealt.isEmpty()) SystemResult() else SystemResult(events = dealt, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+        }
+        DndFrame.FinishTurn -> finishTurn(state, dice)
         // Grapples that no longer hold end first, as the fight is looked at.
         DndFrame.CheckCombatEnd -> {
             val over = fightOver(state, rulebook)
@@ -450,22 +455,29 @@ class DndSystem(private val rulebook: Rulebook) :
         listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(actor)))
 
     /**
-     * The attack roll, reported. A hit is dealt next, at whoever the attack went to; the player missing with Heroic
-     * Inspiration is asked whether to spend it on a reroll.
+     * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target wards itself
+     * from it with its Reaction, when it misses after all; the player missing with Heroic Inspiration is asked whether
+     * to spend it on a reroll.
      */
     private fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, dice: Dice): Result {
         val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
             ?: return SystemResult()
         val report = rolled.report
         val reported = listOf(Occurrence.Own(report))
-        val outcome = when (val against = report.against) {
-            is DndEvent.RollReported.Against.Attack -> against.outcome
+        val against = when (val against = report.against) {
+            is DndEvent.RollReported.Against.Attack -> against
             is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
                 error("An attack roll is reported against its target")
         }
         val spent = reported + rolled.spent.map { Occurrence.Own(it) }
-        when (outcome) {
+        val attacker = state.actors.getValue(frame.attacker)
+        when (val outcome = against.outcome) {
             is AttackOutcome.Hit -> {
+                val warded = state.actors.getValue(rolled.target)
+                    .wardedFrom(report.total, against.armorClass, outcome.critical, rulebook)
+                if (warded.isNotEmpty()) {
+                    return SystemResult(events = spent + warded.map { Occurrence.Own(it) }, next = missed(attacker, frame, rolled.target))
+                }
                 val hit = DndFrame.ApplyHit(
                     frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
                     frame.slot,
@@ -474,20 +486,8 @@ class DndSystem(private val rulebook: Rulebook) :
             }
             AttackOutcome.Miss -> Unit
         }
-        val attacker = state.actors.getValue(frame.attacker)
         if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
-            // A miss still deals what Potent Cantrip gives, then a mastered weapon's mastery follows, as Graze's.
-            val halved = if (attacker.halvesItsMiss(frame.action)) {
-                listOf(Next.Run(DndFrame.ApplyMiss(frame.attacker, frame.action, rolled.target)))
-            } else {
-                emptyList()
-            }
-            val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
-                listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, rolled.target)))
-            } else {
-                emptyList()
-            }
-            return SystemResult(events = spent, next = halved + mastery)
+            return SystemResult(events = spent, next = missed(attacker, frame, rolled.target))
         }
         // Asked whether to reroll, nothing the roll would spend is spent yet.
         // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
@@ -500,6 +500,24 @@ class DndSystem(private val rulebook: Rulebook) :
             missed,
         )
         return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
+    }
+
+    /**
+     * What [attacker]'s miss at [target] still sets off: half its damage when a miss deals that, then a mastered
+     * weapon's mastery, as Graze's.
+     */
+    private fun missed(attacker: Actor, frame: DndFrame.AttackRoll, target: ActorId): List<Next.Run<DndFrame>> {
+        val halved = if (attacker.halvesItsMiss(frame.action)) {
+            listOf(Next.Run(DndFrame.ApplyMiss(frame.attacker, frame.action, target, frame.slot)))
+        } else {
+            emptyList()
+        }
+        val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
+            listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, target)))
+        } else {
+            emptyList()
+        }
+        return halved + mastery
     }
 
     /**
@@ -529,7 +547,22 @@ class DndSystem(private val rulebook: Rulebook) :
      * The creature whose turn ends saves again against what holds it ([savedAgain]), then the turn passes on; a fight
      * whose tenth round in a row with no one hurt has just begun ends as a stand-off.
      */
+    /**
+     * The turn of whoever's turn it is ends: what the effects on it deal it then comes first, one source at a time with
+     * a look at the fight after each, then the rest of the turn's end.
+     */
     private fun endTurn(state: DndState, dice: Dice): Result {
+        val combat = state.combat ?: return SystemResult()
+        val ticks = state.actors.getValue(combat.current).turnEndDamage()
+        if (ticks.isEmpty()) return finishTurn(state, dice)
+        return SystemResult(next = ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
+    }
+
+    /**
+     * The rest of a turn's end: the saves its creature makes again, then the turn passes on, and a fight with nothing
+     * done for long enough ends in a stand-off.
+     */
+    private fun finishTurn(state: DndState, dice: Dice): Result {
         val combat = state.combat ?: return SystemResult()
         val saved = state.savedAgain(state.actors.getValue(combat.current), rulebook, dice).map { Occurrence.Own(it) }
         val passed = Occurrence.Own(DndEvent.TurnAdvanced)

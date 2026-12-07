@@ -135,6 +135,7 @@ private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
     is TurnChoice.Cast -> when (checkNotNull(actor.spellOf(KnownAction.Id.Cast(choice.spell))).castingTime) {
         Spell.CastingTime.Action -> Spends.Action
         Spell.CastingTime.BonusAction -> Spends.BonusAction
+        Spell.CastingTime.Reaction -> null
     }
     is TurnChoice.Drink -> Spends.BonusAction
     is TurnChoice.UseFeature -> when (actor.activationOf(choice).second.cost) {

@@ -23,6 +23,13 @@ data class ActiveEffect(
     val shaken: Boolean = false,
     val repeats: RepeatedSave? = null,
 ) {
+    /** What it changes about the creature, when it [What.Changes] it. */
+    val modifier: Modifier?
+        get() = when (what) {
+            is What.Changes -> what.modifier
+            is What.Has, is What.Took, is What.Hidden -> null
+        }
+
     /** It runs out as [actor]'s turn in [round] starts, or as any later round starts. */
     data class RunsOut(val actor: ActorId, val round: Int) {
         init {

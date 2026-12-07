@@ -90,7 +90,7 @@ class ChooseCharacterTest {
             is DndFrame.Reroll,
             is DndFrame.KeepTheMiss, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape,
             is DndFrame.ThrowWeapon, is DndFrame.MasteryHit, is DndFrame.MasteryMiss, is DndFrame.ApplyMiss,
-            DndFrame.EndTurn,
+            DndFrame.EndTurn, is DndFrame.TurnEndDamage, DndFrame.FinishTurn,
             DndFrame.CheckCombatEnd, is DndFrame.GearStep, is DndFrame.Equip, DndFrame.CarryOn, is DndFrame.ShopStep,
             is DndFrame.Buy, is DndFrame.Sell, DndFrame.LeaveShop, is DndFrame.GearAtRest, is DndFrame.Stow,
             DndFrame.ShortRestStep, DndFrame.SpendHitDie, DndFrame.GearWhileResting, DndFrame.CompanionsSpend,

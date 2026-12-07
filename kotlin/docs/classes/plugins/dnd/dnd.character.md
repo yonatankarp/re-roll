@@ -14,6 +14,7 @@ classDiagram
     class `Character` {
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
+        +armorClassUnarmored(base: Int) Int?
         +proficiency: Int
         +speed: Int
         +spellAbility: Ability?

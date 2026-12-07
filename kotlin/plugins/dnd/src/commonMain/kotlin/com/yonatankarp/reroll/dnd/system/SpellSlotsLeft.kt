@@ -21,10 +21,14 @@ internal fun Actor.canAfford(action: KnownAction): Boolean = when (action.cost) 
 internal fun Actor.canCast(spell: Spell): Boolean =
     spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn)
 
-/** Whether [this] creature can cast [spell] now: with the part of its turn the spell's casting time spends, and [canCast]. */
+/**
+ * Whether [this] creature can cast [spell] now, on its turn: with the part of its turn the spell's casting time spends,
+ * and [canCast]. A spell cast with the Reaction waits for what it answers.
+ */
 internal fun Actor.canCastNow(spell: Spell): Boolean = when (spell.castingTime) {
     Spell.CastingTime.Action -> budget.action
     Spell.CastingTime.BonusAction -> budget.bonusAction
+    Spell.CastingTime.Reaction -> false
 } && canCast(spell)
 
 /** The part of a turn casting [spell] spends. */
@@ -32,6 +36,7 @@ internal val Spell.CastingTime.part: Actor.Budget.Part
     get() = when (this) {
         Spell.CastingTime.Action -> Actor.Budget.Part.Action
         Spell.CastingTime.BonusAction -> Actor.Budget.Part.BonusAction
+        Spell.CastingTime.Reaction -> Actor.Budget.Part.Reaction
     }
 
 /** What [this] creature spends on a slot of [level]: the slot, and in a fight the turn's one slot. */
