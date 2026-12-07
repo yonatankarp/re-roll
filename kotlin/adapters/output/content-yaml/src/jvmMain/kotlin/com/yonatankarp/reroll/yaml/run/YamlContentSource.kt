@@ -1,0 +1,63 @@
+package com.yonatankarp.reroll.yaml.run
+
+import com.yonatankarp.reroll.application.port.input.play.Table
+import com.yonatankarp.reroll.application.port.output.ContentSource
+import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.content.ContentEntry
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.selection.Selection
+import com.yonatankarp.reroll.kernel.system.SystemDefinition
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.yaml.adventure.StoryFiles
+import com.yonatankarp.reroll.yaml.content.Content
+import com.yonatankarp.reroll.yaml.content.SystemFiles
+import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.scanPlugins
+import java.nio.file.Path
+
+/**
+ * The adventures in the plugins under the [roots] of [storage], played under one rule [system], whose content is read
+ * through [files] and whose parts of an adventure through [story]. An adventure that opens is handed, with its id,
+ * to [table], which sets it out under the system; whoever wires the source gives it, knowing the system's classes.
+ * Each adventure is set out once, the first time it opens, so every run of it is played at the one table; one that
+ * cannot be played is read again each time it is opened.
+ */
+class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
+    private val storage: Path,
+    private val roots: List<String>,
+    private val system: SystemDefinition,
+    private val files: SystemFiles<T>,
+    private val story: StoryFiles<E, P, C, N>,
+    private val table: (PluginId, Adventure<E, P, C, N>) -> Table,
+) : ContentSource {
+    private val tables = mutableMapOf<PluginId, Table>()
+
+    override fun adventures(): List<PluginId> = scanPlugins(storage, roots).adventures
+
+    override fun open(adventure: PluginId): Opened = tables[adventure]?.let(Opened::Ready) ?: read(adventure)
+
+    // The run of [adventure]: refused for what choosing its plugins finds, then for what the scan found wrong with
+    // them, with what reading their content finds after it, and for a plugin that is no adventure.
+    private fun read(adventure: PluginId): Opened {
+        val catalog = scanPlugins(storage, roots)
+        val selected = when (val selection = Selection.of(catalog.installed, adventure, listOf(system))) {
+            is Selection.Refused -> return Opened.Refused(selection.issues(catalog))
+            is Selection.Selected -> selection
+        }
+        val scanned = catalog.issuesOf(selected.order.map { it.id })
+        val read = when (val content = readContent(storage, catalog, selected, files, story)) {
+            is Content.Refused -> return Opened.Refused(scanned + content.issues)
+            is Content.Read -> content.adventures[adventure]
+        }
+        return when {
+            scanned.isNotEmpty() -> Opened.Refused(scanned)
+            read == null -> Opened.Refused(listOf(Issue(adventure.value, null, "Adventure \"$adventure\" is not loaded")))
+            else -> Opened.Ready(table(adventure, read).also { tables[adventure] = it })
+        }
+    }
+}

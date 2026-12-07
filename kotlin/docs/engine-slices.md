@@ -2050,8 +2050,10 @@ bundle them, so the plan keeps them in as few places as it can:
 4. One typed seam in each file adapter (`SystemFiles<…>` for YAML, `SystemJson<…>` for JSON), implemented once per
    rule system.
 5. One line per installed system in the composition root (`app/headless`), where the concrete classes are known and
-   Kotlin infers all eight: it pairs that system's YAML seam with a function from its `Game` to a `Table`, and the
-   function builds the `BoundTable` with that system's JSON format.
+   Kotlin infers all eight: it pairs that system's YAML seam with a function from an adventure's id and its
+   `Adventure` to a `Table`, and the function builds the `Game` and the `BoundTable` with that system's JSON format
+   (as built in 26b, section 35: the YAML adapter reads only the application's ports, so it never builds a
+   `BoundTable`, and a `Game` needs the `GameSystem`, which the adapter has no reason to hold).
 
 No cast anywhere: a `Table` is made by generic code that still knows the types, and from then on only its own
 methods touch typed values. What it costs:
@@ -2534,9 +2536,10 @@ gives `Issue`s, since `Opened.Refused` takes them; files in a plugin's own folde
 **Split in two. 26a is built: section 33, which says where it differs from the lines below** (the system's parts of
 an adventure are a seam of their own, `StoryFiles`, beside `SystemFiles`; `readContent` reads each adventure plugin's
 story files and hands what its adventure names to `Library.of`; a refused adventure still names its content; "missing
-asset" is reported). **26b is to come**: `ContentSource` (`adventures()`, `open`), each `Selection.Finding` rendered
-and merged with the scan's issues, a root outside the storage, one table per adventure, and the binder of 14.1. The
-line between them: 26a is everything one run's plugins give once its selection is chosen; 26b is choosing it and
+asset" is reported). **26b is built: section 35** (`YamlContentSource` in a package of its own, `yaml.run`, for one
+rule system, handed a function from an adventure to its table; a selection names the plugins that load when it is
+refused too; a refused choice is not read further, a difference; a root outside the storage refused by the scan).
+The line between them: 26a is everything one run's plugins give once its selection is chosen; 26b is choosing it and
 what a refused choice tells.
 
 - Module `adapters/output/content-yaml`, package `yaml.adventure`.
@@ -2613,8 +2616,9 @@ what a refused choice tells.
 
 #### 31. app/headless: wiring. MILESTONE A
 
-- Module `app/headless` (new): the composition root. One line installs d6: `D6Files`, and a binder that builds a
-  `BoundTable` with `JsonSaveFormat(D6Json)`.
+- Module `app/headless` (new): the composition root. One line installs d6: `YamlContentSource(storage, roots,
+  D6System.definition, D6Files, D6Files) { id, adventure -> BoundTable(id, Game(D6System, adventure),
+  JsonSaveFormat(D6Json)) }` (section 35).
 - Tests: the bot plays d6 `goblin-ambush` and `haunted-house` from the fixture packs to an ending, N seeds each;
   every `DiceRolled` equals the TS `diceRolled` for the same seed and inputs; a run saved in the middle, loaded and
   played on ends in the same session as the run that never stopped.
@@ -2714,12 +2718,12 @@ what a refused choice tells.
 | a decision's `options` and its resume's typed choices are tied by nothing (17, validator) | D&D plan (D14): derive the options from the resume's choices in one place |
 | whether D&D ever emits duplicate option ids: Kotlin's `Decision` refuses them, TS allows them; unchecked (17, validator) | D&D plan: D14 checks |
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live TS path gives such an answer |
-| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24 (built, 31: the scan's "kind … does not belong in …/" and `Catalog.adventures` read it; `world` too, read only to be refused); 26 reads which plugin is the adventure |
-| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24 (built, 31): the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included, and keeps its own `InstalledTwice` finding with the folder of the first copy (`ScanOrderTest`, `ScanSelectionTest`). 26b: renders the finding with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, and does not add the scan's own issue for it a second time |
+| a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24 (built, 31: the scan's "kind … does not belong in …/" and `Catalog.adventures` read it; `world` too, read only to be refused); 26 (built, 33 and 35: `readContent` reads a story only of a plugin in `adventures/`, and `open` refuses a plugin that is no adventure, `Adventure "…" is not loaded`) |
+| two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24 (built, 31): the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included, and keeps its own `InstalledTwice` finding with the folder of the first copy (`ScanOrderTest`, `ScanSelectionTest`). 26b (built, 35): the scan's own finding tells it, with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, among the scan's issues of the plugins that load; the selection's adds nothing (`RefusedChoiceTest`) |
 | a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`, where TS keeps the text `01.0.0`), and a number too large for an `Int` is refused where the TS pattern accepts it (18, validator round) | 24 (settled, 31): the text is not kept; zeros before a number are dropped (`ManifestVersionTest`), a number past `Int` is refused with the old words for a bad value (`version: must be x.y.z`, and the range's and the system's), each a recorded difference; `ShippedPluginsTest` checks that every manifest under `plugins/` and `tests/fixtures` prints as written |
-| TS puts a plugin's scan issues in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26b |
-| the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26b |
-| each `Selection.Finding` as an `Issue` with the TS words (18) | 26b |
+| TS puts a plugin's scan issues in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26b (built, 35: `what is in the way of a run is told in the order it is found`, the broken plugin required by the tale and by the zeta pack) |
+| the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26b (built, 35: in the scan's order, by the folder's name, so a later copy or an unreadable one of a plugin that loads is told; and in a run that is chosen, before what its content holds, `ChosenRunTest`. `Selection.order` names the plugins that load in a refused run too) |
+| each `Selection.Finding` as an `Issue` with the TS words (18) | 26b (built, 35: `ChoiceIssues.kt`; every kind by the old engine's words, `RefusedChoiceTest`) |
 | `Selection.Selected.order` is the order `Library.of` reads plugins in (18) | 13 (built: declaring and what is named go plugin by plugin in that order) |
 | the folder half of "an id its plugin does not own": an id of another kind than its folder's (19) | 25 (built, 32: `Told.KindNotFolder`, in `NotOwn`'s words, and the entry not handed to `Library.of`; `ContentDeclaringTest`) |
 | each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25 (built, 32: `issuesOf`, every finding of an entry, `ContentFindingsTest`); 26a (built, 33: those of what an adventure names, with no file, `AdventurePluginTest`) |
@@ -2787,7 +2791,10 @@ what a refused choice tells.
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30: the bot's report (scenes never visited, endings by last scene) is their first reader; they need the adventure's scenes, which `Adventure` keeps private (section 29) |
-| a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b |
+| a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b (built, 35: `a run whose content reads well is refused for what the scan found`; `a root outside the storage is refused before anything is scanned`) |
+| the old engine reads the content of a refused choice's plugins whenever their one system is installed, and tells it after the choice's issues (35) | deliberate difference (35): a refused choice is not read further |
+| the old shell reads an adventure again when its plugins' files change; a source here sets an adventure out once (35) | deliberate difference (35); the session layer (Later) decides whether an author's edits are picked up during play |
+| a content source of several rule systems: the old `loadRun` takes every installed system (35) | Later: the shipped game has one; a source of several is a list of what each system's line wires, when a second ships |
 | `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 |
 | `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
 
@@ -6912,7 +6919,8 @@ them. Built after slice 23, on top of its commit.
 7. **Recorded for later.**
    - (26) `Game` compares by identity, and so do the sessions of two tables: if `ContentSource.open` builds a fresh
      table each time, a session from `LoadRun` never equals one from `StartRun`. Tests share one shelf; the content
-     adapter should hand out one table an adventure, or the bot's check compare by replay.
+     adapter should hand out one table an adventure, or the bot's check compare by replay. (Built in 26b, section 35:
+     one table an adventure.)
    - (28) A save holds the settings as chosen, an option a setting does not have included, as the start logs them
      (section 29); its JSON writes them as they are.
    - (#245) `Session.pending` is a `Decision<*, *>`, so a driver sees the rule system's resume star-projected; what a
@@ -7180,7 +7188,7 @@ The validator reported FAIL on four points and a throw; save and load matched th
    `run/log/ResumeDamagedTest.kt`, `a save that enters a scene the adventure does not have is refused as damaged`
    (the house's log taken up at the goblins' table). Where a save also names another system, its log is not seen
    settled, so only `AnotherSystem` is given unless the fold itself refuses.
-6. **Notes** (the table above): 26 hands out one table per adventure; a header seed that differs from the log is 28's;
+6. **Notes** (the table above): 26 hands out one table per adventure (built, 35); a header seed that differs from the log is 28's;
    the UI shows the scene after a load; loading asks `nextDecision` twice (below, for D&D).
 
 Run 243 (was 242: one added), application 111 (was 110: two added, one removed).
@@ -7456,7 +7464,7 @@ any test system's fold refuses one; a D&D fold may.
 | Slice | What |
 |---|---|
 | 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files, which the old catalog keeps beside the manifest, arrives with its reader. |
-| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan, where the old storage throws "path escapes storage root"; `open` decides it (validator round). A kind folder that is a regular file, and the other odd forms of a root, are settled in slice 25's validator round (section 32). |
+| 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan, where the old storage throws "path escapes storage root"; `open` decides it (validator round). A kind folder that is a regular file, and the other odd forms of a root, are settled in slice 25's validator round (section 32). **Built in 26b, section 35**: the scan refuses such a root, in the old words. |
 | Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). |
 | Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence"; a key's text read as the old engine's object would print it, if a message ever matters. |
 
@@ -8091,7 +8099,7 @@ above.
 
 | Slice | What |
 |---|---|
-| 26b | `ContentSource`: `adventures()` (`Catalog.adventures`), `open(adventure)`: scan, select, `readContent`, the requested adventure's `Game`, a table per adventure; each `Selection.Finding` rendered and the scan's issues where the old engine puts them (in place of "missing plugin", repeated per visit; after the load order's findings, before the SDK's); `InstalledTwice` with the first copy's folder, not doubled; a root outside the storage, an absolute one too; `Seed.parse` is not read in 26 (no seed is read as text there). From the validator round: a run whose plugins the scan found something wrong with is refused, as the old engine refuses it, though `readContent` reads it (a story file that is a symlink leading nowhere is no file there). |
+| 26b (built, 35) | `ContentSource`: `adventures()` (`Catalog.adventures`), `open(adventure)`: scan, select, `readContent`, the requested adventure's `Game`, a table per adventure; each `Selection.Finding` rendered and the scan's issues where the old engine puts them (in place of "missing plugin", repeated per visit; after the load order's findings, before the SDK's); `InstalledTwice` with the first copy's folder, not doubled; a root outside the storage, an absolute one too; `Seed.parse` is not read in 26 (no seed is read as text there). From the validator round: a run whose plugins the scan found something wrong with is refused, as the old engine refuses it, though `readContent` reads it (a story file that is a symlink leading nowhere is no file there). |
 | 27 | `D6Files` implements `SystemFiles` and `StoryFiles` for d6, and makes `UnknownKeys` public; `D6Story` and `D6Entries` in the tests give way to it. A decoder never throws: what d6's old schema takes and a d6 class refuses (an encounter's `id: ''`, which `Encounter.Id` refuses) is a flaw it returns, as the tests' `D6Story` does (`Problem.Blank`), or a recorded difference. |
 | U1 (UI plan) | Keeps what only a screen shows, with its reader: the adventure's title and blurb and each scene's title and sound, read and checked since 26a and kept by none (validator round), and each scene's picture, kept in `SceneDraft`; for `ListAdventures`' title cards sorted by title. |
 | Later | World kinds. |
@@ -8189,7 +8197,8 @@ path with its new one.
   adventure is open, and `port.output` names it (`Opened.Ready`) and `SavedText` (`SaveStore`, `SaveFormat`). With
   `SavedText` in `port.output`, as first proposed, `port.input.play` (`Session.saved`, `Table.load`) and `port.output`
   would read each other. As built, `port.output` reads `port.input`, never the other way, and the package graph has no
-  cycle (`./gradlew check`).
+  cycle (`./gradlew check`). A driven adapter that hands on a `Table`, whose one implementation, `BoundTable`, is
+  `usecase`'s, is handed a function that makes it: decided in 26b (section 35).
 - `adapters/content-yaml` is `adapters/output/content-yaml` (`:adapters:output:content-yaml`); its packages are
   unchanged. Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI) will go under
   `adapters/input/`; no empty module was made for them. No folder or package is named `in` or `out`: `in` is a Kotlin
@@ -8228,3 +8237,204 @@ findings told before the reading's, a plugin's own id that is not its own counte
 (`ContentIssues`), the scan keeping the kind folder's path in place of the plugin's root (`PluginScan`), and the
 words of two findings changed (`Told`, `Problem`). Two slice-25 mutants no longer apply, since slice 26a
 changed the code they were written for, and were replaced by two others from the same list.
+
+## 35. Slice 26b in detail
+
+`adapters/output/content-yaml`, package `yaml.run`: choosing a run's plugins, what a refused choice tells, and the
+application's `ContentSource`, implemented by `YamlContentSource`. With it the module depends on `application`, of
+which it reads only the ports. The kernel's `Selection` names the plugins that load in a refused run too. Slice 26 is
+done (26a, section 33).
+
+Oracles, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice26b/`, run with Node 26 over the old engine's
+source: `oracle-open.ts` writes real folders in a temporary directory, the same layouts the Kotlin tests write, scans
+their roots with `scanPlugins` and runs `loadRun` (`engine/run/loader.ts`) with the d6 fixture system through
+`createNodeStorage`, then `createRunContext` (`engine/run/turn.ts`) for a run that loads, and prints each issue raw, in
+`loadRun`'s order, or what loaded and where the adventure starts, or what was thrown; `cases-open.ts` holds the 23
+cases (output `cases-open.out`): every kind of finding at once across two roots, so the catalog's order, the load
+order and the order of names differ; a version, the SDK and the rule system refused around what the scan found; a ring;
+several systems; an unknown system with a file the scan refuses; nothing installed; the plugin asked for unreadable,
+and installed twice; a chosen run with what the scan found and what its content holds, and with what the scan found
+alone; a refused choice with content the old engine reads all the same; a plugin that is no adventure; a clean run; a
+required adventure; roots outside the storage, through `..`, from the top of the file system, and through a symlink;
+the load order of a refused run, seen through the SDK every plugin refuses, with a plugin missing and a ring, and under
+an unknown system; the adventures listed across two roots. `probe.ts` was the first look.
+
+### What was built
+
+```kotlin
+// kernel.selection, changed
+sealed interface Selection {
+    val order: List<PluginManifest>        // the plugins that load, in order: a refused run's too (was Selected's alone)
+    class Selected internal constructor(override val order, val system) : Selection
+    class Refused internal constructor(override val order, val findings) : Selection
+}
+
+// yaml.run (common)
+internal fun Selection.Refused.issues(catalog: Catalog): List<Issue>     // the choice's findings and the scan's, in order
+internal fun Catalog.issuesOf(plugins: List<PluginId>): List<Issue>      // the scan's, of the folders of those names
+
+// yaml.run (JVM)
+class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
+    storage: Path, roots: List<String>, system: SystemDefinition, files: SystemFiles<T>, story: StoryFiles<E, P, C, N>,
+    table: (PluginId, Adventure<E, P, C, N>) -> Table,
+) : ContentSource
+
+// yaml.plugin, changed
+fun scanPlugins(storage, roots)             // refuses a root outside the storage: "path escapes storage root: <root>/rules"
+```
+
+- **`adventures()`** scans the roots and hands on `Catalog.adventures` (slice 24): each id once, whose first copy is in
+  an `adventures/` folder, in the order the scan met them, as the old engine's list of adventures reads its catalog.
+- **`open(adventure)`**: an adventure already set out is handed its table again, unread. Otherwise the roots are
+  scanned, the run's plugins chosen with `Selection.of` for the one system, and:
+  - a refused choice tells, in the old engine's words and order, what following the requirements met (`Missing`,
+    `Cycle`, `RequirementNotMet`, each where it is met), then what the scan found wrong with the folders of the
+    plugins that load, in the scan's order and by the folder's name, so a later copy of a plugin that loads
+    (`duplicate plugin id, also at <the first copy's folder>`) or one that could not be read is told too, then what
+    the SDK and the rule system refuse (`SdkNotMet`, `SeveralSystems`, `UnknownSystem`, `SystemNotMet`). A `Missing`
+    plugin whose folder the scan found something wrong with is told by that, each time it is required. The
+    selection's own `InstalledTwice` adds nothing: the scan's tells it, with the first copy's folder. Nothing is read
+    further (a difference, below);
+  - a chosen run's content is read (`readContent`, 25 and 26a). It is refused for what the scan found wrong with the
+    folders of its plugins, then for what its content holds, as the old engine refuses it: a run whose content reads
+    well is refused for the scan's alone (a story file that is a symlink leading nowhere);
+  - a plugin asked for that is no adventure is refused, `Adventure "<id>" is not loaded`, under it, with no file;
+  - otherwise the adventure and its id are handed to `table`, and the table it gives is the adventure's from then on.
+- **The scan** refuses a root outside the storage (`../x`, `y/../../x`), or written from the top of the file system,
+  before it scans anything: `IllegalArgumentException("path escapes storage root: <root as written>/rules")`, the old
+  storage's words, which the old scan throws on listing the root's first kind folder. A root that leads out through a
+  symlink is listed, and none of its manifests is read: `cannot read: path escapes storage root: <file>`, then the
+  manifest's `Invalid input: expected object, received undefined`, so a plugin asked for there is told those.
+
+### The table, decided
+
+`Opened.Ready` takes a `Table`, whose one implementation, `BoundTable`, is `application.usecase`'s, and a driven
+adapter reads the application's ports, never its use cases (rule 1; section 34). So the adapter never builds a
+`BoundTable`: it is handed, by whoever wires it, a function from an adventure's id and its
+`Adventure<E, P, C, N>` to a `Table`. The composition root (31) writes it where every class is known:
+`{ id, adventure -> BoundTable(id, Game(D6System, adventure), JsonSaveFormat(D6Json)) }`. Why this shape:
+
+- The adapter reads only `port.output` and `port.input.play` (`yaml.run`'s imports, section 3.6 of architecture.md),
+  and holds no type parameter it does not read: the content entry and the adventure's four classes, which its seams
+  already decode.
+- No cast: the function is typed by the adventure the adapter reads, and the root's `Game(system, adventure)` binds
+  the other four of the system's classes, which the adapter never sees.
+- It is handed the adventure, not a `Game`: building a `Game` needs the `GameSystem`, which the adapter has no other
+  use for, and `Game.adventure` is internal, so a fake in the tests could not see which adventure it was handed. The
+  tests' `Tables` records each adventure handed and numbers the tables it lays.
+- Not chosen: the port handing the pieces read to a use case that builds the table. `ContentSource` would then carry
+  the system's types, which `Table` and the port exist to hide (14.1), or an untyped bundle a use case casts.
+- Not handed: the selection and the library. Nothing reads them past the adapter (the library's reader is the system
+  factory, S4, Later), so a parameter for them would have no reader (rule 5).
+
+14.1, point 5, says it this way now.
+
+### Where the plan and the old engine disagreed or the plan was open, and what was decided
+
+1. **The binder takes the adventure** (above), where 14.1 had "a function from its `Game` to a `Table`".
+2. **One rule system a source**: `YamlContentSource` takes one `SystemDefinition`, and its seams and its function are
+   that system's. The shipped game has one (D&D; d6 is tests only), and the old `loadRun` takes every installed
+   system. A source of several is a list of what each system's line wires, when a second ships (14.4).
+3. **`Selection.order` is on both outcomes**: what the scan found wrong with the plugins that load is told in a refused
+   run too, so whoever tells it needs to know which load; working that out again in the adapter would be the walk of
+   requirements twice. A kernel change, with `SelectionRefusedOrderTest` from the oracle's order.
+4. **A refused choice is not read further** (a difference): the library is put together only over a choice that
+   holds. What each plugin may name is reached through a load order where every requirement loads (`Library.of`, 13),
+   and with a plugin missing or in a ring the old engine checks references against the catalog's requirements instead,
+   which nothing here has. What it would add is mostly what follows from the refusal (references to a missing
+   plugin's content); the author sees it once the choice holds.
+5. **One table an adventure, kept from the first open that sets it out** (sections 29 and 30 asked for one): sessions
+   compare their table by identity, so a session that `LoadRun` gives equals one `StartRun` gave of the same run. A
+   refusal is not kept: an adventure that does not open is read again the next time.
+6. **`adventures()` scans every time it is asked**, as the old list of adventures does; only `open` keeps anything.
+7. **A root outside the storage is the scan's to refuse**, by an exception, as the old storage throws: roots are
+   wiring, not a player's input, so it is a fault of whoever wires the source, not an issue of an adventure.
+8. **A plugin that is no adventure** is refused with the old words, as an `Issue` under the plugin with no file: the
+   old engine throws them from `createRunContext`; `Opened.Refused` is how this port says an adventure cannot be
+   played.
+9. **The package is `yaml.run`**, a run's opening, above `yaml.plugin`, `yaml.content` and `yaml.adventure`, which it
+   reads; none of them reads it.
+
+### Deliberate differences from the old engine
+
+- **A refused choice's plugins are not read** (decision 4): the old engine, when the run's one system is installed,
+  reads their content and tells what it holds after the choice's issues (`refused-and-content`). Here only the choice's
+  are told (`ChosenRunTest.a run whose plugins cannot be chosen is told only what is in the way of choosing them`). A
+  run refused either way; only the issues differ, so it is not registered in `differences.json` (`blackbox.md` 7).
+- **An adventure is set out once** (decision 5): the old shell reads it again whenever its plugins' files change. Here
+  edits made after it opened are not seen until the source is made again. Not registered: no recorded case edits files.
+- **A root written from the top of the file system is refused** inside the storage too: the old storage takes one
+  inside it and, cutting each path by the root's length, finds no plugin there. Registered in `odd-plugin-roots`.
+- **A plugin that is no adventure** is refused, where the old engine throws (decision 8).
+
+### Rule 5: readers
+
+| Member | Reader in main code | Behaviour test |
+|---|---|---|
+| `Selection.order` (on `Refused`) | `Selection.Refused.issues` | `SelectionRefusedOrderTest`, `RefusedChoiceTest` |
+| `YamlContentSource` and its six parameters | the composition root (31) | `RefusedChoiceTest`, `ChosenRunTest`, `OpenTablesTest` |
+| `Selection.Refused.issues`, `Catalog.issuesOf` | `YamlContentSource.open` | `RefusedChoiceTest`, `ChosenRunTest` |
+| the refusal of a root outside the storage | `scanPlugins` | `ScanRootsTest` |
+
+### Tests
+
+Kernel 219 (was 217), story 202, run 243, application 111, adapters/output/content-yaml 156 (139 after slice 26a's
+validator round), d6 21, tools/architecture 29.
+
+| File | Tests |
+|---|---|
+| `SelectionRefusedOrderTest` (kernel) | a refused run's plugins in their load order: a plugin missing, a ring and every plugin's SDK refused; and under a rule system that is not installed |
+| `RefusedChoiceTest` | every kind of finding at once across two roots: a plugin that could not be read told each time it is required, a version, a missing plugin, the scan's findings of the plugins that load in the scan's order (a later copy, an unreadable copy, files that may not be there; another plugin's left out), then the SDK; a version, the scan, the SDK and the rule system in that order; a plugin installed twice told once; an adventure not installed or not readable; a ring, several systems and an unknown system, each in its words, the scan's before the system's |
+| `ChosenRunTest` | the scan's findings before what the content holds; the scan's alone when the content reads; a plugin that is no adventure, and one with a file the scan refuses, told that alone; a refused choice not read further (difference) |
+| `OpenTablesTest` | the adventure asked for handed, not one it requires; set out once however often opened; a table each; a refusal set out at no table and read again; the adventures listed; the d6 packs' two adventures open |
+| `ScanRootsTest` (two added) | roots outside the storage refused (`..`, through `..`, from the top, from the top inside the storage); a root that leads out through a symlink holds no plugin that can be read |
+
+Every expected issue, order and word is the oracle's, but for the recorded differences, which are the decision, and
+the tables' identity, which is this design's. Test files are under 200 lines.
+
+### Mutation pass
+
+One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
+(`slice26b/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:adapters:output:content-yaml:jvmTest`
+(and `:domain:kernel:jvmTest` for the kernel's). Runner `mut.py` (slice 26a's, pointed at the new clone); lists
+`muts26b.json`, `muts26b-2.json`, `muts26b-3.json`, verdicts with the killing tests in the `.out` beside each.
+
+**47 mutants, all killed** (46 in the first run, of which 2 lived and 1 did not compile; then those 3, respelt where
+needed, and 1 more, all killed).
+
+- `Selection`, 3: a refused run's order empty where no system is found, reversed, by id.
+- `ChoiceIssues`, 24: the scan's findings dropped, first, last, reversed, unfiltered, by name, by load order, short of
+  the last; the SDK's among what following the requirements meets; a version and a missing plugin after the scan's;
+  what following the requirements meets reversed, and the rest; a missing plugin never told by the scan's, told by
+  the requirer's folder, told under itself; a ring's parts swapped; the words of a version, the SDK, several systems
+  (and under the last), an unknown system and a system's version; a copy told by the selection too.
+- `YamlContentSource`, 14: no table kept; the table kept under another id; every plugin listed as an adventure, the
+  list reversed; the scan's findings of a chosen run dropped, only the asked-for plugin's, after the content's, the
+  content's alone, ignored when the content reads, after the no-adventure refusal; the no-adventure words; the first
+  adventure read handed, the first plugin's id handed; no system installed.
+- `scanPlugins`, 6: the refusal dropped; a root from the top allowed; `..` allowed; the root not made normal; the
+  message with the normal root, without the kind folder.
+- **Lived at first and killed by a test added for it**: a refused run's order empty where no system is found (no
+  test refused a run for its system with a file the scan refuses: the unknown system's row gains one, and the kernel
+  `SelectionRefusedOrderTest` its second test, from `order-unknown-system`); what following the requirements meets
+  reversed (the findings read the same both ways: the tale now needs the keep at ^2, so a version comes between).
+- **Did not compile**: the SDK taken out of the `when` without being put in the other branch; respelt, killed.
+
+Not mutated: `LaidTable`, `Tables` (test fakes), and `told`'s `Issue` with no file, which every row compares.
+
+### Owed to later slices
+
+| Slice | What |
+|---|---|
+| 27 | `D6Files` implements `SystemFiles` and `StoryFiles` for d6; a `YamlContentSource` over the d6 packs takes it for both seams. |
+| 31 | Wires `YamlContentSource(storage, roots, D6System.definition, D6Files, D6Files) { id, adventure -> BoundTable(id, Game(D6System, adventure), JsonSaveFormat(D6Json)) }`, the roots as `tests/fixtures` (open question 4). |
+| U1 (UI plan) | The title cards: an adventure's title and blurb, read with their reader (section 33's validator round). |
+| Later | A source of several rule systems; an author's edits picked up during play (the session layer). |
+
+### For the D&D track, when it merges this
+
+- `Selection.order` is on `Selection`, both outcomes; `Refused(order, findings)` is built by `Selection.of` alone.
+- D29's file adapter, one class implementing `SystemFiles<DndEntry>` and `StoryFiles<DndEffect, DndPredicate,
+  DndCheck, DndEncounter>`, is handed to a `YamlContentSource` with `DndSystem.definition`; its root line builds
+  `BoundTable(id, Game(DndSystem, adventure), …)`.
+- Nothing of the seam changed.

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.yaml.plugin
 import com.yonatankarp.reroll.kernel.content.Issue
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A root is the folder its path leads to, however it is written, and every root given is scanned.
 class ScanRootsTest {
@@ -76,6 +77,42 @@ class ScanRootsTest {
             val catalog = storage.scan(root)
             catalog.issues() to catalog.installedSeen()
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A root written from the top of the file system is refused even inside the storage, a difference: the old
+    // engine scans it and, cutting each path by the root's length, finds no plugin.
+    @Test
+    fun `a root outside the storage is refused before anything is scanned`() {
+        // Given
+        val storage = aRootWithOnePlugin()
+        val inside = "${storage.folder}/y"
+        val roots = listOf("../x", "y/../../x", "/tmp", inside)
+        val expected = roots.map { "path escapes storage root: $it/rules" }
+
+        // When
+        val actual = roots.map { root -> assertFailsWith<IllegalArgumentException> { storage.scan("y", root) }.message }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The root is listed through the symlink, but no file it leads to is read.
+    @Test
+    fun `a root that leads out of the storage holds no plugin that can be read`() {
+        // Given
+        val away = aStorage { plugin("adventures/tale", kind = "adventure") }
+        val storage = aStorage { link("main", away.folder.toString()) }
+        val file = "main/adventures/tale/plugin.yaml"
+        val expected = listOf(
+            issue("tale", file, "cannot read: path escapes storage root: $file"),
+            issue("tale", file, "Invalid input: expected object, received undefined"),
+        )
+
+        // When
+        val actual = storage.scan("main").findings.map { it.issue }
 
         // Then
         assertEquals(expected, actual)

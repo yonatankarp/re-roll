@@ -58,8 +58,7 @@ flowchart TB
     saves["Save files<br/>files on disk · planned<br/>one file a saved run"]
 
     player -.->|"starts, answers, saves, loads · planned"| game
-    game -->|"scans for plugins and reads their manifests · built"| packs
-    game -.->|"reads entries, adventures · planned"| packs
+    game -->|"scans for plugins and reads their manifests, entries and adventures · built"| packs
     game -.->|"writes and reads · planned"| saves
 
     classDef planned stroke-dasharray: 5 5
@@ -68,8 +67,8 @@ flowchart TB
 
 | Element | Status | From |
 |---|---|---|
-| The game | partly built: the kernel, the story, a run of the game with its log, a test rule system, and the application's playing (starting, answering and replaying a run through use cases) and saves, and the scan of content packs for plugins; nothing a player can run yet, since no driver is built and no adventure is read | [section 14][s14] |
-| Reading content packs | built in part: the scan of the plugin roots and each plugin's manifest (slice 24), a run's content entries (25) and its adventures, from their story files (26a); opening a run (26b) and d6's files (27) planned | [24][p24], [25][p25], [26][p26], [27][p27] |
+| The game | partly built: the kernel, the story, a run of the game with its log, a test rule system, and the application's playing (starting, answering and replaying a run through use cases) and saves, and the reading of content packs: plugins, entries, adventures, and opening a run of one; nothing a player can run yet, since no driver is built | [section 14][s14] |
+| Reading content packs | built: the scan of the plugin roots and each plugin's manifest (slice 24), a run's content entries (25), its adventures, from their story files (26a), and opening a run of an adventure, `ContentSource` (26b); d6's own files (27) planned | [24][p24], [25][p25], [26][p26], [27][p27] |
 | Save files | planned, slice 28; the application's saving and loading, through two ports, built (slice 23) | [23][p23], [28][p28]; what a save holds: [#242](https://github.com/yonatankarp/re-roll/issues/242) |
 | The player's way in | planned: the desktop app | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
@@ -85,7 +84,7 @@ flowchart TB
     blackbox["Black-box runner<br/>JVM test · planned<br/>replays the recorded cases, compares each screen"]
     cases["Black-box cases<br/>JSON in testing/blackbox · recorded<br/>commands and the screens the old game showed"]
     core["Game core<br/>Kotlin library in each app · partly built<br/>rules, story, the turn and the use cases (playing and saves built)"]
-    content["Content folders<br/>rules/ and adventures/ under each root · scanned, read in part<br/>manifests, entries and adventures read; opening a run planned"]
+    content["Content folders<br/>rules/ and adventures/ under each root · read<br/>manifests, entries and adventures read; a run of an adventure opened"]
     store["Save store<br/>one file a save · planned<br/>keeps saved runs, replaced atomically"]
 
     player -.->|"plays"| desktop
@@ -93,11 +92,11 @@ flowchart TB
     headless -.->|"calls use cases"| core
     blackbox -.->|"commands, through the black-box adapter's use cases"| core
     blackbox -.->|"reads"| cases
-    core -.->|"ContentSource"| content
+    core -->|"ContentSource"| content
     core -.->|"SaveStore"| store
 
     classDef planned stroke-dasharray: 5 5
-    class desktop,headless,blackbox,content,store planned
+    class desktop,headless,blackbox,store planned
 ```
 
 | Container | Status | From |
@@ -107,7 +106,7 @@ flowchart TB
 | Black-box runner | planned: slice 31 runs the d6 cases as its acceptance test (milestone A), D30 the `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
 | Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and `application`'s playing (slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`) | section 3 |
-| Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); opening a run planned (26b) | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
+| Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b) | [24][p24] to [27][p27]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Save store | planned | [28][p28] |
 
 ## 3. Components (C4 level 3): the Gradle modules
@@ -127,7 +126,7 @@ flowchart BT
         app["application<br/>module · built in part<br/>use cases and the ports they need: playing and saves built"]
     end
     subgraph layer_adapters["Adapters"]
-        yaml["adapters/output/content-yaml<br/>module · built in part<br/>scans plugin roots, reads manifests, content entries and adventures (built); opens a run (planned)"]
+        yaml["adapters/output/content-yaml<br/>module · built<br/>scans plugin roots, reads manifests, content entries and adventures, and opens a run of an adventure"]
         json["adapters/output/save-json<br/>module · planned<br/>the save format and the file store"]
         bot["adapters/input/bot<br/>module · planned<br/>the random bot, a driver of use cases"]
         ui["adapters/input/ui-compose<br/>module · planned<br/>the Compose UI, a driver of use cases"]
@@ -158,7 +157,7 @@ flowchart BT
     app --> kernel
     yaml --> kernel
     yaml --> story
-    yaml -.->|"26b"| app
+    yaml --> app
     yaml -.->|"tests only"| d6
     json -.-> app
     bot -.-> app
@@ -178,7 +177,7 @@ flowchart BT
     class json,bot,ui,dndyaml,d6files,headless,desktop planned
 ```
 
-The ten solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test dependencies
+The eleven solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test dependencies
 in `domain/story`'s, `domain/run`'s, `application`'s and `adapters/output/content-yaml`'s build files, not edges of main
 code, and are outside the derived graph.
 
@@ -188,11 +187,11 @@ code, and are outside the derived graph.
 | `plugins/dnd` | built on `claude/kotlin-dnd-rules` at `9070256`, D1 to D12; not on `main`; does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application` | built in part: playing (slice 22) and saves (slice 23), split by role into `application.port.input` (`play`, `content`, `save`), `application.port.output` and `application.usecase`; `api` on `domain/run`. What later slices add to `Session` (30) and the session layer (Later) are not | [22][p22], [23][p23] |
-| `adapters/output/content-yaml` | built in part: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; JVM file access. It depends on `domain/kernel` and `domain/story` until slice 26b implements `ContentSource`, `application`'s port | [24][p24], [25][p25], [26][p26] |
+| `adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes; JVM file access. It depends on `domain/kernel`, `domain/story` and `application`, whose ports alone it reads | [24][p24], [25][p25], [26][p26] |
 | `adapters/output/save-json` | planned, slice 28; depends on `application` | [28][p28] |
 | `adapters/input/bot` | planned, slice 30; depends on `application` | [30][p30] |
 | `fixtures/system-d6-files` | planned, slices 27 and 29; depends on `fixtures/system-d6` and `adapters/output/content-yaml`. Slice 29 gives it a `SystemJson`, which is `adapters/output/save-json`'s, but names no dependency on that module | [27][p27], [29][p29] |
-| `app/headless` | planned, slice 31: installs d6 with `D6Files` and `JsonSaveFormat(D6Json)` and runs the bot. The slice lists no Gradle dependencies; the arrows above are what it wires | [31][p31] |
+| `app/headless` | planned, slice 31: installs d6, a `YamlContentSource` with `D6Files` whose tables are `BoundTable`s with `JsonSaveFormat(D6Json)`, and runs the bot. The slice lists no Gradle dependencies; the arrows above are what it wires | [31][p31] |
 | D&D file adapter | planned by the D&D plan, "e.g. `adapters/dnd-yaml`" (under `adapters/output/` now), depending on `plugins/dnd` and the YAML adapter. Its name, its owner and a D&D `SystemJson` are not planned anywhere yet | [D&D 5.2][dyaml] |
 | `adapters/input/ui-compose`, `app/desktop` | planned, not sliced. The UI module's name under `adapters/input/` is open: `ui-compose` in #239, `compose-ui` in the Later list | [#239](https://github.com/yonatankarp/re-roll/issues/239), [Later][s145] |
 
@@ -213,9 +212,13 @@ flowchart BT
             package_yaml_adventure["adventure"]
             package_yaml_content["content"]
             package_yaml_plugin["plugin"]
+            package_yaml_run["run"]
             package_yaml_adventure --> package_yaml_plugin
             package_yaml_content --> package_yaml_adventure
             package_yaml_content --> package_yaml_plugin
+            package_yaml_run --> package_yaml_adventure
+            package_yaml_run --> package_yaml_content
+            package_yaml_run --> package_yaml_plugin
         end
     end
     subgraph layer_application["Application"]
@@ -312,6 +315,7 @@ flowchart BT
             package_fixtures_d6["d6"]
         end
     end
+    module_adapters_output_content_yaml --> module_application
     module_adapters_output_content_yaml --> module_domain_kernel
     module_adapters_output_content_yaml --> module_domain_story
     module_application --> module_domain_kernel
@@ -570,20 +574,26 @@ its content, and hands them to `yaml.adventure`, then hands what each adventure 
 system's parts unread; asks the system's `StoryFiles` for each of those once; and puts the adventure together with
 the story's `Adventure.of`, each finding, of reading or of the story, as the old engine tells it in the file it is in.
 It reads `yaml.plugin` (the tree, `Flaw`, `Problem`, `Decoded`), the story's `story.adventure`, `story.finding`,
-`story.party` and `story.scene`, and the kernel's seam types:
+`story.party` and `story.scene`, and the kernel's seam types. `yaml.run` (built, slice 26b) opens a run: its
+`YamlContentSource` implements `ContentSource` for one rule system, scanning with `yaml.plugin`, choosing the run's
+plugins with `kernel.selection`, telling a refused choice, with what the scan found wrong with the plugins that load,
+in the old engine's words and order, reading the content with `yaml.content`, and handing the adventure that opens,
+with its id, to a function its wiring gives, which sets it out at a `Table`. It reads the application's
+`port.output` and `port.input.play` only: a driven adapter never reads `application.usecase`, so it never builds a
+`BoundTable`:
 
 | Package | Adapter packages | Kernel packages |
 |---|---|---|
 | `yaml.plugin` | none | `kernel.content`, `kernel.plugin`, `kernel.version` |
 | `yaml.content` | `yaml.adventure`, `yaml.plugin` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.library`, `kernel.plugin`, `kernel.selection`, `kernel.system`; `story.adventure` |
 | `yaml.adventure` | `yaml.plugin` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.system`; `story.adventure`, `story.finding`, `story.party`, `story.scene` |
+| `yaml.run` | `yaml.adventure`, `yaml.content`, `yaml.plugin`; `application.port.input.play`, `application.port.output` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.selection`, `kernel.system`; `story.adventure` |
 
 The plan names the packages below. It does not say how they depend on each other, so no edge is drawn: the slice
 that builds a package records its edges here.
 
 | Module | Package | Holds | Plan |
 |---|---|---|---|
-| `adapters/output/content-yaml` | named by 26b | `ContentSource`: opening a run of an adventure | [26][p26] |
 | `adapters/output/save-json` | `json.save` | `SystemJson`, `JsonSaveFormat`, `FileSaveStore` | [28][p28] |
 | `adapters/input/bot` | `bot` | the random bot, `NumberedSeeds` | [30][p30] |
 
@@ -595,6 +605,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 <!-- generated: baseline -->
 ```text
 modules: adapters/output/content-yaml, application, domain/kernel, domain/run, domain/story, fixtures/system-d6
+module: adapters/output/content-yaml -> application
 module: adapters/output/content-yaml -> domain/kernel
 module: adapters/output/content-yaml -> domain/story
 module: application -> domain/kernel
@@ -646,6 +657,8 @@ yaml.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.plugin,
 yaml.content -> kernel.check, kernel.content, kernel.encounter, kernel.library, kernel.plugin, kernel.selection,
                 kernel.system, story.adventure, yaml.adventure, yaml.plugin
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
+yaml.run -> application.port.input.play, application.port.output, kernel.check, kernel.content, kernel.encounter,
+            kernel.plugin, kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.content, yaml.plugin
 kernel.actor, kernel.dice, kernel.frame, kernel.version -> (none)
 ```
 <!-- end generated: baseline -->
@@ -711,7 +724,7 @@ flowchart LR
         st["SaveStore"]
     end
     subgraph adapters["Driven adapters · adapters/output, and rule systems"]
-        yaml["adapters/output/content-yaml<br/>adapter · built in part<br/>scans plugin roots, reads manifests, a run's content entries and its adventures (built); selects and opens a run (planned, 26b)"]
+        yaml["YamlContentSource<br/>adapters/output/content-yaml · built<br/>scans plugin roots, chooses a run's plugins, reads its content entries and its adventure, and hands the adventure to the table its wiring makes"]
         sysfiles["SystemFiles<br/>typed adapter seam · built<br/>a system's YAML decoder: an item of a content folder's file to its entry"]
         storyfiles["StoryFiles<br/>typed adapter seam · built<br/>a system's YAML decoder of its adventure parts: effects, predicates, checks, encounters"]
         jsonf["JsonSaveFormat<br/>adapters/output/save-json · planned"]
@@ -733,6 +746,7 @@ flowchart LR
     bbd -.-> uccontent
     bbd -.-> ucsave
     root -.->|"binds"| bound
+    root -.->|"gives the tables"| yaml
     ucplay ---|"implemented by"| svc
     uccontent ---|"implemented by"| svc
     ucsave ---|"implemented by"| svc
@@ -745,7 +759,7 @@ flowchart LR
     svc --> ss
     svc --> st
     bound --> sf
-    cs -.-|"implemented by"| yaml
+    cs ---|"implemented by"| yaml
     ss -.-|"implemented by"| seeds
     sf -.-|"implemented by"| jsonf
     st -.-|"implemented by"| files
@@ -776,7 +790,7 @@ Driven side:
 
 | Port or seam | Kind | Implemented by | Status | Plan |
 |---|---|---|---|---|
-| `ContentSource` (`adventures`, `open`) | driven port, `port.output` | `adapters/output/content-yaml` (planned, 26b: the adventures it lists are the scan's `Catalog.adventures`, built in 24; what it opens, `readContent` with the adventures, built in 26a) | built | [22][p22], [24][p24], [26][p26] |
+| `ContentSource` (`adventures`, `open`) | driven port, `port.output` | `YamlContentSource` in `adapters/output/content-yaml` (built, 26b): the adventures it lists are the scan's `Catalog.adventures`; `open` chooses the run's plugins, tells a refused choice, reads the content, and hands the adventure, with its id, to the function its wiring gives, which makes the `Table`; one table an adventure | built | [22][p22], [24][p24], [26][p26] |
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `adapters/input/bot` (planned); a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` with a system's `SystemJson` (planned) | built | [23][p23], [28][p28] |
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` (planned) | built | [23][p23], [28][p28] |
@@ -803,7 +817,8 @@ them:
 | `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start`, settling (with the policy's answers), `pending`, `step` and `start` extensions in `run.turn`, and a log's `fold`, `replay` and `resume` extensions in `run.log` | built, [16][p16] to [21][p21] |
 | `BoundTable`, `BoundSession` (`application.usecase`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter. `BoundSession` is internal: only its table and itself make one. The table holds its saves' format, a `SaveFormat` in the system's state, frame, resume, effect and event | built, [22][p22], [23][p23] |
 | `SystemFiles`, `StoryFiles` (`adapters/output/content-yaml`), `SystemJson` (adapters) | the typed seams of each file adapter, implemented once per system: `SystemFiles<T>` is generic in the system's content entry, `StoryFiles<E, P, C, N>` in its effect, predicate, check and encounter | `SystemFiles` built, [25][p25]; `StoryFiles` built, [26][p26]; `SystemJson` planned, [28][p28] |
-| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight | planned, [31][p31] |
+| `YamlContentSource<T, E, P, C, N>` (`adapters/output/content-yaml`) | generic in the system's content entry and its four adventure parts; handed a function from an adventure's id and its `Adventure<E, P, C, N>` to a `Table`, so it reads no use case and builds no `Game` | built, [26][p26] (section 35) |
+| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), format)` | planned, [31][p31] |
 
 No cast anywhere: a `Table` is made by generic code that still knows the types. **The UI sees only `Session`.** What
 it shows of a system's state (a character sheet, the board) has to be a member of `Session` that the system fills
@@ -837,7 +852,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `fixtures/system-d6` | [`fixtures.d6`](classes/fixtures/system-d6/fixtures.d6.md) |
-| `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md) |
+| `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
 <!-- end generated: index -->
 
 ### 5.1 The rule-system seam
@@ -1766,7 +1781,7 @@ sequenceDiagram
         alt SaveStore.read(name) holds nothing
             UC-->>Driver: NoSuchSave, and no adventure is opened
         end
-        Note over UC: ContentSource.open(the name's adventure): refused, Unplayable(issues)#59; ready, its Table.load(text)
+        Note over UC: ContentSource.open(the name's adventure) (YamlContentSource, built, 26b: the one table of that adventure): refused, Unplayable(issues)#59; ready, its Table.load(text)
         UC->>Sess: Table.load(text), at the BoundTable
         Note over Sess: the SaveFormat reads the text: none, Refused(Unreadable)#59; a save of another adventure is refused as AnotherAdventure(saved, playing) and never folded
         Sess->>Game: resume(save) (built, 21)
@@ -1806,8 +1821,8 @@ What the steps rest on:
   `Resumption` with its four findings ([21][p21]); `Table`, `BoundTable`, `Session`, `BoundSession`, `AnswerDecision` and `ReplayRun`, with `Game.sceneText` and `Game.told` and the refusal's
   words, `Step.Refused.said` ([22][p22]); `Game.save`, `SaveFormat`, `Table.load` and `Loaded`, `SaveStore`,
   `SaveRun` and `LoadRun`, which opens the adventure a save's name gives and refuses one of another adventure
-  ([23][p23]).
-- **Planned:** opening a run from content folders, `ContentSource` ([26][p26], 26b); the JSON format and the file store ([28][p28]).
+  ([23][p23]); opening a run from content folders, `YamlContentSource` ([26][p26], 26b).
+- **Planned:** the JSON format and the file store ([28][p28]).
 - **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
   whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
   [Later][s145]).

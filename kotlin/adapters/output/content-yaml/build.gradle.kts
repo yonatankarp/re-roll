@@ -7,10 +7,12 @@ kotlin {
     jvm()
     sourceSets {
         commonMain.dependencies {
-            // What is read is the kernel's plugin manifests and content, and the story's adventures. ContentSource,
-            // the application's port this adapter is to implement, arrives with the runs it opens.
+            // What is read is the kernel's plugin manifests and content, and the story's adventures, and what is
+            // opened is a run of one, through the application's port ContentSource. Only the ports are read, never
+            // the use cases: whoever wires the source sets each adventure out at its table.
             api(project(":domain:kernel"))
             api(project(":domain:story"))
+            api(project(":application"))
             implementation(libs.snakeyaml.engine.kmp)
         }
         commonTest.dependencies { implementation(kotlin("test")) }

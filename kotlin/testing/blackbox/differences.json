@@ -102,7 +102,7 @@
     },
     {
       "id": "odd-plugin-roots",
-      "what": "A root of plugins is the folder its path leads to: y/, y//, ./y and z/../y are the root y, whose plugins are read. The old game cuts each path it lists by the length of the root as written, so it finds no plugin under such a root: under y//, ./y or z/../y it tells of a stray file under a name cut from the middle of a path, and under y/ of a missing plugin.yaml under the plugin \"\" at y//rules//plugin.yaml. A root, or a rules/ or adventures/ folder, that is a file holds no plugin here; the old game stops the scan there.",
+      "what": "A root of plugins is the folder its path leads to: y/, y//, ./y and z/../y are the root y, whose plugins are read. The old game cuts each path it lists by the length of the root as written, so it finds no plugin under such a root: under y//, ./y or z/../y it tells of a stray file under a name cut from the middle of a path, and under y/ of a missing plugin.yaml under the plugin \"\" at y//rules//plugin.yaml. A root, or a rules/ or adventures/ folder, that is a file holds no plugin here; the old game stops the scan there. A root written from the top of the file system is refused here, as one outside the storage is in both; the old game scans one inside the storage and finds no plugin there.",
       "visible": "no",
       "tolerate": "Nothing: the game and the tests scan the roots plugins and tests/fixtures as written, and no kind folder there is a file.",
       "plan": "engine-slices.md#32-slice-25-in-detail (Slice 25, validator round)"

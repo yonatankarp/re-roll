@@ -1052,7 +1052,7 @@ Package `com.yonatankarp.reroll.yaml.adventure` in `adapters/content-yaml`; the 
 | `STORY_FILES`, `StoryFile` | internal `enum StoryFile(word)` |
 | `validateAdventure` (`engine/story/adventure.ts`) | internal `readAdventure(documents, files, system, story): StoryRead` |
 | `AdventureResult { adventure, issues, contentReferences }` | internal `StoryRead`: `Built(adventure)` or `Refused(findings, references)`, each `StoryRead.Finding` with its `StoryFile` and the old words |
-| zod's `safeParse` of `AdventureInfoSchema`, `SceneSchema`, `NpcSchema`, `FactionSchema`, `SecretSchema`, `VariantSchema`, `BeatSchema`, `EncounterOutcomesSchema`, `StoryEffectSchema`, `ConditionSchema` | internal `Read` (scalars, lists, records, `either` for a union, `ofKind` for a discriminated union), `Fields` (a strict object), `Got` (a value or its flaws); the drafts `EffectDraft`, `ConditionDraft`, `ChoiceDraft`, `SceneDraft` (with the scene's `title`, `art` and `ambience`, an `Ambience`, kept for the screen), `FactionDraft`, `VariantDraft`, `BeatDraft`, `EncounterDraft`, `Info` (with the adventure's `title` and `blurb`), and `Cast` (NPCs, secrets); `StoryDrafts.of(documents, encounter)` |
+| zod's `safeParse` of `AdventureInfoSchema`, `SceneSchema`, `NpcSchema`, `FactionSchema`, `SecretSchema`, `VariantSchema`, `BeatSchema`, `EncounterOutcomesSchema`, `StoryEffectSchema`, `ConditionSchema` | internal `Read` (scalars, lists, records, `either` for a union, `ofKind` for a discriminated union), `Fields` (a strict object), `Got` (a value or its flaws); the drafts `EffectDraft`, `ConditionDraft`, `ChoiceDraft`, `SceneDraft` (with the scene's `art`; its `title` and `ambience`, an `Ambience`, were kept for the screen until slice 26a's validator round), `FactionDraft`, `VariantDraft`, `BeatDraft`, `EncounterDraft`, `Info` (its `title` and `blurb` kept until the same round), and `Cast` (NPCs, secrets); `StoryDrafts.of(documents, encounter)` |
 | the checks of `validateAdventure` past the schemas | `Adventure.of`, through internal `Assembly`: the system's parts asked once each, and what cannot be built as written standing in for itself (`ScenePart`, `ChoicePart`, `Unchecked`) |
 
 ### Test sources
@@ -1147,3 +1147,33 @@ Every test class keeps its name; only package lines, imports and the use cases b
 | `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`, `save/LoadRunSeedTest.kt`, `save/SaveRunTest.kt` | `usecase/` |
 | `save/RestoredTest.kt`, `save/SaveNameTest.kt` | `port/input/save/` |
 | `fixtures/*` | unchanged |
+
+## Slice 26b
+
+What slice 26b (choosing a run's plugins, what a refused choice tells, and `ContentSource`) added. Apply it after
+everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `Selection.Selected.order` (`kernel.selection`) | `Selection.order`, on both outcomes: `Refused(order, findings)` names the plugins that load too |
+| `scanPlugins(storage, roots)` | refuses a root outside the storage, or written from the top of the file system, with `IllegalArgumentException("path escapes storage root: <root>/rules")` |
+| `adapters/output/content-yaml`'s `api` | gains `application` |
+
+### New in main code
+
+Package `com.yonatankarp.reroll.yaml.run` in `adapters/output/content-yaml`.
+
+| TypeScript | Kotlin |
+|---|---|
+| `scanPlugins` and `loadRun` behind the session (`engine/shell/session.ts`'s `listAdventures`, `openFresh`, `loadFresh`), and `createRunContext`'s `Adventure "…" is not loaded` | `class YamlContentSource<T, E, P, C, N>(storage, roots, system: SystemDefinition, files: SystemFiles<T>, story: StoryFiles<E, P, C, N>, table: (PluginId, Adventure<E, P, C, N>) -> Table) : ContentSource` (JVM) |
+| the issues `resolveOrder` and `resolveSystem` push, and `loadRun`'s selected plugins' scan issues | internal `Selection.Refused.issues(catalog)`, `Catalog.issuesOf(plugins)` (`ChoiceIssues.kt`) |
+
+### Test sources
+
+New in `adapters/output/content-yaml`'s `jvmTest`, package `yaml.run`: `LaidTable.kt` (a `Table` numbered as laid),
+`Tables.kt` (the function from an adventure to its table, recording each adventure handed), `Sources.kt`
+(`D6Source`, `Storage.source`, `Storage.manifest`, `Storage.story`, `D6Source.issuesOf`, `D6Source.tableOf`, `told`),
+and the tests `RefusedChoiceTest`, `ChosenRunTest`, `OpenTablesTest`. `ScanRootsTest` gains two tests. In
+`domain/kernel`: `SelectionRefusedOrderTest`.

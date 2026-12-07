@@ -62,7 +62,14 @@
 //                     every manifest read, a later copy of an id too, which is what choosing a run's plugins takes;
 //                     the adventures there are; and a typed finding, in words its author reads, for each file a plugin
 //                     may not hold and each manifest that is not one of its folder. The file scan is JVM code.
-//                     Depends on domain/kernel and domain/story only for now; its tests also use fixtures/system-d6.
+//                     content: a run's content entries, read through the rule system's SystemFiles into its Library.
+//                     adventure: each adventure plugin's story files, the system's parts read through its StoryFiles.
+//                     run: YamlContentSource, the application's ContentSource for one rule system: a run's plugins
+//                     chosen, a refused choice told in its author's words with what the scan found wrong with them,
+//                     and an adventure that opens handed, with its id, to a function its wiring gives, which sets it
+//                     out at its Table, once.
+//                     Depends on domain/kernel, domain/story and application, whose ports alone it reads; its tests
+//                     also use fixtures/system-d6.
 //   adapters/input    Driving adapters (the headless runner, the bot, the black-box runner, the Compose UI): none
 //                     built yet.
 //   fixtures/system-d6
@@ -70,8 +77,7 @@
 //                     only, as a plugin would.
 // To come, in this order, each with the tests that prove it:
 //   plugins/dnd       The D&D 5.5e rules as a GameSystem plugin. Depends on domain/kernel only.
-//   adapters/output/* Driven adapters for application's ports: the rest of YAML content (entries, adventures, and
-//                     ContentSource, when it depends on application), JSON saves. The only place a file format appears.
+//   adapters/output/* Driven adapters for application's ports: JSON saves. The only place a file format appears.
 //                     "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a
 //                     manifest's precedence and drops it. The content adapter owes fixtures/system-d6 its Foe (menace 1 to 6) and Trick entries, and the
 //                     foe-to-trick and encounter-to-foes references.
