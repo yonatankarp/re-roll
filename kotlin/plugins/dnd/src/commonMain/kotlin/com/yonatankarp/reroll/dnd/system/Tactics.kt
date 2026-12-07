@@ -93,7 +93,7 @@ internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0
 
 /** The tactics this creature can take with its Bonus Action: its stat block's, or its features', as Cunning Action's. */
 internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> = build?.let { build ->
-    build.passives.filterIsInstance<Passive.BonusTactics>().flatMap { it.tactics }.toSet()
+    build.passives.flatMap { it.bonusTactics }.toSet()
 } ?: statBlock(rulebook).bonusTactics
 
 private const val SQUARE = 5
@@ -102,3 +102,16 @@ private const val TEN_FEET = 10
 
 /** Added before dividing by ten feet, so that half a speed rounds up to the square. */
 private const val HALF_ROUNDING = 9
+
+/** The tactics this feature lets it take with its Bonus Action: none for any other feature. */
+private val Passive.bonusTactics: Set<Tactic>
+    get() = when (this) {
+        is Passive.BonusTactics -> tactics
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+        is Passive.SneakAttack, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
+        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> emptySet()
+    }

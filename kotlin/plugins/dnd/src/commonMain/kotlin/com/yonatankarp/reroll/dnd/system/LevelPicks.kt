@@ -63,7 +63,14 @@ internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClas
     val preferred = when (ahead.choice) {
         is CharacterClass.Choice.WeaponMastery -> {
             val gear = startingGear(characterClass, ahead.character.abilities)
-            ahead.picks.filterIsInstance<Pick.Mastery>().filter { it.weapon in gear }
+            ahead.picks.filter { pick ->
+                when (pick) {
+                    is Pick.Mastery -> pick.weapon in gear
+                    is Pick.Subclass, is Pick.LearnedSpell, is Pick.Proficiency, is Pick.Expertise,
+                    is Pick.FightingStyle, is Pick.Variant,
+                    -> false
+                }
+            }
         }
         is CharacterClass.Choice.Variant -> ahead.picks.take(1)
         CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,

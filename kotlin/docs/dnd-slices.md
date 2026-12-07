@@ -2726,6 +2726,9 @@ After review (D20a to D23, review round; the other Mac's second review, items 9 
   reads "has no cost; give it a price in the stock", as TS's does.
 - Mutation: 3 mutants and a control (the control surviving), all killed: the gap keeping the reach, the shop's
   message, and the Short Rest policy never changing gear.
+- Rule 3 sweep: every `filterIsInstance`, `is` check and cast over a sealed type in the plugin's main code (passives,
+  modifiers, turn choices, answers, picks, events) is an exhaustive `when`; the policies find a kind of turn choice by
+  `ChoiceKind`. Behaviour unchanged, every test passing as before.
 
 Deviations (D20b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20b.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mutate-dnd-d20b-a.out` to `-e.out`):

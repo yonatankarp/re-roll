@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -58,8 +59,8 @@ internal fun Actor.armorClass(rulebook: Rulebook): Int {
     val character = character(rulebook)
     val own = character?.armorClass ?: statBlock(rulebook).stats().armorClass
     val modifiers = effects.mapNotNull { it.modifier }
-    val bases = modifiers.filterIsInstance<Modifier.ArmorClassBase>().mapNotNull { character?.armorClassUnarmored(it.base) }
-    val raised = modifiers.filterIsInstance<Modifier.ArmorClassBonus>().sumOf { it.bonus }
+    val bases = modifiers.mapNotNull { it.armorClassBase }.mapNotNull { character?.armorClassUnarmored(it) }
+    val raised = modifiers.sumOf { it.armorClassBonus }
     return (bases + own).max() + raised
 }
 
@@ -88,8 +89,8 @@ internal fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?
  */
 internal fun Actor.maxHp(rulebook: Rulebook): Int {
     val own = build?.maxHp ?: statBlock(rulebook).stats().maxHp
-    val raised = effects.filter { it.modifier is Modifier.MaxHpBonus }.distinctBy { it.source }
-        .mapNotNull { it.modifier }.filterIsInstance<Modifier.MaxHpBonus>().sumOf { it.bonus }
+    val raised = effects.filter { it.modifier?.maxHpBonus != null }.distinctBy { it.source }
+        .sumOf { it.modifier?.maxHpBonus ?: 0 }
     return own + raised
 }
 
@@ -99,7 +100,7 @@ internal fun Actor.maxHp(rulebook: Rulebook): Int {
  */
 internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
     val own = build?.let { character ->
-        DamageResponse.None.resisting(character.passives.filterIsInstance<Passive.Resistance>().map { it.type }.toSet())
+        DamageResponse.None.resisting(character.passives.mapNotNull { it.resisted }.toSet())
     } ?: statBlock(rulebook).damageResponse
     return if (has(Condition.Petrified)) own.resistingAll() else own
 }
@@ -132,3 +133,46 @@ internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<K
 
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
 internal fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
+
+/** The Armor Class this modifier sets as a base; null for any other modifier. */
+private val Modifier.armorClassBase: Int?
+    get() = when (this) {
+        is Modifier.ArmorClassBase -> base
+        is Modifier.Adds, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
+        Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        -> null
+    }
+
+/** What this modifier adds to Armor Class: 0 for any other modifier. */
+private val Modifier.armorClassBonus: Int
+    get() = when (this) {
+        is Modifier.ArmorClassBonus -> bonus
+        is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
+        Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        -> 0
+    }
+
+/** What this modifier adds to the Hit Point maximum; null for any other modifier. */
+private val Modifier.maxHpBonus: Int?
+    get() = when (this) {
+        is Modifier.MaxHpBonus -> bonus
+        is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.DamageAtTurnEnd,
+        Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        -> null
+    }
+
+/** The damage type this feature resists; null for any other feature. */
+private val Passive.resisted: DamageType?
+    get() = when (this) {
+        is Passive.Resistance -> type
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
+        is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
+        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> null
+    }

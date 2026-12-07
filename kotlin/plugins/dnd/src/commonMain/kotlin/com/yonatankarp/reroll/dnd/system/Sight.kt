@@ -70,8 +70,8 @@ internal fun DndState.lightAt(square: Square?): Light =
  */
 internal fun Actor.senses(rulebook: Rulebook): Senses {
     val build = build ?: return statBlock(rulebook).senses()
-    val darkvision = build.passives.filterIsInstance<Passive.Darkvision>()
-    return Senses(darkvision.maxOfOrNull { it.feet } ?: 0, 0, 0)
+    val darkvision = build.passives.mapNotNull { it.darkvisionFeet }
+    return Senses(darkvision.maxOrNull() ?: 0, 0, 0)
 }
 
 /** Where it stands in this fight: null out of one, or with no square. */
@@ -98,3 +98,16 @@ internal fun DndState.blindedTo(viewer: Actor, target: Actor, rulebook: Rulebook
 internal fun DndState.unseenInvisible(target: Actor, viewer: Actor, rulebook: Rulebook): Boolean =
     target.id != viewer.id && target.has(Condition.Invisible) &&
         !viewer.senses(rulebook).seesInvisibleAt(feetBetween(viewer, target))
+
+/** How far this feature lets it see in the dark; null for any other feature. */
+private val Passive.darkvisionFeet: Int?
+    get() = when (this) {
+        is Passive.Darkvision -> feet
+        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Resistance,
+        is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
+        is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
+        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        -> null
+    }

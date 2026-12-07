@@ -41,6 +41,18 @@ classDiagram
         +success: Boolean
         +total: Int
     }
+    class `ChoiceKind` {
+        <<enum>>
+        StandUp
+        Move
+        Dash
+        Hide
+        Dodge
+        Escape
+        Flee
+        PickUp
+        Other
+    }
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
         +options: List#lt;Option#gt;

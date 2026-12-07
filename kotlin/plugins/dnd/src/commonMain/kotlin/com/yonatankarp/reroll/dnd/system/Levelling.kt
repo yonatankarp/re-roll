@@ -45,7 +45,11 @@ internal fun DndState.partyAdvanced(rulebook: Rulebook, dice: Dice): Levelled {
     for (actor in actors.values) {
         val build = actor.build ?: continue
         val untaken = build.then(CharacterBuild.LevelEntry(build.lastClass, emptyList()))
-        if (actor.isDead || untaken is CharacterBuild.Result.Refused) continue
+        val refused = when (untaken) {
+            is CharacterBuild.Result.Built -> false
+            is CharacterBuild.Result.Refused -> true
+        }
+        if (actor.isDead || refused) continue
         if (actor.id == ActorId.PLAYER) {
             next += Next.Run(DndFrame.BuildStep(actor.id, emptyList()))
         } else {
