@@ -12,7 +12,6 @@ import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_COVER
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTED
 import com.yonatankarp.reroll.ui.fixtures.RUN_FOR_IT
-import com.yonatankarp.reroll.ui.fixtures.SAFE_ROAD_PAINTED
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TURN_HOME
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
@@ -30,7 +29,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class PlayHolderTest {
@@ -283,6 +281,58 @@ class PlayHolderTest {
     }
 
     @Test
+    fun `a choice that ends the adventure early is not put to the player while the game works on another`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        table.advanceUntilIdle()
+        val hillPath = holder.page().numbered.first { it.option == UP_THE_HILL }
+        val turnHome = holder.page().numbered.first { it.option == TURN_HOME }
+
+        // When
+        holder.choose(hillPath)
+        holder.choose(turnHome)
+        val actual = holder.screen.value.asking
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `a choice pressed on the page before is not taken on the page after`() {
+        // Given
+        val answers = WatchedAnswers()
+        val holder = aRunOnTheOldRoad(answers = answers)
+        table.advanceUntilIdle()
+        val turnHome = holder.page().numbered.first { it.option == TURN_HOME }
+        holder.chooseOption(UP_THE_HILL)
+        val expected = listOf(UP_THE_HILL) to null
+
+        // When
+        holder.choose(turnHome)
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first } to holder.screen.value.asking
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a new page puts away the choice being asked about`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        table.advanceUntilIdle()
+        holder.chooseOption(TURN_HOME)
+
+        // When
+        holder.playAgain()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.asking
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
     fun `playing again starts a new run with the same settings`() {
         // Given
         val starts = WatchedStarts()
@@ -306,15 +356,14 @@ class PlayHolderTest {
         // Given
         val gallery = Gallery()
         val holder = aRunOnTheOldRoad(gallery = gallery)
-        val expected = listOf(ROAD_PAINTED)
+        val expected = listOf(ROAD_PAINTED) to true
 
         // When
         table.advanceUntilIdle()
-        val actual = gallery.asked.map { it.first }
+        val actual = gallery.asked.map { it.first } to (holder.screen.value.picture != null)
 
         // Then
         assertEquals(expected, actual)
-        assertNotNull(holder.screen.value.picture)
     }
 
     @Test
@@ -323,17 +372,17 @@ class PlayHolderTest {
         val gallery = Gallery()
         val holder = aRunOnTheOldRoad(gallery = gallery)
         table.advanceUntilIdle()
-        val expected = listOf(ROAD_PAINTED, OLD_ROAD_COVER)
+        val expected = listOf(ROAD_PAINTED, OLD_ROAD_COVER) to true
 
         // When
         holder.chooseOption(UP_THE_HILL)
-        val actual = gallery.asked.map { it.first }
+        val actual = gallery.asked.map { it.first } to (holder.screen.value.picture != null)
 
         // Then
         assertEquals(expected, actual)
-        assertNotNull(holder.screen.value.picture)
     }
 
+    // The fight and the hollow beyond it have no painting of their own, so both show the adventure's cover.
     @Test
     fun `a painting already shown is not read again`() {
         // Given
@@ -341,12 +390,10 @@ class PlayHolderTest {
         val holder = aRunOnTheOldRoad(gallery = gallery)
         table.advanceUntilIdle()
         holder.chooseOption(UP_THE_HILL)
-        holder.chooseOption(LOOSE_AN_ARROW)
-        val expected = listOf(ROAD_PAINTED, OLD_ROAD_COVER, SAFE_ROAD_PAINTED, ROAD_PAINTED)
+        val expected = listOf(ROAD_PAINTED, OLD_ROAD_COVER)
 
         // When
-        holder.playAgain()
-        table.advanceUntilIdle()
+        holder.chooseOption(DUCK_INTO_THE_DITCH)
         val actual = gallery.asked.map { it.first }
 
         // Then

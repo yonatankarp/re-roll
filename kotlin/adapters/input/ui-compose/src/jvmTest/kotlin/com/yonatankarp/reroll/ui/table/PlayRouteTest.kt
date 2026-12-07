@@ -1,15 +1,19 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
@@ -24,6 +28,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_SAFE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -213,5 +218,24 @@ class PlayRouteTest {
         const val LARGEST_STEP = 4
 
         const val HILL_PATH = "Take the hill path"
+    }
+
+    @Test
+    fun `no number key picks a choice behind the about drawer`() = inADesktopWindow {
+        // Given
+        val answers = WatchedAnswers()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), answers = answers) }
+        beginTheOldRoad()
+        onNodeWithText(ABOUT).performClick()
+        waitForIdle()
+        val expected = emptyList<Option.Id>()
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        waitForIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
