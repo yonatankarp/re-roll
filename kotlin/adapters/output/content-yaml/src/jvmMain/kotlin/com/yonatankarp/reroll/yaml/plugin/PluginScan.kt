@@ -142,11 +142,15 @@ private fun listed(storage: Path, prefix: String): List<Listed> {
     return found.sortedBy { it.path }
 }
 
-/** The text of a file of a storage, or why there is none. */
+/** What a file of a storage holds, or why there is nothing to read. */
 internal sealed interface FileText {
     data object Missing : FileText
     class Failed(val reason: String) : FileText
-    class Read(val text: String) : FileText
+
+    /** The file's [bytes], read as they are; its [text] is them in UTF-8. */
+    class Read(val bytes: ByteArray) : FileText {
+        val text: String get() = String(bytes, Charsets.UTF_8)
+    }
 }
 
 // A file is read through a symlink only when what it leads to is inside the storage. A symlink that leads nowhere
@@ -155,7 +159,7 @@ internal fun fileText(storage: Path, path: String): FileText {
     val file = storage.resolve(path)
     return try {
         if (!file.toRealPath().startsWith(storage.toRealPath())) FileText.Failed("path escapes storage root: $path")
-        else FileText.Read(String(file.readBytes(), Charsets.UTF_8))
+        else FileText.Read(file.readBytes())
     } catch (_: NoSuchFileException) {
         FileText.Missing
     } catch (problem: FileSystemException) {
@@ -163,5 +167,14 @@ internal fun fileText(storage: Path, path: String): FileText {
         FileText.Failed("${problem.reason ?: "cannot be opened"}: $path")
     } catch (problem: IOException) {
         FileText.Failed(problem.message.orEmpty())
+    }
+}
+
+/** The YAML document a file of a storage holds, or null when there is none there or it cannot be read as one. */
+internal fun yamlAt(storage: Path, path: String): Yaml? = when (val read = fileText(storage, path)) {
+    FileText.Missing, is FileText.Failed -> null
+    is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
+        is YamlDocument.Read -> document.yaml
+        is YamlDocument.Unreadable -> null
     }
 }

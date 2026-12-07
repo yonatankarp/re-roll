@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.ExperimentalTestApi
-import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.WatchedListing
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -21,7 +21,7 @@ class ShelfRouteTest {
         // When
         setContent {
             SideEffect { drawing = Thread.currentThread().name }
-            ReRoll(listing)
+            TheGame(listing)
         }
         waitUntil { listing.askedOn.isNotEmpty() }
         val actual = drawing in listing.askedOn

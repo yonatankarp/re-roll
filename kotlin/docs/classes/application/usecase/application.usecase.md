@@ -36,14 +36,18 @@ classDiagram
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
+        +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
         ~view: SystemView#lt;S, F, R, V#gt;
     }
     class `ListAdventuresService` {
-        +invoke() List#lt;PluginId#gt;
+        +invoke() List#lt;AdventureCard#gt;
     }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored
+    }
+    class `ReadPictureService` {
+        +invoke(path: PicturePath) Picture
     }
     class `ReplayRunService` {
         <<object>>
@@ -52,15 +56,20 @@ classDiagram
     class `SaveRunService` {
         +invoke(session: Session, name: String) Saved
     }
+    class `SettingsForService` {
+        +invoke(adventure: PluginId) Offered
+    }
     class `StartRunService` {
         +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Started
     }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `ListAdventures` <|.. `ListAdventuresService`
     `LoadRun` <|.. `LoadRunService`
+    `ReadPicture` <|.. `ReadPictureService`
     `ReplayRun` <|.. `ReplayRunService`
     `SaveRun` <|.. `SaveRunService`
     `Session` <|.. `BoundSession`
+    `SettingsFor` <|.. `SettingsForService`
     `StartRun` <|.. `StartRunService`
     `Table` <|.. `BoundTable`
     `BoundSession` --> `BoundTable` : table

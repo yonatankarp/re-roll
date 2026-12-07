@@ -21,3 +21,15 @@ const val RE_ROLL = "Re-roll"
 
 /** A drawer's button that puts it away. */
 const val CLOSE = "Close"
+
+/** What the filter is called, read out and written in it while it is empty. */
+const val FILTER = "Filter adventures"
+
+/** The setup's way back to the shelf, by what it says, and by what it is read out as. */
+const val BACK = "Back"
+
+/** The setup's button that begins the run. */
+const val BEGIN = "Begin the adventure"
+
+/** What the setup of an adventure that cannot be played says. */
+const val CANNOT_BE_PLAYED = "This adventure can't be played: something in its files is wrong."

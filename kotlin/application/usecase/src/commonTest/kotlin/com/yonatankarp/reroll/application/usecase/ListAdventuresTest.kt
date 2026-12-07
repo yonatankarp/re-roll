@@ -1,39 +1,48 @@
 package com.yonatankarp.reroll.application.usecase
 
-import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
-import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
-import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
-import com.yonatankarp.reroll.application.fixtures.PARLOUR
-import com.yonatankarp.reroll.application.fixtures.Shelf
-import com.yonatankarp.reroll.application.fixtures.theLighthouse
-import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.fixtures.aShelfOfTitles
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ListAdventuresTest {
-    private val ready = Opened.Ready(theLighthouse())
-
     @Test
-    fun `the adventures are listed by id whatever order the shelf holds them in`() {
+    fun `the adventures are listed by title whatever order the shelf holds them in`() {
         // Given
-        val shelf = Shelf(LIGHTHOUSE to ready, GOBLIN_AMBUSH to ready, PARLOUR to ready, HAUNTED_HOUSE to ready)
-        val expected = listOf(GOBLIN_AMBUSH, HAUNTED_HOUSE, LIGHTHOUSE, PARLOUR)
+        val shelf = aShelfOfTitles(
+            "haunted-house" to "The House on Mere Lane",
+            "stray" to "Stray Keys",
+            "goblin-ambush" to "Ambush on the Old Road",
+        )
+        val expected = listOf("goblin-ambush", "stray", "haunted-house")
 
         // When
-        val actual = ListAdventuresService(shelf)()
+        val actual = ListAdventuresService(shelf)().map { it.id.value }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an adventure the shelf holds last is listed first when its id comes first`() {
+    fun `a title in capitals comes before one in small letters`() {
         // Given
-        val shelf = Shelf(PARLOUR to ready, LIGHTHOUSE to ready, HAUNTED_HOUSE to ready, GOBLIN_AMBUSH to ready)
-        val expected = listOf(GOBLIN_AMBUSH, HAUNTED_HOUSE, LIGHTHOUSE, PARLOUR)
+        val shelf = aShelfOfTitles("lower" to "alpha", "upper" to "Beta", "ranged" to "Ranged")
+        val expected = listOf("upper", "ranged", "lower")
 
         // When
-        val actual = ListAdventuresService(shelf)()
+        val actual = ListAdventuresService(shelf)().map { it.id.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `adventures of one title are listed by id`() {
+        // Given
+        val shelf = aShelfOfTitles("twin-b" to "Twin", "alpha" to "Zeal", "twin-a" to "Twin")
+        val expected = listOf("twin-a", "twin-b", "alpha")
+
+        // When
+        val actual = ListAdventuresService(shelf)().map { it.id.value }
 
         // Then
         assertEquals(expected, actual)
@@ -42,7 +51,7 @@ class ListAdventuresTest {
     @Test
     fun `listing the adventures reads the shelf once`() {
         // Given
-        val shelf = Shelf(LIGHTHOUSE to ready, PARLOUR to ready)
+        val shelf = aShelfOfTitles("lighthouse" to "The Lighthouse", "parlour" to "The Parlour")
         val expected = 1
 
         // When

@@ -17,6 +17,7 @@ class ContrastTest {
             "a hint on a panel" to (Palette.muted to Palette.panel),
             "a heading on the page" to (Palette.accent to Palette.parchment),
             "a heading on a panel" to (Palette.accent to Palette.panel),
+            "a heading on a pressed panel" to (Palette.accent to Palette.pressed),
             "a preferred button" to (Palette.accentInk to Palette.accent),
             "a preferred button pressed" to (Palette.accentInk to Palette.accentPressed),
             "the bar" to (Palette.leatherInk to Palette.leather),
@@ -32,7 +33,7 @@ class ContrastTest {
     }
 
     @Test
-    fun `every focus ring stands out from its button and the ground the button stands on at 3 to 1`() {
+    fun `every focus ring and chosen edge stands out from its control and the ground the control stands on at 3 to 1`() {
         // Given
         val rings = listOf(
             "the preferred button's ring on its red" to (ButtonLook.Filled.ring to ButtonLook.Filled.rest),
@@ -41,6 +42,9 @@ class ContrastTest {
             "a plain button's ring on the button" to (ButtonLook.Plain.ring to ButtonLook.Plain.rest),
             "a plain button's ring on the page" to (ButtonLook.Plain.ring to Palette.parchment),
             "a plain button's ring on a panel" to (ButtonLook.Plain.ring to Palette.panel),
+            "a card's ring on a chosen card" to (ButtonLook.Plain.ring to Palette.pressed),
+            "a chosen card's red edge on its card" to (Palette.accent to Palette.pressed),
+            "a chosen card's red edge on the page" to (Palette.accent to Palette.parchment),
             "a bar button's ring on the button" to (ButtonLook.Leather.ring to ButtonLook.Leather.rest),
             "a bar button's ring on the bar" to (ButtonLook.Leather.ring to Palette.leather),
         )

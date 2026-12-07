@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.usecase.LoadRunService
@@ -26,7 +27,7 @@ class SavedToFilesTest {
     private val root = Files.createTempDirectory("saves").toRealPath()
     private val store = FileSaveStore(root)
     private val shelf = object : ContentSource {
-        override fun adventures() = listOf(THE_RING)
+        override fun adventures() = listOf(AdventureCard(THE_RING, "The Ring", null, null, null))
 
         override fun open(adventure: PluginId) = Opened.Ready(ringTable)
     }

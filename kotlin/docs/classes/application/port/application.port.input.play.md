@@ -123,6 +123,7 @@ classDiagram
     class `Table` {
         <<interface>>
         +load(text: SavedText)* Loaded
+        +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
     }
     `Answered` <|.. `Answered.Next`

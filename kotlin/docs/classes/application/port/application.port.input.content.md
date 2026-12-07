@@ -6,9 +6,49 @@ The classes of `com.yonatankarp.reroll.application.port.input.content`, in `appl
 
 ```mermaid
 classDiagram
+    class `AdventureCard` {
+        <<data>>
+        +blurb: String?
+        +cover: PicturePath?
+        +id: PluginId
+        +levels: String?
+        +title: String
+    }
     class `ListAdventures` {
         <<interface>>
-        +invoke()* List#lt;PluginId#gt;
+        +invoke()* List#lt;AdventureCard#gt;
+    }
+    class `Offered` {
+        <<sealed interface>>
+    }
+    class `Offered.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `Offered.Settings` {
+        +settings: List#lt;SystemSetting#gt;
+    }
+    class `Picture` {
+        <<sealed interface>>
+    }
+    class `Picture.Found` {
+        +bytes: ByteArray
+    }
+    class `Picture.Missing` {
+        <<data object>>
+    }
+    class `PicturePath` {
+        <<value>>
+        +of(value: String)$ PicturePath
+        +parse(value: String)$ PicturePath?
+        +value: String
+    }
+    class `ReadPicture` {
+        <<interface>>
+        +invoke(path: PicturePath)* Picture
+    }
+    class `SettingsFor` {
+        <<interface>>
+        +invoke(adventure: PluginId)* Offered
     }
     class `StartRun` {
         <<interface>>
@@ -23,6 +63,11 @@ classDiagram
     class `Started.Refused` {
         +issues: List#lt;Issue#gt;
     }
+    `Offered` <|.. `Offered.Refused`
+    `Offered` <|.. `Offered.Settings`
+    `Picture` <|.. `Picture.Found`
+    `Picture` <|.. `Picture.Missing`
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
+    `AdventureCard` --> `PicturePath` : cover
 ```

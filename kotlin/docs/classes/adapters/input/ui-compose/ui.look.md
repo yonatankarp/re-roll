@@ -48,9 +48,11 @@ classDiagram
     class `Sizes` {
         <<object>>
         +apart: Dp
-        +card: Dp
+        +banner: Dp
         +cardLift: Dp
         +column: Dp
+        +coverHeight: Dp
+        +coverWidth: Dp
         +drawer: Dp
         +drawerLift: Dp
         +fingertip: Dp
@@ -59,8 +61,9 @@ classDiagram
         +near: Dp
         +page: Dp
         +ring: Dp
-        +row: Dp
         +rule: Dp
         +sheetFoot: Dp
+        +thumbHeight: Dp
+        +thumbWidth: Dp
     }
 ```

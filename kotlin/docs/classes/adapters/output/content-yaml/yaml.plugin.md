@@ -11,6 +11,7 @@ classDiagram
         +findings: List#lt;Catalog.Finding#gt;
         +installed: List#lt;PluginManifest#gt;
         ~plugin(id: PluginId) Catalog.Plugin?
+        ~plugins: List#lt;Catalog.Plugin#gt;
     }
     class `Catalog.Finding` {
         <<sealed interface>>
@@ -105,6 +106,7 @@ classDiagram
         <<data object>>
     }
     class `FileText.Read` {
+        +bytes: ByteArray
         +text: String
     }
     class `Flaw` {
@@ -421,7 +423,7 @@ classDiagram
     `Catalog.Finding.Malformed` --> `Flaw` : flaw
     `Catalog.Plugin` --> `KindFolder` : folder
     `Catalog` *-- `Catalog.Finding` : findings
-    `Catalog` *-- `Catalog.Plugin` : met
+    `Catalog` *-- `Catalog.Plugin` : met, plugins
     `Decoded.Read` --> `NotPlayedYet` : notPlayed
     `Decoded.Refused` --> `Flaw` : flaws
     `Flaw` --> `Problem` : problem

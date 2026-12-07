@@ -41,7 +41,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
-            // The real ListAdventures over a fake ContentSource. Main code reads the ports alone.
+            // The real use cases over fake ports: ContentSource, PictureSource. Main code reads the ports alone.
             implementation(project(":application:usecase"))
             implementation(compose.desktop.currentOs)
             implementation(libs.compose.ui.test)
@@ -56,7 +56,15 @@ compose.resources {
     packageOfResClass = "com.yonatankarp.reroll.ui.look.resources"
 }
 
-tasks.withType<Test> { useJUnitPlatform() }
+// The shipped adventures' covers, which the tests draw as a picture source would read them.
+val repository: File = rootDir.parentFile
+val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/$it/assets/cover.webp" }
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+    systemProperty("reroll.repository", repository.path)
+    inputs.files(covers.map(repository::resolve))
+}
 
 // The Android compile check runs with every check, though Android has no tests of its own.
 tasks.named("check") { dependsOn("compileAndroidMain") }

@@ -19,6 +19,9 @@ class Catalog internal constructor(
     val adventures: List<PluginId>
         get() = met.distinctBy { it.manifest.id }.filter { it.folder == KindFolder.Adventures }.map { it.manifest.id }
 
+    /** The first copy met of each plugin, the one a run reads, in the order met. */
+    internal val plugins: List<Plugin> get() = met.distinctBy { it.manifest.id }
+
     /** The first copy met of the plugin [id], the one a run reads, or null when none was. */
     internal fun plugin(id: PluginId): Plugin? = met.firstOrNull { it.manifest.id == id }
 

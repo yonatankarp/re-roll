@@ -23,11 +23,11 @@ private const val PREFIX = "--seed-prefix="
 
 /**
  * The random bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>]`: [runs] runs of every adventure
- * [listAdventures] lists, or of the one named, each adventure's runs from seeds numbered after the prefix from 0
- * (`bot` when none is named, or an empty one), each started by the [StartRun] that [startRun] gives for that prefix,
- * answered through [answerDecision] and played again through [replayRun]. Of each adventure it tells how many runs
- * stopped in each scene, the defeats, the scenes no run entered and the failures, and the first five failures with
- * their seed and inputs on the error stream.
+ * [listAdventures] lists, in the order it lists them (by title), or of the one named, each adventure's runs from
+ * seeds numbered after the prefix from 0 (`bot` when none is named, or an empty one), each started by the [StartRun]
+ * that [startRun] gives for that prefix, answered through [answerDecision] and played again through [replayRun]. Of
+ * each adventure it tells how many runs stopped in each scene, the defeats, the scenes no run entered and the
+ * failures, and the first five failures with their seed and inputs on the error stream.
  */
 class BotCommandLine(
     private val listAdventures: ListAdventures,
@@ -49,7 +49,7 @@ class BotCommandLine(
         val runs = words.getOrNull(0)?.let { runsWritten(it) ?: return refusedRuns(it, err) } ?: RUNS
         val prefix = flags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.ifEmpty { null } ?: "bot"
         var code = 0
-        for (adventure in listAdventures().filter { words.size < 2 || it.value == words[1] }) {
+        for (adventure in listAdventures().map { it.id }.filter { words.size < 2 || it.value == words[1] }) {
             val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT)
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)

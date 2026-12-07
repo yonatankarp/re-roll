@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.run
 
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
@@ -14,11 +15,14 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
+import com.yonatankarp.reroll.yaml.adventure.cardOf
+import com.yonatankarp.reroll.yaml.art.covers
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.plugin.checkRoots
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
+import com.yonatankarp.reroll.yaml.plugin.yamlAt
 import java.nio.file.Path
 
 /**
@@ -44,7 +48,18 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
         checkRoots(roots)
     }
 
-    override fun adventures(): List<PluginId> = scanPlugins(storage, roots).adventures
+    /**
+     * The card of each adventure there is to play, from its `adventure.yaml` and its cover, the first a plugin's art
+     * index names, in the order the scan met them. The plugins are scanned once for all of them.
+     */
+    override fun adventures(): List<AdventureCard> {
+        val catalog = scanPlugins(storage, roots)
+        val covers = covers(storage, catalog)
+        return catalog.adventures.map { id ->
+            val root = requireNotNull(catalog.plugin(id)) { "The adventure $id is not in the catalog" }.root
+            cardOf(id, yamlAt(storage, "$root/adventure.yaml"), covers[id.value])
+        }
+    }
 
     override fun open(adventure: PluginId): Opened = tables[adventure]?.let(Opened::Ready) ?: read(adventure)
 

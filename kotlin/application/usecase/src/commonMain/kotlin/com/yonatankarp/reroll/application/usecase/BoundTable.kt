@@ -49,6 +49,8 @@ class BoundTable<
     internal val saves: SaveFormat<S, F, R, E, V>,
     internal val view: SystemView<S, F, R, V>,
 ) : Table {
+    override val settings: List<SystemSetting> get() = game.settings
+
     override fun start(seed: Seed, settings: Map<SystemSetting.Id, Option.Id>): Session {
         val start = Input.Start(settings)
         val turn = game.start(seed, start)

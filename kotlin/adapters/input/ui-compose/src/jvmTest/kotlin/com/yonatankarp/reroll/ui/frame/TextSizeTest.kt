@@ -13,7 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.height
-import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
@@ -31,7 +31,7 @@ class TextSizeTest {
     @Test
     fun `the steps up from the book's own size give the five text sizes up to the largest`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
         val regular = headingHeight()
         val expected = listOf(100, 115, 130, 150, 175)
@@ -51,7 +51,7 @@ class TextSizeTest {
     @Test
     fun `a step down after a step up brings the text back to its size`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
         val expected = headingHeight()
 
@@ -68,7 +68,7 @@ class TextSizeTest {
     @Test
     fun `at the book's own size a step down leaves the text as it is`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
         val expected = headingHeight()
 
@@ -84,7 +84,7 @@ class TextSizeTest {
     @Test
     fun `at the largest size a step up leaves the text as it is`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
         settled()
         val expected = headingHeight()
@@ -101,7 +101,7 @@ class TextSizeTest {
     @Test
     fun `at the book's own size the step down is said to be unavailable`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = true
 
         // When
@@ -114,7 +114,7 @@ class TextSizeTest {
     @Test
     fun `at the largest size the step up is said to be unavailable`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = true
 
         // When
@@ -131,7 +131,7 @@ class TextSizeTest {
         var system by mutableFloatStateOf(1f)
         setContent {
             val window = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(window.density, system)) { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+            CompositionLocalProvider(LocalDensity provides Density(window.density, system)) { TheGame(aShelfOf(THE_OLD_ROAD)) }
         }
         settled()
         val expected = headingHeight() * SYSTEM_SCALE
@@ -148,7 +148,7 @@ class TextSizeTest {
     @Test
     fun `opening about keeps the text at the size the player chose`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(LARGER).performClick()
         settled()
         val expected = headingHeight()

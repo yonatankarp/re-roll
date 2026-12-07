@@ -40,11 +40,20 @@ object Sizes {
     /** How wide a drawer is beside the page. */
     val drawer = 360.dp
 
-    /** A card's height on a phone, where it is a row. */
-    val row = 72.dp
+    /** A cover's width on a card side by side, a book standing on the shelf. */
+    val coverWidth = 120.dp
 
-    /** A card's height side by side. */
-    val card = 160.dp
+    /** A cover's height on a card side by side. */
+    val coverHeight = 180.dp
+
+    /** A cover's width on a phone, where a card is a row. */
+    val thumbWidth = 80.dp
+
+    /** A cover's height on a phone. */
+    val thumbHeight = 120.dp
+
+    /** The height of the cover across the top of the setup screen. */
+    val banner = 180.dp
 
     /** How far a card stands off the page. */
     val cardLift = 2.dp

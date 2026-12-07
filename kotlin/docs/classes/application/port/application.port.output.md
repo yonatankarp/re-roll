@@ -8,7 +8,7 @@ The classes of `com.yonatankarp.reroll.application.port.output`, in `application
 classDiagram
     class `ContentSource` {
         <<interface>>
-        +adventures()* List#lt;PluginId#gt;
+        +adventures()* List#lt;AdventureCard#gt;
         +open(adventure: PluginId)* Opened
     }
     class `Opened` {
@@ -19,6 +19,10 @@ classDiagram
     }
     class `Opened.Refused` {
         +issues: List#lt;Issue#gt;
+    }
+    class `PictureSource` {
+        <<interface>>
+        +read(path: PicturePath)* Picture
     }
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>

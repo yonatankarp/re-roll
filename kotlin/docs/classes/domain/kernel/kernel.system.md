@@ -56,7 +56,10 @@ classDiagram
     }
     class `SystemSetting` {
         value Id(value: String)
+        +default: Option.Id
         +id: SystemSetting.Id
+        +label: String
+        +options: List#lt;Option#gt;
         +resolve(chosen: Option.Id?) Option.Id
     }
     class `SystemState` {

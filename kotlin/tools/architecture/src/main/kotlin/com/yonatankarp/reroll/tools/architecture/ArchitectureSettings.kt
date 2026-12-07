@@ -1,5 +1,16 @@
 package com.yonatankarp.reroll.tools.architecture
 
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.content.Offered
+import com.yonatankarp.reroll.application.port.input.content.Picture
+import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.content.ReadPicture
+import com.yonatankarp.reroll.application.port.input.content.SettingsFor
+import com.yonatankarp.reroll.application.port.output.PictureSource
+import com.yonatankarp.reroll.application.usecase.ReadPictureService
+import com.yonatankarp.reroll.application.usecase.SettingsForService
+import com.yonatankarp.reroll.yaml.art.FilePictureSource
+import com.yonatankarp.reroll.yaml.run.YamlContentSource
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
@@ -179,6 +190,15 @@ val architectureSettings = Settings(
                 Loaded::class, SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, Saved::class,
                 LoadRun::class, LoadRunService::class, Restored::class, SystemView::class, Line::class,
                 ChoiceGroup::class, Sheet::class,
+            ),
+        ),
+        View(
+            "content",
+            listOf(
+                ContentSource::class, ListAdventures::class, ListAdventuresService::class, AdventureCard::class,
+                PicturePath::class, SettingsFor::class, SettingsForService::class, Offered::class, Table::class,
+                ReadPicture::class, ReadPictureService::class, Picture::class, PictureSource::class,
+                YamlContentSource::class, FilePictureSource::class,
             ),
         ),
         View(

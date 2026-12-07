@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
-import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.RE_ROLL
@@ -27,7 +27,7 @@ class TopBarTest {
     @Test
     fun `on a phone at the largest text the game's name keeps to one line`() = onAPhone {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
@@ -54,7 +54,7 @@ class TopBarTest {
     @Test
     fun `on a phone at the largest text every control of the bar is inside the window`() = onAPhone {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = emptyList<String>()
 
         // When
@@ -85,7 +85,7 @@ class TopBarTest {
     private fun pageTopAtTheLargestText(window: (DesktopComposeUiTest.() -> Unit) -> Unit): Float {
         var top = Float.NaN
         window {
-            setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+            setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
             atTheLargestText()
             top = onNodeWithText(CHOOSE_AN_ADVENTURE).getUnclippedBoundsInRoot().top.value
         }

@@ -1,11 +1,17 @@
 package com.yonatankarp.reroll.ui.shelf
 
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
+import com.yonatankarp.reroll.ui.fixtures.THE_MILL
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_TOWER
+import com.yonatankarp.reroll.ui.fixtures.THE_WELL
 import com.yonatankarp.reroll.ui.fixtures.WatchedListing
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.theGallery
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -17,29 +23,30 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ShelfHolderTest {
+    private val table = TestScope()
+    private val worker = StandardTestDispatcher(table.testScheduler)
+
     @Test
     fun `the shelf is listing until the adventures have been listed`() {
         // Given
-        val table = TestScope()
         val expected = ShelfScreen.Listing
 
         // When
-        val actual = ShelfHolder(aShelfOf(THE_OLD_ROAD), table, StandardTestDispatcher(table.testScheduler)).screen.value
+        val actual = ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(), table, worker).screen.value
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the shelf shows the adventures in the order the game lists them`() {
+    fun `the shelf shows the adventures in the order the game lists them by title`() {
         // Given
-        val table = TestScope()
-        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, THE_LIGHTHOUSE, MERE_LANE), table, StandardTestDispatcher(table.testScheduler))
-        val expected = ShelfScreen.Listed(listOf(MERE_LANE, THE_LIGHTHOUSE, THE_OLD_ROAD).map(PluginId::of))
+        val holder = ShelfHolder(aShelfOf(THE_LIGHTHOUSE, MERE_LANE, THE_OLD_ROAD), theGallery(), table, worker)
+        val expected = listOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE).map(::cardOf)
 
         // When
         table.advanceUntilIdle()
-        val actual = holder.screen.value
+        val actual = holder.screen.value.adventures
 
         // Then
         assertEquals(expected, actual)
@@ -48,8 +55,7 @@ class ShelfHolderTest {
     @Test
     fun `a bookcase with no adventures gives an empty shelf`() {
         // Given
-        val table = TestScope()
-        val holder = ShelfHolder(aShelfOf(), table, StandardTestDispatcher(table.testScheduler))
+        val holder = ShelfHolder(aShelfOf(), theGallery(), table, worker)
         val expected = ShelfScreen.Listed(emptyList())
 
         // When
@@ -63,9 +69,8 @@ class ShelfHolderTest {
     @Test
     fun `the adventures are listed once however often the shelf is read`() {
         // Given
-        val table = TestScope()
         val listing = WatchedListing(THE_OLD_ROAD)
-        val holder = ShelfHolder(listing, table, StandardTestDispatcher(table.testScheduler))
+        val holder = ShelfHolder(listing, theGallery(), table, worker)
         val expected = 1
 
         // When
@@ -78,22 +83,104 @@ class ShelfHolderTest {
     }
 
     @Test
-    fun `the adventures are listed on the worker, off the thread that draws`() {
+    fun `the adventures and their covers are read on the worker off the thread that draws`() {
         // Given
         val listing = WatchedListing(THE_OLD_ROAD)
-        val expected = listOf(WORKER)
+        val gallery = Gallery()
+        val expected = listOf(WORKER, WORKER)
 
         // When
         Executors.newSingleThreadExecutor { Thread(it, WORKER) }.asCoroutineDispatcher().use { worker ->
             runBlocking {
-                ShelfHolder(listing, this, worker).screen.first { it is ShelfScreen.Listed }
+                ShelfHolder(listing, theGallery(gallery), this, worker).screen.first { it.adventures.isNotEmpty() }
             }
         }
-        val actual = listing.askedOn
+        val actual = listing.askedOn + gallery.asked.map { (_, thread) -> thread }
 
         // Then
         assertEquals(expected, actual)
     }
+
+    // The old road's and Mere Lane's covers are pictures; the tower's bytes are none, the well's are not there, and
+    // the lighthouse names no cover.
+    @Test
+    fun `once listed each adventure whose cover is a picture shows it`() {
+        // Given
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, THE_TOWER, THE_WELL, MERE_LANE, THE_LIGHTHOUSE), theGallery(), table, worker)
+        val expected = setOf(THE_OLD_ROAD, MERE_LANE).map(PluginId::of).toSet()
+
+        // When
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.covers.keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each cover is read once from where its card says it is`() {
+        // Given
+        val gallery = Gallery()
+        ShelfHolder(aShelfOf(THE_OLD_ROAD, THE_LIGHTHOUSE, THE_WELL), theGallery(gallery), table, worker)
+        val expected = listOf(THE_OLD_ROAD, THE_WELL).map { cardOf(it).cover }
+
+        // When
+        table.advanceUntilIdle()
+        val actual = gallery.asked.map { (path) -> path }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the filter keeps what the player typed and the shelf shows what it matches`() {
+        // Given
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, THE_MILL, MERE_LANE), theGallery(), table, worker)
+        table.advanceUntilIdle()
+        val expected = "mill " to listOf(cardOf(THE_MILL))
+
+        // When
+        holder.filter("mill ")
+        val actual = holder.screen.value.filtered
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a filter typed while the shelf is listing changes nothing`() {
+        // Given
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(), table, worker)
+        val expected = ShelfScreen.Listing
+
+        // When
+        holder.filter("mill")
+        val actual = holder.screen.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The adventures the shelf shows, none while it is listing. */
+    private val ShelfScreen.adventures
+        get() = when (this) {
+            ShelfScreen.Listing -> emptyList()
+            is ShelfScreen.Listed -> adventures
+        }
+
+    /** What the filter holds and the adventures it shows, nothing while the shelf is listing. */
+    private val ShelfScreen.filtered
+        get() = when (this) {
+            ShelfScreen.Listing -> "" to emptyList()
+            is ShelfScreen.Listed -> filter to shown
+        }
+
+    /** The covers the shelf has read, none while it is listing. */
+    private val ShelfScreen.covers
+        get() = when (this) {
+            ShelfScreen.Listing -> emptyMap()
+            is ShelfScreen.Listed -> covers
+        }
 
     private companion object {
         const val WORKER = "the shelf's worker"

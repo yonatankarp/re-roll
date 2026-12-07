@@ -63,4 +63,31 @@ class RefusedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `settings refused keep their issues when the callers list changes`() {
+        // Given
+        val issues = mutableListOf(unknownScene)
+        val refused = Offered.Refused(issues)
+        val expected = listOf(unknownScene)
+
+        // When
+        issues += missingPlugin
+        val actual = refused.issues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `settings cannot be refused for nothing`() {
+        // Given
+        val expected = "An adventure is refused for something"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Offered.Refused(emptyList()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

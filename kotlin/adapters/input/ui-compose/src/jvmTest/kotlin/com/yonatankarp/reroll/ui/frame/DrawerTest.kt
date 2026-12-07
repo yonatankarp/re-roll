@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
-import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.CLOSE
@@ -35,7 +35,7 @@ class DrawerTest {
     @Test
     fun `about opens a drawer with the fonts' credit`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
@@ -50,7 +50,7 @@ class DrawerTest {
     @Test
     fun `on a desktop the drawer opens at the right`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = true
 
         // When
@@ -65,7 +65,7 @@ class DrawerTest {
     @Test
     fun `on a desktop the drawer leaves the page's heading in view beside it`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = true
 
         // When
@@ -80,7 +80,7 @@ class DrawerTest {
     @Test
     fun `on a phone the drawer is a sheet that comes up from below`() = onAPhone {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val lowerHalf = 860.dp / 2
         val expected = true
 
@@ -96,7 +96,7 @@ class DrawerTest {
     @Test
     fun `close puts the drawer away`() = inADesktopWindow {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(ABOUT).performClick()
         settled()
         val expected = 0
@@ -131,7 +131,7 @@ class DrawerTest {
     @Test
     fun `close puts the sheet away on a phone`() = onAPhone {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(ABOUT).performClick()
         settled()
         val expected = 0
@@ -166,7 +166,7 @@ class DrawerTest {
     @Test
     fun `a tap above the sheet puts it away on a phone`() = onAPhone {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(ABOUT).performClick()
         settled()
         val expected = 0
@@ -183,7 +183,7 @@ class DrawerTest {
     @Test
     fun `on a phone the keyboard's first step in the sheet reaches its close and enter puts the sheet away`() = onAPhone {
         // Given
-        setContent { ReRoll(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(ABOUT).performClick()
         settled()
         val expected = 0
