@@ -213,6 +213,28 @@ class StepTowardTest {
     }
 
     @Test
+    fun `a thrower counts the whole walk from a square in reach behind total cover, and steps where it has a line`() {
+        // Given
+        val fight = anArena(
+            aGoblin(statBlock = testMonster("thrower")) to Square(10, 2),
+            thePlayer(SRD_FIGHTER) to Square(5, 11),
+            terrain = groundWith(
+                walls = squaresOfRow(9, 2, 8) + squaresOfRow(10, 9, 15),
+                difficult = setOf(Square(6, 13)),
+                half = setOf(Square(9, 6), Square(13, 5)),
+                threeQuarters = setOf(Square(1, 3)),
+            ),
+        )
+        val expected = squareAnswer(Square(6, 4))
+
+        // When
+        val actual = fight.policyMove()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin crosses a row of difficult terrain to stop off it`() {
         // Given
         val fight = aPikeGoblinGoingFor(Square(5, 4), ground = groundWith(difficult = squaresOfRow(2, 0, 10)))

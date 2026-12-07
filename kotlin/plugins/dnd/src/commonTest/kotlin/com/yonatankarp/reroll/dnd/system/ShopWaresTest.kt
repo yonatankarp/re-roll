@@ -147,7 +147,7 @@ class ShopWaresTest {
         // Given
         val shop = Shop(TAM, listOf(Shop.Stock(SrdItems.ringOfProtection)))
         val run = aRunAs(SRD_FIGHTER).withGold(gold(3))
-        val expected = "srd52:item/ring-of-protection has no cost: give it a price in the stock"
+        val expected = "srd52:item/ring-of-protection has no cost; give it a price in the stock"
 
         // When
         val actual = assertFailsWith<IllegalStateException> { run.shownWares(shop) }.message

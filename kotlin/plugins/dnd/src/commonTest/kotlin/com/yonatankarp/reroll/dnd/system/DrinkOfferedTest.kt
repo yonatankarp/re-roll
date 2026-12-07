@@ -93,7 +93,7 @@ class DrinkOfferedTest {
     }
 
     @Test
-    fun `with the Bonus Action spent no potion is offered`() {
+    fun `with the bonus action spent no potion is offered`() {
         // Given
         val skirmish = aSkirmish(aHero(SRD_FIGHTER, POTIONS) { it.copy(hp = 4, budget = BONUS_ACTION_SPENT) })
         val expected = listOf(

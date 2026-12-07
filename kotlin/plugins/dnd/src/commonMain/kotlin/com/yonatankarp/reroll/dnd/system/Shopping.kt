@@ -62,7 +62,7 @@ private fun offers(step: DndFrame.ShopStep, state: DndState, rulebook: Rulebook)
     val buys = shop.stock.mapNotNull { stock ->
         val item = rulebook.itemNamed(stock.item)
         val price = checkNotNull(shop.priceOf(stock, item)) {
-            "${stock.item} has no cost: give it a price in the stock"
+            "${stock.item} has no cost; give it a price in the stock"
         }
         val left = stock.quantity?.let { quantity -> quantity - sold.count { it == stock.item } }
         ShopChoice.Offer(stock.item, item.name, price).takeIf { (left == null || left > 0) && price <= state.gold }

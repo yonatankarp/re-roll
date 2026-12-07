@@ -19,7 +19,7 @@ private fun chosenAfterFinding(pregen: Pregen, vararg items: ContentId): Option.
 
 class GearPolicyTest {
     @Test
-    fun `armour that raises the Armor Class is put on`() {
+    fun `armour that raises the armor class is put on`() {
         // Given
         val expected = equip(SrdItems.plateArmor)
 
@@ -31,7 +31,7 @@ class GearPolicyTest {
     }
 
     @Test
-    fun `light armour that raises the rogue's Armor Class is put on`() {
+    fun `light armour that raises the rogue's armor class is put on`() {
         // Given
         val expected = equip(SrdItems.studdedLeatherArmor)
 
@@ -43,7 +43,7 @@ class GearPolicyTest {
     }
 
     @Test
-    fun `armour that lowers the Armor Class is left in the pack`() {
+    fun `armour that lowers the armor class is left in the pack`() {
         // Given
         val expected = CARRY_ON
 

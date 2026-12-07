@@ -15,22 +15,8 @@ internal fun gearPolicy(choice: GearChoice, state: DndState, rulebook: Rulebook)
     return better?.option?.id ?: choice.options.last().id
 }
 
-/**
- * What the policy does in a Short Rest: spends a Hit Die while it may, then changes gear when some change makes the
- * character better, and otherwise finishes resting.
- */
-internal fun shortRestPolicy(choice: ShortRestChoice, state: DndState, rulebook: Rulebook): Option.Id {
-    val player = state.actors.getValue(ActorId.PLAYER)
-    return when {
-        choice.die != null -> ShortRestChoice.SPEND
-        choice.gear && player.changes(rulebook, found = null).any { player.isBetterFor(it, rulebook) } ->
-            ShortRestChoice.CHANGE_GEAR.id
-        else -> ShortRestChoice.FINISH.id
-    }
-}
-
 /** Whether [change] raises the Armor Class, or keeps it and raises the best weapon's hit; taking off never does. */
-private fun Actor.isBetterFor(change: GearChoice.Change, rulebook: Rulebook): Boolean = when (change) {
+internal fun Actor.isBetterFor(change: GearChoice.Change, rulebook: Rulebook): Boolean = when (change) {
     is GearChoice.Change.Stow -> false
     is GearChoice.Change.Equip -> {
         val after = copy(inventory = Actor.Inventory(inventory.items, stowedAfterEquipping(change.item, rulebook)))

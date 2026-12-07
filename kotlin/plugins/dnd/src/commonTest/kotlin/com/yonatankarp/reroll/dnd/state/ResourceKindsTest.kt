@@ -59,7 +59,7 @@ class ResourceKindsTest {
     }
 
     @Test
-    fun `a long rest gives back every Hit Die and spell slot, and keeps a feature's uses spent`() {
+    fun `a long rest gives back every hit die and spell slot, and keeps a feature's uses spent`() {
         // Given
         val before = spent(HIT_DICE to 2, FIRST_LEVEL_SLOT to 2, resource("slot:3") to 1, SECOND_WIND to 1)
         val expected = spent(SECOND_WIND to 1)

@@ -104,7 +104,10 @@ val DndState.player: Actor get() = actors.getValue(ActorId.PLAYER)
 
 /** The same run with the player changed as [change] says. */
 fun DndState.withPlayer(change: (Actor) -> Actor): DndState =
-    DndState(actors.values.map { if (it.id == ActorId.PLAYER) change(it) else it }, gold, difficulty, combat)
+    DndState(
+        actors.values.map { if (it.id == ActorId.PLAYER) change(it) else it }, gold, difficulty, combat,
+        shopBought, sinceLongRest, surprise, revealed, xp,
+    )
 
 val PERCEPTION_TO_SPOT_THE_AMBUSH = DndCheck.OfSkill(Skill.Perception, Dc.of(12))
 val ATHLETICS_TO_FORCE_THE_DOOR = DndCheck.OfSkill(Skill.Athletics, Dc.of(13))

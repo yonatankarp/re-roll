@@ -22,7 +22,7 @@ private val POTION_USED = Occurrence.Own(DndEvent.ItemUsed(PLAYER, SrdItems.poti
 
 class DrinkInFightTest {
     @Test
-    fun `drinking spends the Bonus Action, heals, and uses up the potion`() {
+    fun `drinking spends the bonus action, heals, and uses up the potion`() {
         // Given
         val skirmish = aSkirmish(aHero(SRD_FIGHTER, POTIONS) { it.copy(hp = 4) })
         val expected = listOf(BONUS_ACTION_USED, Occurrence.Own(DndEvent.Healed(PLAYER, 7)), POTION_USED)

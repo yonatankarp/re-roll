@@ -47,7 +47,7 @@ class FinishRestTest {
     }
 
     @Test
-    fun `a long rest gives back Hit Dice and slots, a human's Heroic Inspiration, and eight hours pass`() {
+    fun `a long rest gives back hit dice and slots, a human's heroic inspiration, and eight hours pass`() {
         // Given
         val expected = listOf(
             Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)))),
