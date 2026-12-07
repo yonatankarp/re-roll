@@ -14,7 +14,7 @@ class ShelfScreenTest {
     private val six = listOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE, THE_FERRY, THE_MILL, THE_ORCHARD).map(::cardOf)
 
     // A title matches when it holds what is typed, in any case, without the spaces around it; nothing typed, or only
-    // spaces, matches every title.
+    // spaces, matches every title. A word of a blurb alone, the old road's pines, matches nothing.
     @Test
     fun `the shelf shows the adventures whose title holds what the filter wants`() {
         // Given
@@ -27,6 +27,7 @@ class ShelfScreenTest {
             "the l" to listOf(THE_LIGHTHOUSE, THE_FERRY),
             "rd's s" to listOf(THE_ORCHARD),
             "mere  lane" to emptyList(),
+            "pines" to emptyList(),
             "no such adventure" to emptyList(),
         )
 

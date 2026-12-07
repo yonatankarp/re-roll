@@ -21,6 +21,8 @@ class CoverIndexTest {
             """[{"file": "c.png", "cover": ["tale"]}, {"file": "d.png", "face": {"x": "1", "y": 1, "size": 1}}]""" to null,
             """[{"file": "c.png", "cover": ["tale"]}, {"file": "d.png", "face": null}]""" to null,
             """[{"file": "c.png", "cover": ["tale"]}, {"file": "d.png", "items": null}]""" to null,
+            """[{"file": "c.png", "cover": ["tale"]}, {"file": "d.png", "treasure": [1]}]""" to null,
+            """[{"file": "c.png", "cover": ["tale"]}, {"file": "d.png", "chapter": [1]}]""" to null,
             """[{"file": "c.png", "cover": ["tale"]}, {"cover": ["tale"]}]""" to null,
             """[{"file": "c.png", "cover": ["tale"]}, 3]""" to null,
             """[{"file": 3, "cover": ["tale"]}]""" to null,

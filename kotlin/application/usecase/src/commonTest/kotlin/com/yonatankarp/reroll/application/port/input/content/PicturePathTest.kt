@@ -6,9 +6,10 @@ import kotlin.test.assertFailsWith
 
 class PicturePathTest {
     // Each kind of picture, its extension in any case, then each way a path could lead out of the storage or name no
-    // picture: a bad part first, in the middle and last.
+    // picture: a bad part first, in the middle and last. A control character, the NUL that ends a name to some systems
+    // or any other, names no file.
     @Test
-    fun `a path is a pictures when it names a picture inside the storage`() {
+    fun `a path is a pictures path when it names a picture inside the storage`() {
         // Given
         val expected = mapOf(
             "plugins/adventures/goblin-ambush/assets/cover.webp" to true,
@@ -34,6 +35,10 @@ class PicturePathTest {
             "a\\b.png" to false,
             "C:/a/b.png" to false,
             "a/c:b.png" to false,
+            "a\u0000/b.png" to false,
+            "a/b\tc/d.png" to false,
+            "a/b.png\u0000.png" to false,
+            "a/b\u007f.png" to false,
         )
 
         // When

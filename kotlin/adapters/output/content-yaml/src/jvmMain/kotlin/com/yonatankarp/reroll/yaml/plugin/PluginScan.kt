@@ -2,7 +2,10 @@ package com.yonatankarp.reroll.yaml.plugin
 
 import com.yonatankarp.reroll.yaml.plugin.Catalog.Finding
 import java.io.IOException
+import java.nio.channels.Channels
+import java.nio.channels.FileChannel
 import java.nio.file.FileSystemException
+import java.nio.file.InvalidPathException
 import java.nio.file.NoSuchFileException
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
@@ -11,7 +14,6 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.isSymbolicLink
 import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.readBytes
 
 private const val MANIFEST = "plugin.yaml"
 
@@ -153,21 +155,33 @@ internal sealed interface FileText {
     }
 }
 
-// A file is read through a symlink only when what it leads to is inside the storage. A symlink that leads nowhere
-// is no file; one that leads back to itself cannot be read.
-internal fun fileText(storage: Path, path: String): FileText {
-    val file = storage.resolve(path)
-    return try {
-        if (!file.toRealPath().startsWith(storage.toRealPath())) FileText.Failed("path escapes storage root: $path")
-        else FileText.Read(file.readBytes())
-    } catch (_: NoSuchFileException) {
-        FileText.Missing
-    } catch (problem: FileSystemException) {
-        // The library's message names the file by its whole path on this machine; the storage's path is enough.
-        FileText.Failed("${problem.reason ?: "cannot be opened"}: $path")
-    } catch (problem: IOException) {
-        FileText.Failed(problem.message.orEmpty())
+/** The most bytes a file of a storage may hold to be read: room for any picture or YAML file of the content. */
+internal const val MOST_BYTES_READ = 16 * 1024 * 1024
+
+// A file is read through a symlink only when what it leads to is inside the storage, and it is read at the real path
+// that was checked, so a link changed after the check is not followed. A symlink that leads nowhere is no file; one
+// that leads back to itself cannot be read. A path the file system cannot name (a NUL in it) names no file. A file
+// larger than the most read is refused before it is read, and one that grows past it while read is refused too.
+internal fun fileText(storage: Path, path: String): FileText = try {
+    val real = storage.resolve(path).toRealPath()
+    if (!real.startsWith(storage.toRealPath())) {
+        FileText.Failed("path escapes storage root: $path")
+    } else {
+        FileChannel.open(real, NOFOLLOW_LINKS).use { file ->
+            val bytes = if (file.size() > MOST_BYTES_READ) null
+            else Channels.newInputStream(file).readNBytes(MOST_BYTES_READ + 1).takeIf { it.size <= MOST_BYTES_READ }
+            if (bytes == null) FileText.Failed("larger than $MOST_BYTES_READ bytes: $path") else FileText.Read(bytes)
+        }
     }
+} catch (_: InvalidPathException) {
+    FileText.Missing
+} catch (_: NoSuchFileException) {
+    FileText.Missing
+} catch (problem: FileSystemException) {
+    // The library's message names the file by its whole path on this machine; the storage's path is enough.
+    FileText.Failed("${problem.reason ?: "cannot be opened"}: $path")
+} catch (problem: IOException) {
+    FileText.Failed(problem.message.orEmpty())
 }
 
 /** The YAML document a file of a storage holds, or null when there is none there or it cannot be read as one. */

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -46,6 +47,22 @@ class ShelfTest {
 
         // When
         val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The leather plate drawn where there is no cover shows the title again; the card a screen reader reads, its parts
+    // merged, holds the title once.
+    @Test
+    fun `a card without a cover gives its title to a screen reader once`() = inADesktopWindow {
+        // Given
+        setContent { aShelf(aShelfHolding(THE_LIGHTHOUSE)) }
+        val expected = 1
+
+        // When
+        val read = onNodeWithText(titleOf(THE_LIGHTHOUSE)).fetchSemanticsNode().config[SemanticsProperties.Text]
+        val actual = read.count { it.text == titleOf(THE_LIGHTHOUSE) }
 
         // Then
         assertEquals(expected, actual)

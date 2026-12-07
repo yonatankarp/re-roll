@@ -89,7 +89,7 @@ class AdventureCardsTest {
         assertEquals(expected, actual)
     }
 
-    // The old menu shows a blank title as a card with no name; a card here always has one, so it is the id.
+    // A card always has a name, so a blank title is the id.
     @Test
     fun `a blank title is the id and a blank blurb or levels are none`() {
         // Given

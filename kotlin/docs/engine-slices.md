@@ -10459,7 +10459,8 @@ fight beginning and ending, a foe falling, nothing for a chance for the director
 luck there is to spend, shows the hero's luck on a sheet, and calls the hero dead below no luck. Played: the goblin
 ambush from bot-4 (`0`, `takeTime`, `spendLuck`, `0`) and the haunted house from bot-3 (`0`, `0`, `0`). The usecase
 tests' `Chronicle` words d6 the same way, so `SessionLinesTest` and `SessionShownTest` expect the oracle's lines,
-groups, sheets and deaths. d6's own view is checked against the black-box goldens (no words, `details` `{}`, `party`
+groups, sheets and deaths. The hound's sheet and the `SplitCost` groups in `SessionShownTest` take their expected
+values from the test views (`Chronicle` and `SplitCost`), not from the oracle. d6's own view is checked against the black-box goldens (no words, `details` `{}`, `party`
 `[]`, `playerDied` false).
 
 ### Tests
@@ -10581,7 +10582,8 @@ data class AdventureCard(val id: PluginId, val title: String, val blurb: String?
     // title not blank; blurb and levels null or not blank
 @JvmInline value class PicturePath private constructor(val value: String) {
     companion object { fun parse(value: String): PicturePath?; fun of(value: String): PicturePath }
-}   // a relative path, no empty, `.` or `..` part, no `\` or `:`, ending .png, .jpg, .jpeg, .webp or .gif in any case
+}   // a relative path, no empty, `.` or `..` part, no `\`, `:` or control character, ending .png, .jpg, .jpeg, .webp
+    // or .gif in any case
 sealed interface Picture {
     class Found(bytes: ByteArray) : Picture { val bytes: ByteArray }   // copied in and out
     data object Missing : Picture
@@ -10590,16 +10592,16 @@ sealed interface Offered {
     class Settings(settings: List<SystemSetting>) : Offered { val settings: List<SystemSetting> }   // copied
     class Refused(issues: List<Issue>) : Offered { val issues: List<Issue> }                        // copied, not empty
 }
-fun interface ListAdventures { operator fun invoke(): List<AdventureCard> }   // was List<PluginId>; sorted by title
-fun interface SettingsFor { operator fun invoke(adventure: PluginId): Offered }
-fun interface ReadPicture { operator fun invoke(path: PicturePath): Picture }
+interface ListAdventures { operator fun invoke(): List<AdventureCard> }   // was List<PluginId>; sorted by title
+interface SettingsFor { operator fun invoke(adventure: PluginId): Offered }
+interface ReadPicture { operator fun invoke(path: PicturePath): Picture }
 
 // application.port.input.play
 interface Table { /* … as before */ val settings: List<SystemSetting> }
 
 // application/port: application.port.output
 interface ContentSource { fun adventures(): List<AdventureCard> /* was List<PluginId> */; fun open(adventure: PluginId): Opened }
-fun interface PictureSource { fun read(path: PicturePath): Picture }
+interface PictureSource { fun read(path: PicturePath): Picture }
 
 // application.usecase
 class ListAdventuresService(content: ContentSource)   // by title, letter by letter as written, then by id
@@ -10621,6 +10623,8 @@ internal fun cardOf(id: PluginId, info: Yaml?, cover: PicturePath?): AdventureCa
 internal val Catalog.plugins: List<Plugin>       // every plugin met, once each, in scan order
 internal fun yamlAt(storage: Path, path: String): Yaml?
 internal data class FileText.Read(val bytes: ByteArray) { val text: String }   // held the text before
+internal const val MOST_BYTES_READ = 16 * 1024 * 1024   // yaml.plugin: the most a file may hold to be read (fix round)
+internal fun fileText(storage: Path, path: String): FileText   // reads the checked real path; NUL is Missing; capped
 ```
 
 Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `parse`, `of`), `Picture`,
@@ -10630,7 +10634,8 @@ Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `
 `SettingsForService` and `ReadPictureService` (new); `BoundTable.settings` (new); `Game.settings` (new);
 `SystemSetting.label`, `options` and `default` (public, were private); `YamlContentSource.adventures` (cards);
 `FilePictureSource`, `coversIn`, `covers` (new, `yaml.art`); `cardOf` (new, `yaml.adventure`); `Catalog.plugins`,
-`yamlAt` (new) and `FileText.Read`'s bytes (`yaml.plugin`); the bot's command line taking the cards' ids, in
+`yamlAt` (new), `FileText.Read`'s bytes, `MOST_BYTES_READ` (new in the fix round) and `fileText`'s reading
+(`yaml.plugin`); the bot's command line taking the cards' ids, in
 `ListAdventures`' order.
 
 ### Decisions
@@ -10644,21 +10649,40 @@ Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `
   same file still refuses a broken adventure when it is opened.
 - **Recorded differences from the old menu.** A blank title is the id (the old menu drew an empty title, which
   `AdventureCard` refuses); a blank blurb or levels is none. Adventures of one title are listed by id (the old
-  comparator never returned 0, so their order was the sort's). A cover's file name with a `:` is refused by
-  `PicturePath` (the old one let it through). The sort is case-sensitive, capitals first, as the old `<` was.
-- **Covers come from the art index, as before.** Each scanned plugin's `assets/index.json`, rules before adventures
+  comparator never returned 0, so their order was the sort's). A cover's file name with a `:` or a control character
+  is refused by `PicturePath` (the old one let it through; a NUL made the read throw). The sort is case-sensitive,
+  capitals first, as the old `<` was. A file of more than 16 MiB (`MOST_BYTES_READ`, one constant beside `fileText`)
+  is not read, whether a picture, an art index, an `adventure.yaml`, a manifest or a story's file; the old storage read
+  any size, so a huge file could exhaust the memory. The largest shipped file, the SRD's monsters, is under 1 MiB, and
+  the YAML reader already refuses a document past about 3 million code points.
+- **Art indexes are read as YAML, so more of them give covers** (a recorded difference). The old game parsed
+  `assets/index.json` as strict JSON, so an index with unquoted keys or values, a byte order mark, a `#` comment,
+  single quotes, or written as a YAML block list gave no covers; here each of those gives its covers, since every
+  JSON text is also YAML and the YAML reader is the adapter's one reader. The validator's probe rows (`lenient` in
+  `vprobe/old.json` and `new.json`) show the five. Kept on purpose: an author's index that a YAML tool wrote still
+  works, and nothing that gave covers before stops.
+- **Covers come from the plugins' art indexes.** Each scanned plugin's `assets/index.json`, rules before adventures
   and then by path (the scan's order); the first picture an entry tags `cover` for a plugin keeps it. An entry counts
   only with a bare file name and a picture's extension. An index any entry of which does not read as an entry (a
   `file` of text; a `monster` of text; `subjects`, `cover`, `chapter`, `items`, `treasure` lists of text; a `face` of
-  three numbers) gives no covers at all, as the old schema dropped it; so does one that is no JSON. No new content
-  key.
+  three numbers) gives no covers at all, as the old schema dropped it; so does one that cannot be read as YAML (see
+  the difference above). No new content key.
+- **Book art is not read (owed, deliberate).** The old game read the books' indexes first, every
+  `books/assets/<book>/index.json`, a later book's cover replacing an earlier one's, and then the plugins' indexes,
+  which only filled covers no book pictured. Here only the plugins' indexes are read: no book content is wired yet, and
+  the books model (the SRD plus bring-your-own books) is still to be built. Whoever wires book content adds the books'
+  tier in front of `covers`, last book winning, plugins filling the gaps, and its tests.
 - **Settings through the opened table**, not a new `ContentSource` member: `SettingsFor` opens the adventure as
   `StartRun` does and reads `Table.settings`, which `BoundTable` takes from its `Game`'s system. `Table` rather than
   `Opened.Ready`, since the content adapter's tests have the one fake table (`LaidTable`). A refused adventure offers
   its issues; the setup screen says it cannot be played and leaves the notices to U4.
 - **Pictures are read through the storage's escape check.** `FilePictureSource` reads through `fileText`, which
   refuses a path whose real path leaves the content folder (a symlink out) and reports a folder or an unreadable file
-  as failed; all three are `Missing`. `PicturePath` refuses `..` and absolute-looking parts before that.
+  as failed; all three are `Missing`. `PicturePath` refuses `..`, absolute-looking parts and control characters
+  before that. Since the fix round `fileText` opens the real path it checked (with no link followed), so a link
+  swapped in between the check and the read is not followed; a name the file system cannot take (a NUL) is `Missing`,
+  never thrown; and a file over `MOST_BYTES_READ` is failed before it is read, or while it is read if it grows. No
+  test races the check and the read: nothing makes the swap happen between them on demand.
 - **The bot plays in `ListAdventures`' order**, now by title; the old bot sorted ids. For the shipped and d6 packs the
   two orders are the same, so its test, "played in the order listed", keeps its meaning; with books they may differ.
 - **Levels are shown only where an adventure declares them**; no shipped or d6 adventure does.
@@ -10688,9 +10712,11 @@ differences above.
 - `AdventureCardsTest` (`content-yaml`, 5): the shipped adventures' titles, blurbs and covers and no levels; the d6
   packs by title alone; the lax table of `adventure.yaml`s from the oracle; a blank title, blurb and levels; covers
   across plugins, the first claim keeping it.
-- `CoverIndexTest` (1, a table of 21 indexes from the oracle).
+- `CoverIndexTest` (1, a table of 23 indexes from the oracle).
 - `FilePictureSourceTest` (5): the bytes; missing; a symlink out of the storage missing; one inside read; a folder
   missing.
+- `FileTextTest` (`yaml.plugin`, 4, fix round): a NUL path is no file; a file of exactly `MOST_BYTES_READ` bytes read
+  whole; one byte more refused by its storage path; three GiB refused (sparse files).
 - `SourceRootsTest`, `OpenTablesTest`, `SavedToFilesTest`, the bot's `Shelf`: read the cards' ids; the bot's tests
   unchanged in meaning.
 - `ArchitectureSettings` names the new types in a "content" view (`architecture.md` 5.9).
@@ -10706,8 +10732,9 @@ differences above.
 - `ContentSource.adventures()` gives `AdventureCard`s; a fake `ContentSource` in a D&D test gives cards (`AdventureCard(id,
   title, null, null, null)` is enough).
 - `FileText.Read` holds bytes; read `text` for a file's text.
-- Book adventures' covers come from their `assets/index.json` as for the shipped ones; a book whose index has one
-  bad entry loses all its covers, as before.
+- Book art is not read yet (Decisions, "Book art is not read"): the old game's books tier, every
+  `books/assets/<book>/index.json` before the plugins', is owed to whoever wires book content. A plugin index with
+  one bad entry loses all its covers, as the old schema did.
 
 ### Mutation round
 
@@ -10723,3 +10750,35 @@ others, nothing chosen at first, a refusal offering no settings, Begin sending t
 stacked. Two lived: filtering forgetting the covers read, and the setup's route losing the blurb on the way;
 `ShelfHolderTest`'s `filtering keeps the covers already read` and `SetupRouteTest`'s `the setup opened from the shelf
 shows the adventure's levels and blurb` now kill them.
+
+### Validator round
+
+The validator failed U1 at `d2541cf`; its probes are in `/private/tmp/claude-501/s/881077021664/scratchpad/vprobe/`.
+Fixed:
+
+- **A NUL in a picture's path threw** (`nul.txt`, `security.txt`): `PicturePath` refuses a control character in any
+  part; `fileText` resolves the path inside its `try` and takes a name the file system refuses as `Missing`; the UI's
+  `bitmap` reads the picture inside its `runCatching`, so a read that throws leaves the shelf's card or the setup
+  without a cover instead of ending the holder's work.
+- **A huge file was read whole** (`security.txt`: 3 GiB and 1 GiB sparse files ran out of memory): `fileText` refuses
+  a file over `MOST_BYTES_READ` (16 MiB) before reading, and reads at most one byte past it.
+- **The check and the read named different files**: `fileText` now reads the real path it checked.
+- **Docs**: the book art tier and the YAML leniency of art indexes recorded as differences; "as before" and "no JSON"
+  corrected; the ports written as `interface`, as the code has them.
+- **Four mutants lived and are killed**: an entry's `treasure` and `chapter` lists not checked (`CoverIndexTest`'s two
+  new rows, the oracle's `null` for `[1]` in each); the filter also matching the blurb (`ShelfScreenTest`'s "pines"
+  row, a word of the old road's blurb and of no title); the leather plate read out (`ShelfTest`'s `a card without a
+  cover gives its title to a screen reader once`, counting the title in the card's merged text).
+
+Mutants of the fix (`/private/tmp/claude-501/s/881077021664/scratchpad/u1fix/mutants.py`, results in `mutants.out`),
+each alone against its module's tests, a kill naming a failing test: the four above; `PicturePath` allowing control
+characters (`PicturePathTest`); the `InvalidPathException` catch removed (`FileTextTest`'s NUL test); `bitmap`
+reading outside `runCatching` (`BitmapTest` and `ShelfHolderTest`'s `a cover whose reading fails leaves its card
+without one and the others shown`); no cap at all (`FileTextTest`'s one-byte-over and three-GiB tests); the read
+bound or the size check off by one (`FileTextTest`'s exactly-the-most test). Two live and are equivalent: the size
+check alone removed, or the read bound alone removed, since either guard refuses an oversized file by itself; the
+check saves reading 16 MiB of a huge file, the bound covers a file that grows while read.
+
+Not fixed, as the brief asked: `Picture.Found` still copies its bytes in and out (rule 2 and `PictureTest` keep the
+picture immutable; the cap bounds what is copied). The validator's other survivors, a backslash in an index's file
+name and a card's minimum height, were not in the brief. The UI's owed items are in `ui-slices.md`'s "U1 in detail".

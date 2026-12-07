@@ -14,6 +14,7 @@ const val THE_MILL = "the-mill"
 const val THE_ORCHARD = "the-orchard"
 const val THE_TOWER = "the-tower"
 const val THE_WELL = "the-well"
+const val THE_BRIDGE = "the-bridge"
 
 /** Where the shipped adventures' covers are, which the tests' gallery holds. */
 val OLD_ROAD_COVER = PicturePath.of("plugins/adventures/goblin-ambush/assets/cover.webp")
@@ -24,6 +25,9 @@ val TORN_COVER = PicturePath.of("plugins/adventures/the-tower/assets/cover.png")
 
 /** A cover the gallery has nothing at. */
 val LOST_COVER = PicturePath.of("plugins/adventures/the-well/assets/cover.png")
+
+/** A cover the gallery fails to read, throwing. */
+val JAMMED_COVER = PicturePath.of("plugins/adventures/the-bridge/assets/cover.png")
 
 /** The cards of the tests' adventures, by id: two with the shipped covers, and the rest with levels or without. */
 private val CARDS = listOf(
@@ -43,6 +47,7 @@ private val CARDS = listOf(
     AdventureCard(PluginId.of(THE_ORCHARD), "The Orchard's Secret", null, null, null),
     AdventureCard(PluginId.of(THE_TOWER), "A Tower of Glass", null, null, TORN_COVER),
     AdventureCard(PluginId.of(THE_WELL), "Down the Old Well", null, null, LOST_COVER),
+    AdventureCard(PluginId.of(THE_BRIDGE), "The Broken Bridge", null, null, JAMMED_COVER),
 ).associateBy { it.id.value }
 
 /** The card of the tests' adventure [id]. */

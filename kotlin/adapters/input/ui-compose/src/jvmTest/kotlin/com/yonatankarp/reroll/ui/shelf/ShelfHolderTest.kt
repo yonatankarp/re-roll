@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.shelf
 
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.Gallery
+import com.yonatankarp.reroll.ui.fixtures.THE_BRIDGE
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
@@ -108,6 +109,20 @@ class ShelfHolderTest {
         // Given
         val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, THE_TOWER, THE_WELL, MERE_LANE, THE_LIGHTHOUSE), theGallery(), table, worker)
         val expected = setOf(THE_OLD_ROAD, MERE_LANE).map(PluginId::of).toSet()
+
+        // When
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.covers.keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cover whose reading fails leaves its card without one and the others shown`() {
+        // Given
+        val holder = ShelfHolder(aShelfOf(THE_BRIDGE, THE_OLD_ROAD), theGallery(), table, worker)
+        val expected = setOf(PluginId.of(THE_OLD_ROAD))
 
         // When
         table.advanceUntilIdle()

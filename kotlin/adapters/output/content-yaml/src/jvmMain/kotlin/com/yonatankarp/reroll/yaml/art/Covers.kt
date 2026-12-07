@@ -10,7 +10,8 @@ private const val ART_INDEX = "assets/index.json"
 /**
  * The cover of each plugin, by its id, from the art indexes of [catalog]'s plugins in [storage]: each plugin's own
  * `assets/index.json`, in the order the scan met them, rules before adventures. The first picture an index names as a
- * plugin's cover keeps it, and only a picture is a cover. JSON is YAML, so the index is read as YAML.
+ * plugin's cover keeps it, and only a picture is a cover. The index is read as YAML, which takes every JSON index and
+ * also one written in YAML's own looser ways.
  */
 internal fun covers(storage: Path, catalog: Catalog): Map<String, PicturePath> {
     val found = linkedMapOf<String, PicturePath>()

@@ -1025,8 +1025,8 @@ Built on `claude/kotlin-rewrite` (`e36fc88`). The engine side, `ListAdventures`'
 and `PictureSource`, is `engine-slices.md` section 43.
 
 **The shelf** (`ui.shelf`). `ShelfHolder` lists the adventures once on its worker, publishes them, then reads their
-covers through `ReadPicture` on the worker and decodes each into an `ImageBitmap` (`Pictures.kt`; a missing cover or
-bytes that are no picture leave the card without one). `ShelfScreen.Listed` holds the cards, the covers read so far
+covers through `ReadPicture` on the worker and decodes each into an `ImageBitmap` (`Pictures.kt`; a missing cover,
+bytes that are no picture, or a read that fails, even by throwing, leave the card without one). `ShelfScreen.Listed` holds the cards, the covers read so far
 and the filter typed. Each card (`BookCard`, new in `ui.look`: a panel at least a fingertip tall that darkens when
 pressed and wears the plain button's ring when focused) holds the cover, then the title, "Levels …" where the
 adventure declares them, and the blurb. Without a cover a leather plate shows the title; it is hidden from screen
@@ -1049,7 +1049,8 @@ return to the shelf.
 - A card puts its cover beside the title and blurb, not above the title alone, so a phone shows them in a column of
   rows; the blurb is on the card (today it is on the setup only). Levels show where declared.
 - The filter appears only past five adventures (decision 6's plan); today it is always there. It has no clear button.
-- No "Shipped (2)" heading (U0's difference stands).
+- No "Shipped (2)" heading (U0's difference stands), so the order changes too: today's menu groups the adventures
+  by source, shipped first, each group by title; here they are one list by title, `ListAdventures`' order.
 - The setup screen is shown even when the system has no settings (U1's scope); today the menu skips it. Its way back
   is a Back button on the page, not "Menu" in the bar.
 - An option shows its label only: an option's words (today's "Your party takes a third of the damage…") and the
@@ -1062,12 +1063,16 @@ the settings it is given or refuse; `Gallery`, a `PictureSource` holding the shi
 picture, noting the thread it is read on; `TheGame`, the game over the real use cases, with `PACE` and `OMENS`,
 two settings of a made-up rule system; `WatchedSettings`):
 
-- `ShelfHolderTest` (10): listing until listed; the order the game lists them, by title; empty; listed once; the
+- `ShelfHolderTest` (11): listing until listed; the order the game lists them, by title; empty; listed once; the
   adventures and covers read on the worker; once listed each cover that is a picture shown (a missing or broken one
-  left out); each cover read once from its card's path; the filter kept and what it matches shown; filtering keeps the
+  left out); a cover whose reading throws left out and the others shown (fix round); each cover read once from its
+  card's path; the filter kept and what it matches shown; filtering keeps the
   covers read; a filter typed while listing changes nothing.
-- `ShelfScreenTest` (2): a filter only past a handful; matching in any case without the spaces around it.
-- `ShelfTest` (14): a card's title, levels and blurb; no levels where none are named; its cover once read; empty and
+- `ShelfScreenTest` (2): a filter only past a handful; matching in any case without the spaces around it, and never
+  a word of a blurb alone.
+- `BitmapTest` (1, fix round): a cover whose reading throws is no picture to draw.
+- `ShelfTest` (15): a card's title, levels and blurb; a card without a cover gives a screen reader its title once
+  (the plate hidden, fix round); no levels where none are named; its cover once read; empty and
   listing; no filter for a handful, a filter past it; typing sends it up; only the matching cards; the message when
   none matches; picking a card sends it up; a phone's column, a tablet's two, a desktop's three.
 - `SetupHolderTest` (10): opening until offered; each setting at its default; no settings; refused; asked for the
@@ -1094,7 +1099,15 @@ two settings of a made-up rule system; `WatchedSettings`):
 settings).
 
 **Mutants** (with the engine's, section 43): of the UI's twelve, ten were killed at once; filtering forgetting the
-covers and the route losing the blurb lived and are killed by the two tests named there.
+covers and the route losing the blurb lived and are killed by the two tests named there. The validator's round found
+two more alive, the filter matching the blurb and the plate read out, now killed (section 43, "Validator round").
+
+**Owed** (seen in the validator's look at the pictures; each changes a screenshot, so it waits for a round that
+retakes them):
+
+- On a tablet, cards in one row can differ in height, and a card taller than its cover shows a strip of panel under
+  the cover.
+- On a phone the leather plate's title can break inside a word ("Lighthouse" split across lines) in its 80dp width.
 
 ### U2. The game screen: a d6 adventure in a window
 
