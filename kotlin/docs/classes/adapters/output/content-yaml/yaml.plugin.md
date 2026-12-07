@@ -11,6 +11,7 @@ classDiagram
         +findings: List#lt;Catalog.Finding#gt;
         +installed: List#lt;PluginManifest#gt;
         ~plugin(id: PluginId) Catalog.Plugin?
+        ~plugins: List#lt;Catalog.Plugin#gt;
     }
     class `Catalog.Finding` {
         <<sealed interface>>
@@ -82,12 +83,14 @@ classDiagram
         +files: List#lt;String#gt;
         +folder: KindFolder
         +manifest: PluginManifest
+        +precedence: List#lt;PluginId#gt;?
         +root: String
     }
     class `Decoded`~out T~ {
         <<sealed interface>>
     }
     class `Decoded.Read`~out T~ {
+        +notPlayed: List#lt;NotPlayedYet#gt;
         +value: T
     }
     class `Decoded.Refused` {
@@ -103,6 +106,7 @@ classDiagram
         <<data object>>
     }
     class `FileText.Read` {
+        +bytes: ByteArray
         +text: String
     }
     class `Flaw` {
@@ -138,9 +142,16 @@ classDiagram
     class `ManifestRead.Written` {
         +kind: Kind
         +manifest: PluginManifest
+        +precedence: List#lt;PluginId#gt;?
     }
     class `ManifestReader` {
         +read(yaml: Yaml) ManifestRead
+    }
+    class `NotPlayedYet` {
+        <<data>>
+        +at: String
+        +piece: String
+        ~within(place: String) NotPlayedYet
     }
     class `Problem` {
         <<sealed interface>>
@@ -412,7 +423,8 @@ classDiagram
     `Catalog.Finding.Malformed` --> `Flaw` : flaw
     `Catalog.Plugin` --> `KindFolder` : folder
     `Catalog` *-- `Catalog.Finding` : findings
-    `Catalog` *-- `Catalog.Plugin` : met
+    `Catalog` *-- `Catalog.Plugin` : met, plugins
+    `Decoded.Read` --> `NotPlayedYet` : notPlayed
     `Decoded.Refused` --> `Flaw` : flaws
     `Flaw` --> `Problem` : problem
     `KindFolder` --> `Kind` : kind

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.story.state.EndReason
@@ -38,3 +39,9 @@ internal fun aCostScreen(foe: String) = Screen(
     ROAD, emptyList(), "d6:cost:roadside:$foe", ActorId.PLAYER, COST,
     listOf(choice("spendLuck", "Spend your luck"), choice("takeTime", "Take your time")), null,
 )
+
+/** A line telling of a scene that reads as [text]. */
+internal fun scene(text: String) = Line(Line.Kind.Scene, text)
+
+/** A line of what happened, in the rule system's words, [text]. */
+internal fun said(text: String) = Line(Line.Kind.Event, text)

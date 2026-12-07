@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -35,9 +38,10 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A session at [table], typed by its classes: the [log] of what the player put in with what each brought about, the
- * [state] the run stands at, the decision [waiting] there, and what the last input [told]. Only its table and itself
- * make one, each from a run as it was played or taken up again from its save, so its parts always agree. No list it
- * is handed is copied: each is made for it, or is the log a save already keeps as its own.
+ * [state] the run stands at, the decision [waiting] there, and the [lines] the last input told. Only its table and
+ * itself make one, each from a run as it was played or taken up again from its save, so its parts always agree. No
+ * list it is handed is copied: each is made for it, or is the log a save already keeps as its own. What the rule
+ * system shows of it is asked of the table's view as it is read.
  */
 @ConsistentCopyVisibility
 internal data class BoundSession<
@@ -55,7 +59,7 @@ internal data class BoundSession<
     private val log: List<LogEntry<S, F, R, E, V>>,
     private val state: GameState<S, F, R, E>,
     private val waiting: Pending<F, R>?,
-    override val told: List<String>,
+    override val lines: List<Line>,
 ) : Session {
     private val game: Game<S, C, N, F, E, P, V, R> get() = table.game
 
@@ -80,6 +84,14 @@ internal data class BoundSession<
 
     override val scenes: List<Scene.Id> get() = game.sceneIds
 
+    override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
+
+    override val choices: List<ChoiceGroup> get() = waiting?.let { table.view.choices(it, state.system) }.orEmpty()
+
+    override val party: List<Sheet> get() = table.view.party(state.system)
+
+    override val playerDied: Boolean get() = table.view.playerDied(state.system)
+
     override fun answer(option: Option.Id): Answered {
         val decision = pending ?: return Answered.Refused(Step.Refused.NothingWaiting)
         val answer = Input.Answer(decision.id, option)
@@ -87,7 +99,7 @@ internal data class BoundSession<
             is Step.Taken -> Answered.Next(
                 BoundSession(
                     table, seed, log + LogEntry(answer, step.turn.events), step.turn.state, step.turn.pending,
-                    game.told(state, step.turn.events),
+                    table.lines(game.told(state, step.turn.events)),
                 ),
             )
             is Step.Refused -> Answered.Refused(step)
@@ -99,7 +111,7 @@ internal data class BoundSession<
         is PlayedAgain.Played -> Replayed.Again(
             BoundSession(
                 table, seed, replay.log, replay.state, game.pending(replay.state),
-                game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events),
+                table.lines(game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events)),
             ),
         )
         is PlayedAgain.Refused -> Replayed.Refused(replay.reason)

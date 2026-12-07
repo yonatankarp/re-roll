@@ -1,6 +1,12 @@
 package com.yonatankarp.reroll.tools.architecture
 
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
+import com.yonatankarp.reroll.application.port.input.content.Offered
+import com.yonatankarp.reroll.application.port.input.content.Picture
+import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.content.ReadPicture
+import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
@@ -17,17 +23,24 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
 import com.yonatankarp.reroll.application.port.input.save.Saved
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.port.output.PictureSource
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.application.port.output.SeedSource
+import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
+import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
+import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.blackbox.BlackBox
 import com.yonatankarp.reroll.blackbox.Command
@@ -65,6 +78,7 @@ import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Replayed
 import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.log.Save
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
@@ -94,6 +108,8 @@ import com.yonatankarp.reroll.story.scene.Rules
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.Variant
+import com.yonatankarp.reroll.yaml.art.FilePictureSource
+import com.yonatankarp.reroll.yaml.run.YamlContentSource
 import kotlin.reflect.KVisibility
 
 /** The settings docs/ is generated with. Change them here, never in a generated page. */
@@ -118,6 +134,7 @@ val architectureSettings = Settings(
         "adapters/output/dnd-files" to "The D&D rule system's files and saves",
         "adapters/input/bot" to "The random bot",
         "adapters/input/blackbox" to "The black box: a case's commands played",
+        "adapters/input/ui-compose" to "The Compose UI: the look, the frame and the screens",
         "app/headless" to "The headless game: d6 wired, the bot's command line",
         "plugins/dnd" to "The D&D 5.5e rule system",
         "fixtures/system-d6" to "The d6 rule system for tests",
@@ -133,6 +150,8 @@ val architectureSettings = Settings(
         Regex("""entries: EnumEntries<.*>"""),
         Regex("""values\(\): Array<.*>"""),
         Regex("""valueOf\(value: String\): .*"""),
+        // What the serialization plugin writes for a @Serializable class, such as a UI route.
+        Regex("""serializer\(\): KSerializer<.*>"""),
     ),
     hiddenVisibilities = setOf(KVisibility.PRIVATE),
     foldValueClasses = true,
@@ -159,7 +178,7 @@ val architectureSettings = Settings(
             listOf(
                 Game::class, GameState::class, Stacked::class, RunEvent::class, Happened::class, Seed::class,
                 Turn::class, Pending::class, Input::class, Step::class, LogEntry::class, Save::class, Replayed::class,
-                Resumption::class,
+                Resumption::class, Telling::class,
             ),
         ),
         View(
@@ -170,7 +189,17 @@ val architectureSettings = Settings(
                 StartRunService::class, Started::class, AnswerDecision::class, AnswerDecisionService::class,
                 ReplayRun::class, ReplayRunService::class, SessionReplayed::class, SavedText::class, SaveFormat::class,
                 Loaded::class, SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, Saved::class,
-                LoadRun::class, LoadRunService::class, Restored::class,
+                LoadRun::class, LoadRunService::class, Restored::class, SystemView::class, Line::class,
+                ChoiceGroup::class, Sheet::class,
+            ),
+        ),
+        View(
+            "content",
+            listOf(
+                ContentSource::class, ListAdventures::class, ListAdventuresService::class, AdventureCard::class,
+                PicturePath::class, SettingsFor::class, SettingsForService::class, Offered::class, Table::class,
+                ReadPicture::class, ReadPictureService::class, Picture::class, PictureSource::class,
+                YamlContentSource::class, FilePictureSource::class,
             ),
         ),
         View(

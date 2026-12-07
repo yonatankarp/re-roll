@@ -7,7 +7,7 @@ The classes of `com.yonatankarp.reroll.yaml.run`, in `adapters/output/content-ya
 ```mermaid
 classDiagram
     class `YamlContentSource`~T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter~ {
-        +adventures() List#lt;PluginId#gt;
+        +adventures() List#lt;AdventureCard#gt;
         +open(adventure: PluginId) Opened
     }
     `ContentSource` <|.. `YamlContentSource`

@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.yaml.plugin
 
-import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.yaml.plugin.Catalog.Finding
 import java.io.IOException
+import java.nio.channels.Channels
+import java.nio.channels.FileChannel
 import java.nio.file.FileSystemException
+import java.nio.file.InvalidPathException
 import java.nio.file.NoSuchFileException
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
@@ -12,7 +14,6 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.isSymbolicLink
 import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.readBytes
 
 private const val MANIFEST = "plugin.yaml"
 
@@ -68,11 +69,11 @@ fun scanPlugins(storage: Path, roots: List<String>): Catalog {
             }
             for ((name, files) in plugins) {
                 val pluginRoot = "$prefix/$name"
-                val manifest = read(storage, name, "$pluginRoot/$MANIFEST", folder, findings) ?: continue
+                val written = read(storage, name, "$pluginRoot/$MANIFEST", folder, findings) ?: continue
                 val first = firstAt[name]
                 if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
                 else firstAt[name] = pluginRoot
-                met += Catalog.Plugin(folder, pluginRoot, manifest, files)
+                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence)
             }
         }
     }
@@ -86,9 +87,9 @@ private fun read(
     path: String,
     folder: KindFolder,
     findings: MutableList<Finding>,
-): PluginManifest? {
+): ManifestRead.Written? {
     // What cannot be read gives no manifest either, which is told too.
-    fun unreadable(reason: String): PluginManifest? = null.also {
+    fun unreadable(reason: String): ManifestRead.Written? = null.also {
         findings += Finding.Unreadable(name, path, reason)
         findings += Finding.Malformed(name, path, Flaw("", Problem.WrongShape(Shape.Map, Shape.Absent)))
     }
@@ -101,15 +102,15 @@ private fun read(
         is YamlDocument.Read -> document.yaml
         is YamlDocument.Unreadable -> return unreadable(document.reason)
     }
-    val (id, kind, manifest) = when (val read = ManifestRead.of(yaml)) {
+    val (id, kind, written) = when (val read = ManifestRead.of(yaml)) {
         is ManifestRead.Refused -> return null.also { findings += read.flaws.map { Finding.Malformed(name, path, it) } }
         is ManifestRead.World -> Triple(read.id, Kind.World, null)
-        is ManifestRead.Written -> Triple(read.manifest.id, read.kind, read.manifest)
+        is ManifestRead.Written -> Triple(read.manifest.id, read.kind, read)
     }
     return when {
         id.value != name -> null.also { findings += Finding.IdNotFolder(name, path, id) }
         kind != folder.kind -> null.also { findings += Finding.KindNotFolder(name, path, kind, folder) }
-        else -> manifest
+        else -> written
     }
 }
 
@@ -143,26 +144,52 @@ private fun listed(storage: Path, prefix: String): List<Listed> {
     return found.sortedBy { it.path }
 }
 
-/** The text of a file of a storage, or why there is none. */
+/** What a file of a storage holds, or why there is nothing to read. */
 internal sealed interface FileText {
     data object Missing : FileText
     class Failed(val reason: String) : FileText
-    class Read(val text: String) : FileText
+
+    /** The file's [bytes], read as they are; its [text] is them in UTF-8. */
+    class Read(val bytes: ByteArray) : FileText {
+        val text: String get() = String(bytes, Charsets.UTF_8)
+    }
 }
 
-// A file is read through a symlink only when what it leads to is inside the storage. A symlink that leads nowhere
-// is no file; one that leads back to itself cannot be read.
-internal fun fileText(storage: Path, path: String): FileText {
-    val file = storage.resolve(path)
-    return try {
-        if (!file.toRealPath().startsWith(storage.toRealPath())) FileText.Failed("path escapes storage root: $path")
-        else FileText.Read(String(file.readBytes(), Charsets.UTF_8))
-    } catch (_: NoSuchFileException) {
-        FileText.Missing
-    } catch (problem: FileSystemException) {
-        // The library's message names the file by its whole path on this machine; the storage's path is enough.
-        FileText.Failed("${problem.reason ?: "cannot be opened"}: $path")
-    } catch (problem: IOException) {
-        FileText.Failed(problem.message.orEmpty())
+/** The most bytes a file of a storage may hold to be read: room for any picture or YAML file of the content. */
+internal const val MOST_BYTES_READ = 16 * 1024 * 1024
+
+// A file is read through a symlink only when what it leads to is inside the storage, and it is read at the real path
+// that was checked, so a link put in that file's place after the check is not followed (a folder above it swapped for
+// a link in between is not guarded). A symlink that leads nowhere is no file; one that leads back to itself cannot be
+// read. A path the file system cannot name (a NUL in it) names no file. A file
+// larger than the most read is refused before it is read, and one that grows past it while read is refused too.
+internal fun fileText(storage: Path, path: String): FileText = try {
+    val real = storage.resolve(path).toRealPath()
+    if (!real.startsWith(storage.toRealPath())) {
+        FileText.Failed("path escapes storage root: $path")
+    } else {
+        FileChannel.open(real, NOFOLLOW_LINKS).use { file ->
+            val bytes = if (file.size() > MOST_BYTES_READ) null
+            else Channels.newInputStream(file).readNBytes(MOST_BYTES_READ + 1).takeIf { it.size <= MOST_BYTES_READ }
+            if (bytes == null) FileText.Failed("larger than $MOST_BYTES_READ bytes: $path") else FileText.Read(bytes)
+        }
+    }
+} catch (_: InvalidPathException) {
+    FileText.Missing
+} catch (_: NoSuchFileException) {
+    FileText.Missing
+} catch (problem: FileSystemException) {
+    // The library's message names the file by its whole path on this machine; the storage's path is enough.
+    FileText.Failed("${problem.reason ?: "cannot be opened"}: $path")
+} catch (problem: IOException) {
+    FileText.Failed(problem.message.orEmpty())
+}
+
+/** The YAML document a file of a storage holds, or null when there is none there or it cannot be read as one. */
+internal fun yamlAt(storage: Path, path: String): Yaml? = when (val read = fileText(storage, path)) {
+    FileText.Missing, is FileText.Failed -> null
+    is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
+        is YamlDocument.Read -> document.yaml
+        is YamlDocument.Unreadable -> null
     }
 }

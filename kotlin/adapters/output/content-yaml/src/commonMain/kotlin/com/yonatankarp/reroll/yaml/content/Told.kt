@@ -8,13 +8,15 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /** What one item or file of a plugin's content gives: an entry handed to the library, or a finding in a [Found]. */
 internal sealed interface Told<out T : ContentEntry> {
     /**
      * [entry], declared by [plugin] in [file], a file of a folder of the content [kind], read from [written]: the item
-     * as written, or, for an entry that plays as another, as that entry fills what it leaves out.
+     * as written, or, for an entry that plays as another, as that entry fills what it leaves out. [notPlayed] holds
+     * each piece of it the system does not play yet, at its place in the file.
      */
     class Handed<out T : ContentEntry>(
         val plugin: PluginId,
@@ -22,6 +24,7 @@ internal sealed interface Told<out T : ContentEntry> {
         val file: String,
         val kind: ContentKind,
         val written: Yaml,
+        val notPlayed: List<NotPlayedYet>,
     ) : Told<T>
 
     /** What is wrong with a [file] of [plugin]'s content, or with an item in it. */
@@ -140,6 +143,6 @@ internal fun <T : ContentEntry> toldOf(
     is Decoded.Refused -> decoded.flaws.map { Told.Malformed(plugin, file, place, it) }
     is Decoded.Read -> listOf(
         if (decoded.value.id.kind != kind.idPrefix) Told.KindNotFolder(plugin, file, decoded.value.id, kind)
-        else Told.Handed(plugin, decoded.value, file, kind, item),
+        else Told.Handed(plugin, decoded.value, file, kind, item, decoded.notPlayed.map { it.within("$place") }),
     )
 }

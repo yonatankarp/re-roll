@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.output.ContentSource
+import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.kernel.check.Check
@@ -22,7 +24,8 @@ import java.nio.file.Path
 
 /**
  * The adventures in the plugins under [roots] of [storage], played under one rule [system]: its content read through
- * [files], its parts of an adventure through [story], and its runs saved as JSON, its own things stored through [records]. The plugins are chosen
+ * [files], its parts of an adventure through [story], its runs saved as JSON, its own things stored through
+ * [records], and shown through its [view]. The plugins are chosen
  * for the system's own definition and every run is played by the system itself, so the two are one object; here, where
  * every class of the system is known, the compiler binds all of its type parameters.
  */
@@ -33,6 +36,7 @@ fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffec
     files: SystemFiles<T>,
     story: StoryFiles<E, P, C, N>,
     records: SystemRecords<S, F, R, E, V>,
-): ContentSource = YamlContentSource(storage, roots, system.definition, files, story) { id, adventure ->
-    BoundTable(id, Game(system, adventure), JsonSaveFormat(records))
+    view: SystemView<S, F, R, V>,
+): ContentSource = YamlContentSource(storage, roots, system.definition, files, story) { id, adventure, _ ->
+    Opened.Ready(BoundTable(id, Game(system, adventure), JsonSaveFormat(records), view))
 }

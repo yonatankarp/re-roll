@@ -61,11 +61,12 @@ jobs:
       - run: npm run check-bundle
       - run: npm test
 
-  # The Kotlin rewrite (kotlin/). Pure JVM code so far, so one OS is enough.
+  # The Kotlin rewrite (kotlin/). JVM code, and the Compose UI's Android compile check, so one OS is enough. The
+  # runner's Android SDK (ANDROID_HOME) is used; the Android Gradle plugin installs the platform it compiles against.
   kotlin:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -73,8 +74,17 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew check
+      # The UI's pictures are compared with those committed, which are made here on Linux only.
+      - run: ./gradlew check -Proborazzi.test.verify=true
         working-directory: kotlin
+      # What a failed comparison rendered: <name>_actual.png, to look at and commit as the picture <name>.png.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ui-screenshots
+          path: kotlin/adapters/input/ui-compose/build/outputs/roborazzi/
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Coverage reports and thresholds. continue-on-error keeps a failure here from failing the run.
   coverage:

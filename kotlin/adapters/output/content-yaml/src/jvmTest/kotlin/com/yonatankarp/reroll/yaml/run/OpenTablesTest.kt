@@ -94,7 +94,7 @@ class OpenTablesTest {
         val expected = listOf("tale", "prologue").map(PluginId::of)
 
         // When
-        val actual = storage.source("main", "extra").adventures()
+        val actual = storage.source("main", "extra").adventures().map { it.id }
 
         // Then
         assertEquals(expected, actual)

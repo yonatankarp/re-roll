@@ -1,0 +1,60 @@
+# `ui.shelf`
+
+The classes of `com.yonatankarp.reroll.ui.shelf`, in `adapters/input/ui-compose`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `SetupHolder` {
+        +choose(setting: SystemSetting.Id, option: Option.Id) Unit
+        +screen: StateFlow#lt;SetupScreen#gt;
+    }
+    class `SetupScreen` {
+        <<data>>
+        +adventure: AdventureCard
+        +cover: ImageBitmap?
+        +offer: SetupScreen.Offer
+    }
+    class `SetupScreen.Offer` {
+        <<sealed interface>>
+    }
+    class `SetupScreen.Offer.Opening` {
+        <<data object>>
+    }
+    class `SetupScreen.Offer.Refused` {
+        <<data object>>
+    }
+    class `SetupScreen.Offer.Settings` {
+        <<data>>
+        +chosen: Map#lt;SystemSetting.Id, Option.Id#gt;
+        +settings: List#lt;SystemSetting#gt;
+    }
+    class `ShelfHolder` {
+        +filter(text: String) Unit
+        +screen: StateFlow#lt;ShelfScreen#gt;
+    }
+    class `ShelfScreen` {
+        <<sealed interface>>
+    }
+    class `ShelfScreen.Listed` {
+        <<data>>
+        +adventures: List#lt;AdventureCard#gt;
+        +covers: Map#lt;PluginId, ImageBitmap#gt;
+        +filter: String
+        +filterable: Boolean
+        +shown: List#lt;AdventureCard#gt;
+        +wanted: String
+    }
+    class `ShelfScreen.Listing` {
+        <<data object>>
+    }
+    `SetupScreen.Offer` <|.. `SetupScreen.Offer.Opening`
+    `SetupScreen.Offer` <|.. `SetupScreen.Offer.Refused`
+    `SetupScreen.Offer` <|.. `SetupScreen.Offer.Settings`
+    `ShelfScreen` <|.. `ShelfScreen.Listed`
+    `ShelfScreen` <|.. `ShelfScreen.Listing`
+    `SetupHolder` --> `SetupScreen` : screen, shown
+    `SetupScreen` *-- `SetupScreen.Offer` : offer
+    `ShelfHolder` --> `ShelfScreen` : screen, shown
+```

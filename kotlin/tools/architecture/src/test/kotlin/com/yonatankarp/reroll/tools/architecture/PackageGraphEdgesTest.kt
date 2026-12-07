@@ -1,0 +1,119 @@
+package com.yonatankarp.reroll.tools.architecture
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+// The edges refused between modules by their place: a rule system beyond the kernel, and the JSON save format named
+// anywhere but a composition root.
+class PackageGraphEdgesTest {
+    private companion object {
+        const val BEYOND_THE_KERNEL = "A rule system may name only its own packages and the kernel's: "
+        const val INTO_JSON = "Only a composition root (a module under app/) may name the JSON save format: "
+    }
+
+    /** The game around a rule system: the kernel, the story, the ports, the save adapter and the JSON save format. */
+    private fun aGameWith(vararg modules: Pair<String, List<String>>) = mapOf(
+        "domain/kernel" to listOf(aSourceFile("kernel.dice", "")),
+        "domain/story" to listOf(aSourceFile("story.scene", "")),
+        "application/port" to listOf(aSourceFile("application.port.output", "")),
+        "adapters/output/save" to listOf(aSourceFile("save.record", "")),
+        "adapters/output/save-json" to listOf(aSourceFile("json.save", "import $ROOT.save.record.Stored")),
+    ) + modules
+
+    @Test
+    fun `a rule system may name its own packages and the kernels`() {
+        // Given
+        val game = aGameWith(
+            "plugins/tavern" to listOf(
+                aSourceFile("tavern.menu", "import $ROOT.kernel.dice.Die\nimport $ROOT.tavern.cellar.Barrel"),
+                aSourceFile("tavern.cellar", ""),
+            ),
+        )
+        val expected = setOf("domain/kernel")
+
+        // When
+        val actual = PackageGraph(game).moduleEdges.getValue("plugins/tavern")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule system that names another domain module is refused`() {
+        // Given
+        val game = aGameWith("plugins/tavern" to listOf(aSourceFile("tavern.menu", "import $ROOT.story.scene.Scene")))
+        val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.story.scene"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule system that names the application is refused`() {
+        // Given
+        val game = aGameWith("plugins/tavern" to listOf(aSourceFile("tavern.menu", "import $ROOT.application.port.output.SaveStore")))
+        val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.application.port.output"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule system that names an adapter across lines in code is refused`() {
+        // Given
+        val game = aGameWith("plugins/tavern" to listOf(aSourceFile("tavern.ledger", "val kept: $ROOT.save\n    .record.Stored? = null")))
+        val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.ledger -> $ROOT.save.record"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter that names the json save format is refused`() {
+        // Given
+        val game = aGameWith("adapters/output/tavern-files" to listOf(aSourceFile("tavern.files", "import $ROOT.json.save.JsonSaveFormat")))
+        val expected = "$INTO_JSON$ROOT.tavern.files -> $ROOT.json.save"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a test rule systems files that name the json save format are refused`() {
+        // Given
+        val game = aGameWith("fixtures/tavern-files" to listOf(aSourceFile("fixtures.tavern", "val format = $ROOT.json.save.JsonSaveFormat()")))
+        val expected = "$INTO_JSON$ROOT.fixtures.tavern -> $ROOT.json.save"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a composition root may name the json save format`() {
+        // Given
+        val game = aGameWith("app/tavern" to listOf(aSourceFile("tavern", "import $ROOT.json.save.JsonSaveFormat")))
+        val expected = setOf("adapters/output/save-json")
+
+        // When
+        val actual = PackageGraph(game).moduleEdges.getValue("app/tavern")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

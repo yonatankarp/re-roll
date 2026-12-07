@@ -75,6 +75,18 @@ classDiagram
         +seed: Seed
         +system: PluginId
     }
+    class `Telling`~out S : SystemState, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `Telling.Said`~out S : SystemState, out V : SystemEvent~ {
+        <<data>>
+        +before: S
+        +occurrence: Occurrence#lt;V#gt;
+    }
+    class `Telling.Scene` {
+        <<data>>
+        +text: String
+    }
     `Replayed` <|.. `Replayed.Played` : Replayed#lt;S, F, R, E, V#gt;
     `Replayed` <|.. `Replayed.Refused` : Replayed#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSeed`
@@ -86,6 +98,8 @@ classDiagram
     `Resumption.Finding` <|.. `Resumption.Finding.Unsettled`
     `Resumption` <|.. `Resumption.Refused` : Resumption#lt;Nothing, Nothing, Nothing, Nothing#gt;
     `Resumption` <|.. `Resumption.Resumed` : Resumption#lt;S, F, R, E#gt;
+    `Telling` <|.. `Telling.Said` : Telling#lt;S, V#gt;
+    `Telling` <|.. `Telling.Scene` : Telling#lt;Nothing, Nothing#gt;
     `Replayed.Played` --> `LogEntry` : log
     `Resumption.Refused` --> `Resumption.Finding` : findings
     `Save` *-- `Save.Header` : header

@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.fixtures.ECHOING_HALL
+import com.yonatankarp.reroll.application.fixtures.HALL
 import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
 import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.aSceneScreen
@@ -32,6 +34,19 @@ class SessionToldTest {
 
         // When
         val actual = aRunOf(HAUNTED_HOUSE, "bot-0").answering("1").told
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Waiting goes back into the hall, and the story cuts to it again: two visits, each told.
+    @Test
+    fun `waiting in the hall the first time tells of it echoing twice`() {
+        // Given
+        val expected = listOf(ECHOING_HALL, ECHOING_HALL)
+
+        // When
+        val actual = aRunOf(HALL, "e1").answering("0").told
 
         // Then
         assertEquals(expected, actual)
