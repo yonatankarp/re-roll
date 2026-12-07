@@ -58,6 +58,7 @@ classDiagram
         +maxHp: Int
         +of(baseAbilities: AbilityScores, species: Species, background: Background, backgroundIncrease: Map#lt;Ability, Int#gt;, levels: List#lt;CharacterBuild.LevelEntry#gt;)$ CharacterBuild.Result
         ~originSpellAbility: Ability?
+        ~originSpells: Set#lt;Spell.Id#gt;
         +passives: List#lt;Passive#gt;
         ~pickedVariants: List#lt;Feature.Variant#gt;
         +proficiency: Int

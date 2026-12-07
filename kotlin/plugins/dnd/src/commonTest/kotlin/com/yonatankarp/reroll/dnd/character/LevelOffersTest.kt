@@ -19,7 +19,7 @@ class LevelOffersTest {
     @Test
     fun `a subclass choice offers the class's subclasses in the content's order`() {
         // Given
-        val twoWays = characterClass(subclasses = listOf(A_KEEN_SUBCLASS, CHAMPION))
+        val twoWays = characterClass("test:class/two-ways", subclasses = listOf(A_KEEN_SUBCLASS, CHAMPION))
         val build = buildOf(levels = listOf(level(twoWays), level(twoWays))).built()
         val expected = listOf(Pick.Subclass(A_KEEN_SUBCLASS), Pick.Subclass(CHAMPION))
 
@@ -80,7 +80,7 @@ class LevelOffersTest {
     @Test
     fun `a spell choice of a class with no slot at the level offers nothing`() {
         // Given
-        val slotless = characterClass(spellList = listOf(FIRE_BOLT, MAGIC_MISSILE))
+        val slotless = characterClass("test:class/slotless", spellList = listOf(FIRE_BOLT, MAGIC_MISSILE))
         val build = buildOf(levels = listOf(level(slotless))).built()
         val expected = emptyList<Pick>()
 

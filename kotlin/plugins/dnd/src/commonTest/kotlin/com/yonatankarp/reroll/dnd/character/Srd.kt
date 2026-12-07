@@ -84,7 +84,7 @@ fun classId(text: String) = CharacterClass.Id(requireNotNull(ContentId.parse(tex
  * otherwise.
  */
 fun characterClass(
-    id: String = "test:class/plain",
+    id: String,
     hitDie: CharacterClass.HitDie = CharacterClass.HitDie.D8,
     savingThrows: Set<Ability> = emptySet(),
     levels: Map<Level, SpellSlots> = NO_SLOTS,

@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.character.SAGE
 import com.yonatankarp.reroll.dnd.character.SOLDIER
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.WIZARD
+import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
@@ -17,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
-// Species, backgrounds and feats are named once by the content, so the same content read twice is the same, and a
+// Classes, species, backgrounds and feats are named once by the content, so the same content read twice is the same, and a
 // sheet replayed on it asks the same.
 class ContentSamenessTest {
     /** [background] read again from the content, as a new run reads it. */
@@ -117,6 +118,42 @@ class ContentSamenessTest {
 
         // When
         val actual = theSheetDecisionAfter(*answers, rules = again)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class read twice is the same class`() {
+        // Given
+        val expected = WIZARD
+
+        // When
+        val actual = characterClass(WIZARD.id.toString())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two classes are told apart by their ids`() {
+        // Given
+        val expected = WIZARD
+
+        // When
+        val actual = characterClass(CLERIC.id.toString())
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ready hero's start replayed with its class read again is the same frame`() {
+        // Given
+        val expected = DndFrame.StartSheet(WIZARD)
+
+        // When
+        val actual = DndFrame.StartSheet(characterClass(WIZARD.id.toString()))
 
         // Then
         assertEquals(expected, actual)

@@ -15,7 +15,7 @@ class CharacterClassPriorityTest {
     @Test
     fun `a class casting with an ability that is not primary wants it right after its primary ones`() {
         // Given
-        val characterClass = characterClass(primaryAbilities = listOf(Strength), spellcasting = Charisma)
+        val characterClass = characterClass("test:class/strong-charismatic", primaryAbilities = listOf(Strength), spellcasting = Charisma)
         val expected = listOf(Strength, Charisma, Constitution, Dexterity, Wisdom, Intelligence)
 
         // When
@@ -28,7 +28,7 @@ class CharacterClassPriorityTest {
     @Test
     fun `a class with no primary ability wants the one it casts with first`() {
         // Given
-        val characterClass = characterClass(spellcasting = Intelligence)
+        val characterClass = characterClass("test:class/intelligent-caster", spellcasting = Intelligence)
         val expected = listOf(Intelligence, Constitution, Dexterity, Wisdom, Charisma, Strength)
 
         // When
@@ -41,7 +41,7 @@ class CharacterClassPriorityTest {
     @Test
     fun `a class with two primary abilities and no spellcasting keeps their order`() {
         // Given
-        val characterClass = characterClass(primaryAbilities = listOf(Dexterity, Strength))
+        val characterClass = characterClass("test:class/nimble-and-strong", primaryAbilities = listOf(Dexterity, Strength))
         val expected = listOf(Dexterity, Strength, Constitution, Wisdom, Charisma, Intelligence)
 
         // When
@@ -54,7 +54,7 @@ class CharacterClassPriorityTest {
     @Test
     fun `a class casting with its primary ability names it once`() {
         // Given
-        val characterClass = characterClass(primaryAbilities = listOf(Wisdom), spellcasting = Wisdom)
+        val characterClass = characterClass("test:class/wise-caster", primaryAbilities = listOf(Wisdom), spellcasting = Wisdom)
         val expected = listOf(Wisdom, Constitution, Dexterity, Charisma, Intelligence, Strength)
 
         // When

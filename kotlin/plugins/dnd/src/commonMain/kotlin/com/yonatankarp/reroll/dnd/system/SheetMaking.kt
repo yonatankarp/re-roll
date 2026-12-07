@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -101,8 +102,7 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
     val originOffers = linkedMapOf<String, List<OriginPick>>()
     while (true) {
         val ahead = nextOriginPick(answers.drop(classAnswers.size)) { answering(classAnswers + it) } ?: break
-        val feats = listOfNotNull(background.feat) +
-            originPicks.values.flatten().filterIsInstance<OriginPick.OriginFeat>().map { it.feat }
+        val feats = listOfNotNull(background.feat) + originPicks.values.flatten().mapNotNull { it.feat }
         val slot = originKey(ahead.choice, species, feats)
         val taken = originPicks[slot].orEmpty()
         // An origin choice never offers what it took, so the first wanted on offer is one not taken yet.
@@ -209,3 +209,10 @@ internal fun built(
         is CharacterBuild.Result.Refused -> error("${characterClass.id} can't make a hero: ${result.findings}")
     }
 }
+
+/** The origin feat this pick takes: null for any other pick. */
+private val OriginPick.feat: Feat?
+    get() = when (this) {
+        is OriginPick.OriginFeat -> feat
+        is OriginPick.Proficiency, is OriginPick.Lineage, is OriginPick.SpellAbility -> null
+    }

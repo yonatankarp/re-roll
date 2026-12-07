@@ -48,7 +48,7 @@ class CharacterClassTest {
         val expected = Pair(setOf(Ability.Strength), mapOf(Level.of(1) to SpellSlots.None))
 
         // When
-        val characterClass = characterClass(savingThrows = saves, levels = levels)
+        val characterClass = characterClass("test:class/saves-and-levels", savingThrows = saves, levels = levels)
         saves += Ability.Wisdom
         levels[Level.of(2)] = SpellSlots.None
         val actual = Pair(characterClass.savingThrows, characterClass.levels)

@@ -35,7 +35,7 @@ class CharacterBuildThenTest {
     @Test
     fun `a level past a class's data is refused`() {
         // Given
-        val twoLevels = characterClass(levels = mapOf(Level.of(1) to SpellSlots.None, Level.of(2) to SpellSlots.None))
+        val twoLevels = characterClass("test:class/two-levels", levels = mapOf(Level.of(1) to SpellSlots.None, Level.of(2) to SpellSlots.None))
         val expected = listOf(CharacterBuild.Finding.NoLevelData(twoLevels.id, Level.of(3)))
 
         // When

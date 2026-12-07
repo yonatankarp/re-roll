@@ -117,13 +117,22 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
             when (spell.resolves) {
                 is Spell.Resolution.Attack -> {
                     val range = Attack.Range(spell.range, normal = null)
-                    val cast = Attack(spellAttackBonus, listOf(spell.damageAt(tier)), range)
+                    val cast = Attack(spellAttackBonusFor(spell), listOf(spell.damageAt(tier)), range)
                     val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
                     add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
                 }
                 is Spell.Resolution.Save, is Spell.Resolution.Automatic -> Unit
             }
         }
+    }
+
+    /**
+     * The attack bonus [spell] is cast with: a spell its species' traits or lineage give, with the ability chosen for
+     * them, though its class knows it too; any other with [spellAbility].
+     */
+    private fun spellAttackBonusFor(spell: Spell): Int {
+        val chosen = build.originSpellAbility?.takeIf { spell.id in build.originSpells } ?: return spellAttackBonus
+        return proficiency + build.abilities[chosen].modifier
     }
 
     /**

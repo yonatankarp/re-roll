@@ -81,6 +81,13 @@ class CharacterClass(
     /** What reaching [level] of the class asks, in the order asked: nothing where it asks nothing. */
     fun choicesAt(level: Level): List<Choice> = choices[level].orEmpty()
 
+    /** The content names each class once, so two with the same id are the same class. */
+    override fun equals(other: Any?): Boolean = other is CharacterClass && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "CharacterClass($id)"
+
     /** A question a level of the class asks the character going up to it, answered with [count] picks, one at a time. */
     sealed interface Choice {
         val count: Int

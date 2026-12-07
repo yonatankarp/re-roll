@@ -139,7 +139,7 @@ class CharacterBuildGrantsTest {
     fun `a class keeps the features each level granted it as given`() {
         // Given: Second Wind at level 1, then a feature added after the class is made
         val atFirst = mutableListOf<Feature>(SECOND_WIND)
-        val characterClass = characterClass(grants = mapOf(Level.of(1) to atFirst))
+        val characterClass = characterClass("test:class/granting-at-first", grants = mapOf(Level.of(1) to atFirst))
         atFirst += Feature(featureId("defense"), "Defense", emptyList(), null, emptyList())
         val expected = listOf(SECOND_WIND.id)
 
@@ -154,7 +154,7 @@ class CharacterBuildGrantsTest {
     fun `a class keeps the scaling numbers each level gave it as given`() {
         // Given: secondWind 2 at level 1, then actionSurge added after the class is made
         val atFirst = mutableMapOf(SECOND_WIND_USES to 2)
-        val characterClass = characterClass(scaling = mapOf(Level.of(1) to atFirst))
+        val characterClass = characterClass("test:class/scaling-at-first", scaling = mapOf(Level.of(1) to atFirst))
         atFirst[ACTION_SURGE_USES] = 1
         val expected = mapOf(SECOND_WIND_USES to 2)
 

@@ -106,7 +106,7 @@ class StartingGearTest {
     @Test
     fun `a martial class with no armour nor shield takes a greatsword, whose two dice hit harder than a greataxe's one`() {
         // Given
-        val unarmoured = characterClass(weapons = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null))
+        val unarmoured = characterClass("test:class/unarmoured", weapons = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null))
         val expected = listOf("greatsword", "heavy-crossbow").map(::srdItem)
 
         // When

@@ -4262,10 +4262,8 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
   new species carries none of the old one's picks, as in the TS. An origin choice never offers what it took (D26a2), so
   completion's "not taken yet" test is the class's only. This settles D26a2's owed origin choices on the sheet, worded
   by their options; a choice's prompt (TS `sheetSlots`'s, for the UI's card) waits for the UI.
-- The sheet reaches D26a2's one-casting-ability difference from the player's own choice: it offers a species'
-  spellcasting ability below the best or other than the class's (`pick:tiefling-spellcasting=cha` for a tiefling
-  wizard), and the Kotlin character casts its legacy's Fire Bolt with Intelligence where the TS uses Charisma. Still
-  owed to whichever slice first lets a character cast with two abilities.
+- The sheet reaches D26a2's one-casting-ability difference from the player's own choice (`pick:tiefling-spellcasting=cha`
+  for a tiefling wizard); the spell ability follow-up below plays it as the TS does.
 - `SPELL_ORDER` and `FEAT_ORDER` keep only the played names, in TS's order (a later slice adding a spell or feat adds
   its name where TS lists it); `SPECIES_FOR` only the played classes'.
 - Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name). Labels use
@@ -4288,12 +4286,17 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
   the tests of the best first, last and tied. Best-of questions are tested with the deciding background first,
   middle and last, and the first of equals.
 
-- Equality (follow-up commit "D26b, equality", mutants `mutate-dnd-d26b-equality.py`/`.out`): `Species`, `Background`
-  and `Feat` compare by id, as `Pregen` does, so the sheet's frames and decision replayed on the same content read again
-  compare equal. Fixtures that reused an id for other content now have their own (`skilled-acolyte`, the sight tests'
-  `sighted-dragonborn`). `CharacterClass` stays by identity: eleven test classes share the default id
-  `test:class/plain`. Tests: 7 in `ContentSamenessTest`; 6 mutants (each by identity, each all alike) killed, the
-  control surviving.
+- Equality (follow-up commits "D26b, equality" and "D26b, equality and spell ability", mutants
+  `mutate-dnd-d26b-equality.py`/`.out`): `CharacterClass`, `Species`, `Background` and `Feat` compare by id, as `Pregen`
+  does, so the sheet's frames and decision replayed on the same content read again compare equal. Fixtures that reused
+  an id for other content now have their own (`skilled-acolyte`, the sight tests' `sighted-dragonborn`, and the eleven
+  test classes that shared `test:class/plain`, whose fixture now asks an id). Tests: 10 in `ContentSamenessTest`.
+- Spell ability (settles D26a2's owed one-casting-ability difference, oracle `oracle-dnd-d26b-spell.ts`/`.out`): a spell
+  its species' traits or lineage keep prepared is cast with the ability chosen for them, though its class knows it too
+  (a tiefling wizard's Fire Bolt with Charisma at +2, as the TS); every other spell with its class's (a tiefling
+  cleric's Guiding Bolt with Wisdom at +5 beside its Fire Bolt with Intelligence at +2). Only the spell attack reads it:
+  no species spell the rules play asks a save or heals. Tests: 6 in `LegacySpellAbilityTest`. Mutation for both: 13
+  mutants, the control surviving and 12 killed.
 
 Owed by later slices (from D26b):
 - S8: the name step's typed name, `heroName`'s suggestion, and typed changes (`scores:` and `pick:` lists in one go).

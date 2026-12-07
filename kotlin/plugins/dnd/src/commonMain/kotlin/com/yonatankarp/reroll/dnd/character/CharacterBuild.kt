@@ -232,6 +232,11 @@ class CharacterBuild private constructor(
         }
     }.firstOrNull()
 
+    /** The spells its species' traits and its lineage keep prepared, which it casts with [originSpellAbility] if answered. */
+    internal val originSpells: Set<Spell.Id>
+        get() = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.lineage } })
+            .flatMap { it.passives }.flatMap { it.preparedSpells }.map { it.id }.toSet()
+
     /** The skills answered with expertise at every level but the last. */
     internal val earlierExpertise: Set<Skill> = levels.dropLast(1).flatMap { entry ->
         entry.answers.flatMap { answer ->
@@ -497,4 +502,14 @@ private val Passive.speedBonus: Int
         Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
         Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
         -> 0
+    }
+
+/** The lineage this answer picks: null for any other answer. */
+private val CharacterBuild.Answer.lineage: Feature?
+    get() = when (this) {
+        is CharacterBuild.Answer.Lineage -> lineage
+        is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
+        is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass,
+        is CharacterBuild.Answer.WeaponMastery, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.SpellAbility,
+        -> null
     }
