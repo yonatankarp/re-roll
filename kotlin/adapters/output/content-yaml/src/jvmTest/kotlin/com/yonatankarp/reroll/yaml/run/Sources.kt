@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.yaml.adventure.D6Entries
 import com.yonatankarp.reroll.yaml.adventure.D6Entry
 import com.yonatankarp.reroll.yaml.adventure.D6Story
 import com.yonatankarp.reroll.yaml.plugin.Storage
+import com.yonatankarp.reroll.yaml.plugin.aStorage
 
 /** What d6 adventures are read from. */
 internal typealias D6Source = YamlContentSource<D6Entry, GainLuck, HasLuck, D6Check, D6Encounter>
@@ -21,9 +22,10 @@ internal typealias D6Source = YamlContentSource<D6Entry, GainLuck, HasLuck, D6Ch
 internal fun Storage.source(vararg roots: String, tables: Tables = Tables()): D6Source =
     YamlContentSource(folder, roots.toList(), D6System.definition, D6Entries(), D6Story(), tables)
 
-/** A manifest written with the [sdk], the rule [system] and the ranges of what it [requires] as given. */
+/** A manifest written with the [version], the [sdk], the rule [system] and the ranges of what it [requires] as given. */
 internal fun Storage.manifest(
     at: String,
+    version: String = "1.0.0",
     sdk: String = "^1",
     system: String = "d6@^1",
     requires: List<Pair<String, String>> = emptyList(),
@@ -32,9 +34,15 @@ internal fun Storage.manifest(
     val listed = requires.joinToString("") { (plugin, range) -> "  - { plugin: $plugin, version: $range }\n" }
     file(
         "$at/plugin.yaml",
-        "id: ${at.substringAfterLast('/')}\nkind: $kind\nversion: 1.0.0\nsdk: $sdk\nsystem: $system\n" +
+        "id: ${at.substringAfterLast('/')}\nkind: $kind\nversion: $version\nsdk: $sdk\nsystem: $system\n" +
             (if (listed.isEmpty()) "" else "requires:\n$listed") + "distribution: shipped\n",
     )
+}
+
+/** A storage holding the story of the tale, in main/, and the plugins [write] writes. */
+internal fun aTale(write: Storage.() -> Unit) = aStorage {
+    story("main/adventures/tale")
+    write()
 }
 
 /** An adventure's story in [at] that starts, and ends, at the scene [start]. */

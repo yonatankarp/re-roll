@@ -50,24 +50,70 @@ class ChosenRunTest {
         assertEquals(expected, actual)
     }
 
-    // What the scan found wrong with it is told first, and alone.
+    // The other plugin, which nothing requires, holds a file that may not be there.
     @Test
     fun `a plugin asked for that is no adventure does not open`() {
         // Given
-        val stores = listOf(
-            aStorage { manifest("main/rules/keep") },
-            aStorage {
-                manifest("main/rules/keep")
-                file("main/rules/keep/run.sh")
-            },
-        )
-        val expected = listOf(
-            listOf(told("keep", "Adventure \"keep\" is not loaded")),
-            listOf(Issue("keep", "main/rules/keep/run.sh", "file type is not allowed")),
-        )
+        val storage = aStorage {
+            manifest("main/rules/keep")
+            manifest("main/rules/other")
+            file("main/rules/other/run.sh")
+        }
+        val expected = listOf(told("keep", "Adventure \"keep\" is not loaded"))
 
         // When
-        val actual = stores.map { it.source("main").issuesOf("keep") }
+        val actual = storage.source("main").issuesOf("keep")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin that is no adventure and requires one does not open as the one it requires`() {
+        // Given
+        val storage = aTale {
+            manifest("main/adventures/tale")
+            manifest("main/rules/needs", requires = listOf("tale" to "^1"))
+        }
+        val expected = listOf(told("needs", "Adventure \"needs\" is not loaded"))
+
+        // When
+        val actual = storage.source("main").issuesOf("needs")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin that is no adventure is told what the scan found wrong with it alone`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/rules/keep")
+            file("main/rules/keep/run.sh")
+        }
+        val expected = listOf(Issue("keep", "main/rules/keep/run.sh", "file type is not allowed"))
+
+        // When
+        val actual = storage.source("main").issuesOf("keep")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A folder's metadata is no file of a plugin, and a stray file outside every plugin is no plugin of the run's.
+    @Test
+    fun `what the scan found outside the plugins of a run does not keep it from opening`() {
+        // Given
+        val storage = aTale {
+            manifest("main/adventures/tale")
+            listOf("main/adventures/tale/.DS_Store", "main/adventures/.DS_Store", "main/rules/.DS_Store").forEach { file(it) }
+            file("main/adventures/stray.txt")
+        }
+        val expected = emptyList<Issue>() to true
+
+        // When
+        val source = storage.source("main")
+        val actual = source.issuesOf("tale") to (source.tableOf("tale") != null)
 
         // Then
         assertEquals(expected, actual)

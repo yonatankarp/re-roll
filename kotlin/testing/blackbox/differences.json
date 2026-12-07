@@ -102,10 +102,10 @@
     },
     {
       "id": "odd-plugin-roots",
-      "what": "A root of plugins is the folder its path leads to: y/, y//, ./y and z/../y are the root y, whose plugins are read. The old game cuts each path it lists by the length of the root as written, so it finds no plugin under such a root: under y//, ./y or z/../y it tells of a stray file under a name cut from the middle of a path, and under y/ of a missing plugin.yaml under the plugin \"\" at y//rules//plugin.yaml. A root, or a rules/ or adventures/ folder, that is a file holds no plugin here; the old game stops the scan there. A root written from the top of the file system is refused here, as one outside the storage is in both; the old game scans one inside the storage and finds no plugin there.",
+      "what": "A root of plugins is the folder its path leads to: y/, y//, ./y and z/../y are the root y, whose plugins are read. The old game cuts each path it lists by the length of the root as written, so it finds no plugin under such a root: under y//, ./y or z/../y it tells of a stray file under a name cut from the middle of a path, and under y/ of a missing plugin.yaml under the plugin \"\" at y//rules//plugin.yaml. A root, or a rules/ or adventures/ folder, that is a file holds no plugin here; the old game stops the scan there. A root written from the top of the file system is refused here, as one outside the storage is in both; the old game scans one inside the storage and finds no plugin there. A root that leads out of the storage and back in (../<storage>/y) is refused here, since the check reads the path as written; the old game scans it. The empty root is refused by both.",
       "visible": "no",
       "tolerate": "Nothing: the game and the tests scan the roots plugins and tests/fixtures as written, and no kind folder there is a file.",
-      "plan": "engine-slices.md#32-slice-25-in-detail (Slice 25, validator round)"
+      "plan": "engine-slices.md#32-slice-25-in-detail (Slice 25, validator round); engine-slices.md#35-slice-26b-in-detail (Slice 26b, validator round)"
     },
     {
       "id": "story-number-bounds",
@@ -141,6 +141,13 @@
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: every encounter under tests/fixtures has an id of words.",
       "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "refused-choice-not-read",
+      "what": "A run whose plugins cannot be chosen (a plugin missing, a ring, a version, the SDK, the rule system, a plugin installed twice) is told only what is in the way of choosing them; the old game, when the run's one system is installed, also reads the content of the plugins that load and tells what it holds after.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every pack under plugins/ and tests/fixtures can be chosen, so no recorded case meets a refused choice.",
+      "plan": "engine-slices.md#35-slice-26b-in-detail (Deliberate differences from the old engine)"
     }
   ]
 }

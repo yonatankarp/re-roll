@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.yaml.run
 
 import com.yonatankarp.reroll.kernel.content.Issue
-import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,12 +31,6 @@ class RefusedChoiceTest {
         file("extra/rules/zeta/plugin.yaml", "id: zeta\n")
         listOf("main/rules/keep/run.sh", "main/rules/zeta/x.exe", "main/rules/other/run.sh", "extra/rules/able/notes.exe")
             .forEach { file(it) }
-    }
-
-    // The story of the tale, in main/, and the plugins [write] writes.
-    private fun aTale(write: Storage.() -> Unit) = aStorage {
-        story("main/adventures/tale")
-        write()
     }
 
     private val brokenIsTold = listOf(
@@ -117,57 +110,84 @@ class RefusedChoiceTest {
     }
 
     @Test
-    fun `an adventure asked for that is not installed or could not be read is told why`() {
+    fun `an adventure asked for that is not installed is missing`() {
         // Given
-        val stores: List<Storage> = listOf(
-            aStorage {},
-            aStorage { file("main/adventures/tale/plugin.yaml", "id: tale\nkind: adventure\n") },
-        )
-        val expected = listOf(
-            listOf(told("tale", "missing plugin \"tale\"")),
-            listOf(
-                "version: Invalid input: expected string, received undefined",
-                "sdk: Invalid input: expected string, received undefined",
-                "distribution: Invalid option: expected one of \"shipped\"|\"private\"",
-                "system: Invalid input: expected string, received undefined",
-            ).map { Issue("tale", "main/adventures/tale/plugin.yaml", it) },
-        )
+        val storage = aStorage {}
+        val expected = listOf(told("tale", "missing plugin \"tale\""))
 
         // When
-        val actual = stores.map { it.source("main").issuesOf("tale") }
+        val actual = storage.source("main").issuesOf("tale")
 
         // Then
         assertEquals(expected, actual)
     }
 
-    // Each row is a run refused for one thing, told in its own words; what the scan found comes before the system.
     @Test
-    fun `a ring of requirements and a rule system that cannot be the runs are each told in their words`() {
+    fun `an adventure asked for whose manifest cannot be read is told what is wrong with it`() {
         // Given
-        val rows = listOf(
-            aTale {
-                manifest("main/adventures/tale", requires = listOf("ring" to "^1"))
-                manifest("main/rules/ring", requires = listOf("tale" to "^1"))
-            } to listOf(told("tale", "dependency cycle through \"ring\"")),
-            aTale {
-                manifest("main/adventures/tale", requires = listOf("cards" to "^1", "coins" to "^1"))
-                manifest("main/rules/cards", system = "cards@^1")
-                manifest("main/rules/coins", system = "coins@^1")
-            } to listOf(told("cards", "a run uses one system, found: cards, coins, d6")),
-            aTale {
-                manifest("main/adventures/tale", system = "cards@^1", requires = listOf("cards" to "^1"))
-                manifest("main/rules/cards", system = "cards@^1")
-                file("main/rules/cards/run.sh")
-            } to listOf(
-                Issue("cards", "main/rules/cards/run.sh", "file type is not allowed"),
-                told("cards", "unknown system \"cards\""),
-                told("tale", "unknown system \"cards\""),
-            ),
-        )
-        val expected = rows.map { (_, issues) -> issues }
+        val storage = aStorage { file("main/adventures/tale/plugin.yaml", "id: tale\nkind: adventure\n") }
+        val expected = listOf(
+            "version: Invalid input: expected string, received undefined",
+            "sdk: Invalid input: expected string, received undefined",
+            "distribution: Invalid option: expected one of \"shipped\"|\"private\"",
+            "system: Invalid input: expected string, received undefined",
+        ).map { Issue("tale", "main/adventures/tale/plugin.yaml", it) }
 
         // When
-        val actual = rows.map { (storage, _) -> storage.source("main").issuesOf("tale") }
+        val actual = storage.source("main").issuesOf("tale")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A caret range below 1 holds its minor version: ^0.2 takes 0.2.9 and not 0.3.0.
+    @Test
+    fun `each version a run needs that is not installed is told with the version found`() {
+        // Given
+        val storage = aTale {
+            manifest(
+                "main/adventures/tale",
+                requires = listOf("zz" to "^1.2", "big" to "^1", "old" to "^2", "zero" to "^0.2", "zok" to "^0.2"),
+            )
+            manifest("main/rules/old")
+            manifest("main/rules/big", version = "2.5.0")
+            manifest("main/rules/zero", version = "0.3.0")
+            manifest("main/rules/zok", version = "0.2.9")
+            manifest("main/rules/zz", version = "1.1.0")
+        }
+        val expected = listOf(
+            told("tale", "needs \"big\" ^1, found 2.5.0"),
+            told("tale", "needs \"old\" ^2, found 1.0.0"),
+            told("tale", "needs \"zero\" ^0.2, found 0.3.0"),
+            told("tale", "needs \"zz\" ^1.2, found 1.1.0"),
+        )
+
+        // When
+        val actual = storage.source("main").issuesOf("tale")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The keep, which the tale requires, holds a file that may not be there; each copy of the root is scanned.
+    @Test
+    fun `a root given twice tells what the scan found wrong with a plugin of the run in each copy`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/adventures/tale", requires = listOf("keep" to "^1"))
+            story("main/adventures/tale")
+            manifest("main/rules/keep")
+            file("main/rules/keep/x.exe")
+        }
+        val expected = listOf(
+            Issue("keep", "main/rules/keep/x.exe", "file type is not allowed"),
+            Issue("keep", "main/rules/keep/x.exe", "file type is not allowed"),
+            Issue("keep", "main/rules/keep/plugin.yaml", "duplicate plugin id, also at main/rules/keep"),
+            Issue("tale", "main/adventures/tale/plugin.yaml", "duplicate plugin id, also at main/adventures/tale"),
+        )
+
+        // When
+        val actual = storage.source("main", "main").issuesOf("tale")
 
         // Then
         assertEquals(expected, actual)

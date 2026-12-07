@@ -82,14 +82,17 @@ class ScanRootsTest {
         assertEquals(expected, actual)
     }
 
-    // A root written from the top of the file system is refused even inside the storage, a difference: the old
-    // engine scans it and, cutting each path by the root's length, finds no plugin.
+    // Each refused whatever roots come before it. Two are differences: a root written from the top of the file system
+    // inside the storage, which the old engine scans and, cutting each path by the root's length, finds no plugin in;
+    // and one that leads out of the storage and back in, which the old engine scans. The empty root is the old
+    // engine's own refusal.
     @Test
-    fun `a root outside the storage is refused before anything is scanned`() {
+    fun `a root outside the storage or empty is refused whatever roots come before it`() {
         // Given
         val storage = aRootWithOnePlugin()
         val inside = "${storage.folder}/y"
-        val roots = listOf("../x", "y/../../x", "/tmp", inside)
+        val outAndBack = "../${storage.folder.fileName}/y"
+        val roots = listOf("../x", "y/../../x", "/tmp", inside, outAndBack, "")
         val expected = roots.map { "path escapes storage root: $it/rules" }
 
         // When
@@ -113,6 +116,20 @@ class ScanRootsTest {
 
         // When
         val actual = storage.scan("main").findings.map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a root whose name begins with two dots is a folder of the storage`() {
+        // Given
+        val storage = aStorage { plugin("..p/rules/a") }
+        val expected = emptyList<Issue>() to listOf("a 1.0.0")
+
+        // When
+        val catalog = storage.scan("..p")
+        val actual = catalog.issues() to catalog.installedSeen()
 
         // Then
         assertEquals(expected, actual)

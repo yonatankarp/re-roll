@@ -344,7 +344,8 @@ The built edges are not drawn from memory. `kotlin/tools/architecture` reads eve
 every name under `com.yonatankarp.reroll` it mentions outside a comment (its imports, and any fully qualified name in
 code), and maps the name to the longest package declared by a main file; that package's module is the target
 module. Same-package references need no import and give no edge. Test source sets are not read. A cycle between
-packages or between modules fails the generator and `./gradlew check`. The result is the baseline in section 3.7,
+packages or between modules fails the generator and `./gradlew check`, and so does a package of an adapter (a module
+under `adapters/`) that refers to `application.usecase`: an adapter reads the application's ports alone. The result is the baseline in section 3.7,
 which `check` compares with the code.
 
 The package diagrams of sections 3.2 to 3.6 are drawn by hand from that baseline, at the sha or slice in their headings.

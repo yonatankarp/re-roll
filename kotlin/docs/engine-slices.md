@@ -2804,6 +2804,7 @@ number or label).
 | the old shell reads an adventure again when its plugins' files change; a source here sets an adventure out once (35) | deliberate difference (35); the session layer (Later) decides whether an author's edits are picked up during play |
 | a content source of several rule systems: the old `loadRun` takes every installed system (35) | Later: the shipped game has one; a source of several is a list of what each system's line wires, when a second ships |
 | `D6Files` refuses a blank encounter id with a flaw: `Encounter.Id` refuses it where the old d6 schema takes it (33, validator round) | 27 (built, 36: `0.id: must not be blank`, a recorded difference, `blank-encounter-id`; `DifferencesTest`) |
+| the wiring of a `YamlContentSource` (35, validator round): its `SystemDefinition` and the `Game`'s system from one object; its roots checked when it is built; its tables kept for good in a map that is not synchronized | 31 (the root), and the UI, which may open adventures from more than one thread and keeps a session long |
 | `Seed.parse`, and a blank setting choice read from outside as none (17, 22) | the first code that reads a seed or a setting as text: the black-box adapter (a case's `start`), 28 (a save's seed); 22 takes both typed (section 29) |
 
 Could not place, because each waits on something no slice here brings:
@@ -8347,10 +8348,12 @@ adapter reads the application's ports, never its use cases (rule 1; section 34).
    run too, so whoever tells it needs to know which load; working that out again in the adapter would be the walk of
    requirements twice. A kernel change, with `SelectionRefusedOrderTest` from the oracle's order.
 4. **A refused choice is not read further** (a difference): the library is put together only over a choice that
-   holds. What each plugin may name is reached through a load order where every requirement loads (`Library.of`, 13),
-   and with a plugin missing or in a ring the old engine checks references against the catalog's requirements instead,
-   which nothing here has. What it would add is mostly what follows from the refusal (references to a missing
-   plugin's content); the author sees it once the choice holds.
+   holds, whatever refused it. With a plugin missing or in a ring there is no whole load order to read: what each
+   plugin may name is reached through one where every requirement loads (`Library.of`, 13), and the old engine checks
+   references against the catalog's requirements instead, which nothing here has. A refusal for the SDK, the rule
+   system or a plugin installed twice does have a whole load order, and there the old engine's content issues would be
+   the ones the author meets once the choice holds; they are not read here either, so one rule covers every refusal
+   and nothing read is thrown away. The author sees them once the choice holds (validator round, below).
 5. **One table an adventure, kept from the first open that sets it out** (sections 29 and 30 asked for one): sessions
    compare their table by identity, so a session that `LoadRun` gives equals one `StartRun` gave of the same run. A
    refusal is not kept: an adventure that does not open is read again the next time.
@@ -8368,7 +8371,8 @@ adapter reads the application's ports, never its use cases (rule 1; section 34).
 - **A refused choice's plugins are not read** (decision 4): the old engine, when the run's one system is installed,
   reads their content and tells what it holds after the choice's issues (`refused-and-content`). Here only the choice's
   are told (`ChosenRunTest.a run whose plugins cannot be chosen is told only what is in the way of choosing them`). A
-  run refused either way; only the issues differ, so it is not registered in `differences.json` (`blackbox.md` 7).
+  run refused either way; only the issues differ. The old shell shows a refused load's issues to the player, so it is
+  registered as `refused-choice-not-read` (`notWithShippedContent`; validator round, below).
 - **An adventure is set out once** (decision 5): the old shell reads it again whenever its plugins' files change. Here
   edits made after it opened are not seen until the source is made again. Not registered: no recorded case edits files.
 - **A root written from the top of the file system is refused** inside the storage too: the old storage takes one
@@ -8638,3 +8642,54 @@ null for other names (the adapter's words for it are the adapter's, `StoryPartsT
 - **Numbers past `Int`**: tell `AboveWhole` only where the schema's own bound has not refused the number, so a bounded
   number is told what zod tells it.
 - `Problem.UnknownKeys(keys)` is public; it refuses an empty list.
+
+### Slice 26b, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator26b/`: `cases.ts`, `oracle.ts`, `oracle.out`,
+`probe/`, `muts.py`, `survivors.out`) matched the old engine on 87 of 94 issues of its own cases (the rest recorded)
+and reported FAIL for 8 mutants that lived and two forms of a root not recorded. Fixed after slice 27 (section 36), in
+a commit of its own; every expected value is the validator's oracle's, from its cases, which the tests write again.
+
+1. **A finding of the scan outside the run kept no test**: `ChosenRunTest` gains `what the scan found outside the
+   plugins of a run does not keep it from opening` (folder metadata, a stray file; the validator's `ds-store`) and a
+   plugin that is no adventure beside another holding a file that may not be there (`not-adventure`).
+2. **A version found that is not the SDK's**: `RefusedChoiceTest.each version a run needs that is not installed is told
+   with the version found` (`^1` against 2.5.0, `^2` against 1.0.0, `^0.2` against 0.3.0 and 0.2.9, `^1.2` against 1.1.0).
+3. **A ring and several systems beside the scan's findings**: `RefusedSystemsTest`, a file of its own, one behaviour a
+   test: a ring before what the scan found of a plugin in it, several systems after it (`cycle-and-scan`,
+   `several-and-scan`), and the ring, several systems and an unknown system as they were.
+4. **A plugin that is no adventure and requires one**: `ChosenRunTest.a plugin that is no adventure and requires one
+   does not open as the one it requires` (`Adventure "needs" is not loaded`).
+5. **A root given twice with a finding of a plugin of the run**: told in each copy
+   (`RefusedChoiceTest.a root given twice tells what the scan found wrong with a plugin of the run in each copy`).
+6. **A root whose name begins with dots** is a folder of the storage (`ScanRootsTest`).
+7. **An adventure that does not say its title** is told so (`AdventureInfoTest`), though the title is not kept.
+8. **The forms of a root**: the empty root is refused, `path escapes storage root: /rules`, as the old storage refuses
+   it (it was scanned as the storage's own folders); a root that leads out of the storage and back in (`../<storage>/y`)
+   is refused, since the check reads the path as written, where the old engine scans it: a difference, added to
+   `odd-plugin-roots`. Every root is now checked before any is scanned, so `ScanRootsTest`'s name says what it pins:
+   `a root outside the storage or empty is refused whatever roots come before it`.
+9. **Decision 4's reason** said only a missing plugin or a ring; a refusal for the SDK or a copy installed twice has a
+   whole load order. Corrected above, and registered, `refused-choice-not-read`.
+10. **Rule 1 for adapters is enforced**: `tools/architecture`'s `PackageGraph` refuses a package of a module under
+    `adapters/` that refers to `application.usecase`, naming each such edge, so `./gradlew check` fails on one
+    (`PackageGraphTest`: refused for a driven and a driving adapter; a port read, and a module outside the adapters
+    reading a use case, are not). `kotlin/CLAUDE.md` and `architecture.md` 3.1 say so.
+11. Tables of rows that were different behaviours are split: `RefusedChoiceTest`'s missing or unreadable adventure (two
+    tests) and its ring and systems (`RefusedSystemsTest`); `ChosenRunTest`'s plugin that is no adventure (three).
+    `aTale` moved to `Sources.kt` for both files; `manifest` takes a version.
+
+Owed to slice 31, in 14.4: build the source's `SystemDefinition` and the `Game`'s system from the one object
+(`D6System.definition` and `D6System`); check the roots when the source is built, not on its first scan; the source's
+tables are kept for good in a map that is not synchronized: for the UI, which may open adventures from more than one
+thread, and for a long session, which keeps every adventure it opened.
+
+Mutation (`slice27/round.json`, `round.out`, one at a time in `slice27/mutclone`): **14 mutants, all killed**: the validator's eight (`y-handed-last-adv`, `y-scan-all`,
+`c-issuesof-distinct`, `c-cycle-late`, `c-several-early`, `c-version-found-sdk`, `r-up-as-text` on the new check,
+`a-title-optional`), each by the test added for it; the empty root allowed and only the first root checked (by the roots
+test); and the adapters' check over every module, over `adapters/output/` alone, missing the `usecase` package itself,
+or over the whole application (by `PackageGraphTest`). The validator's `c-loaded-reversed` is equivalent: the scan's
+findings are filtered by a set of the names that load, so their order cannot matter.
+
+adapters/output/content-yaml 167 tests (was 155), tools/architecture 31 (29).
+

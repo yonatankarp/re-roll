@@ -24,19 +24,22 @@ private val ALLOWED_EXTENSIONS =
  * Scans the [roots], folders of [storage] named relative to it, for plugins. Every file a finding names is written
  * relative to [storage], with `/` between folders, whatever the platform. A root is the folder its path leads to, so
  * `y/`, `./y` and `z/../y` are the root `y`; a root given twice is scanned twice, and a root that is no folder holds
- * no plugin. A root is never outside the storage, nor written from the top of the file system, which would read
- * outside it.
+ * no plugin. Every root is checked before any is scanned: none is empty, outside the storage, nor written from the
+ * top of the file system, which would read outside it. The check reads the path as written, so a root that leads out
+ * of the storage and back in (`../storage/y`) is refused too.
  */
 fun scanPlugins(storage: Path, roots: List<String>): Catalog {
+    for (written in roots) {
+        val path = Path.of(written).normalize()
+        require(written.isNotEmpty() && path.root == null && !path.startsWith("..")) {
+            "path escapes storage root: $written/${KindFolder.entries.first().word}"
+        }
+    }
     val met = mutableListOf<Catalog.Plugin>()
     val firstAt = mutableMapOf<String, String>()
     val findings = mutableListOf<Finding>()
     for (written in roots) {
-        val path = Path.of(written).normalize()
-        require(path.root == null && !path.startsWith("..")) {
-            "path escapes storage root: $written/${KindFolder.entries.first().word}"
-        }
-        val root = path.invariantSeparatorsPathString
+        val root = Path.of(written).normalize().invariantSeparatorsPathString
         for (folder in KindFolder.entries) {
             val prefix = listOf(root, folder.word).filter { it.isNotEmpty() }.joinToString("/")
             val plugins = linkedMapOf<String, MutableList<String>>()

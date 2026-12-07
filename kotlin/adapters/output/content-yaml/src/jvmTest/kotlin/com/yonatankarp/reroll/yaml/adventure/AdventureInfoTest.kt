@@ -95,4 +95,18 @@ class AdventureInfoTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Its title is shown on the menu, not kept here, but an adventure is still told it has none.
+    @Test
+    fun `an adventure that does not say its title is told so`() {
+        // Given
+        val storage = anAdventureWith("adventure.yaml", "startScene: start\n")
+        val expected = inAdventure("adventure.yaml", "title: Invalid input: expected string, received undefined")
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

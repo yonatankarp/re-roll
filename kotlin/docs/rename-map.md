@@ -1208,3 +1208,16 @@ New module `fixtures/system-d6-files`, `jvmTest`, package `fixtures.d6.yaml`: fi
 `OpenTablesTest`'s `the adventures the d6 packs ship open each at its table` (now `ShippedTablesTest`). New in the
 adapter's `commonTest`: `UnknownKeysTest`. In `fixtures/system-d6`, `D6ContentTest` gains a test of what a foe and a
 trick name.
+
+## Slice 26b, validator round
+
+Made after slice 27.
+
+| Before | After |
+|---|---|
+| `scanPlugins` checks each root as it scans it | checks every root first, and refuses the empty root too (`path escapes storage root: /rules`) |
+| `PackageGraph` (`tools/architecture`) refuses cycles | also refuses a package of a module under `adapters/` that refers to `application.usecase` |
+
+Test sources, `adapters/output/content-yaml`'s `jvmTest`, package `yaml.run`: `Sources.kt` gains `aTale` (from
+`RefusedChoiceTest`) and `manifest`'s `version`; new `RefusedSystemsTest` (the ring and the systems, from
+`RefusedChoiceTest`'s table).

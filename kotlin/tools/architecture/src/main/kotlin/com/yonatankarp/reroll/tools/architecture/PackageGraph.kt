@@ -3,12 +3,16 @@ package com.yonatankarp.reroll.tools.architecture
 /** The package every package of the game lives under. */
 const val ROOT = "com.yonatankarp.reroll"
 
+/** The application's use cases, which no adapter reads: an adapter reads the application's ports alone. */
+private const val USE_CASES = "$ROOT.application.usecase"
+
 /**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
  *
  * [sources] are the texts of every main source file, by module. A file refers to a package of ours by naming it in
  * an import or in code; the longest declared package a name starts with is the one meant. Comment lines are not read.
- * Same-package references give no edge. A cycle between packages or between modules is refused.
+ * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
+ * of an adapter (a module under `adapters/`) that refers to the application's use cases.
  */
 class PackageGraph(sources: Map<String, List<String>>) {
     val packagesOf: Map<String, Set<String>>
@@ -37,6 +41,11 @@ class PackageGraph(sources: Map<String, List<String>>) {
             check(cycles.isEmpty()) {
                 "A cycle between $kind: ${cycles.joinToString("; ") { it.joinToString(" <-> ") }}"
             }
+        }
+        val intoUseCases = packageEdges.filterKeys { moduleOf.getValue(it).startsWith("adapters/") }
+            .flatMap { (from, to) -> to.filter { it == USE_CASES || it.startsWith("$USE_CASES.") }.map { "$from -> $it" } }
+        check(intoUseCases.isEmpty()) {
+            "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
         }
     }
 }
