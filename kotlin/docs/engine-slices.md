@@ -8634,7 +8634,7 @@ added), fixtures/system-d6 22 (21), fixtures/system-d6-files 37 (new; 34 at `582
 | `EncountersTest` | every flaw of eleven encounters, keys passed over; foes as often and in the order listed; a foe not held |
 | `StoryPartsTest` | a check's risk (6) and its map (5), luck gained (11) and its map (5), luck asked for (6) and its map (2); names d6 does not have |
 | `PartsReadTest` | the amount gained and the luck asked for as written; a check rolled at the risk written, played |
-| `DifferencesTest` | the three differences above |
+| `DifferencesTest` | the differences above (three at first; `d6-plays-as` went in the validator round) |
 | `ShippedPacksTest` | every pack reads whole; what plays for each id in the ambush (the override's trick for the base's) and the house; a foe replacing another of its plugin |
 | `ShippedAdventuresTest` (moved) | the two adventures' scenes, references, an attitude; the house's beat and clock |
 | `ShippedTablesTest` | the packs' two adventures open, each at a table, naming their foes |
@@ -8733,7 +8733,8 @@ loads it with the d6 fixture system and prints the issues, what each asked id pl
    kind` (the text between the id's first colon and its first slash, or up to its last character without one). An id
    that is not text is named as the old engine writes it (`undefined`, `3`, `1.5`, `true`, `null`, `[object Object]`,
    `a,,2`). Only the first entry its own plugin declares under an id is a target. `Told.Handed` keeps the item it was
-   read from. `PlaysAsTest` (13 tests) and `PlaysAcrossPluginsTest` (3). The difference `d6-plays-as` is removed.
+   read from. `PlaysAsTest` (13 tests) and `PlaysAcrossPluginsTest` (4: the twins' issues come after every plugin's and the
+   adventure's story's, `oracle-order.out`). The difference `d6-plays-as` is removed.
 3. **Luck past `Int`**: `D6State.luck` is a `Long`, so every comparison of `d6:hasLuck` agrees with the old engine
    however much is gained; `D6Json` reads it with `Fields.longWholes`, and `Fields.wholes` is internal again.
    `PartsReadTest.luck gained past the most an amount may be still opens a choice asking for the most` plays it (seeds
@@ -8772,7 +8773,7 @@ not one, empty or not, never equals a real kind), `tw-library-taken` (d6 checks 
 library valid where the target writes it is valid in the twin), `d-plays-as-text` (above). First run 48 killed; the
 15 that lived called for the tests named above, and one did not compile and was written again.
 
-adapters/output/content-yaml 169 tests (was 167 after slice 28), fixtures/system-d6-files 65 (47), tools/architecture 38
+adapters/output/content-yaml 169 tests (was 167 after slice 28), fixtures/system-d6-files 66 (47), tools/architecture 38
 (31); the rest as slice 28 left them.
 
 ## 37. Slice 28 in detail
