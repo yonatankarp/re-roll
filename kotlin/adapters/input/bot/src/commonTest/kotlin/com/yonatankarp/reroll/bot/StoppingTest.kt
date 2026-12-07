@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.bot
 
 import com.yonatankarp.reroll.bot.Outcome.Ended.Replay
-import com.yonatankarp.reroll.bot.fixtures.ReplaysThrowing
+import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.aBotOn
 import com.yonatankarp.reroll.bot.fixtures.aCrossroadsTo
 import com.yonatankarp.reroll.bot.fixtures.aLineOfForks
@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.bot.fixtures.inputs
 import com.yonatankarp.reroll.bot.fixtures.reported
 import com.yonatankarp.reroll.bot.fixtures.scene
 import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.turn.Step
 import com.yonatankarp.reroll.story.state.EndReason
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +23,7 @@ class StoppingTest {
     private val forks = setOf("fork-1", "fork-2", "fork-3", "fork-4").map(::scene).toSet()
 
     // A bot that would report every run it plays again as refused, so a run it does not play again shows it.
-    private val noReplay = ReplaysThrowing(IllegalArgumentException("played again"))
+    private val noReplay = ReplaysRefused(Step.Refused.NothingWaiting)
 
     @Test
     fun `a run that comes to its ending is played again and found the same`() {

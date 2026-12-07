@@ -17,6 +17,8 @@ import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -50,6 +52,7 @@ class JsonSaveFormat<S : SystemState, F : SystemFrame, R : Resume<F>, E : System
         } catch (garbled: SerializationException) {
             return SaveFormat.Read.Unreadable(SaveFlaw.Garbled)
         }
+        if (!json.writtenAsJson()) return SaveFormat.Read.Unreadable(SaveFlaw.Garbled)
         return try {
             SaveFormat.Read.Saved(Fields.top(json, ::readSave))
         } catch (flawed: Flawed) {
@@ -58,12 +61,12 @@ class JsonSaveFormat<S : SystemState, F : SystemFrame, R : Resume<F>, E : System
     }
 
     private fun readSave(fields: Fields): Save<S, F, R, E, V> {
-        val version = fields.whole("formatVersion")
-        if (version > VERSION) throw Flawed(SaveFlaw.NewerFormat(version))
-        if (version < VERSION) throw Flawed(SaveFlaw.UnknownFormat(version))
-        val saved = fields.value("system", PluginId::parse)
-        if (saved != system.system) throw Flawed(SaveFlaw.AnotherSystem(saved, system.system))
-        val header = Save.Header(saved, fields.value("adventure", PluginId::parse), fields.value("seed", Seed::parse))
+        val version = fields.wholeAsWritten("formatVersion")
+        if (version.toDouble() > VERSION) throw Flawed(SaveFlaw.NewerFormat(version))
+        if (version.toDouble() < VERSION) throw Flawed(SaveFlaw.UnknownFormat(version))
+        val saved = fields.text("system")
+        if (saved != system.system.toString()) throw Flawed(SaveFlaw.AnotherSystem(saved, system.system))
+        val header = Save.Header(system.system, fields.value("adventure", PluginId::parse), fields.value("seed", Seed::parse))
         return Save(header, fields.objects("log", ::readEntry))
     }
 
@@ -97,5 +100,29 @@ class JsonSaveFormat<S : SystemState, F : SystemFrame, R : Resume<F>, E : System
     private companion object {
         /** The version of the format this writes, and the only one it reads. */
         const val VERSION = 1
+
+        /** A number as JSON writes one: no sign but a minus, no leading zero, digits on both sides of a point. */
+        val NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
+
+        /**
+         * Whether every bare word in this is one JSON has: a number as JSON writes one, `true`, `false` or `null`. The
+         * reader takes any bare word as written; a save holding another is not JSON. Walked without recursion, as
+         * deep as the reader reads.
+         */
+        fun JsonElement.writtenAsJson(): Boolean {
+            val next = ArrayDeque(listOf(this))
+            while (next.isNotEmpty()) {
+                when (val element = next.removeLast()) {
+                    is JsonObject -> next.addAll(element.values)
+                    is JsonArray -> next.addAll(element)
+                    is JsonPrimitive -> if (!element.isString && element.content !in WORDS && !NUMBER.matches(element.content)) {
+                        return false
+                    }
+                }
+            }
+            return true
+        }
+
+        val WORDS = setOf("true", "false", "null")
     }
 }

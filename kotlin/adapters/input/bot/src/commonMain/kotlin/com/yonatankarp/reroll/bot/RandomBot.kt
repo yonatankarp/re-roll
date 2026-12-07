@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
@@ -66,9 +67,8 @@ class RandomBot(
         EndReason.Ending, EndReason.Defeat -> Outcome.Ended(reason, session.standsIn, session.visited, replayed(session))
     }
 
-    private fun replayed(session: Session): Outcome.Ended.Replay = try {
-        if (replayRun(session) == session) Outcome.Ended.Replay.Same else Outcome.Ended.Replay.Diverged
-    } catch (refused: IllegalArgumentException) {
-        Outcome.Ended.Replay.Refused(refused.message.orEmpty())
+    private fun replayed(session: Session): Outcome.Ended.Replay = when (val replayed = replayRun(session)) {
+        is Replayed.Again -> if (replayed.session == session) Outcome.Ended.Replay.Same else Outcome.Ended.Replay.Diverged
+        is Replayed.Refused -> Outcome.Ended.Replay.Refused(replayed.reason.said)
     }
 }

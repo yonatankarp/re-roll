@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.json.store
 
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.json.fixtures.THE_RING
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import java.io.IOException
@@ -115,25 +116,50 @@ class FileSaveStoreTest {
         val expected = listOf("slot.json")
 
         // When
-        assertFailsWith<IOException> { saves.write(slot("slot"), SavedText("saved")) }
+        saves.write(slot("slot"), SavedText("saved"))
         val actual = root.resolve("the-ring").listDirectoryEntries().map { it.name }
 
         // Then
         assertEquals(expected, actual)
     }
 
+    // Why is the file system's to say, in its own words.
     @Test
-    fun `an adventures folder that a link leads out of the saves is neither written nor read`() {
+    fun `a save that cannot take its place is not kept`() {
+        // Given
+        root.resolve("the-ring/slot.json/kept").createDirectories()
+        val expected = true
+
+        // When
+        val actual = saves.write(slot("slot"), SavedText("saved")) is Saved.NotKept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventures folder that a link leads out of the saves is not written`() {
         // Given
         val elsewhere = Files.createTempDirectory("elsewhere").toRealPath()
         root.resolve("the-ring").createSymbolicLinkPointingTo(elsewhere)
-        val expected = List(2) { "${root.resolve("the-ring")} leads out of $root" }
+        val expected = Saved.NotKept("${root.resolve("the-ring")} leads out of $root")
 
         // When
-        val actual = listOf(
-            assertFailsWith<IOException> { saves.write(slot("slot"), SavedText("saved")) }.message,
-            assertFailsWith<IOException> { saves.read(slot("slot")) }.message,
-        )
+        val actual = saves.write(slot("slot"), SavedText("saved"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventures folder that a link leads out of the saves is not read`() {
+        // Given
+        val elsewhere = Files.createTempDirectory("elsewhere").toRealPath()
+        root.resolve("the-ring").createSymbolicLinkPointingTo(elsewhere)
+        val expected = "${root.resolve("the-ring")} leads out of $root"
+
+        // When
+        val actual = assertFailsWith<IOException> { saves.read(slot("slot")) }.message
 
         // Then
         assertEquals(expected, actual)

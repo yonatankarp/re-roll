@@ -46,7 +46,16 @@ classDiagram
     }
     class `ReplayRun` {
         <<interface>>
-        +invoke(session: Session)* Session
+        +invoke(session: Session)* Replayed
+    }
+    class `Replayed` {
+        <<sealed interface>>
+    }
+    class `Replayed.Again` {
+        +session: Session
+    }
+    class `Replayed.Refused` {
+        +reason: Step.Refused
     }
     class `SaveFlaw` {
         <<sealed interface>>
@@ -56,7 +65,7 @@ classDiagram
         <<data>>
         +reading: PluginId
         +said: String
-        +saved: PluginId
+        +saved: String
     }
     class `SaveFlaw.Garbled` {
         <<data object>>
@@ -70,12 +79,12 @@ classDiagram
     class `SaveFlaw.NewerFormat` {
         <<data>>
         +said: String
-        +version: Int
+        +version: String
     }
     class `SaveFlaw.UnknownFormat` {
         <<data>>
         +said: String
-        +version: Int
+        +version: String
     }
     class `SaveFlaw.UnknownKind` {
         <<data>>
@@ -94,7 +103,7 @@ classDiagram
         +ended: EndReason?
         +inputs: List#lt;Input#gt;
         +pending: Decision#lt;*, *#gt;?
-        +replayed()* Session
+        +replayed()* Replayed
         +saved()* SavedText
         +scene: String?
         +scenes: List#lt;Scene.Id#gt;
@@ -115,6 +124,8 @@ classDiagram
     `Loaded.Finding` <|.. `Loaded.Finding.Unresumable`
     `Loaded` <|.. `Loaded.Playing`
     `Loaded` <|.. `Loaded.Refused`
+    `Replayed` <|.. `Replayed.Again`
+    `Replayed` <|.. `Replayed.Refused`
     `SaveFlaw` <|.. `SaveFlaw.AnotherSystem`
     `SaveFlaw` <|.. `SaveFlaw.Garbled`
     `SaveFlaw` <|.. `SaveFlaw.Malformed`
@@ -125,4 +136,5 @@ classDiagram
     `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
+    `Replayed.Again` --> `Session` : session
 ```

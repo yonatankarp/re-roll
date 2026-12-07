@@ -7,8 +7,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.longOrNull
 
 /**
  * The fields of one object of a save, read where it stands in the save: [at], the keys and indices that lead to it
@@ -21,6 +19,12 @@ class Fields internal constructor(private val json: JsonObject, private val at: 
 
     /** The whole number under [key]. */
     fun whole(key: String): Int = whole(json[key], key)
+
+    /** The whole number under [key], of any size, as the save writes it. */
+    internal fun wholeAsWritten(key: String): String =
+        primitive(json[key], key).takeUnless { it.isString }?.content
+            ?.takeIf { it.toDoubleOrNull()?.isWhole() == true }
+            ?: throw malformed(key)
 
     /** The truth value under [key]. */
     internal fun truth(key: String): Boolean = truth(json[key], key)
@@ -47,7 +51,7 @@ class Fields internal constructor(private val json: JsonObject, private val at: 
     internal fun <K> wholes(key: String, read: (String) -> K?): Map<K, Int> =
         named(key, read) { value, place -> whole(value, place) }
 
-    /** The whole number, up to what a [Long] holds, each name in the object under [key] holds, read as a key by [read]. */
+    /** The whole number, up to 2^53 - 1 from 0, each name in the object under [key] holds, read as a key by [read]. */
     fun <K> longWholes(key: String, read: (String) -> K?): Map<K, Long> =
         named(key, read) { value, place -> longWhole(value, place) }
 
@@ -89,10 +93,15 @@ class Fields internal constructor(private val json: JsonObject, private val at: 
         primitive(element, place).takeIf { it.isString }?.content ?: throw malformed(place)
 
     private fun whole(element: JsonElement?, place: String): Int =
-        primitive(element, place).takeUnless { it.isString }?.intOrNull ?: throw malformed(place)
+        longWhole(element, place).takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt() ?: throw malformed(place)
 
+    // Written as digits, or with a fraction or an exponent that comes out whole, and no further from 0 than a double
+    // holds every whole number, so reading it as one loses nothing.
     private fun longWhole(element: JsonElement?, place: String): Long =
-        primitive(element, place).takeUnless { it.isString }?.longOrNull ?: throw malformed(place)
+        primitive(element, place).takeUnless { it.isString }?.content?.toDoubleOrNull()
+            ?.takeIf { it.isWhole() }?.toLong()
+            ?.takeIf { it in -EXACT..EXACT }
+            ?: throw malformed(place)
 
     private fun truth(element: JsonElement?, place: String): Boolean =
         primitive(element, place).takeUnless { it.isString }?.booleanOrNull ?: throw malformed(place)
@@ -127,5 +136,11 @@ class Fields internal constructor(private val json: JsonObject, private val at: 
         }
 
         private const val TOP = "save"
+
+        /** The furthest from 0 a whole number is read: 2^53 - 1, the last a double holds exactly. */
+        private const val EXACT = 9_007_199_254_740_991L
+
+        // Neither an infinity nor NaN leaves 0 over.
+        private fun Double.isWhole(): Boolean = this % 1.0 == 0.0
     }
 }

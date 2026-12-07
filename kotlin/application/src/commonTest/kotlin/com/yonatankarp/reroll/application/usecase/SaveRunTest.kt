@@ -2,8 +2,10 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
 import com.yonatankarp.reroll.application.fixtures.Keeping
+import com.yonatankarp.reroll.application.fixtures.RefusingChest
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.input.save.Saved
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -46,6 +48,30 @@ class SaveRunTest {
         // When
         SaveRunService(keeping.chest)(pastTheDoor, "footsteps")
         val actual = keeping.saves.written
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run the saves keep is told as kept`() {
+        // Given
+        val expected = Saved.Kept
+
+        // When
+        val actual = SaveRunService(keeping.chest)(pastTheDoor, "footsteps")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run the saves cannot keep is told why`() {
+        // Given
+        val expected = Saved.NotKept("No room is left on the disk")
+
+        // When
+        val actual = SaveRunService(RefusingChest(expected))(pastTheDoor, "footsteps")
 
         // Then
         assertEquals(expected, actual)

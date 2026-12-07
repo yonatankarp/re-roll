@@ -1298,3 +1298,27 @@ trail, `START`, `walkedFrom`), `Playing.kt` (`TRAIL`, `aBotOn`, `reported`, `inp
 `ReportTest`, `TestingAnAdventureTest`. `fixtures/system-d6-files`' `jvmTest`, package `fixtures.d6.bot`: `BotRuns.kt`
 (the recorded rows, `kotlin/testing/bot/d6.tsv`, and the bot's own written as they are), `RandomBotOnD6Test`. In
 `domain/story`: `AdventureScenesTest`. In `domain/run`: `GameScenesTest`. In `application`: `SessionScenesTest`.
+
+## Slice 28, validator round
+
+What the fixes to slice 28 changed, after slice 30. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| `pending` with nothing on top asked the scene what it offers, even in none | asks only when the run stands in a scene; otherwise waits on none |
+| `replay(seed, inputs): Replayed`, a refused answer thrown as an `IllegalArgumentException` | `replay(seed, inputs): Replayed`, now sealed: `Replayed.Played(state, log)` (the old `Replayed`) or `Replayed.Refused(reason: Step.Refused)` |
+| `Session.replayed(): Session`, `ReplayRun(session): Session`, throwing | `Session.replayed(): Replayed`, `ReplayRun(session): Replayed` (`port.input.play.Replayed`: `Again(session)`, `Refused(reason)`) |
+| `SaveStore.write(name, text)`, `SaveRun(session, name)`, nothing given back, an `IOException` thrown | each gives `Saved` (`port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`) |
+| `FileSaveStore.read` checked the adventure's folder | checks the save file's own real path too |
+| `SaveFlaw.NewerFormat(version: Int)`, `UnknownFormat(version: Int)`, `AnotherSystem(saved: PluginId, reading)` | `NewerFormat(version: String)`, `UnknownFormat(version: String)`, `AnotherSystem(saved: String, reading)`: what the save writes |
+| `Fields.whole`, `longWholes`: digits only, `longWholes` up to `Long` | whole numbers as JSON writes them (`1.0`, `1e3`), up to 2^53 - 1 from 0; `Fields.wholeAsWritten` for the format version |
+| `PackageGraph`'s `withoutComments`, text kept | `Code`: comments and text dropped, a template's code read as code |
+
+### Test sources
+
+In `domain/run`: `ResumeNoSceneTest`; `Logged.kt` gains `played`. In `application`: `fixtures/RefusingChest.kt`;
+`Playing.kt` gains `Replayed.session` and `Replayed.refusal`. In `adapters/output/save-json`: `FileSaveStoreLimitsTest`.
+In `adapters/input/bot`: `fixtures/ReplaysRefused.kt`. In `tools/architecture`: `PackageGraphTest.kt` split into
+`PackageGraphReadingTest` and `PackageGraphTest`.

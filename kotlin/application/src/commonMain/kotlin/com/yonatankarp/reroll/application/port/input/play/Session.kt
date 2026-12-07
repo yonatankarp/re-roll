@@ -47,8 +47,8 @@ interface Session {
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
     fun answer(option: Option.Id): Answered
 
-    /** The session its seed and inputs play to when played again from the start. */
-    fun replayed(): Session
+    /** The session its seed and inputs play to when played again from the start, or the answer refused on the way. */
+    fun replayed(): Replayed
 
     /** The run as it stands, written to be taken up again: what happened in it, so it is never rolled again. */
     fun saved(): SavedText

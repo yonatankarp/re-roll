@@ -109,10 +109,10 @@ class LoadRunPlayOnTest {
         // Given
         val saved = keeping.aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "spendLuck")
         saveRun(saved, "kept")
-        val expected = ReplayRunService(saved)
+        val expected = ReplayRunService(saved).session
 
         // When
-        val actual = ReplayRunService(loadRun(SaveName(GOBLIN_AMBUSH, "kept")).session)
+        val actual = ReplayRunService(loadRun(SaveName(GOBLIN_AMBUSH, "kept")).session).session
 
         // Then
         assertEquals(expected, actual)

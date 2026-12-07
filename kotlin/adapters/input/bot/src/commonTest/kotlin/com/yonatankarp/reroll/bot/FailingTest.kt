@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.bot.fixtures.AnswersRefused
 import com.yonatankarp.reroll.bot.fixtures.AnswersThrowing
 import com.yonatankarp.reroll.bot.fixtures.Answering
 import com.yonatankarp.reroll.bot.fixtures.ReplaysElsewhere
+import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.ReplaysThrowing
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
 import com.yonatankarp.reroll.bot.fixtures.aBotOn
@@ -50,21 +51,8 @@ class FailingTest {
     @Test
     fun `a run that cannot be played again is refused in the words that say why`() {
         // Given
-        val refusing = ReplaysThrowing(IllegalArgumentException("Unknown option \"1z\""))
+        val refusing = ReplaysRefused(Step.Refused.NotOffered(Option.Id("1z")))
         val expected = endedWith(Replay.Refused("Unknown option \"1z\""))
-
-        // When
-        val actual = played(replays = refusing).outcome
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a run played again refused without words is refused in none`() {
-        // Given
-        val refusing = ReplaysThrowing(IllegalArgumentException())
-        val expected = endedWith(Replay.Refused(""))
 
         // When
         val actual = played(replays = refusing).outcome

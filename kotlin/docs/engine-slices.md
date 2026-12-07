@@ -2745,7 +2745,7 @@ the scenes for the report are `Session`'s, not `Table`'s; an adventure that cann
 | each `Library.Finding` as an `Issue` with the TS words and the file of the entry it names (19) | 25 (built, 32: `issuesOf`, every finding of an entry, `ContentFindingsTest`); 26a (built, 33: those of what an adventure names, with no file, `AdventurePluginTest`) |
 | a plugin's declaring findings stand, in TS, among the issues of reading its files and before its adventure's (19) | 25 (built, 32: file by file and item by item, `ContentFindingsTest`); 26a (built, 33: before its adventure's, `AdventurePluginTest`) |
 | `Library.entry` has no reader in main code (19) | Later (S4): the system factory `SystemFiles.system(entries)`, D29. Until then the library's tests that build one pin it |
-| twins (`playsAs`): read after every other entry, "plays as unknown entry", "without requiring its plugin", "a different kind" (19) | D&D plan (D29, D36), with `playsAs` |
+| twins (`playsAs`): read after every other entry, "plays as unknown entry", "without requiring its plugin", "a different kind" (19) | 27's validator round (built, 36), with `playsAs`: an entry that plays as another is read after every plugin's own, and the three refusals are told after every plugin's and the adventure's story's issues (`PlaysAsTest`, `PlaysAcrossPluginsTest`) |
 | derived entries: once a kind can derive an entry, "unknown reference" asks whether what plays can be derived, not only whether it is declared (19) | D&D plan (D29), with `derive` |
 | `Registry.contentIds`: the ids that play, by precedence then id (19) | Later, with precedence |
 | `Selected` and `Refused` have no equality; a test compares their parts (18) | whoever first needs it; none planned |
@@ -2804,7 +2804,7 @@ the scenes for the report are `Session`'s, not `Table`'s; an adventure that cann
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
-| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30 (built, 38), on `Session`: `standsIn` (the scene's id), `visited` and `scenes`, since the bot holds the sessions `StartRun` gives and never a `Table`; `Adventure.sceneIds` and `Game.sceneIds` give the scenes in the adventure's order (`SessionScenesTest`, `ReportTest`) |
 | a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b (built, 35: `a run whose content reads well is refused for what the scan found`; `a root outside the storage is refused before anything is scanned`) |
@@ -6931,6 +6931,7 @@ them. Built after slice 23, on top of its commit.
 4. **`wouldEnd`** (14.4): the UI calls only use cases and nothing it holds reaches the `Game`, so its confirmation
    needs a `Session` member, owed to the UI slice.
 5. **`ReplayRun`'s KDoc** says that an input that can no longer be played throws, naming why in a player's words.
+   (Slice 28's validator round: it gives `Replayed.Refused` with the `Step.Refused`, section 37.)
 6. **Two names**: `an adventure the shelf holds last is listed first when its id comes first`; `a run just started
    holds only its start with no setting chosen`.
 7. **Recorded for later.**
@@ -7066,7 +7067,8 @@ and the steps' lists, and section 8's gap narrowed to the adapters.
    and a sound save kept under an adventure that cannot be opened is `Unplayable` (old: it opens the adventure the
    save's header names and plays it).
 10. **A name is any text** (the old session makes a path of any); what a file's name may hold is 28's.
-11. **`SaveRun` gives nothing back**: the old session's path is the file store's (28).
+11. **`SaveRun` gives nothing back**: the old session's path is the file store's (28). (Slice 28's validator round: it
+    gives `Saved`, section 37.)
 12. **The decision-id check** (section 28, validator round, offered for 23 or 28): left to 28. In 23 a save is only
     what a session wrote, through a faithful format; only a file can be damaged in the middle. It would also ask the
     rules what each entry waited on, where loading asks once today (`ResumeUnsettledTest`, the D&D note in 28).
@@ -8863,13 +8865,16 @@ Reading, the first flaw found refuses the whole text, as a `SaveFlaw`, never an 
 
 | Read | Flaw, words |
 |---|---|
-| text the JSON library cannot parse (empty, cut short, a trailing comma) | `Garbled`, "The save file isn't a save" |
-| JSON that is not an object (an array, a number, text, `null`, a bare word) | `Malformed("save")` |
-| `formatVersion` not a whole number, or missing | `Malformed("save.formatVersion")` |
-| `formatVersion` above 1 | `NewerFormat(v)`, "Unknown save format v: this save was made by a newer version of Re-roll" |
-| `formatVersion` below 1 | `UnknownFormat(v)`, "Unknown save format v" |
-| `system` another system's id | `AnotherSystem(saved, reading)`, `This save uses the "saved" system, not "reading"` |
-| `system`, `adventure` not a plugin id; `seed` empty; `log` not a list | `Malformed` at it |
+| text the JSON library cannot parse (empty, cut short, a trailing comma); since slice 28's validator round, anywhere in it a bare word JSON has not (`scribbles`, `tru`, `NaN`, `Infinity`, `0x1`, `Null`) or a number JSON does not write (`01`, `+1`, `1.`), which the library takes as written | `Garbled`, "The save file isn't a save" |
+| JSON that is not an object (an array, a number, text, `null`, `true`) | `Malformed("save")` |
+| `formatVersion` not a whole number (`1.5`, `1e-1`, `1e400`), or missing | `Malformed("save.formatVersion")` |
+| `formatVersion` above 1, of any size (`2`, `2.0`, `2147483648`, `1e20`) | `NewerFormat(v)`, `v` as the save writes it, "Unknown save format v: this save was made by a newer version of Re-roll" |
+| `formatVersion` below 1 (`0`, `-0`, `-1`) | `UnknownFormat(v)`, `v` as the save writes it, "Unknown save format v" |
+| `formatVersion` 1 written with a point or an exponent (`1.0`, `1e0`, `10e-1`) | read as 1 |
+| `system` another than the reading system's id, as the save writes it, a plugin id or not (`d6`, `Bout`, empty) | `AnotherSystem(saved, reading)`, `This save uses the "saved" system, not "reading"` |
+| `system` not text; `adventure` not a plugin id; `seed` empty; `log` not a list | `Malformed` at it |
+| a whole number written with a point or an exponent that comes out whole (`1.0`, `1e3`) | read as that number |
+| a whole number further from 0 than 2^53 - 1, or past `Int` where an `Int` is read | `Malformed` at it |
 | a kind neither the save's own nor the system's (`madeUp`, `d6:madeUp`, `other:x`, `d6:`) | `UnknownKind(at, kind)`, `Invalid save file: unknown kind "kind" at at` |
 | a field missing, of another shape (text for a number, a number for text, a list for an object) or that names nothing (`Gate` for a scene, a blank option) | `Malformed(at)`, "Invalid save file: nothing readable at at", `at` the field's place, `save.log.1.input.option` |
 | a thing its domain cannot hold (a clock advanced to 0, dice that rolled nothing, no effects, an option with a blank label, `GainLuck(0)`, a blank decision id) | `Malformed` at the thing |
@@ -8919,7 +8924,9 @@ Reading, the first flaw found refuses the whole text, as a `SaveFlaw`, never an 
     A save is written beside its file, flushed, then moved over it atomically, and the written copy removed if the
     move fails, as `replaceAtomically` does; a folder that a link leads out of the root is refused, as the old
     storage refuses a path whose real path escapes it (an `IOException`: the port has no refusal, and a failing disk
-    throws the same way).
+    throws the same way). Slice 28's validator round: a save file that a link leads out of the root is refused
+    too, as the old storage refuses it (the claim of parity here held only for the folder before), and a write gives
+    `Saved`, a failure in its words, never an exception.
 11. **Slice 29 is taken whole**, as the brief allowed: `D6Json` and its tests (the golden of every d6 thing, the runs
     of both packs saved at every point, the black-box `save-load` cases), since the round trips the slice owes could
     not be shown without it.
@@ -8931,12 +8938,18 @@ all `visible: no`:
 
 - A save whose seed is not the one its log was played from, whose answer names another decision than the one waiting,
   or that holds a blank answer, a blank decision id or an empty seed is refused; the old game loads each (the blank
-  ones and the empty seed as they are; another seed or decision to diverge later).
+  ones and the empty seed as they are; another seed or decision to diverge later). Since slice 28's validator round,
+  so is a save whose start lost the event of entering its first scene: the run stands in no scene, which offers
+  nothing, so its first answer was not asked (`AnsweredUnasked`), or, with no answer, it has not settled.
 - Refusal words: "The save file isn't a save" where the old says it "isn't valid JSON"; `Invalid save file: nothing
   readable at …` and `Invalid save file: unknown kind "…" at …` name the place, where the old printed zod's issues or
-  `Invalid event in save`. A bare word read as JSON (`scribbles`) is malformed, where the old says it is not JSON.
-  The system is checked before the log's shape (the old checked the shape first); keys not read are passed over.
-- Saves are kept in a folder for each adventure, each name encoded, not `saves/<adventure>-<name>.json`.
+  `Invalid event in save`. The system is checked before the log's shape (the old checked the shape first); keys not
+  read are passed over. A format version is told as the save writes it (`2.0`, `1e20`, `-0`), where the old tells the
+  number (`2`, `100000000000000000000`, `0`). Since slice 28's validator round, a bare word (`scribbles`) is not JSON,
+  as the old says, no longer malformed.
+- Saves are kept in a folder for each adventure, each name encoded, not `saves/<adventure>-<name>.json`; since slice
+  28's validator round a name whose file name would pass 255 bytes is not kept (`Saved.NameTooLong`), where the old
+  game keeps the name as given, up to what its file name holds.
 
 ### Rule 5: readers
 
@@ -9038,6 +9051,93 @@ Not mutated: the data declarations whose only change is a public constructor or 
 - **Its golden save**: one save holding every kind of the system's, written and read back against a JSON text, as
   `EVERY_D6_KIND`, is what proves no two classes of a slot share a name.
 
+### Slice 28, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator28/`: `findings.md`, `oracle/`,
+`mutation/`) reported FAIL over `6446bbf..67b2aff`: a save that throws out of `LoadRun`, saves that load and then
+throw when played again, a save file read through a link out of the saves, long names that throw out of `SaveRun`,
+numbers read otherwise than the old engine and this section's own table, a package graph that a template could fool,
+and a row of 14.4 out of step. Fixed after slice 30 (section 38), in a commit of its own.
+
+1. **A run in no scene offers nothing** (`run.turn.pending`). A save whose start lost the event of entering its first
+   scene (the goblin ambush's `log.0.events.2`, the haunted house's `log.0.events.4`) folded to a run with nothing
+   stacked and no scene; `resume`'s check of each answer asked what it waited on, the scene was asked what it offers,
+   and `offer`'s `checkNotNull` threw an `IllegalStateException` past `resume`'s catch of `IllegalArgumentException`.
+   The root is `pending`: with nothing on top and nothing the system asks, it asks the scene only when the run stands
+   in one, and otherwise waits on none, as its KDoc already said a run that has not settled may. Every check `resume`
+   makes is then total over a log whose header is sound: the fold refuses with `IllegalArgumentException`s (caught,
+   `Damaged`), and nothing else on its path throws (`Policy`, `Settle`, `Choice.result` and `GameSystem` throw only
+   while playing). Such a save is now refused as `AnsweredUnasked` (its first answer was not asked), or, with no
+   answer, as `Unsettled`. **Against the brief's "match the old engine where it loads"**: the old engine loads it, and
+   so would hand back a run waiting on nothing; it is the same case as an answer naming a decision not waiting, which
+   section 37 already refuses, and is recorded under `save-checked-against-its-log`. `ResumeNoSceneTest` (4: both
+   packs refused, a start alone unsettled, a sound start taken up) and `LoadRunKeptLogTest`'s
+   `a save whose start entered no scene is refused as answering what was not asked`.
+2. **A replay is typed** (`run.log.Replayed`, `port.input.play.Replayed`). Saves whose inputs do not play again (an
+   unoffered option `7`, option 1 carrying option 0's events, an answer without events, `spendLuck` carrying
+   `takeTime`'s events) loaded as `Playing`, as the old engine loads them, and `replayed()` then threw. The brief
+   preferred refusing them on load as damaged; **not taken**, because a run is taken up from what its log says
+   happened, never played again (decision 8, and the rule that events carry outcomes so a rules change cannot rewrite
+   history): refusing a save whose inputs no longer replay would refuse every save a rules change touches, and refusing
+   only one whose replay throws still lets one load whose replay comes out elsewhere, after which an answer the folded
+   run offers can be one the replayed run refuses, so `replayed()` would still throw. So it matches the old engine and
+   loads them, and the replay says what it found: the domain's `replay` gives `Replayed.Played(state, log)` or
+   `Replayed.Refused(reason)` with the answer's `Step.Refused`; `Session.replayed()` and `ReplayRun` give the
+   application's `Replayed.Again(session)` or `Replayed.Refused(reason)`, shaped as `Answered`. A replay of inputs that
+   do not begin with one start is still a caller's mistake, an `IllegalArgumentException`; a session's inputs always
+   begin so. The bot reads it (section 38): `Refused` in `reason.said`, with no `try`. `ReplayRefusedTest` (three
+   refusals now compared whole), `LoadRunKeptLogTest`'s `a save answered with an option never offered loads and is
+   refused when played again naming the option`, `FailingTest`.
+3. **The save file's own real path** (`FileSaveStore.read`): a save that a link leads out of the saves is refused as
+   the folder is, an `IOException` naming it, as the old storage's `assertRealPathInside(target)` refuses it; one that
+   a link leads to inside the saves is read. Decision 10's claim of parity now holds. `FileSaveStoreLimitsTest`.
+4. **Saving is typed** (`port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`), given by `SaveStore.write`
+   and handed on by `SaveRun`, so no exception reaches a driver. `FileSaveStore` refuses a name whose file name,
+   `.json` and all, would pass 255 bytes (84 capitals, 42 accented letters, 28 CJK characters already do), as
+   `NameTooLong`, before touching the disk, and turns any `IOException` of a write (a folder that a link leads out of
+   the saves, a folder where the file would go, a failing disk) into `NotKept` in its words. **The encoding is kept,
+   and long names refused rather than encoded to fit**: capitals and accents written as they are would share a file on
+   file systems that tell names apart neither by case nor by how an accent is written (the default on macOS and
+   Windows), which is what the encoding is for; a shorter encoding of every name would make none readable. Reading a
+   name too long to keep is nothing saved. Recorded in `save-files-by-adventure`. `FileSaveStoreLimitsTest`,
+   `FileSaveStoreTest`, `SaveRunTest` (the result handed on, through `RefusingChest`).
+5. **Numbers as JSON writes them** (`JsonSaveFormat`, `Fields`). The JSON library takes any bare word as written
+   (`tru`, `NaN`, `Infinity`, `0x1`, `Null`, `01`, `+1`, `1.`); every one in the text is now checked against JSON's
+   grammar, walked without recursion, and any other is `Garbled`, as the old says it is not JSON (`scribbles` too,
+   once `Malformed`). A whole number is read as a double, as the old engine reads every number, and taken when it
+   comes out whole and lies no further from 0 than 2^53 - 1, where a double holds every whole number: `1.0` and `1e3`
+   read as `1` and `1000`, as in the old engine, and d6's luck is bounded where the old engine bounds it (past it,
+   `Malformed` where the old says the system state is invalid); a number the story counts is an `Int` besides
+   (`story-number-bounds`). The format version is any whole number, told as the save writes it, so `2147483648`,
+   `1e20` and `9223372036854775808` are `NewerFormat`, as in the old engine, and `1.0` is version 1; the system is the
+   text the save writes, so `D6` and the empty name are `AnotherSystem`, as in the old engine
+   (`SaveFlaw.NewerFormat`, `UnknownFormat` and `AnotherSystem` hold what the save writes, as text). Recorded: the
+   version told as written (`save-refusal-words`), luck and its bound (`d6-number-bounds`), story numbers past `Int`
+   in a save (`story-number-bounds`). `DamagedHeaderTest`, `DamagedLogTest`, `D6JsonTest`, `SaveFlawTest`.
+6. **The package graph reads code, not text** (`PackageGraph`'s `Code`). A file is read as Kotlin's lexer reads it:
+   comments as before; text in quotes, raw text (no escapes, closing on the last three of a run of quotes) and
+   characters are dropped, but the code of each `${…}` template is read as code again, its own braces, text and
+   templates counted, so a template holding a quote or a brace no longer flips what follows into a comment or into
+   text, a name inside text is no reference (a string holding `import …usecase` is not refused), and a `package` in
+   raw text before the declaration is not the file's. The validator's plant (`"${"\""}/*"` before a fully qualified
+   use case) is refused. `PackageGraphTest.kt` (340 lines) is split by subject: `PackageGraphReadingTest` (14, how a
+   file is read) and `PackageGraphTest` (10, the graph and its refusals).
+7. **14.4**: the twins row says, as the `playsAs` row does, that 27's validator round built them.
+
+Mutation, as before, in `slice30/clone` and `clone-b`, list `v28fix/gen.py` (`muts-a.json`, `muts-b.json`), the
+follow-up `muts-c.json`, verdicts in the `.out` beside each: **61 mutants, 60 killed, 1 equivalent** (54 in the first
+run). Lived and then killed by a test added for it: a story number past `Int` read as it wraps
+(`fl-int-bound-dropped`, `DamagedLogTest`), and a template closed by a lambda's brace (`pg-no-brace-count`,
+`pg-template-any-brace`, the template read after `run { "a" }`). Equivalent: `fl-double-first`, reading every number
+as a double where the first reading took digits as a `Long`: below 2^53 the two agree, so the `Long` path was
+dropped. The validator's three (`pg-no-char-quote`, `pg-raw-escapes`, `pg-strings-dropped`) are killed: a character
+holding a quote and a raw text ending in a backslash now hide what follows when misread, since text is dropped, and
+dropping a template's code loses its name. `w-scene-unguarded` (the run in no scene asked what it offers) is killed by
+`ResumeNoSceneTest` and `LoadRunKeptLogTest`.
+
+Kernel 219, story 211, run 259, application 125, adapters/output/content-yaml 169, adapters/output/save-json 54,
+adapters/input/bot 33, fixtures/system-d6 22, fixtures/system-d6-files 75, tools/architecture 45.
+
 ## 38. Slice 30 in detail
 
 New module `adapters/input/bot`, the first driving adapter: `bot`, the random bot. `RandomBot` tests an adventure
@@ -9098,7 +9198,8 @@ How a run is played, as the old bot plays it:
    `AnswerDecision`.
 3. Where it stopped: no end yet (a decision still waits) is `TooLong`; a dead end is `DeadEnd`; neither is played
    again. An ending or a defeat is played again through `ReplayRun`, and the session it gives compared whole with the
-   bot's own: `Same`, `Diverged`, or `Refused` in the words of the `IllegalArgumentException` it threw.
+   bot's own: `Same`, `Diverged`, or `Refused` in the words of the answer refused (`Replayed.Refused`, in
+   `Step.Refused.said`; before slice 28's validator round, the words of the `IllegalArgumentException` it threw).
 4. An answer refused (`Answered.Refused`, in `Step.Refused.said`) or one the rules cannot play (an
    `IllegalArgumentException`, in its message) is `Broke`.
 5. The report: failures are every run but an ending or a defeat that played the same; endings count the scene each
@@ -9153,9 +9254,10 @@ How a run is played, as the old bot plays it:
 None reaches a black-box screen, so `differences.json` and `blackbox.md` are unchanged.
 
 - **What is caught.** The old bot turns anything thrown while a run is played or played again into a failure in its
-  message. This one catches `IllegalArgumentException` only, the rules refusing (the convention `ReplayRun` states
-  and `Game.resume` keeps); anything else is a fault and escapes. A start that throws escapes too: its seed is
-  `StartRun`'s, so the bot could not name the run.
+  message. This one catches `IllegalArgumentException` only, from an answer, the rules refusing (the convention
+  `Game.resume` keeps); anything else is a fault and escapes. A replay throws nothing since slice 28's validator
+  round: an answer it refuses is `Replayed.Refused`, and anything thrown while a run is played again escapes. A
+  start that throws escapes too: its seed is `StartRun`'s, so the bot could not name the run.
 - **A run that broke keeps what was put in before it broke**, where the old one reports no inputs (they were set only
   once `playRun` returned): the seed and those inputs reproduce the break.
 - **A bot plays at least one run and answers no fewer than none** (`require`); the old one reports nothing played and
@@ -9183,7 +9285,7 @@ None reaches a black-box screen, so `differences.json` and `blackbox.md` are unc
 | `NumberedSeedsTest` | numbered from 0 after the prefix and a dash; another prefix numbers its own from 0; an empty prefix gives `-0`, never an empty seed |
 | `PickingTest` | a line of forks of 3, 5, 2 and 7 options answered for `bot-0` to `bot-2` as the old bot's dice draw; the same forks offered reversed and rotated; one option fewer changes the draw; a decision of one option still draws (`oracle-picks.out`) |
 | `StoppingTest` | the ending, played again the same; too long at a limit one short of the ending, at a limit of none, and on a loop; a story that ends at its start ends at any limit; a defeat ends and is played again; a dead end is not played again (a replay that would be refused shows it) |
-| `FailingTest` | played again elsewhere: diverged; played again refused, in its words, and in none; anything else thrown by the replay escapes; an answer refused breaks the run with the inputs before it; an answer the rules cannot play, in its words and in none; anything else thrown by an answer escapes |
+| `FailingTest` | played again elsewhere: diverged; played again refused, in its words; anything thrown by the replay escapes; an answer refused breaks the run with the inputs before it; an answer the rules cannot play, in its words and in none; anything else thrown by an answer escapes |
 | `OutcomeTest` | a dead end is no way for a run to end; only an ending or a defeat played the same did not fail |
 | `ReportTest` | failures in the order played (as played, reversed, two dropped); endings counted in the order first stopped in, none for a run before any scene (three orders); defeats, played the same or not; the unvisited in the adventure's order (as listed, reversed, one dropped); unvisited until a run enters, a broken run entering none |
 | `TestingAnAdventureTest` | each run from the next seed, the adventure asked for, no setting; a scene no way leads to unvisited after every run; a refused adventure's issues as told (reversed, dropped); the limit and the runs refused below their least |
@@ -9192,7 +9294,7 @@ None reaches a black-box screen, so `differences.json` and `blackbox.md` are unc
 
 The fakes, each in its own file: a `Walk` is a `Session` along a made-up `Trail` of forks and ends; `OpensTrail` and
 `OpensNothing` are `StartRun`s; `Answering`, `AnswersRefused` and `AnswersThrowing` are `AnswerDecision`s;
-`ReplaysTheSame`, `ReplaysElsewhere` and `ReplaysThrowing` are `ReplayRun`s.
+`ReplaysTheSame`, `ReplaysElsewhere`, `ReplaysRefused` and `ReplaysThrowing` are `ReplayRun`s.
 
 **The fidelity, on d6**: for every seed recorded, the Kotlin bot's answers, the outcome (ended, stuck: dead end or
 too long, failed) and the scene it stopped in are the old bot's, and so is each report: endings in the same order,
@@ -9202,7 +9304,8 @@ engine's (slices 17 to 21, 27). No run of d6 is a defeat, breaks, or fails its r
 
 Kernel 219, story 211 (210), run 255 (254), application 121 (117), adapters/output/content-yaml 169,
 adapters/output/save-json 43, adapters/input/bot 34 (new), fixtures/system-d6 22, fixtures/system-d6-files 72 (66),
-tools/architecture 38. Test files are under 145 lines.
+tools/architecture 38. Test files are under 145 lines. After slice 28's validator round (section 37) the bot has 33:
+a replay refused without words cannot happen once a refusal is a `Step.Refused`.
 
 ### Mutation pass
 

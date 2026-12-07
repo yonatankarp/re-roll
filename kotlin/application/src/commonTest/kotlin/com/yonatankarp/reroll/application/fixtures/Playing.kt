@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.output.Opened
@@ -18,6 +19,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.run.turn.Step
 
 internal val LIGHTHOUSE = PluginId.of("lighthouse")
 internal val GOBLIN_AMBUSH = PluginId.of("goblin-ambush")
@@ -56,6 +58,20 @@ internal val Started.session: Session
     get() = when (this) {
         is Started.Playing -> session
         is Started.Refused -> error("No run started: ${issues.joinToString()}")
+    }
+
+/** The session played again, or a failure naming the answer refused. */
+internal val Replayed.session: Session
+    get() = when (this) {
+        is Replayed.Again -> session
+        is Replayed.Refused -> error("The replay was refused: ${reason.said}")
+    }
+
+/** Why the replay was refused, or none when it was played to the end. */
+internal val Replayed.refusal: Step.Refused?
+    get() = when (this) {
+        is Replayed.Again -> null
+        is Replayed.Refused -> reason
     }
 
 /** A run of [adventure] from the shelf, started from [seed] with the options [settings] chose. */

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
 
 /**
@@ -18,9 +19,10 @@ internal class SaveChest : SaveStore {
     var read = 0
         private set
 
-    override fun write(name: SaveName, text: SavedText) {
+    override fun write(name: SaveName, text: SavedText): Saved {
         written++
         kept[name] = text
+        return Saved.Kept
     }
 
     override fun read(name: SaveName): SavedText? {

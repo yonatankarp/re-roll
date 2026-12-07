@@ -20,6 +20,7 @@ classDiagram
         ~valueOrNull(key: String, read: Function1#lt;String, T?#gt;) T?
         +values(key: String, read: Function1#lt;String, T?#gt;) List#lt;T#gt;
         +whole(key: String) Int
+        ~wholeAsWritten(key: String) String
         ~wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
     }
     class `Flawed` {

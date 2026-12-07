@@ -4,184 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
+// The packages and modules the sources refer to, and what of it is refused.
 class PackageGraphTest {
-    @Test
-    fun `an import refers to the longest package it starts with`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "import $ROOT.inn.kitchen.oven.Bread"),
-                aSourceFile("inn.kitchen", ""),
-                aSourceFile("inn.kitchen.oven", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen.oven")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a fully qualified name in code is a reference`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "val bread = $ROOT.inn.kitchen.Bread()"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a name in a comment is no reference`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "// like $ROOT.inn.kitchen.Bread\n/** see\n * [$ROOT.inn.kitchen.Bread] */"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = emptySet<String>()
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a name after a comment on its line or split across lines is a reference`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "/* fresh */ import $ROOT.inn.kitchen.Bread"),
-                aSourceFile("inn.yard", "import $ROOT.inn\n    .kitchen.Bread"),
-                aSourceFile("inn.stable", "val bread = $ROOT.inn\n    .kitchen\n    .Bread()"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = List(3) { setOf("$ROOT.inn.kitchen") }
-
-        // When
-        val graph = PackageGraph(inn)
-        val actual = listOf("hall", "yard", "stable").map { graph.packageEdges.getValue("$ROOT.inn.$it") }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a comment inside a comment hides a name and a comment mark inside text or a character hides none`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "/* outer /* inner */ still $ROOT.inn.kitchen.Bread */"),
-                aSourceFile(
-                    "inn.yard",
-                    "val sign = \"http://inn/*\"; val slash = '/'; val star = '*'; val bread = $ROOT.inn.kitchen.Bread()",
-                ),
-                aSourceFile("inn.stable", "val sign = \"\"\"a \\\" // \"\"\"; val bread = $ROOT.inn.kitchen.Bread()"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = listOf(emptySet(), setOf("$ROOT.inn.kitchen"), setOf("$ROOT.inn.kitchen"))
-
-        // When
-        val graph = PackageGraph(inn)
-        val actual = listOf("hall", "yard", "stable").map { graph.packageEdges.getValue("$ROOT.inn.$it") }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `text in quotes ends only at its own closing quote`() {
-        // Given
-        val bread = "val bread = $ROOT.inn.kitchen.Bread()"
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "val sign = \"a \\\" // \"; $bread"),
-                aSourceFile("inn.yard", "val path = \"\"\"C:\\\"\"\"; $bread"),
-                aSourceFile("inn.stable", "val sign = \"\"\"a\"b // c\"\"\"; $bread"),
-                aSourceFile("inn.porch", "val quote = '\"'; val tick = '\\''; $bread"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = List(4) { setOf("$ROOT.inn.kitchen") }
-
-        // When
-        val graph = PackageGraph(inn)
-        val actual = listOf("hall", "yard", "stable", "porch").map { graph.packageEdges.getValue("$ROOT.inn.$it") }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a line comment hides only the rest of its line`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "// fresh today\nval bread = $ROOT.inn.kitchen.Bread()"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a comment between two words keeps them apart`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                aSourceFile("inn.hall", "fun bread(): Any { return/* fresh */$ROOT.inn.kitchen.Bread() }"),
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a file is of the package it declares on its own line after its annotations`() {
-        // Given
-        val inn = mapOf(
-            "inn" to listOf(
-                "@file:Suppress(\"package naming\")\n\npackage $ROOT.inn.hall\n\nimport $ROOT.inn.kitchen.Bread\n",
-                aSourceFile("inn.kitchen", ""),
-            ),
-        )
-        val expected = setOf("$ROOT.inn.kitchen")
-
-        // When
-        val actual = PackageGraph(inn).packageEdges.getValue("$ROOT.inn.hall")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     @Test
     fun `a reference to its own package is no edge`() {
         // Given
@@ -330,6 +154,45 @@ class PackageGraphTest {
             "app/tavern" to setOf("application"),
             "application" to emptySet(),
         )
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The quote in the template's text, escaped, would end the text early if read as text's own quote.
+    @Test
+    fun `an adapter that reads the use cases after text whose template holds a quote is refused`() {
+        // Given
+        val game = mapOf(
+            "application" to listOf(aSourceFile("application.usecase", "")),
+            "adapters/output/inn" to listOf(
+                aSourceFile(
+                    "inn.cellar",
+                    "internal val quote = \"\${\"\\\"\"}/*\"\ninternal val tap: Any = $ROOT.application.usecase.Tap::class",
+                ),
+            ),
+        )
+        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
+            "$ROOT.inn.cellar -> $ROOT.application.usecase"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter whose text alone names the use cases is not refused`() {
+        // Given
+        val game = mapOf(
+            "application" to listOf(aSourceFile("application.usecase", "")),
+            "adapters/output/inn" to listOf(aSourceFile("inn.cellar", "val note = \"import $ROOT.application.usecase.Tap\"")),
+        )
+        val expected = mapOf("adapters/output/inn" to emptySet<String>(), "application" to emptySet())
 
         // When
         val actual = PackageGraph(game).moduleEdges

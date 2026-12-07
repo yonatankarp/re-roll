@@ -118,6 +118,35 @@ class DamagedLogTest {
         assertEquals(expected, actual)
     }
 
+    // The story counts in Int: 2147483647 at the most.
+    @Test
+    fun `a whole number past what the story counts to is refused as malformed there`() {
+        // Given
+        val values = listOf("2147483648", "4294967297", "2.147483648e9")
+        val expected = values.map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.value")) }
+
+        // When
+        val actual = values.map { boutSaves.read(aSaveTextWith(listOf("""{"kind":"clockAdvanced","clock":"crowd","value":$it}"""))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a whole number as far as the story counts reads`() {
+        // Given
+        val values = listOf("2147483647", "2.147483647e9")
+        val expected = values.map { true }
+
+        // When
+        val actual = values.map {
+            boutSaves.read(aSaveTextWith(listOf("""{"kind":"clockAdvanced","clock":"crowd","value":$it}"""))) is SaveFormat.Read.Saved
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a thing its domain cannot hold is refused as malformed at the thing`() {
         // Given

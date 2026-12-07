@@ -17,7 +17,7 @@ classDiagram
         +ended: EndReason?
         +inputs: List#lt;Input#gt;
         +pending: Decision#lt;*, *#gt;?
-        +replayed() Session
+        +replayed() Replayed
         +saved() SavedText
         +scene: String?
         +scenes: List#lt;Scene.Id#gt;
@@ -41,10 +41,10 @@ classDiagram
     }
     class `ReplayRunService` {
         <<object>>
-        +invoke(session: Session) Session
+        +invoke(session: Session) Replayed
     }
     class `SaveRunService` {
-        +invoke(session: Session, name: String) Unit
+        +invoke(session: Session, name: String) Saved
     }
     class `StartRunService` {
         +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Started

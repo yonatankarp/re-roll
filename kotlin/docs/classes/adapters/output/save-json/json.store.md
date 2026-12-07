@@ -8,7 +8,7 @@ The classes of `com.yonatankarp.reroll.json.store`, in `adapters/output/save-jso
 classDiagram
     class `FileSaveStore` {
         +read(name: SaveName) SavedText?
-        +write(name: SaveName, text: SavedText) Unit
+        +write(name: SaveName, text: SavedText) Saved
     }
     `SaveStore` <|.. `FileSaveStore`
 ```

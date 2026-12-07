@@ -18,10 +18,10 @@ class ReplayedTest {
     @Test
     fun `two replays that end alike with the same log are equal`() {
         // Given
-        val expected = Replayed(theEnd(), theLog())
+        val expected = Replayed.Played(theEnd(), theLog())
 
         // When
-        val actual = Replayed(theEnd(), theLog())
+        val actual = Replayed.Played(theEnd(), theLog())
 
         // Then
         assertEquals(expected, actual)
@@ -31,11 +31,11 @@ class ReplayedTest {
     @Test
     fun `a replay differs from one that ends elsewhere or logs anything else`() {
         // Given
-        val replayed = Replayed(theEnd(), theLog())
+        val replayed = Replayed.Played(theEnd(), theLog())
         val others = mapOf(
-            "ended a turn earlier" to Replayed(house.turnsOf("hallway", "0").last().state, theLog()),
-            "one entry fewer" to Replayed(theEnd(), theLog().dropLast(1)),
-            "its entries in another order" to Replayed(theEnd(), theLog().reversed()),
+            "ended a turn earlier" to Replayed.Played(house.turnsOf("hallway", "0").last().state, theLog()),
+            "one entry fewer" to Replayed.Played(theEnd(), theLog().dropLast(1)),
+            "its entries in another order" to Replayed.Played(theEnd(), theLog().reversed()),
         )
         val expected = mapOf(
             "ended a turn earlier" to false,
@@ -54,7 +54,7 @@ class ReplayedTest {
     fun `a replay keeps its log when the callers list changes`() {
         // Given
         val given = theLog().toMutableList()
-        val replayed = Replayed(theEnd(), given)
+        val replayed = Replayed.Played(theEnd(), given)
         val expected = theLog()
 
         // When

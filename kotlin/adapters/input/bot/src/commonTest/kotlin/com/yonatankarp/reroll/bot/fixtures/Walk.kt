@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.bot.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -63,7 +64,7 @@ internal data class Walk(
         is Place.End -> Answered.Refused(Step.Refused.NothingWaiting)
     }
 
-    override fun replayed(): Session = this
+    override fun replayed(): Replayed = Replayed.Again(this)
 
     override fun saved(): SavedText = error("The bot keeps no save")
 }

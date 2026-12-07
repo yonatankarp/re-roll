@@ -18,6 +18,13 @@ class D6JsonTest {
             """"log":[{"input":{"kind":"start","settings":{}},"events":[$event]}]}""",
     )
 
+    // A save of d6 whose log is the start alone, the system's state holding [luck].
+    private fun aSaveWithLuck(luck: String) = aSaveWith(
+        """{"kind":"runStarted","state":{"dice":{"a":1,"b":2,"c":3,"d":4},"stack":[],""" +
+            """"story":{"visits":{},"flags":{},"clocks":{},"attitudes":{},"resources":{},"revealed":[],"fired":[]},""" +
+            """"system":{"luck":$luck}}}""",
+    )
+
     @Test
     fun `a save holding each of d6s things is written as the json that names each under d6`() {
         // Given
@@ -80,16 +87,51 @@ class D6JsonTest {
     @Test
     fun `luck held by an actor with no name or written as no whole number is refused as malformed at that name`() {
         // Given
-        val started = listOf("""{"player":1," ":2}""", """{"player":"1"}""", """{"player":1.5}""").map { luck ->
-            """{"kind":"runStarted","state":{"dice":{"a":1,"b":2,"c":3,"d":4},"stack":[],""" +
-                """"story":{"visits":{},"flags":{},"clocks":{},"attitudes":{},"resources":{},"revealed":[],"fired":[]},""" +
-                """"system":{"luck":$luck}}}"""
-        }
+        val lucks = listOf("""{"player":1," ":2}""", """{"player":"1"}""", """{"player":1.5}""")
         val expected = listOf(" ", "player", "player")
             .map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.state.system.luck.$it")) }
 
         // When
-        val actual = started.map { saves.read(aSaveWith(it)) }
+        val actual = lucks.map { saves.read(aSaveWithLuck(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `luck written with a point or an exponent reads as luck written plainly`() {
+        // Given
+        val expected = listOf("1", "1000", "-2").map { saves.read(aSaveWithLuck("""{"player":$it}""")) }
+
+        // When
+        val actual = listOf("1.0", "1e3", "-2.0").map { saves.read(aSaveWithLuck("""{"player":$it}""")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // 2^53 - 1, the furthest from 0 a double holds every whole number to.
+    @Test
+    fun `luck as far from 0 as 2 to the 53rd less 1 is read`() {
+        // Given
+        val lucks = listOf("9007199254740991", "-9007199254740991")
+        val expected = lucks.map { true }
+
+        // When
+        val actual = lucks.map { saves.read(aSaveWithLuck("""{"player":$it}""")) is SaveFormat.Read.Saved }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `luck further from 0 than 2 to the 53rd less 1 is refused as malformed at that name`() {
+        // Given
+        val lucks = listOf("9007199254740992", "-9007199254740992", "1e16", "9223372036854775808")
+        val expected = lucks.map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.state.system.luck.player")) }
+
+        // When
+        val actual = lucks.map { saves.read(aSaveWithLuck("""{"player":$it}""")) }
 
         // Then
         assertEquals(expected, actual)

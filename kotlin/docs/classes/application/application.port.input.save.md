@@ -32,10 +32,26 @@ classDiagram
     }
     class `SaveRun` {
         <<interface>>
-        +invoke(session: Session, name: String)* Unit
+        +invoke(session: Session, name: String)* Saved
+    }
+    class `Saved` {
+        <<sealed interface>>
+    }
+    class `Saved.Kept` {
+        <<data object>>
+    }
+    class `Saved.NameTooLong` {
+        <<data object>>
+    }
+    class `Saved.NotKept` {
+        <<data>>
+        +said: String
     }
     `Restored` <|.. `Restored.NoSuchSave`
     `Restored` <|.. `Restored.Playing`
     `Restored` <|.. `Restored.Refused`
     `Restored` <|.. `Restored.Unplayable`
+    `Saved` <|.. `Saved.Kept`
+    `Saved` <|.. `Saved.NameTooLong`
+    `Saved` <|.. `Saved.NotKept`
 ```

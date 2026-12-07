@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.kernel.check.Check
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
 import com.yonatankarp.reroll.run.log.save
@@ -92,13 +94,15 @@ internal data class BoundSession<
         }
     }
 
-    // A replay begins with the start, so its log holds at least that.
-    override fun replayed(): Session {
-        val replayed = game.replay(seed, inputs)
-        return BoundSession(
-            table, seed, replayed.log, replayed.state, game.pending(replayed.state),
-            game.told(game.fold(replayed.log.dropLast(1)), replayed.log.last().events),
+    // A session's inputs begin with its one start, so a replay of them holds at least that.
+    override fun replayed(): Replayed = when (val replay = game.replay(seed, inputs)) {
+        is PlayedAgain.Played -> Replayed.Again(
+            BoundSession(
+                table, seed, replay.log, replay.state, game.pending(replay.state),
+                game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events),
+            ),
         )
+        is PlayedAgain.Refused -> Replayed.Refused(replay.reason)
     }
 
     override fun saved(): SavedText = table.saves.write(game.save(adventure, seed, log))

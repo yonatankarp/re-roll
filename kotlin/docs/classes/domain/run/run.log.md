@@ -13,10 +13,17 @@ classDiagram
         +invoke(input: Input, events: List#lt;Happened#lt;S, F, R, E, V#gt;#gt;)$ LogEntry#lt;S, F, R, E, V#gt;
     }
     class `Replayed`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `Replayed.Played`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<data>>
-        +invoke(state: GameState#lt;S, F, R, E#gt;, log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;)$ Replayed#lt;S, F, R, E, V#gt;
+        +invoke(state: GameState#lt;S, F, R, E#gt;, log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;)$ Replayed.Played#lt;S, F, R, E, V#gt;
         +log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;
         +state: GameState#lt;S, F, R, E#gt;
+    }
+    class `Replayed.Refused` {
+        <<data>>
+        +reason: Step.Refused
     }
     class `Resumption`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
         <<sealed interface>>
@@ -68,6 +75,8 @@ classDiagram
         +seed: Seed
         +system: PluginId
     }
+    `Replayed` <|.. `Replayed.Played` : Replayed#lt;S, F, R, E, V#gt;
+    `Replayed` <|.. `Replayed.Refused` : Replayed#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSeed`
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`
     `Resumption.Finding` <|.. `Resumption.Finding.AnsweredUnasked`
@@ -77,7 +86,7 @@ classDiagram
     `Resumption.Finding` <|.. `Resumption.Finding.Unsettled`
     `Resumption` <|.. `Resumption.Refused` : Resumption#lt;Nothing, Nothing, Nothing, Nothing#gt;
     `Resumption` <|.. `Resumption.Resumed` : Resumption#lt;S, F, R, E#gt;
-    `Replayed` --> `LogEntry` : log
+    `Replayed.Played` --> `LogEntry` : log
     `Resumption.Refused` --> `Resumption.Finding` : findings
     `Save` *-- `Save.Header` : header
     `Save` --> `LogEntry` : log

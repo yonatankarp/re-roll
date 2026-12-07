@@ -39,7 +39,7 @@ classDiagram
     class `SaveStore` {
         <<interface>>
         +read(name: SaveName)* SavedText?
-        +write(name: SaveName, text: SavedText)* Unit
+        +write(name: SaveName, text: SavedText)* Saved
     }
     class `SeedSource` {
         <<interface>>

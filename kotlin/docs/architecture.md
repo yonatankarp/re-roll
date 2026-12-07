@@ -570,15 +570,15 @@ What each run package imports from the story and the kernel (built, slice 22); `
 each implementation named for its interface with `Service` after it, and holds `BoundTable` and `BoundSession`.
 `port.input.content` reads `port.input.play`, for the `Session` a run starts at, and `port.input.save` reads it for the
 `Session` it saves and the `Loaded.Finding`s a refused save gives. `port.output` reads both: `ContentSource` opens an
-adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName`. Nothing in `port.input` reads
+adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName` and tells it `Saved`. Nothing in `port.input` reads
 `port.output`, so the `SavedText` that `Table.load` takes and `Session.saved` gives is in `port.input.play` with them;
 were it in `port.output`, `port.input.play` and `port.output` would read each other. `usecase` reads all four.
 
 ```mermaid
 flowchart BT
-    app_in_play["application.port.input.play<br/>package · built<br/>playing a run: Table, Session, Answered, Loaded, SavedText; the use cases AnswerDecision, ReplayRun"]
+    app_in_play["application.port.input.play<br/>package · built<br/>playing a run: Table, Session, Answered, Replayed, Loaded, SavedText; the use cases AnswerDecision, ReplayRun"]
     app_in_content["application.port.input.content<br/>package · built<br/>what there is to play: Started; the use cases ListAdventures, StartRun"]
-    app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Restored; the use cases SaveRun, LoadRun"]
+    app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Saved, Restored; the use cases SaveRun, LoadRun"]
     app_out["application.port.output<br/>package · built<br/>what the application needs: ContentSource, Opened, SeedSource, SaveStore, SaveFormat"]
     app_uc["application.usecase<br/>package · built<br/>the use cases' implementations, …Service; BoundTable, BoundSession"]
 
@@ -1408,10 +1408,17 @@ classDiagram
         +decision: Decision#lt;F, R#gt;
     }
     class `Replayed`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `Replayed.Played`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<data>>
-        +invoke(state: GameState#lt;S, F, R, E#gt;, log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;)$ Replayed#lt;S, F, R, E, V#gt;
+        +invoke(state: GameState#lt;S, F, R, E#gt;, log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;)$ Replayed.Played#lt;S, F, R, E, V#gt;
         +log: List#lt;LogEntry#lt;S, F, R, E, V#gt;#gt;
         +state: GameState#lt;S, F, R, E#gt;
+    }
+    class `Replayed.Refused` {
+        <<data>>
+        +reason: Step.Refused
     }
     class `Resumption`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
         <<sealed interface>>
@@ -1539,6 +1546,8 @@ classDiagram
     `Input` <|.. `Input.Start`
     `Pending` <|.. `Pending.OfStory` : Pending#lt;Nothing, Nothing#gt;
     `Pending` <|.. `Pending.OfSystem` : Pending#lt;F, R#gt;
+    `Replayed` <|.. `Replayed.Played` : Replayed#lt;S, F, R, E, V#gt;
+    `Replayed` <|.. `Replayed.Refused` : Replayed#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSeed`
     `Resumption.Finding` <|.. `Resumption.Finding.AnotherSystem`
     `Resumption.Finding` <|.. `Resumption.Finding.AnsweredUnasked`
@@ -1564,8 +1573,9 @@ classDiagram
     `Happened.OfRun` --> `RunEvent` : event
     `LogEntry` --> `Happened` : events
     `LogEntry` --> `Input` : input
-    `Replayed` --> `GameState` : state
-    `Replayed` --> `LogEntry` : log
+    `Replayed.Played` --> `GameState` : state
+    `Replayed.Played` --> `LogEntry` : log
+    `Replayed.Refused` --> `Step.Refused` : reason
     `Resumption.Refused` --> `Resumption.Finding` : findings
     `Resumption.Resumed` --> `GameState` : state
     `RunEvent.FramePushed` --> `Stacked` : frame
@@ -1675,11 +1685,20 @@ classDiagram
     }
     class `ReplayRun` {
         <<interface>>
-        +invoke(session: Session)* Session
+        +invoke(session: Session)* Replayed
     }
     class `ReplayRunService` {
         <<object>>
-        +invoke(session: Session) Session
+        +invoke(session: Session) Replayed
+    }
+    class `Replayed` {
+        <<sealed interface>>
+    }
+    class `Replayed.Again` {
+        +session: Session
+    }
+    class `Replayed.Refused` {
+        +reason: Step.Refused
     }
     class `Restored` {
         <<sealed interface>>
@@ -1719,15 +1738,28 @@ classDiagram
     }
     class `SaveRun` {
         <<interface>>
-        +invoke(session: Session, name: String)* Unit
+        +invoke(session: Session, name: String)* Saved
     }
     class `SaveRunService` {
-        +invoke(session: Session, name: String) Unit
+        +invoke(session: Session, name: String) Saved
     }
     class `SaveStore` {
         <<interface>>
         +read(name: SaveName)* SavedText?
-        +write(name: SaveName, text: SavedText)* Unit
+        +write(name: SaveName, text: SavedText)* Saved
+    }
+    class `Saved` {
+        <<sealed interface>>
+    }
+    class `Saved.Kept` {
+        <<data object>>
+    }
+    class `Saved.NameTooLong` {
+        <<data object>>
+    }
+    class `Saved.NotKept` {
+        <<data>>
+        +said: String
     }
     class `SavedText` {
         <<value>>
@@ -1744,7 +1776,7 @@ classDiagram
         +ended: EndReason?
         +inputs: List#lt;Input#gt;
         +pending: Decision#lt;*, *#gt;?
-        +replayed()* Session
+        +replayed()* Replayed
         +saved()* SavedText
         +scene: String?
         +scenes: List#lt;Scene.Id#gt;
@@ -1787,6 +1819,8 @@ classDiagram
     `Opened` <|.. `Opened.Ready`
     `Opened` <|.. `Opened.Refused`
     `ReplayRun` <|.. `ReplayRunService`
+    `Replayed` <|.. `Replayed.Again`
+    `Replayed` <|.. `Replayed.Refused`
     `Restored` <|.. `Restored.NoSuchSave`
     `Restored` <|.. `Restored.Playing`
     `Restored` <|.. `Restored.Refused`
@@ -1794,6 +1828,9 @@ classDiagram
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `SaveRun` <|.. `SaveRunService`
+    `Saved` <|.. `Saved.Kept`
+    `Saved` <|.. `Saved.NameTooLong`
+    `Saved` <|.. `Saved.NotKept`
     `StartRun` <|.. `StartRunService`
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
@@ -1806,6 +1843,7 @@ classDiagram
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Opened.Ready` --> `Table` : table
+    `Replayed.Again` --> `Session` : session
     `Restored.Playing` --> `Session` : session
     `Restored.Refused` --> `Loaded.Finding` : findings
     `SaveRunService` --> `SaveStore` : saves
@@ -1841,11 +1879,12 @@ classDiagram
         ~valueOrNull(key: String, read: Function1#lt;String, T?#gt;) T?
         +values(key: String, read: Function1#lt;String, T?#gt;) List#lt;T#gt;
         +whole(key: String) Int
+        ~wholeAsWritten(key: String) String
         ~wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
     }
     class `FileSaveStore` {
         +read(name: SaveName) SavedText?
-        +write(name: SaveName, text: SavedText) Unit
+        +write(name: SaveName, text: SavedText) Saved
     }
     class `JsonSaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         +read(text: SavedText) SaveFormat.Read#lt;S, F, R, E, V#gt;
@@ -1865,7 +1904,7 @@ classDiagram
         <<data>>
         +reading: PluginId
         +said: String
-        +saved: PluginId
+        +saved: String
     }
     class `SaveFlaw.Garbled` {
         <<data object>>
@@ -1879,12 +1918,12 @@ classDiagram
     class `SaveFlaw.NewerFormat` {
         <<data>>
         +said: String
-        +version: Int
+        +version: String
     }
     class `SaveFlaw.UnknownFormat` {
         <<data>>
         +said: String
-        +version: Int
+        +version: String
     }
     class `SaveFlaw.UnknownKind` {
         <<data>>
@@ -1911,7 +1950,20 @@ classDiagram
     class `SaveStore` {
         <<interface>>
         +read(name: SaveName)* SavedText?
-        +write(name: SaveName, text: SavedText)* Unit
+        +write(name: SaveName, text: SavedText)* Saved
+    }
+    class `Saved` {
+        <<sealed interface>>
+    }
+    class `Saved.Kept` {
+        <<data object>>
+    }
+    class `Saved.NameTooLong` {
+        <<data object>>
+    }
+    class `Saved.NotKept` {
+        <<data>>
+        +said: String
     }
     class `SavedText` {
         <<value>>
@@ -1941,6 +1993,9 @@ classDiagram
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `SaveFormat` <|.. `JsonSaveFormat` : SaveFormat#lt;S, F, R, E, V#gt;
     `SaveStore` <|.. `FileSaveStore`
+    `Saved` <|.. `Saved.Kept`
+    `Saved` <|.. `Saved.NameTooLong`
+    `Saved` <|.. `Saved.NotKept`
     `JsonSaveFormat` --> `SystemJson` : system
     `SaveFormat.Read.Unreadable` --> `SaveFlaw` : flaw
 ```
@@ -2023,7 +2078,16 @@ classDiagram
     }
     class `ReplayRun` {
         <<interface>>
-        +invoke(session: Session)* Session
+        +invoke(session: Session)* Replayed
+    }
+    class `Replayed` {
+        <<sealed interface>>
+    }
+    class `Replayed.Again` {
+        +session: Session
+    }
+    class `Replayed.Refused` {
+        +reason: Step.Refused
     }
     class `Report` {
         +defeats: Int
@@ -2043,7 +2107,7 @@ classDiagram
         +ended: EndReason?
         +inputs: List#lt;Input#gt;
         +pending: Decision#lt;*, *#gt;?
-        +replayed()* Session
+        +replayed()* Replayed
         +saved()* SavedText
         +scene: String?
         +scenes: List#lt;Scene.Id#gt;
@@ -2073,6 +2137,8 @@ classDiagram
     `Outcome.Played` <|.. `Outcome.TooLong`
     `Outcome` <|.. `Outcome.Broke`
     `Outcome` <|.. `Outcome.Played`
+    `Replayed` <|.. `Replayed.Again`
+    `Replayed` <|.. `Replayed.Refused`
     `SeedSource` <|.. `NumberedSeeds`
     `Tested` <|.. `Tested.Refused`
     `Tested` <|.. `Tested.Reported`
@@ -2081,6 +2147,7 @@ classDiagram
     `RandomBot` --> `AnswerDecision` : answerDecision
     `RandomBot` --> `ReplayRun` : replayRun
     `RandomBot` --> `StartRun` : startRun
+    `Replayed.Again` --> `Session` : session
     `Report` --> `BotRun` : failures, runs
     `Report` --> `Outcome.Played` : played
     `Tested.Reported` --> `Report` : report
@@ -2164,6 +2231,7 @@ sequenceDiagram
         UC->>Sess: saved()
         Note over Sess: Game.save(adventure, seed, log) is Save(Save.Header(system, adventure, seed), log) (21, 23), written as SavedText by the BoundTable's SaveFormat, JsonSaveFormat (28)
         Sess-->>UC: the text, which UC keeps with SaveStore.write(SaveName(the session's adventure, name), text). Autosave is Later
+        UC-->>Driver: Saved: Kept, NameTooLong, or NotKept(said) (28's validator round)
     end
     opt the player loads: LoadRun(SaveName(adventure, name)) (built, 23)
         Driver->>UC: LoadRun
@@ -2183,8 +2251,8 @@ sequenceDiagram
     end
     opt the bot checks that a run replays: ReplayRun (built, 22), session.replayed(), called by RandomBot (built, 30)
         UC->>Game: replay(seed, inputs) (built, 21): start, then step for each answer, each logged
-        Note over Game: inputs that cannot be played throw: no start first, a second start, an answer refused (in the words a player is told)
-        Game-->>UC: Replayed(state, log), made a session with pending(state) and what the last entry told, compared whole with the session (30)
+        Note over Game: an answer refused ends the replay, Replayed.Refused(the Step.Refused, in the words a player is told), while inputs with no start first or a second start are a caller's mistake and throw
+        Game-->>UC: Replayed.Played(state, log), made a session with pending(state) and what the last entry told, Replayed.Again(session), compared whole with the session (30), or Replayed.Refused(reason)
     end
 ```
 

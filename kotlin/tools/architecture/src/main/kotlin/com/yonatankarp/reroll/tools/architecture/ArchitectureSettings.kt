@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.Replayed as SessionReplayed
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.application.port.input.save.LoadRun
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
+import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.SaveFormat
@@ -151,23 +153,24 @@ val architectureSettings = Settings(
                 Table::class, Session::class, Answered::class, BoundTable::class, ContentSource::class, Opened::class,
                 SeedSource::class, ListAdventures::class, ListAdventuresService::class, StartRun::class,
                 StartRunService::class, Started::class, AnswerDecision::class, AnswerDecisionService::class,
-                ReplayRun::class, ReplayRunService::class, SavedText::class, SaveFormat::class, Loaded::class,
-                SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, LoadRun::class,
-                LoadRunService::class, Restored::class,
+                ReplayRun::class, ReplayRunService::class, SessionReplayed::class, SavedText::class, SaveFormat::class,
+                Loaded::class, SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, Saved::class,
+                LoadRun::class, LoadRunService::class, Restored::class,
             ),
         ),
         View(
             "saves",
             listOf(
-                SaveFormat::class, SaveStore::class, SavedText::class, SaveFlaw::class, JsonSaveFormat::class,
-                SystemJson::class, Kinded::class, Fields::class, FileSaveStore::class,
+                SaveFormat::class, SaveStore::class, Saved::class, SavedText::class, SaveFlaw::class,
+                JsonSaveFormat::class, SystemJson::class, Kinded::class, Fields::class, FileSaveStore::class,
             ),
         ),
         View(
             "bot",
             listOf(
                 RandomBot::class, Tested::class, Report::class, BotRun::class, Outcome::class, NumberedSeeds::class,
-                SeedSource::class, StartRun::class, AnswerDecision::class, ReplayRun::class, Session::class,
+                SeedSource::class, StartRun::class, AnswerDecision::class, ReplayRun::class, SessionReplayed::class,
+                Session::class,
             ),
         ),
     ),

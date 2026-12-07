@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.lighthouse
 import com.yonatankarp.reroll.application.fixtures.pace
+import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theLighthouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.run.log.LogEntry
@@ -28,7 +29,7 @@ class ReplayRunTest {
         val expected = aRunOf(LIGHTHOUSE, "bot-0")
 
         // When
-        val actual = ReplayRunService(expected)
+        val actual = ReplayRunService(expected).session
 
         // Then
         assertEquals(expected, actual)
@@ -40,7 +41,7 @@ class ReplayRunTest {
         val expected = aRunOf(LIGHTHOUSE, "bot-0").answering("0", "0", "0")
 
         // When
-        val actual = ReplayRunService(expected)
+        val actual = ReplayRunService(expected).session
 
         // Then
         assertEquals(expected, actual)
@@ -52,7 +53,7 @@ class ReplayRunTest {
         val expected = listOf(STAIRS)
 
         // When
-        val actual = ReplayRunService(aRunOf(LIGHTHOUSE, "bot-0").answering("0")).told
+        val actual = ReplayRunService(aRunOf(LIGHTHOUSE, "bot-0").answering("0")).session.told
 
         // Then
         assertEquals(expected, actual)
@@ -64,7 +65,7 @@ class ReplayRunTest {
         val expected = aRunOf(LIGHTHOUSE, "bot-2").answering("0", "1")
 
         // When
-        val actual = ReplayRunService(expected)
+        val actual = ReplayRunService(expected).session
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +77,7 @@ class ReplayRunTest {
         val expected = aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "spendLuck")
 
         // When
-        val actual = ReplayRunService(expected)
+        val actual = ReplayRunService(expected).session
 
         // Then
         assertEquals(expected, actual)
@@ -88,7 +89,7 @@ class ReplayRunTest {
         val expected = aRunOf(PARLOUR, "tea", mapOf(PACE to pace("swift")))
 
         // When
-        val actual = ReplayRunService(expected)
+        val actual = ReplayRunService(expected).session
 
         // Then
         assertEquals(expected, actual)
@@ -108,7 +109,7 @@ class ReplayRunTest {
         val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
-        val actual = ReplayRunService(untold)
+        val actual = ReplayRunService(untold).session
 
         // Then
         assertEquals(expected, actual)
@@ -124,7 +125,7 @@ class ReplayRunTest {
         val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
-        val actual = ReplayRunService(unlogged)
+        val actual = ReplayRunService(unlogged).session
 
         // Then
         assertEquals(expected, actual)
@@ -140,7 +141,7 @@ class ReplayRunTest {
         val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
-        val actual = ReplayRunService(elsewhere)
+        val actual = ReplayRunService(elsewhere).session
 
         // Then
         assertEquals(expected, actual)
@@ -155,7 +156,7 @@ class ReplayRunTest {
         val expected = table.start(Seed("bot-0"), emptyMap())
 
         // When
-        val actual = ReplayRunService(forgetful)
+        val actual = ReplayRunService(forgetful).session
 
         // Then
         assertEquals(expected, actual)
