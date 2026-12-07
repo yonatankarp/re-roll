@@ -14,6 +14,9 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 internal class Keys(private val map: Yaml.Mapping, private val at: String, private val found: Found) {
     private val read = mutableListOf<String>()
 
+    // The pieces told before this map was read, so what it tells itself can be counted.
+    private val toldBefore = found.notPlayed.size
+
     /** The value of [key], which must be written, or null when it is not what [reads] asks for. */
     fun <T> required(key: String, reads: Reads<T>): T? = reads(map[key], placeOf(key), found).also { read += key }
 
@@ -36,6 +39,28 @@ internal class Keys(private val map: Yaml.Mapping, private val at: String, priva
     fun leaveTheRest() {
         read += map.entries.map { it.first }
     }
+
+    /**
+     * Each of [keys] that is written as true, told as a piece not played yet; false, as an option left off, writes
+     * nothing to play.
+     */
+    fun notPlayedWhenTrue(vararg keys: String) {
+        keys.forEach { key ->
+            if (optional(key, Values.trueOrFalse) == true) found.notPlayed += NotPlayedYet(placeOf(key), key)
+        }
+    }
+
+    /** Nothing, with the value of [key] told as the [piece] not played yet, as a word it is written with. */
+    fun tellAt(key: String, piece: String): Nothing? = null.also { found.notPlayed += NotPlayedYet(placeOf(key), piece) }
+
+    /** Nothing, with the whole map told as the [piece] not played yet. */
+    fun tellWhole(piece: String): Nothing? = null.also { found.notPlayed += NotPlayedYet(at, piece) }
+
+    /** Whether nothing in this map has been told as not played, so what it reads plays as written. */
+    val allPlayed: Boolean get() = found.notPlayed.size == toldBefore
+
+    /** The value written for [key], as it is written, or null. */
+    fun written(key: String): Yaml? = map[key]
 
     /** Whether [key] is written at all. */
     fun has(key: String): Boolean = map[key] != null

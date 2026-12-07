@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.dnd.yaml`, in `adapters/output/dnd-files`
 
 ```mermaid
 classDiagram
+    class `AmountShapes` {
+        <<object>>
+        +flat(amount: Yaml?) Int?
+        +formulaOfTermAlone(formula: Yaml?, kind: String) Boolean
+        +termAlone(amount: Yaml?, kind: String) Boolean
+    }
     class `BackgroundEntry` {
         +abilities: List#lt;Ability#gt;
         +feat: ContentId?
@@ -66,26 +72,117 @@ classDiagram
     class `EquipmentEntry.Gear.Worn` {
         +armor: Armor
     }
+    class `FeatEntry` {
+        +category: FeatEntry.Category?
+        +grants: List#lt;ContentId#gt;
+        +id: ContentId
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +questions: List#lt;OriginQuestion#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +teachesSpells: Boolean
+    }
+    class `FeatEntry.Category` {
+        <<enum>>
+        Origin
+        General
+        FightingStyle
+        EpicBoon
+    }
+    class `FeatureEntry` {
+        +activations: List#lt;Feature.Activation#gt;
+        +id: ContentId
+        +name: String
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +passives: List#lt;Passive#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +spells: Map#lt;Level, List#lt;ContentId#gt;#gt;
+        +uses: Feature.Uses?
+        +variants: List#lt;Feature.Variant#gt;
+    }
     class `Found` {
         +flaws: List#lt;Flaw#gt;
         +notPlayed: List#lt;NotPlayedYet#gt;
     }
     class `Keys` {
+        +allPlayed: Boolean
         +entry(item: Yaml, keys: Function1#lt;Keys, T?#gt;)$ Decoded#lt;T#gt;
         +has(key: String) Boolean
         +leaveTheRest() Unit
         +map(keys: Function1#lt;Keys, T?#gt;)$ Function3#lt;Yaml?, String, Found, T?#gt;
         +notPlayed(keys: Array#lt;out String#gt;) Unit
         +notPlayedSoFar: List#lt;NotPlayedYet#gt;
+        +notPlayedWhenTrue(keys: Array#lt;out String#gt;) Unit
         +optional(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
         +refuse(key: String, problem: Problem) Nothing?
         +refuseWhole(problem: Problem) Nothing?
         +required(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
+        +tellAt(key: String, piece: String) Nothing?
+        +tellWhole(piece: String) Nothing?
+        +written(key: String) Yaml?
+    }
+    class `KnownKinds` {
+        <<object>>
+        +choices: Set#lt;String#gt;
+        +effects: Set#lt;String#gt;
+        +modifiers: Set#lt;String#gt;
+        +passives: Set#lt;String#gt;
+        +resolutions: Set#lt;String#gt;
+    }
+    class `Leaf` {
+        <<sealed interface>>
+    }
+    class `Leaf.ExtraAction` {
+        <<data object>>
+    }
+    class `Leaf.Heal` {
+        +effect: Feature.Activation.Effect
+    }
+    class `Leaf.NextAttackAdvantage` {
+        <<data object>>
+    }
+    class `Leaf.NoMoving` {
+        <<data object>>
     }
     class `NotPlayedYet` {
         <<data>>
         +at: String
         +piece: String
+    }
+    class `OriginQuestion` {
+        <<sealed interface>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `OriginQuestion.Asked` {
+        +choice: OriginChoice
+        +references: List#lt;ContentId#gt;
+    }
+    class `OriginQuestion.Lineage` {
+        +options: List#lt;ContentId#gt;
+        +references: List#lt;ContentId#gt;
+    }
+    class `OriginQuestion.OriginFeat` {
+        <<data object>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `Resolved` {
+        <<sealed interface>>
+    }
+    class `Resolved.Effects` {
+        +leaves: List#lt;Leaf#gt;
+    }
+    class `Resolved.Save` {
+        +effect: Feature.Activation.Effect.SaveDamage
+    }
+    class `SpeciesEntry` {
+        +id: ContentId
+        +notPlayed: List#lt;NotPlayedYet#gt;
+        +questions: List#lt;OriginQuestion#gt;
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+        +speed: Int
+        +traits: List#lt;ContentId#gt;
     }
     class `SubclassEntry` {
         +characterClass: ContentId
@@ -104,6 +201,7 @@ classDiagram
     }
     class `Values` {
         <<object>>
+        +checked(reads: Function3#lt;Yaml?, String, Found, T?#gt;) Function3#lt;Yaml?, String, Found, Yaml?#gt;
         +contentId: Function3#lt;Yaml?, String, Found, ContentId?#gt;
         +dice: Function3#lt;Yaml?, String, Found, DiceExpression?#gt;
         +list(item: Function3#lt;Yaml?, String, Found, T?#gt;, atLeastOne: Boolean) Function3#lt;Yaml?, String, Found, List#lt;T#gt;?#gt;
@@ -130,11 +228,23 @@ classDiagram
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
     `DndEntry` <|.. `EquipmentEntry`
+    `DndEntry` <|.. `FeatEntry`
+    `DndEntry` <|.. `FeatureEntry`
+    `DndEntry` <|.. `SpeciesEntry`
     `DndEntry` <|.. `SubclassEntry`
     `DndEntry` <|.. `UnplayedEntry`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
+    `Leaf` <|.. `Leaf.ExtraAction`
+    `Leaf` <|.. `Leaf.Heal`
+    `Leaf` <|.. `Leaf.NextAttackAdvantage`
+    `Leaf` <|.. `Leaf.NoMoving`
+    `OriginQuestion` <|.. `OriginQuestion.Asked`
+    `OriginQuestion` <|.. `OriginQuestion.Lineage`
+    `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
+    `Resolved` <|.. `Resolved.Effects`
+    `Resolved` <|.. `Resolved.Save`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `BackgroundEntry` --> `NotPlayedYet` : notPlayed
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels
@@ -142,9 +252,16 @@ classDiagram
     `DndEntry` --> `NotPlayedYet` : notPlayed
     `EquipmentEntry` *-- `EquipmentEntry.Gear` : gear
     `EquipmentEntry` --> `NotPlayedYet` : notPlayed
+    `FeatEntry` *-- `FeatEntry.Category` : category
+    `FeatEntry` --> `NotPlayedYet` : notPlayed
+    `FeatEntry` --> `OriginQuestion` : questions
+    `FeatureEntry` --> `NotPlayedYet` : notPlayed
     `Found` --> `NotPlayedYet` : notPlayed
     `Keys` --> `Found` : found
     `Keys` --> `NotPlayedYet` : notPlayedSoFar
+    `Resolved.Effects` --> `Leaf` : leaves
+    `SpeciesEntry` --> `NotPlayedYet` : notPlayed
+    `SpeciesEntry` --> `OriginQuestion` : questions
     `SubclassEntry` --> `NotPlayedYet` : notPlayed
     `UnplayedEntry` --> `NotPlayedYet` : notPlayed
     `Values` --> `Found` : contentId, dice, text, trueOrFalse, words

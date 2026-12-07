@@ -4641,6 +4641,75 @@ Owed by later slices (from D29b1a):
 - Engine track: a channel for `NotPlayedYet` in `Decoded` and `Content.Read`; a library's entries in order, and the
   library handed to the table; a manifest's `precedence:` list kept.
 
+Deviations (D29b as built, part 1b, D29b1b; oracles `oracle-dnd-d29b1b-keys.ts` (every key of each schema the three
+folders use and every kind of each union), `oracle-dnd-d29b1b-values.ts` (the values of each closed set the played kinds
+read), `oracle-dnd-d29b1b.ts` (each snippet the tests read, parsed by the old schemas: taken or refused, and what it
+decodes to), with D29b1a's `oracle-dnd-d29b.ts entries` for the shipped entries; mutants `mutate-dnd-d29b1b.py`):
+- Features, feats and species are read into `FeatureEntry`, `FeatEntry` and `SpeciesEntry`, replacing their
+  `UnplayedEntry`. Every srd52 entry of the three folders reads (features 294, feats 20, species 9).
+- `FeatureEntry` holds the name, the passives (the domain's `Passive`s), the uses (`Feature.Uses`), the activations
+  (`Feature.Activation`s), the variants (`Feature.Variant`s) and the spells it always gives by level, by id (its
+  `references`). `Passive.PreparedSpells` holds `Spell`s, so it is D29b2's, from these ids: only the played spells,
+  as the infernal legacy's Fire Bolt alone in the fixture, and the level a class or character reaches.
+- `KnownKinds` lists every kind of passive (262), modifier (103), leaf effect (97), resolution (3) and choice (10) the
+  schemas know, from the keys oracle, so a kind of any book that is not played is told and only an unknown kind refused.
+- Each shape the rules play is recognised exactly; any other key or value is told and the piece left out whole (a
+  passive, an activation, a resource, a choice), so nothing plays other than as written. Where the old loader leaves a
+  term out of a formula's sum (D29b1a's `FORMULA`), a passive or activation reading that formula is left out whole.
+  The mapping: `modifier` `bonus` `to: ac` with a flat amount and `armor: any` is `ArmorClassInArmor`; `to: initiative`
+  of the Proficiency Bonus alone `ProficiencyToInitiative`; `to: speed` flat `SpeedBonus`; `to: maxHp` of the
+  character level alone `HitPointPerLevel` (the `level` term no formula plays); `to: checks` with a `skill`
+  `CheckBonus`; `resistance` `Resistance`; `advantage` `on: checks` with `skills` one `AdvantageOnChecks` per skill, in
+  the order written; `movementMode` `climb` `ClimbSpeed`; `savageAttacker`, `potentCantrip`, `martialTraining`,
+  `initiativeAdvantage` as named; `restInspiration` one `InspirationAfterRest` per rest; `criticalRange` from 2 to 19;
+  `seesInDarkness` `Darkvision`, at least 5 feet (Devil's Sight too: D26a2's one Darkvision is the farther range, its magical darkness
+  D28's); `checkRescue` with `keep: true` `RescuedCheck`; `extraDamage` with `dice`, `diceCount`, `when:
+  advantageOrAlly` and `oncePerTurn: true` `SneakAttack`; `bonusTactics`; `jump` by Dexterity after the usual 10-foot
+  run-up `JumpsByDexterity`; `slotRecovery`; `spellHealing` with `perSlot` and `slot` `SlotHealing`; `armorTraining`.
+  An activation plays when its cost is the action, the Bonus Action or neither with at most one pool, its targeting
+  itself, one creature of its side or one foe within a range, or Bloodied allies up to a count (an area, a touch, more
+  creatures told), and its resolution one of: one `heal` (`Heal`), one `heal` `divided` and `half` (`SharedHeal`), one
+  `extraAction`, `unmoved` with Advantage on the next attack and no moving until the turn ends (`SteadyAim`), or a save
+  against the spell save DC alone with one damage halved on a success (`SaveDamage`). A feature's one resource is its
+  `Feature.Uses` (`on` a Short or Long Rest, 1 or `all`); several resources are told whole (six srd52 features).
+- A passive written true for a flag (`bloodied: true`, `allies: true`) is told; false writes nothing to play and is not.
+- Feats: `category` is `FeatEntry.Category` (origin, general, fighting style, epic boon, the four srd52 writes; dark
+  gifts, dragonmarks and racial feats told, the category then null); `grants` kept by id, as a feat may grant several;
+  `teachesSpells` worked out here from a choice of spells (owed by D26b to the content adapter; the old game matched the
+  slug `magic-initiate`, the same feats in srd52), the spells choice itself told; the Ability Score Increase,
+  `requires`, `prerequisite` and `spellAbility` told.
+- Species and feats ask `OriginQuestion`s, the adapter's own drafts: `Asked` (the domain's `OriginChoice.Skills` or
+  `SpellAbility`), `Lineage` (feature ids) and `OriginFeat` (category origin), which D29b2 resolves into
+  `OriginChoice.Lineage` and `OriginChoice.Feat`. Expertise, swaps, a skill bonus, an option of more than one pick and a
+  feat of another category are told and not asked. A species' `creatureType` is told, and its `size`, which must be
+  one of the four, is told by its value.
+- A bonus to Armor Class out of armour, or to every check, is told by what it is added to (`to`); a bonus of an amount
+  played no other way, by its `amount`.
+- Deliberate differences, each a value the domain cannot hold, refused where the old loader took it: a pool, an
+  activation's label or a variant's id of spaces only (`Blank`), a reach of a range below 1 foot (`TooSmall`), and spells
+  given from a level key that is not 1 to 20 (`InvalidKey`).
+- What is read and the rules' fixtures differ where the rulebook works things out: Steady Aim's activation keeps its
+  label "Steady Aim" (the fixture has none; the old game named it "Steady Aim (Steady Aim)"); a lineage's and Life
+  Domain Spells' `PreparedSpells` come from `spells`; Alert's initiative swap, Stonecunning's tremorsense and Turn Undead
+  are told; Two-Weapon Fighting grants no feature (the old game read the feat's id), so the fixture's passive is
+  D29b2's; Magic Initiate's feature does nothing; the fighter's Fighting Style and Weapon Mastery features play nothing.
+  Stonecunning's uses are read while its activation is told.
+- Tests (105): `FeaturesTest` (18, fourteen fixture features, Life Domain Spells' level 3 spells, Magic Initiate's
+  empty feature, and Channel Divinity's sparks and Turn Undead, compared through `FeatureSeen` for `ACreature`),
+  `FeaturePassivesTest` (18), `FeaturePassiveKindsTest` (18), `FeatureActivationsTest` (14), `FeatureUsesTest` (7),
+  `FeatureFlawsTest` (9), `FeatsTest` (9), `SpeciesTest` (8, every SRD species' speed, trait passives and questions
+  against `EVERY_SRD_SPECIES`, each lineage's passives, and the size refused), `OriginQuestionsTest` (4). The oracle
+  parses 57 snippets with the old schemas, the shapes of most tests' content and each edge the reader refuses: each
+  read one is taken, and each refused one refused too, except the deliberate differences above. Mutation: a control and
+  49 mutants, counted by these nine classes alone; the control survived and all 49 were killed, three after new tests
+  (a flat bonus that ignores added terms, and the critical range's and darkvision's bounds).
+
+Owed by later slices (from D29b1b):
+- D29b2: `PreparedSpells` from a feature's `spells` (played spells only, by level); `OriginQuestion`s resolved into
+  `OriginChoice`s (lineage features, the origin feats without Magic Initiate's printed base); a feat's grants into its
+  one `Feature`; Two-Weapon Fighting's passive from its id; every `NotPlayedYet` surfaced.
+- Each slice that plays one: the passive, modifier, effect and choice kinds told here.
+
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
 (owner: the D&D track; a rule system's save mapping is an adapter, and no module under `plugins/` depends on one),

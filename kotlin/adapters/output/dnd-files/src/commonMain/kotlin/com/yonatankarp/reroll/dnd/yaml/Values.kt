@@ -98,6 +98,17 @@ internal object Values {
         read.takeIf { found.flaws.size == before }
     }
 
+    /**
+     * The value as it is written, once [reads] finds nothing wrong with it; what [reads] would tell as not played is
+     * left to whoever reads the value's shape.
+     */
+    fun <T> checked(reads: Reads<T>): Reads<Yaml> = { value, at, found ->
+        val scratch = Found()
+        reads(value, at, scratch)
+        found.flaws += scratch.flaws
+        value.takeIf { scratch.flaws.isEmpty() }
+    }
+
     private fun wrongShape(expected: Shape, value: Yaml?, at: String) =
         Flaw(at, Problem.WrongShape(expected, value?.shape ?: Shape.Absent))
 }
