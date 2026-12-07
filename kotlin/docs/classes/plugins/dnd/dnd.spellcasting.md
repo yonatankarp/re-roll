@@ -45,7 +45,7 @@ classDiagram
         +halvesOnAMiss: Boolean
         ~laterDamage(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
         +onHit: Spell.Resolution.Attack.OnHit?
-        ~upcast: DiceExpression?
+        +upcast: DiceExpression?
         ~upgrade: DiceExpression?
     }
     class `Spell.Resolution.Attack.OnHit` {
@@ -77,6 +77,7 @@ classDiagram
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
+        +upcast: DiceExpression
     }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>

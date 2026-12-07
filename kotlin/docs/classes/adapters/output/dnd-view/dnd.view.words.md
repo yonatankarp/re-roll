@@ -10,6 +10,7 @@ classDiagram
         <<interface>>
         +hero(pregen: Pregen.Id)* String?
         +name(entry: ContentId)* String?
+        +text(entry: ContentId)* String?
     }
     class `Names` {
         +heroOf(build: CharacterBuild) String?

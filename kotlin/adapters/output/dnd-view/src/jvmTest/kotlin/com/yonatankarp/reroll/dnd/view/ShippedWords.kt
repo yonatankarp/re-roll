@@ -4,11 +4,20 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** Content that names its entries by [names] and its pregens' heroes by [heroes], each by the entry's id. */
-class WordsOf(private val names: Map<String, String>, private val heroes: Map<String, String>) : ContentWords {
+/**
+ * Content that names its entries by [names], its pregens' heroes by [heroes] and gives its entries' rules [texts], each
+ * by the entry's id.
+ */
+class WordsOf(
+    private val names: Map<String, String>,
+    private val heroes: Map<String, String>,
+    private val texts: Map<String, String> = emptyMap(),
+) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
     override fun hero(pregen: Pregen.Id): String? = heroes[pregen.content.toString()]
+
+    override fun text(entry: ContentId): String? = texts[entry.toString()]
 }
 
 /** The names the shipped SRD rules and the goblin ambush give the entries the tests read, as their files print them. */
@@ -69,4 +78,4 @@ val SHIPPED_HEROES = mapOf(
 )
 
 /** The shipped content's words. */
-val ShippedWords = WordsOf(SHIPPED_NAMES, SHIPPED_HEROES)
+val ShippedWords = WordsOf(SHIPPED_NAMES, SHIPPED_HEROES, SHIPPED_TEXTS)

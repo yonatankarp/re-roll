@@ -1,0 +1,157 @@
+package com.yonatankarp.reroll.dnd.view.choice
+
+import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.knownActions
+import com.yonatankarp.reroll.dnd.system.numbers
+import com.yonatankarp.reroll.dnd.system.saveDamageOf
+import com.yonatankarp.reroll.dnd.system.spells
+import com.yonatankarp.reroll.dnd.view.words.ContentWords
+import com.yonatankarp.reroll.dnd.view.words.short
+import com.yonatankarp.reroll.dnd.view.words.words
+
+/**
+ * What an option of [actor]'s turn says under its words: an action's numbers worked out for the creature, what a higher
+ * slot adds, and the content's own text, each a paragraph; or what one of the actions anyone can take does. Null for
+ * an option that says nothing more.
+ */
+internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, private val actor: Actor) {
+    private val numbers: Numbers = actor.numbers(rulebook)
+    private val actions: List<KnownAction> = actor.knownActions(rulebook)
+    private val spells: List<Spell> = actor.spells(rulebook)
+
+    fun of(choice: TurnChoice): String? = when (choice) {
+        is TurnChoice.Use -> action(choice.action)
+        is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::spell)
+        is TurnChoice.UseFeature -> feature(choice)
+        is TurnChoice.Drink -> paragraphs(NO_ROLL, words.text(choice.potion))
+        is TurnChoice.Dash -> choice.spending.only(DASH)
+        is TurnChoice.Disengage -> choice.spending.only(DISENGAGE)
+        is TurnChoice.Dodge -> choice.spending.only(DODGE)
+        is TurnChoice.Hide -> choice.spending.only(HIDE)
+        TurnChoice.Search -> SEARCH
+        is TurnChoice.Study -> STUDY
+        is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise -> HELP
+        is TurnChoice.Grapple -> GRAPPLE
+        is TurnChoice.Shove -> SHOVE
+        is TurnChoice.StandUp -> STAND
+        is TurnChoice.OffHand -> OFF_HAND
+        TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.PickUp,
+        is TurnChoice.Escape, is TurnChoice.Flee,
+        -> null
+    }
+
+    /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
+    private fun action(id: KnownAction.Id): String? {
+        val known = actions.find { it.id == id } ?: return null
+        return when (id) {
+            is KnownAction.Id.Cast -> spells.find { it.id == id.spell }?.let(::spell)
+            is KnownAction.Id.Wielded -> paragraphs(attack(known.attack), words.text(id.weapon))
+            is KnownAction.Id.Thrown -> paragraphs(attack(known.attack), words.text(id.weapon))
+            is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike -> attack(known.attack)
+        }
+    }
+
+    private fun spell(spell: Spell): String = paragraphs(resolution(spell), upcast(spell), words.text(spell.id.content))
+
+    /** How [spell] lands, at its own level: an attack's numbers, a save's DC and damage, or nothing to roll. */
+    private fun resolution(spell: Spell): String? = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack?.let(::attack)
+        is Spell.Resolution.Save -> when (resolves.onFail) {
+            is Spell.Resolution.Save.OnFail.Damages ->
+                "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(spell)))} damage on a failure."
+            is Spell.Resolution.Save.OnFail.Afflicts -> "${save(resolves)}."
+        }
+        is Spell.Resolution.Automatic -> resolves.damage?.let { "${damage(listOf(it))} damage, no roll." } ?: NO_ROLL
+    }
+
+    private fun save(resolves: Spell.Resolution.Save) = "DC ${numbers.spellSaveDc} ${resolves.ability.short} save"
+
+    /**
+     * What each slot level above [spell]'s own adds: more dice of damage, more targets, or more healing. A spell whose
+     * higher slots the rules don't play says nothing.
+     */
+    private fun upcast(spell: Spell): String? {
+        val above = "Each slot level above ${spell.level.value} adds"
+        return when (val resolves = spell.resolves) {
+            is Spell.Resolution.Attack -> resolves.upcast?.let { "$above ${dice(it)} damage." }
+            is Spell.Resolution.Save -> null
+            is Spell.Resolution.Automatic -> if (resolves.moreTargets > 0) {
+                "$above ${resolves.moreTargets} target${if (resolves.moreTargets > 1) "s" else ""}."
+            } else {
+                resolves.healing?.let { "$above ${dice(it.upcast)} healing." }
+            }
+        }
+    }
+
+    /** A feature's way of being used: a save's DC and damage, or nothing to roll; then the feature's text. */
+    private fun feature(use: TurnChoice.UseFeature): String? {
+        val feature = actor.build?.features?.find { it.id == use.feature } ?: return null
+        val effect = feature.activations.getOrNull(use.activation)?.effect ?: return null
+        val numbers = when (effect) {
+            is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
+                "${damage(listOf(effect.damage))} damage on a failure, half on a success."
+            is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
+            Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim,
+            -> NO_ROLL
+        }
+        return paragraphs(numbers, words.text(feature.id.content))
+    }
+
+    private fun attack(attack: Attack): String = "${signed(attack.bonus)} to hit, ${damage(attack.damage)} damage on a hit."
+
+    /** Each part of the damage, its dice and bonus for the creature and its type: "1d6+2 piercing plus 1d4 fire". */
+    private fun damage(damage: List<Damage>): String = damage.joinToString(" plus ") { part ->
+        val dice = part.amount.diceFor(numbers)
+        val bonus = part.amount.bonusFor(numbers)
+        val amount = when {
+            dice == null -> "$bonus"
+            bonus == 0 -> dice(dice)
+            else -> "${dice(dice)}${signed(bonus)}"
+        }
+        "$amount ${part.type.words}"
+    }
+
+    /** A number with its sign, "+3" or "-1". */
+    private fun signed(number: Int) = if (number < 0) "$number" else "+$number"
+
+    private fun dice(dice: DiceExpression) = "${dice.count}d${dice.die.sides}"
+
+    /** A tactic's text when taken with the action; with a Bonus Action it says nothing more. */
+    private fun TurnChoice.Spending.only(text: String): String? = when (this) {
+        TurnChoice.Spending.Action -> text
+        TurnChoice.Spending.BonusAction -> null
+    }
+
+    private fun paragraphs(vararg parts: String?): String = parts.filterNotNull().joinToString("\n\n")
+
+    private companion object {
+        const val NO_ROLL = "No roll needed."
+        const val DASH = "Gain extra movement equal to your Speed for the rest of this turn."
+        const val DISENGAGE = "Your movement doesn't provoke Opportunity Attacks for the rest of this turn."
+        const val DODGE =
+            "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
+        const val HIDE =
+            "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
+        const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
+        const val STUDY =
+            "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+        const val HELP = "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, " +
+            "their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        const val GRAPPLE = "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure " +
+            "it's Grappled, with Speed 0, until it escapes."
+        const val SHOVE = "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure " +
+            "it's pushed 5 feet away or knocked Prone."
+        const val STAND = "Standing up from Prone costs half your Speed."
+        const val OFF_HAND = "The extra attack of a second Light weapon, as a Bonus Action. It doesn't add your ability " +
+            "modifier to the damage."
+    }
+}

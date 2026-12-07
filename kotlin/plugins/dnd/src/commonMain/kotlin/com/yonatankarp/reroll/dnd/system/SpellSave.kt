@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /** The damage a failed save against [this] caster's [spell] takes, at the caster's tier for a cantrip. */
-internal fun Actor.saveDamageOf(spell: Spell): Damage =
+fun Actor.saveDamageOf(spell: Spell): Damage =
     spell.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
 
 /**

@@ -13,4 +13,7 @@ internal class LibraryWords(private val library: Library<DndEntry>) : ContentWor
     override fun name(entry: ContentId): String? = library.entry(entry)?.name
 
     override fun hero(pregen: Pregen.Id): String? = library.entry(pregen.content)?.hero
+
+    /** None yet: the files' rules text is not read into their entries, so the small print shows only the numbers. */
+    override fun text(entry: ContentId): String? = null
 }

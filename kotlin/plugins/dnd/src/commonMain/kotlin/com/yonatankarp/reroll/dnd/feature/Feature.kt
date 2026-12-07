@@ -45,6 +45,9 @@ class Feature(
 
     @JvmInline
     value class Id(private val id: ContentId) {
+        /** The content entry the feature is. */
+        val content: ContentId get() = id
+
         override fun toString(): String = id.toString()
     }
 

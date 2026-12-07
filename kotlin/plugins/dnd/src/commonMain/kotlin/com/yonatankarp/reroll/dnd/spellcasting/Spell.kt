@@ -136,7 +136,7 @@ class Spell(
             private val dice: DiceExpression,
             private val type: DamageType,
             internal val upgrade: DiceExpression?,
-            internal val upcast: DiceExpression? = null,
+            val upcast: DiceExpression? = null,
             val onHit: OnHit? = null,
             val halvesOnAMiss: Boolean = false,
         ) : Resolution {
@@ -289,7 +289,7 @@ class Spell(
              * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more
              * dice of the same die for each level of a higher slot.
              */
-            class Healing(private val dice: DiceExpression, private val upcast: DiceExpression) {
+            class Healing(private val dice: DiceExpression, val upcast: DiceExpression) {
                 init {
                     require(upcast.die == dice.die) { "A higher slot heals with dice of the spell's own die" }
                 }
