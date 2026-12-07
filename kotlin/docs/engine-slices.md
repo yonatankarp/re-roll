@@ -2668,11 +2668,11 @@ Built in slice 28 (section 37): `D6Json` in `fixtures.d6.json`, and its tests.
 | `Decision.policy` (2) | Later (S7) |
 | `tactical` (2) | Later (the smart bot) |
 | rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | Later (S10) |
-| `playsAs`, `reprint`, `library`, `derive`, `lore`, `keys`, `setting` (2, 6) | D&D plan (D29, D36) |
+| `playsAs`, `reprint`, `library`, `derive`, `lore`, `keys`, `setting` (2, 6) | `playsAs`: 27's validator round (built, 36: the content reader puts an entry that plays as another aside until every plugin is read, fills it from that entry and tells the three refusals; `PlaysAsTest`). The rest: D&D plan (D29, D36) |
 | `precedence`, `edition` hooks (2) | Later (S12) |
 | `world.ts` (2) | Later |
 | blocking ports (0.3, 4) | stays: `shortcut`, Later |
-| data-plugin YAML keeps its shape (0.3) | 24 to 27 (24 built, 31: `plugin.yaml` as the old engine reads it) |
+| data-plugin YAML keeps its shape (0.3) | 24 to 27 (24 built, 31: `plugin.yaml` as the old engine reads it; 26a built, 33: the story files; 27 built, 36: d6's foes, tricks and parts of an adventure, an entry that plays as another, and numbers in hex and octal, validator round) |
 | zod defaults supplied by the adapter (6) | 26a (built, 33: `defaulted` in each draft's reader; `ShippedAdventuresTest`, `ConditionsTest`, `OpeningTest`) |
 | failed constructions and `Int` as issues (6) | 26a (built, 33: what a part's constructor refuses is read first as the old schema reads it, or stands in for itself; a whole number past `Int` is refused, a recorded difference, `NumbersTest`) |
 | scene `art`, `AssetPath`, "missing asset" (6, 8) | "missing asset": 26a (built, 33: `art` read against the old schema and looked for among the plugin's files; `SceneShapesTest`). Keeping the picture for the screen: Later (UI) |
@@ -7366,8 +7366,11 @@ part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle
   text 1, `!!int "12"` the number 12), as the old engine does (validator round). The others differ: `!!binary`,
   `!!timestamp`, `!!set` and `!!omap` give the old engine its own types ("received Buffer", "Date", "Set", "Map");
   here such a scalar is its text and such a collection a map or a list. An unknown tag is text in both.
-- **A number in hex or octal** is a finite number however long (`shortcut` in `YamlDocument`); the old engine reads
-  one of hundreds of digits as `Infinity`. Only the word "received" could differ.
+- **A number in hex or octal** (`0x3`, `0o5`) is the number it writes, as the old engine reads it; one of hundreds of
+  digits is `Infinity` in both. Until slice 27's validator round it was read as 0 (the record here said a finite
+  number, which was wrong): `NumbersTest`, `FoesTest` and `PartsReadTest` now read it through the story and d6. The
+  core schema's other forms read as the old engine reads them (`+3`, `3.`, `1e0` whole; `.5` not whole; `1_0`, `0b11`,
+  `-0x3`, `0X3`, `0o8` text), the oracle's `slice27fix/oracle.out`.
 - **A `%YAML` directive is not followed.** The old reader reads a document under `%YAML 1.1` with YAML 1.1's schema
   (`yes` and `on` are booleans, `1:20` a number, `2001-12-14` a date, `<<` merges) and one under `%YAML 2.0` with a
   warning; here every document is read with YAML 1.2's core schema, and `%YAML 2.0` cannot be read.
@@ -8569,7 +8572,8 @@ snakeyaml-engine-kmp, from the version catalog, to read the black-box cases, whi
 its package in the component view and the baseline, its class page, and `yaml.plugin`'s page (`UnknownKeys`) and
 `fixtures.d6`'s (`D6Entry`). In `architecture.md`: sections 1 and 2's rows, section 3's module box (built in part,
 three solid edges and a test edge to `application`, fourteen solid arrows), its row and section 3.4.1, section 4's
-`D6Files` built and implementing both seams, and `D6Json` planned on its own, and the seam rows.
+`D6Files` built and implementing both seams, and `D6Json` planned on its own (since built, with slice 28, in
+`fixtures.d6.json` of this module: section 37), and the seam rows.
 
 ### Where the plan and the old engine disagreed or the plan was open, and what was decided
 
@@ -8598,13 +8602,16 @@ three solid edges and a test edge to `application`, fourteen solid arrows), its 
 
 Each registered in `differences.json`, `notWithShippedContent`:
 
-- **`blank-encounter-id`**: an encounter whose id is empty or spaces is refused, `0.id: must not be blank`, so the story
-  cannot start it (`unknown encounter …`); the old d6 schema takes it, and `Encounter.Id` cannot hold it.
-- **`d6-plays-as`**: an entry that plays as another is read alone, as any entry; twins are the D&D track's (section
-  32). The old engine puts it aside and fills what it leaves out from the other.
+- **`blank-encounter-id`**: an encounter whose id is empty or only whitespace (spaces, tabs, a no-break space) is
+  refused, `0.id: must not be blank`, so the story cannot start it (`unknown encounter …`); the old d6 schema takes
+  it, and `Encounter.Id` cannot hold it.
 - **`d6-number-bounds`**: a whole number past `Int` that d6's bounds take (`amount: 3000000000`) is refused, `Too big:
   expected int to be <=2147483647`; one d6's own bound refuses is told only that bound, where the old engine, past
-  9007199254740991, tells its own bound too. Beside `story-number-bounds` (26a).
+  9007199254740991, tells its own bound too. Beside `story-number-bounds` (26a). Luck a run holds is a `Long`, so
+  luck gained past `Int` meets an `atLeast` as it does in the old engine (validator round, below).
+
+`d6-plays-as`, registered here at first (an entry that plays as another read alone), is gone: the validator round
+resolves twins in the adapter as the old engine does.
 
 ### Rule 5: readers
 
@@ -8678,7 +8685,7 @@ null for other names (the adapter's words for it are the adapter's, `StoryPartsT
 
 | Slice | What |
 |---|---|
-| 29 | `D6Json`, in a package of its own in this module. |
+| 29 | `D6Json`, in a package of its own in this module. Built with slice 28: `fixtures.d6.json` (section 37). |
 | 31 | Wires `YamlContentSource(storage, roots, D6System.definition, D6Files, D6Files) { … }`; the black-box runner and adapter, which resolve every command (`act`, refusals, saves) where `BlackBoxTest` resolves one option a command. |
 | Later | The system factory that reads the library (S4) is the first reader a foe's name or menace would have. |
 
@@ -8692,10 +8699,81 @@ null for other names (the adapter's words for it are the adapter's, `StoryPartsT
   for being whole before its bounds, empty text where a list of one or more is asked is told too short as well, an
   enum is told its options for any value, missing included.
 - **Base keys**: every entry may write `id`, `replaces`, `playsAs`, `reprint`, `library` before its own; d6 reads the
-  last three and keeps none. Twins (`playsAs` read after every plugin) stay D29's.
+  last three and keeps none. Twins are resolved by the adapter (`yaml.content.Twin`, validator round below), so a
+  system's decoder only ever sees an entry already filled from the one it plays as.
 - **Numbers past `Int`**: tell `AboveWhole` only where the schema's own bound has not refused the number, so a bounded
   number is told what zod tells it.
 - `Problem.UnknownKeys(keys)` is public; it refuses an empty list.
+
+### Slice 27, validator round
+
+The validator (`/private/tmp/claude-501/s/881077021664/scratchpad/validator27/`: `oracle/`, `mutation/muts.py`,
+`out1.txt` to `out3.txt`) reported FAIL: hex and octal numbers read as 0, twins never resolved, luck overflowing `Int`,
+the package graph fooled by a comment or a split line, four mutants that lived, and docs out of step. Fixed after
+slice 28 (section 37), in a commit of its own. Oracles in `/private/tmp/claude-501/s/881077021664/scratchpad/slice27fix/`,
+run with Node 26 over the old engine's source: `oracle2.ts` writes each case of a `cases*.json` into a fresh storage,
+loads it with the d6 fixture system and prints the issues, what each asked id plays as, and the played screens
+(`oracle.out`: numbers and luck; `oracle-plays.out` to `oracle-plays4.out`: twins; `oracle-oct.out`, `oracle-kind.out`,
+`oracle-enc.out`); `roots.ts` the roots.
+
+1. **Hex and octal** (`YamlDocument.wholeNumber`): `0x…` and `0o…` are read digit by digit as the number they write;
+   past 2^53 the sum rounds as it goes, which every reader refuses as too big. The record at "A number in hex or
+   octal" (section 31) is corrected. Through the story, `NumbersTest`'s `a whole number written in
+   hex or octal gates a choice at the number it writes` (attitudes `0x3`, `0o5`, `3.` against gates written each
+   way); through d6, `FoesTest`'s menace rows (`0x3`, `0o5`, `+3`, `3.`, `1e0` fine; `0x7` too big; `0o0` too small;
+   `.5` not whole; `1_0`, `0b11`, `-0x3`, `0X3`, `0o8` text) and `PartsReadTest`'s amounts (`0o5`, `0o12`, `0x10`) and
+   luck asked for (`0x3`, `0o3`).
+2. **Twins** (`yaml.content.Twin`, `twinsRead`): an item whose `playsAs` is text is set aside as it is read and read
+   once every plugin is, in passes: each pass reads, in the order written, those whose target is in by then, so one
+   read early in a pass is there for the next twin of the same pass; passes go on while one reads any. A twin is
+   filled from its target as written, all but the target's `id`, `replaces` and `library`, its own keys after, and
+   handed to the system's decoder; what it reads is a target for the twins after it. Those left are told in the order
+   written: `plays as unknown entry` (no entry, itself, a ring, or an entry its plugin may not declare), then `plays
+   as "…" without requiring its plugin` (outside the closure of what its plugin requires), then `plays as a different
+   kind` (the text between the id's first colon and its first slash, or up to its last character without one). An id
+   that is not text is named as the old engine writes it (`undefined`, `3`, `1.5`, `true`, `null`, `[object Object]`,
+   `a,,2`). Only the first entry its own plugin declares under an id is a target. `Told.Handed` keeps the item it was
+   read from. `PlaysAsTest` (13 tests) and `PlaysAcrossPluginsTest` (3). The difference `d6-plays-as` is removed.
+3. **Luck past `Int`**: `D6State.luck` is a `Long`, so every comparison of `d6:hasLuck` agrees with the old engine
+   however much is gained; `D6Json` reads it with `Fields.longWholes`, and `Fields.wholes` is internal again.
+   `PartsReadTest.luck gained past the most an amount may be still opens a choice asking for the most` plays it (seeds
+   1 to 6, from the oracle), `D6SystemTest` folds and compares past `Int`, `EveryD6Kind` holds luck past `Int`, and
+   `D6JsonTest` refuses luck written as text or with a point. Recorded in `d6-number-bounds`.
+4. **The package graph** reads a file without its comments (`//` to the line's end; `/* */`, nested), keeps text,
+   raw text and characters in quotes whole, escapes and all, finds the package declared on a line of its own, and
+   joins a name split across lines at its dots. `PackageGraphTest` plants each: a comment before a name, a name split
+   across lines, nested comments, comment marks in text and characters, an escaped quote, a raw string ending in a
+   backslash, a quote in raw text, a line comment followed by a name, a comment between two words, an annotation
+   before the package, and an adapter reading the use cases after a comment or across lines.
+5. **The four mutants**: `d-encounter-id-trim` (`EncountersTest.an encounters id is kept as written spaces and all`),
+   `e-foe-refs-replaces` (`FoesTest.a foe that replaces no entry is told only that`), `r-blank-refused`
+   (`ScanRootsTest.a root of nothing but spaces or a tab is the folder of that name`, from `roots.ts`) are killed;
+   `d-plays-as-text` is now equivalent: a `playsAs` reaches `D6Files` only filled, when it names an entry, or when it
+   is no text, which both readers refuse in the same words.
+6. **Docs**: the D6Json lines point to section 37; 14.4's rows for `playsAs` and the data-plugin YAML; the dashed
+   arrow from `fixtures/system-d6-files` to `application` is a test dependency its build file now declares
+   (`architecture.md`); `blank-encounter-id` names tabs and the no-break space (`DifferencesTest`, four encounters);
+   `odd-plugin-roots` records what the old engine tells under `../<storage>/y`.
+7. Test names and comments no longer name the old game or engine (`BlackBoxTest`, `ScanRootsTest`, `ScanReadTest`,
+   the adventure `DifferencesTest`, `NumbersTest`, `ChosenRunTest`).
+8. `Reads` has a file of its own.
+
+Mutation (`slice27fix/mut/`: `gen.py`, `muts.json`, `muts-a.out`, `muts-b.out`; survivors run again after the tests
+they called for in `muts-r-a.json`, `muts-r-b.json` and their `.out`): **64 mutants, 61 killed, 3 equivalent**. Hex
+and octal (7: each radix swapped or dropped, the digits from 1 or reversed); twins (27: not the plugin's own entry,
+the last of an id, the reach of a plugin without itself, direct only or any, the three checks dropped or reordered,
+the target's own keys taken, the twin's or the target's keys winning, twins of twins not taken, one pass, a pass
+reading only what was in before it, those left untold, each way an id is named, the kind read to the end, from the
+colon or the last colon); the three refusals' words and the item kept (4); twins read at all or after every plugin
+(3); the package graph (15: nesting, escapes, raw text, characters, the line comment's end, the space a comment
+leaves, the dots, the declaration's anchor and line, comments kept); luck as an `Int` in the fold, in the
+comparison, and in the save, as text (4); the validator's four. Equivalent: `tw-kind-empty-allowed` (a kind that is
+not one, empty or not, never equals a real kind), `tw-library-taken` (d6 checks a library and keeps none, and a
+library valid where the target writes it is valid in the twin), `d-plays-as-text` (above). First run 48 killed; the
+15 that lived called for the tests named above, and one did not compile and was written again.
+
+adapters/output/content-yaml 169 tests (was 167 after slice 28), fixtures/system-d6-files 65 (47), tools/architecture 38
+(31); the rest as slice 28 left them.
 
 ## 37. Slice 28 in detail
 

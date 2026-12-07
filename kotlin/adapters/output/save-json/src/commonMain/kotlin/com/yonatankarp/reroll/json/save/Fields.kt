@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 
 /**
  * The fields of one object of a save, read where it stands in the save: [at], the keys and indices that lead to it
@@ -43,8 +44,12 @@ class Fields internal constructor(private val json: JsonObject, private val at: 
         list(key).mapIndexed { index, item -> built(element(item, "$key.$index"), "$at.$key.$index", read) }
 
     /** The whole number each name in the object under [key] holds, each name read as a key by [read]. */
-    fun <K> wholes(key: String, read: (String) -> K?): Map<K, Int> =
+    internal fun <K> wholes(key: String, read: (String) -> K?): Map<K, Int> =
         named(key, read) { value, place -> whole(value, place) }
+
+    /** The whole number, up to what a [Long] holds, each name in the object under [key] holds, read as a key by [read]. */
+    fun <K> longWholes(key: String, read: (String) -> K?): Map<K, Long> =
+        named(key, read) { value, place -> longWhole(value, place) }
 
     /** The truth value each name in the object under [key] holds, each name read as a key by [read]. */
     internal fun <K> truths(key: String, read: (String) -> K?): Map<K, Boolean> =
@@ -85,6 +90,9 @@ class Fields internal constructor(private val json: JsonObject, private val at: 
 
     private fun whole(element: JsonElement?, place: String): Int =
         primitive(element, place).takeUnless { it.isString }?.intOrNull ?: throw malformed(place)
+
+    private fun longWhole(element: JsonElement?, place: String): Long =
+        primitive(element, place).takeUnless { it.isString }?.longOrNull ?: throw malformed(place)
 
     private fun truth(element: JsonElement?, place: String): Boolean =
         primitive(element, place).takeUnless { it.isString }?.booleanOrNull ?: throw malformed(place)

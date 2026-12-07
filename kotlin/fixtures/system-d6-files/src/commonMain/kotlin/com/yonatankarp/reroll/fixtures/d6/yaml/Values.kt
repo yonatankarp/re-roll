@@ -6,12 +6,6 @@ import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
-/**
- * How one value of a d6 item is read: the value written at a place, or null where nothing is, to what it says, or to
- * null with each thing wrong with it added to the flaws.
- */
-internal typealias Reads<T> = (value: Yaml?, at: String, flaws: MutableList<Flaw>) -> T?
-
 /** The ways a value of a d6 item is read, each telling what is wrong with it in the words its author is told. */
 internal object Values {
     val text: Reads<String> = { value, at, flaws ->

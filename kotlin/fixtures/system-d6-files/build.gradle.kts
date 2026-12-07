@@ -13,7 +13,11 @@ kotlin {
             api(project(":adapters:output:content-yaml"))
             api(project(":adapters:output:save-json"))
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            // The tests play the packs at the application's BoundTable and save and load them through its use cases.
+            implementation(project(":application"))
+        }
         // The black-box cases are JSON, which the YAML reader reads as it is.
         jvmTest.dependencies { implementation(libs.snakeyaml.engine.kmp) }
     }

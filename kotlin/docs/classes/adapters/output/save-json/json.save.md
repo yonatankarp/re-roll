@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.json.save`, in `adapters/output/save-json
 classDiagram
     class `Fields` {
         ~fields(key: String, read: Function1#lt;Fields, T#gt;) T
+        +longWholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Long#gt;
         ~objects(key: String, read: Function1#lt;Fields, T#gt;) List#lt;T#gt;
         ~ofKind(read: Function1#lt;String, T?#gt;) T
         ~text(key: String) String
@@ -19,7 +20,7 @@ classDiagram
         ~valueOrNull(key: String, read: Function1#lt;String, T?#gt;) T?
         +values(key: String, read: Function1#lt;String, T?#gt;) List#lt;T#gt;
         +whole(key: String) Int
-        +wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
+        ~wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
     }
     class `Flawed` {
         +flaw: SaveFlaw

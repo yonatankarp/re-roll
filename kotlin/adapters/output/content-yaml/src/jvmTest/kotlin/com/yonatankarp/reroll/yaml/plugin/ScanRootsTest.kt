@@ -27,8 +27,7 @@ class ScanRootsTest {
         assertEquals(expected, actual)
     }
 
-    // Each is a difference: the old engine cuts each path it lists by the length of the root as written, and so
-    // finds no plugin in any of these, and tells of a file under a name cut from the middle of its path.
+    // Each is a recorded difference (odd-plugin-roots): the scan reads the folder a root leads to, not the root's text.
     @Test
     fun `a root is the folder its path leads to however it is written`() {
         // Given
@@ -59,7 +58,7 @@ class ScanRootsTest {
         assertEquals(expected, actual)
     }
 
-    // A difference: the old engine stops the scan where a root, or a kind folder, is a file.
+    // A recorded difference (odd-plugin-roots): a file where a folder is looked for holds nothing, and the scan goes on.
     @Test
     fun `a root or a kind folder that is no folder holds no plugin`() {
         // Given
@@ -82,10 +81,9 @@ class ScanRootsTest {
         assertEquals(expected, actual)
     }
 
-    // Each refused whatever roots come before it. Two are differences: a root written from the top of the file system
-    // inside the storage, which the old engine scans and, cutting each path by the root's length, finds no plugin in;
-    // and one that leads out of the storage and back in, which the old engine scans. The empty root is the old
-    // engine's own refusal.
+    // Each refused whatever roots come before it, the path read as written: a root written from the top of the file
+    // system, even one inside the storage, and one that leads out of the storage and back in are refused as one that
+    // stays outside is (two recorded differences, odd-plugin-roots), and so is the empty root.
     @Test
     fun `a root outside the storage or empty is refused whatever roots come before it`() {
         // Given
@@ -116,6 +114,21 @@ class ScanRootsTest {
 
         // When
         val actual = storage.scan("main").findings.map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Only the empty root is refused: a root of spaces or a tab is the folder of that name, if there is one.
+    @Test
+    fun `a root of nothing but spaces or a tab is the folder of that name`() {
+        // Given
+        val storage = aStorage { plugin(" /rules/q") }
+        val roots = listOf(" ", "\t", "  ")
+        val expected = listOf(listOf("q 1.0.0"), emptyList(), emptyList())
+
+        // When
+        val actual = roots.map { root -> storage.scan(root).installedSeen() }
 
         // Then
         assertEquals(expected, actual)

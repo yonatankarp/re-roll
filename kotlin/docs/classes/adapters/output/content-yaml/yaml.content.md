@@ -35,6 +35,7 @@ classDiagram
         +file: String
         +kind: ContentKind
         +plugin: PluginId
+        +written: Yaml
     }
     class `Told.InStory` {
         <<data>>
@@ -71,6 +72,29 @@ classDiagram
         +message: String
         +plugin: PluginId
     }
+    class `Told.PlaysAsAnotherKind` {
+        <<data>>
+        +entry: String
+        +file: String
+        +message: String
+        +plugin: PluginId
+    }
+    class `Told.PlaysAsUnknown` {
+        <<data>>
+        +entry: String
+        +file: String
+        +message: String
+        +plugin: PluginId
+        +target: String
+    }
+    class `Told.PlaysAsUnrequired` {
+        <<data>>
+        +entry: String
+        +file: String
+        +message: String
+        +plugin: PluginId
+        +target: ContentId
+    }
     class `Told.UnknownFile` {
         <<data>>
         +file: String
@@ -92,6 +116,15 @@ classDiagram
         +plugin: PluginId
         +reason: String
     }
+    class `Twin` {
+        +file: String
+        +folder: String
+        +kind: ContentKind
+        +place: Int
+        +playsAs: String
+        +plugin: PluginId
+        +written: Yaml.Mapping
+    }
     `Content` <|.. `Content.Read` : Content#lt;T, E, P, C, N#gt;
     `Content` <|.. `Content.Refused` : Content#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Told.Found` <|.. `Told.InStory`
@@ -99,6 +132,9 @@ classDiagram
     `Told.Found` <|.. `Told.Malformed`
     `Told.Found` <|.. `Told.NotAList`
     `Told.Found` <|.. `Told.NotYaml`
+    `Told.Found` <|.. `Told.PlaysAsAnotherKind`
+    `Told.Found` <|.. `Told.PlaysAsUnknown`
+    `Told.Found` <|.. `Told.PlaysAsUnrequired`
     `Told.Found` <|.. `Told.UnknownFile`
     `Told.Found` <|.. `Told.UnknownFolder`
     `Told.Found` <|.. `Told.Unreadable`

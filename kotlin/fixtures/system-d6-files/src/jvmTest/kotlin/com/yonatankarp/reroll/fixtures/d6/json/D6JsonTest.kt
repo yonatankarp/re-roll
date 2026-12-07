@@ -78,15 +78,18 @@ class D6JsonTest {
     }
 
     @Test
-    fun `luck held by an actor with no name is refused as malformed at that name`() {
+    fun `luck held by an actor with no name or written as no whole number is refused as malformed at that name`() {
         // Given
-        val started = """{"kind":"runStarted","state":{"dice":{"a":1,"b":2,"c":3,"d":4},"stack":[],""" +
-            """"story":{"visits":{},"flags":{},"clocks":{},"attitudes":{},"resources":{},"revealed":[],"fired":[]},""" +
-            """"system":{"luck":{"player":1," ":2}}}}"""
-        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.state.system.luck. "))
+        val started = listOf("""{"player":1," ":2}""", """{"player":"1"}""", """{"player":1.5}""").map { luck ->
+            """{"kind":"runStarted","state":{"dice":{"a":1,"b":2,"c":3,"d":4},"stack":[],""" +
+                """"story":{"visits":{},"flags":{},"clocks":{},"attitudes":{},"resources":{},"revealed":[],"fired":[]},""" +
+                """"system":{"luck":$luck}}}"""
+        }
+        val expected = listOf(" ", "player", "player")
+            .map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.state.system.luck.$it")) }
 
         // When
-        val actual = saves.read(aSaveWith(started))
+        val actual = started.map { saves.read(aSaveWith(it)) }
 
         // Then
         assertEquals(expected, actual)

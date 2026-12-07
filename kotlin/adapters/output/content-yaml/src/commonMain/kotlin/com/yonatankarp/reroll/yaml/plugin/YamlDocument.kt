@@ -119,8 +119,17 @@ private fun valueOf(node: ScalarNode): Yaml = when (node.tag) {
     else -> Yaml.Text(node.value)
 }
 
-// shortcut: a number written in hex or octal is read as a finite number, however long; read it whole if that matters.
-private fun wholeNumber(text: String): Double = text.toDoubleOrNull() ?: 0.0
+// The core schema writes a whole number in decimal with a sign or none, in hex after 0x, or in octal after 0o.
+private fun wholeNumber(text: String): Double = when {
+    text.startsWith("0x") -> digits(text.drop(2), 16)
+    text.startsWith("0o") -> digits(text.drop(2), 8)
+    else -> text.toDouble()
+}
+
+// Past 2^53 the sum rounds as it goes, where every reader refuses the number as too big; past the largest number it
+// is infinite.
+private fun digits(text: String, radix: Int): Double =
+    text.fold(0.0) { number, digit -> number * radix + digit.digitToInt(radix) }
 
 private fun decimal(text: String): Double = when (text.trimStart('+', '-').lowercase()) {
     ".nan" -> Double.NaN

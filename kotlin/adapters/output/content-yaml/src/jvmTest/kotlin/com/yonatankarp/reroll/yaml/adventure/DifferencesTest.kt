@@ -4,7 +4,7 @@ import com.yonatankarp.reroll.yaml.content.issues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What this game refuses that the old one takes, each a recorded difference: a choice whose label is only spaces,
+// What this game refuses, each a recorded difference: a choice whose label is only spaces,
 // which a choice cannot be built with; weights that add up past what a roll can be taken below.
 class DifferencesTest {
     @Test

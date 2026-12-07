@@ -59,7 +59,7 @@ classDiagram
     }
     class `D6State` {
         <<data>>
-        +luck: Map#lt;ActorId, Int#gt;
+        +luck: Map#lt;ActorId, Long#gt;
     }
     class `D6System` {
         <<object>>

@@ -33,7 +33,7 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
         contentKinds = mapOf("tricks" to ContentKind("trick"), "foes" to ContentKind("foe")),
     ),
 ) {
-    override fun createRun(setup: RunSetup) = D6State(setup.party.associate { it.id to setup.dice.below(3) })
+    override fun createRun(setup: RunSetup) = D6State(setup.party.associate { it.id to setup.dice.below(3).toLong() })
 
     override fun decideCheck(
         asked: D6Check,
@@ -114,10 +114,10 @@ object D6System : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, H
         SystemResult(events = listOf(Occurrence.Own(LuckChanged(ActorId.PLAYER, effect.amount))))
 
     override fun holds(predicate: HasLuck, state: D6State): Boolean =
-        (state.luck[ActorId.PLAYER] ?: 0) >= predicate.atLeast
+        (state.luck[ActorId.PLAYER] ?: 0L) >= predicate.atLeast
 
     override fun applyEvent(state: D6State, event: LuckChanged) =
-        D6State(state.luck + (event.actor to (state.luck[event.actor] ?: 0) + event.by))
+        D6State(state.luck + (event.actor to (state.luck[event.actor] ?: 0L) + event.by))
 
     override fun decidePolicy(decision: Decision<D6Frame, ChooseCost>, state: D6State, dice: Dice): Option.Id =
         decision.options.first().id

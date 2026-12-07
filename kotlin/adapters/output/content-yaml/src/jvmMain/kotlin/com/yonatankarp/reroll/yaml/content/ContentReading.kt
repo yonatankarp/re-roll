@@ -17,14 +17,15 @@ import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.plugin.Catalog
-import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.YamlDocument
 import com.yonatankarp.reroll.yaml.plugin.extensionOf
 import com.yonatankarp.reroll.yaml.plugin.fileText
+import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
+import com.yonatankarp.reroll.yaml.plugin.text
 import java.nio.file.Path
 
 private const val YAML = ".yaml"
@@ -39,7 +40,7 @@ private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
  * adventure, from the story files in its own folder, its rule system's parts read through [story]. Plugins are read
  * in the order they load, each one's files in the order the scan listed them, and each file's items in the order
  * written; an adventure is put together once its plugin's files are read, and the content it names is held to what
- * its plugin may name.
+ * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin].
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
     storage: Path,
@@ -49,12 +50,13 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     story: StoryFiles<E, P, C, N>,
 ): Content<T, E, P, C, N> {
     val told = mutableListOf<Told<T>>()
+    val twins = mutableListOf<Twin>()
     val named = linkedMapOf<PluginId, List<ContentId>>()
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
     for (manifest in selected.order) {
         val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
         val documents = linkedMapOf<StoryFile, Yaml?>()
-        for (file in plugin.files) told += told(storage, plugin, file, selected.system, files, documents)
+        for (file in plugin.files) told += told(storage, plugin, file, selected.system, files, documents, twins)
         if (plugin.folder != KindFolder.Adventures) continue
         val read = readAdventure(documents, plugin.files.toSet(), selected.system, story)
         named[manifest.id] = read.references
@@ -64,6 +66,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                 told += read.findings.map { Told.InStory(manifest.id, "${plugin.root}/${it.file.fileName}", it) }
         }
     }
+    told += twinsRead(twins, told, selected, files)
     val declared = told.mapNotNull { each ->
         when (each) {
             is Told.Handed -> each
@@ -80,7 +83,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
 }
 
 // What one file of [plugin] gives: its entries, or what is wrong with it. A story file of an adventure is read into
-// [documents], null where it cannot be read.
+// [documents], null where it cannot be read, and an item that plays as another entry into [twins].
 private fun <T : ContentEntry> told(
     storage: Path,
     plugin: Catalog.Plugin,
@@ -88,6 +91,7 @@ private fun <T : ContentEntry> told(
     system: SystemDefinition,
     files: SystemFiles<T>,
     documents: MutableMap<StoryFile, Yaml?>,
+    twins: MutableList<Twin>,
 ): List<Told<T>> {
     val folder = file.substringBefore('/', missingDelimiterValue = "")
     val path = "${plugin.root}/$file"
@@ -105,7 +109,7 @@ private fun <T : ContentEntry> told(
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
         kind == null -> listOf(Told.UnknownFolder(id, path, folder, system.id))
         extensionOf(file) != YAML -> listOf(Told.NotYaml(id, path))
-        else -> items(storage, plugin, path, folder, kind, files)
+        else -> items(storage, plugin, path, folder, kind, files, twins)
     }
 }
 
@@ -123,7 +127,8 @@ private fun yamlOf(storage: Path, path: String, plugin: PluginId, found: Mutable
     }
 }
 
-// The entries of one content file, or why it has none.
+// The entries of one content file, or why it has none; an item that plays as another, written as text, is put in
+// [twins] to be read last.
 private fun <T : ContentEntry> items(
     storage: Path,
     plugin: Catalog.Plugin,
@@ -131,18 +136,20 @@ private fun <T : ContentEntry> items(
     folder: String,
     kind: ContentKind,
     files: SystemFiles<T>,
+    twins: MutableList<Twin>,
 ): List<Told<T>> {
     val id = plugin.manifest.id
     val found = mutableListOf<Told.Found>()
     val yaml = yamlOf(storage, path, id, found) ?: return found
     val items = yaml.sequence() ?: return listOf(Told.NotAList(id, path))
     return items.flatMapIndexed { place, item ->
-        when (val decoded = files.entry(folder, item)) {
-            is Decoded.Refused -> decoded.flaws.map { Told.Malformed(id, path, place, it) }
-            is Decoded.Read -> listOf(
-                if (decoded.value.id.kind != kind.idPrefix) Told.KindNotFolder(id, path, decoded.value.id, kind)
-                else Told.Handed(id, decoded.value, path, kind),
-            )
+        val written = item.mapping()
+        val playsAs = written?.get("playsAs")?.text()
+        if (written != null && playsAs != null) {
+            twins += Twin(id, path, folder, kind, place, written, playsAs)
+            emptyList()
+        } else {
+            toldOf(files, id, path, folder, kind, place, item)
         }
     }
 }

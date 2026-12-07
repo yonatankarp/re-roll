@@ -75,7 +75,7 @@ internal fun round(encounter: String, vararg remaining: String) =
 
 private fun foe(name: String): ContentId = requireNotNull(ContentId.parse("d6-base:foe/$name"))
 
-internal fun luck(vararg luck: Pair<String, Int>) = D6State(luck.associate { (actor, by) -> ActorId(actor) to by })
+internal fun luck(vararg luck: Pair<String, Int>) = D6State(luck.associate { (actor, by) -> ActorId(actor) to by.toLong() })
 
 internal fun luckChanged(actor: String, by: Int) = LuckChanged(ActorId(actor), by)
 

@@ -182,7 +182,8 @@ flowchart BT
 The nineteen solid arrows are the built module edges (section 3.7). The dashed `tests only` arrows are test
 dependencies in `domain/story`'s, `domain/run`'s, `application`'s, `adapters/output/content-yaml`'s and
 `fixtures/system-d6-files`' build files (the last plays the d6 packs at the application's `BoundTable`, and saves and
-loads them through its `SaveRun` and `LoadRun`), not edges of main code, and are outside the derived graph.
+loads them through its `SaveRun` and `LoadRun`; its main code reads no type of the application, which reaches it only
+through the adapters' `api`), not edges of main code, and are outside the derived graph.
 `adapters/output/save-json`'s tests do the same with a rule system of their own, so it draws no arrow to a fixture.
 
 | Module | Status | Plan |
@@ -1796,6 +1797,7 @@ JVM, keeps each save as a file in its adventure's folder and replaces it whole.
 classDiagram
     class `Fields` {
         ~fields(key: String, read: Function1#lt;Fields, T#gt;) T
+        +longWholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Long#gt;
         ~objects(key: String, read: Function1#lt;Fields, T#gt;) List#lt;T#gt;
         ~ofKind(read: Function1#lt;String, T?#gt;) T
         ~text(key: String) String
@@ -1807,7 +1809,7 @@ classDiagram
         ~valueOrNull(key: String, read: Function1#lt;String, T?#gt;) T?
         +values(key: String, read: Function1#lt;String, T?#gt;) List#lt;T#gt;
         +whole(key: String) Int
-        +wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
+        ~wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
     }
     class `FileSaveStore` {
         +read(name: SaveName) SavedText?

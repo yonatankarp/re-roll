@@ -523,7 +523,7 @@ What slice 13 (content entries, replacements, the library) added. Apply it after
 | TypeScript | Kotlin |
 |---|---|
 | `ContentEntry` (`engine/kernel/system.ts`): `id`, `replaces`; the `references` closure of its kind | `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
-| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's |
+| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's. `playsAs` is resolved by the YAML adapter (internal `Twin`, `twinsRead`, `yaml.content`, slice 27's validator round): a twin is filled from the entry it plays as before the system decodes it |
 | the content half of `loadRun` (`engine/run/loader.ts`): `addEntry`, the replacement pass, `checkReference` | `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
 | `Registry.content(id)` | `Library.entry(id: ContentId): T?` |
 | `Registry.contentIds()`, `precedence`, `pluginHash` | not built: Later |
@@ -1003,7 +1003,7 @@ Package `com.yonatankarp.reroll.yaml.content` in `adapters/content-yaml`.
 | `Parsed<T>`: `{ ok: true, entry, references }` or `{ ok: false, error }` | `SystemFiles.Decoded`: `Entry(entry)` (the references are the entry's own, `ContentEntry.references`) or `Refused(flaws)`, never empty, each a `Flaw` relative to the item |
 | the content half of `loadRun` (`parseContentFile`, `addEntry`, the issues of the replace and reference checks) | `fun <T : ContentEntry> readContent(storage: Path, catalog: Catalog, selected: Selection.Selected, files: SystemFiles<T>): Content<T>` (JVM) |
 | `LoadResult` for content: `{ ok: true, registry }` or `{ ok: false, issues }` | `Content`: `Read(library: Library<T>)` or `Refused(issues: List<Issue>)` |
-| the issues of reading a content file | internal `Told.Found`: `UnknownFolder`, `NotYaml`, `Unreadable(reason)`, `NotAList`, `Malformed(item, flaw)`, `KindNotFolder(entry, kind)` (the folder's half of "must start with"); an entry handed on is `Told.Handed` |
+| the issues of reading a content file | internal `Told.Found`: `UnknownFolder`, `NotYaml`, `Unreadable(reason)`, `NotAList`, `Malformed(item, flaw)`, `KindNotFolder(entry, kind)` (the folder's half of "must start with"); an entry handed on is `Told.Handed`. Slice 27's validator round adds the twin issues `PlaysAsUnknown`, `PlaysAsUnrequired`, `PlaysAsAnotherKind`, and `Told.Handed.written`, the item it was read from |
 | `zodIssues(plugin, path, error, String(index))` | `Told.Malformed`: the item's place before the flaw's, `2.links.1` |
 | each issue of the library check, in the entry's file | internal `issuesOf(told, found)`: each `Library.Finding` in the old words, `NotOwn` and `DeclaredTwice` at the declaration they are of |
 

@@ -84,4 +84,19 @@ class EncountersTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A scene can name an encounter only by lower case words, so one whose id is written with spaces around it is no
+    // encounter a scene can start.
+    @Test
+    fun `an encounters id is kept as written spaces and all`() {
+        // Given
+        val storage = fighting("{ id: ' e ', foes: ['a:foe/x'] }")
+        val expected = inAdventure("scenes.yaml", "unknown encounter \"e\"")
+
+        // When
+        val actual = storage.told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

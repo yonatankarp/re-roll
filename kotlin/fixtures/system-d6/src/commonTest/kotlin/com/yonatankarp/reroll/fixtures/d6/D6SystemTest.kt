@@ -126,7 +126,7 @@ class D6SystemTest {
             ("seed-2:world" to mapOf(hard, SystemSetting.Id("other") to Option.Id("x"))) to listOf(2, 1, 1, 1),
         )
         val expected = rows.mapValues { (_, luck) ->
-            Rolled(D6State(ids.zip(luck).toMap()), luck.map { Dice.Roll(3, it) })
+            Rolled(D6State(ids.zip(luck.map(Int::toLong)).toMap()), luck.map { Dice.Roll(3, it) })
         }
 
         // When
@@ -364,11 +364,12 @@ class D6SystemTest {
         val player = ActorId("player")
         val companion = ActorId("c")
         val rows = listOf(
-            Triple(mapOf(player to 1), LuckChanged(player, -1), mapOf(player to 0)),
-            Triple(emptyMap(), LuckChanged(companion, 2), mapOf(companion to 2)),
-            Triple(mapOf(player to 1), LuckChanged(companion, 2), mapOf(player to 1, companion to 2)),
-            Triple(mapOf(player to 1, companion to 2), LuckChanged(companion, -2), mapOf(player to 1, companion to 0)),
-            Triple(mapOf(player to 0), LuckChanged(player, 3), mapOf(player to 3)),
+            Triple(mapOf(player to 1L), LuckChanged(player, -1), mapOf(player to 0L)),
+            Triple(emptyMap(), LuckChanged(companion, 2), mapOf(companion to 2L)),
+            Triple(mapOf(player to 1L), LuckChanged(companion, 2), mapOf(player to 1L, companion to 2L)),
+            Triple(mapOf(player to 1L, companion to 2L), LuckChanged(companion, -2), mapOf(player to 1L, companion to 0L)),
+            Triple(mapOf(player to 0L), LuckChanged(player, 3), mapOf(player to 3L)),
+            Triple(mapOf(player to 1L), LuckChanged(player, 2147483647), mapOf(player to 2147483648L)),
         )
         val expected = rows.map { (_, _, luck) -> D6State(luck) }
 
@@ -405,13 +406,15 @@ class D6SystemTest {
             "at least 1, with 1" to (HasLuck(1) to PLAYER_WITH_ONE_LUCK),
             "at least 2, with 1" to (HasLuck(2) to PLAYER_WITH_ONE_LUCK),
             "at least 1, with none on record" to (HasLuck(1) to D6State(emptyMap())),
-            "a companion's luck is not the player's" to (HasLuck(1) to D6State(mapOf(ActorId("c") to 5))),
+            "a companion's luck is not the player's" to (HasLuck(1) to D6State(mapOf(ActorId("c") to 5L))),
+            "at least the most, with one more" to (HasLuck(2147483647) to D6State(mapOf(ActorId.PLAYER to 2147483648L))),
         )
         val expected = mapOf(
             "at least 1, with 1" to true,
             "at least 2, with 1" to false,
             "at least 1, with none on record" to false,
             "a companion's luck is not the player's" to false,
+            "at least the most, with one more" to true,
         )
 
         // When

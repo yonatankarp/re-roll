@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.fixtures.d6.D6Entry
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
@@ -53,4 +54,10 @@ internal fun contentOf(storage: Path, root: String, requested: String): D6Conten
 internal fun Path.told(adventure: String = "a"): List<Issue> = when (val opened = d6Adventures(this, "plugins").open(PluginId.of(adventure))) {
     is Opened.Ready -> emptyList()
     is Opened.Refused -> opened.issues
+}
+
+/** What plays for each of [ids] in a run of the adventure a in this storage. */
+internal fun Path.playing(vararg ids: String): List<D6Entry?> = when (val read = contentOf(this, "plugins", "a")) {
+    is Content.Read -> ids.map { read.library.entry(requireNotNull(ContentId.parse(it))) }
+    is Content.Refused -> error("Refused: ${read.issues}")
 }

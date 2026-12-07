@@ -23,7 +23,7 @@ private fun Recorded.played(): List<Screen> {
 // answers are the black-box runner's.
 class BlackBoxTest {
     @Test
-    fun `runs of the goblin ambush show the screens recorded from the old game`() {
+    fun `runs of the goblin ambush show the screens of their black box cases`() {
         // Given
         val cases = listOf("bot-0", "bot-1", "bot-3", "bot-4", "answer-by-id", "answer-by-number", "answer-by-label")
             .map { Recorded.of("goblin-ambush", it) }
@@ -37,7 +37,7 @@ class BlackBoxTest {
     }
 
     @Test
-    fun `runs of the haunted house show the screens recorded from the old game`() {
+    fun `runs of the haunted house show the screens of their black box cases`() {
         // Given
         val cases = listOf("bot-0", "bot-2", "bot-3", "bot-5", "answer-by-label").map { Recorded.of("haunted-house", it) }
         val expected = cases.map { it.screens }

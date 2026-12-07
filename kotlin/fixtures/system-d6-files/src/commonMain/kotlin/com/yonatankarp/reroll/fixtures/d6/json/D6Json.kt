@@ -28,7 +28,7 @@ object D6Json : SystemJson<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> 
     override fun writeState(state: D6State): JsonObject =
         JsonObject(mapOf("luck" to JsonObject(state.luck.entries.associate { (actor, luck) -> actor.value to JsonPrimitive(luck) })))
 
-    override fun readState(fields: Fields): D6State = D6State(fields.wholes("luck", ::ActorId))
+    override fun readState(fields: Fields): D6State = D6State(fields.longWholes("luck", ::ActorId))
 
     override fun writeFrame(frame: D6Frame): Kinded = when (frame) {
         is D6Frame.Round -> Kinded("round", fight(frame.encounter, frame.remaining))

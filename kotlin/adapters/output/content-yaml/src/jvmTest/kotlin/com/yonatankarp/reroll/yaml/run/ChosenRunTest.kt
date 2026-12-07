@@ -119,8 +119,8 @@ class ChosenRunTest {
         assertEquals(expected, actual)
     }
 
-    // A difference: the old engine reads the content of the plugins that load all the same, and tells what it holds
-    // after what is in the way of choosing them.
+    // A recorded difference (refused-choice-not-read): what the plugins that load hold is not read when the run's
+    // plugins cannot be chosen.
     @Test
     fun `a run whose plugins cannot be chosen is told only what is in the way of choosing them`() {
         // Given

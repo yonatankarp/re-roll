@@ -39,4 +39,4 @@ internal typealias D6Made = SystemResult<LuckChanged, D6Frame, ChooseCost>
 
 /** The d6 system in a run whose player has this much luck, or none on record. */
 internal fun d6Rules(luck: Int? = null) =
-    D6Rules(D6State(if (luck == null) emptyMap() else mapOf(ActorId.PLAYER to luck)))
+    D6Rules(D6State(if (luck == null) emptyMap() else mapOf(ActorId.PLAYER to luck.toLong())))

@@ -43,7 +43,8 @@ private fun pushed(frame: Stacked<D6Frame, ChooseCost, GainLuck>) =
 
 /**
  * A save of d6 whose log holds each of d6's own things: its state, both frames and both costs, the cost decision's
- * resume, the luck an effect gains and luck changing. It says nothing a run could play, only what a save can hold.
+ * resume, the luck an effect gains and luck changing, and luck held past what an Int holds. It says nothing a run could
+ * play, only what a save can hold.
  */
 internal val everyD6Kind: D6Save = Save(
     Save.Header(PluginId.of("d6"), PluginId.of("goblin-ambush"), Seed("every-kind")),
@@ -66,7 +67,7 @@ internal val everyD6Kind: D6Save = Save(
                                 ),
                             ),
                             StoryState(null, emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptySet(), emptySet(), null, null),
-                            D6State(mapOf(ActorId.PLAYER to 2, ActorId("ally") to 0)),
+                            D6State(mapOf(ActorId.PLAYER to 2, ActorId("ally") to 2147483648)),
                         ),
                     ),
                 ),
@@ -111,7 +112,7 @@ internal const val EVERY_D6_KIND = """
             "story": {
               "visits": {}, "flags": {}, "clocks": {}, "attitudes": {}, "resources": {}, "revealed": [], "fired": []
             },
-            "system": { "luck": { "player": 2, "ally": 0 } }
+            "system": { "luck": { "player": 2, "ally": 2147483648 } }
           }
         },
         {

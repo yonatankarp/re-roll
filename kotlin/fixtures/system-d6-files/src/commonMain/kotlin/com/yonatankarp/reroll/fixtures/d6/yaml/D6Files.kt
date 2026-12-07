@@ -22,9 +22,10 @@ private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
  * How the d6 rule system is read from YAML files: its foes and tricks, and its parts of an adventure. Each is a map
  * of the keys d6 knows, read in the order it lists them, and of no other key but in an encounter, which may hold
  * keys of the story's. A foe has a `name` and a `menace` from 1 to 6, and a `trick` it may play; a trick, a `name`.
- * Every entry has its `id` and may name what it `replaces`; it may also name another entry it plays as, an older
- * edition's it reprints, and the library headings it describes, each checked and not kept, since nothing d6 plays
- * reads them; nor are a name or a menace kept.
+ * Every entry has its `id` and may name what it `replaces`; it may also name an older edition's entry it reprints and
+ * the library headings it describes, each checked and not kept, since nothing d6 plays reads them; nor are a name or
+ * a menace kept. An entry that plays as another (`playsAs`) reaches d6 only once the reader has filled it from that
+ * entry, so here it is checked as any id is.
  */
 object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> = when (folder) {

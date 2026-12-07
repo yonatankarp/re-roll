@@ -69,7 +69,8 @@ class FoesTest {
         assertEquals(expected, actual)
     }
 
-    // A menace is a whole number from 1 to 6. One far past either bound is told only that bound.
+    // A menace is a whole number from 1 to 6, written as the core schema writes one: in decimal with a sign or none, a
+    // point or an exponent, in hex after 0x or in octal after 0o. One far past either bound is told only that bound.
     @Test
     fun `a foes menace is a whole number from one to six`() {
         // Given
@@ -90,6 +91,19 @@ class FoesTest {
             "1.0" to emptyList(),
             "1" to emptyList(),
             "6" to emptyList(),
+            "0x3" to emptyList(),
+            "0o5" to emptyList(),
+            "+3" to emptyList(),
+            "3." to emptyList(),
+            "1e0" to emptyList(),
+            "0x7" to listOf("0.menace: Too big: expected number to be <=6"),
+            "0o0" to listOf("0.menace: Too small: expected number to be >=1"),
+            ".5" to listOf("0.menace: Invalid input: expected int, received number"),
+            "1_0" to listOf("0.menace: Invalid input: expected number, received string"),
+            "0b11" to listOf("0.menace: Invalid input: expected number, received string"),
+            "-0x3" to listOf("0.menace: Invalid input: expected number, received string"),
+            "0X3" to listOf("0.menace: Invalid input: expected number, received string"),
+            "0o8" to listOf("0.menace: Invalid input: expected number, received string"),
         )
 
         // When
@@ -229,6 +243,20 @@ class FoesTest {
             ),
         )
         val expected = inAdventure(FOES, "unknown reference \"a:trick/gone\"")
+
+        // When
+        val actual = storage.told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // What an entry replaces is not one of the entries it names.
+    @Test
+    fun `a foe that replaces no entry is told only that`() {
+        // Given
+        val storage = anAdventureWith(FOES, A_FOE, "{ id: 'a:foe/y', name: Y, menace: 1, replaces: 'a:foe/none' }")
+        val expected = inAdventure(FOES, "a:foe/y: replaces unknown entry \"a:foe/none\"")
 
         // When
         val actual = storage.told()

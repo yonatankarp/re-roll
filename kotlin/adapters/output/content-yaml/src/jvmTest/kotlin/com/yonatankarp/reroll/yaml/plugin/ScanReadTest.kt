@@ -65,8 +65,8 @@ class ScanReadTest {
         assertEquals(expected, actual)
     }
 
-    // Each alias of a value is that value met again. The old reader bounds aliases otherwise (a difference), so the
-    // limit is this reader's own: ten thousand values met again are read, one more is not.
+    // Each alias of a value is that value met again, and the limit is this reader's own (a recorded difference): ten
+    // thousand values met again are read, one more is not.
     @Test
     fun `aliases may repeat ten thousand values and no more`() {
         // Given
