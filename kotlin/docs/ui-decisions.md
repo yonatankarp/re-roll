@@ -2,6 +2,9 @@
 
 Section 1 of [`ui-slices.md`](ui-slices.md), the UI plan, on its own so it can be read in one sitting.
 
+**To see the options as screens**, open [`ui-mocks/index.html`](ui-mocks/index.html): decisions 6, 7, 9, 10 and 13 drawn
+as real moments of play, desktop and phone, side by side.
+
 Each block below is one choice for the owner: what is being decided, two or three options in plain words, and a
 recommendation. They are ordered by how early each one blocks work. Answer with a letter each (or "recommended").
 The first slice, U0, needs decisions 1 to 5 and 15; each later one is needed only by the slice named beside it.

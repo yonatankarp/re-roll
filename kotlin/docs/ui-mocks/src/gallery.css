@@ -1,0 +1,231 @@
+/* The pages around the frames. */
+html,
+body {
+  margin: 0;
+}
+body.page,
+body.overview {
+  background: var(--paper), #e7dcc0;
+  color: var(--ink);
+  font: 17px/1.5 var(--font-body);
+}
+body.solo {
+  background: #000;
+}
+.wrap {
+  margin: 0 auto;
+  padding: 28px 0 60px;
+}
+.ph h1 {
+  font: 46px/1.05 var(--font-title);
+  color: var(--accent);
+  margin: 4px 0 10px;
+}
+.ph .crumb {
+  font: 15px/1 var(--font-caps);
+  color: var(--muted);
+  margin: 0;
+}
+.ph .crumb a {
+  color: inherit;
+}
+.ph .lede {
+  max-width: 900px;
+  margin: 0 0 22px;
+  font-size: 18px;
+}
+.row {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+.row-h {
+  font: 20px/1 var(--font-head);
+  color: var(--muted);
+  margin: 26px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.cell {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.heads .cell {
+  display: block;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  font: 14px/1.35 var(--font-ui);
+  color: var(--muted);
+  margin-top: 6px;
+  max-width: 460px;
+}
+a.fr {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #6d5634,
+    0 8px 18px rgb(50 30 10 / 30%);
+  text-decoration: none;
+  color: inherit;
+}
+a.fr .frame {
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.opt-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.opt-head .letter {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 44px/1 var(--font-title);
+  color: #f6ecd5;
+  background: var(--leather);
+  border: 3px solid var(--gold);
+}
+.opt-head.rec .letter {
+  background: var(--accent);
+}
+.opt-head h3 {
+  margin: 0;
+  font: 28px/1.05 var(--font-head);
+  color: var(--accent);
+}
+.recmark {
+  display: inline-block;
+  margin-top: 5px;
+  font: 14px/1 var(--font-caps);
+  color: #f6ecd5;
+  background: var(--good);
+  padding: 5px 10px;
+  border-radius: 12px;
+}
+.cap {
+  font: 17px/1.4 var(--font-body);
+  margin: 10px 0 0;
+}
+.credits {
+  margin-top: 46px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+  font: 14px/1.5 var(--font-ui);
+  color: var(--muted);
+  max-width: 1100px;
+}
+
+/* The overview image: big letters and captions, readable when a phone shows the whole picture. */
+body.overview .ph h1 {
+  font-size: 64px;
+}
+body.overview .ph .lede {
+  font-size: 26px;
+  max-width: none;
+}
+body.overview .opt-head .letter {
+  width: 110px;
+  height: 110px;
+  font-size: 80px;
+}
+body.overview .opt-head h3 {
+  font-size: 42px;
+}
+body.overview .recmark {
+  font-size: 22px;
+  padding: 8px 14px;
+  border-radius: 18px;
+}
+body.overview .cap {
+  font-size: 25px;
+  line-height: 1.3;
+}
+body.overview .row-h {
+  font-size: 30px;
+  margin-top: 30px;
+}
+body.overview figcaption {
+  font-size: 21px;
+  line-height: 1.3;
+  max-width: 546px;
+}
+.pp {
+  margin-left: 14px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font: 16px/1 var(--font-head);
+  color: var(--accent);
+  cursor: pointer;
+}
+.dec {
+  margin-top: 46px;
+}
+.dec h2 {
+  font: 38px/1.1 var(--font-title);
+  margin: 0 0 6px;
+}
+.dec h2 a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 2px solid var(--line);
+}
+.stack,
+.phones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.phones {
+  flex-direction: row;
+  gap: 12px;
+}
+.find {
+  max-width: 1000px;
+  padding-left: 20px;
+}
+.find li {
+  margin: 0 0 10px;
+}
+.tech {
+  border-collapse: collapse;
+  max-width: 1200px;
+  font: 16px/1.4 var(--font-ui);
+}
+.tech td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.tech td:first-child {
+  font: 28px/1 var(--font-title);
+  color: var(--accent);
+}
+.tech b {
+  font: 19px/1.2 var(--font-head);
+  color: var(--accent);
+}
+.ocred {
+  margin-top: 30px;
+  font: 18px/1.4 var(--font-ui);
+  color: var(--muted);
+}
+.ovl {
+  font: 15px/1 var(--font-ui);
+  color: var(--accent);
+  margin-left: 8px;
+}
