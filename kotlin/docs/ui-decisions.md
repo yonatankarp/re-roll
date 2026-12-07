@@ -7,7 +7,9 @@ as real moments of play, desktop and phone, side by side.
 
 Each block below is one choice for the owner: what is being decided, two or three options in plain words, and a
 recommendation. They are ordered by how early each one blocks work. Answer with a letter each (or "recommended").
-The first slice, U0, needs decisions 1 to 5 and 15; each later one is needed only by the slice named beside it.
+All fifteen are answered (the owner, 2026-12-07), so U0, which needed decisions 1 to 5 and 15, can start. Three
+answers leave work before their slice builds: a spike for 9 (U2 or U9) and for 11 (U5), and the updater's design
+for 14 (U6).
 Improvements that are plainly better and not a matter of taste need no answer: they are listed in section 3 of
 [`ui-slices.md`](ui-slices.md).
 
@@ -52,23 +54,25 @@ one will be.
 
 | # | Decision | Options | Recommended | Needed by |
 |---|---|---|---|---|
-| 1 | The UI toolkit | A Compose Multiplatform · B a web page in a window · C JavaFX | A | U0 |
-| 2 | How UI slices are checked | A behaviour tests and screenshot tests · B behaviour tests only · C by hand | A | U0 |
-| 3 | How a screen holds its state | A one state a screen, events up · B each widget asks the game · C a reducer framework | A | U0 |
-| 4 | Moving between screens | A our own small stack · B Compose's navigation library · C a third-party library | A | U0 |
-| 5 | Building the look | A Material underneath, parchment on top · B our own widgets from scratch | A | U0 |
-| 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | B | U1 |
+| 1 | The UI toolkit | A Compose Multiplatform · B a web page in a window · C JavaFX | **Decided: A** (owner, 2026-12-07) | U0 |
+| 2 | How UI slices are checked | A behaviour tests and screenshot tests · B behaviour tests only · C by hand | **Decided: A** (owner, 2026-12-07) | U0 |
+| 3 | How a screen holds its state | A one state a screen, events up · B each widget asks the game · C a reducer framework | **Decided: A** (owner, 2026-12-07) | U0 |
+| 4 | Moving between screens | A our own small stack · B Compose's navigation library · C a third-party library | **Decided: B** (owner, 2026-12-07) | U0 |
+| 5 | Building the look | A Material underneath, parchment on top · B our own widgets from scratch | **Decided: A** (owner, 2026-12-07) | U0 |
+| 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | **Decided: B** (owner, 2026-12-07) | U1 |
 | 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | **Decided: B** (owner, 2026-12-07) | U2 |
-| 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | B | U2, U9 |
-| 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | A | U2, U9 |
-| 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | A | U4, U8 |
-| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | A | U5 |
-| 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | A | U7 |
-| 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | B | U9 |
-| 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | A | U6 |
-| 15 | Checking for desktop-only code | A an Android build from U0, compile only · B Android and iOS builds from U0 · C desktop only until the port | A | U0 |
+| 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
+| 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B** (owner, 2026-12-07) | U2, U9 |
+| 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | **Decided: A** (owner, 2026-12-07) | U4, U8 |
+| 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Decided: B** (owner, 2026-12-07) | U5 |
+| 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | **Decided: A** (owner, 2026-12-07) | U7 |
+| 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
+| 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | **Decided: A** (owner, 2026-12-07) | U6 |
+| 15 | Checking for desktop-only code | A an Android build from U0, compile only · B Android and iOS builds from U0 · C desktop only until the port | **Decided: A** (owner, 2026-12-07) | U0 |
 
 ## Decision 1. The UI toolkit
+
+**Decided: A** (the owner, 2026-12-07). Compose Multiplatform, desktop first.
 
 What we build the screens with. The Kotlin rewrite's `CLAUDE.md` already names Compose Multiplatform; this confirms
 it.
@@ -93,6 +97,9 @@ bridge. Recommendation unchanged.
 
 ## Decision 2. How UI slices are checked
 
+**Decided: A** (the owner, 2026-12-07). Behaviour tests and screenshot tests, each screen at a desktop and at a phone
+size.
+
 The owner wants to see screens, not read code. Something must check each slice before the owner does.
 
 - **A. Behaviour tests and screenshot tests.** Tests drive each screen (click or tap a choice, press a key) against a
@@ -110,6 +117,8 @@ The owner wants to see screens, not read code. Something must check each slice b
 
 ## Decision 3. How a screen holds its state
 
+**Decided: A** (the owner, 2026-12-07). One state a screen, events up.
+
 The pattern every screen follows. It decides how easy screens are to test and change.
 
 - **A. One state a screen, events up.** Each screen has one plain, unchangeable description of what it shows (the
@@ -126,6 +135,18 @@ The pattern every screen follows. It decides how easy screens are to test and ch
 that loses nothing: the game lives in the session and the autosave (U3), so a holder is simply rebuilt from them.
 
 ## Decision 4. Moving between screens
+
+**Decided: B, Compose's navigation library** (the owner, 2026-12-07). The owner's reason: it is more extensible, and
+it uses features the platform already has. What follows from it:
+
+- JetBrains' multiplatform navigation artifact goes in the version catalog.
+- It turns each platform's back gesture into "go back", so the game needs no back handler of its own.
+- Routes are typed: each screen is a Kotlin type, not a string.
+- If its type-safe routes need kotlinx-serialization, that dependency stays in the UI adapter module, as that
+  adapter's own choice, and never reaches the core. The serialization rule allows it there explicitly: the
+  architecture check refuses kotlinx-serialization outside `content-yaml`, `save-json` and `adapters/input/bot`, so
+  U0 adds the UI module to that allowed list.
+- U0 checks all of this in a build before the frame is built on it.
 
 The game has about seven screens (menu, setup, creation, game, load, ending, settings) and a few drawers.
 
@@ -145,6 +166,8 @@ with seven screens needs one back handler, and the choice can be looked at again
 
 ## Decision 5. Building the look
 
+**Decided: A** (the owner, 2026-12-07). Material underneath, parchment on top.
+
 How the parchment, the Solbera fonts and the leather bar become Kotlin.
 
 - **A. Material underneath, parchment on top.** Compose's ready-made buttons, dialogs, text fields and focus handling,
@@ -160,6 +183,8 @@ How the parchment, the Solbera fonts and the leather bar become Kotlin.
 **Mobile:** makes A stronger (touch areas and phone keyboards come with it). Recommendation unchanged.
 
 ## Decision 6. Screen sizes
+
+**Decided: B** (the owner, 2026-12-07). A layout for each width: phone, tablet, desktop.
 
 Was "the window". A phone is a window too, so this decision now covers every size the game is shown at.
 
@@ -274,6 +299,11 @@ closes most of the gap to C, but the recommendation is unchanged. B's phone form
 
 ## Decision 8. Playing by keyboard
 
+**Decided: B, "plus support for touch screens etc"** (the owner, 2026-12-07). Touch is already first-class under the
+mobile rule; this makes it explicit for the board. Every board action done by keyboard also has a touch form: a tap
+on a square or a foe previews what would happen, and a second tap or Confirm does it; a drag on the hero's token
+moves it; two fingers pinch to zoom.
+
 Today: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves.
 
 Whatever is chosen here, touch is the main way to play on phones and tablets: every action can be done by tap or
@@ -294,6 +324,17 @@ announcements of the board can follow if wanted.
 
 ## Decision 9. Motion and dice
 
+**Decided: B, a rich 3D die** (the owner, 2026-12-07), "ideally from an already existing implementation". What
+follows from it:
+
+- The slice that first draws the die, U2 or U9, starts with a spike that compares existing ways to show a 3D die in
+  Compose Multiplatform on desktop, Android and iOS: an existing 3D library or engine that can be embedded in
+  Compose, or a pre-rendered animation of a 3D die. Each way is judged on its weight, its battery use and heat on
+  phones, its licence, and whether it runs on all three platforms. No library has been checked yet; the spike is
+  where that happens.
+- The owner sees the spike's result before the die is built.
+- The setting to turn motion down stays, and so does following the system's own "reduce motion" setting.
+
 Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 
 - **A. Quiet transitions and a flat animated die.** Scenes fade or turn like a page (about a quarter of a second),
@@ -309,6 +350,9 @@ Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 **Mobile:** makes A stronger (phones are slower and run on battery). Recommendation unchanged.
 
 ## Decision 10. Where the journal and sheets live
+
+**Decided: A** (the owner, 2026-12-07). Drawers made better, sheets from below on a phone, the party's HP in the top
+bar.
 
 Today both are full-height drawers over the page (`11`, `12`) that dim the story and are mostly empty.
 
@@ -327,6 +371,15 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 **Mobile:** rules B out on phones and gives A its phone form, the sheet from below. Recommendation unchanged.
 
 ## Decision 11. Sound and narration
+
+**Decided: B, ideally** (the owner, 2026-12-07): a multiplatform audio library, narration from recorded clips only;
+"if not possible we'd rethink". What follows from it:
+
+- U5 starts with a spike that tries the candidates in a build: Gadulka, Soundscape, and any newer one found by then.
+  A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
+  runs on Android and iOS; and is maintained.
+- If none passes, the owner decides again. A, our own sound port, is the fallback to put to them; it is not decided.
+- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240).
 
 Today: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
 and narration that is either a recorded clip or made on the device by a downloaded voice model.
@@ -366,6 +419,8 @@ on the device is far harder on a phone.
 
 ## Decision 12. How D&D's views reach the UI
 
+**Decided: A** (the owner, 2026-12-07). Generic views any system fills.
+
 The sheet, the board, the shop, the treasure card and character creation are D&D's. The UI cannot read D&D's state
 (already decided), so D&D describes them in generic terms and the UI draws them.
 
@@ -381,6 +436,10 @@ different board.
 **Mobile:** unchanged by mobile.
 
 ## Decision 13. The board and the actions in a fight
+
+**Decided: B** (the owner, 2026-12-07). The full action list, numbered. The owner notes that the plan is to allow
+free-text input later, so this may be rethought then: decision 13 is to be looked at again when free-text input is
+planned.
 
 Today the turn's actions hide behind three buttons (Attacks, Actions, Other, in `21`), and the hero's token opens a
 menu on the map (`23`).
@@ -419,6 +478,23 @@ square, a foe's reach, a spell's area: today shown on hover), and a second tap o
 
 ## Decision 14. Packaging and signing
 
+**Decided: A, at no additional cost** (the owner, 2026-12-07). The desktop installers, built on each OS by CI. No
+paid Apple Developer account, no paid Windows certificate and no paid packaging service; that also answers the
+signing question below. Automatic updates are wanted, done for free the way the owner's other two apps do it:
+
+- **Lorekeeper**, a Tauri app: GitHub Releases carry the update files, each signed with the project's own update key,
+  and a `latest.json` the app reads to find a new version. Its Mac build is signed with the project's own self-made
+  certificate, not Apple's. Its Windows build ships unsigned.
+- **Mimic**, a Mac app: self-signed by decision, with updates through Sparkle, which checks EdDSA-signed updates.
+
+For Re-roll's Compose desktop app, U6 designs the equivalent. Most likely it is a small updater of our own: on launch
+it reads a `latest.json` from GitHub Releases, downloads the installer for the player's OS, checks its Ed25519
+signature against a public key built into the app (the JDK has Ed25519 built in), and hands over to the installer.
+The update key is kept as Lorekeeper's is. Before building its own, U6 checks whether Hydraulic Conveyor's free
+licence for open-source projects applies to Re-roll, a public repository, since Conveyor does updates itself; that is
+not known yet. Unsigned builds warn on first launch, and the release notes say how to open them, as Lorekeeper's do.
+Phone app stores stay a separate decision, later.
+
 This decision is about the desktop release only. Builds for the phones' app stores (Google Play, Apple's App Store)
 are a separate decision when the mobile port starts; nothing chosen here blocks them.
 
@@ -437,6 +513,9 @@ certificate, both in the owner's name. The same Apple account is the one Apple's
 **Mobile:** unchanged for the desktop; app stores are left to their own decision later.
 
 ## Decision 15. Checking for desktop-only code
+
+**Decided: A now** (the owner, 2026-12-07). An Android build from U0, compile only. B, adding an iOS compile check,
+comes later, as the mobile port's first step.
 
 New, for the mobile rule. The screens are written in shared code from U0 either way, laid out so that an Android or
 iOS build can be added without moving code. The question is whether a build checks, from the start, that no
