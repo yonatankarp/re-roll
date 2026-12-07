@@ -52,15 +52,26 @@ class SheetDecisionTest {
     }
 
     @Test
-    fun `the sheet is never the policy's to answer`() {
+    fun `the policy begins the adventure as a ready rogue stands`() {
         // Given
         val decision = theSheetDecisionAfter(readyHero(ROGUE))
-        val expected = "The player makes their own hero"
+        val expected = Option.Id("accept")
 
         // When
-        val actual = assertFailsWith<IllegalStateException> {
-            THE_RULES_WITH_COMPANIONS.decidePolicy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
-        }.message
+        val actual = THE_RULES_WITH_COMPANIONS.decidePolicy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the policy begins the adventure as a hero built from nothing stands`() {
+        // Given
+        val decision = theSheetDecisionAfter(BUILD_YOURSELF)
+        val expected = Option.Id("accept")
+
+        // When
+        val actual = THE_RULES_WITH_COMPANIONS.decidePolicy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
 
         // Then
         assertEquals(expected, actual)

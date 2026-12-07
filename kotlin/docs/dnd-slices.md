@@ -5325,6 +5325,21 @@ against the tests named for its file (`DndAdventuresTest`, `InstalledTest`, `Ent
 tests `PartySightTest`, `KnownFoesTest`, `UnseenFoeTest`): 28 killed. One lives and is equivalent: the sight memo
 storing only its first square, which only works the rest out again each time.
 
+Gap closed (D30, the hero's sheet and the tactical decisions, coordinator's decision 2):
+- On the hero's sheet the policy begins the adventure as the sheet stands (`accept`), for a ready hero and for one
+  built from nothing alike: the old policy accepted every sheet as "a sound, recommended build"
+  (`<scratchpad>/d30/oracle-dnd-d30-build.ts`, `.out`: a ready rogue, a ready wizard and building yourself each answer
+  `accept`). The choice of character stays refused by the policy, as the old one threw there too ("player has no
+  character build"); it is never tactical, so a bot that plays sensibly never asks it.
+- `DndSystem.tactical(decision)`: the old `tactical`, by the decision's resume instead of its id's prefix. Tactical are
+  a turn (a Death Saving Throw too), a move, picking targets, aiming an area, a missed attack's reroll, the sheet,
+  levelling, and the gear after a find, at rest and in a Short Rest; not the choice of character, nor a shop (the old
+  pattern names no `shop:`, so the old smart bot drew at random in a shop). Reactions, Heroic Inspiration and the
+  other kinds the old pattern names have no decision here yet. It is public with no reader in main code until the
+  engine track's tactical member and the bot's use case land (held for the owner); `TacticalTest` reads it.
+- Mutation: `<scratchpad>/d30/mutate-dnd-d30-policy.py` (`mutants-d30-policy.out`), 12 and a control against
+  `TacticalTest` and `SheetDecisionTest`: all killed.
+
 Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.

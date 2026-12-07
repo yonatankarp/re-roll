@@ -376,6 +376,7 @@ classDiagram
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+        +tactical(decision: Decision#lt;DndFrame, DndResume#gt;) Boolean
     }
     class `Draft` {
         <<data>>

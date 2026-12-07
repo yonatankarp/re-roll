@@ -370,7 +370,8 @@ class DndSystem(private val rulebook: Rulebook) :
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
 
     /**
-     * The choice of character and the making of a hero are never the policy's: only the player makes them. A monster plays its turn and its moves
+     * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the
+     * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
@@ -382,7 +383,7 @@ class DndSystem(private val rulebook: Rulebook) :
         val monster = state.actors[decision.actor]?.side == Actor.Side.Enemy
         return when (val asked = decision.resume) {
             is ChooseCharacter -> error("The player chooses their own character")
-            is MakeHero -> error("The player makes their own hero")
+            is MakeHero -> SheetChange.Accept.option.id
             is TurnOf -> (if (monster) state.monsterTurn(asked, rulebook) else state.partyTurn(asked, rulebook)).option.id
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> asked.options.first().id
@@ -393,6 +394,19 @@ class DndSystem(private val rulebook: Rulebook) :
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
             is LevelChoice -> state.levelPolicy(asked, rulebook, dice)
         }
+    }
+
+    /**
+     * Whether [decision] is one of play the policy answers well enough to stand in for the player, as a bot that plays
+     * sensibly asks it to: the turns and moves of a fight, where an attack goes, a missed attack, the hero's sheet,
+     * going up a level, the gear after a find and a Short Rest. The choice of character, which the policy never makes,
+     * and a shop, where it would only ever leave, stay the player's.
+     */
+    fun tactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
+        is ChooseCharacter, is ShopChoice -> false
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is PickTargets, is AimArea, is GearChoice, is ShortRestChoice,
+        is LevelChoice,
+        -> true
     }
 
     /**
