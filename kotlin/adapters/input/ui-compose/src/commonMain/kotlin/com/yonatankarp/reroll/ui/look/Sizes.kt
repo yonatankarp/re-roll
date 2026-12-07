@@ -58,6 +58,9 @@ object Sizes {
     /** The height of the scene's painting across the top of a tablet's one page. */
     val tabletBanner = 260.dp
 
+    /** Between a scene's drop cap and the lines beside it. */
+    val capGap = 4.dp
+
     /** The width of the number before a choice. */
     val number = 28.dp
 

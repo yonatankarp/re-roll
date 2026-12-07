@@ -60,6 +60,8 @@ data class Walk(
 
     override val picture: PicturePath? get() = stop.picture
 
+    override val sceneTitle: String? get() = stop.title
+
     override fun answer(option: Option.Id): Answered =
         stop.ways[option]?.let { Answered.Next(copy(at = it)) }
             ?: Answered.Refused(Step.Refused.Unplayable(stop.refusals.getValue(option)))

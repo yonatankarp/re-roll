@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
@@ -17,6 +18,8 @@ import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
+import com.yonatankarp.reroll.ui.fixtures.END_HERE
+import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_TITLE
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
@@ -213,11 +216,78 @@ class PlayRouteTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a run titles the window by its adventure and the scene it stands in`() = inADesktopWindow {
+        // Given
+        val titles = mutableListOf<String?>()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), onTitle = { titles += it }) }
+        beginTheOldRoad()
+        val expected = "${titleOf(THE_OLD_ROAD)} — $THE_AMBUSH_TITLE"
+
+        // When
+        take("Take the hill path", THE_AMBUSH_READS)
+        val actual = titles.last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `leaving a run names no adventure in the window's title`() = inADesktopWindow {
+        // Given
+        val titles = mutableListOf<String?>()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), onTitle = { titles += it }) }
+        beginTheOldRoad()
+        take("Turn back home", END_HERE)
+        onNodeWithText(END_HERE).performClick()
+        waitUntil { shows(BACK_TO_THE_MENU) }
+        val expected: String? = null
+
+        // When
+        onNodeWithText(BACK_TO_THE_MENU).performClick()
+        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        val actual = titles.last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a new page comes in over a quarter of a second`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        waitForIdle()
+        mainClock.autoAdvance = false
+        onNodeWithText("Take the hill path", substring = true).performClick()
+        while (!shows(THE_AMBUSH_READS)) mainClock.advanceTimeByFrame()
+        val coming = pageNow()
+        mainClock.advanceTimeBy(TURN_MILLIS + A_FEW_FRAMES)
+        val settled = pageNow()
+        mainClock.advanceTimeBy(TURN_MILLIS + A_FEW_FRAMES)
+        val expected = listOf(false, true)
+
+        // When
+        val actual = listOf(coming.contentEquals(settled), settled.contentEquals(pageNow()))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The pixels of the scene's lines as drawn this moment. */
+    private fun ComposeUiTest.pageNow(): IntArray {
+        val drawn = onNodeWithText(THE_AMBUSH_READS, substring = true).captureToImage()
+        return IntArray(drawn.width * drawn.height).also { drawn.readPixels(it) }
+    }
+
     private companion object {
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4
 
         const val HILL_PATH = "Take the hill path"
+
+        /** Long enough for a fade begun on the next frame to finish, and far short of another quarter second. */
+        const val A_FEW_FRAMES = 50L
     }
 
     @Test

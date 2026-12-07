@@ -13,6 +13,10 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 val OLD_ROAD_PAINTING: ImageBitmap =
     Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve(OLD_ROAD_COVER.value).readBytes().decodeToImageBitmap()
 
+/** The old road's painting of the road through the pines, small: 597 by 334. */
+val ROAD_PAINTING: ImageBitmap =
+    Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve(ROAD_PAINTED.value).readBytes().decodeToImageBitmap()
+
 /** Waits until [count] covers are drawn, since they are read off the thread that draws. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.coversDrawn(count: Int) {

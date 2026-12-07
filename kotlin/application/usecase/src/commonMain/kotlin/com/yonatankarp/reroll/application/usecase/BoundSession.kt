@@ -108,6 +108,8 @@ internal data class BoundSession<
 
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
 
+    override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
+
     override fun answer(option: Option.Id): Answered {
         val decision = pending ?: return Answered.Refused(Step.Refused.NothingWaiting)
         val answer = Input.Answer(decision.id, option)

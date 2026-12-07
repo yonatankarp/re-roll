@@ -235,7 +235,9 @@ as a phone. The letter recommended is the same.
 **Decided: B, the open book** (the owner, 2026-12-07, after seeing the mocks). One thing for U2 that the mocks
 showed: the book's left page is tall and the shipped paintings are wide, so the page shows only their middle third.
 U2 either gives each scene picture a tall crop or shows the wide picture at the top of the page with the scene's
-title or its first lines under it, and screenshots both on a real scene before choosing.
+title or its first lines under it, and screenshots both on a real scene before choosing. Since decided (the owner,
+2026-12-07): crop to fill the left page, and show the painting whole with the scene's title under it when filling
+would enlarge it past 1.5 times on the screen; [`ui-decisions.md`](ui-decisions.md), decision 7, has the record.
 
 The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
 (`09`, `41`, `49`), and fights switch to a different layout (`21`).
@@ -669,6 +671,7 @@ nothing, as today's d6 stub does.
 | `endsEarly: Set<Option.Id>` | story choices that end the adventure while another goes on | story (`wouldEnd`) | `endsEarly` | U2 |
 | `ending: String?` | the ending's title | story, from the adventure's presentation (4.3) | `ending` | U2 |
 | `picture: AssetPath?` | the scene's painting | story, presentation | not compared (art) | U2 |
+| `sceneTitle: String?` | the scene's title, for the whole painting's caption and the window's title | story, presentation | not compared | U2b |
 | `story: List<String>` | every scene told since the run began, so the journal survives a load | story, folded from the log | not in `blackbox/1` (journal) | U4 |
 | `leads: List<String>` | the clues revealed so far | story (`ClueRevealed`) | not in `blackbox/1` (journal) | U4 |
 | `lines: List<Line>` | every line told since the last input: scenes and the system's events in words | story and `SystemView.line` (`describe`) | `log` | U7 |
@@ -1152,7 +1155,7 @@ retakes them):
 
 Built on `claude/kotlin-rewrite` as U2a: the engine side (`f16fd15`, `engine-slices.md` section 44), the game screen
 and `app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
-owed (below). The owner plays it from this folder with `./gradlew :app:desktop:run`.
+built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :app:desktop:run`.
 
 **The engine side** (section 44). `Session.endsEarly` (the choices that surely end the adventure while another
 carries it on), `Session.ending` (the title of the ending come to) and `Session.picture` (the scene's painting); the
@@ -1257,23 +1260,65 @@ Of 16 mutants planted one at a time over the fix (the two guards in `choose`, th
 match, guard and the held key in `NumberKeys`, the drawer and the fresh start in `Play`), all were killed, each by
 its new test. The validator's probe of the race passes. No screenshot changes (CI's run on the fix).
 
-**Owed** (U2b, or the slice named):
+**U2b, the polish** (built on `claude/kotlin-rewrite` after U2a; `engine-slices.md` section 45 for the engine side):
 
-- Transitions between pages (decision 9's quiet motion), the ending's tally of what the run came to (no session
-  member gives it yet), the window's title naming the adventure, and the window's size kept across launches (U5's
-  preferences).
-- A true two-line drop cap; U2a raises the first letter on the first line.
-- A test that sees a real window turn Esc into the platform's back; the tests have no window, and send that back
-  straight to the dispatcher. Run by hand once, the window opened on the shelf with the d6 adventures.
-- The text-size keys before anything in the window has the keyboard's focus, as on the shelf just opened.
-- On a phone, a decision with many choices scrolls them inside 60% of the page even when the page has room under
-  them (`play-fight-phone`).
-- An adventure that cannot be played shows the plate, not its cover (`play-refused-desktop`): the cover is read only
-  once a run starts.
+- **The painting (decision 7, decided by the owner).** On a desktop the left page cuts the painting to fill it unless
+  that would enlarge it more than 1.5 times in the screen's pixels (`fillsSharply`); then it shows the painting whole
+  across the top, with the scene's title under it as a caption (`LeftPage`). `Session.sceneTitle` is new for it
+  (section 45). A tablet's and a phone's band keep their crop. `ui-decisions.md`, decision 7, has the numbers and why
+  the title and not the party.
+- **Quiet transitions (decision 9).** Each new page of lines and choices, each new painting and each new caption fades
+  in over a quarter of a second (`turnsIn`, `TURN_MILLIS`). One fade in place, not a crossfade, so the page is never
+  in the tree twice. Reduced motion: Compose on Android scales every animation by the system's animator duration
+  scale, which Android's "Remove animations" sets to nothing, so the fade is then skipped (from Compose's documented
+  behaviour, not checked on a device); the JVM gives the desktop no portable setting, so the desktop fades until U5's
+  motion preference (decision 9) can turn it off. iOS is the port's.
+- **A two-line drop cap.** The scene's first letter in the title face stands two lines tall, the first two lines set
+  beside it and the rest under it the page's full width, as the old page's `initial-letter: 2`. The split is measured
+  at the page's width, so it holds at every text size; the scene is read out as one text.
+- **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
+  as the old game titled its page, and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
+  1280 by 800 and may be made as narrow as 360, the old app's least width, so the phone layout can be tried in it.
+  Keeping its size across launches is U5's preferences.
+- **The text-size keys before anything has the keyboard's focus.** The frame takes the keyboard whenever a screen is
+  shown, so Ctrl or ⌘ with `=` works on the shelf just opened; a screen that takes it for itself (the game screen)
+  still does, after.
+- **The choices on a phone.** They take all the room the scene's lines leave them, so a fight's five choices, "Run
+  for it" last, are all in view with nothing scrolled (`play-fight-phone`); under a long scene they keep 60% of the
+  page and scroll there, as before. The same measuring holds on every width.
+- **An adventure that cannot be played** shows its cover, read when the run is refused, not the plate.
+
+Tests added: `FillsSharplyTest` (1 table of 9 rows: half again exactly and a pixel past, each way, 1x against 2x and
+1.5x, the old road's small painting, a painting made smaller), `PlayTest` +4 (the small painting whole above its
+title; the same cover whole on a screen of two pixels to a dp; the drop-capped scene read out whole; a phone's fight
+with every choice in view), `PlayRouteTest` +3 (the window titled by the run's adventure and scene; none once left; a
+new page fading in over a quarter of a second, then still), `PlayHolderTest` +1 (a refused adventure's cover read),
+`TextSizeKeysTest` +1 (the shelf just opened), `SessionEndingTest` +2 (section 45). The play pictures change with the
+drop cap, the road's small painting shown whole, the refused screen's cover and the phone's fight; CI's run made the
+new ones, looked at and committed.
+
+**Deferred from U2b, and why**:
+
+- **The ending's tally** (the old ending's "2 foes defeated · 1 level gained") moves to U10. The old game counted the
+  rule system's own moments, a foe of the party's defeated and the hero gaining a level, which only D&D has: d6 has
+  neither, so a `Session` member for it would show nothing in anything that plays, and a rule system's events are its
+  own to count (a `SystemView` member). U10, where D&D first plays in the window, adds it with its first reader.
+- **A test that Esc in a real window goes back.** Compose Desktop turns Esc into the platform's back in the window's
+  own scene (its AWT mediator), which the test harness's window lacks: a key sent to the harness reaches no back
+  handler. A real window needs a display, and CI's Linux runners have none (no virtual display in `ci.yml`). Adding
+  one to CI for one test is the owner's call; until then the tests send the back straight to the dispatcher, and Esc
+  was tried by hand in U2a.
+
+**A question for U9**: the old game never picked a choice by its number key during a fight (the board's actions took
+the keys); the Kotlin game screen picks any decision's choices by number, a fight's among them. U9, which draws the
+board and its keys (decision 8: arrows over the squares, Enter, Tab through the tokens), decides whether the digits
+keep picking a fight's actions beside the board's own keys.
+
 - For the mobile port (its U-slice): `PlayRoute` keeps its `PlayHolder` in `remember`, so an Android recreation (a
   rotation, a change of theme or language) drops the holder and starts the run again from a new seed. The port must
   hold it in state that outlives a recreation (a `ViewModel`, or saveable state carrying the run's save once U3 gives
-  one).
+  one). The phone's band is cut to fill and, on a phone of three pixels to a dp, enlarges the 1200-wide paintings
+  about twice; whether the band should follow decision 7's fallback is the port's to look at on a device.
 
 ### U3. Saves
 
@@ -1354,6 +1399,9 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
 
 - **The die is decided** (decision 9): our own Compose die, a d20 drawn in 3D on a Compose canvas in shared code,
   chosen by the owner from the die trial. No spike is left; U9 builds it.
+- **A question from U2b**: the old game never picked by number key during a fight; the Kotlin game screen picks any
+  decision's choices by number. U9 decides whether the digits keep picking a fight's actions beside the board's keys
+  ("U2 in detail").
 - **Scope**: the battle map or bare grid, tokens with initials or pictures, lit squares and risky squares, walls and
   terrain, the turn order, moving by click, tap and drag, the token's menu, acting on a foe, the die (decision 9),
   cues played in order and skippable, the actions beside the map (decision 13), the keyboard cursor (decision 8),
@@ -1367,7 +1415,8 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped
   `plugins/` as content, `goblin-ambush` and `haunted-house` played end to end in the window; every recorded fixture
-  of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared.
+  of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared. The ending's tally
+  owed by U2b (foes defeated, levels gained, counted by the rule system's view).
 - **Owner gets**: **a build at parity with today's app** for the shipped adventures; the owner then plays their own
   book adventures with it, from the main checkout, as today.
 
@@ -1444,7 +1493,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] Owner answers decisions 1 to 15 (`ui-decisions.md`), 2026-12-07; follow-ups: the spikes for 9 (done: our own Compose die) and 11 (done: re-decided, our own sound port with each platform's Opus decoder), and the updater's design for 14
 - [x] U0 The look and the frame, in shared code with a phone layout
 - [x] U1 Menu and setup: cards with covers, a filter past a handful, the setup screen (`SettingsFor`, `ReadPicture`)
-- [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a; U2b's polish owed: transitions, the ending's tally, the window's title and size)
+- [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a), and its polish (U2b: decision 7's painting, quiet transitions, a two-line drop cap, the window's title, the choices in view on a phone); the ending's tally moves to U10, the window's size kept to U5
 - [ ] U3 Saves: save, load, continue, autosave, delete, restart
 - [ ] U4 The journal, notices and errors
 - [ ] U5 Sound (our own port, Ogg Opus; the spike is done), narration clips and preferences

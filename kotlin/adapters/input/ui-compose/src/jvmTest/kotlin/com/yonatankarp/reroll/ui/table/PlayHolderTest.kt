@@ -125,6 +125,21 @@ class PlayHolderTest {
     }
 
     @Test
+    fun `an adventure that cannot be played shows its cover`() {
+        // Given
+        val gallery = Gallery()
+        val holder = aRunOnTheOldRoad(WatchedStarts(opens = false), gallery = gallery)
+        val expected = listOf(OLD_ROAD_COVER) to true
+
+        // When
+        table.advanceUntilIdle()
+        val actual = gallery.asked.map { it.first } to (holder.screen.value.picture != null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a choice that carries the story on is answered and its page shown`() {
         // Given
         val holder = aRunOnTheOldRoad()

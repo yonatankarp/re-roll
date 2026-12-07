@@ -49,6 +49,7 @@ classDiagram
         <<object>>
         +apart: Dp
         +banner: Dp
+        +capGap: Dp
         +cardLift: Dp
         +column: Dp
         +coverHeight: Dp

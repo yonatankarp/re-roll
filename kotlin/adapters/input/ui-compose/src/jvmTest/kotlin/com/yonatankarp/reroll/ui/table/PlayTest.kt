@@ -1,5 +1,13 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
+import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTING
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +61,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class PlayTest {
+
     private fun at(stop: String, asking: ChoiceGroup.Choice? = null, refusal: String? = null, party: Boolean = true) =
         PlayScreen(
             cardOf(THE_OLD_ROAD),
@@ -431,6 +440,61 @@ class PlayTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a painting filling the left page would enlarge past sharp is shown whole above the scene's title`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(at("road").copy(picture = ROAD_PAINTING)) }
+        val expected = listOf(1, 0, 1)
+
+        // When
+        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val captioned = if (whole.bottom <= boundsOf(THE_ROAD_TITLE).top) 1 else 0
+        val actual = listOf(tagged(WHOLE_PAINTING), tagged(PAINTING), captioned)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cover that fills the left page at one pixel to a dp is shown whole on a screen of two`() = runDesktopComposeUiTest(DENSE_WIDTH, DENSE_HEIGHT) {
+        // Given
+        setContent { CompositionLocalProvider(LocalDensity provides Density(2f)) { aPlay(at("fight")) } }
+        val expected = 1 to 0
+
+        // When
+        val actual = tagged(WHOLE_PAINTING) to tagged(PAINTING)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene opened by its drop cap reads out whole`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(at("road")) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(THE_ROAD_READS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone every choice of a fight is in view with nothing scrolled`() = onAPhone {
+        // Given
+        setContent { aPlay(at("fight"), WidthClass.Phone) }
+        val expected = true
+
+        // When
+        val window = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
+        val actual = boundsOf(RUN_FOR_IT_LABEL).bottom <= window.bottom
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun ComposeUiTest.tagged(tag: String): Int = onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size
 
     private fun ComposeUiTest.boundsOf(text: String): DpRect = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot()
@@ -445,4 +509,12 @@ class PlayTest {
         onPlayAgain: () -> Unit = {},
         onMenu: () -> Unit = {},
     ) = BookTheme { Play(screen, width, onChoose, onEndHere, onKeepPlaying, onPlayAgain, onMenu) }
+
+    private companion object {
+        /** A desktop window of 1280 by 800 dp on a screen of two pixels to a dp. */
+        const val DENSE_WIDTH = 2560
+        const val DENSE_HEIGHT = 1600
+
+        const val RUN_FOR_IT_LABEL = "Run for it"
+    }
 }

@@ -24,8 +24,8 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * Holds the [screen] of a run of [adventure] with the options [settings] chose: started through [startRun], each
- * answer given through [answerDecision], and the scene's painting, or else the adventure's cover, read through
- * [readPicture]; each in [scope], on [worker], off the thread that draws. Nothing of the run is kept here but the
+ * answer given through [answerDecision], and the scene's painting, or else the adventure's cover (the cover
+ * alone for an adventure that cannot be played), read through [readPicture]; each in [scope], on [worker], off the thread that draws. Nothing of the run is kept here but the
  * session the game gave last. While the game works on one thing a second is not asked, so a double press answers once.
  */
 class PlayHolder(
@@ -86,7 +86,10 @@ class PlayHolder(
     private fun begin() = work {
         when (val started = withContext(worker) { startRun(adventure.id, settings) }) {
             is Started.Playing -> show(started.session)
-            is Started.Refused -> shown.update { it.copy(run = PlayScreen.Run.Refused) }
+            is Started.Refused -> {
+                val cover = adventure.cover?.let { withContext(worker) { readPicture.bitmap(it) } }
+                shown.update { it.copy(run = PlayScreen.Run.Refused, picture = cover) }
+            }
         }
     }
 
