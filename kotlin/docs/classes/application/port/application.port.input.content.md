@@ -27,25 +27,6 @@ classDiagram
     class `Offered.Settings` {
         +settings: List#lt;SystemSetting#gt;
     }
-    class `Picture` {
-        <<sealed interface>>
-    }
-    class `Picture.Found` {
-        +bytes: ByteArray
-    }
-    class `Picture.Missing` {
-        <<data object>>
-    }
-    class `PicturePath` {
-        <<value>>
-        +of(value: String)$ PicturePath
-        +parse(value: String)$ PicturePath?
-        +value: String
-    }
-    class `ReadPicture` {
-        <<interface>>
-        +invoke(path: PicturePath)* Picture
-    }
     class `SettingsFor` {
         <<interface>>
         +invoke(adventure: PluginId)* Offered
@@ -65,9 +46,6 @@ classDiagram
     }
     `Offered` <|.. `Offered.Refused`
     `Offered` <|.. `Offered.Settings`
-    `Picture` <|.. `Picture.Found`
-    `Picture` <|.. `Picture.Missing`
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
-    `AdventureCard` --> `PicturePath` : cover
 ```

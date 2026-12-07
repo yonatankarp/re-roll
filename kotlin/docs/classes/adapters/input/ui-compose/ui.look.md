@@ -59,10 +59,12 @@ classDiagram
         +line: Dp
         +margin: Dp
         +near: Dp
+        +number: Dp
         +page: Dp
         +ring: Dp
         +rule: Dp
         +sheetFoot: Dp
+        +tabletBanner: Dp
         +thumbHeight: Dp
         +thumbWidth: Dp
     }

@@ -16,10 +16,13 @@ classDiagram
         +answer(option: Option.Id) Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
         +playerDied: Boolean
         +replayed() Replayed
         +saved() SavedText
@@ -35,6 +38,7 @@ classDiagram
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
+        ~presentation: Presentation
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session

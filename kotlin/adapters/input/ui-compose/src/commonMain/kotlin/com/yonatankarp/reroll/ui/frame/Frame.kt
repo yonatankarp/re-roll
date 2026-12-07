@@ -16,13 +16,15 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.yonatankarp.reroll.ui.look.paper
 
 /**
  * The frame every screen is shown in: the leather bar, then the screen the navigation library has on top, starting at
  * [start], from the screens [screens] declares, each by its [Route]. The platform's back (a gesture, the Back button,
  * Esc on desktop) goes back a screen. The frame reads the window's [WidthClass] once and hands it to the screens
- * ([LocalWidthClass]), and scales all text by the player's [TextSize].
+ * ([LocalWidthClass]), and scales all text by the player's [TextSize], which Ctrl or ⌘ with `=` or `+` raises, with
+ * `-` lowers and with `0` sets back to the book's own, while the keyboard's focus is on the frame's screens.
  */
 @Composable
 fun Frame(start: Route, screens: NavGraphBuilder.(NavController) -> Unit) {
@@ -33,7 +35,7 @@ fun Frame(start: Route, screens: NavGraphBuilder.(NavController) -> Unit) {
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
     CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled) {
-        Column(Modifier.fillMaxSize().paper()) {
+        Column(Modifier.fillMaxSize().paper().onPreviewKeyEvent { event -> textSize.keyed(event)?.also { textSize = it } != null }) {
             TopBar(textSize, onTextSize = { textSize = it }, onAbout = { about = true })
             Box(Modifier.fillMaxSize()) {
                 NavHost(navigation, start) { screens(navigation) }

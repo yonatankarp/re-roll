@@ -281,12 +281,16 @@ flowchart BT
             package_ui_frame["frame"]
             package_ui_look["look"]
             package_ui_shelf["shelf"]
+            package_ui_table["table"]
             package_ui --> package_ui_frame
             package_ui --> package_ui_look
             package_ui --> package_ui_shelf
+            package_ui --> package_ui_table
             package_ui_frame --> package_ui_look
             package_ui_shelf --> package_ui_frame
             package_ui_shelf --> package_ui_look
+            package_ui_table --> package_ui_frame
+            package_ui_table --> package_ui_look
         end
         subgraph module_adapters_output_content_yaml["Plugins read from YAML files — adapters/output/content-yaml"]
             package_yaml_adventure["adventure"]
@@ -317,6 +321,9 @@ flowchart BT
         end
     end
     subgraph layer_app["Apps"]
+        subgraph module_app_desktop["The desktop game: the window and the UI wired — app/desktop"]
+            package_desktop["desktop"]
+        end
         subgraph module_app_headless["The headless game: d6 wired, the bot's command line — app/headless"]
             package_headless["headless"]
         end
@@ -324,14 +331,18 @@ flowchart BT
     subgraph layer_application["Application"]
         subgraph module_application_port["The application's ports — application/port"]
             package_application_port_input_content["port.input.content"]
+            package_application_port_input_picture["port.input.picture"]
             package_application_port_input_play["port.input.play"]
             package_application_port_input_save["port.input.save"]
             package_application_port_input_shown["port.input.shown"]
             package_application_port_output["port.output"]
+            package_application_port_input_content --> package_application_port_input_picture
             package_application_port_input_content --> package_application_port_input_play
+            package_application_port_input_play --> package_application_port_input_picture
             package_application_port_input_play --> package_application_port_input_shown
             package_application_port_input_save --> package_application_port_input_play
             package_application_port_output --> package_application_port_input_content
+            package_application_port_output --> package_application_port_input_picture
             package_application_port_output --> package_application_port_input_play
             package_application_port_output --> package_application_port_input_save
             package_application_port_output --> package_application_port_input_shown
@@ -484,6 +495,7 @@ flowchart BT
     module_adapters_input_bot --> module_domain_story
     module_adapters_input_ui_compose --> module_application_port
     module_adapters_input_ui_compose --> module_domain_kernel
+    module_adapters_input_ui_compose --> module_domain_story
     module_adapters_output_content_yaml --> module_application_port
     module_adapters_output_content_yaml --> module_domain_kernel
     module_adapters_output_content_yaml --> module_domain_story
@@ -495,6 +507,12 @@ flowchart BT
     module_adapters_output_save_json --> module_application_port
     module_adapters_output_save_json --> module_domain_kernel
     module_adapters_output_save_json --> module_domain_run
+    module_app_desktop --> module_adapters_input_ui_compose
+    module_app_desktop --> module_adapters_output_content_yaml
+    module_app_desktop --> module_app_headless
+    module_app_desktop --> module_application_port
+    module_app_desktop --> module_application_usecase
+    module_app_desktop --> module_domain_run
     module_app_headless --> module_adapters_input_blackbox
     module_app_headless --> module_adapters_input_bot
     module_app_headless --> module_adapters_output_content_yaml
@@ -893,7 +911,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/input/blackbox, adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/save, adapters/output/save-json, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
+modules: adapters/input/blackbox, adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/save, adapters/output/save-json, app/desktop, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
 module: adapters/input/blackbox -> application/port
 module: adapters/input/blackbox -> domain/kernel
 module: adapters/input/blackbox -> domain/run
@@ -904,6 +922,7 @@ module: adapters/input/bot -> domain/run
 module: adapters/input/bot -> domain/story
 module: adapters/input/ui-compose -> application/port
 module: adapters/input/ui-compose -> domain/kernel
+module: adapters/input/ui-compose -> domain/story
 module: adapters/output/content-yaml -> application/port
 module: adapters/output/content-yaml -> domain/kernel
 module: adapters/output/content-yaml -> domain/story
@@ -915,6 +934,12 @@ module: adapters/output/save-json -> adapters/output/save
 module: adapters/output/save-json -> application/port
 module: adapters/output/save-json -> domain/kernel
 module: adapters/output/save-json -> domain/run
+module: app/desktop -> adapters/input/ui-compose
+module: app/desktop -> adapters/output/content-yaml
+module: app/desktop -> app/headless
+module: app/desktop -> application/port
+module: app/desktop -> application/usecase
+module: app/desktop -> domain/run
 module: app/headless -> adapters/input/blackbox
 module: app/headless -> adapters/input/bot
 module: app/headless -> adapters/output/content-yaml
@@ -944,24 +969,26 @@ module: fixtures/system-d6-files -> domain/kernel
 module: fixtures/system-d6-files -> domain/run
 module: fixtures/system-d6-files -> fixtures/system-d6
 module: plugins/dnd -> domain/kernel
-application.port.input.content -> application.port.input.play, kernel.content, kernel.decision, kernel.plugin,
-                                  kernel.system
-application.port.input.play -> application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, run.log,
-                               run.start, run.turn, story.scene, story.state
+application.port.input.content -> application.port.input.picture, application.port.input.play, kernel.content,
+                                  kernel.decision, kernel.plugin, kernel.system
+application.port.input.play -> application.port.input.picture, application.port.input.shown, kernel.decision,
+                               kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene, story.state
 application.port.input.save -> application.port.input.play, kernel.content, kernel.plugin
 application.port.input.shown -> kernel.actor, kernel.decision
-application.port.output -> application.port.input.content, application.port.input.play, application.port.input.save,
-                           application.port.input.shown, kernel.content, kernel.decision, kernel.event, kernel.frame,
-                           kernel.plugin, kernel.system, run.log, run.start, run.turn
-application.usecase -> application.port.input.content, application.port.input.play, application.port.input.save,
-                       application.port.input.shown, application.port.output, kernel.check, kernel.decision,
-                       kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start,
-                       run.state, run.turn, story.scene, story.state
+application.port.output -> application.port.input.content, application.port.input.picture, application.port.input.play,
+                           application.port.input.save, application.port.input.shown, kernel.content, kernel.decision,
+                           kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start, run.turn,
+                           story.scene
+application.usecase -> application.port.input.content, application.port.input.picture, application.port.input.play,
+                       application.port.input.save, application.port.input.shown, application.port.output, kernel.check,
+                       kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
+                       run.log, run.start, run.state, run.turn, story.scene, story.state
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
             story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
        run.start, run.turn, story.scene, story.state
+desktop -> application.port.output, application.usecase, headless, run.start, ui, yaml.art
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
                  kernel.content
@@ -1020,20 +1047,26 @@ story.frame -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.
 story.party -> kernel.actor, kernel.dice
 story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kernel.system
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
-ui -> application.port.input.content, ui.frame, ui.look, ui.shelf
-ui.frame -> application.port.input.content, kernel.plugin, ui.look
-ui.shelf -> application.port.input.content, kernel.decision, kernel.plugin, kernel.system, ui.frame, ui.look
-yaml.adventure -> application.port.input.content, kernel.check, kernel.content, kernel.encounter, kernel.plugin,
-                  kernel.system, story.adventure, story.finding, story.party, story.scene, yaml.plugin
-yaml.art -> application.port.input.content, application.port.output, yaml.plugin
-yaml.content -> kernel.check, kernel.content, kernel.encounter, kernel.library, kernel.plugin, kernel.selection,
-                kernel.system, story.adventure, yaml.adventure, yaml.plugin
+ui -> application.port.input.content, application.port.input.picture, application.port.input.play, ui.frame, ui.look,
+      ui.shelf, ui.table
+ui.frame -> application.port.input.content, application.port.input.picture, kernel.decision, kernel.plugin,
+            kernel.system, ui.look
+ui.shelf -> application.port.input.content, application.port.input.picture, kernel.decision, kernel.plugin,
+            kernel.system, ui.frame, ui.look
+ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
+            application.port.input.shown, kernel.decision, kernel.system, story.state, ui.frame, ui.look
+yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.output, kernel.check,
+                  kernel.content, kernel.encounter, kernel.plugin, kernel.system, story.adventure, story.finding,
+                  story.party, story.scene, yaml.plugin
+yaml.art -> application.port.input.picture, application.port.output, yaml.plugin
+yaml.content -> application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.library, kernel.plugin,
+                kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.plugin
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
 yaml.run -> application.port.input.content, application.port.input.play, application.port.output, kernel.check,
             kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system, story.adventure,
             yaml.adventure, yaml.art, yaml.content, yaml.plugin
-dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure, kernel.actor, kernel.dice,
-kernel.frame, kernel.version, ui.look -> (none)
+application.port.input.picture, dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure,
+kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look -> (none)
 ```
 <!-- end generated: baseline -->
 
@@ -1217,8 +1250,9 @@ included, so a box can hold more than its members show: what a class holds is it
 <!-- generated: index -->
 | Module | Packages |
 |---|---|
+| `app/desktop` | [`desktop`](classes/app/desktop/desktop.md) |
 | `app/headless` | [`headless`](classes/app/headless/headless.md) |
-| `application/port` | [`application.port.input.content`](classes/application/port/application.port.input.content.md), [`application.port.input.play`](classes/application/port/application.port.input.play.md), [`application.port.input.save`](classes/application/port/application.port.input.save.md), [`application.port.input.shown`](classes/application/port/application.port.input.shown.md), [`application.port.output`](classes/application/port/application.port.output.md) |
+| `application/port` | [`application.port.input.content`](classes/application/port/application.port.input.content.md), [`application.port.input.picture`](classes/application/port/application.port.input.picture.md), [`application.port.input.play`](classes/application/port/application.port.input.play.md), [`application.port.input.save`](classes/application/port/application.port.input.save.md), [`application.port.input.shown`](classes/application/port/application.port.input.shown.md), [`application.port.output`](classes/application/port/application.port.output.md) |
 | `application/usecase` | [`application.usecase`](classes/application/usecase/application.usecase.md) |
 | `domain/kernel` | [`kernel.actor`](classes/domain/kernel/kernel.actor.md), [`kernel.check`](classes/domain/kernel/kernel.check.md), [`kernel.content`](classes/domain/kernel/kernel.content.md), [`kernel.decision`](classes/domain/kernel/kernel.decision.md), [`kernel.dice`](classes/domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/domain/kernel/kernel.encounter.md), [`kernel.event`](classes/domain/kernel/kernel.event.md), [`kernel.frame`](classes/domain/kernel/kernel.frame.md), [`kernel.library`](classes/domain/kernel/kernel.library.md), [`kernel.plugin`](classes/domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/domain/kernel/kernel.selection.md), [`kernel.system`](classes/domain/kernel/kernel.system.md), [`kernel.version`](classes/domain/kernel/kernel.version.md) |
 | `domain/run` | [`run.log`](classes/domain/run/run.log.md), [`run.start`](classes/domain/run/run.start.md), [`run.state`](classes/domain/run/run.state.md), [`run.turn`](classes/domain/run/run.turn.md) |
@@ -1228,7 +1262,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
-| `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md) |
+| `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/adapters/input/ui-compose/ui.table.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
 | `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
@@ -1939,6 +1973,7 @@ classDiagram
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
+        ~presentation: Presentation
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
@@ -2022,6 +2057,14 @@ classDiagram
     }
     class `Opened.Refused` {
         +issues: List#lt;Issue#gt;
+    }
+    class `Presentation` {
+        +picture(scene: Scene.Id) PicturePath?
+        +title(scene: Scene.Id) String
+    }
+    class `RandomSeeds` {
+        <<object>>
+        +next() Seed
     }
     class `ReplayRun` {
         <<interface>>
@@ -2133,10 +2176,13 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
         +playerDied: Boolean
         +replayed()* Replayed
         +saved()* SavedText
@@ -2219,11 +2265,13 @@ classDiagram
     `Saved` <|.. `Saved.Kept`
     `Saved` <|.. `Saved.NameTooLong`
     `Saved` <|.. `Saved.NotKept`
+    `SeedSource` <|.. `RandomSeeds`
     `StartRun` <|.. `StartRunService`
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
     `Table` <|.. `BoundTable`
     `Answered.Next` --> `Session` : session
+    `BoundTable` --> `Presentation` : presentation
     `BoundTable` --> `SaveFormat` : saves
     `BoundTable` --> `SystemView` : view
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
@@ -2603,10 +2651,13 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
         +playerDied: Boolean
         +replayed()* Replayed
         +saved()* SavedText
@@ -2760,6 +2811,8 @@ classDiagram
         +decision: String?
         +details: Map#lt;Option.Id, String#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +log: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +playerDied: Boolean
@@ -2773,10 +2826,13 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
         +playerDied: Boolean
         +replayed()* Replayed
         +saved()* SavedText

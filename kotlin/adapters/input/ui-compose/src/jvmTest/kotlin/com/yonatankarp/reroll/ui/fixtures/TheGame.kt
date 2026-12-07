@@ -1,9 +1,12 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
+import com.yonatankarp.reroll.application.port.input.content.StartRun
+import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -35,8 +38,17 @@ fun noSettingsFor(vararg adventures: String): SettingsFor =
 /** The game's own reading of the pictures the tests' gallery holds. */
 fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(gallery)
 
-/** The game in its screens, over [listing], with [settings] for each adventure and the tests' gallery of covers. */
+/**
+ * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
+ * runs started through [starts], all on the old road, and answered through [answers].
+ */
 @Composable
-fun TheGame(listing: ListAdventures, settings: SettingsFor = theSettings(), pictures: ReadPicture = theGallery()) {
-    ReRoll(listing, settings, pictures)
+fun TheGame(
+    listing: ListAdventures,
+    settings: SettingsFor = theSettings(),
+    pictures: ReadPicture = theGallery(),
+    starts: StartRun = remember { WatchedStarts() },
+    answers: AnswerDecision = remember { WatchedAnswers() },
+) {
+    ReRoll(listing, settings, pictures, starts, answers)
 }

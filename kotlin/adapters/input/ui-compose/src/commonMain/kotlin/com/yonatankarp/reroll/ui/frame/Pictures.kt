@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.ui.shelf
+package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.picture.Picture

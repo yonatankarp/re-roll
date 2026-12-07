@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.shelf
 
+import com.yonatankarp.reroll.ui.frame.bitmap
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import kotlinx.coroutines.CoroutineScope

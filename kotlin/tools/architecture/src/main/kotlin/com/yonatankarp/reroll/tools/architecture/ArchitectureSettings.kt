@@ -31,6 +31,7 @@ import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.PictureSource
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SaveStore
+import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
@@ -54,6 +55,7 @@ import com.yonatankarp.reroll.bot.Outcome
 import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Report
 import com.yonatankarp.reroll.bot.Tested
+import com.yonatankarp.reroll.desktop.RandomSeeds
 import com.yonatankarp.reroll.headless.NumberedSeeds
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.json.store.FileSaveStore
@@ -135,6 +137,7 @@ val architectureSettings = Settings(
         "adapters/input/blackbox" to "The black box: a case's commands played",
         "adapters/input/ui-compose" to "The Compose UI: the look, the frame and the screens",
         "app/headless" to "The headless game: d6 wired, the bot's command line",
+        "app/desktop" to "The desktop game: the window and the UI wired",
         "plugins/dnd" to "The D&D 5.5e rule system",
         "fixtures/system-d6" to "The d6 rule system for tests",
         "fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
@@ -189,7 +192,7 @@ val architectureSettings = Settings(
                 ReplayRun::class, ReplayRunService::class, SessionReplayed::class, SavedText::class, SaveFormat::class,
                 Loaded::class, SaveName::class, SaveStore::class, SaveRun::class, SaveRunService::class, Saved::class,
                 LoadRun::class, LoadRunService::class, Restored::class, SystemView::class, Line::class,
-                ChoiceGroup::class, Sheet::class,
+                ChoiceGroup::class, Sheet::class, Presentation::class, RandomSeeds::class,
             ),
         ),
         View(
