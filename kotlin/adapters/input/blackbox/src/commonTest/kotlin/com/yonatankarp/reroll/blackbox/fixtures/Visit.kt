@@ -26,10 +26,11 @@ private val visitedOn = Resume<Frame> { error("A visit answers its decisions its
 internal val LANDS: PluginId = PluginId.of("lands")
 
 /**
- * A session of a run through [lands] from [seed], standing at [at], having told [told] with the last input: the start
- * of the run, or the way it took to get there.
+ * A session of a run through [lands] from [seed], standing at [at], having told [lines] with the last input: the
+ * start of the run, or the way it took to get there. Its choices are its ways in one plain list, each with its small
+ * print; its party is the lands' party, and its hero dies where the lands say.
  */
-internal data class Visit(val lands: Lands, override val seed: Seed, val at: String, override val told: List<String>) : Session {
+internal data class Visit(val lands: Lands, override val seed: Seed, val at: String, override val lines: List<Line>) : Session {
     override val adventure: PluginId get() = LANDS
 
     override val inputs: List<Input> get() = listOf(Input.Start(emptyMap()))
@@ -56,17 +57,25 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
 
     override val scenes: List<Scene.Id> get() = emptyList()
 
-    override val lines: List<Line> get() = told.map { Line(Line.Kind.Scene, it) }
+    override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
 
-    override val choices: List<ChoiceGroup> get() = emptyList()
+    override val choices: List<ChoiceGroup>
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> listOf(ChoiceGroup(null, ground.ways.map { ChoiceGroup.Choice(Option.Id(it.id), it.label, it.detail) }))
+            is Ground.End -> emptyList()
+        }
 
-    override val party: List<Sheet> get() = emptyList()
+    override val party: List<Sheet> get() = lands.party
 
-    override val playerDied: Boolean get() = false
+    override val playerDied: Boolean
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> false
+            is Ground.End -> ground.playerDied
+        }
 
     override fun answer(option: Option.Id): Answered = when (val ground = lands.at(at)) {
         is Ground.Crossing -> ground.ways.firstOrNull { it.id == option.value }
-            ?.let { Answered.Next(copy(at = it.to, told = it.telling)) }
+            ?.let { Answered.Next(copy(at = it.to, lines = it.telling)) }
             ?: Answered.Refused(Step.Refused.NotOffered(option))
         is Ground.End -> Answered.Refused(Step.Refused.NothingWaiting)
     }
@@ -77,4 +86,4 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
 }
 
 /** A run through these lands from [seed], at its start, telling of where it starts. */
-internal fun Lands.visitFrom(seed: Seed): Visit = Visit(this, seed, start, listOf(at(start).text))
+internal fun Lands.visitFrom(seed: Seed): Visit = Visit(this, seed, start, listOf(scene(at(start).text)))

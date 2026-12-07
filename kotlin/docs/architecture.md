@@ -952,8 +952,9 @@ application.usecase -> application.port.input.content, application.port.input.pl
                        application.port.input.shown, application.port.output, kernel.check, kernel.decision,
                        kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start,
                        run.state, run.turn, story.scene, story.state
-blackbox -> application.port.input.content, application.port.input.play, application.port.input.save, kernel.actor,
-            kernel.decision, kernel.plugin, kernel.system, run.start, story.state
+blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
+            application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
+            story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
        run.start, run.turn, story.scene, story.state
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
@@ -2741,7 +2742,11 @@ classDiagram
         +actor: ActorId?
         +choices: List#lt;Option#gt;
         +decision: String?
+        +details: Map#lt;Option.Id, String#gt;
         +ended: EndReason?
+        +log: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
+        +playerDied: Boolean
         +prompt: String?
         +scene: String?
         +told: List#lt;String#gt;

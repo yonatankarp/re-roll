@@ -1,12 +1,17 @@
 package com.yonatankarp.reroll.blackbox.fixtures
 
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Screen
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.story.state.EndReason
 
-/** A way on from a crossing: the option [id] with its [label], to the place [to], telling [telling] on the way. */
-internal data class Way(val id: String, val label: String, val to: String, val telling: List<String>)
+/**
+ * A way on from a crossing: the option [id] with its [label] and its small print, if any ([detail]), to the place
+ * [to], telling [telling] on the way.
+ */
+internal data class Way(val id: String, val label: String, val to: String, val telling: List<Line>, val detail: String? = null)
 
 /** A place a made-up run can stand: what its scene reads, and what comes next. */
 internal sealed interface Ground {
@@ -15,28 +20,41 @@ internal sealed interface Ground {
     /** A decision, asking [prompt], between its [ways] in the order offered. */
     data class Crossing(override val text: String, val prompt: String, val ways: List<Way>) : Ground
 
-    /** The story ends here for [reason]. */
-    data class End(override val text: String, val reason: EndReason) : Ground
+    /** The story ends here for [reason], with the player's hero dead or not ([playerDied]). */
+    data class End(override val text: String, val reason: EndReason, val playerDied: Boolean = false) : Ground
 }
 
-/** A made-up adventure: each place by name, the first where a run starts. */
-internal class Lands(val places: Map<String, Ground>) {
+/** A made-up adventure: each place by name, the first where a run starts, and the sheets of its [party]. */
+internal class Lands(val places: Map<String, Ground>, val party: List<Sheet> = emptyList()) {
     val start: String get() = places.keys.first()
 
     fun at(name: String): Ground = places.getValue(name)
 
-    /** The screen of a run standing at [name], having told [told] since the command before. */
-    fun screenAt(name: String, told: List<String>): Screen = when (val ground = at(name)) {
-        is Ground.Crossing -> Screen(
-            ground.text, told, "scene:$name", ActorId.PLAYER, ground.prompt,
-            ground.ways.map { Option(Option.Id(it.id), it.label) }, null,
-        )
-        is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason)
+    /** The screen of a run standing at [name], having told of the scenes [told] alone since the command before. */
+    fun screenAt(name: String, told: List<String>): Screen = screenTelling(name, told.map(::scene))
+
+    /** The screen of a run standing at [name], having told [log] since the command before. */
+    fun screenTelling(name: String, log: List<Line>): Screen {
+        val told = log.filter { it.kind == Line.Kind.Scene }.map { it.text }
+        return when (val ground = at(name)) {
+            is Ground.Crossing -> Screen(
+                ground.text, told, "scene:$name", ActorId.PLAYER, ground.prompt,
+                ground.ways.map { Option(Option.Id(it.id), it.label) }, null,
+                log, ground.ways.mapNotNull { way -> way.detail?.let { Option.Id(way.id) to it } }.toMap(), party, false,
+            )
+            is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason, log, emptyMap(), party, ground.playerDied)
+        }
     }
 }
 
 /** A way that tells only of where it leads, as [lands] has it read. */
-private fun way(id: String, label: String, to: String, text: String) = Way(id, label, to, listOf(text))
+private fun way(id: String, label: String, to: String, text: String) = Way(id, label, to, listOf(scene(text)))
+
+/** A line telling of a scene that reads as [text]. */
+internal fun scene(text: String) = Line(Line.Kind.Scene, text)
+
+/** A line of what happened, in the rule system's words, [text]. */
+internal fun said(text: String) = Line(Line.Kind.Event, text)
 
 private const val GATE = "The gate stands open."
 private const val ROAD = "The road winds on."
@@ -52,7 +70,7 @@ internal fun theGate(): Lands = Lands(
             GATE, "Which way?",
             listOf(
                 way("0", "Take the road", "road", ROAD),
-                Way("1", "Wait for dawn", "gate", listOf("Dawn breaks.", GATE)),
+                Way("1", "Wait for dawn", "gate", listOf(scene("Dawn breaks."), scene(GATE))),
                 way("2", "Follow the river", "inn", INN),
             ),
         ),
@@ -76,7 +94,7 @@ internal fun theCamp(): Lands = Lands(
     linkedMapOf(
         "camp" to Ground.Crossing(
             "The fire is low.", "Rest?",
-            listOf(way("short", "Rest", "inn", INN), Way("long", "REST", "inn", listOf("The night is long.", INN))),
+            listOf(way("short", "Rest", "inn", INN), Way("long", "REST", "inn", listOf(scene("The night is long."), scene(INN)))),
         ),
         "inn" to Ground.End(INN, EndReason.Ending),
     ),
@@ -100,4 +118,32 @@ internal fun aPassLabelled(label: String): Lands = Lands(
         "pass" to Ground.Crossing("The pass is narrow.", "Climb?", listOf(way("climb", label, "inn", INN))),
         "inn" to Ground.End(INN, EndReason.Ending),
     ),
+)
+
+private const val WATCH = "A wolf circles the watchfire."
+private const val FIELD = "The field is still."
+private const val GRAVE = "The grass closes over you."
+
+/** The hero who keeps the watch, poisoned. */
+internal val HOLLIS = Sheet(ActorId.PLAYER, "Hollis", "Human Fighter 1", listOf(Sheet.Row("HP", "3/12")), listOf("Poisoned"))
+
+/**
+ * The watch, kept by [HOLLIS]: fighting the wolf, whose small print says it is risky, tells of the wolf lunging and
+ * falling before the field; running, with no small print, leads to the inn; from the field, walking on tells of the
+ * hero bleeding out before the grave, where the story ends in defeat with the hero dead.
+ */
+internal fun theWatch(): Lands = Lands(
+    linkedMapOf(
+        "watch" to Ground.Crossing(
+            WATCH, "Fight or run?",
+            listOf(
+                Way("fight", "Fight the wolf", "field", listOf(said("The wolf lunges."), said("The wolf falls."), scene(FIELD)), "Risky"),
+                way("run", "Run", "inn", INN),
+            ),
+        ),
+        "field" to Ground.Crossing(FIELD, "On?", listOf(Way("on", "Walk on", "grave", listOf(said("You bleed out."), scene(GRAVE))))),
+        "inn" to Ground.End(INN, EndReason.Ending),
+        "grave" to Ground.End(GRAVE, EndReason.Defeat, playerDied = true),
+    ),
+    listOf(HOLLIS),
 )
