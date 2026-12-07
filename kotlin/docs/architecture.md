@@ -570,7 +570,7 @@ What each run package imports from the story and the kernel (built, slice 22); `
 each implementation named for its interface with `Service` after it, and holds `BoundTable` and `BoundSession`.
 `port.input.content` reads `port.input.play`, for the `Session` a run starts at, and `port.input.save` reads it for the
 `Session` it saves and the `Loaded.Finding`s a refused save gives. `port.output` reads both: `ContentSource` opens an
-adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName` and tells it `Saved`. Nothing in `port.input` reads
+adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName`, tells it `Saved`, and reads it back as a `SaveStore.Read`. Nothing in `port.input` reads
 `port.output`, so the `SavedText` that `Table.load` takes and `Session.saved` gives is in `port.input.play` with them;
 were it in `port.output`, `port.input.play` and `port.output` would read each other. `usecase` reads all four.
 
@@ -1706,6 +1706,10 @@ classDiagram
     class `Restored.NoSuchSave` {
         <<data object>>
     }
+    class `Restored.NotRead` {
+        <<data>>
+        +said: String
+    }
     class `Restored.Playing` {
         +session: Session
     }
@@ -1745,8 +1749,22 @@ classDiagram
     }
     class `SaveStore` {
         <<interface>>
-        +read(name: SaveName)* SavedText?
+        +read(name: SaveName)* SaveStore.Read
         +write(name: SaveName, text: SavedText)* Saved
+    }
+    class `SaveStore.Read` {
+        <<sealed interface>>
+    }
+    class `SaveStore.Read.Found` {
+        <<data>>
+        +text: SavedText
+    }
+    class `SaveStore.Read.Missing` {
+        <<data object>>
+    }
+    class `SaveStore.Read.NotRead` {
+        <<data>>
+        +said: String
     }
     class `Saved` {
         <<sealed interface>>
@@ -1822,12 +1840,16 @@ classDiagram
     `Replayed` <|.. `Replayed.Again`
     `Replayed` <|.. `Replayed.Refused`
     `Restored` <|.. `Restored.NoSuchSave`
+    `Restored` <|.. `Restored.NotRead`
     `Restored` <|.. `Restored.Playing`
     `Restored` <|.. `Restored.Refused`
     `Restored` <|.. `Restored.Unplayable`
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `SaveRun` <|.. `SaveRunService`
+    `SaveStore.Read` <|.. `SaveStore.Read.Found`
+    `SaveStore.Read` <|.. `SaveStore.Read.Missing`
+    `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
     `Saved` <|.. `Saved.Kept`
     `Saved` <|.. `Saved.NameTooLong`
     `Saved` <|.. `Saved.NotKept`
@@ -1847,6 +1869,7 @@ classDiagram
     `Restored.Playing` --> `Session` : session
     `Restored.Refused` --> `Loaded.Finding` : findings
     `SaveRunService` --> `SaveStore` : saves
+    `SaveStore.Read.Found` --> `SavedText` : text
     `StartRunService` --> `ContentSource` : content
     `StartRunService` --> `SeedSource` : seeds
     `Started.Playing` --> `Session` : session
@@ -1883,7 +1906,7 @@ classDiagram
         ~wholes(key: String, read: Function1#lt;String, K?#gt;) Map#lt;K, Int#gt;
     }
     class `FileSaveStore` {
-        +read(name: SaveName) SavedText?
+        +read(name: SaveName) SaveStore.Read
         +write(name: SaveName, text: SavedText) Saved
     }
     class `JsonSaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
@@ -1949,8 +1972,22 @@ classDiagram
     }
     class `SaveStore` {
         <<interface>>
-        +read(name: SaveName)* SavedText?
+        +read(name: SaveName)* SaveStore.Read
         +write(name: SaveName, text: SavedText)* Saved
+    }
+    class `SaveStore.Read` {
+        <<sealed interface>>
+    }
+    class `SaveStore.Read.Found` {
+        <<data>>
+        +text: SavedText
+    }
+    class `SaveStore.Read.Missing` {
+        <<data object>>
+    }
+    class `SaveStore.Read.NotRead` {
+        <<data>>
+        +said: String
     }
     class `Saved` {
         <<sealed interface>>
@@ -1992,12 +2029,16 @@ classDiagram
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `SaveFormat` <|.. `JsonSaveFormat` : SaveFormat#lt;S, F, R, E, V#gt;
+    `SaveStore.Read` <|.. `SaveStore.Read.Found`
+    `SaveStore.Read` <|.. `SaveStore.Read.Missing`
+    `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
     `SaveStore` <|.. `FileSaveStore`
     `Saved` <|.. `Saved.Kept`
     `Saved` <|.. `Saved.NameTooLong`
     `Saved` <|.. `Saved.NotKept`
     `JsonSaveFormat` --> `SystemJson` : system
     `SaveFormat.Read.Unreadable` --> `SaveFlaw` : flaw
+    `SaveStore.Read.Found` --> `SavedText` : text
 ```
 <!-- end generated: saves -->
 
@@ -2235,8 +2276,10 @@ sequenceDiagram
     end
     opt the player loads: LoadRun(SaveName(adventure, name)) (built, 23)
         Driver->>UC: LoadRun
-        alt SaveStore.read(name) holds nothing
+        alt SaveStore.read(name) is Missing
             UC-->>Driver: NoSuchSave, and no adventure is opened
+        else it is NotRead(said) (28's validator round)
+            UC-->>Driver: NotRead(said), and no adventure is opened
         end
         Note over UC: ContentSource.open(the name's adventure) (YamlContentSource, built, 26b: the one table of that adventure): refused, Unplayable(issues)#59; ready, its Table.load(text)
         UC->>Sess: Table.load(text), at the BoundTable
@@ -2247,7 +2290,7 @@ sequenceDiagram
         Game->>Game: the log being sound, the run must be settled, read as pending reads it with nothing run: ended, or a decision for the player waiting#59; otherwise, or with nothing stacked and no scene, the save is refused as Unsettled
         Game-->>Sess: Resumption.Resumed(state) or Refused(findings)
         Sess-->>UC: Loaded.Playing(a session of the save's seed and log at that state, waiting on pending(state), having told nothing) or Refused(each finding as Unresumable)
-        UC-->>Driver: Restored: Playing(session), NoSuchSave, Unplayable(issues) or Refused(findings)
+        UC-->>Driver: Restored: Playing(session), NoSuchSave, NotRead(said), Unplayable(issues) or Refused(findings)
     end
     opt the bot checks that a run replays: ReplayRun (built, 22), session.replayed(), called by RandomBot (built, 30)
         UC->>Game: replay(seed, inputs) (built, 21): start, then step for each answer, each logged

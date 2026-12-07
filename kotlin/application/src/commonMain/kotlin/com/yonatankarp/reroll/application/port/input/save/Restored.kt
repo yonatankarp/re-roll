@@ -12,6 +12,9 @@ sealed interface Restored {
     /** Nothing is saved under the name. */
     data object NoSuchSave : Restored
 
+    /** What is saved under the name cannot be read, as the saves [said]. */
+    data class NotRead(val said: String) : Restored
+
     /**
      * The adventure the save is of cannot be opened, for each of [issues], kept as they are now whatever becomes of
      * the list.

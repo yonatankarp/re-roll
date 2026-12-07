@@ -22,6 +22,7 @@ internal val Restored.session: Session
     get() = when (this) {
         is Restored.Playing -> session
         Restored.NoSuchSave -> error("Nothing is saved under that name")
+        is Restored.NotRead -> error("The save cannot be read: $said")
         is Restored.Unplayable -> error("The adventure cannot be opened: ${issues.joinToString()}")
         is Restored.Refused -> error("The save is refused: ${findings.joinToString()}")
     }
@@ -30,14 +31,14 @@ internal val Restored.session: Session
 internal val Restored.refusal: List<Loaded.Finding>?
     get() = when (this) {
         is Restored.Refused -> findings
-        is Restored.Playing, Restored.NoSuchSave, is Restored.Unplayable -> null
+        is Restored.Playing, Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable -> null
     }
 
 /** Why the adventure the save is of cannot be opened, or none when it was. */
 internal val Restored.unplayable: List<Issue>?
     get() = when (this) {
         is Restored.Unplayable -> issues
-        is Restored.Playing, Restored.NoSuchSave, is Restored.Refused -> null
+        is Restored.Playing, Restored.NoSuchSave, is Restored.NotRead, is Restored.Refused -> null
     }
 
 /**

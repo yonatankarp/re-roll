@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.json.store
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
+import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.json.fixtures.THE_RING
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -14,7 +14,6 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // Saves kept as files in a folder of their own, a test's alone.
 class FileSaveStoreTest {
@@ -26,10 +25,11 @@ class FileSaveStoreTest {
     @Test
     fun `a save written is read back as the text it was written as`() {
         // Given
-        val expected = SavedText("{\"seed\":\"Ünder the ring ☂\"}")
+        val text = SavedText("{\"seed\":\"Ünder the ring ☂\"}")
+        val expected = SaveStore.Read.Found(text)
 
         // When
-        saves.write(slot("slot 1"), expected)
+        saves.write(slot("slot 1"), text)
         val actual = saves.read(slot("slot 1"))
 
         // Then
@@ -41,7 +41,7 @@ class FileSaveStoreTest {
         // Given
         saves.write(slot("kept"), SavedText("kept"))
         val names = listOf(SaveName(PluginId.of("the-street"), "kept"), slot("other"))
-        val expected = listOf(null, null)
+        val expected = listOf(SaveStore.Read.Missing, SaveStore.Read.Missing)
 
         // When
         val actual = names.map { saves.read(it) }
@@ -53,11 +53,11 @@ class FileSaveStoreTest {
     @Test
     fun `a save written again under its name replaces the one kept there`() {
         // Given
-        val expected = SavedText("later")
+        val expected = SaveStore.Read.Found(SavedText("later"))
 
         // When
         saves.write(slot("slot"), SavedText("earlier"))
-        saves.write(slot("slot"), expected)
+        saves.write(slot("slot"), expected.text)
         val actual = saves.read(slot("slot"))
 
         // Then
@@ -68,7 +68,7 @@ class FileSaveStoreTest {
     fun `names that differ in case or in characters a file name cannot hold are kept apart`() {
         // Given
         val names = listOf("Slot", "slot", "a/b", "a%2fb", "a%2Fb", "..", "", ".json", "ü", "u")
-        val expected = names.map { SavedText("saved as $it") }
+        val expected = names.map { SaveStore.Read.Found(SavedText("saved as $it")) }
 
         // When
         names.forEach { saves.write(slot(it), SavedText("saved as $it")) }
@@ -156,10 +156,10 @@ class FileSaveStoreTest {
         // Given
         val elsewhere = Files.createTempDirectory("elsewhere").toRealPath()
         root.resolve("the-ring").createSymbolicLinkPointingTo(elsewhere)
-        val expected = "${root.resolve("the-ring")} leads out of $root"
+        val expected = SaveStore.Read.NotRead("${root.resolve("the-ring")} leads out of $root")
 
         // When
-        val actual = assertFailsWith<IOException> { saves.read(slot("slot")) }.message
+        val actual = saves.read(slot("slot"))
 
         // Then
         assertEquals(expected, actual)
@@ -170,11 +170,25 @@ class FileSaveStoreTest {
         // Given
         val linked = Files.createTempDirectory("linked").resolve("saves").createSymbolicLinkPointingTo(root)
         root.resolve("the-ring").createDirectories()
-        val expected = SavedText("saved")
+        val expected = SaveStore.Read.Found(SavedText("saved"))
 
         // When
-        FileSaveStore(linked).write(slot("slot"), expected)
+        FileSaveStore(linked).write(slot("slot"), expected.text)
         val actual = FileSaveStore(linked).read(slot("slot"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Why is the file system's to say, in its own words.
+    @Test
+    fun `a save where a folder stands is not read`() {
+        // Given
+        root.resolve("the-ring/slot.json/kept").createDirectories()
+        val expected = true
+
+        // When
+        val actual = saves.read(slot("slot")) is SaveStore.Read.NotRead
 
         // Then
         assertEquals(expected, actual)

@@ -35,7 +35,7 @@ class SavePointsTest {
     private fun loaded(adventure: String, name: String): Session =
         when (val restored = load(SaveName(PluginId.of(adventure), name))) {
             is Restored.Playing -> restored.session
-            Restored.NoSuchSave, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
+            Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
         }
 
     // What is seen after each answer still to give from a session, and the log the last one ends with, as saved.

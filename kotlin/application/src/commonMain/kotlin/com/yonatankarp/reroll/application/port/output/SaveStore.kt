@@ -9,6 +9,18 @@ interface SaveStore {
     /** [text] kept under [name], in place of whatever was kept there, or why it could not be. */
     fun write(name: SaveName, text: SavedText): Saved
 
-    /** The text kept under [name], or none when nothing is. */
-    fun read(name: SaveName): SavedText?
+    /** The text kept under [name], that nothing is, or why it could not be read. */
+    fun read(name: SaveName): Read
+
+    /** What came of reading the text kept under a name. */
+    sealed interface Read {
+        /** The [text] kept under the name. */
+        data class Found(val text: SavedText) : Read
+
+        /** Nothing is kept under the name. */
+        data object Missing : Read
+
+        /** What is kept under the name cannot be read, as the store [said]. */
+        data class NotRead(val said: String) : Read
+    }
 }

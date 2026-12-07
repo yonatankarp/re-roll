@@ -35,7 +35,7 @@ private fun Recorded.playedWithSaves(): Pair<List<Screen>, List<String?>> {
             loading is String -> when (val restored = load(SaveName(PluginId.of(adventure), loading))) {
                 is Restored.Playing -> Stood(restored.session, restored.session.screen, null)
                 Restored.NoSuchSave -> Stood(before.session, quiet, "noSuchSave")
-                is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
+                is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
             }
             else -> when (val answered = before.session.answer(Option.Id(before.screen.optionFor(command)))) {
                 is Answered.Next -> Stood(answered.session, answered.session.screen, null)

@@ -16,6 +16,10 @@ classDiagram
     class `Restored.NoSuchSave` {
         <<data object>>
     }
+    class `Restored.NotRead` {
+        <<data>>
+        +said: String
+    }
     class `Restored.Playing` {
         +session: Session
     }
@@ -48,6 +52,7 @@ classDiagram
         +said: String
     }
     `Restored` <|.. `Restored.NoSuchSave`
+    `Restored` <|.. `Restored.NotRead`
     `Restored` <|.. `Restored.Playing`
     `Restored` <|.. `Restored.Refused`
     `Restored` <|.. `Restored.Unplayable`

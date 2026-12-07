@@ -35,7 +35,7 @@ class SavedToFilesTest {
 
     private fun loaded(name: String): Session = when (val restored = load(SaveName(THE_RING, name))) {
         is Restored.Playing -> restored.session
-        Restored.NoSuchSave, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
+        Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
     }
 
     @Test
@@ -93,7 +93,7 @@ class SavedToFilesTest {
         file.writeText(file.readText().dropLast(9))
         val actual = when (val restored = load(SaveName(THE_RING, "cut"))) {
             is Restored.Refused -> restored.findings
-            is Restored.Playing, Restored.NoSuchSave, is Restored.Unplayable -> error("Not refused: $restored")
+            is Restored.Playing, Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable -> error("Not refused: $restored")
         }
 
         // Then

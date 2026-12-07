@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.fixtures.AT_THE_SHORE
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.Keeping
 import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
+import com.yonatankarp.reroll.application.fixtures.RefusingChest
 import com.yonatankarp.reroll.application.fixtures.SHORE
 import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.aSceneScreen
@@ -18,6 +19,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.log.LogEntry
@@ -44,6 +46,35 @@ class LoadRunRefusedTest {
 
         // When
         val actual = loadRun(SaveName(LIGHTHOUSE, "nothing"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save its store cannot read is not read for what the store said`() {
+        // Given
+        val said = "the disk cannot be read"
+        val unreadable = LoadRunService(keeping.shelf, RefusingChest(unread = SaveStore.Read.NotRead(said)))
+        val expected = Restored.NotRead(said)
+
+        // When
+        val actual = unreadable(kept)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save its store cannot read opens no adventure`() {
+        // Given
+        keeping.shelf.opened.clear()
+        val unreadable = LoadRunService(keeping.shelf, RefusingChest(unread = SaveStore.Read.NotRead("unreadable")))
+        val expected = emptyList<PluginId>()
+
+        // When
+        unreadable(kept)
+        val actual = keeping.shelf.opened
 
         // Then
         assertEquals(expected, actual)

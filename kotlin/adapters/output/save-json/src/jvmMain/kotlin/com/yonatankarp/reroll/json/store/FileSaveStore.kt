@@ -38,13 +38,17 @@ class FileSaveStore(private val root: Path) : SaveStore {
         }
     }
 
-    override fun read(name: SaveName): SavedText? {
+    override fun read(name: SaveName): SaveStore.Read {
         val folder = root.resolve(name.adventure.toString())
-        if (!folder.exists()) return null
-        inside(folder)
-        val file = folder.resolve(file(name)).takeIf { it.exists() } ?: return null
-        inside(file)
-        return SavedText(file.readText())
+        if (!folder.exists()) return SaveStore.Read.Missing
+        return try {
+            inside(folder)
+            val file = folder.resolve(file(name)).takeIf { it.exists() } ?: return SaveStore.Read.Missing
+            inside(file)
+            SaveStore.Read.Found(SavedText(file.readText()))
+        } catch (failed: IOException) {
+            SaveStore.Read.NotRead(failed.message.orEmpty())
+        }
     }
 
     private fun replace(file: Path, text: SavedText) {

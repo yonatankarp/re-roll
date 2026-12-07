@@ -3,8 +3,8 @@ package com.yonatankarp.reroll.json.store
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
+import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.json.fixtures.THE_RING
-import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -12,7 +12,6 @@ import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // What saves kept as files cannot keep: a name whose file name passes 255 bytes, `.json` and all, where a lower case
 // letter takes one byte and a capital three; and a save that a link leads out of them.
@@ -52,7 +51,7 @@ class FileSaveStoreLimitsTest {
     fun `nothing is read under a name too long to be kept`() {
         // Given
         saves.write(slot("slot"), SavedText("saved"))
-        val expected = null
+        val expected = SaveStore.Read.Missing
 
         // When
         val actual = saves.read(slot("A".repeat(84)))
@@ -66,10 +65,10 @@ class FileSaveStoreLimitsTest {
         // Given
         val secret = Files.createTempDirectory("elsewhere").toRealPath().resolve("secret.json").also { it.writeText("secret") }
         root.resolve("the-ring").createDirectories().resolve("slot.json").createSymbolicLinkPointingTo(secret)
-        val expected = "${root.resolve("the-ring/slot.json")} leads out of $root"
+        val expected = SaveStore.Read.NotRead("${root.resolve("the-ring/slot.json")} leads out of $root")
 
         // When
-        val actual = assertFailsWith<IOException> { saves.read(slot("slot")) }.message
+        val actual = saves.read(slot("slot"))
 
         // Then
         assertEquals(expected, actual)
@@ -78,8 +77,8 @@ class FileSaveStoreLimitsTest {
     @Test
     fun `a save that a link leads to inside the saves is read`() {
         // Given
-        val expected = SavedText("saved")
-        saves.write(slot("kept"), expected)
+        val expected = SaveStore.Read.Found(SavedText("saved"))
+        saves.write(slot("kept"), expected.text)
         root.resolve("the-ring/slot.json").createSymbolicLinkPointingTo(root.resolve("the-ring/kept.json"))
 
         // When

@@ -25,8 +25,8 @@ internal class SaveChest : SaveStore {
         return Saved.Kept
     }
 
-    override fun read(name: SaveName): SavedText? {
+    override fun read(name: SaveName): SaveStore.Read {
         read++
-        return kept[name]
+        return kept[name]?.let(SaveStore.Read::Found) ?: SaveStore.Read.Missing
     }
 }

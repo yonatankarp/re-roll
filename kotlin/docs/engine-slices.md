@@ -8926,7 +8926,7 @@ Reading, the first flaw found refuses the whole text, as a `SaveFlaw`, never an 
     storage refuses a path whose real path escapes it (an `IOException`: the port has no refusal, and a failing disk
     throws the same way). Slice 28's validator round: a save file that a link leads out of the root is refused
     too, as the old storage refuses it (the claim of parity here held only for the folder before), and a write gives
-    `Saved`, a failure in its words, never an exception.
+    `Saved` and a read `SaveStore.Read`, a failure in its words, never an exception.
 11. **Slice 29 is taken whole**, as the brief allowed: `D6Json` and its tests (the golden of every d6 thing, the runs
     of both packs saved at every point, the black-box `save-load` cases), since the round trips the slice owes could
     not be shown without it.
@@ -9084,13 +9084,18 @@ and a row of 14.4 out of step. Fixed after slice 30 (section 38), in a commit of
    loads them, and the replay says what it found: the domain's `replay` gives `Replayed.Played(state, log)` or
    `Replayed.Refused(reason)` with the answer's `Step.Refused`; `Session.replayed()` and `ReplayRun` give the
    application's `Replayed.Again(session)` or `Replayed.Refused(reason)`, shaped as `Answered`. A replay of inputs that
-   do not begin with one start is still a caller's mistake, an `IllegalArgumentException`; a session's inputs always
-   begin so. The bot reads it (section 38): `Refused` in `reason.said`, with no `try`. `ReplayRefusedTest` (three
+   do not begin with one start is still a caller's mistake, an `IllegalArgumentException`, which no session reaches:
+   a started session's inputs begin with its start, and `resume` refuses a save whose log does not begin with one
+   (`NoRunStart`) or starts again (`StartedTwice`) before a loaded session exists. The bot reads it (section 38): `Refused` in `reason.said`, with no `try`. `ReplayRefusedTest` (three
    refusals now compared whole), `LoadRunKeptLogTest`'s `a save answered with an option never offered loads and is
    refused when played again naming the option`, `FailingTest`.
 3. **The save file's own real path** (`FileSaveStore.read`): a save that a link leads out of the saves is refused as
-   the folder is, an `IOException` naming it, as the old storage's `assertRealPathInside(target)` refuses it; one that
-   a link leads to inside the saves is read. Decision 10's claim of parity now holds. `FileSaveStoreLimitsTest`.
+   the folder is, as the old storage's `assertRealPathInside(target)` refuses it; one that a link leads to inside the
+   saves is read. Decision 10's claim of parity now holds. **Reading is typed** too, so nothing thrown by the disk
+   reaches `LoadRun`'s caller: `SaveStore.read` gives `SaveStore.Read` (`Found(text)`, `Missing`, `NotRead(said)`),
+   `FileSaveStore` turns any `IOException` of a read (a link out, a folder where the file is, a failing disk) into
+   `NotRead` in its words, and `LoadRun` hands it on as `Restored.NotRead(said)`, opening no adventure.
+   `FileSaveStoreLimitsTest`, `FileSaveStoreTest`, `LoadRunRefusedTest` (through `RefusingChest`).
 4. **Saving is typed** (`port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`), given by `SaveStore.write`
    and handed on by `SaveRun`, so no exception reaches a driver. `FileSaveStore` refuses a name whose file name,
    `.json` and all, would pass 255 bytes (84 capitals, 42 accented letters, 28 CJK characters already do), as
@@ -9133,9 +9138,11 @@ as a double where the first reading took digits as a `Long`: below 2^53 the two 
 dropped. The validator's three (`pg-no-char-quote`, `pg-raw-escapes`, `pg-strings-dropped`) are killed: a character
 holding a quote and a raw text ending in a backslash now hide what follows when misread, since text is dropped, and
 dropping a template's code loses its name. `w-scene-unguarded` (the run in no scene asked what it offers) is killed by
-`ResumeNoSceneTest` and `LoadRunKeptLogTest`.
+`ResumeNoSceneTest` and `LoadRunKeptLogTest`. The typed read, after: `v28fix/readmut.py`, **8 mutants, 8 killed**
+(a read that fails handed on as nothing saved or without its words, an adventure opened for it, the read's catch, the
+file's and the folder's real path unchecked, a missing folder taken as unreadable).
 
-Kernel 219, story 211, run 259, application 125, adapters/output/content-yaml 169, adapters/output/save-json 54,
+Kernel 219, story 211, run 259, application 127, adapters/output/content-yaml 169, adapters/output/save-json 55,
 adapters/input/bot 33, fixtures/system-d6 22, fixtures/system-d6-files 75, tools/architecture 45.
 
 ## 38. Slice 30 in detail

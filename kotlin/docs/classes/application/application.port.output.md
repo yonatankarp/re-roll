@@ -38,8 +38,22 @@ classDiagram
     }
     class `SaveStore` {
         <<interface>>
-        +read(name: SaveName)* SavedText?
+        +read(name: SaveName)* SaveStore.Read
         +write(name: SaveName, text: SavedText)* Saved
+    }
+    class `SaveStore.Read` {
+        <<sealed interface>>
+    }
+    class `SaveStore.Read.Found` {
+        <<data>>
+        +text: SavedText
+    }
+    class `SaveStore.Read.Missing` {
+        <<data object>>
+    }
+    class `SaveStore.Read.NotRead` {
+        <<data>>
+        +said: String
     }
     class `SeedSource` {
         <<interface>>
@@ -49,4 +63,7 @@ classDiagram
     `Opened` <|.. `Opened.Refused`
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `SaveStore.Read` <|.. `SaveStore.Read.Found`
+    `SaveStore.Read` <|.. `SaveStore.Read.Missing`
+    `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
 ```
