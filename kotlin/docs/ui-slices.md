@@ -1245,7 +1245,8 @@ mutant alone:
 - The digit keys lacked the old game's guards: held-key repeats, Alt, Ctrl, ⌘ and Shift, a drawer open, and the
   digit row on AZERTY. `NumberKeys` holds them (`NumberKeysTest`, 6: the number pad, the digit row typing `&`, zero,
   a held key, a key let go, the four held keys); `Play` ignores digits behind the party's drawer and starts the keys
-  afresh after a question (`PlayTest`, +2). The old game's guard against a text field has nothing to guard here: the
+  afresh after a question (`PlayTest`, +2); the About drawer already takes the keyboard to the top bar, and a test
+  keeps it so (`PlayRouteTest`, +1). The old game's guard against a text field has nothing to guard here: the
   page has none.
 - A painting already shown being read again lived (mutant M19): the test now walks from the fight to the hollow,
   both showing the cover, which is read once.
@@ -1254,7 +1255,7 @@ mutant alone:
 
 Of 16 mutants planted one at a time over the fix (the two guards in `choose`, the question put away, M19, each
 match, guard and the held key in `NumberKeys`, the drawer and the fresh start in `Play`), all were killed, each by
-its new test. No screenshot changes.
+its new test. The validator's probe of the race passes. No screenshot changes (CI's run on the fix).
 
 **Owed** (U2b, or the slice named):
 

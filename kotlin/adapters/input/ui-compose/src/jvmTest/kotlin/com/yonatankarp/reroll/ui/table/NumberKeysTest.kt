@@ -87,15 +87,15 @@ class NumberKeysTest {
     fun `no digit picks with alt ctrl command or shift held`() {
         // Given
         val held = listOf(
-            pressed(Key.Three, '3', alt = true),
-            pressed(Key.Three, '3', ctrl = true),
-            pressed(Key.Three, '3', meta = true),
-            pressed(Key.Three, '#', shift = true),
+            pressed(Key.Three, '3', alt = true) to null,
+            pressed(Key.Three, '3', ctrl = true) to null,
+            pressed(Key.Three, '3', meta = true) to null,
+            pressed(Key.Three, '#', shift = true) to null,
         )
-        val expected = listOf(null, null, null, null)
+        val expected = held.map { (_, picks) -> picks }
 
         // When
-        val actual = held.map { NumberKeys().picked(it) }
+        val actual = held.map { (key, _) -> NumberKeys().picked(key) }
 
         // Then
         assertEquals(expected, actual)

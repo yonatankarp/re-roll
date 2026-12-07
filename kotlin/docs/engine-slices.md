@@ -10900,7 +10900,9 @@ end counted, `endsEarly` kept when every choice ends, an ending given for any en
 or keeping its dashes, the painting's path missing its plugin's folder, the black box dropping `endsEarly` or
 `ending`). Two lived and are killed: `endsForCertain` counting a roll (now killed by the haunted house's cellar lock, a roll
 that comes to an ending) and counting the system's decisions (now killed by the gatehouse's gatekeeper, a cost that
-would end the story with no roll). The UI's are in `ui-slices.md`.
+would end the story with no roll). Of the UI's twenty, nineteen were killed; the one that lived, the game screen's
+check that no digit picks behind the early-ending question, was dropped, since the question's dialog holds the
+keyboard and the holder takes nothing while asking. The validator's fix round is in `ui-slices.md`'s "U2 in detail".
 
 ### For the D&D track
 
