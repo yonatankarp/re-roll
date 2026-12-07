@@ -24,7 +24,7 @@ private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
 private val SHOOT_THE_GOBLIN = attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt")
 private val STEADY_AIM_OPTION = Option(Option.Id("feature:srd52:feature/steady-aim:0|player"), "Steady Aim")
-private val AIMING = DndFrame.TakeAction(PLAYER, TurnChoice.UseFeature(PLAYER, STEADY_AIM.id, "Steady Aim"))
+private val AIMING = DndFrame.TakeAction(PLAYER, TurnChoice.UseFeature(PLAYER, STEADY_AIM.id, 0, "Steady Aim"))
 private val AIMED_SOURCE = ActiveEffect.Source.of("feature:srd52:feature/steady-aim:0")
 
 /** What Steady Aim leaves on the rogue until its turn ends. */

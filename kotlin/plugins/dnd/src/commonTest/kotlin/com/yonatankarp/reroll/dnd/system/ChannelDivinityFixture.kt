@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
-// A Cleric's Channel Divinity used on its turn: the option that uses its Divine Spark, the choice taken, and clerics of
+// A Cleric's Channel Divinity used on its turn: the options that use its Divine Spark, the choices taken, and clerics of
 // the levels that have it.
 
 /** Channel Divinity's pool of uses. */
@@ -23,8 +23,34 @@ fun divineSparkOption(target: ActorId, hp: Int) =
 fun usingDivineSpark(target: ActorId, user: ActorId = ActorId.PLAYER) = DndFrame.TakeAction(
     user,
     TurnChoice.UseFeature(
-        user, CHANNEL_DIVINITY.id, "Channel Divinity (Divine Spark)",
+        user, CHANNEL_DIVINITY.id, 0, "Channel Divinity (Divine Spark)",
         TurnChoice.UseFeature.Target(target, TurnChoice.Use.Looks.HitPoints(0)),
+    ),
+)
+
+/** The option to strike [foe], unhurt, with Divine Spark's Radiant spark. */
+fun radiantSparkOption(foe: ActorId) = Option(
+    Option.Id("feature:srd52:feature/channel-divinity:1|${foe.value}"),
+    "Channel Divinity (Divine Spark, Radiant): ${foe.value} (unhurt)",
+)
+
+/** The option to strike [foe], unhurt, with Divine Spark's Necrotic spark. */
+fun necroticSparkOption(foe: ActorId) = Option(
+    Option.Id("feature:srd52:feature/channel-divinity:2|${foe.value}"),
+    "Channel Divinity (Divine Spark, Necrotic): ${foe.value} (unhurt)",
+)
+
+/** [user]'s choice of Divine Spark's Radiant spark at [foe], as taken. */
+fun usingARadiantSpark(foe: ActorId, user: ActorId = ActorId.PLAYER) = sparkingAt(foe, 1, "Radiant", user)
+
+/** [user]'s choice of Divine Spark's Necrotic spark at [foe], as taken. */
+fun usingANecroticSpark(foe: ActorId, user: ActorId = ActorId.PLAYER) = sparkingAt(foe, 2, "Necrotic", user)
+
+private fun sparkingAt(foe: ActorId, way: Int, kind: String, user: ActorId) = DndFrame.TakeAction(
+    user,
+    TurnChoice.UseFeature(
+        user, CHANNEL_DIVINITY.id, way, "Channel Divinity (Divine Spark, $kind)",
+        TurnChoice.UseFeature.Target(foe, TurnChoice.Use.Looks.HitPoints(0)),
     ),
 )
 

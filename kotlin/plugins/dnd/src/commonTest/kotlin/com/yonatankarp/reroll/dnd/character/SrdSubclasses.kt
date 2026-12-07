@@ -16,20 +16,20 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** Improved Critical: attack rolls land as Critical Hits on a 19 or 20. */
 val IMPROVED_CRITICAL =
-    Feature(featureId("improved-critical"), "Improved Critical", listOf(Passive.CriticalRange(face(19))), null, null)
+    Feature(featureId("improved-critical"), "Improved Critical", listOf(Passive.CriticalRange(face(19))), null, emptyList())
 
 /** The Fighter's Champion: Improved Critical, then Remarkable Athlete, at level 3. */
 val CHAMPION = Subclass(mapOf(Level.of(3) to listOf(IMPROVED_CRITICAL, REMARKABLE_ATHLETE)))
 
 /** A feature made up for a test: Critical Hits on an 18 or more. */
 val KEEN = Feature(
-    Feature.Id(requireNotNull(ContentId.parse("test:feature/keen"))), "Keen", listOf(Passive.CriticalRange(face(18))), null, null,
+    Feature.Id(requireNotNull(ContentId.parse("test:feature/keen"))), "Keen", listOf(Passive.CriticalRange(face(18))), null, emptyList(),
 )
 
 /** A feature made up for a test: Critical Hits on a 17 or more. */
 val KEENER =
     Feature(
-        Feature.Id(requireNotNull(ContentId.parse("test:feature/keener"))), "Keener", listOf(Passive.CriticalRange(face(17))), null, null,
+        Feature.Id(requireNotNull(ContentId.parse("test:feature/keener"))), "Keener", listOf(Passive.CriticalRange(face(17))), null, emptyList(),
     )
 
 /** A subclass made up for a test: Improved Critical then Keen at level 3, and Keener at level 5. */
@@ -40,7 +40,7 @@ val A_KEEN_FIRST_SUBCLASS = Subclass(mapOf(Level.of(3) to listOf(KEEN, IMPROVED_
 
 /** Second-Story Work: a Climb Speed, and a Long Jump by Dexterity. */
 val SECOND_STORY_WORK = Feature(
-    featureId("second-story-work"), "Second-Story Work", listOf(Passive.ClimbSpeed, Passive.JumpsByDexterity), null, null,
+    featureId("second-story-work"), "Second-Story Work", listOf(Passive.ClimbSpeed, Passive.JumpsByDexterity), null, emptyList(),
 )
 
 /** The Rogue's Thief: Second-Story Work at level 3. Fast Hands changes nothing the rules play yet. */

@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.damage.damageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.Terrain
@@ -123,6 +124,9 @@ val HARMLESS = testMonster("harmless")
 /** A goblin warrior immune to slashing, piercing and bludgeoning damage, under `test:monster/ghost`. */
 val GHOST = testMonster("ghost")
 
+/** A goblin warrior with Resistance to Radiant damage, under `test:monster/bright`. */
+val BRIGHT = testMonster("bright")
+
 /** A goblin warrior made up with [actions] and [defences]. */
 private fun aGoblinWarriorWith(
     actions: List<Monster.Action>,
@@ -145,6 +149,7 @@ private val A_SHORTBOW = action("Shortbow", 4, 80, printed("1d6", 2, DamageType.
 private val PARTY_GOBLINS = mapOf(
     SWORDSMAN to aGoblinWarriorWith(listOf(A_SCIMITAR)),
     HARMLESS to aGoblinWarriorWith(emptyList()),
+    BRIGHT to aGoblinWarriorWith(listOf(A_SCIMITAR, A_SHORTBOW), damageResponse(resistances = setOf(DamageType.Radiant))),
     GHOST to aGoblinWarriorWith(
         listOf(A_SCIMITAR, A_SHORTBOW),
         DamageResponse(

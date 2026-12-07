@@ -65,7 +65,7 @@ class FeatureHidingTest {
     fun `a hidden rogue taking steady aim gives itself away before it aims`() {
         // Given
         val rogue = thePlayer(SRD_ROGUE, effects = hiding(PLAYER)).copy(build = thiefPregen().built())
-        val aim = DndFrame.TakeAction(PLAYER, TurnChoice.UseFeature(PLAYER, STEADY_AIM.id, "Steady Aim"))
+        val aim = DndFrame.TakeAction(PLAYER, TurnChoice.UseFeature(PLAYER, STEADY_AIM.id, 0, "Steady Aim"))
         val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction)), FOUND_OUT)
 
         // When: what comes first, before its two effects

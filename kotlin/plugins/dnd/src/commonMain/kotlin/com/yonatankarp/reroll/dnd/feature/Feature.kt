@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.Numbers
@@ -9,18 +11,21 @@ import kotlin.jvm.JvmInline
 
 /**
  * A class's, species' or feat's feature, as far as the rules read it: its [name], what it does all the time, the
- * [uses] it counts, if any, what using it on a turn does, if it can be used, and the [variants] a character picks one
- * of, as Divine Order's Protector or Thaumaturge. A character has a feature once, however many times it is granted.
+ * [uses] it counts, if any, the ways it can be used on a turn, in the order its content lists them (Channel
+ * Divinity's Divine Spark, then its Radiant and Necrotic sparks), and the [variants] a character picks one of, as Divine
+ * Order's Protector or Thaumaturge. A character has a feature once, however many times it is granted.
  */
 class Feature(
     val id: Id,
     val name: String,
     passives: List<Passive>,
     val uses: Uses?,
-    val activation: Activation?,
+    activations: List<Activation>,
     variants: List<Variant> = emptyList(),
 ) {
     val passives: List<Passive> = passives.toList()
+
+    val activations: List<Activation> = activations.toList()
 
     val variants: List<Variant> = variants.toList()
 
@@ -69,11 +74,20 @@ class Feature(
          */
         enum class Cost { Action, BonusAction, Free }
 
-        /** Whom it works on: the one using it, or one creature of its side within [Ally.feet], itself included. */
+        /**
+         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included, or one foe
+         * within [Foe.feet].
+         */
         sealed interface Reach {
             data object Itself : Reach
 
             data class Ally(val feet: Int) : Reach {
+                init {
+                    require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
+                }
+            }
+
+            data class Foe(val feet: Int) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
@@ -87,6 +101,12 @@ class Feature(
              * cleric's Wisdom modifier, worked out from the one using it.
              */
             class Heal(val amount: Amount) : Effect
+
+            /**
+             * It makes a saving throw of [ability] against the user's spell save DC, taking the [damage], worked out
+             * from the user, on a failure and half of it on a success, as Divine Spark's Radiant and Necrotic sparks.
+             */
+            class SaveDamage(val ability: Ability, val damage: Damage) : Effect
 
             /** It takes one more action this turn, as Action Surge gives, once a turn. */
             data object ExtraAction : Effect

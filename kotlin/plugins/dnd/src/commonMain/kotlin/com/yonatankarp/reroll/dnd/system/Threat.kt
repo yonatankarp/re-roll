@@ -2,8 +2,9 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -14,8 +15,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * The damage a round [actor] is likely to deal the other side with its best action, reckoned as [reckoning] says: of
  * each action it knows and can afford whatever it has left of its turn (a levelled spell only while it has a slot left
  * for it), its routine's average damage on each of the first six foes still standing in the Initiative order, spread
- * evenly over them, or what a spell it can cast without an attack roll is likely to deal them ([castDamage]). A foe
- * deals the party's share of it. None with no foe standing.
+ * evenly over them, what a spell it can cast without an attack roll is likely to deal them ([castDamage]), or what a
+ * feature it has a use left of is ([featureDamage]). A foe deals the party's share of it. None with no foe standing.
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
@@ -34,7 +35,26 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
     val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && reckoning.counts(it) }.fold(best) { most, spell ->
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
-    return if (actor.side == Actor.Side.Party) bestCast else bestCast * (combat.partyShare ?: difficulty.share).fraction
+    val bestUse = actor.build?.features.orEmpty().flatMap { it.activations }
+        .filter { activation -> reckoning.counts(activation) && activation.spends?.let { actor.hasUseLeft(it, rulebook) } ?: true }
+        .fold(bestCast) { most, activation -> maxOf(most, featureDamage(actor, activation, foes, rulebook, reckoning)) }
+    return if (actor.side == Actor.Side.Party) bestUse else bestUse * (combat.partyShare ?: difficulty.share).fraction
+}
+
+/**
+ * The damage [user]'s way of using a feature is likely to deal [foes], spread evenly over them: for one that makes a foe
+ * save against damage, what one foe likely takes of it, half on a success ([likelySaveDamage]). None for any other.
+ */
+private fun featureDamage(
+    user: Actor,
+    activation: Feature.Activation,
+    foes: List<Actor>,
+    rulebook: Rulebook,
+    reckoning: Reckoning,
+): Double = when (val effect = activation.effect) {
+    is Feature.Activation.Effect.SaveDamage ->
+        foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
+    is Feature.Activation.Effect.Heal, Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim -> 0.0
 }
 
 /**
@@ -46,8 +66,11 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
     when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> 0.0
         is Spell.Resolution.Save -> when (resolves.onFail) {
-            is Spell.Resolution.Save.OnFail.Damages ->
-                foes.sumOf { likelySaveDamage(caster, it, spell, resolves, rulebook, reckoning) } / foes.size
+            is Spell.Resolution.Save.OnFail.Damages -> {
+                val damage = caster.saveDamageOf(spell)
+                val onSuccess = caster.savedDamageOf(spell)
+                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning) } / foes.size
+            }
             is Spell.Resolution.Save.OnFail.Afflicts -> 0.0
         }
         is Spell.Resolution.Automatic -> {
@@ -63,27 +86,27 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
     }
 
 /**
- * The damage [target] likely takes of [caster]'s [spell], saved against as [save] says: its average at the caster's
- * tier as the target takes it, times the chance the save fails, a d20 plus the target's save bonus against the caster's
- * spell save DC (every time when the [reckoning] is sure).
+ * The [damage] [target] likely takes of [caster]'s, worked out from the caster, on a saving throw of [ability]: its
+ * average as the target takes it, times the chance the save fails, a d20 plus the target's save bonus against the
+ * caster's spell save DC (every time when the [reckoning] is sure), and what [onSuccess] leaves of it times the chance
+ * the save succeeds.
  */
 internal fun likelySaveDamage(
     caster: Actor,
     target: Actor,
-    spell: Spell,
-    save: Spell.Resolution.Save,
+    ability: Ability,
+    damage: Damage,
+    onSuccess: SavedDamage,
     rulebook: Rulebook,
     reckoning: Reckoning = Reckoning.Likely,
 ): Double {
     val numbers = caster.numbers(rulebook)
     val saved = when (reckoning) {
         Reckoning.Sure -> 0.0
-        Reckoning.Likely, Reckoning.Free ->
-            target.saveChance(save.ability, numbers.spellSaveDc, rulebook)
+        Reckoning.Likely, Reckoning.Free -> target.saveChance(ability, numbers.spellSaveDc, rulebook)
     }
-    val damage = spell.damageAt(CantripTier.at(checkNotNull(caster.build) { "${caster.id.value} casts no spell" }.level))
     val dealt = target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
-    return (1 - saved) * dealt
+    return (1 - saved) * dealt + saved * onSuccess.keptOnAverage(dealt)
 }
 
 /** The chance [this] creature's saving throw of [ability] reaches [dc]: a d20 plus its save bonus, kept to 0 to 1. */
@@ -107,6 +130,12 @@ internal enum class Reckoning {
             KnownAction.Cost.Action -> true
             KnownAction.Cost.ActionAndSpellSlot -> false
         }
+    }
+
+    /** Whether a way of using a feature counts toward the threat reckoned this way: not one spending a use when free. */
+    fun counts(activation: Feature.Activation): Boolean = when (this) {
+        Likely, Sure -> true
+        Free -> activation.spends == null
     }
 
     /** Whether [spell], which strikes without a roll, counts toward the threat reckoned this way: not with a slot when free. */

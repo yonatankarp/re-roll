@@ -155,14 +155,19 @@ sealed interface TurnChoice {
     }
 
     /**
-     * [user] uses its [feature], named [name], as its first way of being used: on itself, or on [target], which looks as
-     * it does to the one choosing.
+     * [user] uses its [feature], named [name], in its way of being used at [activation] among the feature's: on itself,
+     * or on [target], which looks as it does to the one choosing.
      */
-    data class UseFeature(val user: ActorId, val feature: Feature.Id, val name: String, val target: Target? = null) :
-        TurnChoice {
+    data class UseFeature(
+        val user: ActorId,
+        val feature: Feature.Id,
+        val activation: Int,
+        val name: String,
+        val target: Target? = null,
+    ) : TurnChoice {
         override val option
             get() = Option(
-                Option.Id("feature:$feature:0|${(target?.id ?: user).value}"),
+                Option.Id("feature:$feature:$activation|${(target?.id ?: user).value}"),
                 target?.let { "$name: ${it.id.value} (${it.looks.text})" } ?: name,
             )
 

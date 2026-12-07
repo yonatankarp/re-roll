@@ -26,17 +26,19 @@ val SECOND_WIND = Feature(
     "Second Wind",
     emptyList(),
     usesBy("second-wind", "secondWind", mapOf(Rest.Short to Feature.Uses.Recharge.One, Rest.Long to Feature.Uses.Recharge.All)),
-    Feature.Activation(
-        Feature.Activation.Cost.BonusAction,
-        Pool.of("second-wind"),
-        Feature.Activation.Effect.Heal(
-            Amount(
-                Amount.Rolled(DiceExpression.of("1d10"), null),
-                Formula(0, listOf(Formula.Term.ClassLevel(FIGHTER_CLASS, Formula.Term.ClassLevel.Portion.Whole, 1)), null),
+    listOf(
+        Feature.Activation(
+            Feature.Activation.Cost.BonusAction,
+            Pool.of("second-wind"),
+            Feature.Activation.Effect.Heal(
+                Amount(
+                    Amount.Rolled(DiceExpression.of("1d10"), null),
+                    Formula(0, listOf(Formula.Term.ClassLevel(FIGHTER_CLASS, Formula.Term.ClassLevel.Portion.Whole, 1)), null),
+                ),
             ),
+            null,
+            Feature.Activation.Reach.Itself,
         ),
-        null,
-        Feature.Activation.Reach.Itself,
     ),
 )
 
@@ -49,9 +51,11 @@ val ACTION_SURGE = Feature(
     "Action Surge",
     emptyList(),
     usesBy("action-surge", "actionSurge", mapOf(Rest.Short to Feature.Uses.Recharge.All, Rest.Long to Feature.Uses.Recharge.All)),
-    Feature.Activation(
-        Feature.Activation.Cost.Free, Pool.of("action-surge"), Feature.Activation.Effect.ExtraAction, null,
-        Feature.Activation.Reach.Itself,
+    listOf(
+        Feature.Activation(
+            Feature.Activation.Cost.Free, Pool.of("action-surge"), Feature.Activation.Effect.ExtraAction, null,
+            Feature.Activation.Reach.Itself,
+        ),
     ),
 )
 
@@ -61,7 +65,7 @@ val TACTICAL_MIND = Feature(
     "Tactical Mind",
     listOf(Passive.RescuedCheck(DiceExpression.of("1d10"), Pool.of("second-wind"))),
     null,
-    null,
+    emptyList(),
 )
 
 /** Remarkable Athlete, the Champion's: Advantage on Initiative and on Strength (Athletics) checks. */
@@ -70,5 +74,5 @@ val REMARKABLE_ATHLETE = Feature(
     "Remarkable Athlete",
     listOf(Passive.InitiativeAdvantage, Passive.AdvantageOnChecks(Skill.Athletics)),
     null,
-    null,
+    emptyList(),
 )

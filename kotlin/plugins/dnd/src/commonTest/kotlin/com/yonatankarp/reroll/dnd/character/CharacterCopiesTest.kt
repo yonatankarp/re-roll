@@ -44,7 +44,7 @@ class CharacterCopiesTest {
     fun `a feature keeps the passives it was given`() {
         // Given: Defense's +1, then a second added after the feature is made
         val passives = mutableListOf<Passive>(Passive.ArmorClassInArmor(1))
-        val feature = Feature(featureId("defense"), "Defense", passives, null, null)
+        val feature = Feature(featureId("defense"), "Defense", passives, null, emptyList())
         passives += Passive.ArmorClassInArmor(2)
         val expected = listOf<Passive>(Passive.ArmorClassInArmor(1))
 

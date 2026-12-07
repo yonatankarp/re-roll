@@ -34,7 +34,7 @@ private fun aRogue(
 
 private val BONUS_DASH = bonusDashOption().id
 
-private val STEADY_AIMING = TurnChoice.UseFeature(ALLY, STEADY_AIM.id, "Steady Aim")
+private val STEADY_AIMING = TurnChoice.UseFeature(ALLY, STEADY_AIM.id, 0, "Steady Aim")
 
 private fun swingingAt(target: ActorId) =
     TurnChoice.Use(KnownAction.Id.Wielded(SrdItems.shortsword), target, TurnChoice.Use.Looks.Hurt(Wounds.Unhurt))

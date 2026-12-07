@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.grid.Cover
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -14,26 +15,37 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // Using a feature on a turn, as Second Wind, Action Surge, Steady Aim or Divine Spark.
 
 /**
- * The features this creature can use now, in the order it has them: while it has a use left of the pool one spends,
- * its action or Bonus Action left for one that takes it, for one more action only once its own is spent and not already
- * this turn, and for a steady aim only before it has moved this turn. One used on itself is offered once; one that
- * reaches a creature of its side, at each in reach.
+ * The features this creature can use now, in the order it has them, each in its ways of being used in their order:
+ * while it has a use left of the pool one spends, its action or Bonus Action left for one that takes it, for one more
+ * action only once its own is spent and not already this turn, and for a steady aim only before it has moved this turn.
+ * One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in reach.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
-    build?.features.orEmpty().filter { feature -> canUse(feature, state, rulebook) }.flatMap { feature ->
-        val activation = checkNotNull(feature.activation)
-        val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
-        when (val reaches = activation.reaches) {
-            Feature.Activation.Reach.Itself -> listOf(TurnChoice.UseFeature(id, feature.id, name))
-            is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet).map {
-                TurnChoice.UseFeature(id, feature.id, name, TurnChoice.UseFeature.Target(it.id, it.looks(rulebook)))
+    build?.features.orEmpty().flatMap { feature ->
+        feature.activations.withIndex().filter { (_, activation) -> canUse(activation, state, rulebook) }
+            .flatMap { (index, activation) ->
+                val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
+                val reached = when (val reaches = activation.reaches) {
+                    Feature.Activation.Reach.Itself -> return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name))
+                    is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet)
+                    is Feature.Activation.Reach.Foe -> state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook)
+                }
+                reached.map { TurnChoice.UseFeature(id, feature.id, index, name, TurnChoice.UseFeature.Target(it.id, it.looks(rulebook))) }
             }
-        }
     }
+
+/** The feature [this] creature uses in [use], and the way of using it [use] takes. */
+internal fun Actor.activationOf(use: TurnChoice.UseFeature): Pair<Feature, Feature.Activation> {
+    val feature = checkNotNull(build?.features?.find { it.id == use.feature }) { "${id.value} has no ${use.feature}" }
+    val activation = checkNotNull(feature.activations.getOrNull(use.activation)) {
+        "${use.feature} has no way of being used at ${use.activation}"
+    }
+    return feature to activation
+}
 
 /**
  * [use] taken: what it takes of the turn, one use of the pool it spends, the user's hiding given away, then what it does
- * to the creature it reaches.
+ * to the creature it reaches. Damage on a save is rolled before the save is made.
  */
 internal fun featureUsed(
     use: TurnChoice.UseFeature,
@@ -42,34 +54,41 @@ internal fun featureUsed(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val user = state.actors.getValue(use.user)
-    val feature = checkNotNull(user.build?.features?.find { it.id == use.feature }) {
-        "${user.id.value} has no ${use.feature}"
-    }
-    val activation = checkNotNull(feature.activation) { "${use.feature} is not used on a turn" }
+    val (feature, activation) = user.activationOf(use)
     val taken = when (activation.cost) {
         Feature.Activation.Cost.Action -> listOf(DndEvent.BudgetSpent(user.id, Actor.Budget.Part.Action))
         Feature.Activation.Cost.BonusAction -> listOf(DndEvent.BudgetSpent(user.id, Actor.Budget.Part.BonusAction))
         Feature.Activation.Cost.Free -> emptyList()
     }
     val spent = listOfNotNull(activation.spends?.let { DndEvent.ResourceSpent(user.id, Actor.Resource.of(it.name), 1) })
+    val paid = (taken + spent + user.givenAway()).map { Occurrence.Own(it) }
     val target = state.actors.getValue(use.target?.id ?: user.id)
     val done = when (val effect = activation.effect) {
         // Nothing is rolled while something stops it regaining Hit Points.
-        is Feature.Activation.Effect.Heal ->
-            if (target.cannotHeal) emptyList() else listOf(DndEvent.Healed(target.id, user.healed(target, effect, rulebook, dice)))
+        is Feature.Activation.Effect.Heal -> if (target.cannotHeal) {
+            emptyList()
+        } else {
+            listOf(Occurrence.Own(DndEvent.Healed(target.id, user.healed(target, effect, rulebook, dice))))
+        }
+        is Feature.Activation.Effect.SaveDamage -> {
+            val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
+            state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice)
+        }
         Feature.Activation.Effect.ExtraAction ->
-            listOf(DndEvent.ActionRegained(user.id), DndEvent.OncePerTurnUsed(user.id, SURGED))
+            listOf(DndEvent.ActionRegained(user.id), DndEvent.OncePerTurnUsed(user.id, SURGED)).map { Occurrence.Own(it) }
         Feature.Activation.Effect.SteadyAim -> {
-            val source = ActiveEffect.Source.of("feature:${feature.id}:0")
+            val source = ActiveEffect.Source.of("feature:${feature.id}:${use.activation}")
             listOf(Modifier.AdvantageOnItsNextAttack, Modifier.CannotMove).map { modifier ->
-                DndEvent.EffectAdded(
-                    user.id,
-                    ActiveEffect(source, user.id, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilCastersTurnEnds),
+                Occurrence.Own(
+                    DndEvent.EffectAdded(
+                        user.id,
+                        ActiveEffect(source, user.id, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilCastersTurnEnds),
+                    ),
                 )
             }
         }
     }
-    return (taken + spent + user.givenAway() + done).map { Occurrence.Own(it) }
+    return paid + done
 }
 
 /**
@@ -95,8 +114,7 @@ internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean {
     return uses != null && spent[Actor.Resource.of(pool.name)] < uses.most(numbers(rulebook))
 }
 
-private fun Actor.canUse(feature: Feature, state: DndState, rulebook: Rulebook): Boolean {
-    val activation = feature.activation ?: return false
+private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebook: Rulebook): Boolean {
     val pool = activation.spends
     if (pool != null && !hasUseLeft(pool, rulebook)) return false
     val turnAllows = when (activation.cost) {
@@ -105,7 +123,7 @@ private fun Actor.canUse(feature: Feature, state: DndState, rulebook: Rulebook):
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal -> true
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage -> true
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
     }

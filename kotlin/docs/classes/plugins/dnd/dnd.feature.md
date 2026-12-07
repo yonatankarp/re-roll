@@ -11,7 +11,7 @@ classDiagram
     }
     class `Feature` {
         value Id(id: ContentId)
-        +activation: Feature.Activation?
+        +activations: List#lt;Feature.Activation#gt;
         +id: Feature.Id
         +name: String
         +passives: List#lt;Passive#gt;
@@ -41,6 +41,10 @@ classDiagram
     class `Feature.Activation.Effect.Heal` {
         +amount: Amount
     }
+    class `Feature.Activation.Effect.SaveDamage` {
+        +ability: Ability
+        +damage: Damage
+    }
     class `Feature.Activation.Effect.SteadyAim` {
         <<data object>>
     }
@@ -48,6 +52,10 @@ classDiagram
         <<sealed interface>>
     }
     class `Feature.Activation.Reach.Ally` {
+        <<data>>
+        +feet: Int
+    }
+    class `Feature.Activation.Reach.Foe` {
         <<data>>
         +feet: Int
     }
@@ -150,8 +158,10 @@ classDiagram
     }
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
+    `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Foe`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Itself`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
@@ -182,7 +192,7 @@ classDiagram
     `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
     `Feature.Uses` --> `Pool` : pool
     `Feature.Variant` --> `Passive` : passives
-    `Feature` *-- `Feature.Activation` : activation
+    `Feature` *-- `Feature.Activation` : activations
     `Feature` *-- `Feature.Uses` : uses
     `Feature` *-- `Feature.Variant` : variants
     `Feature` --> `Passive` : passives

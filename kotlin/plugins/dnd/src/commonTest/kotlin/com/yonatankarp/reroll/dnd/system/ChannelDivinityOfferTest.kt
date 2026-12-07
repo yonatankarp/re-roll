@@ -13,16 +13,16 @@ import kotlin.test.assertEquals
 // Who a Cleric's Divine Spark is offered at: from level 2, with a use of Channel Divinity and its action left, each
 // creature of its side within 30 feet in the Initiative order, itself and the dying included but not the dead, none
 // behind Total Cover. The cleric pregen on 5,5 (17 Hit Points at level 2), an ally on the square the test names and a
-// goblin on 5,3; its Radiant and Necrotic sparks are not offered yet.
+// goblin on 5,3; only the sparks that heal are looked at (the sparks at foes have their own tests).
 
 private val PLAYER = ActorId.PLAYER
 
 private fun theClericWith(ally: Pair<Actor, Square>, cleric: Actor = theClericAt(2)) =
     anArena(cleric to Square(5, 5), ally, aGoblin() to Square(5, 3))
 
-/** The options of the turn going on in [fight] that use a feature. */
-private fun sparksOffered(fight: DndState) =
-    requireNotNull(ARENA_RULES.nextDecision(fight)).options.filter { it.id.value.startsWith("feature:") }
+/** The options of the turn going on in [fight] that use Divine Spark to heal. */
+private fun sparksOffered(fight: DndState) = requireNotNull(ARENA_RULES.nextDecision(fight)).options
+    .filter { it.id.value.startsWith("feature:srd52:feature/channel-divinity:0|") }
 
 class ChannelDivinityOfferTest {
     @Test

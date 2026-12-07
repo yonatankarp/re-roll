@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -11,24 +13,28 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
+/** The damage a failed save against [this] caster's [spell] takes, at the caster's tier for a cantrip. */
+internal fun Actor.saveDamageOf(spell: Spell): Damage =
+    spell.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
+
 /**
- * [target]'s saving throw of [ability] against [caster]'s [spell], which deals damage on a failure: the damage of the
- * caster's tier is rolled first, whether or not it lands; then the target saves against the caster's spell save DC,
- * a Dexterity save with what its cover from the caster adds; a failure takes the damage, a success none of it.
+ * [target]'s saving throw of [ability] against [caster]'s spell save DC, a Dexterity save with what its cover from the
+ * caster adds, against damage already [rolled]: a failure takes all of it, and a success what [onSuccess] leaves of
+ * each, each dealt as a hit's damage is.
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
-    spell: Spell,
     ability: Ability,
+    rolled: Map<DamageType, Int>,
+    onSuccess: SavedDamage,
     target: ActorId,
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
-    val numbers = caster.numbers(rulebook)
-    val damage = spell.damageAt(CantripTier.at(checkNotNull(caster.build) { "${caster.id.value} casts no spell" }.level))
-    val rolled = damage.amount.roll(numbers, dice, times = 1)
     val saving = actors.getValue(target)
-    val thrown = saving.rollSave(ability, Dc.of(numbers.spellSaveDc), rulebook, dice, coverAgainst(caster, saving))
+    val dc = Dc.of(caster.numbers(rulebook).spellSaveDc)
+    val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
     val reported = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
-    return if (thrown.saved) reported else reported + dealt(target, mapOf(damage.type to rolled), critical = false, rulebook)
+    val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
+    return reported + dealt(target, taken, critical = false, rulebook)
 }

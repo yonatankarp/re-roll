@@ -30,11 +30,11 @@ val SECOND_WIND_OPTION = secondWindOption()
 val ACTION_SURGE_OPTION = actionSurgeOption()
 
 /** The player's choice of Second Wind, as taken. */
-val USING_SECOND_WIND = DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.UseFeature(ActorId.PLAYER, SECOND_WIND.id, "Second Wind"))
+val USING_SECOND_WIND = DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.UseFeature(ActorId.PLAYER, SECOND_WIND.id, 0, "Second Wind"))
 
 /** The player's choice of Action Surge, as taken. */
 val USING_ACTION_SURGE =
-    DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.UseFeature(ActorId.PLAYER, ACTION_SURGE.id, "Action Surge"))
+    DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.UseFeature(ActorId.PLAYER, ACTION_SURGE.id, 0, "Action Surge"))
 
 /** The fighter pregen at level 2, with Action Surge: 20 Hit Points. */
 val A_LEVEL_TWO_FIGHTER: CharacterBuild = fighterPregen(2).built()

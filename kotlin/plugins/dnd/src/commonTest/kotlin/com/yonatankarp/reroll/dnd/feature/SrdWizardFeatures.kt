@@ -23,8 +23,8 @@ val ARCANE_RECOVERY = Feature(
         ),
     ),
     Feature.Uses(Pool.of("arcane-recovery"), Formula(1, emptyList(), null), mapOf(Rest.Long to Feature.Uses.Recharge.All)),
-    null,
+    emptyList(),
 )
 
 /** Potent Cantrip, the Evoker's: a damaging cantrip that misses still deals half its damage. */
-val POTENT_CANTRIP = Feature(featureId("potent-cantrip"), "Potent Cantrip", listOf(Passive.PotentCantrip), null, null)
+val POTENT_CANTRIP = Feature(featureId("potent-cantrip"), "Potent Cantrip", listOf(Passive.PotentCantrip), null, emptyList())

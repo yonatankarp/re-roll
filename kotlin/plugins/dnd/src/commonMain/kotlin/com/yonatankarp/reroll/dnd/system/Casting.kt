@@ -82,12 +82,16 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
     is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
 }
 
+/** The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]). */
+internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
+    inReach(caster, spell.range, side, rulebook)
+
 /**
- * The creatures [caster]'s [spell] can strike on [side], in the Initiative order, within its range and not behind Total
- * Cover: foes still standing that don't have it Charmed and that its side knows of, or its own side, itself and the
- * dying included, but not the dead.
+ * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: foes still
+ * standing that don't have it Charmed and that its side knows of, or its own side, itself and the dying included, but
+ * not the dead.
  */
-internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> {
+internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebook: Rulebook): List<Actor> {
     val charmers = caster.effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }.toSet()
     val known = knownBy(caster.side, rulebook)
     return combat?.order.orEmpty().map(actors::getValue)
@@ -97,7 +101,7 @@ internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, r
                 Spell.Side.Allies -> it.side == caster.side && !it.isDead
             }
         }
-        .filter { feetBetween(caster, it) <= spell.range && coverAgainst(caster, it) != Cover.Total }
+        .filter { feetBetween(caster, it) <= feet && coverAgainst(caster, it) != Cover.Total }
 }
 
 /**
@@ -130,7 +134,7 @@ internal class SpellCast(val events: List<Occurrence<DndEvent>>, val darts: List
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the part of the turn its casting time
  * spends, then the slot, and gives the caster's hiding away. Darts strike one at a time, after. A saving throw's
- * damage is rolled first, then its target saves. Creatures it strikes are healed, or given its bonuses once the caster
+ * damage is rolled once, first, then each target saves. Creatures it strikes are healed, or given its bonuses once the caster
  * has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
@@ -158,10 +162,16 @@ internal fun DndState.cast(
     return when (val resolves = known.resolves) {
         is Spell.Resolution.Attack -> error("$spell strikes with a spell attack")
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
-            is Spell.Resolution.Save.OnFail.Damages -> SpellCast(
-                paid + chosenTargets().flatMap { savedAgainst(casting, known, resolves.ability, it, rulebook, dice) },
-                emptyList(),
-            )
+            is Spell.Resolution.Save.OnFail.Damages -> {
+                // One roll of the damage, at the caster's tier, for every creature it strikes, before any of them saves.
+                val damage = casting.saveDamageOf(known)
+                val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
+                val onSuccess = casting.savedDamageOf(known)
+                SpellCast(
+                    paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice) },
+                    emptyList(),
+                )
+            }
             is Spell.Resolution.Save.OnFail.Afflicts -> error("$spell is aimed at an area")
         }
         is Automatic -> when (resolves.targets) {

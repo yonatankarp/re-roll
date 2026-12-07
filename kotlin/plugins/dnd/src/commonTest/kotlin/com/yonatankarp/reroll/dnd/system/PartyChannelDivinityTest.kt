@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A companion cleric's Divine Spark by the party's policy: weighed as healing worked out from the cleric (1d8 plus 3),
-// less a little for the use of Channel Divinity. The level 2 cleric pregen as a companion on 5,5 at its 17 Hit Points
+// less a little for the use of Channel Divinity, against its sparks at the goblin. The level 2 cleric pregen as a companion on 5,5 at its 17 Hit Points
 // unless the test says otherwise, a goblin warrior beside it on 5,4, and the fighter pregen as the player on 6,5.
 
 private val PLAYER = ActorId.PLAYER
@@ -19,6 +19,7 @@ private val PLAYER = ActorId.PLAYER
 private val SPARKING_THE_PLAYER = Option.Id("feature:srd52:feature/channel-divinity:0|player")
 private val SPARKING_ITSELF = Option.Id("feature:srd52:feature/channel-divinity:0|ally")
 private val SACRED_FLAME_AT_THE_GOBLIN = Option.Id("spell:srd52:spell/sacred-flame|goblin")
+private val A_RADIANT_SPARK_AT_THE_GOBLIN = Option.Id("feature:srd52:feature/channel-divinity:1|goblin")
 private val HEALING_WORD_ON_THE_PLAYER = Option.Id("spell:srd52:spell/healing-word|player")
 private val ENDING_THE_TURN = Option.Id("pass")
 
@@ -36,7 +37,7 @@ private fun theFight(cleric: Actor, playerHp: Int? = null, playerAt: Square = Sq
 
 /** The companion's Divine Spark on [target], which has [hp] Hit Points. */
 private fun sparking(target: ActorId, hp: Int) = TurnChoice.UseFeature(
-    ALLY, CHANNEL_DIVINITY.id, "Channel Divinity (Divine Spark)",
+    ALLY, CHANNEL_DIVINITY.id, 0, "Channel Divinity (Divine Spark)",
     TurnChoice.UseFeature.Target(target, TurnChoice.Use.Looks.HitPoints(hp)),
 )
 
@@ -107,10 +108,10 @@ class PartyChannelDivinityTest {
     }
 
     @Test
-    fun `with no one hurt it calls down sacred flame`() {
+    fun `with no one hurt it sparks the goblin`() {
         // Given
         val fight = theFight(aLevelTwoCleric(spent = slotsAndSparks()))
-        val expected = SACRED_FLAME_AT_THE_GOBLIN
+        val expected = A_RADIANT_SPARK_AT_THE_GOBLIN
 
         // When
         val actual = fight.partyAnswer()
@@ -133,10 +134,10 @@ class PartyChannelDivinityTest {
     }
 
     @Test
-    fun `with the hurt player 40 feet off, out of reach, it calls down sacred flame`() {
+    fun `with the hurt player 40 feet off, out of reach, it sparks the goblin`() {
         // Given
         val fight = theFight(aLevelTwoCleric(spent = slotsAndSparks()), playerHp = 3, playerAt = Square(5, 13))
-        val expected = SACRED_FLAME_AT_THE_GOBLIN
+        val expected = A_RADIANT_SPARK_AT_THE_GOBLIN
 
         // When
         val actual = fight.partyAnswer()
@@ -163,7 +164,7 @@ class PartyChannelDivinityTest {
     fun `the spark on the player at 3 is worth what it keeps it standing through, less the use`() {
         // Given
         val fight = theFight(aLevelTwoCleric(), playerHp = 3)
-        val expected = 4.017339843750001
+        val expected = 3.9929765625000013
 
         // When
         val actual = fight.worthOfTheTurns(sparking(PLAYER, 3))
@@ -176,7 +177,7 @@ class PartyChannelDivinityTest {
     fun `the spark on the player down is worth getting it back up, less the use`() {
         // Given
         val fight = theFight(aLevelTwoCleric(spent = slotsAndSparks()), playerHp = 0)
-        val expected = 8.574792187500002
+        val expected = 8.54555625
 
         // When
         val actual = fight.worthOfTheTurns(sparking(PLAYER, 0))
@@ -189,7 +190,7 @@ class PartyChannelDivinityTest {
     fun `the spark on itself at 4 is worth a little`() {
         // Given
         val fight = theFight(aLevelTwoCleric(hp = 4, spent = slotsAndSparks()))
-        val expected = 0.5298035863493125
+        val expected = 1.5102626885981665
 
         // When
         val actual = fight.worthOfTheTurns(sparking(ALLY, 4))

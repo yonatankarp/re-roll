@@ -125,6 +125,8 @@ val MADE_UP_GOBLINS = mapOf(
     "resist-and-vulnerable" to aGoblinWarriorWith(damageResponse(resistances = SLASHING, vulnerabilities = SLASHING)),
     "slash-absorbing" to aGoblinWarriorWith(damageResponse(absorbs = SLASHING), hp = 30),
     "necrotic-resistant" to aGoblinWarriorWith(damageResponse(resistances = setOf(DamageType.Necrotic)), hp = 60),
+    "radiant-resistant" to aGoblinWarriorWith(damageResponse(resistances = setOf(DamageType.Radiant))),
+    "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
 
 /** The rules of a run with the SRD's pregens, monsters and gear, the ironclad, the Avatar of Death and goblins made up with defences. */

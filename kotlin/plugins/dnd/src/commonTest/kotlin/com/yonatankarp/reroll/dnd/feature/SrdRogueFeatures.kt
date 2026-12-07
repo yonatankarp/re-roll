@@ -13,7 +13,7 @@ val SNEAK_ATTACK = Feature(
     "Sneak Attack",
     listOf(Passive.SneakAttack(Amount.Rolled(DiceExpression.of("1d6"), ScalingKey.of("sneakAttackD6")))),
     null,
-    null,
+    emptyList(),
 )
 
 /** Cunning Action: Dash, Disengage or Hide as a Bonus Action. */
@@ -22,7 +22,7 @@ val CUNNING_ACTION = Feature(
     "Cunning Action",
     listOf(Passive.BonusTactics(setOf(Tactic.Dash, Tactic.Disengage, Tactic.Hide))),
     null,
-    null,
+    emptyList(),
 )
 
 /** Steady Aim: as a Bonus Action before moving, Advantage on the next attack and no moving until the turn ends. */
@@ -31,7 +31,9 @@ val STEADY_AIM = Feature(
     "Steady Aim",
     emptyList(),
     null,
-    Feature.Activation(
-        Feature.Activation.Cost.BonusAction, null, Feature.Activation.Effect.SteadyAim, null, Feature.Activation.Reach.Itself,
+    listOf(
+        Feature.Activation(
+            Feature.Activation.Cost.BonusAction, null, Feature.Activation.Effect.SteadyAim, null, Feature.Activation.Reach.Itself,
+        ),
     ),
 )

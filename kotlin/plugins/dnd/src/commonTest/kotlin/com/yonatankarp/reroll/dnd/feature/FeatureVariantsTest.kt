@@ -17,7 +17,7 @@ private val ANOTHER_FEATURES = Feature.Variant(listOf(Passive.AdvantageOnChecks(
 
 private val A_FEATURE_WITH_VARIANTS = Feature(
     Feature.Id(requireNotNull(ContentId.parse("test:feature/ordered"))),
-    "Ordered", listOf(OWN), null, null, listOf(FIRST, SECOND, THIRD),
+    "Ordered", listOf(OWN), null, emptyList(), listOf(FIRST, SECOND, THIRD),
 )
 
 class FeatureVariantsTest {
@@ -74,7 +74,7 @@ class FeatureVariantsTest {
         // Given
         val plain = Feature(
             Feature.Id(requireNotNull(ContentId.parse("test:feature/plain"))),
-            "Plain", listOf(OWN), null, null,
+            "Plain", listOf(OWN), null, emptyList(),
         )
         val expected = listOf(OWN)
 

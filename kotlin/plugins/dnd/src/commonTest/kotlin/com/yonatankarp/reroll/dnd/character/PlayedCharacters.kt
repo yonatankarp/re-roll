@@ -36,7 +36,7 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
 val HUMAN = Species(
     30,
     listOf(
-        Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, null),
+        Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, emptyList()),
     ),
 )
 

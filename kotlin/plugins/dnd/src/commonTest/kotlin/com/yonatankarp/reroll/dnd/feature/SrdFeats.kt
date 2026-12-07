@@ -9,17 +9,17 @@ fun featureId(name: String) = Feature.Id(requireNotNull(ContentId.parse("srd52:f
 /** The Defense fighting style: +1 to Armor Class while wearing armour. */
 /** Two-Weapon Fighting, whose extra attack with a Light weapon keeps the ability modifier. */
 val TWO_WEAPON_FIGHTING = Feat(
-    Feature(featureId("two-weapon-fighting"), "Two-Weapon Fighting", listOf(Passive.TwoWeaponFighting), null, null),
+    Feature(featureId("two-weapon-fighting"), "Two-Weapon Fighting", listOf(Passive.TwoWeaponFighting), null, emptyList()),
 )
 
-val DEFENSE = Feat(Feature(featureId("defense"), "Defense", listOf(Passive.ArmorClassInArmor(1)), null, null))
+val DEFENSE = Feat(Feature(featureId("defense"), "Defense", listOf(Passive.ArmorClassInArmor(1)), null, emptyList()))
 
 /** Savage Attacker, the Soldier's feat: once a turn, a weapon's damage dice rolled twice and the higher kept. */
 val SAVAGE_ATTACKER =
-    Feat(Feature(featureId("savage-attacker"), "Savage Attacker", listOf(Passive.SavageAttacker), null, null))
+    Feat(Feature(featureId("savage-attacker"), "Savage Attacker", listOf(Passive.SavageAttacker), null, emptyList()))
 
 /** Magic Initiate, the Acolyte's and the Sage's feat, which changes nothing the rules read yet. */
-val MAGIC_INITIATE = Feat(Feature(featureId("magic-initiate"), "Magic Initiate", emptyList(), null, null))
+val MAGIC_INITIATE = Feat(Feature(featureId("magic-initiate"), "Magic Initiate", emptyList(), null, emptyList()))
 
 /** Alert: the proficiency bonus added to Initiative. */
-val ALERT = Feat(Feature(featureId("alert"), "Alert", listOf(Passive.ProficiencyToInitiative), null, null))
+val ALERT = Feat(Feature(featureId("alert"), "Alert", listOf(Passive.ProficiencyToInitiative), null, emptyList()))

@@ -399,6 +399,7 @@ classDiagram
         Free
         Sure
         +counts(action: KnownAction) Boolean
+        +counts(activation: Feature.Activation) Boolean
         +counts(spell: Spell) Boolean
     }
     class `RolledCheck` {
@@ -434,6 +435,21 @@ classDiagram
     }
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
+    }
+    class `SavedDamage` {
+        <<enum>>
+        None
+        Half
+        +kept(rolled: Int)* Int
+        +keptOnAverage(average: Double)* Double
+    }
+    class `SavedDamage.Half` {
+        +kept(arg0: Int) Int
+        +keptOnAverage(arg0: Double) Double
+    }
+    class `SavedDamage.None` {
+        +kept(arg0: Int) Int
+        +keptOnAverage(arg0: Double) Double
     }
     class `SavingThrow` {
         +rolled: DndEvent.RollReported?
@@ -665,6 +681,7 @@ classDiagram
     }
     class `TurnChoice.UseFeature` {
         <<data>>
+        +activation: Int
         +feature: Feature.Id
         +name: String
         +option: Option
@@ -758,6 +775,8 @@ classDiagram
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
     `Rulebook.Result` <|.. `Rulebook.Result.Built`
     `Rulebook.Result` <|.. `Rulebook.Result.Refused`
+    `SavedDamage` <|-- `SavedDamage.Half`
+    `SavedDamage` <|-- `SavedDamage.None`
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`

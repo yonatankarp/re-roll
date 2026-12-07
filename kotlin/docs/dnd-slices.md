@@ -3040,7 +3040,7 @@ output `mutate-dnd-d21c.out`):
   D21d's. D21c plays the cleric pregen's other spells: Sacred Flame (a save), Cure Wounds and Healing Word (`heal`,
   Healing Word a Bonus Action), Guiding Bolt's rider, the turn's one slot, and the party's healer.
 - Not built (rule 5), for the coordinator: half and full damage on a save and one damage roll shared by several
-  targets (TS `scaled`, `rollSharedDamage`). No played content reaches them: the pregens' spells through level 3 save
+  targets (TS `scaled`, `rollSharedDamage`; half and the one roll since built by D24e). No played content reaches them: the pregens' spells through level 3 save
   only in Sacred Flame (one foe, nothing on a success) and Sleep (no damage), and the shipped monsters make no save
   attacks. `Resolution.Save` therefore deals its damage on a failure and none on a success. Nor `tempHp` (no pregen spell
   through level 3 gives Temporary Hit Points, so D10's `endsWithTempHp` still has no producer), nor the `castAction` and
@@ -3116,8 +3116,8 @@ Owed by later slices (from D21c):
   repeats; D19c's plain path and Sacred Flame's are built), `immuneToCondition`'s producers (D13), and the threat and
   worth of area spells.
 - Still unreached: a spell's gold cost turned into `Coins` (D12, D22), as no pregen spell through level 3 costs gold.
-- Whichever slice first plays them: half or full damage on a save and a damage roll shared by several targets;
-  `tempHp` and D10's `endsWithTempHp`; the `castAction` and `castLeveled` marks (Battle Magic, Quickened Spell);
+- D24e: half damage on a save and one damage roll for every target (built there). Whichever slice first plays them:
+  full damage on a save; `tempHp` and D10's `endsWithTempHp`; the `castAction` and `castLeveled` marks (Battle Magic, Quickened Spell);
   Ray of Frost's slow, Spare the Dying (`stabilize`), Guidance (a bonus to checks) and Light (a zone, D28); a healing
   worth for raising the dead.
 - D24c: Channel Divinity in the cleric's threat and choices (the level 3 oracle cases spend it to match).
@@ -3185,7 +3185,7 @@ Deviations (D21d as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles
   0, as TS counts only damage. Every oracle case has Magic Missile beat it (2.598 against 2.235 for three goblins in a
   row). Not built, unreachable: Magic Resistance's Advantage on the save, and a harmful area catching friends.
 - Not built (rule 5), for the coordinator: half and full damage on a save and one damage roll shared by several
-  targets, `tempHp` and `endsWithTempHp`, and the `castAction` and `castLeveled` marks. No shipped monster makes a
+  targets (half and the one roll since built by D24e), `tempHp` and `endsWithTempHp`, and the `castAction` and `castLeveled` marks. No shipped monster makes a
   save attack (the adventures field only goblin warriors and commoners), no pregen spell through level 3 deals save
   damage to several or gives Temporary Hit Points (Aid raises the maximum), and the marks' readers (Battle Magic,
   Quickened Spell) are not modelled.
@@ -3382,7 +3382,8 @@ Owed by later slices (from D23):
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
 Action, Expertise, subclass), D24c cleric (Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
-casting, subclass). Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
+casting, subclass), and D24e, a follow-up to D24c: half damage on a save, one damage roll for every target, Divine
+Spark's sparks at foes, and Preserve Life if it fits. Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
 those levels and the passive/leaf/modifier kinds they use.
 TS: `class-rules.ts`, `combat/strikes.ts` (`sneakDice`), `trait-rules.ts`, the matching `Passive` cases in
 `stats/character.ts` and `combat/attack/*`.
@@ -3571,7 +3572,8 @@ from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24d.py`, ou
 
 Owed by later slices (from D24d):
 - Camp casting (S10 `sceneActions`, D-late): Ritual Adept's rituals cast from the list without a slot.
-- D21d's integration: Potent Cantrip's half on a successful save, and the Concentration save of a creature the half hurts.
+- D24e: Potent Cantrip's half on a successful save (built there). Still owed: the Concentration save of a creature the
+  half of a miss hurts.
 - The slice that plays Acid Arrow's own half on a miss (D35, miss riders): it can share `ApplyMiss`.
 - D25: the subclass answer as a level-up choice; Memorize Spell at level 5. D44: Sculpt Spells (`sculptor`) and the
   Evoker's later features.
@@ -3680,11 +3682,69 @@ Deviations (D24c as built, part 2, Channel Divinity and the Life Domain; oracle 
 - Mutation: 29 mutants against these classes, the control (D22's resale rounding) surviving and all 28 others killed.
 
 Owed by later slices (from D24c):
-- The slice that builds half damage on a save: Divine Spark's Radiant and Necrotic sparks, with their threat and worth;
-  the first slice with an Undead foe: Turn Undead.
-- The slice that makes the pick decision serve features: Preserve Life. The slice that models Aid and Lesser
-  Restoration: the Life cleric's always-prepared ones.
+- D24e: Divine Spark's Radiant and Necrotic sparks, with their threat and worth (built there). The first slice with an
+  Undead foe: Turn Undead.
+- Preserve Life, which D24e left owed (see its block). The slice that models Aid and Lesser Restoration: the Life
+  cleric's always-prepared ones.
 - D25: the Divine Order and domain answers as level-up choices; Sear Undead and the Life Domain's later spells.
+
+Deviations (D24e as built, half damage on a save and Divine Spark's sparks, in worktree re-roll-dnd-d13; oracle
+`oracle-dnd-d24e.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, with `oracle-dnd-d24c-cd.out`'s "full"
+policy lines; mutants `mutate-dnd-d24e.py`, outputs `mutate-dnd-d24e-1.full` to `-3.full`):
+- Built: `Feature.activations` (a list, in the content's order, in place of one `activation`; every fixture's `null`
+  became an empty list), `Feature.Activation.Reach.Foe(feet)`, `Feature.Activation.Effect.SaveDamage(ability, damage)`,
+  `TurnChoice.UseFeature.activation` (its index, read into the option `feature:<id>:<index>|<target>` and Steady Aim's
+  source), `system/SavedDamage.kt` (`None`, `Half`: what a success keeps, rounded down, and on average), and
+  `Actor.activationOf(use)` shared by the use, the judge and the policy. `DndSystem` is untouched.
+- Save damage (owed by D21b, D21c and D21d): `savedAgainst` takes damage already rolled; a failure takes all of it, a
+  success what `SavedDamage` keeps of each type, halved before the target's defences (a Radiant-resistant goblin saving
+  against 7 takes 1), each dealt as a hit's damage is; a half of 0 deals nothing. A spell's damage is rolled once, at
+  the caster's tier, before any target saves (TS `rollSharedDamage`). Full damage on a success is not built (rule 5):
+  nothing Kotlin plays has `onSuccessDamage: full`.
+- Potent Cantrip on a save (owed by D24d): a creature with it keeps half of its damaging cantrips on a successful save
+  (TS `spell-changes.ts` turning `none` into `half`), in the cast, the threat and the judge's worth. The cleric turned
+  Evoker's Sacred Flame (DC 9 from its Intelligence, as TS) deals 2 of a 5 on a save, nothing of a 1, and is worth
+  0.6334453125 to the companion against a plain cleric's 0.4872656250000001.
+- The sparks (owed by D24c): Channel Divinity's second and third ways, Radiant and Necrotic, as an action spending a use,
+  at each foe within 30 feet still standing, that the cleric's side knows of, not behind Total Cover and not having the
+  cleric Charmed (the spells' reach, now `inReach(caster, feet, side)`), all the Radiant ones before the Necrotic, after
+  the healing ones, the turn's slot mark no bar. Taken: the action, the use, the hiding given away, 1d8 for each of the
+  divineSpark number plus the Wisdom modifier rolled from the cleric, then a Constitution save against its spell save
+  DC (no cover, no Dodge, both Dexterity's only), half on a success.
+- Threat and worth: TS's `expectedDamage` save case, `(1 - saved) * dealt + saved * dealt / 2` (unrounded), in the
+  threat of every save spell and spark, and in the judge's worth; a spark is worth `hurtWorth` less 0.15 of the
+  reference for the use. The threat counts a spark while a use is left, whatever is left of the turn, never when free
+  (it spends a use). The level 2 cleric's threat with uses left is 6.0 (Sacred Flame's 2.25 without them), so every
+  value D24c recorded as "plain" now matches TS's "full" one: the spark on the player at 3 is worth 3.9929765625000013,
+  on the player down 8.54555625, on itself at 4 1.5102626885981665. TS's `harms` and `cost.includes("action")` filters
+  are not checked: every played save-damage way of a feature is an action at a foe.
+- The party's choices: with no one hurt, or the hurt player out of reach, the cleric with a use left sparks the goblin
+  (worth 1.201921875) where it called down Sacred Flame (0.4872656250000001); at a goblin resisting Radiant damage it
+  takes the Necrotic spark (0.422296875 against 1.201921875); between two goblins the first in the order (a tie keeps
+  the first); fresh slots still Bless.
+- Not built, for the coordinator: Preserve Life. It needs D21b's pick decision (`ChooseTargets`, `PickTargets`, their
+  frame and resume, and `DndSystem`'s routing) made to serve a feature, a heal of five times the Cleric level divided
+  among the picks (the most room first, each up to half its maximum, Bloodied creatures of its side within 30 feet,
+  up to 20), and the policy's spread and worth for it. TS's Life cleric at 3 with a use left picks it over everything
+  (worth 4.998562500000001 with itself and the player Bloodied, 4.811062500000001 with the player alone), so a Kotlin
+  Life cleric there takes its next best, which in TS's list is the spark on the player (3.9929765625000013). Lane 2 is changing `DndSystem` now, so it waits.
+- Not reached: a save-damage roll against several targets (no played spell or feature makes one), and the
+  Concentration save of a creature a spark hurts (no played foe concentrates).
+- Earlier slices' tests changed: `PartyChannelDivinityTest`'s three exact worths move to TS's "full" values and its two
+  Sacred Flame answers (no one hurt; the player out of reach) become the Radiant spark; `ChannelDivinityOfferTest` looks
+  at the healing spark only; every feature fixture names its list of ways, and `UseFeature` its index. The shipped and
+  policy replays are unchanged.
+- Tests: 44 new in `SparkOfferTest` (11), `SparkTakenTest` (15), `PartySparkTest` (8), `PotentSaveTest` (5) and
+  `ThreatSparkTest` (5), every value from the oracle. Radiant against Necrotic is tested with the deciding goblin's
+  resistance making the later way win and with a tie keeping the first; the foe filters each with a foe left standing.
+- Mutation: 32 mutants against these classes and the two changed ones, the control (D22's resale rounding) surviving
+  and 30 killed. One survives, explained: Potent Cantrip without the cantrip check, as every played save spell is a
+  cantrip (D24d's levelled Guiding Bolt test, in its own class, kills it through `halvesItsMiss`, which shares the check).
+
+Owed by later slices (from D24e):
+- The slice that makes the pick decision serve features: Preserve Life, as above, and the policy's choice of it.
+- Whichever slice first plays them: full damage on a save; a save-damage roll against several targets (the roll is
+  already once for all); the Concentration save of a creature a spark or a save's half hurts.
 
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
