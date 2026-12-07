@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The bot's dice are seeded from the run's seed and `:bot`, and draw once for each decision, below its options' count.
-// The draws for the seeds `bot-0` to `bot-2` and `trail-7` are those dice's, read off the old bot's.
+// The draws for the seeds `bot-0` to `bot-2` and `trail-7` are those dice's, as recorded.
 class PickingTest {
     private fun answersOn(trail: Trail, runs: Int): List<List<Input>> = aBotOn(trail).reported(runs).runs.map { it.inputs }
 
