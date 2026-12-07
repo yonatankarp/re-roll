@@ -566,7 +566,7 @@ becomes the mobile port's first step.
 
 | Rule (`kotlin/CLAUDE.md`) | In the UI |
 |---|---|
-| 1 Hexagonal | `adapters/input/ui-compose` depends on `application` only, and calls use cases. It never imports `domain/run`, a rule system or another adapter; `tools/architecture`'s edge check enforces it. It names kotlinx-serialization only if the navigation library's typed routes need it (decision 4), as the adapter's own choice; `tools/architecture` then allows it there. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
+| 1 Hexagonal | `adapters/input/ui-compose` depends on `application` only, and calls use cases. It never imports `domain/run`, a rule system or another adapter; `tools/architecture`'s edge check enforces it. The module names kotlinx-serialization only if the navigation library's typed routes need it (decision 4), as the adapter's own choice; `tools/architecture` then allows it there. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
 | 2 DDD | The UI holds no game state. Its screen states are plain immutable data classes built from a `Session`; a new session gives a new state. What the player has chosen goes through `AnswerDecision`, never into a field of the UI. |
 | 3 Plugin pattern | The UI never names D&D or d6, in code or in tests. It draws the generic views of section 4.1; a D&D-only word appears only as text a rule system supplied. |
 | 4 SRP | One screen, one state holder, one file each; a reusable piece (the top bar, a choice list, a card) is its own file. |
