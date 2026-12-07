@@ -58,7 +58,7 @@ one will be.
 | 4 | Moving between screens | A our own small stack · B Compose's navigation library · C a third-party library | A | U0 |
 | 5 | Building the look | A Material underneath, parchment on top · B our own widgets from scratch | A | U0 |
 | 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | B | U1 |
-| 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | B | U2 |
+| 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | **Decided: B** (owner, 2026-12-07) | U2 |
 | 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | B | U2, U9 |
 | 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | A | U2, U9 |
 | 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | A | U4, U8 |
@@ -184,6 +184,11 @@ pixels, with a minimum window of 800 by 600". It is now three widths in dp, and 
 as a phone. The letter recommended is the same.
 
 ## Decision 7. The game screen's layout
+
+**Decided: B, the open book** (the owner, 2026-12-07, after seeing the mocks). One thing for U2 that the mocks
+showed: the book's left page is tall and the shipped paintings are wide, so the page shows only their middle third.
+U2 either gives each scene picture a tall crop or shows the wide picture at the top of the page with the scene's
+title or its first lines under it, and screenshots both on a real scene before choosing.
 
 The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
 (`09`, `41`, `49`), and fights switch to a different layout (`21`).
