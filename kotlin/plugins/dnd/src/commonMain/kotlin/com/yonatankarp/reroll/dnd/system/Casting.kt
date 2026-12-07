@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Cover
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -25,8 +27,20 @@ internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, 
     spells(rulebook).flatMap { spell ->
         when (spell.resolves) {
             is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }
-            is Spell.Resolution.Save, is Automatic -> castChoices(spell, state, rulebook)
+            is Spell.Resolution.Save -> if (spell.resolves.area != null) areaChoices(spell, state, rulebook) else castChoices(spell, state, rulebook)
+            is Automatic -> castChoices(spell, state, rulebook)
         }
+    }
+
+/**
+ * Casting [spell], whose area is aimed at a square next, while the part of the turn it spends and a slot are left and
+ * a foe is in reach.
+ */
+private fun Actor.areaChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> =
+    if (canCastNow(spell) && state.inReachOf(this, spell, Spell.Side.Foes, rulebook).isNotEmpty()) {
+        listOf(TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Area))
+    } else {
+        emptyList()
     }
 
 /**
@@ -132,10 +146,7 @@ internal fun DndState.cast(
     val slot = casting.slotFor(KnownAction.Id.Cast(spell), chosen)
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
-    val paid = (
-        listOf(DndEvent.BudgetSpent(caster, known.castingTime.part)) +
-            slot?.let { casting.slotSpent(it, this) }.orEmpty() + casting.givenAway()
-        ).map { Occurrence.Own(it) }
+    val paid = paidFor(casting, known, slot)
     val chosenTargets = {
         aims.map { aim ->
             when (aim) {
@@ -146,8 +157,13 @@ internal fun DndState.cast(
     }
     return when (val resolves = known.resolves) {
         is Spell.Resolution.Attack -> error("$spell strikes with a spell attack")
-        is Spell.Resolution.Save ->
-            SpellCast(paid + chosenTargets().flatMap { savedAgainst(casting, known, resolves, it, rulebook, dice) }, emptyList())
+        is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
+            is Spell.Resolution.Save.OnFail.Damages -> SpellCast(
+                paid + chosenTargets().flatMap { savedAgainst(casting, known, resolves.ability, it, rulebook, dice) },
+                emptyList(),
+            )
+            is Spell.Resolution.Save.OnFail.Afflicts -> error("$spell is aimed at an area")
+        }
         is Automatic -> when (resolves.targets) {
             is Spell.Targets.Darts ->
                 SpellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
@@ -156,7 +172,7 @@ internal fun DndState.cast(
                 val struck = if (healing != null) {
                     chosenTargets().flatMap { healedBy(casting, healing, levels, it, rulebook, dice) }
                 } else {
-                    blessed(casting, spell, resolves, chosenTargets())
+                    blessed(casting, known, resolves, chosenTargets())
                 }
                 SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
             }
@@ -164,22 +180,43 @@ internal fun DndState.cast(
     }
 }
 
+/** What [caster] pays to cast [spell]: the part of its turn the spell spends, the [slot], and its hiding given away. */
+private fun DndState.paidFor(caster: Actor, spell: Spell, slot: Spell.Level?): List<Occurrence<DndEvent>> = (
+    listOf(DndEvent.BudgetSpent(caster.id, spell.castingTime.part)) +
+        slot?.let { caster.slotSpent(it, this) }.orEmpty() + caster.givenAway()
+    ).map { Occurrence.Own(it) }
+
 /**
  * [caster] begins to concentrate on its [spell], ending any Concentration it had, and gives each of the [targets] each
- * of its bonuses, attack rolls first, for as long as it keeps Concentration.
+ * of its bonuses, attack rolls first, for as long as it keeps Concentration, at most the spell's minutes.
  */
-private fun blessed(caster: Actor, spell: Spell.Id, automatic: Automatic, targets: List<ActorId>): List<DndEvent> {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
-    val concentrating = listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
-        DndEvent.ConcentrationStarted(caster.id, source)
-    return concentrating + targets.flatMap { target ->
+private fun DndState.blessed(caster: Actor, spell: Spell, automatic: Automatic, targets: List<ActorId>): List<DndEvent> {
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val runsOut = runsOutAfter(caster, spell)
+    return concentrationBegun(caster, source) + targets.flatMap { target ->
         automatic.bonuses.map { bonus ->
             val effect = ActiveEffect(
                 source, caster.id, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating,
+                runsOut,
             )
             DndEvent.EffectAdded(target, effect)
         }
     }
+}
+
+/** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
+private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
+    listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
+        DndEvent.ConcentrationStarted(caster.id, source)
+
+/**
+ * When what [caster]'s [spell] leaves runs out in a fight: as the caster's turn comes round again ten rounds on for each
+ * of the spell's minutes. Never outside a fight.
+ */
+private fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.RunsOut? {
+    val minutes = checkNotNull(spell.concentration) { "${spell.id} is held with no Concentration" }
+    val combat = combat ?: return null
+    return ActiveEffect.RunsOut(caster.id, combat.round + ROUNDS_A_MINUTE * minutes)
 }
 
 /**
@@ -210,3 +247,76 @@ internal fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
         is Spell.Resolution.Attack, is Spell.Resolution.Save -> error("$id strikes with a roll")
     }
 }
+
+/**
+ * Where [frame]'s caster aims its spell's area: each square in range, the squares catching the most standing foes it
+ * knows of first; the decision is told apart by the round and the spell.
+ */
+internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook): Decision<DndFrame, DndResume> {
+    val caster = actors.getValue(frame.actor)
+    val area = caster.areaSpell(frame.spell)
+    val aims = aimsFor(caster, area.spell, area.sphere, rulebook).map { AimArea.Aim(it.square, describeCaught(it.caught)) }
+    val asked = AimArea(frame.actor, frame.spell, frame.slot, aims)
+    val key = KnownAction.Id.Cast(frame.spell).key
+    return Decision(
+        "dnd5.5e:aim:${frame.actor.value}:${combat?.round ?: 0}|$key",
+        frame.actor,
+        "Where does ${frame.actor.value} aim $key?",
+        asked.options,
+        asked,
+    )
+}
+
+/**
+ * [frame]'s caster casts its spell with its area aimed at the square: it pays as for any spell, begins to concentrate
+ * on it, and each foe the area catches, in the Initiative order, saves against the caster's spell save DC; each that
+ * fails has the spell's condition while the caster keeps Concentration, at most the spell's minutes, until damage or
+ * a shake ends it, saving again at the end of each of its turns.
+ */
+internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val caster = actors.getValue(frame.actor)
+    val area = caster.areaSpell(frame.spell)
+    val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(frame.spell).key)
+    val begun = paidFor(caster, area.spell, slot) + concentrationBegun(caster, source).map { Occurrence.Own(it) }
+    val dc = Dc.of(caster.numbers(rulebook).spellSaveDc)
+    val runsOut = runsOutAfter(caster, area.spell)
+    return begun + caughtBy(caster, area.sphere, frame.square).flatMap { foe ->
+        val thrown = foe.rollSave(area.ability, dc, rulebook, dice, coverAgainst(caster, foe))
+        val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
+        if (thrown.saved) {
+            saved
+        } else {
+            val repeated = ActiveEffect.RepeatedSave(area.ability, dc, area.afflicts.worse)
+            val effect = ActiveEffect(
+                source, caster.id, ActiveEffect.What.Has(area.afflicts.condition), ActiveEffect.Lasts.WhileConcentrating,
+                runsOut, endsOnDamage = true, shaken = true, repeats = repeated,
+            )
+            saved + Occurrence.Own(DndEvent.EffectAdded(foe.id, effect))
+        }
+    }
+}
+
+/** A spell aimed at an area: the [spell], the [ability] its targets save with, its [sphere], and what a failed save [afflicts]. */
+internal class AreaSpell(
+    val spell: Spell,
+    val ability: Ability,
+    val sphere: Spell.Resolution.Save.Sphere,
+    val afflicts: Spell.Resolution.Save.OnFail.Afflicts,
+)
+
+/** The spell [this] creature knows by [id] that is aimed at an area. */
+internal fun Actor.areaSpell(id: Spell.Id): AreaSpell {
+    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
+    val save = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Save -> resolves
+        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no area")
+    }
+    val sphere = checkNotNull(save.area) { "$id strikes one foe" }
+    return when (val failed = save.onFail) {
+        is Spell.Resolution.Save.OnFail.Afflicts -> AreaSpell(spell, save.ability, sphere, failed)
+        is Spell.Resolution.Save.OnFail.Damages -> error("$id deals damage to one foe")
+    }
+}
+
+private const val ROUNDS_A_MINUTE = 10

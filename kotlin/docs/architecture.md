@@ -358,6 +358,7 @@ flowchart BT
             package_dnd_shop --> package_dnd_equipment
             package_dnd_shop --> package_dnd_treasure
             package_dnd_spellcasting --> package_dnd_ability
+            package_dnd_spellcasting --> package_dnd_condition
             package_dnd_spellcasting --> package_dnd_damage
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
@@ -514,7 +515,7 @@ One package, `testing.d6` (the d6 rule system: its state, checks, frames, effect
 imports `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`,
 `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version`.
 
-### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D21c, D22, D23, D24a and D28a)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D21c, D21d, D22, D23, D24a and D28a)
 
 ```mermaid
 flowchart BT
@@ -581,6 +582,7 @@ flowchart BT
     dnd_shop --> dnd_equipment
     dnd_shop --> dnd_treasure
     dnd_spellcasting --> dnd_ability
+    dnd_spellcasting --> dnd_condition
     dnd_spellcasting --> dnd_damage
     dnd_spellcasting --> dnd_dice
     dnd_spellcasting --> dnd_formula
@@ -750,7 +752,7 @@ dnd.grid -> kernel.actor
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kernel.content
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
-dnd.spellcasting -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
+dnd.spellcasting -> dnd.ability, dnd.condition, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.dice, dnd.difficulty, dnd.encounter,
              dnd.feature, dnd.grid, dnd.health, dnd.monster, dnd.rest, dnd.shop, dnd.treasure, kernel.actor,
              kernel.content, kernel.encounter, kernel.event, kernel.system

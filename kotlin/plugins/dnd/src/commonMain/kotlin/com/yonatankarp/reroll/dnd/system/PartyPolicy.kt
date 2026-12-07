@@ -106,12 +106,9 @@ private fun Actor.spendsASlot(choice: TurnChoice?): Boolean =
     (choice is TurnChoice.Use && spellOf(choice.action)?.isCantrip == false) ||
         (choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.isCantrip == false)
 
-/** Whether [choice] begins Concentration: a spell cast that gives the creatures it strikes something lasting. */
-private fun Actor.concentrates(choice: TurnChoice): Boolean = choice is TurnChoice.Cast &&
-    when (val resolves = spellOf(KnownAction.Id.Cast(choice.spell))?.resolves) {
-        is Spell.Resolution.Automatic -> resolves.bonuses.isNotEmpty()
-        is Spell.Resolution.Attack, is Spell.Resolution.Save, null -> false
-    }
+/** Whether [choice] begins Concentration: a spell cast that its caster keeps up with Concentration. */
+private fun Actor.concentrates(choice: TurnChoice): Boolean =
+    choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.concentration != null
 
 /** Whether [choice] casts a spell that heals. */
 private fun Actor.heals(choice: TurnChoice): Boolean =
@@ -146,7 +143,7 @@ private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
     }
     TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
     is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
-    is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+    is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee,
     -> null
 }
@@ -161,7 +158,7 @@ private enum class Spends { Action, BonusAction, Nothing }
 private val TurnChoice.isTactic: Boolean
     get() = when (this) {
         is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide,
-        TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Grapple,
+        TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.Grapple,
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,

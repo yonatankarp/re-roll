@@ -18,13 +18,17 @@ import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 
 // The options a turn offers for the spells cast without an attack roll: Magic Missile's darts, Bless, Sacred Flame,
-// Cure Wounds and Healing Word.
+// Cure Wounds, Healing Word and Sleep.
 
 const val MAGIC_MISSILE_KEY = "spell:srd52:spell/magic-missile"
 const val BLESS_KEY = "spell:srd52:spell/bless"
 const val SACRED_FLAME_KEY = "spell:srd52:spell/sacred-flame"
 const val CURE_WOUNDS_KEY = "spell:srd52:spell/cure-wounds"
 const val HEALING_WORD_KEY = "spell:srd52:spell/healing-word"
+const val SLEEP_KEY = "spell:srd52:spell/sleep"
+
+/** Sleep's offer: casting it, its area aimed next. */
+val SLEEP_OFFER = castOption(SLEEP_KEY, "aim", "aim it")
 
 /** The option that casts the spell of [key] at [creature], which looks as [looks] says, with a higher [slot] when named. */
 fun castAt(key: String, creature: ActorId, looks: String, slot: Int? = null) =
@@ -77,13 +81,17 @@ fun DndState.askedBy(frame: DndFrame): Decision<DndFrame, DndResume> =
         is Next.Run -> error("$frame asks nothing")
     }
 
-/** What Bless leaves on a creature it blesses, cast by [caster]: 1d4 to attack rolls, and 1d4 to saving throws. */
-fun blessedBy(caster: ActorId): List<ActiveEffect> = listOf(RollBonus.Roll.AttackRolls, RollBonus.Roll.SavingThrows).map {
-    ActiveEffect(
-        BLESSING, caster, ActiveEffect.What.Changes(Modifier.Adds(RollBonus(it, DiceExpression.of("1d4")))),
-        ActiveEffect.Lasts.WhileConcentrating,
-    )
-}
+/**
+ * What Bless leaves on a creature it blesses, cast by [caster]: 1d4 to attack rolls, and 1d4 to saving throws, until
+ * [runsOut], a minute on from the caster's turn in the first round unless the test says otherwise.
+ */
+fun blessedBy(caster: ActorId, runsOut: ActiveEffect.RunsOut? = ActiveEffect.RunsOut(caster, 11)): List<ActiveEffect> =
+    listOf(RollBonus.Roll.AttackRolls, RollBonus.Roll.SavingThrows).map {
+        ActiveEffect(
+            BLESSING, caster, ActiveEffect.What.Changes(Modifier.Adds(RollBonus(it, DiceExpression.of("1d4")))),
+            ActiveEffect.Lasts.WhileConcentrating, runsOut,
+        )
+    }
 
 /** Bless as the source of what it leaves. */
 val BLESSING: ActiveEffect.Source = ActiveEffect.Source.of(BLESS_KEY)

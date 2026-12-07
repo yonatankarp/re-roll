@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -11,7 +12,8 @@ import kotlin.jvm.JvmInline
 
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
- * throw, or landing on its targets without a roll), and the part of a turn [castingTime] spends.
+ * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
+ * keeps up with Concentration, the most minutes it lasts ([concentration]).
  */
 class Spell(
     val id: Id,
@@ -19,17 +21,33 @@ class Spell(
     val range: Int,
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
+    val concentration: Int? = null,
 ) {
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
         val grows = when (resolves) {
             is Resolution.Attack -> resolves.upgrade != null
-            is Resolution.Save -> resolves.upgrade != null
+            is Resolution.Save -> when (val failed = resolves.onFail) {
+                is Resolution.Save.OnFail.Damages -> failed.upgrade != null
+                is Resolution.Save.OnFail.Afflicts -> false
+            }
             is Resolution.Automatic -> false
         }
         require(!grows || level.isCantrip) { "Only a cantrip grows with its caster's level" }
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
+        require(concentration == null || concentration >= 1) { "A spell held with Concentration lasts a minute or more" }
+        require((concentration != null) == lingers) {
+            "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses or a condition"
+        }
     }
+
+    /** Whether what it leaves on the creatures it strikes lasts: bonuses given, or a condition from a failed save. */
+    private val lingers: Boolean
+        get() = when (resolves) {
+            is Resolution.Attack -> false
+            is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
+            is Resolution.Automatic -> resolves.bonuses.isNotEmpty()
+        }
 
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip
@@ -48,7 +66,10 @@ class Spell(
      */
     fun damageAt(tier: CantripTier): Damage = when (resolves) {
         is Resolution.Attack -> resolves.damage(tier.upgrades) { it.upgrade }
-        is Resolution.Save -> scaled(resolves.dice, resolves.upgrade, tier.upgrades, resolves.type)
+        is Resolution.Save -> when (val failed = resolves.onFail) {
+            is Resolution.Save.OnFail.Damages -> scaled(failed.dice, failed.upgrade, tier.upgrades, failed.type)
+            is Resolution.Save.OnFail.Afflicts -> error("$id deals no damage")
+        }
         is Resolution.Automatic -> error("$id deals no damage that grows")
     }
 
@@ -119,15 +140,38 @@ class Spell(
         }
 
         /**
-         * A saving throw of [ability] against the caster's spell save DC, made by one foe: [dice] of [type] on a
-         * failure and nothing on a success, for a cantrip the dice it adds each time it grows with its caster's level.
+         * A saving throw of [ability] against the caster's spell save DC, made by one foe, or by every foe an [area]
+         * catches: a failure does what [onFail] says, a success nothing.
          */
-        class Save(
-            val ability: Ability,
-            internal val dice: DiceExpression,
-            internal val type: DamageType,
-            internal val upgrade: DiceExpression?,
-        ) : Resolution
+        class Save(val ability: Ability, val onFail: OnFail, val area: Sphere? = null) : Resolution {
+            /** What a failed save does. */
+            sealed interface OnFail {
+                /**
+                 * [dice] of [type], for a cantrip with the [upgrade] dice added each time it grows with its caster's
+                 * level.
+                 */
+                class Damages(
+                    internal val dice: DiceExpression,
+                    internal val type: DamageType,
+                    internal val upgrade: DiceExpression?,
+                ) : OnFail
+
+                /**
+                 * The creature has [condition] while the caster keeps Concentration, until it takes damage or another
+                 * creature shakes it out of it. It saves again at the end of each of its turns: a success ends it, and a
+                 * second failure leaves it [worse] instead, with no more saves.
+                 */
+                data class Afflicts(val condition: Condition, val worse: Condition) : OnFail
+            }
+
+            /** A sphere of [radius] feet round a point in range, which catches every creature within it. */
+            @JvmInline
+            value class Sphere(val radius: Int) {
+                init {
+                    require(radius >= TOUCH) { "A sphere's radius is at least $TOUCH feet, not $radius" }
+                }
+            }
+        }
 
         /**
          * No roll: it strikes creatures on one [side] of the caster as its [targets] say, darts each dealing the

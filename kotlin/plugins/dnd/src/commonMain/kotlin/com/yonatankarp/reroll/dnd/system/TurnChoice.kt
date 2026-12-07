@@ -86,6 +86,11 @@ sealed interface TurnChoice {
         override val option get() = Option(Option.Id("tactic:help|${ally.value}"), "Help ${ally.value} with a check")
     }
 
+    /** With its action, shake the [ally] beside it out of what holds it until another creature shakes it off. */
+    data class Shake(val ally: ActorId) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:shake|${ally.value}"), "Shake ${ally.value} out of it")
+    }
+
     /** Make the dying [ally] Stable with a Wisdom (Medicine) check against DC 10. */
     data class Stabilise(val ally: ActorId) : TurnChoice {
         override val option
@@ -239,6 +244,12 @@ sealed interface TurnChoice {
             data object LowestHitPoints : Aim {
                 override val id get() = "all"
                 override val words get() = "lowest HP first"
+            }
+
+            /** Its area at a square chosen next. */
+            data object Area : Aim {
+                override val id get() = "aim"
+                override val words get() = "aim it"
             }
         }
     }

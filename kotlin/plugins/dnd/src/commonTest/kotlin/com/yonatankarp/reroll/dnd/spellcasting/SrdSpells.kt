@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -13,7 +14,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
 // play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, and what a hit leaves), Sacred Flame, Magic Missile, Bless, Cure Wounds and
-// Healing Word.
+// Healing Word, and Sleep.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -61,7 +62,10 @@ val ACID_ARROW = spellAttack(
 /** A cantrip, 60 feet: one foe makes a Dexterity save or takes 1d8 Radiant, 1d8 more at each tier. */
 val SACRED_FLAME = Spell(
     spellId("sacred-flame"), Spell.Level.of(0), 60,
-    Spell.Resolution.Save(Ability.Dexterity, DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
+    ),
 )
 
 /** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
@@ -117,4 +121,19 @@ val BLESS = Spell(
         ),
         moreTargets = 1,
     ),
+    concentration = 1,
+)
+
+/**
+ * Level 1, 60 feet: every foe in a sphere of 5 feet makes a Wisdom save or is Incapacitated, then Unconscious on a
+ * second failure, while its caster concentrates, a minute at most.
+ */
+val SLEEP = Spell(
+    spellId("sleep"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Afflicts(Condition.Incapacitated, Condition.Unconscious),
+        Spell.Resolution.Save.Sphere(5),
+    ),
+    concentration = 1,
 )
