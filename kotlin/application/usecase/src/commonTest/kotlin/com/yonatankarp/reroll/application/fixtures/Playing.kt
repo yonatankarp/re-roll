@@ -33,23 +33,26 @@ internal val HALL = PluginId.of("echoing-hall")
 internal typealias D6Saves = KeptSaves<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>
 
 /** The lighthouse set out under d6, its runs saved in [saves] and shown through the chronicle. */
-internal fun theLighthouse(saves: D6Saves = D6Saves()) = BoundTable(LIGHTHOUSE, Game(D6System, lighthouse), saves, Chronicle)
+internal fun theLighthouse(saves: D6Saves = D6Saves()) = BoundTable(LIGHTHOUSE, Game(D6System, lighthouse), saves, Chronicle, NOTHING_SHOWN)
 
-/** The goblin ambush set out under d6, its runs saved in [saves] and shown through [view], the chronicle unless given. */
+/**
+ * The goblin ambush set out under d6, its runs saved in [saves] and shown through [view], the chronicle unless given,
+ * its scenes as [THE_AMBUSH_SHOWN] shows them.
+ */
 internal fun theAmbush(saves: D6Saves = D6Saves(), view: SystemView<D6State, D6Frame, ChooseCost, LuckChanged> = Chronicle) =
-    BoundTable(GOBLIN_AMBUSH, Game(D6System, goblinAmbush), saves, view)
+    BoundTable(GOBLIN_AMBUSH, Game(D6System, goblinAmbush), saves, view, THE_AMBUSH_SHOWN)
 
 /** The parlour set out under the house's rules, which show nothing. */
 internal fun theParlour(): Table = BoundTable(
     PARLOUR, Game(HouseRules, parlour), KeptSaves<Paced, Nothing, Nothing, Nothing, Nothing>(),
-    ShowsNothing<Paced, Nothing, Nothing, Nothing>(),
+    ShowsNothing<Paced, Nothing, Nothing, Nothing>(), NOTHING_SHOWN,
 )
 
 /** The haunted house set out under d6, its runs saved in [saves] and shown through the chronicle. */
-internal fun theHouse(saves: D6Saves = D6Saves()) = BoundTable(HAUNTED_HOUSE, Game(D6System, hauntedHouse), saves, Chronicle)
+internal fun theHouse(saves: D6Saves = D6Saves()) = BoundTable(HAUNTED_HOUSE, Game(D6System, hauntedHouse), saves, Chronicle, NOTHING_SHOWN)
 
 /** The echoing hall set out under d6, its runs saved in [saves] and shown through the chronicle. */
-internal fun theHall(saves: D6Saves = D6Saves()) = BoundTable(HALL, Game(D6System, echoingHall), saves, Chronicle)
+internal fun theHall(saves: D6Saves = D6Saves()) = BoundTable(HALL, Game(D6System, echoingHall), saves, Chronicle, NOTHING_SHOWN)
 
 /**
  * A shelf of the lighthouse, the goblin ambush, the parlour, the haunted house and the echoing hall, each ready to

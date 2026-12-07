@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.ui.frame
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlinx.serialization.Serializable
 

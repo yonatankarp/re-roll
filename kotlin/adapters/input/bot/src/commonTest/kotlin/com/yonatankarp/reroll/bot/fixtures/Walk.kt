@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.bot.fixtures
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Replayed
@@ -62,6 +63,12 @@ internal data class Walk(
     override val party: List<Sheet> get() = emptyList()
 
     override val playerDied: Boolean get() = false
+
+    override val endsEarly: Set<Option.Id> get() = emptySet()
+
+    override val ending: String? get() = null
+
+    override val picture: PicturePath? get() = null
 
     override val standsIn: Scene.Id? get() = sceneOrNone(at)
 

@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.yonatankarp.reroll.application.port.input.content.Picture
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
-import com.yonatankarp.reroll.application.port.input.content.ReadPicture
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /**

@@ -31,12 +31,17 @@ import com.yonatankarp.reroll.story.finding.Finding as StoryFinding
 internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter> {
     val references: List<ContentId>
 
-    /** [notPlayed] holds each piece of the rule system's parts it does not play yet, in the order it was asked. */
+    /**
+     * [notPlayed] holds each piece of the rule system's parts it does not play yet, in the order it was asked;
+     * [scenes] each scene as its file writes it, for its title and picture.
+     */
     class Built<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter>(
         val adventure: Adventure<E, P, C, N>,
         notPlayed: List<NotPlayed>,
+        scenes: List<SceneDraft>,
     ) : StoryRead<E, P, C, N> {
         val notPlayed: List<NotPlayed> = notPlayed.toList()
+        val scenes: List<SceneDraft> = scenes.toList()
         override val references: List<ContentId> get() = adventure.references
     }
 

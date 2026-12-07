@@ -12,7 +12,9 @@ import com.yonatankarp.reroll.story.state.EndReason
  * the [decision] waited on, who decides it ([actor]), its [prompt] and its [choices], in the order they are numbered;
  * and how the story [ended], none while it goes on. Then what the rule system draws around it: every line told since
  * the command before, scenes and the system's words alike ([log]); the small print of each choice that has some
- * ([details]); the player's sheet and the party's ([party]); and whether the player's hero is dead ([playerDied]).
+ * ([details]); the player's sheet and the party's ([party]); whether the player's hero is dead ([playerDied]); the
+ * choices that end the adventure while another carries it on ([endsEarly]); and the title of the ending come to
+ * ([ending]).
  */
 data class Screen(
     val scene: String?,
@@ -26,4 +28,6 @@ data class Screen(
     val details: Map<Option.Id, String>,
     val party: List<Sheet>,
     val playerDied: Boolean,
+    val endsEarly: Set<Option.Id>,
+    val ending: String?,
 )

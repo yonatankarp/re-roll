@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.yaml.run
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage

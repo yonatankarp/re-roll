@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
-import com.yonatankarp.reroll.application.port.input.content.ReadPicture
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.ui.frame.Frame
 import com.yonatankarp.reroll.ui.frame.Route

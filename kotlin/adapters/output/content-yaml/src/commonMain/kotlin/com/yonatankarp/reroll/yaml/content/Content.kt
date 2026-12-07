@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
+import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.Issue
@@ -20,7 +21,8 @@ sealed interface Content<
     out N : Encounter,
     > {
     /**
-     * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load.
+     * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load, and
+     * [presentations] how each shows its scenes, by the same id.
      *
      * [entries] holds every entry that plays under its own id, so none another replaces: the entries of the plugin
      * that comes first in the run's precedence, then the next one's, and each plugin's by id, code unit by code unit.
@@ -41,10 +43,12 @@ sealed interface Content<
         > internal constructor(
         val library: Library<T>,
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
+        presentations: Map<PluginId, Presentation>,
         entries: List<T>,
         notPlayed: List<NotPlayed>,
     ) : Content<T, E, P, C, N> {
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
+        val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val entries: List<T> = entries.toList()
         val notPlayed: List<NotPlayed> = notPlayed.toList()
     }

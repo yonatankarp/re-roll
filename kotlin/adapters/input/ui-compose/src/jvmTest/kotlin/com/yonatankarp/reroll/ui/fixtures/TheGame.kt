@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import androidx.compose.runtime.Composable
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
-import com.yonatankarp.reroll.application.port.input.content.ReadPicture
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.SettingsForService

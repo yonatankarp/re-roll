@@ -124,6 +124,8 @@ private fun Session.screen(told: List<Line>): Screen = Screen(
     choices.flatMap { it.choices }.mapNotNull { choice -> choice.detail?.let { choice.option to it } }.toMap(),
     party,
     playerDied,
+    endsEarly,
+    ending,
 )
 
 /** The options chosen for the rule system's settings, a setting or a choice left blank read as none chosen. */

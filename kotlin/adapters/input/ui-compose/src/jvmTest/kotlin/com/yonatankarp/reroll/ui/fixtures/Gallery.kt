@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
-import com.yonatankarp.reroll.application.port.input.content.Picture
-import com.yonatankarp.reroll.application.port.input.content.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.output.PictureSource
 import java.nio.file.Path
 import kotlin.io.path.readBytes
