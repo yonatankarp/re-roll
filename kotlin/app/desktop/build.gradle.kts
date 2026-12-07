@@ -35,6 +35,8 @@ compose.desktop {
     application {
         mainClass = "com.yonatankarp.reroll.desktop.MainKt"
         args(repository.path)
+        // Skiko loads its native library through System.load, which the JDK warns of unless allowed.
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
     }
 }
 
