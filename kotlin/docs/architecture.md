@@ -253,7 +253,7 @@ the driving ports and the kernel types they name.
 | `adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `app/headless` in slice 30's validator round | [30][p30] |
 | `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `fixtures/system-d6`, `adapters/output/content-yaml`, `adapters/output/save` and `application/port`, and `adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
-| `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30), `d6Adventures` installs d6 through it with the same three for every run, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` reads its `d6Adventures` until D&D plays (U2's shortcut) | [31][p31] |
+| `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30), `d6Adventures` installs d6 through it with the same three for every run, `dndAdventures` installs D&D through it, each run's rulebook assembled from the run's entries (`dnd-files`' `assembled`, refused through its `issues`) and given to `DndSystem`, `DndRecords` and `DndView`, whose `ContentWords` are the run's library's names and heroes (`LibraryWords`) (D30a), `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` reads its `d6Adventures` until D&D plays (U2's shortcut) | [31][p31] |
 | `adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions kept by id and told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
 | `adapters/output/dnd-view` | built in part (D29d1), the D&D track's: `dnd.view`, `DndView`, D&D's `SystemView`, made for a run from its `Rulebook` and the `ContentWords` (`dnd.view.words`) its content names entries and pregens' heroes in, since the rules name nothing: `dnd.view.line`, the line for each shared and D&D event, from the state before it, a foe the party does not see left out; `dnd.view.choice`, each decision's options in words from the typed choices it offers, a full turn in a fight grouped under headings; `dnd.view.sheet`, the party's sheets; and whether the hero died. The small print of each option, and the words of the decisions not yet worded, are owed (D29d2). It depends on `plugins/dnd` and `application/port` only; the composition root (D30) builds it beside the `Rulebook` for each run | [D&D plan][dnd] |
 | `adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`; `ui.shelf`, the menu's shelf and the setup of a run (U1: `ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`, `SetupScreen`, `SetupHolder`, `Setup`, `SetupRoute`); `ui.table`, the game screen (U2: `PlayScreen`, `PlayHolder`, `Play`, `PlayRoute`, `Page`, `Closing`, `Painting`, `ChoiceList`, `NumberKeys`); `ui`, `ReRoll`. All of it in `commonMain`, for the JVM and, compiled as a check, Android. `api` on `application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own | [UI plan][ui], [U0][u0] |
@@ -641,6 +641,8 @@ flowchart BT
     module_app_headless --> module_adapters_input_blackbox
     module_app_headless --> module_adapters_input_bot
     module_app_headless --> module_adapters_output_content_yaml
+    module_app_headless --> module_adapters_output_dnd_files
+    module_app_headless --> module_adapters_output_dnd_view
     module_app_headless --> module_adapters_output_save
     module_app_headless --> module_adapters_output_save_json
     module_app_headless --> module_application_port
@@ -650,6 +652,7 @@ flowchart BT
     module_app_headless --> module_domain_story
     module_app_headless --> module_fixtures_system_d6
     module_app_headless --> module_fixtures_system_d6_files
+    module_app_headless --> module_plugins_dnd
     module_application_port --> module_domain_kernel
     module_application_port --> module_domain_run
     module_application_port --> module_domain_story
@@ -1184,6 +1187,8 @@ module: app/desktop -> domain/run
 module: app/headless -> adapters/input/blackbox
 module: app/headless -> adapters/input/bot
 module: app/headless -> adapters/output/content-yaml
+module: app/headless -> adapters/output/dnd-files
+module: app/headless -> adapters/output/dnd-view
 module: app/headless -> adapters/output/save
 module: app/headless -> adapters/output/save-json
 module: app/headless -> application/port
@@ -1193,6 +1198,7 @@ module: app/headless -> domain/run
 module: app/headless -> domain/story
 module: app/headless -> fixtures/system-d6
 module: app/headless -> fixtures/system-d6-files
+module: app/headless -> plugins/dnd
 module: application/port -> domain/kernel
 module: application/port -> domain/run
 module: application/port -> domain/story
@@ -1287,10 +1293,11 @@ fixtures.d6.save -> fixtures.d6, kernel.actor, kernel.content, kernel.encounter,
 fixtures.d6.view -> application.port.input.shown, application.port.output, fixtures.d6, kernel.decision, kernel.event,
                     run.turn
 fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin
-headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
+headless -> application.port.output, application.usecase, blackbox, bot, dnd.character, dnd.rulebook, dnd.save,
+            dnd.system, dnd.view, dnd.view.words, dnd.yaml, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
             fixtures.d6.yaml, json.save, json.store, kernel.check, kernel.content, kernel.decision, kernel.encounter,
-            kernel.event, kernel.frame, kernel.plugin, kernel.system, run.start, run.state, save.system, story.adventure,
-            yaml.adventure, yaml.content, yaml.run
+            kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, run.start, run.state, save.system,
+            story.adventure, yaml.adventure, yaml.content, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.play, application.port.input.save, application.port.output

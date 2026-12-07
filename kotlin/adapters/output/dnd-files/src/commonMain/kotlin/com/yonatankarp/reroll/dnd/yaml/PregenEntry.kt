@@ -6,13 +6,15 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A ready-made character as its file holds it: what the choice calls it, its build, with its species, background,
- * classes and what it picked by id, and the equipment it starts with, by id, in the order written.
+ * A ready-made character as its file holds it: what the choice calls it, the [hero] it is played as, if it names one,
+ * its build, with its species, background, classes and what it picked by id, and the equipment it starts with, by id,
+ * in the order written.
  */
 class PregenEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
     val name: String,
+    val hero: String?,
     val base: AbilityScores,
     val species: ContentId,
     val background: ContentId,

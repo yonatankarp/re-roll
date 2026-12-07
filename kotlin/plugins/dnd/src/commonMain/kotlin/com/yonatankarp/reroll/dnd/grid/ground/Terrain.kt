@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.SQUARE_FEET
 import com.yonatankarp.reroll.dnd.grid.STEPS
 import com.yonatankarp.reroll.dnd.grid.Square
+import kotlin.concurrent.Volatile
 import kotlin.math.sign
 
 /**
@@ -37,6 +38,39 @@ class Terrain(
 
     /** Whether every square is in Bright Light. */
     val allBright: Boolean get() = dim.isEmpty() && dark.isEmpty()
+
+    // The squares in sight from each square asked so far. The ground never changes, so what is in sight from a square
+    // never does, and a fight asks it again for every creature weighed at every turn. A lookup that loses a race to
+    // another thread only works it out again.
+    @Volatile
+    private var sightLines: Map<Square, Set<Square>> = emptyMap()
+
+    /** The squares in line of sight from [from], walls and all. */
+    internal fun lineOfSight(from: Square): Set<Square> =
+        sightLines[from] ?: sightFrom(from).also { sightLines = sightLines + (from to it) }
+
+    // The squares in line of sight from a square, found outward from it: a square counts unless it has Total Cover from
+    // there, and only open squares lead on.
+    private fun sightFrom(from: Square): Set<Square> {
+        val seen = mutableSetOf(from)
+        val tried = mutableSetOf(from)
+        val open = ArrayDeque(listOf(from))
+        while (open.isNotEmpty()) {
+            val at = open.removeLast()
+            for (dy in -1..1) {
+                for (dx in -1..1) {
+                    val x = at.x + dx
+                    val y = at.y + dy
+                    if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue
+                    val next = Square(x, y)
+                    if (!tried.add(next) || cover(from, next, emptySet()) == Cover.Total) continue
+                    seen += next
+                    if (next !in walls.squares) open.addLast(next)
+                }
+            }
+        }
+        return seen
+    }
 
     /** The light on [square]: Darkness where the map marks it, Dim Light where it marks that, and Bright Light elsewhere. */
     fun light(square: Square): Light = when (square) {

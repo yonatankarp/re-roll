@@ -5287,6 +5287,48 @@ Expectation to state plainly: full trace parity needs every rule the bot's run t
 ones no slice above names (a passive on a pregen feature, a potion rule). D30 is where those surface; budget a
 gap-closing pass, each gap a small slice with its own oracle.
 
+Split (coordinator, 2026-12-07): an engine commit first, then D30a (wiring, the random bot, the replay), D30b (the D&D
+bot's flags and the system's tactics), D30c (parity, each gap its own commit), and the D&D black-box cases.
+
+Deviations (engine commit before D30a, coordinator's option A):
+- `installed` in `app/headless` takes the system's `definition` and a function of each run's id, adventure and content
+  giving `Bound.Ready(system, records, view)` or `Bound.Refused(issues)`, instead of one fixed system, records and view:
+  D&D's `DndSystem`, `DndRecords` and `DndView` are each built from the run's rulebook. d6's line gives the same three
+  for every run, with its behaviour and tests unchanged. `InstalledTest` shows a refusal reaching `Opened.Refused`.
+
+Deviations (D30a as built):
+- `dndAdventures(storage, roots)` beside `d6Adventures`: `installed(storage, roots, DndSystem.DEFINITION, DndFiles,
+  DndFiles)` whose function assembles the run's rulebook from `content.entries` (`assembled`) and binds
+  `DndSystem(rulebook)`, `DndRecords(rulebook)` and `DndView(rulebook, LibraryWords(content.library))`, or refuses
+  through `Assembled.Refused.issues(adventure)`. `DndSystem.DEFINITION` is public for it (the rest of the companion
+  stays private).
+- `ContentWords` is answered by `LibraryWords`, the run's library looked up by id, so a replacement answers for the
+  entry it replaces: `DndEntry.name` (`dnd.yaml`'s `EntryNames.kt`: each played kind's `name`, an item's `item.name`,
+  none for an `UnplayedEntry`) and `DndEntry.hero` (a pregen's, none for any other). For them `MonsterEntry` keeps its
+  stat block's `name`, and `PregenFile` reads `hero` (optional words) into `PregenEntry.hero` instead of telling it as
+  not played yet; a shipped pregen now plays all it holds (`PregensTest`).
+- Line of sight is worked out once per square of a fight's ground (`Terrain.lineOfSight`, moved from `dnd.fog`, with a
+  memo of the squares asked). Without it a goblin-ambush run took about 18 seconds, nearly all of it the party's
+  policy asking what the party sees, square by square, for every creature it weighs; with it about 0.7. The old game
+  kept what the party sees per state (`sights` in its fog) to the same end. The memo changes no answer; a lookup that
+  loses a race between threads works the line out again.
+- The random bot over D&D starts with no setting chosen, so on Normal. Its runs are not compared with the old bot's
+  trace: the old character choice also offers "create", the guided builder D26a1 dropped, so a draw of 18 options
+  lands elsewhere than one of 17 (D30c lists it). `RandomBotOnDndTest` plays forty runs from `bot-0` on and has every
+  one end and replay alike to its save (`saved()`), with no failure. `DndAdventuresTest`: the character choice in
+  the content's words, which match the recorded `smart-normal-bot-0` black-box screen's choices option for option
+  (the old screen did not show "create"); the wizard shown as Corin Vale; an adventure with no pregen and nothing to
+  make a hero from refused with D&D's issue.
+
+Mutation (D30a): `<scratchpad>/d30/mutate-dnd-d30a.py` (`mutants-d30a.out`), 29 mutants and a control, each alone
+against the tests named for its file (`DndAdventuresTest`, `InstalledTest`, `EntryNamesTest`, `PregensTest`, the fog
+tests `PartySightTest`, `KnownFoesTest`, `UnseenFoeTest`): 28 killed. One lives and is equivalent: the sight memo
+storing only its first square, which only works the rest out again each time.
+
+Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
+each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
+`random.out`, `smart.out` and `smart40.out` are its runs.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

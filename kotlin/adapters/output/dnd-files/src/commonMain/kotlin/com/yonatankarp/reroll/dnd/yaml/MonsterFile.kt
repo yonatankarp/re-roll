@@ -28,7 +28,7 @@ private val CREATURE_TYPES = Monster.CreatureType.entries.associateBy { it.name.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val (id, replaces) = base()
-    required("name", Values.words)
+    val name = required("name", Values.words)
     val armorClass = required("ac", Values.whole())
     val hp = required("hp", Values.whole(least = 1))
     val speed = required("speed", Values.whole())
@@ -68,7 +68,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     } else {
         null
     }
-    id?.let { MonsterEntry(it, replaces, monster) }
+    if (id != null && name != null) MonsterEntry(id, replaces, name, monster) else null
 }
 
 // A walking speed is the stat block's own; its other speeds are not played yet.
