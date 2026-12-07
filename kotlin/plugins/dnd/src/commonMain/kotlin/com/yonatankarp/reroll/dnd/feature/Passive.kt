@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
@@ -73,4 +74,15 @@ sealed interface Passive {
 
     /** A cantrip's spell attack that misses still deals half its damage, as the Evoker's Potent Cantrip. */
     data object PotentCantrip : Passive
+
+    /** [bonus] added to checks with [skill], as Thaumaturge's Wisdom modifier, at least 1, on Arcana and Religion. */
+    class CheckBonus(val skill: Skill, val bonus: Formula) : Passive
+
+    /** Proficiency with every weapon, as Protector's Martial weapon training. */
+    data object MartialTraining : Passive
+
+    /** Training with armour of the [types], as Protector's Heavy armour training. */
+    class ArmorTraining(types: Set<Armor.Type>) : Passive {
+        val types: Set<Armor.Type> = types.toSet()
+    }
 }

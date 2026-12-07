@@ -111,6 +111,10 @@ class DndSystem(private val rulebook: Rulebook) :
             )
             TurnChoice.Search ->
                 SystemResult(events = state.searched(frame.actor, rulebook, dice), next = doneActing(frame.actor))
+            is TurnChoice.Study -> SystemResult(
+                events = state.studied(frame.actor, frame.choice.skill, rulebook, dice),
+                next = doneActing(frame.actor),
+            )
             is TurnChoice.HelpAttack -> SystemResult(
                 events = listOf(
                     spentAction(frame.actor),

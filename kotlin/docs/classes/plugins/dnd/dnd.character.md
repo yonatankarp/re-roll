@@ -88,6 +88,9 @@ classDiagram
     class `CharacterBuild.Answer.Subclass` {
         +subclass: Subclass
     }
+    class `CharacterBuild.Answer.Variant` {
+        +variant: Feature.Variant
+    }
     class `CharacterBuild.Answer.WeaponMastery` {
         +weapons: Set#lt;ContentId#gt;
     }
@@ -173,6 +176,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Skills`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Spells`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Subclass`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Variant`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.WeaponMastery`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`

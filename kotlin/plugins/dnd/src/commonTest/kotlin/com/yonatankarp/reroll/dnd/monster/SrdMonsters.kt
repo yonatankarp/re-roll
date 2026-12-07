@@ -26,8 +26,8 @@ private fun immuneTo(vararg types: DamageType) =
 
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
-// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash
-// (other passives, speeds, size, type and the rest arrive with the slices that read them).
+// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash,
+// the creature type (other passives, speeds, size and the rest arrive with the slices that read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -46,6 +46,7 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = DiceExpression.of("1d4"),
         bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
+        creatureType = Monster.CreatureType.Fey,
     )
     val goblinChief = Monster(
         15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,
@@ -56,6 +57,7 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Fey,
     )
     val commoner = Monster(
         10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2, 1,
@@ -66,9 +68,10 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Humanoid,
     )
     val giantFly =
-        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet())
+        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = Monster.CreatureType.Beast)
     val apparatusOfTheCrab = Monster(
         20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
         listOf(action("Claw", 8, 5, printed("2d6", null, DamageType.Bludgeoning))),
@@ -78,6 +81,7 @@ object SrdMonsters {
         damageResponse = immuneTo(DamageType.Poison, DamageType.Psychic),
         advantageDamage = null,
         bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Construct,
     )
     val avatarOfDeath = Monster(
         20, 50, abilityScores(16, 16, 16, 16, 16, 16), 3, 2,
@@ -92,6 +96,7 @@ object SrdMonsters {
         damageResponse = immuneTo(DamageType.Necrotic, DamageType.Poison),
         advantageDamage = null,
         bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Undead,
     )
     val xorn = Monster(
         19, 84, abilityScores(17, 10, 22, 11, 10, 11), 3, 4,
@@ -108,6 +113,7 @@ object SrdMonsters {
         damageResponse = immuneTo(DamageType.Poison),
         advantageDamage = null,
         bonusTactics = setOf(Tactic.Dash),
+        creatureType = Monster.CreatureType.Elemental,
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
@@ -124,5 +130,6 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Humanoid,
     )
 }

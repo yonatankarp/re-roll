@@ -583,6 +583,12 @@ classDiagram
         +feet: Int
         +option: Option
     }
+    class `TurnChoice.Study` {
+        <<data>>
+        +foe: ActorId
+        +option: Option
+        +skill: Skill
+    }
     class `TurnChoice.Use` {
         <<data>>
         +action: KnownAction.Id
@@ -718,6 +724,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Shove`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
+    `TurnChoice` <|.. `TurnChoice.Study`
     `TurnChoice` <|.. `TurnChoice.UseFeature`
     `TurnChoice` <|.. `TurnChoice.Use`
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step

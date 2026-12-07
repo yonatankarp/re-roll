@@ -32,7 +32,7 @@ class SearchChoiceTest {
         // Given
         val fight = theFighterFacing(aHiddenGoblin() to FAR)
         val expected = listOf(shortbowAt(GOBLIN), SECOND_WIND_OPTION, moveOption(30), dashOption(), DODGE_OPTION) +
-            SEARCH + DISENGAGE_OPTION + PASS
+            SEARCH + DISENGAGE_OPTION + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -85,7 +85,7 @@ class SearchChoiceTest {
         // Given
         val fight = theFighterFacing(aDyingCompanion(ALLY) to Square(5, 6), aHiddenGoblin() to FAR)
         val expected = listOf(shortbowAt(GOBLIN), SECOND_WIND_OPTION, moveOption(30), dashOption(), DODGE_OPTION) +
-            stabiliseOption(ALLY) + SEARCH + DISENGAGE_OPTION + PASS
+            stabiliseOption(ALLY) + SEARCH + DISENGAGE_OPTION + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -115,7 +115,7 @@ class SearchChoiceTest {
         // Given
         val fight = theFighterFacingThree(aHiddenGoblin(GOBLIN), aGoblin(GOBLIN_2), aGoblin(GOBLIN_3))
         val expected = listOf(GOBLIN, GOBLIN_2, GOBLIN_3).map(::shortbowAt) +
-            listOf(SECOND_WIND_OPTION, moveOption(30), dashOption(), DODGE_OPTION) + SEARCH + DISENGAGE_OPTION + PASS
+            listOf(SECOND_WIND_OPTION, moveOption(30), dashOption(), DODGE_OPTION) + SEARCH + DISENGAGE_OPTION + studyOption(GOBLIN) + studyOption(GOBLIN_2) + studyOption(GOBLIN_3) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -155,7 +155,7 @@ class SearchChoiceTest {
         // Given
         val fight = theFighterFacing(aHiddenGoblin(hp = 0) to FAR, aGoblin(GOBLIN_2) to Square(22, 22))
         val expected = listOf(shortbowAt(GOBLIN_2), SECOND_WIND_OPTION, moveOption(30), dashOption(), DODGE_OPTION) +
-            SEARCH + DISENGAGE_OPTION + PASS
+            SEARCH + DISENGAGE_OPTION + studyOption(GOBLIN_2) + PASS
 
         // When
         val actual = fight.offeredTurn()

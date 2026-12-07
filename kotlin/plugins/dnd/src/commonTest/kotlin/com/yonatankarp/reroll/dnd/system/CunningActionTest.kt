@@ -34,7 +34,7 @@ class CunningActionTest {
     @Test
     fun `a level one rogue has no bonus action tactics`() {
         // Given
-        val expected = listOf(SHOOT_THE_GOBLIN, moveOption(30), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, PASS)
+        val expected = listOf(SHOOT_THE_GOBLIN, moveOption(30), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS)
 
         // When
         val actual = aGoblinFar(aRogue()).offeredTurn()
@@ -48,7 +48,7 @@ class CunningActionTest {
         // Given
         val expected = listOf(
             SHOOT_THE_GOBLIN, moveOption(30), bonusDashOption(), BONUS_DISENGAGE_OPTION, dashOption(), DODGE_OPTION,
-            DISENGAGE_OPTION, PASS,
+            DISENGAGE_OPTION, studyOption(GOBLIN), PASS,
         )
 
         // When
@@ -64,7 +64,7 @@ class CunningActionTest {
         val blinded = given(Condition.Blinded, by = PLAYER)
         val expected = listOf(
             SHOOT_THE_GOBLIN, moveOption(30), bonusDashOption(), BONUS_DISENGAGE_OPTION, BONUS_HIDE_OPTION, dashOption(),
-            DODGE_OPTION, DISENGAGE_OPTION, HIDE_OPTION, PASS,
+            DODGE_OPTION, DISENGAGE_OPTION, HIDE_OPTION, studyOption(GOBLIN), PASS,
         )
 
         // When
@@ -77,7 +77,7 @@ class CunningActionTest {
     @Test
     fun `a rogue with its bonus action spent has no cunning action`() {
         // Given
-        val expected = listOf(SHOOT_THE_GOBLIN, moveOption(30), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, PASS)
+        val expected = listOf(SHOOT_THE_GOBLIN, moveOption(30), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS)
 
         // When
         val actual = aGoblinFar(aLevelTwoRogue(BONUS_ACTION_SPENT)).offeredTurn()
@@ -103,7 +103,7 @@ class CunningActionTest {
         // Given
         val grappled = aLevelTwoRogue(Actor.Budget.Whole, given(Condition.Grappled, by = GOBLIN))
         val expected = listOf(
-            SHOOT_THE_GOBLIN, BONUS_DISENGAGE_OPTION, DODGE_OPTION, escapeOption(GOBLIN, 9), DISENGAGE_OPTION, PASS,
+            SHOOT_THE_GOBLIN, BONUS_DISENGAGE_OPTION, DODGE_OPTION, escapeOption(GOBLIN, 9), DISENGAGE_OPTION, studyOption(GOBLIN), PASS,
         )
 
         // When
@@ -118,7 +118,7 @@ class CunningActionTest {
         // Given
         val disengaged = aLevelTwoRogue(Actor.Budget.Whole, tookThe(Tactic.Disengage, by = PLAYER))
         val expected = listOf(
-            SHOOT_THE_GOBLIN, moveOption(30), bonusDashOption(), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, PASS,
+            SHOOT_THE_GOBLIN, moveOption(30), bonusDashOption(), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS,
         )
 
         // When
@@ -147,7 +147,7 @@ class CunningActionTest {
         val fighter = aRogue(fighterPregenWith(CHAMPION, fighterLevels = 1, rogueLevels = 2).built())
         val expected = listOf(
             SHOOT_THE_GOBLIN, SECOND_WIND_OPTION, moveOption(30), bonusDashOption(), BONUS_DISENGAGE_OPTION,
-            dashOption(), DODGE_OPTION, DISENGAGE_OPTION, PASS,
+            dashOption(), DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS,
         )
 
         // When

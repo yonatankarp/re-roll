@@ -23,7 +23,7 @@ class GrappleChoiceTest {
     fun `a prone goblin is not offered to shove prone`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(effects = listOf(given(Condition.Prone, by = PLAYER))) to Square(5, 4))
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + grappleOption(GOBLIN) +
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grappleOption(GOBLIN) +
             shoveAwayOption(GOBLIN) + PASS
 
         // When
@@ -37,7 +37,7 @@ class GrappleChoiceTest {
     fun `a goblin the fighter holds is not offered to grapple again`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(effects = listOf(grappledBy(PLAYER))) to Square(5, 4))
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + shoveProneOption(GOBLIN) +
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + shoveProneOption(GOBLIN) +
             shoveAwayOption(GOBLIN) + PASS
 
         // When
@@ -51,7 +51,7 @@ class GrappleChoiceTest {
     fun `a goblin another holds may still be grappled`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(effects = listOf(grappledBy(ALLY))) to Square(5, 4))
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -64,7 +64,7 @@ class GrappleChoiceTest {
     fun `a goblin against the grid's edge cannot be shoved away`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 1), aGoblin() to Square(5, 0))
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, away = false) +
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN, away = false) +
             PASS
 
         // When
@@ -79,7 +79,7 @@ class GrappleChoiceTest {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 6), aGoblin() to Square(5, 4))
         val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt"), SECOND_WIND_OPTION, moveOption(30)) +
-            THE_PLAYERS_TACTICS + PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -93,7 +93,7 @@ class GrappleChoiceTest {
         // Given
         val held = thePlayer(SRD_FIGHTER, effects = listOf(grappledBy(GOBLIN), grappledBy(GOBLIN)))
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + DODGE_OPTION + escapeOption(GOBLIN, 9, "tactic:grapple") + DISENGAGE_OPTION +
+        val expected = AT_THE_GOBLIN + DODGE_OPTION + escapeOption(GOBLIN, 9, "tactic:grapple") + DISENGAGE_OPTION + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -112,7 +112,7 @@ class GrappleChoiceTest {
         val attacks = atBoth("weapon:srd52:item/longsword") + atBoth("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION +
             atBoth("unarmed-strike")
         val expected = attacks + DODGE_OPTION + escapeOption(GOBLIN, 9, "tactic:grapple") +
-            escapeOption(GOBLIN_2, 9, "tactic:grapple") + DISENGAGE_OPTION + grapplingAndShoving(GOBLIN) +
+            escapeOption(GOBLIN_2, 9, "tactic:grapple") + DISENGAGE_OPTION + studyOption(GOBLIN) + studyOption(GOBLIN_2) + grapplingAndShoving(GOBLIN) +
             grapplingAndShoving(GOBLIN_2) + PASS
 
         // When

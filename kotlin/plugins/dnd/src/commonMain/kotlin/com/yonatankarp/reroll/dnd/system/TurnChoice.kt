@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -68,6 +69,11 @@ sealed interface TurnChoice {
     /** Search for the foes that hid, with a Wisdom (Perception) check. */
     data object Search : TurnChoice {
         override val option = Option(Option.Id("tactic:search"), "Search for hidden foes (Perception)")
+    }
+
+    /** Study [foe] with a check of [skill], to learn what it is. */
+    data class Study(val foe: ActorId, val skill: Skill) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:study|${foe.value}"), "Study ${foe.value} (${skill.name})")
     }
 
     /** Distract [foe], so that the next attack against it has Advantage. */

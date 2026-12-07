@@ -56,7 +56,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         is TurnChoice.Cast -> castWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
-        is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple,
+        is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple,
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
         -> null
     }

@@ -10,6 +10,7 @@ classDiagram
         value Id(id: ContentId)
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
+        +creatureType: Monster.CreatureType
         +damageResponse: DamageResponse
         +initiative: Int
         +senses() Senses
@@ -20,5 +21,24 @@ classDiagram
         +attack: Attack
         +name: String
     }
+    class `Monster.CreatureType` {
+        <<enum>>
+        Aberration
+        Beast
+        Celestial
+        Construct
+        Dragon
+        Elemental
+        Fey
+        Fiend
+        Giant
+        Humanoid
+        Monstrosity
+        Ooze
+        Plant
+        Undead
+        +studiedWith: Skill
+    }
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.CreatureType` : creatureType
 ```

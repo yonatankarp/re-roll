@@ -55,6 +55,9 @@ class CharacterBuild private constructor(
             val feats: List<Feat> = feats.toList()
         }
 
+        /** The variant picked of a feature that has them, as Divine Order's Thaumaturge. */
+        class Variant(val variant: Feature.Variant) : Answer
+
         /** Weapons whose mastery property the character can use, named by their content. */
         class WeaponMastery(weapons: Set<ContentId>) : Answer {
             val weapons: Set<ContentId> = weapons.toSet()
@@ -124,6 +127,7 @@ class CharacterBuild private constructor(
                 is Answer.Skills -> answer.values
                 is Answer.Expertise -> answer.values
                 is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass, is Answer.WeaponMastery,
+                is Answer.Variant,
                 -> emptySet()
             }
         }
@@ -135,7 +139,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Expertise -> answer.values
                 is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
-                is Answer.WeaponMastery,
+                is Answer.WeaponMastery, is Answer.Variant,
                 -> emptySet()
             }
         }
@@ -147,7 +151,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.WeaponMastery -> answer.weapons
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass,
+                is Answer.Subclass, is Answer.Variant,
                 -> emptySet()
             }
         }
@@ -175,7 +179,8 @@ class CharacterBuild private constructor(
             is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
             is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip,
+            is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining,
+            is Passive.ArmorTraining,
             is Passive.Darkvision,
             -> 0
             Passive.ProficiencyToInitiative -> proficiency
@@ -188,7 +193,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Spells -> answer.spells
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass,
-                is Answer.WeaponMastery,
+                is Answer.WeaponMastery, is Answer.Variant,
                 ->
                     emptyList()
             }
@@ -198,14 +203,17 @@ class CharacterBuild private constructor(
     /** Each class taken, in the order first taken. */
     val classes: List<CharacterClass> = levels.map { it.characterClass }.distinctBy { it.id }
 
-    /** What every class of the character trains it with, together. */
-    internal val armorTraining: ArmorTraining = classes.map { it.armorTraining }.reduce { all, next -> all + next }
+    /** What every class of the character trains it with, and what its features do, together. */
+    internal val armorTraining: ArmorTraining
+        get() = (classes.map { it.armorTraining } + passives.filterIsInstance<Passive.ArmorTraining>().map {
+            ArmorTraining(it.types, shields = false)
+        }).reduce { all, next -> all + next }
 
     /** The species' speed in feet, 10 less in any of [armour] the character is too weak for, and never below 0. */
     fun speedIn(armour: List<Armor>): Int =
         maxOf(0, species.speed - if (armour.any { it.slows(abilities[Ability.Strength]) }) SLOWED else 0)
 
-    /** Whether any of [armour] is of a type no class of the character trains it with. */
+    /** Whether any of [armour] is of a type neither its classes nor its features train it with. */
     fun untrainedIn(armour: List<Armor>): Boolean = armour.any { !armorTraining.covers(it) }
 
     /**
@@ -241,12 +249,22 @@ class CharacterBuild private constructor(
                     is Answer.Feats -> answer.feats.mapNotNull { it.grant }
                     is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(characterClass.id))
                     is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells,
-                    is Answer.WeaponMastery,
+                    is Answer.WeaponMastery, is Answer.Variant,
                     -> emptyList()
                 }
             }
         }).distinctBy { it.id }
-        passives = features.flatMap { it.passives }
+        val picked = levels.flatMap { entry ->
+            entry.answers.mapNotNull { answer ->
+                when (answer) {
+                    is Answer.Variant -> answer.variant
+                    is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
+                    is Answer.Subclass, is Answer.WeaponMastery,
+                    -> null
+                }
+            }
+        }
+        passives = features.flatMap { it.passivesWith(picked) }
     }
 
     companion object {
@@ -297,6 +315,7 @@ private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, 
             is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
             is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
             is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
+            is CharacterBuild.Answer.Variant,
             -> null
         }
     }

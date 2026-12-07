@@ -51,6 +51,9 @@ val HIDE_OPTION = Option(Option.Id("tactic:hide"), "Hide (Stealth, DC 15)")
 
 val BONUS_HIDE_OPTION = Option(Option.Id("tactic:bonus-hide"), "Hide as a Bonus Action (Stealth, DC 15)")
 
+/** Study [foe] with a check of [skill], Arcana for a goblin. */
+fun studyOption(foe: ActorId, skill: String = "Arcana") = Option(Option.Id("tactic:study|${foe.value}"), "Study ${foe.value} ($skill)")
+
 /** Distract [foe] for the next attack against it. */
 fun helpAttackOption(foe: ActorId) = Option(Option.Id("tactic:help|${foe.value}"), "Help an ally attack ${foe.value}")
 
@@ -103,6 +106,7 @@ private fun aGoblinWarriorWho(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = bonusTactics,
+    creatureType = Monster.CreatureType.Fey,
 )
 
 private val SCIMITAR_AND_SHORTBOW = listOf(
@@ -123,6 +127,7 @@ private fun aBiter(spit: Int = 5) = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
+    creatureType = Monster.CreatureType.Fey,
 )
 
 /** Goblin warriors made up to take other tactics, move slower, or fight otherwise, under their test ids. */

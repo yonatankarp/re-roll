@@ -32,7 +32,7 @@ class StandUpTest {
     fun `a prone fighter is offered to stand up for half its speed first among its tactics`() {
         // Given
         val fight = aProneFighterBesideAGoblin()
-        val expected = AT_THE_GOBLIN + moveOption(30) + standUpOption(15) + THE_PLAYERS_TACTICS +
+        val expected = AT_THE_GOBLIN + moveOption(30) + standUpOption(15) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -46,7 +46,7 @@ class StandUpTest {
     fun `a prone fighter with just half its speed left may still stand up`() {
         // Given
         val fight = aProneFighterBesideAGoblin(moved = 15)
-        val expected = AT_THE_GOBLIN + moveOption(15) + standUpOption(15) + THE_PLAYERS_TACTICS +
+        val expected = AT_THE_GOBLIN + moveOption(15) + standUpOption(15) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -60,7 +60,7 @@ class StandUpTest {
     fun `a prone fighter with less than half its speed left may not stand up`() {
         // Given
         val fight = aProneFighterBesideAGoblin(moved = 16)
-        val expected = AT_THE_GOBLIN + moveOption(14) + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + moveOption(14) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -73,7 +73,7 @@ class StandUpTest {
     fun `a prone fighter held in place may not stand up`() {
         // Given
         val fight = anArena(aProneFighter(Condition.Grappled) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + DODGE_OPTION + escapeOption(GOBLIN, 9) + DISENGAGE_OPTION +
+        val expected = AT_THE_GOBLIN + DODGE_OPTION + escapeOption(GOBLIN, 9) + DISENGAGE_OPTION + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) +
             PASS
 
@@ -88,7 +88,7 @@ class StandUpTest {
     fun `a prone fighter with no square may stand up whatever it has left`() {
         // Given
         val fight = anArena(aProneFighter() to Square(5, 5), aGoblin() to Square(5, 4)).withoutSquare(PLAYER)
-        val expected = AT_THE_GOBLIN + standUpOption(15) + THE_PLAYERS_TACTICS +
+        val expected = AT_THE_GOBLIN + standUpOption(15) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN, away = false) + PASS
 
         // When

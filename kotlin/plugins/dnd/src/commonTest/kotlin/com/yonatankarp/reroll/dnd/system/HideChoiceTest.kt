@@ -42,7 +42,7 @@ class HideChoiceTest {
     fun `the fighter beside a blinded goblin may hide, after disengaging`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aBlindedGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + HIDE_OPTION +
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + HIDE_OPTION + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -71,7 +71,7 @@ class HideChoiceTest {
         val half = terrainOf(List(30) { ".".repeat(30) }.marked('h', Square(3, 2)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = half)
         val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN, "unhurt"), SECOND_WIND_OPTION, moveOption(30)) +
-            THE_PLAYERS_TACTICS + PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -86,7 +86,7 @@ class HideChoiceTest {
         val fight = anArena(
             thePlayer(SRD_FIGHTER) to Square(1, 2), aGoblin() to Square(5, 2), terrain = A_WALL_DOWN_COLUMN_3,
         )
-        val expected = listOf(SECOND_WIND_OPTION, moveOption(30)) + THE_PLAYERS_TACTICS + HIDE_OPTION + PASS
+        val expected = listOf(SECOND_WIND_OPTION, moveOption(30)) + THE_PLAYERS_TACTICS + HIDE_OPTION + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -103,7 +103,7 @@ class HideChoiceTest {
             terrain = A_WALL_DOWN_COLUMN_3,
         )
         val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt"), SECOND_WIND_OPTION, moveOption(30)) +
-            THE_PLAYERS_TACTICS + PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -119,7 +119,7 @@ class HideChoiceTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), aBlindedGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(9, 9),
         )
         val expected = AT_THE_GOBLIN.take(2) + attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt") +
-            AT_THE_GOBLIN.drop(2) + moveOption(30) + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
+            AT_THE_GOBLIN.drop(2) + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -132,7 +132,7 @@ class HideChoiceTest {
     fun `the fighter already hidden may not hide again`() {
         // Given
         val fight = anArena(theFighterHidden() to Square(5, 5), aBlindedGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -145,7 +145,7 @@ class HideChoiceTest {
     fun `the fighter with no square may not hide from a goblin with one`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4)).withoutSquare(PLAYER)
-        val expected = AT_THE_GOBLIN + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, away = false) + PASS
+        val expected = AT_THE_GOBLIN + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN, away = false) + PASS
 
         // When
         val actual = fight.offeredTurn()
@@ -214,7 +214,7 @@ class HideChoiceTest {
     fun `the fighter seen by the first of three goblins, the others blinded, may not hide`() {
         // Given
         val fight = theFighterAmong(aGoblin(), aBlindedGoblin(GOBLIN_2), aBlindedGoblin(GOBLIN_3))
-        val expected = AT_THREE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS +
+        val expected = AT_THREE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + studyOption(GOBLIN_3) +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + grapplingAndShoving(GOBLIN_3) + PASS
 
         // When
@@ -228,7 +228,7 @@ class HideChoiceTest {
     fun `the fighter seen by the second of three goblins, the others blinded, may not hide`() {
         // Given
         val fight = theFighterAmong(aBlindedGoblin(), aGoblin(GOBLIN_2), aBlindedGoblin(GOBLIN_3))
-        val expected = AT_THREE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS +
+        val expected = AT_THREE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + studyOption(GOBLIN_3) +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + grapplingAndShoving(GOBLIN_3) + PASS
 
         // When
@@ -242,7 +242,7 @@ class HideChoiceTest {
     fun `the fighter seen by the third of three goblins, the others blinded, may not hide`() {
         // Given
         val fight = theFighterAmong(aBlindedGoblin(), aBlindedGoblin(GOBLIN_2), aGoblin(GOBLIN_3))
-        val expected = AT_THREE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS +
+        val expected = AT_THREE_GOBLINS + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + studyOption(GOBLIN_3) +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + grapplingAndShoving(GOBLIN_3) + PASS
 
         // When

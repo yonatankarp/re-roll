@@ -32,7 +32,7 @@ class AttackChoiceTest {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY) + SECOND_WIND_OPTION + atTheGoblin(UNARMED_KEY) + MOVE +
-            THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN) + PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -45,7 +45,7 @@ class AttackChoiceTest {
     fun `the fighter 30 feet from a goblin may only shoot it`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 10), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(SHORTBOW_KEY) + SECOND_WIND_OPTION + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin(SHORTBOW_KEY) + SECOND_WIND_OPTION + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -63,7 +63,7 @@ class AttackChoiceTest {
         )
         val expected = atTheGoblin("weapon:srd52:item/shortsword") +
             listOf(GOBLIN, GOBLIN_2, GOBLIN_3).map { attackOption(SHORTBOW_KEY, it, "unhurt") } +
-            atTheGoblin(UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
+            atTheGoblin(UNARMED_KEY) + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + studyOption(GOBLIN_3) + grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
         val actual = fight.offered()
@@ -79,7 +79,7 @@ class AttackChoiceTest {
         val expected = atTheGoblin(
             "weapon:srd52:item/dagger", "throw:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
             "spell:srd52:spell/ray-of-frost",
-        ) + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
+        ) + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
         val actual = fight.offered()
@@ -92,7 +92,7 @@ class AttackChoiceTest {
     fun `90 feet off, fire bolt and magic missile reach the goblin and ray of frost does not`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 22), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(SHORTBOW_KEY, "spell:srd52:spell/fire-bolt") + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin(SHORTBOW_KEY, "spell:srd52:spell/fire-bolt") + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -107,7 +107,7 @@ class AttackChoiceTest {
         val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) +
             castAt(SACRED_FLAME_KEY, GOBLIN, "unhurt") + blessOffer() + castAt(CURE_WOUNDS_KEY, PLAYER, "10 HP") +
-            castAt(HEALING_WORD_KEY, PLAYER, "10 HP") + atTheGoblin("spell:srd52:spell/guiding-bolt") + MOVE + THE_PLAYERS_TACTICS +
+            castAt(HEALING_WORD_KEY, PLAYER, "10 HP") + atTheGoblin("spell:srd52:spell/guiding-bolt") + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN, dc = 11) + PASS
 
         // When
@@ -241,7 +241,7 @@ class AttackChoiceTest {
         val fight = anArena(grappled to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY) + SECOND_WIND_OPTION + atTheGoblin(UNARMED_KEY) +
             DODGE_OPTION + escapeOption(GOBLIN, 9) +
-            DISENGAGE_OPTION + grapplingAndShoving(GOBLIN) + PASS
+            DISENGAGE_OPTION + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()
@@ -260,7 +260,7 @@ class AttackChoiceTest {
         val looks = listOf(GOBLIN to "wounded", GOBLIN_2 to "bloodied", GOBLIN_3 to "bloodied")
         fun atEach(key: String) = looks.map { (goblin, note) -> attackOption(key, goblin, note) }
         val expected = atEach(LONGSWORD_KEY) + atEach(SHORTBOW_KEY) + SECOND_WIND_OPTION + atEach(UNARMED_KEY) + MOVE +
-            THE_PLAYERS_TACTICS +
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + studyOption(GOBLIN_3) +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + grapplingAndShoving(GOBLIN_3) + PASS
 
         // When

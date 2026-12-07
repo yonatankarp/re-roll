@@ -9,11 +9,34 @@ import kotlin.jvm.JvmInline
 
 /**
  * A class's, species' or feat's feature, as far as the rules read it: its [name], what it does all the time, the
- * [uses] it counts, if any, and what using it on a turn does, if it can be used. A character has a feature once,
- * however many times it is granted.
+ * [uses] it counts, if any, what using it on a turn does, if it can be used, and the [variants] a character picks one
+ * of, as Divine Order's Protector or Thaumaturge. A character has a feature once, however many times it is granted.
  */
-class Feature(val id: Id, val name: String, passives: List<Passive>, val uses: Uses?, val activation: Activation?) {
+class Feature(
+    val id: Id,
+    val name: String,
+    passives: List<Passive>,
+    val uses: Uses?,
+    val activation: Activation?,
+    variants: List<Variant> = emptyList(),
+) {
     val passives: List<Passive> = passives.toList()
+
+    val variants: List<Variant> = variants.toList()
+
+    /**
+     * What the feature does all the time with the variants [picked] among its own joined in, or with none of its own
+     * picked, its first: its own passives, then each variant's in the order the feature lists them.
+     */
+    fun passivesWith(picked: Collection<Variant>): List<Passive> {
+        val chosen = variants.filter { it in picked }.ifEmpty { variants.take(1) }
+        return passives + chosen.flatMap { it.passives }
+    }
+
+    /** One of the ways a feature can be taken, as Divine Order's Thaumaturge: what it does all the time. */
+    class Variant(passives: List<Passive>) {
+        val passives: List<Passive> = passives.toList()
+    }
 
     @JvmInline
     value class Id(private val id: ContentId) {

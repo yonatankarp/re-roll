@@ -15,7 +15,9 @@ classDiagram
         +id: Feature.Id
         +name: String
         +passives: List#lt;Passive#gt;
+        +passivesWith(picked: Collection#lt;Feature.Variant#gt;) List#lt;Passive#gt;
         +uses: Feature.Uses?
+        +variants: List#lt;Feature.Variant#gt;
     }
     class `Feature.Activation` {
         +cost: Feature.Activation.Cost
@@ -48,6 +50,9 @@ classDiagram
         One
         All
     }
+    class `Feature.Variant` {
+        +passives: List#lt;Passive#gt;
+    }
     class `Passive` {
         <<sealed interface>>
     }
@@ -59,8 +64,15 @@ classDiagram
         <<data>>
         +bonus: Int
     }
+    class `Passive.ArmorTraining` {
+        +types: Set#lt;Armor.Type#gt;
+    }
     class `Passive.BonusTactics` {
         +tactics: Set#lt;Tactic#gt;
+    }
+    class `Passive.CheckBonus` {
+        +bonus: Formula
+        +skill: Skill
     }
     class `Passive.ClimbSpeed` {
         <<data object>>
@@ -81,6 +93,9 @@ classDiagram
         +rest: Rest
     }
     class `Passive.JumpsByDexterity` {
+        <<data object>>
+    }
+    class `Passive.MartialTraining` {
         <<data object>>
     }
     class `Passive.PotentCantrip` {
@@ -118,13 +133,16 @@ classDiagram
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
+    `Passive` <|.. `Passive.ArmorTraining`
     `Passive` <|.. `Passive.BonusTactics`
+    `Passive` <|.. `Passive.CheckBonus`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
+    `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
@@ -137,8 +155,10 @@ classDiagram
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
     `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
     `Feature.Uses` --> `Pool` : pool
+    `Feature.Variant` --> `Passive` : passives
     `Feature` *-- `Feature.Activation` : activation
     `Feature` *-- `Feature.Uses` : uses
+    `Feature` *-- `Feature.Variant` : variants
     `Feature` --> `Passive` : passives
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.SlotRecovery` --> `Pool` : pool

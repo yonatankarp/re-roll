@@ -25,7 +25,7 @@ class TacticChoiceTest {
         // Given
         val restrained = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Restrained, by = GOBLIN)))
         val fight = anArena(restrained to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + DODGE_OPTION + DISENGAGE_OPTION + grapplingAndShoving(GOBLIN) + PASS
+        val expected = AT_THE_GOBLIN + DODGE_OPTION + DISENGAGE_OPTION + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN) + PASS
 
         // When
         val actual = fight.offeredTurn()

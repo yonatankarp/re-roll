@@ -63,7 +63,8 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                 Passive.TwoWeaponFighting,
                 is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
                 is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-                is Passive.SlotRecovery, Passive.PotentCantrip,
+                is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining,
+                is Passive.ArmorTraining,
                 is Passive.Darkvision,
                 -> 0
             }
@@ -71,7 +72,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         worn + inArmor
     }
 
-    /** Whether any armour worn is of a type no class of the character trains it with. */
+    /** Whether any armour worn is of a type neither its classes nor its features train it with. */
     val untrainedArmor: Boolean = build.untrainedIn(armour)
 
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
@@ -93,7 +94,8 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
             }
         }.distinctBy { it.id }
         for (item in wielded) {
-            val proficient = build.classes.any { it.weaponTraining.covers(item.weapon) }
+            val proficient = Passive.MartialTraining in build.passives ||
+                build.classes.any { it.weaponTraining.covers(item.weapon) }
             val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null)
             add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing), KnownAction.Cost.Action))
             item.weapon.thrown(build.abilities, proficient)?.let {

@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
+import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
@@ -112,9 +113,11 @@ val ROGUE = characterClass(
     ),
     scaling = ROGUE_SCALING,
 )
+/** The Cleric, granting Divine Order at level 1. Spellcasting and the subclass feature play nothing. */
 val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),
     armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
+    grants = mapOf(Level.of(1) to listOf(DIVINE_ORDER)),
 )
 /** The Wizard, granting Arcane Recovery at level 1. Ritual Adept, Scholar and the subclass feature play nothing yet. */
 val WIZARD = characterClass(

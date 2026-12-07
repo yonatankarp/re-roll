@@ -18,6 +18,7 @@ fun aBeast(multiattack: Int, vararg attacks: String, text: String?) = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
+    creatureType = Monster.CreatureType.Beast,
 )
 
 /** The printed action at [place], the first being 0. */

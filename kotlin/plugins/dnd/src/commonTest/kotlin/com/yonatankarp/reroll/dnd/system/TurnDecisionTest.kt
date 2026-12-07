@@ -26,7 +26,7 @@ class TurnDecisionTest {
         val strike = attackOption("unarmed-strike", GOBLIN, "unhurt")
         val expected = Question(
             "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).",
-            listOf(SECOND_WIND_OPTION, strike) + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, away = false) + PASS,
+            listOf(SECOND_WIND_OPTION, strike) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + grapplingAndShoving(GOBLIN, away = false) + PASS,
         )
 
         // When

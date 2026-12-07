@@ -46,7 +46,7 @@ class SteadyAimTest {
         // Given
         val expected = listOf(
             SHOOT_THE_GOBLIN, STEADY_AIM_OPTION, moveOption(30), bonusDashOption(), BONUS_DISENGAGE_OPTION, dashOption(),
-            DODGE_OPTION, DISENGAGE_OPTION, PASS,
+            DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS,
         )
 
         // When
@@ -123,7 +123,7 @@ class SteadyAimTest {
     @Test
     fun `an aimed rogue may neither move nor dash`() {
         // Given
-        val expected = listOf(SHOOT_THE_GOBLIN, DODGE_OPTION, DISENGAGE_OPTION, PASS)
+        val expected = listOf(SHOOT_THE_GOBLIN, DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS)
 
         // When
         val actual = aGoblinFarFromTheRogue().aimed().offeredTurn()
@@ -136,7 +136,7 @@ class SteadyAimTest {
     fun `a prone rogue that aimed may not stand up`() {
         // Given
         val prone = aGoblinFarFromTheRogue(Actor.Budget.Whole, given(Condition.Prone, by = GOBLIN))
-        val expected = listOf(SHOOT_THE_GOBLIN, DODGE_OPTION, DISENGAGE_OPTION, PASS)
+        val expected = listOf(SHOOT_THE_GOBLIN, DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS)
 
         // When
         val actual = prone.aimed().offeredTurn()
@@ -168,7 +168,7 @@ class SteadyAimTest {
         // Given
         val aimed = aGoblinFarFromTheRogue().aimed()
         val shot = aimed.after(attacked(aimed, PLAYER, SHORTBOW, GOBLIN, 4, 12).events)
-        val expected = listOf(SHOOT_THE_GOBLIN, moveOption(30), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, PASS)
+        val expected = listOf(SHOOT_THE_GOBLIN, moveOption(30), dashOption(), DODGE_OPTION, DISENGAGE_OPTION, studyOption(GOBLIN), PASS)
 
         // When
         val actual = shot.offeredTurn()

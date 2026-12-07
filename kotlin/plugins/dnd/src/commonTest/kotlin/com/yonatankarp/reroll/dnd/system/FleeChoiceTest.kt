@@ -31,7 +31,7 @@ class FleeChoiceTest {
     fun `the fighter beside a goblin may flee for one opportunity attack, before ending its turn`() {
         // Given
         val fight = theFighterBeside(aGoblin())
-        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS +
+        val expected = AT_THE_GOBLIN + moveOption(30) + THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + fleeOption(1) + PASS
 
         // When

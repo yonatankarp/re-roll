@@ -134,6 +134,7 @@ private fun aGoblinWarriorWith(
     damageResponse = defences,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
+    creatureType = Monster.CreatureType.Fey,
 )
 
 private val A_SCIMITAR = action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing))

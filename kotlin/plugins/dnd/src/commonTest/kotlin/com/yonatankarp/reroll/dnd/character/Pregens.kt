@@ -24,7 +24,9 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
+import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
@@ -123,22 +125,25 @@ fun thiefPregen() = buildOf(
 
 /**
  * The cleric pregen up to level 5, knowing the [cantrips] (Sacred Flame) and the [levelled] spells at level 1 (Bless,
- * Cure Wounds, Healing Word and [attack] for its levelled spell attack); its other cantrips, which don't play yet, are
- * left out, and its later levels answer nothing.
+ * Cure Wounds, Healing Word and [attack] for its levelled spell attack), and answering [order] (Thaumaturge) to Divine
+ * Order, with a base Wisdom of [wisdom] (15) before the background's +2; its other cantrips, Thaumaturge's Spare the
+ * Dying among them, which don't play, are left out, and its later levels answer nothing.
  */
 fun clericPregen(
     count: Int,
     attack: Spell = GUIDING_BOLT,
     levelled: List<Spell> = listOf(BLESS, CURE_WOUNDS, HEALING_WORD, attack),
     cantrips: List<Spell> = listOf(SACRED_FLAME),
+    order: Feature.Variant = THAUMATURGE,
+    wisdom: Int = 15,
 ) = buildOf(
-    abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
+    abilityScores(13, 10, 14, 8, wisdom, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
         count,
         listOf(
             level(
                 CLERIC, skills(Medicine, Persuasion), spells(*cantrips.toTypedArray()), spells(*levelled.toTypedArray()),
-                skills(Perception),
+                variant(order), skills(Perception),
                 feats(ALERT),
             ),
             level(CLERIC),

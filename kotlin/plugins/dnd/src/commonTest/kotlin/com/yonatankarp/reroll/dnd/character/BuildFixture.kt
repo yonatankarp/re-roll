@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Answer
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
@@ -20,6 +21,8 @@ fun feats(vararg values: Feat) = Answer.Feats(values.toList())
 fun spells(vararg values: Spell) = Answer.Spells(values.toList())
 
 fun subclass(value: Subclass) = Answer.Subclass(value)
+
+fun variant(value: Feature.Variant) = Answer.Variant(value)
 
 /** The weapons mastered, by the names of their SRD items. */
 fun weaponMastery(vararg items: String) = Answer.WeaponMastery(items.map(::srdItem).toSet())

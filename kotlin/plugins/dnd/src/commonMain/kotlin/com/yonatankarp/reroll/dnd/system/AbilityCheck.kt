@@ -69,7 +69,8 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
             is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
             Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip,
+            is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining,
+            is Passive.ArmorTraining,
             is Passive.Darkvision,
             -> null
         }
@@ -94,24 +95,40 @@ internal fun DndState.checkedInAFight(actor: Actor, check: DndCheck, rulebook: R
 }
 
 /**
- * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier and proficiency bonus
- * with a skill it has (twice it with expertise), a monster's ability modifier, and 2 less for each level of Exhaustion.
+ * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
+ * a skill it has (twice it with expertise) and its features' bonuses, a monster's ability modifier, and 2 less for each
+ * level of Exhaustion.
  */
 internal fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
     val build = build
-    val bonus = if (build != null) checkBonus(build, ability, skill) else statBlock(rulebook).stats().abilities[ability].modifier
+    val bonus = if (build != null) checkBonus(build, ability, skill, rulebook) else statBlock(rulebook).stats().abilities[ability].modifier
     return bonus - EXHAUSTION_PENALTY * exhaustion.levels
 }
 
-/** The ability's modifier, and the proficiency bonus with a skill the character has (twice it with expertise). */
-private fun checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?): Int {
+/**
+ * The ability's modifier, the proficiency bonus with a skill the character has (twice it with expertise), and what its
+ * features add to checks with the skill, as Thaumaturge's Wisdom modifier to Arcana.
+ */
+private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
     val proficient = skill != null && skill in build.skills
     val proficiency = when {
         !proficient -> 0
         skill in build.expertise -> 2 * build.proficiency
         else -> build.proficiency
     }
-    return build.abilities[ability].modifier + proficiency
+    val added = build.passives.sumOf { passive ->
+        when (passive) {
+            is Passive.CheckBonus -> if (passive.skill == skill) passive.bonus.evaluate(numbers(rulebook)) else 0
+            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+            is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
+            Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+            is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
+            is Passive.SlotRecovery, Passive.PotentCantrip, Passive.MartialTraining, is Passive.ArmorTraining,
+            is Passive.Darkvision,
+            -> 0
+        }
+    }
+    return build.abilities[ability].modifier + proficiency + added
 }
 
 private const val EXHAUSTION_PENALTY = 2

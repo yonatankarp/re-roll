@@ -24,7 +24,8 @@ private fun theFighterBeside(vararg allies: Actor) = anArena(
 
 /** The tactics offered when the dying ally is [dying] and the others, standing, are [standing]. */
 private fun stabilisingThenHelping(dying: Option, vararg standing: Option) =
-    listOf(SHOOTING_THE_FAR_GOBLIN, SECOND_WIND_OPTION, MOVE, dashOption(), DODGE_OPTION, dying, DISENGAGE_OPTION) + standing + PASS
+    listOf(SHOOTING_THE_FAR_GOBLIN, SECOND_WIND_OPTION, MOVE, dashOption(), DODGE_OPTION, dying, DISENGAGE_OPTION, studyOption(GOBLIN)) +
+        standing + PASS
 
 class HelpAmongAlliesTest {
     @Test
@@ -73,7 +74,7 @@ class HelpAmongAlliesTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly(hp = 0) to Square(15, 16), anAlly(ALLY_2, hp = 0) to Square(16, 16),
             anAlly(ALLY_3) to Square(20, 20), aGoblin() to Square(5, 4),
         )
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) +
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + helpAttackOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -90,7 +91,7 @@ class HelpAmongAlliesTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(20, 20), anAlly(ALLY_2, hp = 0) to Square(15, 16),
             anAlly(ALLY_3, hp = 0) to Square(16, 16), aGoblin() to Square(5, 4),
         )
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + helpAttackOption(GOBLIN) +
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + helpAttackOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When

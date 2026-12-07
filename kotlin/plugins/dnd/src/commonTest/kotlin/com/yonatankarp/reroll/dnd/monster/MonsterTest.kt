@@ -20,6 +20,7 @@ class MonsterTest {
         armorClass, hp, abilityScores(dexterity = dexterity, constitution = constitution), proficiency, 1, emptyList(),
         null, initiative = 0, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null,
         bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Humanoid,
     )
 
     @Test
@@ -126,6 +127,7 @@ class MonsterTest {
             10, 4, abilityScores(), 2, 1, actions, null, initiative = 0, speed = 30,
             damageResponse = DamageResponse.None, advantageDamage = null,
             bonusTactics = emptySet(),
+            creatureType = Monster.CreatureType.Humanoid,
         )
         actions += action("Fire", 9, 5, printed("1d6", null, DamageType.Fire))
         val expected = listOf(place(0))

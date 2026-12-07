@@ -78,6 +78,7 @@ val IRONCLAD = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = emptySet(),
+    creatureType = Monster.CreatureType.Fey,
 )
 
 /**
@@ -97,6 +98,7 @@ private fun aGoblinWarriorWith(
     damageResponse = response,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = emptySet(),
+    creatureType = Monster.CreatureType.Fey,
 )
 
 fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))

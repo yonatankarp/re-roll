@@ -50,7 +50,8 @@ class MovingTurnTest {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:ab0", PLAYER, "Round 1: player's turn (12 HP).",
-            SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + moveOption(30) + THE_PLAYERS_TACTICS + PASS,
+            SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + moveOption(30) + THE_PLAYERS_TACTICS +
+                studyOption(ROADSIDE_GOBLIN_1) + studyOption(ROADSIDE_GOBLIN_2) + PASS,
         )
 
         // When
@@ -64,7 +65,8 @@ class MovingTurnTest {
     fun `a creature held in place is offered no move`() {
         // Given
         val grappled = aRoadsideFight().withPlayer { it.copy(effects = listOf(conditioned(Condition.Grappled))) }
-        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + DODGE_OPTION + escapeOption(PLAYER, 13) + DISENGAGE_OPTION + PASS
+        val expected = SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + DODGE_OPTION + escapeOption(PLAYER, 13) +
+            DISENGAGE_OPTION + studyOption(ROADSIDE_GOBLIN_1) + studyOption(ROADSIDE_GOBLIN_2) + PASS
 
         // When
         val actual = grappled.turn().options
@@ -124,7 +126,8 @@ class MovingTurnTest {
         // Given
         val expected = Question(
             "dnd5.5e:turn:player:1:ab15", PLAYER, "Round 1: player's turn (12 HP).",
-            SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + moveOption(15) + THE_PLAYERS_TACTICS + PASS,
+            SHOOTING_THE_ROADSIDE_GOBLINS + SECOND_WIND_OPTION + moveOption(15) + THE_PLAYERS_TACTICS +
+                studyOption(ROADSIDE_GOBLIN_1) + studyOption(ROADSIDE_GOBLIN_2) + PASS,
         )
 
         // When
@@ -153,7 +156,7 @@ class MovingTurnTest {
         fun atBoth(key: String) = goblins.map { attackOption(key, it, "unhurt") }
         val attacks = atBoth("weapon:srd52:item/longsword") + atBoth("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION +
             atBoth("unarmed-strike")
-        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + THE_PLAYERS_TACTICS +
+        val expected = "dnd5.5e:turn:player:1:ab30" to attacks + THE_PLAYERS_TACTICS + studyOption(ROADSIDE_GOBLIN_1) + studyOption(ROADSIDE_GOBLIN_2) +
             grapplingAndShoving(ROADSIDE_GOBLIN_1) + grapplingAndShoving(ROADSIDE_GOBLIN_2) + PASS
 
         // When
@@ -221,7 +224,8 @@ class MovingTurnTest {
         val weighedDown = aRunAs(SRD_WIZARD).fighting(ROADSIDE_FIGHT, "start-0").withPlayer {
             it.copy(inventory = Actor.Inventory(listOf(srdItem("chain-mail")), emptyList()))
         }
-        val expected = listOf(moveOption(20), dashOption(20), DODGE_OPTION, DISENGAGE_OPTION, PASS)
+        val expected = listOf(moveOption(20), dashOption(20), DODGE_OPTION, DISENGAGE_OPTION) +
+            studyOption(ROADSIDE_GOBLIN_1) + studyOption(ROADSIDE_GOBLIN_2) + PASS
 
         // When
         val actual = weighedDown.turn().options

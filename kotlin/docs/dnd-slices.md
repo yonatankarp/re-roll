@@ -3482,6 +3482,58 @@ Owed by later slices (from D24d):
 - D25: the subclass answer as a level-up choice; Memorize Spell at level 5. D44: Sculpt Spells (`sculptor`) and the
   Evoker's later features.
 
+Deviations (D24c as built, the cleric through level 3, in worktree re-roll-dnd-d13; part 1, Divine Order and Study;
+oracle `oracle-dnd-d24c.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24c.py`,
+outputs `mutate-dnd-d24c-1.out` to `-3.out`):
+- What srd52 grants the cleric at levels 1 to 3: Spellcasting (no passive; slots since D9b) and Divine Order at 1,
+  Channel Divinity at 2 (its `cleric-channel-divinity` uses, the `channelDivinity` and `divineSpark` scaling, and five
+  activations: Divine Spark's heal, its Radiant and Necrotic save damage, and Turn Undead), the Cleric Subclass feature
+  at 3 (nothing), and the Life Domain's Disciple of Life (`spellHealing`), Life Domain Spells (Aid, Bless, Cure Wounds,
+  Lesser Restoration always prepared) and Preserve Life (a Channel Divinity activation). Part 1 plays Divine Order; the
+  test fixtures' Cleric grants it at level 1 and `clericPregen` answers Thaumaturge, as the pregen does (`order`
+  overrides it, and a base `wisdom` parameter sets the score).
+- Built: `Feature.Variant` (its passives), `Feature.variants` and `passivesWith(picked)`; `CharacterBuild.Answer.Variant`;
+  passives `CheckBonus(skill, bonus)`, `MartialTraining` and `ArmorTraining(types)`; `Monster.creatureType`
+  (`Monster.CreatureType`, the fourteen types, each with the skill a Study of it checks); `TurnChoice.Study(foe, skill)`
+  (option `tactic:study|<foe>`, label `Study <foe> (<Skill>)`); `system/Studying.kt`.
+- Divine Order (owed by D9a and D13, and the other Mac's review item 3): a feature with variants does what its own
+  passives do, then each variant answered for it in the order the feature lists them, or its first when none is (TS
+  `pickedVariants`), so a cleric answering nothing is a Protector. Protector trains with Heavy armour (joined to the
+  classes' training, so chain mail no longer hampers) and every weapon (TS `trainedWith` with no flags: a longsword at
+  +3 for the pregen's scores, not +1). Thaumaturge adds the Wisdom modifier, at least 1, to Arcana and Religion checks,
+  read wherever a character's check bonus is (scene checks, a fight's checks, Study): on a natural 8 against DC 12 the
+  cleric pregen now makes Religion 12, a success, and Arcana 10, as TS; Wisdom 10 and 8 still add 1. D13's deviation
+  for it is closed.
+- Thaumaturge's extra cantrip: the pregen answers Spare the Dying, but TS never offers it as an action (its `stabilize`
+  effect is not one `doesSomething` counts, so the spell never reaches the actions), so it plays nothing there either.
+  A cantrip choice is a plain `Answer.Spells`; nothing counts cantrips, and the fixture leaves Spare the Dying out as it
+  does Guidance and Light.
+- Study (left unplaced by D27): offered to the player with its action, after Hide and before Help, at each foe still
+  standing that its side knows of (fog's `knownBy`), in the fight's order, hidden foes included; the skill is the foe's
+  stat block's creature type's (Arcana for the goblin warrior, a Fey; Nature for beasts, oozes and plants; Religion for
+  celestials, fiends and undead; History for giants and humanoids). Taking it spends the action, then one check of that
+  skill against DC 15 (`checkedInAFight`: Poisoned gives Disadvantage, and a Help's Advantage is spent after the roll),
+  then `CheckCombatEnd` and `AfterAction`. A hidden studier stays hidden. What is learned changes nothing the rules read,
+  so only the roll is reported (TS's label carries the lore for the screen).
+- Deliberate differences and choices:
+  - TS offers Study to every creature; Kotlin offers it to the player alone, as it does Disengage, Hide and Help (the
+    policies never take it, so no replay moves).
+  - A character on the foes' side would be studied with History (TS: a species' Humanoid type); Kotlin's foes are
+    monsters (a foe's looks already read its stat block), so the skill comes from the stat block only.
+  - Not played, as no modelled content has them: Bonus Action Study, Sharp Eye's Advantage, seeing through a disguise
+    (Investigation), studying an illusion or a phantasm, and reactions to a Study.
+- Earlier slices' tests changed: every player's turn-option list with a foe standing now holds its Study options where
+  TS lists them, 73 tests in `AttackChoiceTest`, `AttackTargetsTest`, `CunningActionTest`, `FleeChoiceTest`,
+  `GrappleChoiceTest`, `HelpAmongAlliesTest`, `HelpChoiceTest`, `HideChoiceTest`, `MovingTurnTest`, `SearchChoiceTest`,
+  `StandUpTest`, `SteadyAimTest`, `TacticChoiceTest` and `TurnDecisionTest` (`studyOption` in `TacticFixture`); every
+  stat block made in tests names its creature type (the srd52 one, Fey for the made-up goblins). The shipped and policy
+  replays are unchanged.
+- Tests: 35 new in `DivineOrderTest` (8), `ThaumaturgeCheckTest` (5), `FeatureVariantsTest` (5), `StudyChoiceTest` (7),
+  `StudyTakenTest` (9) and `CreatureTypeTest` (1), every value from the oracle. The picked variant is tested first, last
+  and among others, with a variant of another feature picked.
+- Mutation: 29 mutants against these classes, the control (D22's resale rounding) surviving and all 28 others killed,
+  one after a new test (an ally beside the cleric is no one to study).
+
 **D25. XP and levelling up.** Size M.
 Scope: awarding XP, the `levelUp` effect, advancing the party one level at a time, the player's level-up choices
 as decisions (the choice kinds levels 2 and 3 of the four SRD classes ask), companions levelling by policy.
