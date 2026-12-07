@@ -15,10 +15,10 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
- * block's dice for a roll with Advantage are rolled first and added to the first damage. Once a turn, Savage Attacker
- * rolls a weapon's first damage twice and keeps the higher. An attack [withoutModifier] deals none of the weapon's
- * ability modifier above 0 with its first damage. The damage of each type, at least 0, is then dealt type by type in the
- * order the attack lists them, as [dealt] does.
+ * block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
+ * damage. Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
+ * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
+ * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -35,11 +35,14 @@ internal fun DndState.hit(
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
     val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
-    val extra = advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0
+    val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
+    val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
+        (sneak?.dice?.roll(numbers, dice, times) ?: 0)
     // A weapon's damage, not a spell's.
     val savage = !action.isSpell && hitting.build?.passives.orEmpty().contains(Passive.SavageAttacker) &&
         SAVAGE_ATTACKER !in hitting.usedThisTurn
     val events = mutableListOf<Occurrence<DndEvent>>()
+    if (sneak != null) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SNEAK_ATTACK))
     if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
     // An attack without its modifier deals none of the weapon's ability modifier above 0.
     val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0

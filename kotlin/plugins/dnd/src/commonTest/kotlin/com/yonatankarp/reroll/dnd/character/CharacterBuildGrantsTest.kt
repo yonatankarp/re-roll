@@ -51,7 +51,8 @@ class CharacterBuildGrantsTest {
             listOf(level(ROGUE, skills(Skill.Perception), feats(DEFENSE), feats(ALERT)), level(FIGHTER), level(FIGHTER)),
         ).built()
         val expected = listOf(
-            "human-traits", "savage-attacker", "defense", "alert", "second-wind", "action-surge", "tactical-mind",
+            "human-traits", "savage-attacker", "sneak-attack", "defense", "alert", "second-wind", "action-surge",
+            "tactical-mind",
         ).map(::featureId)
 
         // When

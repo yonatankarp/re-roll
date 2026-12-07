@@ -49,6 +49,12 @@ class Feature(val id: Id, val name: String, passives: List<Passive>, val uses: U
 
             /** It takes one more action this turn, as Action Surge gives, once a turn. */
             data object ExtraAction : Effect
+
+            /**
+             * Before it has moved this turn, it gives its next attack Advantage and can't move until the turn ends, as
+             * Steady Aim does.
+             */
+            data object SteadyAim : Effect
         }
     }
 }

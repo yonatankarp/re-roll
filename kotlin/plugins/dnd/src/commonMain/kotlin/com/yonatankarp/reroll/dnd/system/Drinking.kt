@@ -52,7 +52,7 @@ internal fun drunkInFight(
  * its actions come: each by where the item it is made with first comes in what it has at hand, a throw just after the
  * weapon's own attack, then the features, and the rest, as the Unarmed Strike and spells, after, in the order they were.
  */
-internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, rulebook: Rulebook): List<TurnChoice> {
+internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val atHand = atHand().distinct()
     val placed = attacks.map { attack ->
         val place = when (val action = attack.action) {
@@ -61,7 +61,7 @@ internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, rulebook: Rulebook)
             is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> Int.MAX_VALUE
         }
         place to attack
-    } + drinks(rulebook).map { atHand.indexOf(it.potion) to it } + featureUses(rulebook).map { atHand.size to it }
+    } + drinks(rulebook).map { atHand.indexOf(it.potion) to it } + featureUses(state, rulebook).map { atHand.size to it }
     return placed.sortedBy { it.first }.map { it.second }
 }
 
