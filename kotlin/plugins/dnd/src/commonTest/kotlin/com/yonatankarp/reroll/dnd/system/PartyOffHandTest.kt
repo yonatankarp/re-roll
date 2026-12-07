@@ -19,7 +19,7 @@ private fun aTwinBlade(hp: Int? = null) = aCompanion(
     hp = hp,
     carrying = items("shortsword", "shortsword"),
     budget = ACTION_SPENT,
-    usedThisTurn = listOf("light:weapon:srd52:item/shortsword"),
+    usedThisTurn = listOf(SHORTSWORD_SWUNG),
 )
 
 /** The twin blade with three goblins beside it on row 4, the one at [hurt] (0 to 2) on 3 Hit Points. */

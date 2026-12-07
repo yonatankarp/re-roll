@@ -23,7 +23,7 @@ private val PLAYER = ActorId.PLAYER
 private val GRAPPLE = ActiveEffect.Source.of("tactic:grapple")
 
 private fun DndState.escaping(escaper: ActorId, grappler: ActorId, vararg faces: Int) = TACTIC_RULES.runFrame(
-    DndFrame.TakeAction(escaper, TurnChoice.Escape(grappler, GRAPPLE, Dc.of(1))), this, ScriptedDice(faces.toList()),
+    DndFrame.TakeAction(escaper, TurnChoice.Escape(grappler, GRAPPLE, Dc.of(1), present = grappler in actors)), this, ScriptedDice(faces.toList()),
 ).let { it.events to it.next }
 
 private fun escapeCheck(by: ActorId, dc: Int, natural: Int, total: Int, freedFrom: ActorId?) = listOfNotNull(
@@ -61,7 +61,7 @@ class EscapeTest {
     }
 
     @Test
-    fun `the rogue escapes with its acrobatics, and falling short stays held`() {
+    fun `the rogue falling short with its acrobatics stays held`() {
         // Given
         val expected = escapeCheck(PLAYER, 9, 3, 8, freedFrom = null)
 

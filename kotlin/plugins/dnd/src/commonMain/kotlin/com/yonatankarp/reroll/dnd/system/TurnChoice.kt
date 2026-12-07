@@ -118,12 +118,15 @@ sealed interface TurnChoice {
         }
     }
 
-    /** Escape [grappler]'s grapple, left by [source], with Athletics or Acrobatics against [dc]. */
-    data class Escape(val grappler: ActorId, val source: ActiveEffect.Source, val dc: Dc) : TurnChoice {
+    /**
+     * Escape [grappler]'s grapple, left by [source], with Athletics or Acrobatics against [dc]; the grappler is named
+     * while it is still [present] in the run.
+     */
+    data class Escape(val grappler: ActorId, val source: ActiveEffect.Source, val dc: Dc, val present: Boolean) : TurnChoice {
         override val option
             get() = Option(
                 Option.Id("tactic:escape|${grappler.value}|$source"),
-                "Escape ${grappler.value}'s grapple (Athletics or Acrobatics, DC ${dc.value})",
+                "Escape ${if (present) "${grappler.value}'s" else "the"} grapple (Athletics or Acrobatics, DC ${dc.value})",
             )
     }
 

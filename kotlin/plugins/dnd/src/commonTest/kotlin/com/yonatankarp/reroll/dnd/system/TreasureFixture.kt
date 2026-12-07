@@ -43,11 +43,12 @@ fun DndState.withFound(items: List<ContentId>, stowed: List<ContentId> = emptyLi
     after(listOf(Occurrence.Own(DndEvent.TreasureFound(ActorId.PLAYER, Coins.None, items, stowed))))
 
 /** The run with [gold] in the party's purse. */
-fun DndState.withGold(gold: Coins): DndState = DndState(actors.values.toList(), gold, difficulty, combat, shopBought)
+fun DndState.withGold(gold: Coins): DndState =
+    DndState(actors.values.toList(), gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp)
 
 /** The run with [actors] in it besides those already there. */
 fun DndState.joinedBy(vararg actors: Actor): DndState =
-    DndState(this.actors.values.toList() + actors, gold, difficulty, combat, shopBought)
+    DndState(this.actors.values.toList() + actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp)
 
 /** The gear step that follows finding [items], and [gold], as the player is asked it, after [step] choices. */
 fun DndState.foundStep(

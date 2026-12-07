@@ -22,6 +22,21 @@ private fun DndState.finishing(actor: ActorId, feet: Int) =
 
 class FinishMoveTest {
     @Test
+    fun `a finishing walk keeps those it drags when the list it was given changes`() {
+        // Given
+        val given = mutableListOf(Walk.Dragged(GOBLIN, Square(5, 7)))
+        val finishing = DndFrame.FinishMove(PLAYER, TO, 20, given)
+        val expected = 1
+
+        // When
+        given += Walk.Dragged(GOBLIN_2, Square(4, 7))
+        val actual = finishing.dragged.size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the fighter still up gets there, spending the feet`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4))

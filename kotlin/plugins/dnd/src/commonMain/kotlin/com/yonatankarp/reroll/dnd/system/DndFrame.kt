@@ -39,12 +39,16 @@ sealed interface DndFrame : SystemFrame {
      * made: not when they left it down, nor with no movement left to spend. Those it [dragged] and still holds come
      * along to their squares without spending their own movement.
      */
-    data class FinishMove(
-        val actor: ActorId,
-        val to: Square,
-        val feet: Int,
-        val dragged: List<Walk.Dragged> = emptyList(),
-    ) : DndFrame
+    class FinishMove(val actor: ActorId, val to: Square, val feet: Int, dragged: List<Walk.Dragged> = emptyList()) : DndFrame {
+        val dragged: List<Walk.Dragged> = dragged.toList()
+
+        override fun equals(other: Any?): Boolean = other is FinishMove && other.actor == actor && other.to == to &&
+            other.feet == feet && other.dragged == dragged
+
+        override fun hashCode(): Int = listOf(actor, to, feet, dragged).hashCode()
+
+        override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged)"
+    }
 
     /** [actor] has run from the fight: the party gets away unless it is down. */
     data class Escape(val actor: ActorId) : DndFrame

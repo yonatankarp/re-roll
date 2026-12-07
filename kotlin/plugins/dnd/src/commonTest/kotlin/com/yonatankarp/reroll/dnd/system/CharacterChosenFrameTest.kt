@@ -20,7 +20,7 @@ private fun choosing(pregen: Pregen): Ran {
 
 class CharacterChosenFrameTest {
     @Test
-    fun `choosing the fighter gives the player its build and gear at its full 12 Hit Points`() {
+    fun `choosing the fighter gives the player its build and gear at its full 12 hit points`() {
         // Given
         val gear = listOf("longsword", "shortbow", "chain-mail", "shield").map(::srdItem)
         val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, gear, 12)
@@ -34,7 +34,7 @@ class CharacterChosenFrameTest {
     }
 
     @Test
-    fun `choosing the wizard starts it at its full 8 Hit Points`() {
+    fun `choosing the wizard starts it at its full 8 hit points`() {
         // Given
         val gear = listOf("dagger", "shortbow").map(::srdItem)
         val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_WIZARD.build, gear, 8)
@@ -48,7 +48,7 @@ class CharacterChosenFrameTest {
     }
 
     @Test
-    fun `once the rogue is chosen the player plays it with its gear at 10 Hit Points`() {
+    fun `once the rogue is chosen the player plays it with its gear at 10 hit points`() {
         // Given
         val gear = listOf("shortsword", "shortbow", "leather-armor", "thieves-tools").map(::srdItem)
         val expected = aPlayerWithNoCharacter().copy(
@@ -65,7 +65,7 @@ class CharacterChosenFrameTest {
     }
 
     @Test
-    fun `once the cleric is chosen the player is at 10 Hit Points`() {
+    fun `once the cleric is chosen the player is at 10 hit points`() {
         // Given
         val expected = 10
 

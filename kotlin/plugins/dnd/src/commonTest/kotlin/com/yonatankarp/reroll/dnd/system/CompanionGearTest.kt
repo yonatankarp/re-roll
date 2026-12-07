@@ -60,7 +60,7 @@ class CompanionGearTest {
     }
 
     @Test
-    fun `a wizard companion sets out at its maximum of 8 Hit Points`() {
+    fun `a wizard companion sets out at its maximum of 8 hit points`() {
         // Given
         val expected = 8
 
@@ -72,7 +72,7 @@ class CompanionGearTest {
     }
 
     @Test
-    fun `a fighter companion sets out at its maximum of 12 Hit Points`() {
+    fun `a fighter companion sets out at its maximum of 12 hit points`() {
         // Given
         val expected = 12
 

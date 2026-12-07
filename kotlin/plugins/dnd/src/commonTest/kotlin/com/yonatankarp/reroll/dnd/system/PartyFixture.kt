@@ -42,7 +42,7 @@ fun aCompanion(
     hp: Int? = null,
     carrying: List<ContentId>? = null,
     budget: Actor.Budget = Actor.Budget.Whole,
-    usedThisTurn: List<String> = emptyList(),
+    usedThisTurn: List<Actor.TurnMark> = emptyList(),
     spent: Actor.Spent = Actor.Spent.Nothing,
     effects: List<ActiveEffect> = emptyList(),
     failures: Int = 0,
@@ -50,7 +50,7 @@ fun aCompanion(
     val hero = thePlayer(pregen)
     return Actor(
         id, Actor.Side.Party, hp ?: hero.hp, 0, Actor.DeathSaves(0, failures), effects, Actor.Exhaustion.of(0), budget,
-        usedThisTurn.map { Actor.TurnMark.of(it) }, spent,
+        usedThisTurn, spent,
         carrying?.let { Actor.Inventory(it, emptyList()) } ?: hero.inventory, build ?: hero.build,
         heroicInspiration = false, monster = null,
     )

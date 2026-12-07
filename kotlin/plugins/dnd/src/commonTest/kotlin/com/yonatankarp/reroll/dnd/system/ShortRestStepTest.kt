@@ -20,7 +20,7 @@ private fun question(prompt: String, vararg options: Option, left: Int = 1) =
 
 class ShortRestStepTest {
     @Test
-    fun `a hurt fighter may spend its d10 Hit Die or finish resting`() {
+    fun `a hurt fighter may spend its d10 hit die or finish resting`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
         val expected = question("You rest with 5 of 12 HP and 1 Hit Dice left.", spend("d10"), FINISH)
@@ -33,7 +33,7 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `each class spends its own Hit Die`() {
+    fun `each class spends its own hit die`() {
         // Given
         val expected = listOf(
             question("You rest with 2 of 8 HP and 1 Hit Dice left.", spend("d6"), FINISH),
@@ -50,7 +50,7 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `a multiclass character spends its Hit Dice in the order its levels were taken`() {
+    fun `a multiclass character spends its hit dice in the order its levels were taken`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1), A_FIGHTER_TURNED_ROGUE)
         val expected = question("You rest with 5 of 26 HP and 2 Hit Dice left.", spend("d8"), FINISH, left = 2)
@@ -63,7 +63,7 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `a dying character may spend a Hit Die`() {
+    fun `a dying character may spend a hit die`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 0, deathSaves = Actor.DeathSaves(1, 1)) }
         val expected = question("You rest with 0 of 12 HP and 1 Hit Dice left.", spend("d10"), FINISH)
@@ -76,7 +76,7 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `at full health with nothing to put on the others spend their Hit Dice`() {
+    fun `at full health with nothing to put on the others spend their hit dice`() {
         // Given
         val run = aRunAs(SRD_FIGHTER)
         val expected = listOf(DndFrame.CompanionsSpend)
@@ -89,7 +89,7 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `with no Hit Die left the others spend theirs`() {
+    fun `with no hit die left the others spend theirs`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1))
         val expected = listOf(DndFrame.CompanionsSpend)

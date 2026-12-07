@@ -22,7 +22,7 @@ class RestedTest {
     }
 
     @Test
-    fun `a long rest heals to the maximum, clears Temporary Hit Points, and takes a level of Exhaustion`() {
+    fun `a long rest heals to the maximum, clears temporary hit points, and takes a level of Exhaustion`() {
         // Given
         val creature = hero(hp = 3, tempHp = 4, exhaustion = 2, spent = spent(HIT_DICE to 1, SECOND_WIND to 1))
         val expected = hero(hp = 12, tempHp = 0, exhaustion = 1, spent = STILL_SPENT)
@@ -61,7 +61,7 @@ class RestedTest {
     }
 
     @Test
-    fun `a creature with no Hit Points at most is refused`() {
+    fun `a creature with no hit points at most is refused`() {
         // Given
         val expected = "A creature has 1 or more Hit Points at most, not 0"
 

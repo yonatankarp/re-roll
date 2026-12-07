@@ -190,7 +190,7 @@ class TacticalMindTest {
         // Given: the goblin's grapple is escaped with Athletics (+5) against DC 9
         val held = thePlayer(SRD_FIGHTER, effects = listOf(grappledBy(GOBLIN))).copy(build = A_LEVEL_TWO_FIGHTER)
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
-        val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9))
+        val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9), present = true)
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(ActorId.PLAYER, Actor.Budget.Part.Action)), A_USE_SPENT,
             rolled(natural = 3, total = 17, dc = 9),

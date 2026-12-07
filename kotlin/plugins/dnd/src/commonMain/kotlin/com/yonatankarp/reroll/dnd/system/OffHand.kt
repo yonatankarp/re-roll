@@ -10,8 +10,6 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The extra attack with a Light weapon in the other hand, after an attack with a Light weapon.
 
-/** The once-a-turn mark an attack with the Light weapon of [action] leaves, which the off-hand attack waits on. */
-private fun lightUsed(action: KnownAction.Id) = Actor.TurnMark.of("light:${action.key}")
 
 private val OFF_HAND_USED = Actor.TurnMark.of("offhand")
 
@@ -33,7 +31,7 @@ private fun wielded(action: KnownAction.Id): ContentId? = when (action) {
 /** What [this] creature's attack with [action] marks on its turn: that it attacked with a Light weapon, if it did. */
 internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook): List<DndEvent> =
     if (weaponOf(action, rulebook)?.properties?.contains(Weapon.Property.Light) == true) {
-        listOf(DndEvent.OncePerTurnUsed(id, lightUsed(action)))
+        listOf(DndEvent.OncePerTurnUsed(id, Actor.TurnMark.LightAttack(action)))
     } else {
         emptyList()
     }
@@ -45,7 +43,7 @@ internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook):
  * with a weapon whose Nick it has mastered.
  */
 internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val used = usedThisTurn.map { it.toString() }.filter { it.startsWith(LIGHT) }.map { it.removePrefix(LIGHT) }
+    val used = usedThisTurn.mapNotNull { it.lightAttack }
     if (used.isEmpty() || OFF_HAND_USED in usedThisTurn) return emptyList()
     val known = state.knownBy(side, rulebook)
     val foes = state.combat?.order.orEmpty().map(state.actors::getValue).filter { it.side != side && !it.isDown && known(it) }
@@ -54,7 +52,7 @@ internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<Tur
         val weapon = weaponOf(action, rulebook)
         val reach = known.attack.range
         if (weapon == null || !reach.isMelee || Weapon.Property.Light !in weapon.properties) return@flatMap emptyList()
-        val another = used.any { it != action.key } || atHand().count { it == wielded(action) } > 1
+        val another = used.any { it != action } || atHand().count { it == wielded(action) } > 1
         val nick = masteryOf(action, rulebook) == Weapon.Mastery.Nick && NICK_USED !in usedThisTurn
         if (!another || (!nick && !budget.bonusAction)) return@flatMap emptyList()
         foes.filter { state.feetBetween(this, it) <= reach.feet }
@@ -73,4 +71,9 @@ internal fun Actor.offHand(choice: TurnChoice.OffHand): Pair<List<DndEvent>, Dnd
     return listOf(paid, DndEvent.OncePerTurnUsed(id, OFF_HAND_USED)) to attack
 }
 
-private const val LIGHT = "light:"
+/** The action of this mark's attack with a Light weapon; null for any other mark. */
+private val Actor.TurnMark.lightAttack: KnownAction.Id?
+    get() = when (this) {
+        is Actor.TurnMark.LightAttack -> action
+        is Actor.TurnMark.Named -> null
+    }

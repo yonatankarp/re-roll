@@ -229,7 +229,6 @@ classDiagram
         +actor: ActorId
     }
     class `DndFrame.FinishMove` {
-        <<data>>
         +actor: ActorId
         +dragged: List#lt;Walk.Dragged#gt;
         +feet: Int
@@ -759,6 +758,7 @@ classDiagram
         +dc: Dc
         +grappler: ActorId
         +option: Option
+        +present: Boolean
         +source: ActiveEffect.Source
     }
     class `TurnChoice.Flee` {

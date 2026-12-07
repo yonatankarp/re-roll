@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -125,15 +126,30 @@ class Actor(
         }
     }
 
-    /** Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature. */
-    @JvmInline
-    value class TurnMark private constructor(private val name: String) {
-        override fun toString(): String = name
+    /**
+     * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature: one known by
+     * its name, or an attack with a Light weapon, which an off-hand attack waits on.
+     */
+    sealed interface TurnMark {
+        /** A once-a-turn thing known by its name. */
+        @JvmInline
+        value class Named private constructor(private val name: String) : TurnMark {
+            override fun toString(): String = name
+
+            companion object {
+                fun parse(name: String): Named? = if (name.isNotBlank()) Named(name) else null
+
+                fun of(name: String): Named = requireNotNull(parse(name)) { "A turn mark has a name" }
+            }
+        }
+
+        /** An attack with the Light weapon of [action]. */
+        data class LightAttack(val action: KnownAction.Id) : TurnMark
 
         companion object {
-            fun parse(name: String): TurnMark? = if (name.isNotBlank()) TurnMark(name) else null
+            fun parse(name: String): TurnMark? = Named.parse(name)
 
-            fun of(name: String): TurnMark = requireNotNull(parse(name)) { "A turn mark has a name" }
+            fun of(name: String): TurnMark = Named.of(name)
         }
     }
 

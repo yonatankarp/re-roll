@@ -52,7 +52,7 @@ class SpeciesTraitsTest {
     }
 
     @Test
-    fun `a dwarf wizard sets out with a Hit Point more than its die and Constitution give`() {
+    fun `a dwarf wizard sets out with a hit point more than its die and Constitution give`() {
         // Given
         val expected = 9
 

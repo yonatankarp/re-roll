@@ -2603,6 +2603,29 @@ outputs `mutate-dnd-d19d-a.out` to `-d.out`):
 Owed by later slices (from D19d):
 - Sizes: the drag at the plain cost for a Tiny creature or one two sizes smaller, and Abduct. The stat blocks that
   grapple: their hold's reach (`holdFeet`) and the monsters' policy dragging what they hold.
+- Sizes, owed to the slice that loads monsters from content (nothing in Kotlin does yet; the stat blocks are built in
+  code): srd52 has 35 Huge, 15 Gargantuan and 25 Tiny monsters, and its loader reports each size it cannot play as a
+  typed `NotPlayedYet` finding until sizes are modelled, since Push, Shove and Grapple's size limits and a Tiny
+  creature's drag cost differ from what is played now.
+
+After review (D19, review round; the other Mac's second review, items 5 to 8, oracles `oracle-dnd-review2-5.ts`/`.out`
+and `oracle-dnd-review2-7.ts`/`.out`, mutants `mutate-dnd-review2-c.py`/`.out`):
+- A dead creature takes no room where a dragged one is put; nothing tested it. New case: the fighter on 5,5 holding a
+  goblin on 5,4, a dead goblin on 5,7, walls on 4,6, 4,7, 6,6 and 6,7, the fighter walking to 5,8: the goblin is
+  dragged onto 5,7 (`DragPlacementTest`).
+- The escape from a grapple whose grappler is gone from the run reads "Escape the grapple (Athletics or Acrobatics,
+  DC 10)", as TS's label does; `TurnChoice.Escape` carries whether the grappler is `present` (`GrappleChoiceTest`).
+- Exhaustive `when` in place of `filterIsInstance` over sealed types in `damageTo` (`Hit.kt`) and the monster's attack
+  (`MonsterPolicy.kt`). Other `filterIsInstance` calls over sealed types remain in later slices' code (passives,
+  modifiers, answers, `FinishedTurn`), outside this review.
+- `Actor.TurnMark` is sealed: `Named` (the marks known by name) and `LightAttack(action)`, the typed mark the off-hand
+  attack reads instead of a "light:" prefix on a name. `FinishMove` keeps its own copy of what it drags
+  (`FinishMoveTest`).
+- `OffHandTest` split into `OffHandOfferTest`, `OffHandAttackTest` and `OffHandFixture`; `EscapeTest`'s rogue test is
+  named for the one thing it checks.
+- Mutation: 9 mutants and a control (the control surviving): 8 killed, the review's among them (a dead creature taking
+  room, the grappler always named, the dragged list not copied). One equivalent: `damageTo` counting damage to anyone,
+  since a hit's events only ever damage its target.
 
 **D20. Policy: how monsters and the party play.** Size L → split.
  - **D20a. Monster policy.** Size M. The fixed rules: heal under half, area, a slot spell, else attack the
@@ -2667,8 +2690,8 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20a.py`, output `mut
   Each choice of the best or the first is tested with the deciding element first, in the middle and last where it can
   be: the target, the nearest foe, the foe beside a dodger, the grapple escaped.
 - Mutation: 43 mutants against these classes and `TurnDecisionTest`, the control (D15's run-up) surviving; 41 killed and
-  one equivalent: the gap without subtracting the reach, which shifts every out-of-reach gap by the same reach and so
-  never changes the square chosen. Nine survived the first runs and were killed by eight new tests (a target only the
+  one taken for equivalent: the gap without subtracting the reach. It is not, as the review round below shows: a square
+  in reach behind Total Cover counts its whole walk, so the shift is not the same for every square. Nine survived the first runs and were killed by eight new tests (a target only the
   shorter routine reaches, no foe standing, a dying foe beside, a charmer 10 feet off, a glaive's reach, cover from a
   half-cover square, difficult ground in reach, and the square the thrower leaves).
 
@@ -2688,6 +2711,21 @@ After review (D20a, review round; the other Mac's second review, item 1, oracle 
 - Test: `MonsterEndsTheFightTest`, the wizard at 2 Hit Points beside a goblin warrior on `run-1` (a 20, 9 damage):
   the goblin's action played through to the fight's end and nothing after. `anArena` takes the fight's options.
 - Mutation: dropping the check throws in that test (the review's crash).
+
+After review (D20a to D23, review round; the other Mac's second review, items 9 to 12, oracle
+`oracle-dnd-review2-9.ts`/`.out`, mutants `mutate-dnd-review2-d.py`/`.out`):
+- The gap of a square out of reach is the walk less the reach, and of one in reach behind Total Cover the whole walk;
+  leaving out the subtraction changes the square chosen. Case (`StepTowardTest`): the thrower goblin (Javelin, 30 feet)
+  on 10,2, the fighter on 5,11, walls on 2 to 8 of row 9 and 9 to 15 of row 10, difficult terrain on 6,13, half cover
+  on 9,6 and 13,5, three-quarters cover on 1,3: it steps to 6,4 (the mutant: 4,6).
+- D36 owes attuning at a Short Rest (item 10), recorded under D23's owed items.
+- The fixtures `withPlayer`, `withGold` and `joinedBy` rebuild the run with every field it has, `sinceLongRest`,
+  `shopBought`, `surprise`, `revealed` and `xp` among them.
+- Notes: rule terms in test names are lower case ("spend its d10 hit die"); the policy replays are split by fight and
+  pregen (`PolicyRearguardFighterReplays` and the like); `shortRestPolicy` has its own file; a stock entry with no cost
+  reads "has no cost; give it a price in the stock", as TS's does.
+- Mutation: 3 mutants and a control (the control surviving), all killed: the gap keeping the reach, the shop's
+  message, and the Short Rest policy never changing gear.
 
 Deviations (D20b as built, branch `claude/kotlin-dnd-rules-d13`; oracle `oracle-dnd-d20b.ts`/`.out` run from the
 worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mutate-dnd-d20b-a.out` to `-e.out`):
@@ -3486,10 +3524,14 @@ Owed by later slices (from D23):
 - `TimePassed`, lingering effects ended by rests, and a dead member's hours: their slices (S10, D42, the slice of the
   first effect that outlasts a fight).
 - Spells or features that give a short rest's benefits (TS `shortRestFor`, `givenDice`): their slices.
+- D36 (from the other Mac's second review, item 10): a carried magic item that needs attunement and is not attuned (the
+  rearguard's Ring of Protection) changes the Short Rest. TS offers finish or gear and lets the character attune it;
+  Kotlin's `hasGearToPutOn` (`ChangingGear.kt`) counts only things to put on, so it skips the choice. Attuning at rest
+  comes with attunement.
 
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
-Action, Expertise, subclass), D24c cleric (Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
+Action, Expertise, subclass), D24c cleric (Divine Order's Thaumaturge, Channel Divinity, subclass), D24d wizard (Arcane Recovery, ritual
 casting, subclass), and D24e, a follow-up to D24c: half damage on a save, one damage roll for every target, Divine
 Spark's sparks at foes, and Preserve Life if it fits. Exact contents are fixed in each slice's oracle step by listing the features `srd52` grants
 those levels and the passive/leaf/modifier kinds they use.
