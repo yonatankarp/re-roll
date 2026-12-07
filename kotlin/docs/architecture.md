@@ -1234,8 +1234,8 @@ application.usecase -> application.port.input.content, application.port.input.pi
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
             story.state
-bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
-       run.start, run.turn, story.scene, story.state
+bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.decision, kernel.dice,
+       kernel.plugin, kernel.system, run.start, run.turn, story.scene, story.state
 desktop -> application.port.output, application.usecase, headless, run.start, ui, yaml.art
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.formula, dnd.progression,

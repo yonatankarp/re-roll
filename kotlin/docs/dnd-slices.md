@@ -5340,6 +5340,22 @@ Gap closed (D30, the hero's sheet and the tactical decisions, coordinator's deci
 - Mutation: `<scratchpad>/d30/mutate-dnd-d30-policy.py` (`mutants-d30-policy.out`), 12 and a control against
   `TacticalTest` and `SheetDecisionTest`: all killed.
 
+Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the engine's part is held for the owner):
+- `--difficulty=<option>` is played: every run starts with that option for the setting `difficulty` (`RandomBot`'s
+  `settings`, through `StartRun`), and a failed run's start is told with its settings
+  (`{"kind":"start","settings":{"difficulty":"story"}}`), as the old command line wrote its inputs. A blank one
+  chooses none, where the old one passed spaces on as the option; an empty one chooses none in both.
+- `--rests` stays refused, exit 2: no scene offers a rest yet (S10, U8), so there is nothing for it to take.
+- `--avoid-endings` stays refused, exit 2: the old bot drops a choice that ends the adventure with the dice as they
+  fall (`wouldEnd` without `certain`), and the only reading the session has, `endsEarly` (`endsForCertain`), counts a
+  choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
+  one and dropped by the other, so the draws would differ. It needs a session member that tries a choice with the run's
+  dice and reports any ending (the engine's).
+- `--smart` stays refused, exit 2, until the engine's tactical member and a use case answering with the system's policy
+  and the bot's dice land (held for the owner). `--check` stays refused: it plays every difficulty with `--smart`.
+- Mutation: `<scratchpad>/d30/mutate-dnd-d30b.py` (`mutants-d30b.out`), 13 and a control against the bot's tests:
+  all killed (`CommandLineDifficultyTest`, `CommandLineArgumentsTest`).
+
 Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.

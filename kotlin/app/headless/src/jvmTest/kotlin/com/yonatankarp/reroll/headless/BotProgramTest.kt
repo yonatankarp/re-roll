@@ -44,7 +44,7 @@ class BotProgramTest {
     @Test
     fun `the program refuses an option of the D&D bot on its error stream and exits with two`() {
         // Given
-        val expected = Ran(emptyList(), listOf("--smart is not played yet: it is the D&D bot's"), 2)
+        val expected = Ran(emptyList(), listOf("--smart is not played yet: no session answers with its rule system's tactics"), 2)
 
         // When
         val actual = ranAsAProgram("1", "--smart")

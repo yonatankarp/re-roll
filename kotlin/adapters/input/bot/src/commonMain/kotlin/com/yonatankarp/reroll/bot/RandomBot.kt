@@ -8,13 +8,15 @@ import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A player that answers every decision with one of its options at random, to test an adventure: it plays runs of
- * it, each started with no setting chosen and played until the story ends or the bot has answered [limit] decisions,
+ * it, each started with the options chosen for its rule system's [settings] (none unless asked) and played until the story ends or the bot has answered [limit] decisions,
  * then plays each run that ended again from its seed and inputs, to see that it comes out the same. Its picks are
  * drawn from dice of its own, seeded from the run's seed, so they never disturb the run's own rolls and the same seed
  * picks the same way.
@@ -24,6 +26,7 @@ class RandomBot(
     private val answerDecision: AnswerDecision,
     private val replayRun: ReplayRun,
     private val limit: Int,
+    private val settings: Map<SystemSetting.Id, Option.Id> = emptyMap(),
 ) {
     init {
         require(limit >= 0) { "A bot can't answer $limit decisions" }
@@ -33,7 +36,7 @@ class RandomBot(
     fun test(adventure: PluginId, runs: Int): Tested {
         require(runs >= 1) { "A bot can't test an adventure in $runs runs" }
         val sessions = List(runs) {
-            when (val started = startRun(adventure, emptyMap())) {
+            when (val started = startRun(adventure, settings)) {
                 is Started.Playing -> started.session
                 is Started.Refused -> return Tested.Refused(started.issues)
             }

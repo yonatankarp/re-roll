@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Step
@@ -89,5 +90,6 @@ internal data class Walk(
     override fun saved(): SavedText = SavedText("$seed $inputs $at $been")
 }
 
-/** A walk along [trail] from [seed], at its start. */
-internal fun Trail.walkedFrom(seed: String): Walk = Walk(this, Seed(seed), listOf(START), start, listOf(start))
+/** A walk along [trail] from [seed], at its start, begun with the options chosen for [settings]. */
+internal fun Trail.walkedFrom(seed: String, settings: Map<SystemSetting.Id, Option.Id> = emptyMap()): Walk =
+    Walk(this, Seed(seed), listOf(Input.Start(settings)), start, listOf(start))
