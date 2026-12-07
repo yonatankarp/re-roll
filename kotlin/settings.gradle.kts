@@ -134,6 +134,9 @@
 //                     grid, grid.ground, sight and state; system reads every other package but
 //                     grid.area, which nothing in main code reads yet.
 //                     Depends on domain/kernel only.
+//   plugins/dnd-save  The D&D rules' saves: DndRecords, D&D's SystemRecords, its state, frames, resumes, effects and
+//                     events as stored values, content written by id and found again in the run's Rulebook. Depends
+//                     on plugins/dnd and adapters/output/save.
 //   fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
 //                     tricks they play. Depends on domain/kernel only, as a plugin would.
@@ -180,6 +183,7 @@ include(":adapters:output:save-json")
 include(":adapters:input:bot")
 include(":adapters:input:blackbox")
 include(":plugins:dnd")
+include(":plugins:dnd-save")
 include(":fixtures:system-d6")
 include(":fixtures:system-d6-files")
 include(":app:headless")

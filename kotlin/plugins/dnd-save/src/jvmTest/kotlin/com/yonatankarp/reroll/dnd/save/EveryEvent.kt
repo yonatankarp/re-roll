@@ -1,0 +1,83 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
+
+// One of every D&D event, and of every alternative an event holds: it says nothing a run could play, only what a
+// save can hold.
+
+private val PLAYER = ActorId.PLAYER
+
+private val HOLD_PERSON = EVERY_EFFECT.first()
+
+/** Every D&D event, in the order they are declared. */
+val EVERY_EVENT: List<DndEvent> = listOf(
+    DndEvent.Damaged(PLAYER, 9, critical = true, massive = false),
+    DndEvent.Healed(PLAYER, 4),
+    DndEvent.TempHpGained(PLAYER, 3),
+    DndEvent.DeathSaveRolled(PLAYER, D20Face.of(20), 23),
+    DndEvent.Stabilized(PLAYER),
+    DndEvent.EffectAdded(THE_GOBLIN, HOLD_PERSON),
+    DndEvent.EffectEnded(THE_GOBLIN, HOLD_PERSON.source, THE_ROGUE),
+    DndEvent.EffectEnded(THE_GOBLIN, HOLD_PERSON.source, null),
+    DndEvent.ConcentrationStarted(PLAYER, HOLD_PERSON.source),
+    DndEvent.ConcentrationEnded(PLAYER),
+    DndEvent.ConditionRemoved(THE_GOBLIN, Condition.Prone),
+    DndEvent.ExhaustionChanged(PLAYER, -1),
+    DndEvent.ExhaustedToDeath(PLAYER),
+    DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction),
+    DndEvent.ActionRegained(PLAYER),
+    DndEvent.ReactionRegained(PLAYER),
+    DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.LightAttack(KnownAction.Id.Printed(1))),
+    DndEvent.ResourceSpent(PLAYER, Actor.Resource.of("slot:2"), 1),
+    DndEvent.ResourceRestored(PLAYER, Actor.Resource.HitDice, DndEvent.ResourceRestored.Restoring.All),
+    DndEvent.ResourceRestored(PLAYER, Actor.Resource.of("second-wind"), DndEvent.ResourceRestored.Restoring.Uses(1)),
+    DndEvent.TreasureFound(PLAYER, Coins.of(250), listOf(srdItem("dagger"), srdItem("rope")), listOf(srdItem("rope"))),
+    DndEvent.GearChanged(PLAYER, listOf(srdItem("shield"))),
+    DndEvent.Traded(PLAYER, Merchant.of("Elmar Barthen"), srdItem("dagger"), Coins.of(200), bought = true, stowed = true),
+    DndEvent.Traded(PLAYER, Merchant.of("Elmar Barthen"), srdItem("mace"), Coins.of(250), bought = false, stowed = false),
+    DndEvent.ItemUsed(PLAYER, srdItem("potion-of-healing")),
+    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent(mapOf(Actor.Resource.of("channel-divinity") to 1))),
+    DndEvent.RestFinished(Rest.Short, 1),
+    DndEvent.SurpriseSet(Actor.Side.Party),
+    DndEvent.GoldSpent(Coins.of(5)),
+    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10),
+    DndEvent.CharacterAdvanced(THE_ROGUE, A_WOOD_ELF_THIEF.levels.last(), 27),
+    DndEvent.XpAwarded(300),
+    DndEvent.InspirationGranted(PLAYER),
+    DndEvent.InspirationSpent(PLAYER),
+    DndEvent.CombatStarted(
+        THE_REARGUARD, listOf(THE_GOBLIN_WARRIOR), listOf(THE_GOBLIN, PLAYER, THE_ROGUE), THE_PLACEMENT, THE_GROUND,
+        SOMEWHERE_TO_FLEE, THE_LOOT, PartyShare.of(1.5), THE_PICTURE,
+    ),
+    DndEvent.CombatStarted(
+        THE_REARGUARD, emptyList(), listOf(PLAYER), THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE, null, null, null,
+    ),
+    DndEvent.SquaresSeen(THE_PICTURE.id, setOf(Square(3, 3), Square(3, 4))),
+    DndEvent.DamageShareLowered(PartyShare.of(0.7)),
+    DndEvent.Moved(PLAYER, Square(3, 6), 10),
+    DndEvent.WeaponThrown(THE_ROGUE, srdItem("javelin"), Square(5, 3)),
+    DndEvent.ItemPickedUp(THE_ROGUE, 0),
+    DndEvent.CombatEnded,
+    DndEvent.TurnAdvanced,
+    DndEvent.RollReported(PLAYER, D20Face.of(12), 15, DndEvent.RollReported.Against.Check(Dc.of(15))),
+    DndEvent.RollReported(THE_GOBLIN, D20Face.of(3), 5, DndEvent.RollReported.Against.Save(Ability.Wisdom, Dc.of(13))),
+    DndEvent.RollReported(THE_GOBLIN, D20Face.of(1), 5, DndEvent.RollReported.Against.Attack(PLAYER, 18, AttackOutcome.Miss)),
+    DndEvent.RollReported(
+        THE_ROGUE, D20Face.of(20), 26, DndEvent.RollReported.Against.Attack(THE_GOBLIN, 15, AttackOutcome.Hit(critical = true)),
+    ),
+)

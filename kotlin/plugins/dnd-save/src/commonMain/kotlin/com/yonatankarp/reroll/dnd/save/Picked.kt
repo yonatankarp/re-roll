@@ -1,0 +1,80 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.Subclass
+import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.system.Rulebook
+
+/**
+ * Everything a character's answers can pick in the [rulebook]'s classes, species and backgrounds, found by the id a
+ * save names it by: the classes' spells, subclasses, Fighting Styles and features with variants, the species'
+ * lineages and origin feats, and the backgrounds' feats. The first of each id is the one found.
+ */
+internal class Picked(rulebook: Rulebook) {
+    private val choices: List<CharacterClass.Choice> =
+        rulebook.classes.flatMap { characterClass -> (1..LEVELS).flatMap { characterClass.choicesAt(Level.of(it)) } }
+
+    private val originChoices: List<OriginChoice> = rulebook.species.flatMap { it.choices }
+
+    private val spells: List<Spell> = rulebook.classes.flatMap { it.spellList }
+
+    private val subclasses: List<Subclass> = rulebook.classes.flatMap { it.subclasses }
+
+    private val feats: List<Feat> = rulebook.backgrounds.mapNotNull { it.feat } + originChoices.flatMap { choice ->
+        when (choice) {
+            is OriginChoice.Feat -> choice.feats
+            is OriginChoice.Skills, is OriginChoice.Lineage, is OriginChoice.SpellAbility -> emptyList()
+        }
+    } + choices.flatMap { choice ->
+        when (choice) {
+            is CharacterClass.Choice.FightingStyle -> choice.feats
+            CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+            is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
+            is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.Variant,
+            -> emptyList()
+        }
+    }
+
+    private val varied: List<Feature> = choices.mapNotNull { choice ->
+        when (choice) {
+            is CharacterClass.Choice.Variant -> choice.feature
+            CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+            is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
+            is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.FightingStyle,
+            -> null
+        }
+    }
+
+    private val lineages: List<Feature> = originChoices.flatMap { choice ->
+        when (choice) {
+            is OriginChoice.Lineage -> choice.lineages
+            is OriginChoice.Skills, is OriginChoice.Feat, is OriginChoice.SpellAbility -> emptyList()
+        }
+    }
+
+    fun spell(text: String): Spell? = spells.find { it.id.toString() == text }
+
+    fun subclass(text: String): Subclass? = subclasses.find { it.id.toString() == text }
+
+    fun feat(text: String): Feat? = feats.find { it.id.toString() == text }
+
+    fun lineage(text: String): Feature? = lineages.find { it.id.toString() == text }
+
+    /** The feature with variants a class's choice asks for, which [text] names. */
+    fun varied(text: String): Feature? = varied.find { it.id.toString() == text }
+
+    /** The feature [variant] is one of. */
+    fun featureOf(variant: Feature.Variant): Feature? = varied.find { feature -> feature.variants.any { it === variant } }
+
+    /** The variant named [name] of the feature [feature] names. */
+    fun variant(feature: String, name: String): Feature.Variant? =
+        varied(feature)?.variants?.find { it.name == name }
+
+    private companion object {
+        const val LEVELS = 20
+    }
+}

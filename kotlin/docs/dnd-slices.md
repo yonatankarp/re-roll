@@ -4584,6 +4584,51 @@ read is a `SaveFlaw`, never an exception. Worked example: `D6Records` (`fixtures
 Depends: D29a; the engine's `adapters/output/save` (built, engine slice 32). Oracle: a run of `goblin-ambush` saved and loaded to the same
 state and decision, and the golden save read back whole.
 
+Deviations (D29c as built, part 1, D29c1: all of `DndRecords`, with round trips):
+- Split, as the coordinator approved: D29c1 is the whole `SystemRecords` (its five slots compile together) with
+  round-trip tests through stored values; D29c2 is the golden save, the corrupt and unknown cases, and the replay check.
+- First written against `SystemJson` with optional readers added inside `save-json`; that edit was dropped at the
+  owner's word, and the code was ported name for name onto slice 32's seam (`Stored`, `Fields` and its `…OrNull`
+  readers, `Kinded`), in `plugins/dnd-save` on `adapters/output/save` alone.
+- Built before it, its own commit: plugins/dnd gained public reads of what a save holds (`CharacterBuild`'s base,
+  background, increase and levels; `Combat.moved`; `Terrain`'s and `Walls`' squares; `Actor.Spent.counts`;
+  `Xp.value`; `ChooseCharacter`'s pregens and classes; `Rulebook`'s classes, species and backgrounds), validated
+  factories (`Placement.parse`, squares on the grid; `Terrain.Reach.parse`, no cost below 0; `Rulebook.sheetOf`, the
+  sheet the rules complete from its parts, none when the method does not allow the scores or a pick is not on offer;
+  `Walk`'s constructor, which has nothing to check), lookups by id (`characterClass`, `species`, `background`,
+  nullable as the rulebook's others are, read through `Fields.value` so a miss is a `Malformed` flaw), and value
+  equality on `CharacterBuild.Answer.Abilities`, which the round trips found missing.
+- Kinds are prefixed with the system's own id, so a frame is saved under `"dnd5.5e:applyHit"`, not `"dnd:applyHit"`.
+- Content is stored by id and found again in the run's `Rulebook`: classes, species, backgrounds and pregens by the
+  lookups, a monster's stat block checked to exist; a build's answers pick among everything the rulebook's classes,
+  species and backgrounds offer (`Picked`), so a level taken later (`CharacterAdvanced`, `BuildStep`, `LevelChoice`)
+  needs no class to read it. A variant is stored with the feature it is one of, since two may share a name. Items,
+  spells and features in actions stay ids, as the domain keeps them.
+- A sheet is stored as the parts it shows and read back through `Rulebook.sheetOf`, so the offers and answers it keeps
+  internally are worked out again, never saved; a sheet the rules would not hold as stored is malformed.
+- A nested alternative (an effect's `what`, a modifier, a turn choice, an answer, a pick...) is a record whose `is`
+  names it; an optional value is left out when absent. A share of damage is stored as the text of its fraction, since
+  `Stored` holds no fractions; it reads back as the very same number. Coins are stored as copper.
+- Tests: `plugins/dnd-save` shares the D&D rules' test fixtures as jvmTest sources (SRD content, pregens, shipped
+  fights and replays), all of them but those under `system` and `state`, of which only the seven that reach no
+  internal are listed in its build file; `FightFixture.placed` now builds through `Placement.parse`. Round trips go
+  through `StoredSaves`, so through `Fields.read`: `EveryKindSavedTest` (5) a state of every kind the state keeps and
+  one of every frame, resume, story effect and event (`EVERY_*` fixtures, the golden save's content for D29c2);
+  `StateSavedTest` (2) a fight as it begins and one played out by the policy. Plugin tests: `RulebookLookupTest` (12),
+  `PlacementParseTest` (5), `ReachParseTest` (3), `SheetOfTest` (7), `BuildSamenessTest` (8), `AnswerSamenessTest` (+3).
+- Mutation: 27 on the plugin API with controls (two survivors killed by new tests); 33 on `DndRecords` with a control,
+  against the module's tests: five survived the first run and were killed by stronger fixtures (flags apart on an
+  effect, each tactic spending what the default would not, a hero with picks and origin picks away from the
+  recommendation). Two survive by design: a key renamed on both write and read (only a golden save sees a format
+  change; D29c2), and a spell lookup that takes the last of one id (spells are unique by id in a rulebook).
+
+Owed by later slices (from D29c1):
+- D29c2: the golden save from the `EVERY_*` fixtures, written through `JsonSaveFormat(DndRecords)` in the tests as
+  d6's is; corrupt and unknown cases (an unknown kind in each slot and nested alternative, a malformed field, an id the
+  rulebook does not hold); the replay check, a seeded run saved, loaded and continued to the same log as an unbroken one.
+- D29b: content must hold every class, species and background a pregen's build names in the rulebook's lists, since a
+  saved build finds them there.
+
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content
 adapter (section 5), D13 to D28.

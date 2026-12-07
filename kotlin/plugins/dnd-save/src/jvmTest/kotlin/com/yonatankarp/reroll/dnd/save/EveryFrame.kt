@@ -1,0 +1,122 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CLERIC
+import com.yonatankarp.reroll.dnd.character.ELF
+import com.yonatankarp.reroll.dnd.character.skills
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.MakeHero
+import com.yonatankarp.reroll.dnd.system.SheetChange
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.THE_RULES_WITH_EVERY_SPECIES
+import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.dnd.system.noDice
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+
+// One of every step the D&D rules run themselves: it says nothing a run could play, only what a save can hold.
+
+private val PLAYER = ActorId.PLAYER
+
+private val A_DAGGER = KnownAction.Id.Wielded(srdItem("dagger"))
+
+private val FIRST_LEVEL = Spell.Level.of(1)
+
+// The sheet the rules ask about next once [frame] has run.
+private fun asked(frame: DndFrame): MakeHero =
+    THE_RULES_WITH_EVERY_SPECIES.runFrame(frame, DndState(emptyList()), noDice()).next
+        .filterIsInstance<Next.Ask<DndFrame, *>>().map { it.decision.resume }.filterIsInstance<MakeHero>().single()
+
+// [hero] changed by the last change it offers of the kind [kind] picks out.
+private fun changed(hero: MakeHero, kind: (SheetChange) -> Boolean): MakeHero =
+    asked(DndFrame.ChangeSheet(hero.sheet, hero.changes.last(kind)))
+
+/**
+ * A hero made from nothing, an elf, with the last of what the species' and the class's first choices offer in place of
+ * what the sheet recommends, as the rules then ask about it, and the changes they offer.
+ */
+val A_HERO_BEING_MADE: MakeHero = asked(DndFrame.StartSheet(null))
+    .let { hero -> changed(hero) { it == SheetChange.ChooseSpecies(ELF) } }
+    .let { hero -> changed(hero) { it is SheetChange.ChooseOriginPicks } }
+    .let { hero -> changed(hero) { it is SheetChange.ChoosePicks } }
+
+/** A merchant's shop, one ware at its own price and in a count, another at its list price. */
+val A_SHOP = Shop(
+    Merchant.of("Elmar Barthen"),
+    listOf(Shop.Stock(srdItem("dagger"), Coins.of(150), 2), Shop.Stock(srdItem("rope"))),
+    discount = 10,
+)
+
+val THE_GEAR_STEP = DndFrame.GearStep(1, Coins.of(300), listOf(srdItem("shortbow")))
+
+val THE_SHOP_STEP = DndFrame.ShopStep(2, A_SHOP)
+
+/** Every step the rules run, in the order they are declared, and every alternative one holds. */
+val EVERY_FRAME: List<DndFrame> = listOf(
+    DndFrame.CharacterChosen(SRD_CLERIC),
+    DndFrame.StartSheet(CLERIC),
+    DndFrame.StartSheet(null),
+) + A_HERO_BEING_MADE.changes.map { DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, it) } + listOf(
+    DndFrame.TakeAction(PLAYER, TurnChoice.Pass),
+    DndFrame.Move(PLAYER, Square(3, 6)),
+    DndFrame.FinishMove(PLAYER, Square(3, 6), 10, listOf(Walk.Dragged(THE_GOBLIN, Square(4, 6)))),
+    DndFrame.Escape(PLAYER),
+    DndFrame.Stay(PLAYER),
+    DndFrame.AttackRoll(PLAYER, A_DAGGER, THE_GOBLIN),
+    DndFrame.AttackRoll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
+    DndFrame.ApplyHit(PLAYER, KnownAction.Id.UnarmedStrike, THE_GOBLIN, critical = true, edge = Edge.Advantage),
+    DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.Disadvantage, withoutModifier = true, slot = FIRST_LEVEL),
+    DndFrame.ThrowWeapon(THE_ROGUE, srdItem("javelin"), THE_GOBLIN),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
+    DndFrame.KeepTheMiss(PLAYER, THE_GOBLIN),
+    DndFrame.ApplyMiss(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, FIRST_LEVEL),
+    DndFrame.MasteryMiss(PLAYER, A_DAGGER, THE_GOBLIN),
+    DndFrame.MasteryHit(PLAYER, A_DAGGER, THE_GOBLIN, 4),
+    DndFrame.ChooseTargets(PLAYER, MAGIC_MISSILE.id, FIRST_LEVEL, listOf(THE_GOBLIN, THE_GOBLIN)),
+    DndFrame.CastAt(PLAYER, MAGIC_MISSILE.id, null, listOf(THE_GOBLIN)),
+    DndFrame.ChooseFeatureTargets(PLAYER, SECOND_WIND.id, 1, listOf(THE_ROGUE)),
+    DndFrame.UseFeatureOn(PLAYER, SECOND_WIND.id, 0, emptyList()),
+    DndFrame.AimingArea(PLAYER, MAGIC_MISSILE.id, null),
+    DndFrame.CastInArea(PLAYER, MAGIC_MISSILE.id, FIRST_LEVEL, Square(6, 2)),
+    DndFrame.Dart(PLAYER, MAGIC_MISSILE.id, DndFrame.Dart.Aimed.At(THE_GOBLIN)),
+    DndFrame.Dart(PLAYER, MAGIC_MISSILE.id, DndFrame.Dart.Aimed.LowestHitPoints),
+    DndFrame.ConcentrationSave(PLAYER, Dc.of(10)),
+    DndFrame.ChooseSomethingElse,
+    DndFrame.AfterAction(PLAYER),
+    DndFrame.EndTurn,
+    DndFrame.TurnEndDamage(PLAYER, ActiveEffect.Source.of("acid-arrow")),
+    DndFrame.FinishTurn,
+    DndFrame.CheckCombatEnd,
+    THE_GEAR_STEP,
+    DndFrame.GearAtRest(0),
+    DndFrame.Equip(srdItem("shortbow"), THE_GEAR_STEP),
+    DndFrame.Stow(srdItem("shield"), DndFrame.GearAtRest(3)),
+    DndFrame.CarryOn,
+    THE_SHOP_STEP,
+    DndFrame.Buy(srdItem("dagger"), THE_SHOP_STEP),
+    DndFrame.Sell(srdItem("mace"), THE_SHOP_STEP),
+    DndFrame.LeaveShop,
+    DndFrame.ShortRestStep,
+    DndFrame.SpendHitDie,
+    DndFrame.GearWhileResting,
+    DndFrame.CompanionsSpend,
+    DndFrame.FinishRest(Rest.Long),
+    DndFrame.AdvanceParty,
+    DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)) + A_WOOD_ELF_THIEF.levels.flatMap { it.answers }),
+)

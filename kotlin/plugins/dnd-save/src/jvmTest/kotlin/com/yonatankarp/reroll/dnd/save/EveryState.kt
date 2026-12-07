@@ -1,0 +1,158 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.ELF
+import com.yonatankarp.reroll.dnd.character.ROGUE
+import com.yonatankarp.reroll.dnd.character.THIEF
+import com.yonatankarp.reroll.dnd.character.WOOD_ELF
+import com.yonatankarp.reroll.dnd.character.buildOf
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.expertise
+import com.yonatankarp.reroll.dnd.character.feats
+import com.yonatankarp.reroll.dnd.character.increase
+import com.yonatankarp.reroll.dnd.character.level
+import com.yonatankarp.reroll.dnd.character.lineage
+import com.yonatankarp.reroll.dnd.character.skills
+import com.yonatankarp.reroll.dnd.character.spellAbility
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.character.subclass
+import com.yonatankarp.reroll.dnd.character.weaponMastery
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.difficulty.Difficulty
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.progression.Xp
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+
+// A D&D state holding something of every kind the state keeps: it says nothing a run could play, only what a save
+// can hold.
+
+val THE_GOBLIN = ActorId("rearguard:goblin-warrior-1")
+
+val THE_ROGUE = ActorId("ally")
+
+/** A wood elf thief, of every answer the cleric pregen does not give. */
+val A_WOOD_ELF_THIEF: CharacterBuild = buildOf(
+    species = ELF,
+    levels = listOf(
+        level(
+            ROGUE, lineage(WOOD_ELF), spellAbility(Ability.Wisdom), skills(Skill.Stealth),
+            expertise(Skill.Stealth), weaponMastery("dagger"),
+        ),
+        level(ROGUE, feats(DEFENSE)),
+        level(ROGUE, subclass(THIEF)),
+        level(ROGUE, increase(Ability.Dexterity to 2, cap = CharacterBuild.Answer.Abilities.Cap.Thirty)),
+    ),
+).built()
+
+/** An effect of each [ActiveEffect.What], each [Modifier] and each way of lasting, some running out or saved against. */
+val EVERY_EFFECT: List<ActiveEffect> = listOf(
+    ActiveEffect(
+        ActiveEffect.Source.of("hold-person"), THE_ROGUE, ActiveEffect.What.Has(Condition.Paralyzed),
+        ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_ROGUE, 11), endsOnDamage = true, shaken = false,
+        repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(13), Condition.Unconscious),
+    ),
+    ActiveEffect(
+        ActiveEffect.Source.of("grapple"), THE_ROGUE, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded,
+        shaken = true,
+    ),
+    ActiveEffect(ActiveEffect.Source.of("dodge"), THE_ROGUE, ActiveEffect.What.Took(Tactic.Dodge), ActiveEffect.Lasts.UntilCastersNextTurn),
+    ActiveEffect(ActiveEffect.Source.of("hide"), THE_ROGUE, ActiveEffect.What.Hidden(Dc.of(17)), ActiveEffect.Lasts.UntilEnded),
+) + listOf(
+    Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
+    Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+    Modifier.Adds(RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"))), Modifier.ArmorClassBase(13),
+    Modifier.ArmorClassBonus(2), Modifier.MaxHpBonus(5), Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
+).zip(ActiveEffect.Lasts.entries.let { lasts -> List(12) { lasts[it % lasts.size] } }) { modifier, lasts ->
+    ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
+}
+
+/** The player's cleric, dying, under every effect, having done once-a-turn things and spent of each resource. */
+val THE_DYING_CLERIC = Actor(
+    ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), EVERY_EFFECT, Actor.Exhaustion.of(2),
+    Actor.Budget(action = false, bonusAction = true, reaction = false),
+    listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
+    Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
+    Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
+    SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
+)
+
+/** The wood elf thief beside the cleric. */
+val THE_THIEF = Actor(
+    THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
+)
+
+/** A goblin warrior, a monster of the SRD. */
+val THE_GOBLIN_WARRIOR = Actor(
+    THE_GOBLIN, Actor.Side.Enemy, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), null, false, Monster.Id(GOBLIN_WARRIOR),
+)
+
+val THE_REARGUARD = Encounter.Id("rearguard")
+
+val THE_PICTURE = Picture(Picture.Id("maps/rearguard.png@70x70"), Square(2, 1))
+
+val THE_GROUND = Terrain(
+    GridSize(12, 9),
+    Walls(setOf(Square(0, 0), Square(1, 0)), setOf(Walls.Corner(3, 3))),
+    setOf(Square(4, 4)),
+    setOf(Square(5, 5)),
+    setOf(Square(6, 6)),
+    dim = setOf(Square(7, 7)),
+    dark = setOf(Square(8, 8)),
+)
+
+val THE_PLACEMENT: Placement = requireNotNull(
+    Placement.parse(GridSize(12, 9), mapOf(ActorId.PLAYER to Square(2, 7), THE_ROGUE to Square(3, 7), THE_GOBLIN to Square(9, 1))),
+)
+
+val THE_LOOT = DndEncounter.Loot(Coins.of(1500), listOf(srdItem("shortbow")))
+
+val SOMEWHERE_TO_FLEE = Encounter.Options(canFlee = true, standOffWins = true, defeatContinues = false)
+
+/** The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party. */
+val THE_FIGHT = Combat(
+    THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,
+    THE_LOOT, 1, mapOf(THE_GOBLIN to 15), PartyShare.of(1.0 / 3),
+    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
+)
+
+/** A state holding something of every kind it keeps. */
+val EVERY_STATE = DndState(
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR),
+    Coins.of(12345),
+    Difficulty.Hard,
+    THE_FIGHT,
+    mapOf(Merchant.of("Elmar Barthen") to listOf(srdItem("dagger"), srdItem("dagger"))),
+    sinceLongRest = 9,
+    surprise = Actor.Side.Enemy,
+    revealed = mapOf(THE_PICTURE.id to setOf(Square(1, 1), Square(2, 2))),
+    xp = Xp.of(450),
+)
