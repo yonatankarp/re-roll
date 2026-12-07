@@ -916,6 +916,9 @@ screens in the frame in the book's look, the entry `app/desktop` will call.
 - No dark scheme. Today's page follows the system's dark mode; section 5.3 does not ask for it, so it waits for a
   slice that does (the owner may want it before the release).
 - No drop cap: it needs a scene's text (U2).
+- Focus is shown by a ring, a 3dp border in the button's look's ring colour (the heading red on the page, ink on the
+  preferred red button, the bar's light ink on the leather), since the ripple's focus layer is off with the ripple. A
+  click gives a button focus too, so About wears its ring while its drawer is open.
 
 **Tests** (`src/jvmTest`, rule 9; fakes in `ui.fixtures`: `Bookcase`, a `ContentSource` in memory read through the
 real `ListAdventuresService`, and `WatchedListing`, a `ListAdventures` that notes the thread it is asked on):
@@ -937,6 +940,8 @@ real `ListAdventuresService`, and `WatchedListing`, a `ListAdventures` that note
   playing is Material's dialog's, whose Esc a test scene cannot send.
 - `TouchTargetTest` (2): every control of the frame, the shelf and the open drawer is at least 48dp both ways, on a
   phone and on a desktop.
+- `FocusTest` (2): the keyboard's first step (Tab) lands on A+, the bar's first button that can be pressed (A− cannot
+  at the regular size); a button with the keyboard's focus looks different from itself at rest, its ring.
 - `ContrastTest` (1): every text colour on its ground at AA (4.5:1).
 - `PicturesTest` (7): the screenshot tests, below.
 

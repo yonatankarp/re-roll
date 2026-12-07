@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
@@ -18,7 +19,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A button of the book: [label] on it, [description] read out where the label alone says too little. It is at least
- * 48dp tall, a fingertip, and darkens while pressed, since on touch the press is all the feedback a player gets.
+ * 48dp tall, a fingertip, and darkens while pressed, since on touch the press is all the feedback a player gets. With the
+ * keyboard's focus it wears its look's ring, a thicker border, so a player moving by keyboard sees where they are.
  */
 @Composable
 fun BookButton(
@@ -31,6 +33,7 @@ fun BookButton(
 ) {
     val presses = remember { MutableInteractionSource() }
     val pressed by presses.collectIsPressedAsState()
+    val focused by presses.collectIsFocusedAsState()
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
@@ -42,7 +45,11 @@ fun BookButton(
             disabledContainerColor = look.rest,
             disabledContentColor = look.text.copy(alpha = DISABLED),
         ),
-        border = BorderStroke(1.dp, if (enabled) look.border else look.border.copy(alpha = DISABLED)),
+        border = when {
+            !enabled -> BorderStroke(1.dp, look.border.copy(alpha = DISABLED))
+            focused -> BorderStroke(3.dp, look.ring)
+            else -> BorderStroke(1.dp, look.border)
+        },
         interactionSource = presses,
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge)

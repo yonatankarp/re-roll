@@ -14,6 +14,7 @@ classDiagram
         +border: Color
         +pressed: Color
         +rest: Color
+        +ring: Color
         +text: Color
     }
     class `Faces` {
