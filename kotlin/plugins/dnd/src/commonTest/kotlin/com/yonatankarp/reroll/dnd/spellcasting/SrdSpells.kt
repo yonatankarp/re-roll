@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -10,14 +11,15 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
-// play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, and a levelled spell's
-// dice added for each level of a higher slot), Magic Missile and Bless.
+// play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
+// added for each level of a higher slot, and what a hit leaves), Sacred Flame, Magic Missile, Bless, Cure Wounds and
+// Healing Word.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
 /**
  * A spell that makes a spell attack: [dice] of [type] on a hit, a cantrip's [upgrade] at each tier, out to [range] feet,
- * and a levelled spell's [upcast] dice for each level of a higher slot.
+ * a levelled spell's [upcast] dice for each level of a higher slot, and what a hit leaves on its target ([onHit]).
  */
 fun spellAttack(
     id: Spell.Id,
@@ -27,7 +29,8 @@ fun spellAttack(
     upgrade: DiceExpression?,
     range: Int,
     upcast: DiceExpression? = null,
-) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast))
+    onHit: Spell.Resolution.Attack.OnHit? = null,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit))
 
 /** The id of a spell made up for a test. */
 fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
@@ -45,13 +48,42 @@ val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
     range = 60,
 )
+/** Level 1, 120 feet: 4d6 Radiant, 1d6 more for each higher slot level, and the next attack at the target has Advantage. */
 val GUIDING_BOLT = spellAttack(
     spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
-    upcast = DiceExpression.of("1d6"),
+    upcast = DiceExpression.of("1d6"), onHit = Spell.Resolution.Attack.OnHit.OpenToTheNextAttack,
 )
 val ACID_ARROW = spellAttack(
     spellId("acid-arrow"), Spell.Level.of(2), DiceExpression.of("4d4"), DamageType.Acid, null, range = 90,
     upcast = DiceExpression.of("1d4"),
+)
+
+/** A cantrip, 60 feet: one foe makes a Dexterity save or takes 1d8 Radiant, 1d8 more at each tier. */
+val SACRED_FLAME = Spell(
+    spellId("sacred-flame"), Spell.Level.of(0), 60,
+    Spell.Resolution.Save(Ability.Dexterity, DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
+)
+
+/** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
+val CURE_WOUNDS = Spell(
+    spellId("cure-wounds"), Spell.Level.of(1), 5,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        healing = Automatic.Healing(DiceExpression.of("2d8"), DiceExpression.of("2d8")),
+    ),
+)
+
+/**
+ * Level 1, a Bonus Action, 60 feet: one of the caster's side regains 2d4 and the spellcasting modifier, 2d4 more for
+ * each higher slot.
+ */
+val HEALING_WORD = Spell(
+    spellId("healing-word"), Spell.Level.of(1), 60,
+    Automatic(
+        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
+        healing = Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
+    ),
+    Spell.CastingTime.BonusAction,
 )
 
 /** Guiding Bolt made up with 1d8 more for each higher slot level, unlike its d6s. */
@@ -68,7 +100,7 @@ val FLAT_BOLT =
 val MAGIC_MISSILE = Spell(
     spellId("magic-missile"), Spell.Level.of(1), 120,
     Automatic(
-        Automatic.Side.Foes, Automatic.Targets.Darts(3),
+        Spell.Side.Foes, Spell.Targets.Darts(3),
         Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), Formula(1, emptyList(), null)), DamageType.Force),
         emptyList(), moreTargets = 1,
     ),
@@ -78,7 +110,7 @@ val MAGIC_MISSILE = Spell(
 val BLESS = Spell(
     spellId("bless"), Spell.Level.of(1), 30,
     Automatic(
-        Automatic.Side.Allies, Automatic.Targets.Creatures(3), null,
+        Spell.Side.Allies, Spell.Targets.Creatures(3), null,
         listOf(
             RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
             RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),

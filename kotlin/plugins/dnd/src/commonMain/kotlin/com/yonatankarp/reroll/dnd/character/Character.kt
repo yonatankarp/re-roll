@@ -40,7 +40,8 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         .firstOrNull()?.spellcastingAbility
         ?: build.abilities.bestMental().takeIf { build.spells.isNotEmpty() }
 
-    private val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
+    /** The spellcasting ability's modifier, 0 with none. */
+    val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
 
     /** 8 plus the proficiency bonus and the spellcasting ability's modifier. */
     val spellSaveDc: Int = SPELL_SAVE_BASE + proficiency + spellModifier
@@ -109,7 +110,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                     val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
                     add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
                 }
-                is Spell.Resolution.Automatic -> Unit
+                is Spell.Resolution.Save, is Spell.Resolution.Automatic -> Unit
             }
         }
     }

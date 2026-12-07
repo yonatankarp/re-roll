@@ -45,7 +45,7 @@ class MagicMissileCastTest {
     fun `casting it at a goblin spends the action, then a level 1 slot, and sends three darts there`() {
         // Given
         val fight = theWizardFacingTwoGoblins()
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1)) to
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT) to
             List(3) { Next.Run(dart(GOBLIN)) } + Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.AfterAction(PLAYER))
 
         // When
@@ -73,7 +73,7 @@ class MagicMissileCastTest {
     fun `cast with a level 2 slot it spends that slot and sends four darts`() {
         // Given
         val fight = theWizardFacingTwoGoblins(aWizard(3))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(2)) to List(4) { Next.Run(dart(GOBLIN)) }
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(2), THE_TURNS_SLOT) to List(4) { Next.Run(dart(GOBLIN)) }
 
         // When
         val result = ARENA_RULES.runFrame(castingSpell(MAGIC_MISSILE_ID, AT_THE_GOBLIN, slot = 2), fight, ScriptedDice(emptyList()))
@@ -183,7 +183,7 @@ class MagicMissileCastTest {
         // Given
         val fight = theWizardFacingTwoGoblins(aWizard(1).copy(effects = hiding(PLAYER)))
         val expected = listOf(
-            THE_ACTION_SPENT, slotSpent(1), Occurrence.Own(DndEvent.EffectEnded(PLAYER, HIDE, null)),
+            THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, Occurrence.Own(DndEvent.EffectEnded(PLAYER, HIDE, null)),
         )
 
         // When

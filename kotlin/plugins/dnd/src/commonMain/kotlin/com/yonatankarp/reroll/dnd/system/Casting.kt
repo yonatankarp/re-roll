@@ -15,40 +15,57 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
-// Spells that strike without a roll: offering them, choosing whom they strike, casting them, and their darts.
+// Spells cast without an attack roll: offering them, choosing whom they strike, casting them, and their darts.
 
 /**
  * The spells [this] creature can choose to cast on its turn, each in the order known: a spell attack as offered among
- * the [attacks], and a spell that strikes without a roll as [castChoices] offers it.
+ * the [attacks], and a spell cast without an attack roll as [castChoices] offers it.
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> =
     spells(rulebook).flatMap { spell ->
-        when (val resolves = spell.resolves) {
+        when (spell.resolves) {
             is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }
-            is Automatic -> castChoices(spell, resolves, state, rulebook)
+            is Spell.Resolution.Save, is Automatic -> castChoices(spell, state, rulebook)
         }
     }
 
 /**
- * The ways [this] creature can cast [spell], which strikes without a roll as [automatic] says, with the action it still
- * has and, for a levelled spell, a slot left: with the slot it would spend, then with each higher slot left when that
- * adds to it. For each slot, as many targets as it then has: darts all at each creature in reach, chosen one by one,
- * or each at the foe with the fewest Hit Points; creatures chosen one by one. None with no creature in reach.
+ * The ways [this] creature can cast [spell], cast without an attack roll, with the part of its turn the spell spends
+ * still left and, for a levelled spell, a slot it may spend: with the slot it would spend, then with each higher slot
+ * left when that adds to it. For each slot, as many targets as it then has: darts all at each creature in reach, chosen
+ * one by one, or each at the foe with the fewest Hit Points; one creature at each in reach; several creatures chosen
+ * one by one. None with no creature in reach.
  */
-private fun Actor.castChoices(spell: Spell, automatic: Automatic, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
-    if (!budget.action || !canCast(spell)) return emptyList()
-    val reached = state.inReachOf(this, spell, automatic.side)
+private fun Actor.castChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
+    if (!canCastNow(spell)) return emptyList()
+    val reached = state.inReachOf(this, spell, spell.side)
     if (reached.isEmpty()) return emptyList()
     return (listOf(null) + upcastSlots(spell)).flatMap { slot ->
-        val targets = automatic.targetsAbove((slot ?: slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
+        val targets = spell.targetsAbove((slot ?: slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
+        val each = reached.map { TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.At(it.id, it.looks(rulebook)), slot) }
         when (targets) {
-            is Automatic.Targets.Darts ->
-                reached.map { TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.At(it.id, it.looks(rulebook)), slot) } +
-                    TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Choose(targets), slot) +
+            is Spell.Targets.Darts ->
+                each + TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Choose(targets), slot) +
                     TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.LowestHitPoints, slot)
-            is Automatic.Targets.Creatures -> listOf(TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Choose(targets), slot))
+            is Spell.Targets.Creatures ->
+                if (targets.count == 1) each else listOf(TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Choose(targets), slot))
         }
     }
+}
+
+/** Which side of its caster [this] spell, cast without an attack roll, strikes: a saving throw's is a foe. */
+internal val Spell.side: Spell.Side
+    get() = when (val resolves = resolves) {
+        is Automatic -> resolves.side
+        is Spell.Resolution.Save -> Spell.Side.Foes
+        is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
+    }
+
+/** What [this] spell, cast without an attack roll, strikes cast [levelsAbove] its own level: a saving throw's, one creature. */
+internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val resolves = resolves) {
+    is Automatic -> resolves.targetsAbove(levelsAbove)
+    is Spell.Resolution.Save -> Spell.Targets.Creatures(1)
+    is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
 }
 
 /**
@@ -56,13 +73,13 @@ private fun Actor.castChoices(spell: Spell, automatic: Automatic, state: DndStat
  * Cover: foes still standing that don't have it Charmed, or its own side, itself and the dying included, but not the
  * dead.
  */
-internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Automatic.Side): List<Actor> {
+internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side): List<Actor> {
     val charmers = caster.effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }.toSet()
     return combat?.order.orEmpty().map(actors::getValue)
         .filter {
             when (side) {
-                Automatic.Side.Foes -> it.side != caster.side && !it.isDown && it.id !in charmers
-                Automatic.Side.Allies -> it.side == caster.side && !it.isDead
+                Spell.Side.Foes -> it.side != caster.side && !it.isDown && it.id !in charmers
+                Spell.Side.Allies -> it.side == caster.side && !it.isDead
             }
         }
         .filter { feetBetween(caster, it) <= spell.range && coverAgainst(caster, it) != Cover.Total }
@@ -76,7 +93,7 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
     val caster = actors.getValue(frame.actor)
     val (spell, automatic) = caster.automatic(frame.spell)
     val targets = automatic.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
-    val darts = targets is Automatic.Targets.Darts
+    val darts = targets is Spell.Targets.Darts
     val candidates = inReachOf(caster, spell, automatic.side).map { PickTargets.Candidate(it.id, it.hp) }
     val pick = PickTargets(frame.actor, frame.spell, frame.slot, candidates, targets.count, darts, frame.picked)
     val key = KnownAction.Id.Cast(frame.spell).key
@@ -91,46 +108,75 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
     )
 }
 
-/** What casting a spell that strikes without a roll does: what happens now, and the darts still to strike. */
+/** What casting a spell without an attack roll does: what happens now, and the darts still to strike. */
 internal class SpellCast(val events: List<Occurrence<DndEvent>>, val darts: List<DndFrame.Dart>)
 
 /**
- * [caster] casts its [spell], which strikes without a roll, with the [chosen] slot or else the lowest that will do,
- * where [aimed] puts as many darts or creatures as it then has. It spends the action, then the slot, and gives the
- * caster's hiding away. Darts strike one at a time, after; creatures it strikes are given its bonuses there and then,
- * once the caster has begun to concentrate on it, ending any Concentration it had.
+ * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
+ * where [aimed] puts as many darts or creatures as it then has. It spends the part of the turn its casting time
+ * spends, then the slot, and gives the caster's hiding away. Darts strike one at a time, after. A saving throw's
+ * damage is rolled first, then its target saves. Creatures it strikes are healed, or given its bonuses once the caster
+ * has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
     caster: ActorId,
     spell: Spell.Id,
     chosen: Spell.Level?,
+    rulebook: Rulebook,
+    dice: Dice,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SpellCast {
     val casting = actors.getValue(caster)
-    val (known, automatic) = casting.automatic(spell)
+    val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
     val slot = casting.slotFor(KnownAction.Id.Cast(spell), chosen)
-    val aims = aimed(automatic.targetsAbove(slot?.let(known::levelsAbove) ?: 0).count)
-    val paid = listOf(DndEvent.BudgetSpent(caster, Actor.Budget.Part.Action)) +
-        listOfNotNull(slot?.let { DndEvent.ResourceSpent(caster, spellSlot(it), 1) }) + casting.givenAway()
-    return when (automatic.targets) {
-        is Automatic.Targets.Darts -> SpellCast(paid.map { Occurrence.Own(it) }, aims.map { DndFrame.Dart(caster, spell, it) })
-        is Automatic.Targets.Creatures -> {
-            val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
-            val concentrating = listOfNotNull(casting.concentratingOn?.let { DndEvent.ConcentrationEnded(caster) }) +
-                DndEvent.ConcentrationStarted(caster, source)
-            val given = aims.flatMap { aim ->
-                val target = when (aim) {
-                    is DndFrame.Dart.Aimed.At -> aim.target
-                    DndFrame.Dart.Aimed.LowestHitPoints -> error("$spell strikes creatures chosen, not the weakest")
-                }
-                automatic.bonuses.map { bonus ->
-                    val effect = ActiveEffect(
-                        source, caster, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating,
-                    )
-                    DndEvent.EffectAdded(target, effect)
-                }
+    val levels = slot?.let(known::levelsAbove) ?: 0
+    val aims = aimed(known.targetsAbove(levels).count)
+    val paid = (
+        listOf(DndEvent.BudgetSpent(caster, known.castingTime.part)) +
+            slot?.let { casting.slotSpent(it, this) }.orEmpty() + casting.givenAway()
+        ).map { Occurrence.Own(it) }
+    val chosenTargets = {
+        aims.map { aim ->
+            when (aim) {
+                is DndFrame.Dart.Aimed.At -> aim.target
+                DndFrame.Dart.Aimed.LowestHitPoints -> error("$spell strikes creatures chosen, not the weakest")
             }
-            SpellCast((paid + concentrating + given).map { Occurrence.Own(it) }, emptyList())
+        }
+    }
+    return when (val resolves = known.resolves) {
+        is Spell.Resolution.Attack -> error("$spell strikes with a spell attack")
+        is Spell.Resolution.Save ->
+            SpellCast(paid + chosenTargets().flatMap { savedAgainst(casting, known, resolves, it, rulebook, dice) }, emptyList())
+        is Automatic -> when (resolves.targets) {
+            is Spell.Targets.Darts ->
+                SpellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
+            is Spell.Targets.Creatures -> {
+                val healing = resolves.healing
+                val struck = if (healing != null) {
+                    chosenTargets().flatMap { healedBy(casting, healing, levels, it, rulebook, dice) }
+                } else {
+                    blessed(casting, spell, resolves, chosenTargets())
+                }
+                SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
+            }
+        }
+    }
+}
+
+/**
+ * [caster] begins to concentrate on its [spell], ending any Concentration it had, and gives each of the [targets] each
+ * of its bonuses, attack rolls first, for as long as it keeps Concentration.
+ */
+private fun blessed(caster: Actor, spell: Spell.Id, automatic: Automatic, targets: List<ActorId>): List<DndEvent> {
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+    val concentrating = listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
+        DndEvent.ConcentrationStarted(caster.id, source)
+    return concentrating + targets.flatMap { target ->
+        automatic.bonuses.map { bonus ->
+            val effect = ActiveEffect(
+                source, caster.id, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating,
+            )
+            DndEvent.EffectAdded(target, effect)
         }
     }
 }
@@ -160,6 +206,6 @@ internal fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
     val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
     return when (val resolves = spell.resolves) {
         is Automatic -> spell to resolves
-        is Spell.Resolution.Attack -> error("$id makes a spell attack")
+        is Spell.Resolution.Attack, is Spell.Resolution.Save -> error("$id strikes with a roll")
     }
 }

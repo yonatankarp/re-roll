@@ -35,10 +35,10 @@ private fun DndState.takingAlone(choice: TurnChoice.Use) = ARENA_RULES.runFrame(
 
 class SpellSlotCastTest {
     @Test
-    fun `casting guiding bolt spends the action, then a level 1 slot`() {
+    fun `casting guiding bolt spends the action, then a level 1 slot, the one slot of its turn`() {
         // Given
         val fight = facingATougherGoblin(aCleric(1))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1))
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT)
 
         // When
         val actual = fight.takingAlone(guidingBolt()).events
@@ -51,7 +51,7 @@ class SpellSlotCastTest {
     fun `the higher slot chosen is the one spent`() {
         // Given
         val fight = facingATougherGoblin(aCleric(3))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(2))
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(2), THE_TURNS_SLOT)
 
         // When
         val actual = fight.takingAlone(guidingBolt(2)).events
@@ -64,7 +64,7 @@ class SpellSlotCastTest {
     fun `with its level 1 slots spent the cleric spends a level 2 slot`() {
         // Given
         val fight = facingATougherGoblin(aCleric(3, slotsSpent(1 to 4)))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(2))
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(2), THE_TURNS_SLOT)
 
         // When
         val actual = fight.takingAlone(guidingBolt()).events

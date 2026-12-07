@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -16,12 +17,14 @@ import com.yonatankarp.reroll.kernel.decision.Option
  *   of its own side still standing.
  * - It picks up a weapon lying within reach, which is free.
  * - With its action left, it walks to a better attack when there is one (see [approach]).
- * - Then it takes what the judge weighs worth most among its attacks, potions and features, and the Dodge action: a
- *   choice that is free first; then a levelled spell when it is the best for its action (a spell slot is spent only on
- *   a fresh turn); then the best for its Bonus Action; then the best for its action (a turn offers only what is left
- *   of it). The first offered among equals, and nothing worth nothing. A spell that begins Concentration is not
- *   weighed while what the caster concentrates on still holds a creature up and about, and is worth half to a caster
- *   under two fifths of its Hit Points.
+ * - Then it takes what the judge weighs worth most among its attacks, spells, potions and features, and the Dodge
+ *   action: a choice that is free first; otherwise it plans its action and its Bonus Action together, as only one of
+ *   them may spend a spell slot: the best action with the best Bonus Action spending none, or the best action spending
+ *   none with the best Bonus Action, whichever pair is worth more (the first on a tie). It takes the action first when
+ *   that spends the slot, else the Bonus Action, else the action (a turn offers only what is left of it). A slot is
+ *   spent only on a fresh turn, and a healer with one slot left keeps it for healing. The first offered among equals,
+ *   and nothing worth nothing. A spell that begins Concentration is not weighed while what the caster concentrates on
+ *   still holds a creature up and about, and is worth half to a caster under two fifths of its Hit Points.
  * - With nothing worth doing and its action left, it steps nearer a foe it can hurt.
  * - Otherwise it finishes its turn as the rules finish any (see [finishedTurn]). Its other tactics are never chosen
  *   here.
@@ -78,12 +81,24 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
         if (worth == null || spends == null) null else Weighed(choice, worth, spends)
     } + listOfNotNull(dodging)
     val fresh = actor.budget.action && actor.budget.bonusAction
-    val worthy = weighed.filter { it.worth > 0 && (fresh || !actor.spendsASlot(it.choice)) }
-    fun best(spending: Spends) =
-        worthy.filter { it.spends == spending }.sortedByDescending { it.worth }.firstOrNull()?.choice
-    best(Spends.Nothing)?.let { return it }
-    val action = best(Spends.Action)
-    return if (actor.spendsASlot(action)) action else best(Spends.BonusAction) ?: action
+    // A healer keeps its last slot to bring someone back.
+    val lastSlot = actor.slotsLeftCount() <= 1 && actor.spells(rulebook).any { !it.isCantrip && it.heals }
+    val worthy = weighed.filter {
+        it.worth > 0 && (!actor.spendsASlot(it.choice) || (fresh && (!lastSlot || actor.heals(it.choice))))
+    }
+    fun best(spending: Spends, slotted: Boolean = true) = worthy
+        .filter { it.spends == spending && (slotted || !actor.spendsASlot(it.choice)) }
+        .sortedByDescending { it.worth }.firstOrNull()
+    best(Spends.Nothing)?.let { return it.choice }
+    // Either the action spends the slot or the Bonus Action does, never both. (A turn not fresh offers only one of them.)
+    val plans = listOf(
+        best(Spends.Action) to best(Spends.BonusAction, slotted = false),
+        best(Spends.Action, slotted = false) to best(Spends.BonusAction),
+    )
+    val (main, bonus) = plans.maxBy { (main, bonus) -> (main?.worth ?: 0.0) + (bonus?.worth ?: 0.0) }
+    // The slot first, so the other half can't take it; otherwise the Bonus Action before the action.
+    if (main != null && actor.spendsASlot(main.choice)) return main.choice
+    return (bonus ?: main)?.choice
 }
 
 /** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */
@@ -92,8 +107,22 @@ private fun Actor.spendsASlot(choice: TurnChoice?): Boolean =
         (choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.isCantrip == false)
 
 /** Whether [choice] begins Concentration: a spell cast that gives the creatures it strikes something lasting. */
-private fun Actor.concentrates(choice: TurnChoice): Boolean =
-    choice is TurnChoice.Cast && automatic(choice.spell).second.bonuses.isNotEmpty()
+private fun Actor.concentrates(choice: TurnChoice): Boolean = choice is TurnChoice.Cast &&
+    when (val resolves = spellOf(KnownAction.Id.Cast(choice.spell))?.resolves) {
+        is Spell.Resolution.Automatic -> resolves.bonuses.isNotEmpty()
+        is Spell.Resolution.Attack, is Spell.Resolution.Save, null -> false
+    }
+
+/** Whether [choice] casts a spell that heals. */
+private fun Actor.heals(choice: TurnChoice): Boolean =
+    choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.heals == true
+
+/** Whether this spell heals the creatures it strikes. */
+private val Spell.heals: Boolean
+    get() = when (val resolves = resolves) {
+        is Spell.Resolution.Automatic -> resolves.healing != null
+        is Spell.Resolution.Attack, is Spell.Resolution.Save -> false
+    }
 
 /**
  * Whether what [actor] concentrates on still holds a creature up and about, so a new Concentration spell would end it.
@@ -105,7 +134,11 @@ private fun DndState.holdingConcentration(actor: Actor): Boolean {
 
 /** What [choice] spends of [actor]'s turn, for one of its attacks, potions or features; null for any other. */
 private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
-    is TurnChoice.Use, is TurnChoice.Cast -> Spends.Action
+    is TurnChoice.Use -> Spends.Action
+    is TurnChoice.Cast -> when (checkNotNull(actor.spellOf(KnownAction.Id.Cast(choice.spell))).castingTime) {
+        Spell.CastingTime.Action -> Spends.Action
+        Spell.CastingTime.BonusAction -> Spends.BonusAction
+    }
     is TurnChoice.Drink -> Spends.BonusAction
     is TurnChoice.UseFeature -> when (checkNotNull(actor.build?.features?.find { it.id == choice.feature }?.activation).cost) {
         Feature.Activation.Cost.BonusAction -> Spends.BonusAction

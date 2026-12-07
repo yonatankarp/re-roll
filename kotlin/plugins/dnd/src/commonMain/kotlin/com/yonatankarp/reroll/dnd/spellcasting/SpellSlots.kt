@@ -10,6 +10,10 @@ class SpellSlots private constructor(private val counts: List<Int>) {
     fun levelsLeft(spent: (Spell.Level) -> Int): List<Spell.Level> =
         counts.indices.map { Spell.Level.of(it + 1) }.filter { spent(it) < counts[it.value - 1] }
 
+    /** How many slots of every level are left once [spent] of each level are spent. */
+    fun countLeft(spent: (Spell.Level) -> Int): Int =
+        counts.indices.sumOf { maxOf(0, counts[it] - spent(Spell.Level.of(it + 1))) }
+
     /** A class with Spellcasting at its own [level], and the slots the class itself gives there. */
     class Caster(val slots: SpellSlots, val level: Level)
 

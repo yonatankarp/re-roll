@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.clericPregen
 import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -36,6 +37,10 @@ fun aCleric(level: Int, spent: Actor.Spent = Actor.Spent.Nothing, inspired: Bool
 /** The wizard pregen at [level], 1 to 5, having spent [spent]. */
 fun aWizard(level: Int, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
     thePlayer(SRD_WIZARD).copy(build = wizardPregen(level).built(), spent = spent)
+
+/** The cleric pregen at [level] knowing only Bless and Guiding Bolt, no cantrip and no healing, having spent [spent]. */
+fun aClericKnowingOnlyBlessAndGuidingBolt(level: Int, spent: Actor.Spent = Actor.Spent.Nothing): Actor = thePlayer(SRD_CLERIC)
+    .copy(build = clericPregen(level, levelled = listOf(BLESS, GUIDING_BOLT), cantrips = emptyList()).built(), spent = spent)
 
 /** The cleric pregen at [level] knowing [spell] instead of Guiding Bolt, having spent [spent]. */
 fun aClericKnowing(spell: Spell, level: Int, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
@@ -82,6 +87,10 @@ fun DndState.played(first: DndFrame, vararg faces: Int): Played {
 
 /** The player taking [choice] on its turn. */
 fun casting(choice: TurnChoice.Use): DndFrame = DndFrame.TakeAction(ActorId.PLAYER, choice)
+
+/** The player's mark that it has spent the one spell slot it may spend a turn. */
+val THE_TURNS_SLOT: Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.OncePerTurnUsed(ActorId.PLAYER, Actor.TurnMark.of("slotSpent")))
 
 /** The slot of [level] spent by the player. */
 fun slotSpent(level: Int): Occurrence<DndEvent> =

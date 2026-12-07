@@ -68,6 +68,9 @@ internal val Actor.criticalFrom: D20Face
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
 
 /** Its maximum Hit Points: its character's, or its stat block's. */
+/** [this] creature's spellcasting ability modifier: 0 for one without a character, or with no spellcasting ability. */
+internal fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?.spellModifier ?: 0
+
 internal fun Actor.maxHp(rulebook: Rulebook): Int = build?.maxHp ?: statBlock(rulebook).stats().maxHp
 
 /**
