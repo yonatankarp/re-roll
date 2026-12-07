@@ -5408,6 +5408,35 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
 - Mutation: `<scratchpad>/d30/mutate-dnd-d30b.py` (`mutants-d30b.out`), 13 and a control against the bot's tests:
   all killed (`CommandLineDifficultyTest`, `CommandLineArgumentsTest`).
 
+D30c, parity (as measured, 2026-12-08). Oracles: `<scratchpad>/d30/oracle-dnd-d30-trace.ts` (each decision, the options
+drawn among, the answer, the play dice after it; `ts-smart-{story,normal,hard}.out`), `oracle-dnd-d30-party.ts`
+(each seed's companions, `ts-party.out`), `oracle-dnd-d30-companion.ts` (every draw making one companion,
+`ts-companion.out`), and the old command line, `node app/cli/bot.ts 200 goblin-ambush --smart --difficulty=<d>` with
+`RE_ROLL_ROOTS=plugins` (`ts-bot-report.out`); `compare-traces.py` compares traces.
+- Defeat rates, 200 smart runs from `bot-0` (`dndBot`, `kt-bot-report.out`): Story 0 here and 0 in the old game, Normal
+  1 and 1 (0.5%), Hard 9 (4.5%) against 1 (0.5%); every one inside the old bands (Story 0-10%, Normal 0-15%, Hard
+  0-25%). Endings: Normal 87 safe road, 112 village, 1 fight here against 88, 111, 1.
+- Trace parity: only runs that turn back to the village before any fight answer alike, and of those only where both
+  draw the same character: `bot-27`, `bot-78` and `bot-127` on Normal, input for input (`SmartBotParityTest`). Drawing
+  the character as the old list of 18 would (a test-only driver, not kept), 104 of the 186 runs that do not draw
+  "create" matched step for step, the play dice too, every one ending at the village; every run with a fight differs.
+- Gaps, by name, largest first; none is closed here (coordinator's decision owed on the first):
+  1. Making a companion draws differently by class: the old game drew a companion's spells, cantrips, Weapon Mastery
+     and Expertise among everything the content lists, the rulebook here among what the rules play (a sorcerer's
+     cantrips among 3 for 11, spells among 5 for 20; a barbarian's and a ranger's Weapon Mastery not drawn at all,
+     the old 1 then 28 and 12; a paladin's among 3 for 12; a rogue's Expertise among 5 for 6). The first companion
+     matches, the second on differs in 175 of 200 runs, so every fight's dice differ. Barbarian, bard, cleric, druid,
+     ranger, sorcerer and warlock companions shift the draws; fighter, monk, paladin's class picks, rogue and wizard do
+     not (`ts-companion.out` against `kt-companion.out`).
+  2. Alert's Initiative swap (the old `reaction:player:initiative`): 38 of 186 runs stop on it first (D31's family).
+  3. Companions' features in a fight: Innate Sorcery, Rage and the Goliath's Hill Giant ancestry, which the old
+     companions use on their first turn (D44's family).
+  4. Turns whose options differ, so the policy picks otherwise: 13 (a spell such as Hex here or there), and one
+     level-2 spell pick (Command for Shield of Faith).
+  5. "Create a new character", the guided builder D26a1 dropped: 14 of 200 seeds draw it; the old list of 18 and this
+     one of 17 also send most other draws to another character.
+- Hard is harder here (4.5% against 0.5%), as gaps 1 and 3 leave the companions weaker.
+
 Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.
