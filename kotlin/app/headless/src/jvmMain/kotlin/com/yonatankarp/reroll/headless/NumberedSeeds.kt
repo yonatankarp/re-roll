@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.bot
+package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.run.start.Seed

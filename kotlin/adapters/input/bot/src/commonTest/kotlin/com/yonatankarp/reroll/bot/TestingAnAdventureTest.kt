@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.bot.fixtures.Answering
 import com.yonatankarp.reroll.bot.fixtures.OpensNothing
 import com.yonatankarp.reroll.bot.fixtures.OpensTrail
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
+import com.yonatankarp.reroll.bot.fixtures.SeedsAfter
 import com.yonatankarp.reroll.bot.fixtures.TRAIL
 import com.yonatankarp.reroll.bot.fixtures.aCrossroadsTo
 import com.yonatankarp.reroll.bot.fixtures.aLineOfForks
@@ -23,7 +24,7 @@ class TestingAnAdventureTest {
     @Test
     fun `each run starts the adventure from the next seed with no setting chosen`() {
         // Given
-        val opens = OpensTrail(aLineOfForks(2), NumberedSeeds("night"))
+        val opens = OpensTrail(aLineOfForks(2), SeedsAfter("night"))
         val bot = RandomBot(opens, Answering, ReplaysTheSame, limit = 300)
         val noSettings = emptyMap<SystemSetting.Id, Option.Id>()
         val expected = listOf("night-0", "night-1", "night-2").map(::Seed) to List(3) { TRAIL to noSettings }
@@ -48,7 +49,7 @@ class TestingAnAdventureTest {
     }
 
     private fun aBotOnTheCrossroads() =
-        RandomBot(OpensTrail(aCrossroadsTo(EndReason.Ending), NumberedSeeds("bot")), Answering, ReplaysTheSame, limit = 300)
+        RandomBot(OpensTrail(aCrossroadsTo(EndReason.Ending), SeedsAfter("bot")), Answering, ReplaysTheSame, limit = 300)
 
     @Test
     fun `an adventure that cannot be opened is refused for what is wrong with it as told`() {

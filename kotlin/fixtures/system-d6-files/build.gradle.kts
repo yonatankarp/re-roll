@@ -16,7 +16,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             // The tests play the packs at the application's BoundTable and save and load them through its use cases.
-            implementation(project(":application"))
+            implementation(project(":application:usecase"))
             // The random bot plays the packs, and its runs are compared with those recorded.
             implementation(project(":adapters:input:bot"))
         }

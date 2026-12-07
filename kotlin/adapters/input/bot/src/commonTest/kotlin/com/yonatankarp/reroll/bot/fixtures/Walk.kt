@@ -24,7 +24,7 @@ private val walkedOn = Resume<Frame> { error("A walk answers its decisions itsel
 
 /**
  * A session of a run along [trail] from [seed]: [inputs] put in so far, standing at [at], having entered [been] in
- * that order. Two walks that stand in the same place, got there the same way, are equal.
+ * that order. Two walks that stand in the same place, got there the same way, are equal, and so are their saves.
  */
 internal data class Walk(
     val trail: Trail,
@@ -66,7 +66,8 @@ internal data class Walk(
 
     override fun replayed(): Replayed = Replayed.Again(this)
 
-    override fun saved(): SavedText = error("The bot keeps no save")
+    // What a save of the walk would hold: its seed, its inputs and where they led, through which places.
+    override fun saved(): SavedText = SavedText("$seed $inputs $at $been")
 }
 
 /** A walk along [trail] from [seed], at its start. */

@@ -7,13 +7,16 @@ import com.yonatankarp.reroll.application.port.output.SaveStore
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.nio.file.AccessDeniedException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.exists
 import kotlin.io.path.readText
 
 /**
@@ -34,20 +37,25 @@ class FileSaveStore(private val root: Path) : SaveStore {
             replace(folder.resolve(file), text)
             Saved.Kept
         } catch (failed: IOException) {
-            Saved.NotKept(failed.message.orEmpty())
+            Saved.NotKept(said(failed))
         }
     }
 
+    // Only a save that is not there is missing: a folder that cannot be searched or a link that leads to itself is a
+    // save that is there and cannot be read. A name too long to be kept was never saved.
     override fun read(name: SaveName): SaveStore.Read {
+        val file = file(name)
+        if (file.length > LONGEST) return SaveStore.Read.Missing
         val folder = root.resolve(name.adventure.toString())
-        if (!folder.exists()) return SaveStore.Read.Missing
         return try {
             inside(folder)
-            val file = folder.resolve(file(name)).takeIf { it.exists() } ?: return SaveStore.Read.Missing
-            inside(file)
-            SaveStore.Read.Found(SavedText(file.readText()))
+            val save = folder.resolve(file)
+            inside(save)
+            SaveStore.Read.Found(SavedText(save.readText()))
+        } catch (missing: NoSuchFileException) {
+            SaveStore.Read.Missing
         } catch (failed: IOException) {
-            SaveStore.Read.NotRead(failed.message.orEmpty())
+            SaveStore.Read.NotRead(said(failed))
         }
     }
 
@@ -67,6 +75,18 @@ class FileSaveStore(private val root: Path) : SaveStore {
     // A name never leads out of its folder, but a link can: a path is used only where it really is under the root.
     private fun inside(path: Path) {
         if (!path.toRealPath().startsWith(root.toRealPath())) throw IOException("$path leads out of $root")
+    }
+
+    // The file system's words, which name the file but leave out why where the reason is permission or a file
+    // already there.
+    private fun said(failed: IOException): String {
+        if (failed !is FileSystemException || failed.reason != null) return failed.message.orEmpty()
+        val reason = when (failed) {
+            is AccessDeniedException -> "Permission denied"
+            is FileAlreadyExistsException -> "File exists"
+            else -> failed::class.simpleName
+        }
+        return "${failed.message}: $reason"
     }
 
     // Every character of it is one byte, so its length is the bytes a file system counts.

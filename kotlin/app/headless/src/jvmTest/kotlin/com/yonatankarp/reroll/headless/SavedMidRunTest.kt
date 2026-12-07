@@ -2,16 +2,22 @@ package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
+import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.bot.BotRun
+import com.yonatankarp.reroll.bot.RandomBot
+import com.yonatankarp.reroll.bot.Tested
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.run.turn.Step
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +40,11 @@ class SavedMidRunTest {
         }
     }
 
+    private fun loaded(name: String): Session = when (val restored = LoadRunService(content, store)(SaveName(PluginId.of("goblin-ambush"), name))) {
+        is Restored.Playing -> restored.session
+        Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
+    }
+
     @Test
     fun `a goblin ambush saved while d6 waits on its cost and loaded plays on to the session that never stopped`() {
         // Given
@@ -41,11 +52,41 @@ class SavedMidRunTest {
 
         // When
         SaveRunService(store)(startedFrom("bot-4").answered("0", "takeTime"), "cost")
-        val loaded = when (val restored = LoadRunService(content, store)(SaveName(PluginId.of("goblin-ambush"), "cost"))) {
-            is Restored.Playing -> restored.session
-            Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
+        val actual = loaded("cost").answered("spendLuck", "0")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin ambush saved at its ending and loaded is played again by the bot as the same run`() {
+        // Given
+        SaveRunService(store)(startedFrom("bot-4").answered("0", "takeTime", "spendLuck", "0"), "ended")
+        val bot = RandomBot(HandsOver(loaded("ended")), AnswerDecisionService, ReplayRunService, limit = 0)
+        val expected = emptyList<BotRun>()
+
+        // When
+        val actual = when (val tested = bot.test(PluginId.of("goblin-ambush"), runs = 1)) {
+            is Tested.Reported -> tested.report.failures
+            is Tested.Refused -> error("Refused: ${tested.issues}")
         }
-        val actual = loaded.answered("spendLuck", "0")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin ambush whose save offers a cost d6 has none of refuses that answer in d6s words`() {
+        // Given
+        val sound = startedFrom("bot-4").answered("0").saved().text
+        store.write(SaveName(PluginId.of("goblin-ambush"), "damaged"), SavedText(sound.replace("\"id\":\"takeTime\"", "\"id\":\"takeTim\"")))
+        val expected: Step.Refused = Step.Refused.Unplayable("Not a cost: takeTim")
+
+        // When
+        val actual = when (val answered = AnswerDecisionService(loaded("damaged"), Option.Id("takeTim"))) {
+            is Answered.Refused -> answered.reason
+            is Answered.Next -> answered.session
+        }
 
         // Then
         assertEquals(expected, actual)

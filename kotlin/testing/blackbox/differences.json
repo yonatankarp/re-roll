@@ -109,10 +109,10 @@
     },
     {
       "id": "story-number-bounds",
-      "what": "A whole number in an adventure's story files past what an Int holds (-2147483648 to 2147483647) is refused, told \"Too big: expected int to be <=2147483647\" (or the least) at its place; the old game takes any whole number up to 9007199254740991 and tells one past that its own bound. A save holding such a number where the story counts (a clock, a visit, a resource) is refused as malformed at it, where the old game loads one up to 9007199254740991.",
+      "what": "A whole number in an adventure's story files past what an Int holds (-2147483648 to 2147483647) is refused, told \"Too big: expected int to be <=2147483647\" (or the least) at its place; the old game takes any whole number up to 9007199254740991 and tells one past that its own bound. A save holding such a number where the story counts (a clock, a visit, a resource, an NPC's attitude) or where a die was rolled (its value, or the number it was rolled below), or a state of the dice past what an Int holds, is refused as malformed at it, where the old game loads one from -9007199254740991 to 9007199254740991.",
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no adventure under plugins/ or tests/fixtures writes such a number. A book adventure with one is refused at load, a finding, not a screen.",
-      "plan": "engine-slices.md#33-slice-26a-in-detail (Deliberate differences from the old engine)"
+      "plan": "engine-slices.md#33-slice-26a-in-detail (Deliberate differences from the old engine); engine-slices.md#slice-30-validator-round (attitudes, rolls and the dice's state)"
     },
     {
       "id": "another-adventures-save-refused",
@@ -123,10 +123,10 @@
     },
     {
       "id": "d6-number-bounds",
-      "what": "A whole number d6 reads (a foe's menace, the amount of d6:gainLuck, the atLeast of d6:hasLuck) is one an Int holds: one past 2147483647 that d6's own bounds take is refused, \"Too big: expected int to be <=2147483647\", where the old game takes any up to 9007199254740991; and one that d6's own bound refuses is told only that bound, where the old game, past 9007199254740991 (or below its negative), also tells its own. Luck a run holds is counted past an Int, so luck gained past 2147483647 still meets an atLeast as it does in the old game. A save holds luck up to 9007199254740991 from 0, as the old game's does, and refuses it past that as malformed where the old says the system state is invalid; luck gained past 9223372036854775807 in play wraps, where the old game's loses its last digits.",
+      "what": "A whole number d6 reads (a foe's menace, the amount of d6:gainLuck, the atLeast of d6:hasLuck) is one an Int holds: one past 2147483647 that d6's own bounds take is refused, \"Too big: expected int to be <=2147483647\", where the old game takes any up to 9007199254740991; and one that d6's own bound refuses is told only that bound, where the old game, past 9007199254740991 (or below its negative), also tells its own. Luck a run holds is counted past an Int, so luck gained past 2147483647 still meets an atLeast as it does in the old game. A save holds luck up to 9007199254740991 from 0, as the old game's does, and refuses it past that as malformed where the old says the system state is invalid; luck gained past 9223372036854775807 in play wraps, where the old game's loses its last digits. A save whose first state holds the player's luck as true, false, null or -9007199254740992 is refused as malformed at it; the old game loads one only because the luckChanged event after it writes the luck over before anything reads it.",
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no d6 pack under tests/fixtures writes such a number.",
-      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine)"
+      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine); engine-slices.md#slice-30-validator-round (luck that is no number)"
     },
     {
       "id": "blank-encounter-id",

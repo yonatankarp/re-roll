@@ -37,11 +37,11 @@ import com.yonatankarp.reroll.blackbox.Refusal
 import com.yonatankarp.reroll.blackbox.Screen
 import com.yonatankarp.reroll.bot.BotCommandLine
 import com.yonatankarp.reroll.bot.BotRun
-import com.yonatankarp.reroll.bot.NumberedSeeds
 import com.yonatankarp.reroll.bot.Outcome
 import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Report
 import com.yonatankarp.reroll.bot.Tested
+import com.yonatankarp.reroll.headless.NumberedSeeds
 import com.yonatankarp.reroll.json.save.Fields
 import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.json.save.Kinded
@@ -108,7 +108,8 @@ val architectureSettings = Settings(
         "domain/kernel" to "Rule-system seam and shared vocabulary",
         "domain/story" to "Adventures and scenes",
         "domain/run" to "A run of the game",
-        "application" to "Use cases and their ports",
+        "application/port" to "The application's ports",
+        "application/usecase" to "The use cases",
         "adapters/output/content-yaml" to "Plugins read from YAML files",
         "adapters/output/save-json" to "Saves written as JSON files",
         "adapters/input/bot" to "The random bot",

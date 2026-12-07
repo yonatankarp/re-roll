@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
-import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.run.turn.Input
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -25,14 +24,14 @@ private const val PREFIX = "--seed-prefix="
 /**
  * The random bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>]`: [runs] runs of every adventure
  * [listAdventures] lists, or of the one named, each adventure's runs from seeds numbered after the prefix from 0
- * (`bot` when none is named, or an empty one), each started by the [StartRun] that [startRun] gives for those seeds,
+ * (`bot` when none is named, or an empty one), each started by the [StartRun] that [startRun] gives for that prefix,
  * answered through [answerDecision] and played again through [replayRun]. Of each adventure it tells how many runs
  * stopped in each scene, the defeats, the scenes no run entered and the failures, and the first five failures with
  * their seed and inputs on the error stream.
  */
 class BotCommandLine(
     private val listAdventures: ListAdventures,
-    private val startRun: (SeedSource) -> StartRun,
+    private val startRun: (prefix: String) -> StartRun,
     private val answerDecision: AnswerDecision,
     private val replayRun: ReplayRun,
 ) {
@@ -51,7 +50,7 @@ class BotCommandLine(
         val prefix = flags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.ifEmpty { null } ?: "bot"
         var code = 0
         for (adventure in listAdventures().filter { words.size < 2 || it.value == words[1] }) {
-            val bot = RandomBot(startRun(NumberedSeeds(prefix)), answerDecision, replayRun, LIMIT)
+            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT)
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
                 is Tested.Refused -> 1.also { tested.issues.forEach { err(it.toString()) } }

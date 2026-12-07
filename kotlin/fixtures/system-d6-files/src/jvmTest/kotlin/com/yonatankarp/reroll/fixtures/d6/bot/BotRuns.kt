@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.bot.BotRun
-import com.yonatankarp.reroll.bot.NumberedSeeds
 import com.yonatankarp.reroll.bot.Outcome
 import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Report
@@ -47,18 +46,25 @@ internal data class Played(val adventure: String, val limit: Int, val prefix: St
 
 /** The recorded rows of each group, each run's and then its report's, as written. */
 internal val recorded: Map<Played, List<String>> by lazy {
-    val rows = repository.resolve("kotlin/testing/bot/d6.tsv").readLines().filterNot { it.startsWith("#") }
+    recordedGroups(repository.resolve("kotlin/testing/bot/d6.tsv").readLines().filterNot { it.startsWith("#") })
+}
+
+/** [rows] cut into their groups, each ending at its report; a row after the last report, or a group twice, is refused. */
+internal fun recordedGroups(rows: List<String>): Map<Played, List<String>> {
     val groups = mutableMapOf<Played, List<String>>()
     var pending = mutableListOf<String>()
     for (row in rows) {
         pending += row
         val cells = row.split("\t")
         if (cells[0] == "report") {
-            groups[Played(cells[1], cells[2].toInt(), cells[3], cells[4].toInt())] = pending
+            val played = Played(cells[1], cells[2].toInt(), cells[3], cells[4].toInt())
+            require(played !in groups) { "The group $played is recorded twice" }
+            groups[played] = pending
             pending = mutableListOf()
         }
     }
-    groups
+    require(pending.isEmpty()) { "Rows after the last report belong to no group: $pending" }
+    return groups
 }
 
 /** Where the adventure is read from, and its id there: a d6 pack as it ships, or one of the three small adventures. */
@@ -73,7 +79,7 @@ private fun sourceOf(adventure: String): Pair<ContentSource, PluginId> = when (a
 /** The rows the bot plays for [played], written as the recorded rows are. */
 internal fun botRows(played: Played): List<String> {
     val (source, adventure) = sourceOf(played.adventure)
-    val bot = RandomBot(StartRunService(source, NumberedSeeds(played.prefix)), AnswerDecisionService, ReplayRunService, played.limit)
+    val bot = RandomBot(StartRunService(source, SeedsAfter(played.prefix)), AnswerDecisionService, ReplayRunService, played.limit)
     val report = when (val tested = bot.test(adventure, played.runs)) {
         is Tested.Reported -> tested.report
         is Tested.Refused -> error("Refused: ${tested.issues}")

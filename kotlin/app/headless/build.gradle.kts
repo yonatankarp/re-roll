@@ -9,7 +9,7 @@ kotlin {
         // The composition root: the one place that names use cases, adapters and a rule system together. It wires d6,
         // the test rule system, so this program is a harness for the engine and never ships.
         jvmMain.dependencies {
-            implementation(project(":application"))
+            implementation(project(":application:usecase"))
             implementation(project(":adapters:output:content-yaml"))
             implementation(project(":adapters:output:save-json"))
             implementation(project(":adapters:input:bot"))

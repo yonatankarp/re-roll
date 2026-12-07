@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.bot.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
-import com.yonatankarp.reroll.bot.NumberedSeeds
 import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Report
 import com.yonatankarp.reroll.bot.Tested
@@ -19,7 +18,7 @@ internal fun aBotOn(
     limit: Int = 300,
     answers: AnswerDecision = Answering,
     replays: ReplayRun = ReplaysTheSame,
-): RandomBot = RandomBot(OpensTrail(trail, NumberedSeeds("bot")), answers, replays, limit)
+): RandomBot = RandomBot(OpensTrail(trail, SeedsAfter("bot")), answers, replays, limit)
 
 /** What the bot reported of [runs] runs. */
 internal fun RandomBot.reported(runs: Int = 1): Report = when (val tested = test(TRAIL, runs)) {

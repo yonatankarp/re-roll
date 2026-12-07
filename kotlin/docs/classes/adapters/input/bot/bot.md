@@ -15,9 +15,6 @@ classDiagram
         +outcome: Outcome
         +seed: Seed
     }
-    class `NumberedSeeds` {
-        +next() Seed
-    }
     class `Outcome` {
         <<sealed interface>>
         +failed: Boolean
@@ -92,7 +89,6 @@ classDiagram
     `Outcome.Played` <|.. `Outcome.TooLong`
     `Outcome` <|.. `Outcome.Broke`
     `Outcome` <|.. `Outcome.Played`
-    `SeedSource` <|.. `NumberedSeeds`
     `Tested` <|.. `Tested.Refused`
     `Tested` <|.. `Tested.Reported`
     `BotRun` --> `Outcome` : outcome

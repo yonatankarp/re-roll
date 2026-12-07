@@ -3,8 +3,11 @@ package com.yonatankarp.reroll.tools.architecture
 /** The package every package of the game lives under. */
 const val ROOT = "com.yonatankarp.reroll"
 
-/** The application's use cases, which no adapter reads: an adapter reads the application's ports alone. */
-private const val USE_CASES = "$ROOT.application.usecase"
+/**
+ * The module of the application's use cases, which no adapter depends on: an adapter reads the application's ports
+ * alone. The build files keep the adapters off it; this check says so again of the code as written.
+ */
+private const val USE_CASES = "application/usecase"
 
 /**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
@@ -13,7 +16,7 @@ private const val USE_CASES = "$ROOT.application.usecase"
  * an import or in code, on one line or split across several; the longest declared package a name starts with is the
  * one meant. Comments are not read, nor what a text or a character in quotes holds, but for the code in a template.
  * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
- * of an adapter (a module under `adapters/`) that refers to the application's use cases.
+ * of an adapter (a module under `adapters/`) that refers to a package of the application's use cases' module.
  */
 class PackageGraph(sources: Map<String, List<String>>) {
     val packagesOf: Map<String, Set<String>>
@@ -44,7 +47,7 @@ class PackageGraph(sources: Map<String, List<String>>) {
             }
         }
         val intoUseCases = packageEdges.filterKeys { moduleOf.getValue(it).startsWith("adapters/") }
-            .flatMap { (from, to) -> to.filter { it == USE_CASES || it.startsWith("$USE_CASES.") }.map { "$from -> $it" } }
+            .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == USE_CASES }.map { "$from -> $it" } }
         check(intoUseCases.isEmpty()) {
             "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
         }
@@ -60,7 +63,7 @@ private val splitDot = Regex("""\s*\.\s*(?=\w)""")
 
 /** A file's package and the names of ours its code mentions, each whole however its lines split it. */
 private fun parse(text: String): Pair<String, List<String>> {
-    val code = Code(text).read().replace("`", "")
+    val code = Code(text).read()
     val name = requireNotNull(declaration.find(code)) { "A source file declares no package" }.groupValues[1]
     return name to reference.findAll(code.replaceFirst(declaration, "").replace(splitDot, ".")).map { it.value }.toList()
 }
@@ -68,7 +71,8 @@ private fun parse(text: String): Pair<String, List<String>> {
 /**
  * The code of a source [text]: without its comments, from `//` to the end of the line and from `/*` to the `*/` that
  * closes it, these nesting, and without what a text or a character in quotes holds, but with the code a text holds
- * in `${…}`, read as code again. A comment or a template leaves a space, so the words on either side stay apart.
+ * in `${…}`, read as code again. A comment or a template leaves a space, so the words on either side stay apart. A
+ * name in backticks is kept without them, whatever it holds: a quote there opens no text, a slash no comment.
  */
 private class Code(private val text: String) {
     private val kept = StringBuilder()
@@ -89,6 +93,7 @@ private class Code(private val text: String) {
                 text.startsWith(RAW, at) -> quoted(RAW)
                 text[at] == '"' -> quoted("\"")
                 text[at] == '\'' -> character()
+                text[at] == '`' -> backticked()
                 inTemplate && text[at] == '}' && braces == 0 -> {
                     at++
                     return
@@ -100,6 +105,13 @@ private class Code(private val text: String) {
                 }
             }
         }
+    }
+
+    /** A name in backticks, kept without them; it ends at the next backtick or, unclosed, at the end of its line. */
+    private fun backticked() {
+        val end = text.indexOfAny(charArrayOf('`', '\n'), at + 1).takeIf { it >= 0 } ?: text.length
+        kept.append(text, at + 1, end)
+        at = if (end < text.length && text[end] == '`') end + 1 else end
     }
 
     private fun comment() {

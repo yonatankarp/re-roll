@@ -102,7 +102,8 @@ class PackageGraphTest {
     fun `an adapter that reads the applications use cases is refused`() {
         // Given
         val game = mapOf(
-            "application" to listOf(aSourceFile("application.usecase", ""), aSourceFile("application.port.output", "")),
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "application/port" to listOf(aSourceFile("application.port.output", "")),
             "adapters/output/inn" to listOf(
                 aSourceFile("inn.hall", "import $ROOT.application.port.output.Shelf"),
                 aSourceFile("inn.cellar", "import $ROOT.application.usecase.Tap"),
@@ -123,7 +124,7 @@ class PackageGraphTest {
     fun `an adapter that reads the use cases after a comment or across lines is refused`() {
         // Given
         val game = mapOf(
-            "application" to listOf(aSourceFile("application.usecase", "")),
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
             "adapters/output/inn" to listOf(
                 aSourceFile("inn.cellar", "/* a note */ import $ROOT.application.usecase.Tap"),
                 aSourceFile("inn.hall", "import $ROOT.application\n    .usecase.Tap"),
@@ -142,17 +143,36 @@ class PackageGraphTest {
     }
 
     @Test
+    fun `an adapter that reads a package within the use cases module is refused`() {
+        // Given
+        val game = mapOf(
+            "application/usecase" to listOf(aSourceFile("application.usecase", ""), aSourceFile("application.usecase.tables", "")),
+            "adapters/output/inn" to listOf(aSourceFile("inn.cellar", "import $ROOT.application.usecase.tables.Tap")),
+        )
+        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
+            "$ROOT.inn.cellar -> $ROOT.application.usecase.tables"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an adapter may read the applications ports and a module outside the adapters its use cases`() {
         // Given
         val game = mapOf(
-            "application" to listOf(aSourceFile("application.usecase", ""), aSourceFile("application.port.output", "")),
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
+            "application/port" to listOf(aSourceFile("application.port.output", "")),
             "adapters/output/inn" to listOf(aSourceFile("inn.hall", "import $ROOT.application.port.output.Shelf")),
             "app/tavern" to listOf(aSourceFile("tavern", "import $ROOT.application.usecase.Tap")),
         )
         val expected = mapOf(
-            "adapters/output/inn" to setOf("application"),
-            "app/tavern" to setOf("application"),
-            "application" to emptySet(),
+            "adapters/output/inn" to setOf("application/port"),
+            "app/tavern" to setOf("application/usecase"),
+            "application/port" to emptySet(),
+            "application/usecase" to emptySet(),
         )
 
         // When
@@ -167,7 +187,7 @@ class PackageGraphTest {
     fun `an adapter that reads the use cases after text whose template holds a quote is refused`() {
         // Given
         val game = mapOf(
-            "application" to listOf(aSourceFile("application.usecase", "")),
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
             "adapters/output/inn" to listOf(
                 aSourceFile(
                     "inn.cellar",
@@ -189,10 +209,10 @@ class PackageGraphTest {
     fun `an adapter whose text alone names the use cases is not refused`() {
         // Given
         val game = mapOf(
-            "application" to listOf(aSourceFile("application.usecase", "")),
+            "application/usecase" to listOf(aSourceFile("application.usecase", "")),
             "adapters/output/inn" to listOf(aSourceFile("inn.cellar", "val note = \"import $ROOT.application.usecase.Tap\"")),
         )
-        val expected = mapOf("adapters/output/inn" to emptySet<String>(), "application" to emptySet())
+        val expected = mapOf("adapters/output/inn" to emptySet<String>(), "application/usecase" to emptySet())
 
         // When
         val actual = PackageGraph(game).moduleEdges

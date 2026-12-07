@@ -37,8 +37,10 @@
 //                     The log keeps each input with what it brought about. A save holds the log, so a run is taken
 //                     up again by folding it, never rolling again; a run is replayed from its seed and inputs.
 //                     Depends on domain/story (and so domain/kernel) only; its tests also use fixtures/system-d6.
-//   application       Use cases and the ports they need, split by role, then by subdomain. A driver calls use cases
-//                     and nothing below them.
+//   application       Use cases and the ports they need, split by role, then by subdomain, in two modules: the
+//                     ports in application/port, the use cases in application/usecase, so that an adapter, which
+//                     depends on application/port alone, cannot reach a use case. A driver calls use cases and
+//                     nothing below them.
 //                     port/input: what a driver may call, one interface per use case with its input and result types.
 //                     play: a Table is one adventure set out under its rule system, and starts a Session, which is
 //                     all a driver sees of a run: the scene as it reads and its id, the scenes entered and the
@@ -55,7 +57,8 @@
 //                     usecase: each use case's implementation, named for its interface with Service after it, and
 //                     BoundTable and its session, the one place the rule system's eight classes are bound; Table and
 //                     Session have no type parameter.
-//                     Depends on domain/run (and so the domain) only; its tests also use fixtures/system-d6.
+//                     application/port depends on domain/run (and so the domain) only; application/usecase on
+//                     application/port, and its tests, which are the tests of both, also use fixtures/system-d6.
 //   adapters/output/content-yaml
 //                     Driven adapter: plugins read from YAML files, the only place YAML appears.
 //                     plugin: scanPlugins scans the roots of a storage, root by root, rules/ before adventures/, each
@@ -69,7 +72,7 @@
 //                     chosen, a refused choice told in its author's words with what the scan found wrong with them,
 //                     and an adventure that opens handed, with its id, to a function its wiring gives, which sets it
 //                     out at its Table, once.
-//                     Depends on domain/kernel, domain/story and application, whose ports alone it reads; its tests
+//                     Depends on domain/kernel, domain/story and application/port; its tests
 //                     also use fixtures/system-d6.
 //   adapters/output/save-json
 //                     Driven adapter: saves written as JSON and kept as files, the only place a save is written.
@@ -80,25 +83,24 @@
 //                     A text it cannot read is a SaveFlaw, the first found, never an exception.
 //                     store: FileSaveStore, the application's SaveStore: a folder for each adventure, a file for each
 //                     save, replaced whole. JVM code.
-//                     Depends on application, whose ports alone it reads, and on kotlinx-serialization-json, whose
+//                     Depends on application/port and on kotlinx-serialization-json, whose
 //                     tree a SystemJson writes and reads.
 //   adapters/input/bot
 //                     Driving adapter: the random bot. RandomBot plays runs of an adventure, each started through
-//                     StartRun from the next seed its SeedSource gives (NumberedSeeds: bot-0, bot-1, ...), answers
+//                     the StartRun its wiring gives for a prefix (the seeds bot-0, bot-1, ...), answers
 //                     every decision through AnswerDecision with an option drawn by dice of its own, seeded from the
 //                     run's seed, until the story ends or it has answered its limit, and plays each run that ended
 //                     again through ReplayRun to see that it comes out the same. Its Report gives each run (BotRun,
 //                     its Outcome), the failures, how many runs stopped in each scene, the defeats and the scenes no
 //                     run entered; an adventure that cannot be opened is Tested.Refused. BotCommandLine is its
 //                     command line, [runs] [adventure] [--seed-prefix=<prefix>], over ListAdventures, its report told
-//                     in words; the D&D bot's flags are refused. Depends on application, whose ports alone it reads,
+//                     in words; the D&D bot's flags are refused. Depends on application/port,
 //                     the kernel's dice, and kotlinx-serialization-json, which writes the endings it counted.
 //   adapters/input/blackbox
 //                     Driving adapter: the black box. BlackBox plays a black-box case's commands one after another
 //                     through StartRun, AnswerDecision, SaveRun and LoadRun, each Played as the Screen the player then
 //                     sees with the Refusal met, Stopped where the contract has no refusal for what went wrong, or
-//                     Owed (listing and deleting saves, the session layer's). Depends on application, whose ports
-//                     alone it reads.
+//                     Owed (listing and deleting saves, the session layer's). Depends on application/port.
 //   fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
 //                     tricks they play. Depends on domain/kernel only, as a plugin would.
@@ -110,9 +112,10 @@
 //                     fixtures/system-d6, adapters/output/content-yaml and adapters/output/save-json.
 //   app/headless      The composition root for milestone A: installed binds a rule system's eight types once, into a
 //                     YamlContentSource whose tables are BoundTables with a JsonSaveFormat; d6Adventures installs d6;
-//                     the bot's command line and the black box are handed the use cases; main runs the bot
+//                     the bot's command line and the black box are handed the use cases, the bot's runs their seeds
+//                     from NumberedSeeds (bot-0, bot-1, ...); main runs the bot
 //                     (./gradlew :app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
-//                     d6, so it is a harness and never ships. Depends on application, both file adapters, both
+//                     d6, so it is a harness and never ships. Depends on application/usecase, both file adapters, both
 //                     drivers and fixtures/system-d6-files.
 //   adapters/input    To come: the Compose UI.
 // To come, in this order, each with the tests that prove it:
@@ -136,7 +139,8 @@ rootProject.name = "re-roll"
 include(":domain:kernel")
 include(":domain:story")
 include(":domain:run")
-include(":application")
+include(":application:port")
+include(":application:usecase")
 include(":adapters:output:content-yaml")
 include(":adapters:output:save-json")
 include(":adapters:input:bot")

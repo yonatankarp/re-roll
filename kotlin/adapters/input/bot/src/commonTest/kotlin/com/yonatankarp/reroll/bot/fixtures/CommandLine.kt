@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.bot.fixtures
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
-import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.bot.BotCommandLine
 import com.yonatankarp.reroll.story.state.EndReason
 
@@ -14,7 +13,7 @@ internal data class Ran(val out: List<String>, val err: List<String>, val code: 
 internal fun ranWith(
     vararg args: String,
     trails: Map<String, Trail>,
-    opens: (SeedSource) -> StartRun = { OpensTrails(trails, it) },
+    opens: (String) -> StartRun = { OpensTrails(trails, SeedsAfter(it)) },
     answers: AnswerDecision = Answering,
     replays: ReplayRun = ReplaysTheSame,
 ): Ran {

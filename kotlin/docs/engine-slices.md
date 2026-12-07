@@ -2123,8 +2123,8 @@ Kotlin tests use. A port's collaborator in a test is a hand-written fake in its 
 | 27 | `fixtures/system-d6-files` | d6 read from YAML | 25 |
 | 28 | `adapters/output/save-json` | the save format and the file store (built, section 37, with 29) | 23 |
 | 29 | `fixtures/system-d6-files` | d6 written to JSON (built in 28, section 37) | 27, 28 |
-| 30 | `adapters/input/bot` | the random bot | 23 |
-| 31 | `app/headless` | wiring. **MILESTONE A** | 26, 27, 29, 30 |
+| 30 | `adapters/input/bot` | the random bot (built, section 38) | 23 |
+| 31 | `app/headless` | wiring. **MILESTONE A** (built and reached, section 39; `application` split into `application/port` and `application/usecase` in slice 30's validator round) | 26, 27, 29, 30 |
 
 12 and 13 can run beside 9 to 11. 24 can start after 12. 20 and 21 can run side by side. 30 needs only 23.
 
@@ -2787,10 +2787,10 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `Game.adventure` (14.3, slice 16) (23) | 17 (built, 24): `Game.opening` reads it. Slice 16's fold reads only the system |
 | `DiceRolled.rolls` (14.3, slice 16) (23) | 18 (built, 25: every trace compares each `DiceRolled` whole; the croupier's check rolls two) |
 | equality of `RunEvent` and `Happened` (23) | 18 (built, 25: data classes; `RunEventEqualityTest`, `HappenedEqualityTest`) |
-| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (built, 38: the bot's replay check, the session played again compared whole with its own) |
+| `GameState` equality, and `StoryState`'s and `Decision`'s in it, have no reader in main code (23) | 21 (built, 28: `FoldTest`, `ResumeTest` and `ReplayTest` compare states whole, the fold's against the run played straight through); in main code 22 (built, 29: `BoundSession`'s `equals` reads the state, and `Pending`'s, so the decision's, through the decision it waits on) and 30 (built, 38: the bot's replay check, the session played again compared whole with its own; since slice 30's validator round, section 39, the check compares what each would save, since a loaded session tells nothing and its replay tells its last scene) |
 | every class a system puts in a `GameState` compares by value: its state, frames, resumes and effects (23) | D&D track (D13, D14): `DndState`, `DndFrame`, `DndResume`; frame effects already noted (21) |
 | a test compares the `RunStarted` the opening gives by its `state` only, since run events compare by identity (24) | 18 (built, 25: `a settled opening starts with the run as it was opened`) |
-| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (built, 39: a case's `start` or `restart` from an empty seed starts no run, `StartingTest`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30 (built, 38): the bot never makes one, since it reads no seed as text and `NumberedSeeds` gives `<prefix>-<n>`, two characters at least, an empty prefix too (`NumberedSeedsTest`) |
+| an empty seed is refused where the old engine opens a run from it (24) | deliberate difference (Kotlin's saves are a clean break and its drivers new; the old engine's text-play script does make one, section 24). 22 (built, 29): `SeedSource.next()` gives a `Seed`, which cannot be empty, and `StartRun` takes no seed text; `Seed.parse` and the refusal of an empty seed go to the first code that reads a seed as text: the black-box adapter (built, 39: a case's `start` or `restart` from an empty seed starts no run, `StartingTest`), 28 (built, 37: `Seed.parse`; a save's empty seed is `Malformed("save.seed")`, `DamagedHeaderTest`); 30 (built, 38): the bot never makes one, since it reads no seed as text and `NumberedSeeds` (in `app/headless` since slice 30's validator round) gives `<prefix>-<n>`, two characters at least, an empty prefix too (`NumberedSeedsTest`) |
 | a variant's weights are `Int`, so their sum overflows past 2^31 - 1, where the old engine sums them as doubles and its dice take a count up to 2^32 (21, slice 17's validator round) | deliberate difference: 26a (built, 33) refuses, as a finding of reading the file, a variant whose options' weights, or beats whose weights, sum past `Int.MAX_VALUE` (`DifferencesTest`). No shipped adventure comes near |
 | the party a run draws (`partyIds`, `companions`), Later with the party view (24, slice 17's validator round) | Later: when the party view adds it to the state, the field is optional in a saved payload (28, 29), so a save written before it still loads |
 | a decision for an actor who is not the player, from `nextDecision` or waiting on the stack, stops the run in 18 as the player's does (25) | 20 (built, 27: answered by `decidePolicy` with the piece's dice recorded, as the old engine does; the skirmish gives both, from `nextDecision` and waiting on top; a companion's decisions too since the validator round, so the check is for the player, not for the monster) |
@@ -6600,7 +6600,7 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 | 22 | `Session` keeps the log (`LogEntry` per input) and compares by value; `ReplayRun` is `replay`; the session renders a refusal (`replay`'s words are the old engine's). |
 | 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. Built (section 30). |
 | 28 | The JSON of `Save`: what the old format held beyond the domain's header (versions, plugins and hashes) is 28's to decide; a blank answer or option read from a file is a finding of an unreadable save. |
-| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. Built (section 38): `Outcome.Ended.Replay`, `Same`, `Diverged` or `Refused(said)`. |
+| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. Built (section 38): `Outcome.Ended.Replay`, `Same`, `Diverged` or `Refused(said)`; compared by what each would save since slice 30's validator round (section 39). |
 
 ### For the D&D track, when it merges this
 
@@ -6897,7 +6897,7 @@ gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the re
 | Slice | What |
 |---|---|
 | 23 | `Session.saved()` from the log and the header; `LoadRun`; `told` empty after a load. Built (section 30). |
-| 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. Built (section 38), the scenes on `Session` rather than `Table`. |
+| 30 | `Table.scenes`, `Session.visited` and the scene's id, for the report; the replay check compares `ReplayRun(session)` with the session; `NumberedSeeds` is a `SeedSource`. Built (section 38), the scenes on `Session` rather than `Table`; `NumberedSeeds` moved to the composition root, `app/headless`, in slice 30's validator round (section 39). |
 | black-box adapter (by 31) | Reads a case's seed and settings as text: `Seed.parse` (an empty seed refused) and a blank setting choice as none; finds a choice by number, id or label; `told` empty after a command that plays nothing. |
 | 28 | A save's seed read as text: `Seed.parse`. |
 | UI | `wouldEnd`'s confirmation (`shown.endsEarly`), through a new `Session` member: the UI calls only use cases, and nothing it holds reaches the `Game`. |
@@ -9415,7 +9415,7 @@ enum class Refusal { NotAChoice, Ambiguous, NoSuchSave }
 sealed interface Played { Shown(screen, refused: Refusal?); Stopped(said: String); Owed(command: Command) }
 
 // bot (adapters/input/bot, common)
-class BotCommandLine(listAdventures, startRun: (SeedSource) -> StartRun, answerDecision, replayRun) {
+class BotCommandLine(listAdventures, startRun: (prefix: String) -> StartRun, answerDecision, replayRun) {
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int    // 0, 1, or 2 for refused args
 }
 
@@ -9455,10 +9455,12 @@ opened.
 
 ### Architecture changes
 
-- New module `adapters/input/blackbox`, package `blackbox`, `api` on `application`; it reads the application's ports
+- New module `adapters/input/blackbox`, package `blackbox`, `api` on `application` (on `application/port` since the
+  validator round below); it reads the application's ports
   alone, which `check` holds it to. `domains` names it "The black box: a case's commands played"; class view
   `black box` (section 5.8 of `architecture.md`).
-- New module `app/headless`, package `headless`, layer "Apps": `implementation` on `application`, both file adapters,
+- New module `app/headless`, package `headless`, layer "Apps": `implementation` on `application` (`application/usecase`
+  since the validator round below), both file adapters,
   both drivers and `fixtures/system-d6-files`. KMP with `jvm()` only, so the package graph reads its `jvmMain`. A
   `JavaExec` task `bot` runs its `main` from the repository's root, where the d6 packs are.
 - `adapters/input/bot` gains `BotCommandLine` and an `implementation` on kotlinx-serialization-json (in the catalog
@@ -9556,7 +9558,7 @@ wired in `app/headless`, reports the d6 packs as the old bot does.
 
 Kernel 219, story 211, run 259, application 127, adapters/output/content-yaml 171 (169), adapters/output/save-json 55,
 adapters/input/bot 51 (33), adapters/input/blackbox 47 (new), fixtures/system-d6 22, fixtures/system-d6-files 71 (75:
-its black-box tests moved to the runner), app/headless 11 (new), tools/architecture 47 (45). Test files are under 150
+its black-box tests moved to the runner), app/headless 11 (new), tools/architecture 47 (45). Test files are under 160
 lines.
 
 ### Mutation pass
@@ -9634,3 +9636,80 @@ run by hand: `./gradlew :app:headless:bot --args="40 goblin-ambush --seed-prefix
   need the use cases noted in section 38; `--check` needs the defeat bands of the old command line.
 - **`act` and the map**: an act answers by id only, so a map move is the ids the board sends, as the recorded D&D
   `act` case does.
+- **An answer the rules cannot play** is `Step.Refused.Unplayable` in their words (slice 30's validator round, below):
+  where D&D's rules `require` an answer they are handed, a damaged save's option reaches them only from a loaded
+  run, and the player is told, not thrown at. D&D may instead refuse such a save in `resume`, where it can read its
+  own decisions; either way no `IllegalArgumentException` reaches a driver.
+- **A system's decision while no scene stands**: `pending` asks the system for its next decision before the scene, and
+  asks it whether or not a scene stands (`Waiting.kt`). d6 never has one outside a scene, so a mutant that asks the
+  system only inside a scene (`wt-system-only-in-scene`, the validator's) lives on d6. The first D&D slice whose
+  system asks a decision while no scene stands adds the test that kills it.
+- **The seeds**: `NumberedSeeds` is the composition root's; the D&D bot's runs take their seeds the same way, a
+  `SeedSource` handed to `StartRunService` in `app/headless`, never one the bot makes.
+
+### Slice 30, validator round
+
+The validator failed slice 30 and slice 28's fix round (`67b2aff..022530a`; evidence in
+`/private/tmp/claude-501/s/881077021664/scratchpad/validator30/`). Fixed after slice 31, in one commit.
+
+1. **The use cases are a module of their own.** `application` is a folder of two modules, as `domain/` is:
+   `application/port` (`:application:port`, the packages `application.port.input.*` and `application.port.output`,
+   `api` on `domain/run`) and `application/usecase` (`:application:usecase`, `application.usecase`, `api` on
+   `application/port`). Every adapter's build file names `application/port` alone, so an adapter that imports a use
+   case does not compile; only `app/headless` names `application/usecase`. The package names are unchanged, so nothing
+   is renamed and no import moves. The ports' tests stay in `application/usecase`'s `commonTest`: they read the same
+   fixtures (`GoblinAmbush`, `Playing`), which play through `BoundTable`, and a port module with tests of its own would
+   need those fixtures twice. The textual rule in `PackageGraph` is kept as a second check: it now refuses an adapter
+   package that refers to any package of the `application/usecase` module (by the module, so a package under
+   `application.usecase` is covered without a prefix test, which is why `pg-usecase-subpackages` has no counterpart).
+   `Code` reads a backticked name whole up to its closing backtick or the line's end, so a quote in it (`` `don't` ``,
+   `` `a"` ``) opens no text and the code after it is read (`PackageGraphBackticksTest`: the validator's four
+   candidates from `pg/cands/` and a backticked segment of an import).
+2. **The bot compares what each run would save.** A session loaded tells nothing, and the same run played again tells
+   the text of its last scene, so a loaded session's replay never equalled it. The replay check compares `saved()`:
+   the seed, the inputs and the log of what happened, from which the state follows. `told` after a load is unchanged.
+   `SavedMidRunTest`: a goblin ambush saved at its ending, loaded and handed to the bot, is `Same`. `ReplaysElsewhere`
+   (inputs kept, another scene stood in) and `ReplaysUntold` (a replay that tells nothing) are the fakes that kill
+   comparing the inputs or the ending alone.
+3. **An answer the rules cannot play is refused, typed.** A loaded save whose waiting decision offers an option the
+   system does not know (a cost d6 has none of) threw `IllegalArgumentException` ("Not a cost: …") out of
+   `AnswerDecision`. `resume` cannot refuse it for d6: the waiting decision's options are the generic decision's,
+   written by the save format, and only the system knows which it can play. So `step` gives
+   `Step.Refused.Unplayable(said)`, the rules' words, and nothing happens: an `IllegalArgumentException` from the
+   rules while an answer is taken is the rules refusing it, the convention `resume` already reads as damage.
+   `AnswerDecision` gives `Answered.Refused(Unplayable)`; the bot's catch is gone, the refusal is `Broke` in its words
+   (`StepUnplayableTest`, `SavedMidRunTest`, `FailingTest`).
+4. **Only a save not there is missing.** `FileSaveStore.read` no longer asks `exists()`, which answers false for a
+   folder it cannot search and a link to itself: it reads, and `NoSuchFileException` alone is `Missing`; every other
+   `IOException` is `NotRead`. A name too long to be kept is `Missing` before any look, as it is never saved. Where the
+   file system's error names the file and no reason (`AccessDeniedException`, `FileAlreadyExistsException`), `NotRead`
+   and `NotKept` add one (`Permission denied`, `File exists`), so neither is a bare path (`FileSaveStoreLimitsTest`).
+5. **`NumberedSeeds` is the composition root's** (`app/headless`). `BotCommandLine` takes a `(prefix) -> StartRun`
+   and calls it once for each adventure; the bot reads the driving ports and the kernel's dice, and no driven port.
+6. **`differences.json`**: `story-number-bounds` now names an NPC's attitude, a die rolled (its value and the number it
+   was rolled below) and the dice's state, each refused past an Int where the old game loads up to 2^53 - 1
+   (`num/old.out` against `num/list.txt.kotlin.out`); `d6-number-bounds` records the player's luck as `true`, `false`,
+   `null` or -2^53 in a save's first state, refused here, loaded by the old game only because the `luckChanged` after
+   it writes the luck over.
+7. **Test gaps**: `BotRuns` fails on a group recorded twice and on rows after the last report
+   (`RandomBotOnD6Test`); the name one byte too long is 256 bytes (`"A" * 83 + "aa"`, `"é" * 41 + "aaaaa"`), the
+   longest kept 255 (`store/store.out`); `wt-system-only-in-scene` is in the D&D notes above.
+
+Tests: kernel 219, story 211, run 261 (259), application/usecase 127 (`application`'s 127, all moved),
+application/port none of its own, adapters/output/content-yaml 171, adapters/output/save-json 58 (55),
+adapters/input/bot 49 (51: `NumberedSeedsTest`'s three moved out, two added, one replaced, one dropped),
+adapters/input/blackbox 47, fixtures/system-d6 22, fixtures/system-d6-files 73 (71), app/headless 16 (11),
+tools/architecture 53 (47). A fresh `./gradlew check --rerun-tasks` is green.
+
+Mutation pass: in the two copies of section 39 (`slice31/clone`, `clone-b`), list
+`/private/tmp/claude-501/s/881077021664/scratchpad/round30/gen.py`, verdicts in `muts-a.out`, `muts-b.out` and
+`muts-re.out`. **28 mutants, 28 killed**, 26 in the first run. The validator's `rb-compare-inputs-only` and
+`rb-compare-ended-only` are killed by `FailingTest` (`ReplaysElsewhere`), comparing sessions whole again
+(`rb-compare-whole`) by `ReplaysUntold`; `pg-backticks-kept`'s counterpart, the backticked branch removed, by
+`PackageGraphBackticksTest`; the use-case rule by package only, or dropped, by `PackageGraphTest`; `Unplayable` not
+caught or without words by `StepUnplayableTest` (and `SettleStopsTest`, whose work limit is not the rules refusing);
+`BotRuns`' two refusals by `RandomBotOnD6Test`; `FileSaveStore`'s reasons, its missing and unread saves and the
+too-long name read by `FileSaveStoreLimitsTest` and `FileSaveStoreTest`; `NumberedSeeds` (no dash, from 1), its prefix
+ignored or its seeds shared between adventures, and one `StartRun` for every adventure, by `BotOnD6Test`. The two that
+lived, the backticked name read to the line's end and its opening backtick kept, are killed now that `a package named
+in backticks is read without them` names a package nothing else in the file refers to.

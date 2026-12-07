@@ -10,6 +10,8 @@ import com.yonatankarp.reroll.bot.fixtures.ReplaysElsewhere
 import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.ReplaysThrowing
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
+import com.yonatankarp.reroll.bot.fixtures.ReplaysUntold
+import com.yonatankarp.reroll.bot.fixtures.Walk
 import com.yonatankarp.reroll.bot.fixtures.aBotOn
 import com.yonatankarp.reroll.bot.fixtures.aLineOfForks
 import com.yonatankarp.reroll.bot.fixtures.inputs
@@ -43,6 +45,31 @@ class FailingTest {
 
         // When
         val actual = played(replays = elsewhere).outcome
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run played again by the same answers to the same ending through other scenes diverged`() {
+        // Given
+        val elsewhere = ReplaysElsewhere(Walk(line, Seed("bot-0"), inputs("fork-1" to "1a", "fork-2" to "2b"), "end", listOf("fork-2", "end")))
+        val expected = endedWith(Replay.Diverged)
+
+        // When
+        val actual = played(replays = elsewhere).outcome
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run played again that tells nothing of its last scene is the same run`() {
+        // Given
+        val expected = endedWith(Replay.Same)
+
+        // When
+        val actual = played(replays = ReplaysUntold).outcome
 
         // Then
         assertEquals(expected, actual)
@@ -90,24 +117,11 @@ class FailingTest {
     @Test
     fun `an answer the rules cannot play breaks the run in the words that say why`() {
         // Given
-        val throwing = AnswersThrowing(taken = 0, IllegalArgumentException("No such foe"))
-        val expected = BotRun(Seed("bot-0"), inputs(), Outcome.Broke("No such foe"))
+        val refusing = AnswersRefused(taken = 0, Step.Refused.Unplayable("Not a cost: spendL[uck"))
+        val expected = BotRun(Seed("bot-0"), inputs(), Outcome.Broke("Not a cost: spendL[uck"))
 
         // When
-        val actual = played(answers = throwing)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an answer the rules cannot play without words breaks the run in none`() {
-        // Given
-        val throwing = AnswersThrowing(taken = 1, IllegalArgumentException())
-        val expected = BotRun(Seed("bot-0"), inputs("fork-1" to "1a"), Outcome.Broke(""))
-
-        // When
-        val actual = played(answers = throwing)
+        val actual = played(answers = refusing)
 
         // Then
         assertEquals(expected, actual)

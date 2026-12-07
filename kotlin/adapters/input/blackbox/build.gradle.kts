@@ -9,7 +9,7 @@ kotlin {
         commonMain.dependencies {
             // The black box plays a case's commands through the application's use cases, StartRun, AnswerDecision,
             // SaveRun and LoadRun, and shows what a session shows. Only the ports are read, never the use cases.
-            api(project(":application"))
+            api(project(":application:port"))
         }
         commonTest.dependencies { implementation(kotlin("test")) }
     }

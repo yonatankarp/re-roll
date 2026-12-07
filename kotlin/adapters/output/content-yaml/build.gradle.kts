@@ -12,7 +12,7 @@ kotlin {
             // the use cases: whoever wires the source sets each adventure out at its table.
             api(project(":domain:kernel"))
             api(project(":domain:story"))
-            api(project(":application"))
+            api(project(":application:port"))
             implementation(libs.snakeyaml.engine.kmp)
         }
         commonTest.dependencies { implementation(kotlin("test")) }

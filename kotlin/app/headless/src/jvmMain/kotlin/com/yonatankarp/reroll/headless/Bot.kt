@@ -9,9 +9,9 @@ import com.yonatankarp.reroll.bot.BotCommandLine
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
-/** The random bot's command line over the adventures [content] opens. */
+/** The random bot's command line over the adventures [content] opens, each adventure's runs from seeds numbered after the prefix. */
 fun botCommandLine(content: ContentSource): BotCommandLine =
-    BotCommandLine(ListAdventuresService(content), { StartRunService(content, it) }, AnswerDecisionService, ReplayRunService)
+    BotCommandLine(ListAdventuresService(content), { StartRunService(content, NumberedSeeds(it)) }, AnswerDecisionService, ReplayRunService)
 
 /** The random bot over the d6 packs, run from the repository's folder: `[runs] [adventure] [--seed-prefix=<prefix>]`. */
 fun main(args: Array<String>) {

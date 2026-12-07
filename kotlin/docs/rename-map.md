@@ -1359,3 +1359,31 @@ New module `adapters/input/blackbox`: `commonTest`, package `blackbox.fixtures`:
 package `headless`: `Cases.kt` (a recorded case read), `Playing.kt`, `OneSeed.kt`, `BlackBoxCorpusTest`,
 `BotOnD6Test`, `SavedMidRunTest`. Removed from `fixtures/system-d6-files`: `BlackBoxTest`, `SaveLoadBlackBoxTest` and
 `Recorded.kt`, which the runner replaces.
+
+## Slice 30, validator round
+
+What the fixes to slices 30 and 28 changed, after slice 31. Apply it after everything above.
+
+### Changed in main code
+
+| Before | After |
+|---|---|
+| module `application` (`:application`), the ports and the use cases | two modules: `application/port` (`:application:port`) holds `application.port.input` and `application.port.output`; `application/usecase` (`:application:usecase`) holds `application.usecase` and the tests of both. Packages unchanged |
+| the adapters' `api(project(":application"))` | `api(project(":application:port"))`; `app/headless` depends on `:application:usecase` |
+| `PackageGraph`'s rule: no adapter package refers to the package `application.usecase` or one under it | no adapter package refers to a package of the module `application/usecase`, kept as a second check behind the build files |
+| `Code` read a backticked name as code, so a quote in it opened a text | reads it whole as the name, up to its closing backtick or the line's end |
+| `NumberedSeeds` (`bot`, `adapters/input/bot`) | `NumberedSeeds` (`headless`, `app/headless`) |
+| `BotCommandLine(listAdventures, startRun: (SeedSource) -> StartRun, …)` | `BotCommandLine(listAdventures, startRun: (prefix: String) -> StartRun, …)`: the wiring gives each prefix its seeds |
+| `RandomBot` compared the session played again with its own (`==`) | compares what each would save (`saved()`) |
+| `RandomBot` caught an `IllegalArgumentException` from an answer as `Broke` | catches nothing of the kind: `step` gives the refusal |
+| `Game.step`: an answer the rules cannot play threw an `IllegalArgumentException` | `Step.Refused.Unplayable(said)`, in the rules' words, nothing happened |
+| `FileSaveStore.read`: a folder or file that `exists()` denied was `Missing` | only a save not there is `Missing`; one that cannot be searched or read, or a link to itself, is `NotRead`; a name too long to be kept is `Missing` without a look |
+| `NotKept(said)`, `NotRead(said)` from a file system error: its message, a bare path where the error has no reason | the path and the reason: `Permission denied`, `No such file or directory`, `File exists` where the error gives none |
+
+### Test sources
+
+New module `application/usecase` holds every test of `application` (same packages). In `domain/run`:
+`turn/StepUnplayableTest`. In `adapters/input/bot`: `fixtures/SeedsAfter.kt`, `fixtures/ReplaysUntold.kt`;
+`NumberedSeedsTest` moves to `app/headless`. In `fixtures/system-d6-files`: `bot/SeedsAfter.kt`; `BotRuns.kt` gains
+`recordedGroups`. In `app/headless`: `HandsOver.kt`, `NumberedSeedsTest`. In `tools/architecture`:
+`PackageGraphBackticksTest`.
