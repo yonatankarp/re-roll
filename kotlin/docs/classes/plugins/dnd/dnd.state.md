@@ -20,6 +20,7 @@ classDiagram
         UntilCastersNextTurnEnds
         UntilCastersTurnEnds
         UntilEnded
+        WhileConcentrating
     }
     class `ActiveEffect.What` {
         <<sealed interface>>
@@ -46,6 +47,7 @@ classDiagram
         +budget: Actor.Budget
         +build: CharacterBuild?
         +cannotHeal: Boolean
+        +concentratingOn: ActiveEffect.Source?
         +deathSaves: Actor.DeathSaves
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
@@ -186,6 +188,15 @@ classDiagram
         +partyShare: PartyShare?
         +placement: Placement
         +terrain: Terrain
+    }
+    class `DndEvent.ConcentrationEnded` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `DndEvent.ConcentrationStarted` {
+        <<data>>
+        +actor: ActorId
+        +source: ActiveEffect.Source
     }
     class `DndEvent.ConditionRemoved` {
         <<data>>
@@ -386,6 +397,10 @@ classDiagram
     class `Modifier` {
         <<sealed interface>>
     }
+    class `Modifier.Adds` {
+        <<data>>
+        +bonus: RollBonus
+    }
     class `Modifier.AdvantageOnChecks` {
         <<data object>>
     }
@@ -424,6 +439,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
+    `DndEvent.ToActor` <|.. `DndEvent.ConcentrationStarted`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
     `DndEvent.ToActor` <|.. `DndEvent.Damaged`
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
@@ -447,6 +463,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
+    `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.Moved`
@@ -456,6 +473,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
+    `Modifier` <|.. `Modifier.Adds`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.CannotMove`
@@ -475,9 +493,11 @@ classDiagram
     `Actor` *-- `Actor.Side` : side
     `Actor` *-- `Actor.Spent` : spent
     `Actor` --> `ActiveEffect` : effects
+    `Actor` ..> `ActiveEffect` : concentratingOn
     `Combat` *-- `Combat.Dropped` : dropped
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
+    `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.OncePerTurnUsed` ..> `Actor` : mark

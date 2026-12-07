@@ -89,7 +89,7 @@ class SpellUpcastTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Spell(
+            spellAttack(
                 spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, null, 120,
                 upcast = DiceExpression.of("1d10"),
             )

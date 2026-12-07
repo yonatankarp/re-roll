@@ -59,10 +59,10 @@ private fun DndState.stabilising(choices: List<TurnChoice>, chosen: TurnChoice):
     return dying.takeIf { chosen.givesWayToStabilising && urgent }
 }
 
-/** Whether making a dying friend Stable comes before this choice: ending the turn, moving, or an attack. */
+/** Whether making a dying friend Stable comes before this choice: ending the turn, moving, an attack or a spell cast. */
 private val TurnChoice.givesWayToStabilising: Boolean
     get() = when (this) {
-        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use -> true
+        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use, is TurnChoice.Cast -> true
         TurnChoice.DeathSave, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,

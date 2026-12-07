@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 
@@ -11,7 +12,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * The damage a round [actor] is likely to deal the other side with its best action, reckoned as [reckoning] says: of
  * each action it knows and can afford whatever it has left of its turn (a levelled spell only while it has a slot left
  * for it), its routine's average damage on each of the first six foes still standing in the Initiative order, spread
- * evenly over them. A foe deals the party's share of it. None with no foe standing.
+ * evenly over them, or what darts of a spell it can cast are likely to deal them. A foe deals the party's share of
+ * it. None with no foe standing.
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
@@ -25,7 +27,26 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
         } / foes.size
         maxOf(most, each)
     }
-    return if (actor.side == Actor.Side.Party) best else best * (combat.partyShare ?: difficulty.share).fraction
+    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && reckoning.counts(it) }.fold(best) { most, spell ->
+        maxOf(most, castDamage(actor, spell, foes, rulebook))
+    }
+    return if (actor.side == Actor.Side.Party) bestCast else bestCast * (combat.partyShare ?: difficulty.share).fraction
+}
+
+/**
+ * The damage [caster]'s [spell] is likely to deal [foes] when it strikes them with darts: a dart's damage on average as
+ * each foe takes it, spread evenly over them, times its darts as cast with a slot of its own level. None for any other
+ * spell.
+ */
+private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook): Double {
+    val automatic = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Automatic -> resolves
+        is Spell.Resolution.Attack -> return 0.0
+    }
+    val damage = automatic.damage ?: return 0.0
+    val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
+    val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
+    return each * automatic.targets.count
 }
 
 /**
@@ -45,6 +66,12 @@ internal enum class Reckoning {
             KnownAction.Cost.Action -> true
             KnownAction.Cost.ActionAndSpellSlot -> false
         }
+    }
+
+    /** Whether [spell], which strikes without a roll, counts toward the threat reckoned this way: not with a slot when free. */
+    fun counts(spell: Spell): Boolean = when (this) {
+        Likely, Sure -> true
+        Free -> spell.isCantrip
     }
 }
 

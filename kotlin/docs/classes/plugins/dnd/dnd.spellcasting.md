@@ -23,8 +23,43 @@ classDiagram
         +id: Spell.Id
         +isCantrip: Boolean
         +level: Spell.Level
+        +levelsAbove(slot: Spell.Level) Int
         +range: Int
-        +upcast: DiceExpression?
+        +resolves: Spell.Resolution
+        +upcasts: Boolean
+    }
+    class `Spell.Resolution` {
+        <<sealed interface>>
+    }
+    class `Spell.Resolution.Attack` {
+        ~damage(times: Int, more: Function1#lt;Spell.Resolution.Attack, DiceExpression?#gt;) Damage
+        ~upcast: DiceExpression?
+        ~upgrade: DiceExpression?
+    }
+    class `Spell.Resolution.Automatic` {
+        +bonuses: List#lt;RollBonus#gt;
+        +damage: Damage?
+        +moreTargets: Int
+        +side: Spell.Resolution.Automatic.Side
+        +targets: Spell.Resolution.Automatic.Targets
+        +targetsAbove(levelsAbove: Int) Spell.Resolution.Automatic.Targets
+    }
+    class `Spell.Resolution.Automatic.Side` {
+        <<enum>>
+        Foes
+        Allies
+    }
+    class `Spell.Resolution.Automatic.Targets` {
+        <<sealed interface>>
+        +count: Int
+    }
+    class `Spell.Resolution.Automatic.Targets.Creatures` {
+        <<data>>
+        +count: Int
+    }
+    class `Spell.Resolution.Automatic.Targets.Darts` {
+        <<data>>
+        +count: Int
     }
     class `SpellSlots` {
         +None: SpellSlots$
@@ -38,5 +73,12 @@ classDiagram
         +level: Level
         +slots: SpellSlots
     }
+    `Spell.Resolution.Automatic.Targets` <|.. `Spell.Resolution.Automatic.Targets.Creatures`
+    `Spell.Resolution.Automatic.Targets` <|.. `Spell.Resolution.Automatic.Targets.Darts`
+    `Spell.Resolution` <|.. `Spell.Resolution.Attack`
+    `Spell.Resolution` <|.. `Spell.Resolution.Automatic`
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Side` : side
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Targets` : targets
     `SpellSlots.Caster` --> `SpellSlots` : slots
+    `Spell` *-- `Spell.Resolution` : resolves
 ```

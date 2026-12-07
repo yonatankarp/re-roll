@@ -27,8 +27,10 @@ import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
@@ -110,15 +112,15 @@ fun thiefPregen() = buildOf(
 )
 
 /**
- * The cleric pregen up to level 5, knowing [attack] for its levelled spell attack; its later levels answer nothing (none
- * of their spells makes an attack).
+ * The cleric pregen up to level 5, knowing the [levelled] spells at level 1 (Bless and [attack] for its levelled spell
+ * attack); its later levels answer nothing (none of their spells plays yet).
  */
-fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT) = buildOf(
+fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT, levelled: List<Spell> = listOf(BLESS, attack)) = buildOf(
     abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
     upTo(
         count,
         listOf(
-            level(CLERIC, skills(Medicine, Persuasion), spells(attack), skills(Perception), feats(ALERT)),
+            level(CLERIC, skills(Medicine, Persuasion), spells(*levelled.toTypedArray()), skills(Perception), feats(ALERT)),
             level(CLERIC),
             level(CLERIC),
             level(CLERIC),
@@ -130,11 +132,11 @@ fun clericPregen(count: Int, attack: Spell = GUIDING_BOLT) = buildOf(
 val wizardScores = abilityScores(8, 14, 13, 15, 12, 10)
 val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
 val wizardFirstLevel =
-    level(WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), skills(Perception), feats(ALERT))
+    level(WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE), skills(Perception), feats(ALERT))
 
 /**
- * The wizard pregen up to level 5. Level 4 takes the Ability Score Improvement's +2 Strength; its cantrip (Acid Splash,
- * a save) and the spells of levels 4 and 5, none of which makes an attack, are left out.
+ * The wizard pregen up to level 5, knowing Magic Missile at level 1. Level 4 takes the Ability Score Improvement's +2
+ * Strength; its cantrip (Acid Splash, a save) and the spells of levels 4 and 5, none of which plays yet, are left out.
  */
 fun wizardPregen(count: Int) = buildOf(
     wizardScores, SAGE, wizardIncrease,

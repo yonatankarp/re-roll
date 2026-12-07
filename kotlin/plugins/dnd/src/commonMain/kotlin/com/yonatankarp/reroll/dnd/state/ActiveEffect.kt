@@ -40,8 +40,9 @@ data class ActiveEffect(val source: Source, val caster: ActorId, val what: What,
 
     /**
      * How long an effect lasts: until its caster's next turn starts, until the end of its caster's next turn (which, as
-     * that turn starts, becomes until the end of the caster's turn), or until something ends it or the fight does. All
-     * but the last also end when the caster's place in the order is passed over, as a dead creature's is.
+     * that turn starts, becomes until the end of the caster's turn), until something ends it or the fight does, or
+     * while its caster keeps Concentration on it. The first three also end when the caster's place in the order is
+     * passed over, as a dead creature's is.
      */
-    enum class Lasts { UntilCastersNextTurn, UntilCastersNextTurnEnds, UntilCastersTurnEnds, UntilEnded }
+    enum class Lasts { UntilCastersNextTurn, UntilCastersNextTurnEnds, UntilCastersTurnEnds, UntilEnded, WhileConcentrating }
 }

@@ -45,6 +45,18 @@ classDiagram
         Disadvantage
         +of(advantage: Boolean, disadvantage: Boolean)$ Edge
     }
+    class `RollBonus` {
+        <<data>>
+        +dice: DiceExpression
+        +to: RollBonus.Roll
+    }
+    class `RollBonus.Roll` {
+        <<enum>>
+        AttackRolls
+        SavingThrows
+    }
     `D20Roll` --> `D20Face` : natural, rolls
     `DiceExpression` --> `Die` : die
+    `RollBonus` *-- `RollBonus.Roll` : to
+    `RollBonus` --> `DiceExpression` : dice
 ```

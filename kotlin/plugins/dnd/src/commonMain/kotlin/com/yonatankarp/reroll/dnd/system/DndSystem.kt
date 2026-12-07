@@ -162,6 +162,17 @@ class DndSystem(private val rulebook: Rulebook) :
             )
             is TurnChoice.UseFeature ->
                 SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
+            is TurnChoice.Cast -> {
+                val choice = frame.choice
+                when (val aim = choice.aim) {
+                    is TurnChoice.Cast.Aim.Choose ->
+                        SystemResult(next = listOf(Next.Run(DndFrame.ChooseTargets(frame.actor, choice.spell, choice.slot, emptyList()))))
+                    is TurnChoice.Cast.Aim.At ->
+                        casting(state.cast(frame.actor, choice.spell, choice.slot) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }, frame.actor)
+                    TurnChoice.Cast.Aim.LowestHitPoints ->
+                        casting(state.cast(frame.actor, choice.spell, choice.slot) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }, frame.actor)
+                }
+            }
             is TurnChoice.Use -> {
                 val attacker = state.actors.getValue(frame.actor)
                 val routine = attacker.routineOf(frame.choice.action, rulebook)
@@ -180,6 +191,10 @@ class DndSystem(private val rulebook: Rulebook) :
                 )
             }
         }
+        is DndFrame.ChooseTargets -> SystemResult(next = listOf(Next.Ask(state.targetsToPick(frame, rulebook))))
+        is DndFrame.CastAt -> casting(state.cast(frame.actor, frame.spell, frame.slot) { frame.picked.map(DndFrame.Dart.Aimed::At) }, frame.actor)
+        is DndFrame.Dart -> SystemResult(events = state.dartStruck(frame, rulebook, dice))
+        DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.Move -> {
             val mover = state.actors.getValue(frame.actor)
             val walk = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
@@ -311,6 +326,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. The policy draws no dice in a fight.
+     * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does.
      */
     override fun decidePolicy(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id {
         val monster = state.actors[decision.actor]?.side == Actor.Side.Enemy
@@ -319,6 +335,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is TurnOf -> (if (monster) state.monsterTurn(asked, rulebook) else state.partyTurn(asked, rulebook)).option.id
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> asked.options.first().id
+            is PickTargets -> state.pickPolicy(asked, rulebook)
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -358,7 +375,9 @@ class DndSystem(private val rulebook: Rulebook) :
         val choices = if (actor.isIncapacitated) {
             emptyList()
         } else {
-            actor.withDrinks(actor.attacks(state, rulebook), state, rulebook) + actor.pickingUp(state) + moving +
+            val attacks = actor.attacks(state, rulebook)
+            actor.withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) +
+                actor.spellChoices(attacks, state, rulebook) + actor.pickingUp(state) + moving +
                 actor.tactics(state, rulebook) + fleeing
         }
         val turn = TurnOf(actor.id, choices + TurnChoice.Pass)
@@ -397,6 +416,10 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /** The part of its turn [actor] spends on an action. */
     private fun spentAction(actor: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(actor, Actor.Budget.Part.Action))
+
+    /** A spell [cast] by [actor]: what it does now, its darts one by one, and then what follows any action. */
+    private fun casting(cast: SpellCast, actor: ActorId) =
+        SystemResult(events = cast.events, next = cast.darts.map { Next.Run(it) } + doneActing(actor))
 
     /** What follows [actor] doing what it chose with its action: whether the fight is over, then what is left to do. */
     private fun doneActing(actor: ActorId) =

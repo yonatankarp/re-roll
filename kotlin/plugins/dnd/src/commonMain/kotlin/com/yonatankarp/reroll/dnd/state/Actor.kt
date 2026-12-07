@@ -16,8 +16,8 @@ import kotlin.jvm.JvmInline
  * A creature in the run: its side, its Hit Points (never below 0; the maximum is its statistics', so every event that
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
  * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
- * it carries, the [build] of the character it plays or the stat block of the [monster] it is, and whether it has
- * Heroic Inspiration.
+ * it carries, the [build] of the character it plays or the stat block of the [monster] it is, whether it has
+ * Heroic Inspiration, and the spell it is concentrating on.
  */
 class Actor(
     val id: ActorId,
@@ -36,6 +36,8 @@ class Actor(
     val heroicInspiration: Boolean,
     /** The monster it is: null for a character. */
     val monster: Monster.Id?,
+    /** The spell it is concentrating on, the source of the effects it keeps up: null when it concentrates on none. */
+    val concentratingOn: ActiveEffect.Source? = null,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -60,9 +62,10 @@ class Actor(
         inventory: Inventory = this.inventory,
         build: CharacterBuild? = this.build,
         heroicInspiration: Boolean = this.heroicInspiration,
+        concentratingOn: ActiveEffect.Source? = this.concentratingOn,
     ) = Actor(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster,
+        heroicInspiration, monster, concentratingOn,
     )
 
     enum class Side { Party, Enemy }
@@ -305,17 +308,19 @@ class Actor(
         other.hp == hp && other.tempHp == tempHp && other.deathSaves == deathSaves && other.effects == effects &&
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
         other.spent == spent && other.inventory == inventory && other.build == build &&
-        other.heroicInspiration == heroicInspiration && other.monster == monster
+        other.heroicInspiration == heroicInspiration && other.monster == monster &&
+        other.concentratingOn == concentratingOn
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster,
+        heroicInspiration, monster, concentratingOn,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
-            "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster)"
+            "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
+            "concentratingOn=$concentratingOn)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

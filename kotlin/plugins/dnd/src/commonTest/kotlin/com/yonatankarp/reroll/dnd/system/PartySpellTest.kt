@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 
 // A cleric companion casting Guiding Bolt: a spell slot is spent only on a fresh turn, before the Bonus Action, and is
 // priced by its level, dear while the fight is easily won and cheap while the party is pressed. The cleric pregen on
-// 5,5 at the level the test names, in its gear. (The hit's Advantage for the next attack is not played yet, so the
+// 5,5 at the level the test names, in its gear, knowing Guiding Bolt as its only levelled spell. (The hit's Advantage for the next attack is not played yet, so the
 // worth here is the bolt's damage alone.)
 
 /** The cleric pregen at [level] as a companion, at [hp], with [budget] of its turn left, carrying [carrying]. */
@@ -26,7 +26,7 @@ private fun aCleric(
     carrying: Boolean = false,
 ) = aCompanion(
     pregen = SRD_CLERIC,
-    build = clericPregen(level).built(),
+    build = clericPregen(level, levelled = listOf(GUIDING_BOLT)).built(),
     hp = hp,
     budget = budget,
     carrying = if (carrying) thePlayer(SRD_CLERIC).inventory.items + SrdItems.potionOfHealing else null,

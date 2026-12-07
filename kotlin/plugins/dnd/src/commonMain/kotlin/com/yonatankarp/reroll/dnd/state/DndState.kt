@@ -78,6 +78,7 @@ class DndState(
             actors = actorsAfter(event),
             combat = combat?.takeIf { event.amount <= actors.getValue(event.actor).tempHp } ?: combat?.hurt(),
         )
+        is DndEvent.ConcentrationEnded -> copy(actors = actors.values.map { it.concentrationEnded(event.actor) })
         is DndEvent.ToActor -> copy(actors = actorsAfter(event))
     }
 
@@ -117,7 +118,7 @@ class DndState(
                 ActiveEffect.Lasts.UntilCastersNextTurn -> effect.caster == turn.current || missed(effect.caster)
                 ActiveEffect.Lasts.UntilCastersTurnEnds -> effect.caster == ending || missed(effect.caster)
                 ActiveEffect.Lasts.UntilCastersNextTurnEnds -> missed(effect.caster)
-                ActiveEffect.Lasts.UntilEnded -> false
+                ActiveEffect.Lasts.UntilEnded, ActiveEffect.Lasts.WhileConcentrating -> false
             }
         }
         // An effect lasting until the end of its caster's next turn lasts until the end of this one, as it starts.
@@ -151,13 +152,14 @@ class DndState(
     }
 
     // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
-    // nothing lasts past it.
+    // nothing lasts past it, Concentration included.
     private fun ended(): DndState = copy(
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(
                 hp = if (it.isDown && !it.isDead) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
                 effects = emptyList(),
+                concentratingOn = null,
                 budget = Actor.Budget.Whole,
                 usedThisTurn = emptyList(),
             )
@@ -187,6 +189,7 @@ class DndState(
                     it.source == event.source && (event.caster == null || it.caster == event.caster)
                 },
             )
+            is DndEvent.ConcentrationStarted -> actor.copy(concentratingOn = event.source)
             is DndEvent.ConditionRemoved ->
                 actor.copy(effects = actor.effects.filterNot { it.what == ActiveEffect.What.Has(event.condition) })
             is DndEvent.ExhaustionChanged -> actor.copy(exhaustion = actor.exhaustion + event.levels)
@@ -229,6 +232,12 @@ class DndState(
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise)"
 }
+
+// The effects [caster] kept up with its Concentration end, and it concentrates on nothing.
+private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
+    effects = effects.filterNot { it.caster == caster && it.lasts == ActiveEffect.Lasts.WhileConcentrating },
+    concentratingOn = if (id == caster) null else concentratingOn,
+)
 
 // Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
 // two on a critical hit, and one that was Stable starts its count again from nothing.

@@ -5,10 +5,12 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import kotlin.math.ceil
 
 /**
  * What a party member's choices in a fight are worth to [side]'s party, as a sensible player weighs them. Everything is
@@ -51,6 +53,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         is TurnChoice.Use -> attackWorth(actor, choice.action, state.actors.getValue(choice.target), choice.slot)
         is TurnChoice.UseFeature -> featureWorth(actor, choice)
         is TurnChoice.Drink -> drinkWorth(actor, choice)
+        is TurnChoice.Cast -> castWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
         is TurnChoice.HelpCheck, is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple,
@@ -91,6 +94,78 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         } ?: 0.0
         val slotted = level?.let { slotPrice * it.value } ?: 0.0
         return gained * masterless - (thrown + slotted) * reference(actor)
+    }
+
+    /**
+     * What casting [cast], a spell that strikes without a roll, is worth: all its darts at one creature, or spread as
+     * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level. Null for choosing
+     * targets one by one when the caster would pick no one ([nextPick]).
+     */
+    private fun castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
+        val (spell, automatic) = actor.automatic(cast.spell)
+        val level = actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
+        val targets = automatic.targetsAbove(level?.let(spell::levelsAbove) ?: 0)
+        val reached = state.inReachOf(actor, spell, automatic.side)
+        val gained = when (val aim = cast.aim) {
+            is TurnChoice.Cast.Aim.At -> worthOn(actor, state.actors.getValue(aim.target), cast.spell, automatic, targets.count)
+            is TurnChoice.Cast.Aim.Choose -> {
+                state.nextPick(actor, cast.spell, cast.slot, emptyList(), rulebook) ?: return null
+                spread(actor, cast.spell, automatic, reached, targets)
+            }
+            TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, cast.spell, automatic, reached, targets)
+        }
+        if (gained <= 0) return gained
+        return gained - (level?.let { slotPrice * it.value } ?: 0.0) * reference(actor)
+    }
+
+    /**
+     * Several creatures or darts, spent as the caster would pick them: the creatures worth most, each once; or darts at
+     * the creature worth most until it would drop, then the next.
+     */
+    private fun spread(
+        actor: Actor,
+        spell: Spell.Id,
+        automatic: Spell.Resolution.Automatic,
+        candidates: List<Actor>,
+        targets: Spell.Resolution.Automatic.Targets,
+    ): Double {
+        val ranked = candidates.sortedByDescending { worthOn(actor, it, spell, automatic, 1) }
+        return when (targets) {
+            is Spell.Resolution.Automatic.Targets.Creatures ->
+                ranked.take(targets.count).sumOf { maxOf(0.0, worthOn(actor, it, spell, automatic, 1)) }
+            is Spell.Resolution.Automatic.Targets.Darts -> {
+                var left = targets.count
+                var total = 0.0
+                for (target in ranked) {
+                    if (left <= 0) break
+                    val each = dartDamage(actor, target, automatic)
+                    val needed = maxOf(1, ceil((target.hp + target.tempHp) / maxOf(1.0, each)).toInt())
+                    val aimed = minOf(left, needed)
+                    total += worthOn(actor, target, spell, automatic, aimed)
+                    left -= aimed
+                }
+                total
+            }
+        }
+    }
+
+    /**
+     * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, or the bonuses it gives,
+     * each a twelfth or so of the round of the one given it (at least half an average foe's) while the fight lasts,
+     * and nothing where the caster's same spell already gives it.
+     */
+    private fun worthOn(actor: Actor, target: Actor, spell: Spell.Id, automatic: Spell.Resolution.Automatic, darts: Int): Double {
+        val hurt = hurtWorth(target, dartDamage(actor, target, automatic) * darts)
+        val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+        val already = target.effects.any { it.source == source && it.caster == actor.id }
+        val each = if (already) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
+        return hurt + each * automatic.bonuses.size
+    }
+
+    /** A dart's damage on average as [target] takes it; none for a spell without darts. */
+    private fun dartDamage(actor: Actor, target: Actor, automatic: Spell.Resolution.Automatic): Double {
+        val damage = automatic.damage ?: return 0.0
+        return target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
     }
 
     /**
@@ -183,6 +258,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
 
     private companion object {
         const val DODGED = 0.4
+        const val BLESSED = 0.12
         const val BARE_HANDED = 0.75
         const val THROWN_ONE_OF_MORE = 0.1
         const val THROWN_THE_LAST = 0.5

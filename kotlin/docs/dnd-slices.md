@@ -2711,9 +2711,9 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mu
 - Deliberate differences and choices:
   - The plan's `object AverageDice : Dice` can't exist (Kotlin's dice give whole numbers); averages come from
     `Amount.doubledAverage`, halved.
-  - Not played, as no modelled content reaches it: save, automatic and area damage (the wizard's Magic Missile is TS's
-    best for the wizard, so the wizard's threat differs), Sneak Attack (not modelled at all; TS counts it for a rogue
-    with an ally beside the target), riders and damage bonuses, on-hit saves, a prone-on-hit routine, Eye Rays and
+  - Not played, as no modelled content reaches it: save and area damage (the darts of Magic Missile came with
+    D21b), Sneak Attack (not modelled at all; TS counts it for a rogue with an ally beside the target), riders and
+    damage bonuses, on-hit saves, a prone-on-hit routine, Eye Rays and
     their holds, legendary actions, pack tactics, Steady Aim, zones and flags beyond Vex, Sap and Help, familiars, and
     fog (TS weighs only the foes the party sees, and lowers the share again as the fog lifts).
   - A levelled spell always counts as affordable: no levelled spell is cast yet, so no slot is ever spent.
@@ -2842,19 +2842,27 @@ Owed by later slices (from D20c):
   the foes the party sees.
 
 **D21. Spells and saves: paying, targeting, resolving.** Size L → split.
- - **D21a. Costs and targeting.** Size M. Spell slots and upcast choices, pick-targets and aim-area decisions,
-   who an area catches (cover, walls). TS: `combat/effects/costs.ts`, `combat/effects/targets.ts`,
-   `combat/actions.ts` (`runPickTargets`, `runAimArea`), `combat/queries.ts` (`upcastSlots`, `withUpcasts`,
-   `targetCount`, `aimsFor`), `targeting.ts` (`pickOptions`). Types: `DndResume.PickTargets`, `AimArea`;
-   `Activation.Targeting.Area`, `Activation.Targeting.Self`; frames `PickTargets`, `AimArea`.
- - **D21b. Saves and the save/automatic branches.** Size M. `rollSave` (plain path), the save branch's damage
-   scaling (full / half / none — the pure `scaled`), shared damage rolled once, the automatic branch, and the
-   leaf effects the pregens' level 1-3 spells use: `heal`, `tempHp`, `applyCondition`, `modifier`; starting and
-   ending Concentration. TS: `combat/effects/saves.ts`, `combat/effects/resolution.ts` (seams 2 to 4 of the
-   survey), `combat/effects/leaf.ts` (those cases), `combat/effects/healing.ts`, `combat/effects/lasting.ts`,
-   `combat/durations.ts` (`expiredEvents`, `lastsFor`), `state.ts` (`concentrationStarted/Ended`,
-   `removeConcentration`). Types: `Activation.Resolution.Save`, `Activation.Resolution.Automatic`; `sealed interface LeafEffect` (first
-   four); events `SaveRolled`, `ConcentrationStarted`, `ConcentrationEnded`.
+ - **D21a. Spell slots and upcasting.** Size M. As built (below): slots, the upcast choices and their dice, for the two
+   levelled spell attacks D9b models. TS: `combat/effects/costs.ts`, `combat/queries.ts` (`upcastSlots`,
+   `withUpcasts`).
+ - **D21b. Spells that strike without a roll, and picking their targets.** Size M. The automatic resolution branch
+   for the content that reaches it (Magic Missile's darts, Bless's creatures), the pick-targets decision with its
+   resume and frame, `targetCount` with upcast, the leaf effect Bless needs (a `modifier` of `bonus` to attack rolls
+   and saves) and starting Concentration as far as recasting needs it. TS: `combat/actions.ts` (`pickFrame`,
+   `runPickTargets`, `castAction` for these spells), `combat/attack/projectile.ts`, `combat/effects/resolution.ts`
+   (the automatic branch, `beginConcentration`), `combat/effects/targets.ts` (`resolveTargets` for creatures),
+   `combat/queries.ts` (`targetCount`, `inReach`, `rollBonus`), `targeting.ts` (`pickOptions`), `worth.ts` (the
+   threat of darts). Types: `Spell.Resolution.Automatic`, `PickTargets` (a `DndResume`), frames `ChooseTargets`,
+   `CastAt`, `Dart`; events `ConcentrationStarted`, `ConcentrationEnded`.
+ - **D21c. Saves, areas and the rest of the leaf effects.** Size M. `rollSave` for spells (the plain path is D19c's),
+   the save branch's damage scaling (full / half / none, the pure `scaled`), shared damage rolled once, aim-area and
+   who an area catches (cover, walls), the leaf effects the pregens' other level 1-3 spells use (`heal`, `tempHp`,
+   `applyCondition`), and the rest of Concentration (the save on damage, ending when the caster drops, a spell's
+   duration running out). TS: `combat/effects/saves.ts`, `combat/effects/resolution.ts` (the save branch),
+   `combat/effects/leaf.ts` (those cases), `combat/effects/healing.ts`, `combat/effects/lasting.ts`,
+   `combat/durations.ts` (`expiredEvents`, `lastsFor`), `combat/actions.ts` (`runAimArea`), `combat/queries.ts`
+   (`aimsFor`), `targeting.ts` (`caughtBy`), `state.ts` (`removeConcentration`). Types: `Activation.Resolution.Save`,
+   `DndResume.AimArea` and its frame, `Activation.Targeting.Area/Self`; event `SaveRolled`.
 Depends: D17, D9b, D11.
 Oracle: each SRD spell the cleric and wizard pregens have at levels 1 to 3, cast through `settle` with scripted
 dice at two slot levels; `tests/healing.test.ts`, the shipped-data cases of `tests/areas.test.ts`.
@@ -2918,6 +2926,102 @@ Owed by later slices (from D21a):
 Owed from D10, by way of D11 (which models no ending): `Damaged` ends the effects that end on damage
 (`endsOnDamage`), and those that end with the Temporary Hit Points (`endsWithTempHp`) once damage leaves none, with
 the effects spells leave and their `ends`.
+
+
+Deviations (D21b as built, local branch `claude/kotlin-dnd-rules-lane2`; oracle `oracle-dnd-d21b.ts`/`.out` run from
+the worktree, mutants `mutate-dnd-d21b.py` with `mutants-d21b-*.json`, output `mutate-dnd-d21b.out`):
+- Scope (rule 5): Magic Missile and Bless, the pregens' only spells through level 3 that strike without a roll and need
+  no save, heal or condition. `Spell` now `resolves` as `Resolution.Attack` (the spell attack D9b and D21a built: dice,
+  upgrade, upcast dice) or `Resolution.Automatic` (the side it strikes, darts or creatures and how many, a dart's
+  damage, the bonuses given, and `moreTargets` for each higher slot level, TS `addTargets`). Darts deal damage and
+  leave nothing; creatures get bonuses and take no damage, since no played spell does both. `Spell.upcasts` replaces
+  `upcast` in `upcastSlots`. Such spells are not `KnownAction`s, which stay attacks as D9b left them:
+  `Character.spells` lists what a character can cast (nothing in armour it isn't trained with).
+- The offer (TS `turnOptions`, targeted branch): while the action and a slot are left and something is in reach, for
+  the slot it would spend and then each higher slot left: darts all at each foe, `pick` and `all`; creatures `pick`
+  only. The unnamed slot counts targets with the lowest slot left (four darts with the level 1 slots spent). TS's
+  count of 1 (a click on one creature) reaches no modelled automatic spell, so is not built. Who is in reach (TS
+  `inReach`): foes standing that don't have the caster Charmed, or its own side with itself and the dying but not the
+  dead, within range and not behind Total Cover. Spell options keep their known order: the turn lists the weapon and
+  stat block attacks with drinks and features as before, then each spell in the order answered.
+- Picking (TS `pickFrame`, `runPickTargets`, `pickOptions`): `ChooseTargets` asks, its resume `PickTargets` offers
+  `cast` once one is picked (with darts only once all are aimed), `+id` while there is room (darts any number at one,
+  creatures once each), `-id` taking back the last of it picked, and `back`, which runs `ChooseSomethingElse` and so
+  returns to the turn. The decision id and prompt are TS's with the spell's key for its name; options name creatures
+  by id. Nothing is spent while picking.
+- Casting (TS `castAction`): the action, the slot, then the caster's hiding given away (TS `castRevealEvents`). Darts:
+  one `Dart` frame each, then whether the fight is over and what follows the action. A dart aimed at a creature already
+  down goes to the first foe still standing in the order (TS `aimAt`); `all` finds, at each dart, the standing foe with
+  the fewest Hit Points that is no charmer and not behind Total Cover, the first of equals; with none standing it rolls
+  nothing. Its 1d4 + 1 is dealt as any damage is. Bless: Concentration ended if any, then begun on the spell (its key
+  as the source), then each target given each bonus, attack rolls first, lasting `WhileConcentrating`.
+- Not written: TS's `slotSpent`, `castAction` and `castLeveled` marks (`oncePerTurnUsed`) on each cast. No reader can
+  be reached yet: every modelled levelled spell costs the action, the first Bonus Action spell (Healing Word) is a
+  heal and D21c's, and Quickened Spell is not modelled. Nor Shield turning Magic Missile aside, Sanctuary, spell
+  immunity, or walls between caster and target past cover (TS `walledApart`).
+- Concentration, as far as recasting needs it (begun here, as the coordinator allowed): `Actor.concentratingOn`,
+  `ConcentrationStarted`, and `ConcentrationEnded`, which ends the caster's `WhileConcentrating` effects on every
+  creature; the fight's end clears it (TS `combatEnded`), and turns never end such an effect. Left to D21c: the save on
+  damage, ending when the caster drops or is Incapacitated, Bless's minute (TS ends it as the caster's turn of round
+  11 starts; `Lasts` counts no rounds) and dropping `concentratingOn` once nothing it keeps up is left.
+- Bless's bonus (TS `rollBonus`): `dice.RollBonus` and `Modifier.Adds`; `rolledBonus` rolls each source's dice once,
+  in the order the effects came, after the d20 (after both on Advantage), on attack rolls, saving throws and Death
+  Saving Throws. TS's filters (weapon only, skill, tool, ability, Concentration saves), `attacksAgainst`, `subtract`
+  and passive bonuses: no modelled content.
+- Threat (D20b's owed part; TS `roundDamage` with `expectedDamage`'s automatic case): a spell with darts the caster has
+  a slot for counts a dart's average as each of the first six foes takes it, averaged over them, times its darts at its
+  own level, with no hit chance and no Critical Hits. Bless counts nothing (TS `harms`: no damage). D20b's "the
+  wizard's threat differs" is gone: the wizard's threat is TS's (10.5 with a slot, 2.3625 without) and its shipped
+  fights begin at TS's share (roadside 0.44755244755244755, rearguard 0.35804195804195804, both on Normal). No wizard
+  replay exists, so `ReplayShareTest` gains no row; `ThreatDartsTest` checks those two fight starts.
+- After D20c's party policy (merged into this slice; oracle `oracle-dnd-d21b-policy.ts`/`.out`): a party member the
+  rules play weighs these spells as TS's judge does (`worth.ts` `worth`, `worthOn`, `spread`, `effectWorth` for a
+  `bonus` modifier). All the darts at one creature are worth the damage they take of it; chosen one by one or at the
+  weakest, darts go to the creature worth most until it would drop (at a dart's average past its defences), then the
+  next. Bless is worth, on each creature it would bless, 0.12 of the greater of that creature's round and half an
+  average foe's, for each of its two bonuses, nothing where the caster's own Bless already holds it, on the creatures
+  worth most; less the slot's price either way. Choosing one by one is not weighed when the caster would pick no one.
+  In the plan of the turn (TS `partyChoice`): a cast spends the action and, levelled, a slot; a spell that begins
+  Concentration is passed over while what the caster concentrates on still holds a creature that is not down, and is
+  worth half to a caster under two fifths of its Hit Points. Picking (TS `pickPolicy`, `nextPick`): the next pick is
+  the creature in reach nearest to dropping once the darts aimed at it strike (any again for darts; for creatures each
+  once, and none any caster's Bless already holds), and once all would drop the one with least to spare; with no one
+  to add it casts, else turns back. The stabilising rule treats a cast as any action. `Reckoning.Free` leaves out a
+  spell with darts that spends a slot. D20c's `PartySpellTest` now uses a cleric knowing Guiding Bolt as its only
+  levelled spell, as D20c's oracle did; Guiding Bolt's own worth still lacks its Advantage rider (D20c's deviation).
+  The six all-policy replays and the six party replays pass unchanged.
+- Earlier slices' tests changed: the cleric fixture knows Bless before its attack spell and the wizard Magic Missile at
+  level 1, as the pregens answer them, so `AttackChoiceTest` (three tests renamed) and `DrinkOfferedTest` list those
+  options; `SpellTest`, `SpellUpcastTest` and `SrdSpells` build spell attacks through `spellAttack`, and a short range
+  now reads "A spell reaches at least 5 feet"; `ChooseCharacterTest` and `ReplayFixture` name the new frames and
+  events. The replays and `ReplayShareTest` pass unchanged.
+- Tests: 126 new in `MagicMissileOfferTest` (11), `BlessOfferTest` (4), `PickTargetsTest` (22),
+  `PickTargetsSamenessTest` (6), `MagicMissileCastTest` (14), `BlessCastTest` (8), `BlessedRollTest` (9),
+  `ThreatDartsTest` (6), `SpellAutomaticTest` (15), `ConcentrationTest` (7) and `PartyCastTest` (24). The weakest foe
+  for `all` is tested first in the order (equals), last (two goblins), past a charmer and past Total Cover; a dart at a downed target with the first standing foe not the weakest.
+- Mutation: 55 mutants against those classes, `AttackChoiceTest` and `DrinkOfferedTest`, plus the control (D22's shop
+  refusing an item at exactly the gold left, which only D22's tests may kill): all 55 killed, three after new tests (a
+  dart at a downed goblin among three, a bonus to saves alone on an attack roll, a bonus to attacks alone on a save),
+  and three on value equality by `PickTargetsSamenessTest`; the control survives. Then 18 on the party's casting
+  against `PartyCastTest`, `PickTargetsTest`, `PartySpellTest`, `ThreatDartsTest` and the policy replays, all killed,
+  four after new tests (no one left to bless, Bless on an ally weaker than half an average foe, a Bless held only by a
+  downed ally).
+
+Owed by later slices (from D21b):
+- D21c: saves, aim-area and Sleep, who an area catches past cover and walls (and `walledApart` for any spell), `heal`,
+  `tempHp`, `applyCondition`, the rest of Concentration (above), Healing Word with the `slotSpent` mark and one slot a
+  turn (`castLeveled` with Quickened Spell, whenever it plays; `castAction` as D16b left it). Every item D21a owed to
+  plain "D21" other than Bless is D21c's: effects ending as a turn starts (D11, D13, D14), `concentrationDc` and
+  Concentration saves (D17), the rest of saving throws (D19c), Dodge's Advantage on Dexterity saves (D18), Mage
+  Armor's Armor Class and `spellMod` (D9b), riders and modifier effects such as Shield (D16b, D17), with Shield turning
+  Magic Missile aside, `immuneToCondition`'s producers (D13), the threat of save and area damage (D20b), a spell's gold
+  cost (D12, D22) if one of its spells costs gold, and D10's `Damaged` ending the effects that end on damage.
+- D20c's leftovers, now D21c's: a healer keeping its last slot (TS `lastSlot`, once a healing spell is known), and
+  Guiding Bolt's Advantage rider in its worth (`effectWorth` for a modifier on a foe). (A companion choosing a spell, a
+  slot and its targets, which D21a owed D20c, is played here, above.)
+- Still owed from D21a and D9b, not reached by D21b's two spells, now D21c's: Guiding Bolt's Advantage on the next
+  attack at its target, Acid Arrow's 2d4 at the end of the target's next turn and its half damage on a miss, and
+  Healing Word keeping a turn open (D17b and D24a's hand-on).
 
 **D22. Treasure, gear, potions and the shop.** Size M.
 Scope: the `treasure` effect and the gear decision after it (equip, stow), drinking a potion in and out of a
@@ -3368,7 +3472,7 @@ D1 ─┬─ D5 ─┬─ D6 ─┬─ D8 ─── D9a ── D9b ─┐
 D2 ─┤      │      │                     │
 D3 ─┼──────┘      └─ D7 ────────────────┤
     │                                   ├─ D13 ─ D14 ─ D15 ─ D16 ─ D17 ─┬─ D18 ─ D19 ─ D20a ─ D20b ─┐
-D4a ─ D4b ──────────────────────────────┤                               ├─ D21a ─ D21b ─ D24c,d    │
+D4a ─ D4b ──────────────────────────────┤                               ├─ D21a ─ D21b ─ D21c ─ D24c,d
 D3 ── D10 ─ D11 ─ D12 ──────────────────┘                               ├─ D28                      ├─ D30
                                           D13 ─┬─ D22                   └─ D27 (after D18)          │
                                                └─ D23 ─ D24a-d ─ D25 ─ D26a ─ D26b ───────────────┘

@@ -73,13 +73,13 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its attack cantrips`() {
+    fun `the wizard beside a goblin may stab with or throw its dagger, shoot, strike, or cast its cantrips or magic missile`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
         val expected = atTheGoblin(
             "weapon:srd52:item/dagger", "throw:srd52:item/dagger", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/fire-bolt",
             "spell:srd52:spell/ray-of-frost",
-        ) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
+        ) + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + grapplingAndShoving(GOBLIN, dc = 9) + PASS
 
         // When
         val actual = fight.offered()
@@ -89,10 +89,10 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `90 feet off, fire bolt reaches the goblin and ray of frost does not`() {
+    fun `90 feet off, fire bolt and magic missile reach the goblin and ray of frost does not`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 22), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin(SHORTBOW_KEY, "spell:srd52:spell/fire-bolt") + MOVE + THE_PLAYERS_TACTICS + PASS
+        val expected = atTheGoblin(SHORTBOW_KEY, "spell:srd52:spell/fire-bolt") + magicMissileOffers(GOBLIN) + MOVE + THE_PLAYERS_TACTICS + PASS
 
         // When
         val actual = fight.offered()
@@ -102,11 +102,11 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the cleric beside a goblin may also cast guiding bolt with a slot it has`() {
-        // Given: the cleric knows Guiding Bolt, a level 1 spell
+    fun `the cleric beside a goblin may also cast bless, or guiding bolt with a slot it has`() {
+        // Given: the cleric knows Bless and Guiding Bolt, both level 1 spells, Bless first
         val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY, "spell:srd52:spell/guiding-bolt") +
-            MOVE + THE_PLAYERS_TACTICS +
+        val expected = atTheGoblin("weapon:srd52:item/mace", SHORTBOW_KEY, UNARMED_KEY) + blessOffer() +
+            atTheGoblin("spell:srd52:spell/guiding-bolt") + MOVE + THE_PLAYERS_TACTICS +
             grapplingAndShoving(GOBLIN, dc = 11) + PASS
 
         // When

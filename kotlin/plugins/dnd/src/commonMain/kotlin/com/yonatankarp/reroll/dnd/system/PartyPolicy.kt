@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -18,7 +19,9 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * - Then it takes what the judge weighs worth most among its attacks, potions and features, and the Dodge action: a
  *   choice that is free first; then a levelled spell when it is the best for its action (a spell slot is spent only on
  *   a fresh turn); then the best for its Bonus Action; then the best for its action (a turn offers only what is left
- *   of it). The first offered among equals, and nothing worth nothing.
+ *   of it). The first offered among equals, and nothing worth nothing. A spell that begins Concentration is not
+ *   weighed while what the caster concentrates on still holds a creature up and about, and is worth half to a caster
+ *   under two fifths of its Hit Points.
  * - With nothing worth doing and its action left, it steps nearer a foe it can hurt.
  * - Otherwise it finishes its turn as the rules finish any (see [finishedTurn]). Its other tactics are never chosen
  *   here.
@@ -66,8 +69,11 @@ private fun DndState.outlasted(actor: Actor): Boolean {
 private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice? {
     val judge = Judge(this, actor, rulebook)
     val dodging = choices.firstOrNull { it == DODGE }?.let { Weighed(it, judge.dodgeWorth(actor), Spends.Action) }
-    val weighed = choices.mapNotNull { choice ->
-        val worth = judge.worth(actor, choice)
+    val holding = holdingConcentration(actor)
+    // A caster about to drop gets more from damage now than from a spell it won't keep.
+    val shaky = actor.hp < SHAKY * actor.maxHp(rulebook)
+    val weighed = choices.filterNot { holding && actor.concentrates(it) }.mapNotNull { choice ->
+        val worth = judge.worth(actor, choice)?.let { if (shaky && actor.concentrates(choice)) it * HALVED else it }
         val spends = spends(actor, choice)
         if (worth == null || spends == null) null else Weighed(choice, worth, spends)
     } + listOfNotNull(dodging)
@@ -82,11 +88,24 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
 
 /** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */
 private fun Actor.spendsASlot(choice: TurnChoice?): Boolean =
-    choice is TurnChoice.Use && spellOf(choice.action)?.isCantrip == false
+    (choice is TurnChoice.Use && spellOf(choice.action)?.isCantrip == false) ||
+        (choice is TurnChoice.Cast && spellOf(KnownAction.Id.Cast(choice.spell))?.isCantrip == false)
+
+/** Whether [choice] begins Concentration: a spell cast that gives the creatures it strikes something lasting. */
+private fun Actor.concentrates(choice: TurnChoice): Boolean =
+    choice is TurnChoice.Cast && automatic(choice.spell).second.bonuses.isNotEmpty()
+
+/**
+ * Whether what [actor] concentrates on still holds a creature up and about, so a new Concentration spell would end it.
+ */
+private fun DndState.holdingConcentration(actor: Actor): Boolean {
+    val spell = actor.concentratingOn ?: return false
+    return actors.values.any { !it.isDown && it.effects.any { effect -> effect.source == spell && effect.caster == actor.id } }
+}
 
 /** What [choice] spends of [actor]'s turn, for one of its attacks, potions or features; null for any other. */
 private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
-    is TurnChoice.Use -> Spends.Action
+    is TurnChoice.Use, is TurnChoice.Cast -> Spends.Action
     is TurnChoice.Drink -> Spends.BonusAction
     is TurnChoice.UseFeature -> when (checkNotNull(actor.build?.features?.find { it.id == choice.feature }?.activation).cost) {
         Feature.Activation.Cost.BonusAction -> Spends.BonusAction
@@ -113,7 +132,7 @@ private val TurnChoice.isTactic: Boolean
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
-        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use,
+        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use, is TurnChoice.Cast,
         -> false
     }
 
@@ -121,3 +140,7 @@ private val TurnChoice.isTactic: Boolean
 private val DODGE = TurnChoice.Dodge(TurnChoice.Spending.Action)
 
 private const val OUTLASTING = 3
+
+private const val SHAKY = 0.4
+
+private const val HALVED = 0.5
