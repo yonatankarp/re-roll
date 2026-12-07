@@ -1,0 +1,60 @@
+package com.yonatankarp.reroll.application.fixtures
+
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.output.SystemView
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.Cost
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.run.turn.Pending
+
+/**
+ * A view of d6 that has words for what happens: luck changing, read from the luck had before, a fight beginning and
+ * ending and a foe falling; nothing for a chance for the director. It lists a story's options plainly and gathers
+ * the cost of winning through under a heading, with the luck there is to spend; it shows the hero's luck on a sheet,
+ * marked unlucky below none, and the hero dead then.
+ */
+internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> {
+    override fun line(occurrence: Occurrence<LuckChanged>, before: D6State): String? = when (occurrence) {
+        is Occurrence.Own -> {
+            val had = before.luckOf(occurrence.event.actor)
+            "Luck goes from $had to ${had + occurrence.event.by}"
+        }
+        is Occurrence.Told -> when (val event = occurrence.event) {
+            is NarrativeEvent.EncounterStarted -> "The fight at ${event.encounter} begins"
+            is NarrativeEvent.ActorDefeated -> "${event.actor.value} falls"
+            is NarrativeEvent.EncounterEnded -> "The fight at ${event.encounter} is over"
+            NarrativeEvent.PartyDefeated -> "The party falls"
+            NarrativeEvent.GmOpportunity -> null
+        }
+    }
+
+    override fun choices(pending: Pending<D6Frame, ChooseCost>, state: D6State): List<ChoiceGroup> = when (pending) {
+        is Pending.OfStory -> listOf(ChoiceGroup(null, pending.decision.options.map { plain(it) }))
+        is Pending.OfSystem -> listOf(
+            ChoiceGroup(
+                "Cost",
+                pending.decision.options.map {
+                    if (it.id == Cost.SpendLuck.option) plain(it, "You have ${state.luckOf(ActorId.PLAYER)} luck") else plain(it)
+                },
+            ),
+        )
+    }
+
+    override fun party(state: D6State): List<Sheet> {
+        val luck = state.luckOf(ActorId.PLAYER)
+        return listOf(Sheet(ActorId.PLAYER, "The hero", null, listOf(Sheet.Row("Luck", "$luck")), if (luck < 0) listOf("Unlucky") else emptyList()))
+    }
+
+    override fun playerDied(state: D6State): Boolean = state.luckOf(ActorId.PLAYER) < 0
+
+    private fun D6State.luckOf(actor: ActorId): Long = luck[actor] ?: 0L
+
+    private fun plain(option: Option, detail: String? = null) = ChoiceGroup.Choice(option.id, option.label, detail)
+}

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.lighthouse
+import com.yonatankarp.reroll.application.fixtures.scene
 import com.yonatankarp.reroll.application.fixtures.theLighthouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.run.log.LogEntry
@@ -18,7 +19,7 @@ class SessionEqualityTest {
     private val start = Input.Start(emptyMap())
     private val opened = game.start(Seed("bot-0"), start)
     private val session = BoundSession(
-        table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, listOf("told"),
+        table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, listOf(scene("told")),
     )
 
     @Test
@@ -99,7 +100,7 @@ class SessionEqualityTest {
         val expected = session
 
         // When
-        val actual = session.copy(told = listOf("told otherwise"))
+        val actual = session.copy(lines = listOf(scene("told otherwise")))
 
         // Then
         assertNotEquals(expected, actual)

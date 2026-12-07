@@ -4,7 +4,9 @@ import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
@@ -18,6 +20,7 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Resumption
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.resume
 import com.yonatankarp.reroll.run.log.told
 import com.yonatankarp.reroll.run.start.Seed
@@ -28,8 +31,8 @@ import com.yonatankarp.reroll.run.turn.start
 
 /**
  * The table of [game], the [adventure] it names under one rule system, whose classes it is typed by; nothing it hands
- * on is. Its runs are saved in [saves]. The start is logged with the settings as chosen, so playing it again chooses
- * them again.
+ * on is. Its runs are saved in [saves] and shown through the system's [view]. The start is logged with the settings
+ * as chosen, so playing it again chooses them again.
  */
 class BoundTable<
     S : SystemState,
@@ -44,12 +47,13 @@ class BoundTable<
     internal val adventure: PluginId,
     internal val game: Game<S, C, N, F, E, P, V, R>,
     internal val saves: SaveFormat<S, F, R, E, V>,
+    internal val view: SystemView<S, F, R, V>,
 ) : Table {
     override fun start(seed: Seed, settings: Map<SystemSetting.Id, Option.Id>): Session {
         val start = Input.Start(settings)
         val turn = game.start(seed, start)
         val log = listOf(LogEntry(start, turn.events))
-        return BoundSession(this, seed, log, turn.state, turn.pending, game.told(null, turn.events))
+        return BoundSession(this, seed, log, turn.state, turn.pending, lines(game.told(null, turn.events)))
     }
 
     /**
@@ -71,6 +75,14 @@ class BoundTable<
                 ),
             )
             is Resumption.Refused -> Loaded.Refused(resumption.findings.map(Loaded.Finding::Unresumable))
+        }
+    }
+
+    /** What [tellings] tell, a line each: each scene as it read, and what the system said in its view's words, if any. */
+    internal fun lines(tellings: List<Telling<S, V>>): List<Line> = tellings.mapNotNull { telling ->
+        when (telling) {
+            is Telling.Scene -> Line(Line.Kind.Scene, telling.text)
+            is Telling.Said -> view.line(telling.occurrence, telling.before)?.let { Line(Line.Kind.Event, it) }
         }
     }
 }

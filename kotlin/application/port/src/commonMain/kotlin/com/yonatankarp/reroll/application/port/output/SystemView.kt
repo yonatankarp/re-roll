@@ -1,0 +1,32 @@
+package com.yonatankarp.reroll.application.port.output
+
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
+import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.run.turn.Pending
+
+/**
+ * What one rule system, typed by its classes, shows of its runs, worked out by its own rules so whoever draws it
+ * reckons nothing: the words for what happened, the decision's options gathered for the page, and the party's
+ * sheets.
+ */
+interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
+    /**
+     * The words for [occurrence], an event every system shares or one of the system's own, read against its state
+     * [before] it happened, so whoever it took away still has a name; none when the player is told nothing of it.
+     */
+    fun line(occurrence: Occurrence<V>, before: S): String?
+
+    /** The options of [pending], of the story or of the system, gathered under headings in the order they are drawn, at [state]. */
+    fun choices(pending: Pending<F, R>, state: S): List<ChoiceGroup>
+
+    /** The player's sheet first, then the rest of the party's, at [state]; none until the player has a character. */
+    fun party(state: S): List<Sheet>
+
+    /** Whether the player's hero is dead at [state], for the title of a defeat. */
+    fun playerDied(state: S): Boolean
+}

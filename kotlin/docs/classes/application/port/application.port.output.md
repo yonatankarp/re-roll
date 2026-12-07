@@ -59,6 +59,13 @@ classDiagram
         <<interface>>
         +next()* Seed
     }
+    class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
+        <<interface>>
+        +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
+        +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +party(state: S)* List#lt;Sheet#gt;
+        +playerDied(state: S)* Boolean
+    }
     `Opened` <|.. `Opened.Ready`
     `Opened` <|.. `Opened.Refused`
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;

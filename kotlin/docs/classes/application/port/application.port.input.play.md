@@ -104,9 +104,13 @@ classDiagram
         <<interface>>
         +adventure: PluginId
         +answer(option: Option.Id)* Answered
+        +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
         +inputs: List#lt;Input#gt;
+        +lines: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +playerDied: Boolean
         +replayed()* Replayed
         +saved()* SavedText
         +scene: String?

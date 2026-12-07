@@ -35,6 +35,25 @@ class PackageGraphUiTest {
         assertEquals(expected, actual)
     }
 
+    // The lines, choices and sheets a session carries are the driving ports' own, for a screen to draw.
+    @Test
+    fun `the ui may name what a session shows`() {
+        // Given
+        val game = aGameUnder(aSourceFile("ui.table", "import $ROOT.application.port.input.shown.Line")) + (
+            "application/port" to listOf(
+                aSourceFile("application.port.input.play", "import $ROOT.application.port.input.shown.Line"),
+                aSourceFile("application.port.input.shown", ""),
+            )
+            )
+        val expected = setOf("application/port")
+
+        // When
+        val actual = PackageGraph(game).moduleEdges.getValue(UI)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `the ui that names a runs state no port names is refused`() {
         // Given

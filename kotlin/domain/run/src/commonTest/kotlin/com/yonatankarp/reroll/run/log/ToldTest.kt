@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.run.fixtures.clueRevealed
 import com.yonatankarp.reroll.run.fixtures.echoingHall
 import com.yonatankarp.reroll.run.fixtures.flagSet
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
+import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.own
 import com.yonatankarp.reroll.run.fixtures.resourceAdjusted
 import com.yonatankarp.reroll.run.fixtures.sceneId
@@ -31,7 +32,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-// What the player is told of the scenes entered: the echoing hall from e1, and the house from hallway.
+// What the player is told of the scenes entered and of what the rule system said: the echoing hall from e1, and the
+// house from hallway.
 class ToldTest {
     private val hall = Game(D6System, echoingHall)
     private val house = Game(D6System, hauntedHouse)
@@ -40,7 +42,7 @@ class ToldTest {
     fun `a run told from its start tells of the hall as it reads on the first visit`() {
         // Given
         val start = hall.turnsOf("e1").single()
-        val expected = listOf(EMPTY_HALL)
+        val expected = listOf(Telling.Scene(EMPTY_HALL))
 
         // When
         val actual = hall.told(null, start.events)
@@ -54,7 +56,7 @@ class ToldTest {
     fun `waiting in the hall the first time tells of it echoing twice`() {
         // Given
         val turns = hall.turnsOf("e1", "0")
-        val expected = listOf(ECHOING_HALL, ECHOING_HALL)
+        val expected = listOf(Telling.Scene(ECHOING_HALL), Telling.Scene(ECHOING_HALL))
 
         // When
         val actual = hall.told(turns[0].state, turns[1].events)
@@ -67,7 +69,7 @@ class ToldTest {
     fun `waiting in the hall again tells of it echoing once`() {
         // Given
         val turns = hall.turnsOf("e1", "0", "0")
-        val expected = listOf(ECHOING_HALL)
+        val expected = listOf(Telling.Scene(ECHOING_HALL))
 
         // When
         val actual = hall.told(turns[1].state, turns[2].events)
@@ -80,7 +82,7 @@ class ToldTest {
     fun `leaving the hall tells of the outside alone`() {
         // Given
         val turns = hall.turnsOf("e1", "1")
-        val expected = listOf(OUTSIDE)
+        val expected = listOf(Telling.Scene(OUTSIDE))
 
         // When
         val actual = hall.told(turns[0].state, turns[1].events)
@@ -95,8 +97,8 @@ class ToldTest {
         // Given
         val turns = house.turnsOf("bot-3", "0")
         val expected = listOf(
-            "The door is warm to the touch, and something knocks back.",
-            "Slow footsteps cross the floor above, though the house has no upstairs.",
+            Telling.Scene("The door is warm to the touch, and something knocks back."),
+            Telling.Scene("Slow footsteps cross the floor above, though the house has no upstairs."),
         )
 
         // When
@@ -121,7 +123,7 @@ class ToldTest {
 
     // Each row is one thing happening in the hallway of the house, told on its own.
     @Test
-    fun `of all that can happen only entering a scene is told`() {
+    fun `of all that can happen only entering a scene and what the rule system says are told`() {
         // Given
         val hallway = house.turnsOf("hallway").single().state
         val happenings = mapOf(
@@ -142,7 +144,7 @@ class ToldTest {
                 Happened.OfSystem(Occurrence.Told(NarrativeEvent.GmOpportunity)),
         )
         val expected = mapOf(
-            "a scene entered" to listOf("The door is warm to the touch, and something knocks back."),
+            "a scene entered" to listOf(Telling.Scene("The door is warm to the touch, and something knocks back.")),
             "a flag set" to emptyList(),
             "a clock advanced" to emptyList(),
             "an attitude adjusted" to emptyList(),
@@ -154,12 +156,33 @@ class ToldTest {
             "the adventure ended" to emptyList(),
             "a frame pushed" to emptyList(),
             "a frame popped" to emptyList(),
-            "the rule system's own event" to emptyList(),
-            "the rule system telling of a chance for the director" to emptyList<String>(),
+            "the rule system's own event" to listOf(Telling.Said(Occurrence.Own(luckChanged("player", 1)), hallway.system)),
+            "the rule system telling of a chance for the director" to
+                listOf(Telling.Said(Occurrence.Told(NarrativeEvent.GmOpportunity), hallway.system)),
         )
 
         // When
         val actual = happenings.mapValues { (_, happened) -> house.told(hallway, listOf(happened)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Luck gained in the hallway from bot-3 is said against the luck there was before it, and the cellar door entered
+    // after it is told after it.
+    @Test
+    fun `what the rule system says is told with its state from before it and in the order it happened`() {
+        // Given
+        val hallway = house.turnsOf("bot-3").single().state
+        val gained = Occurrence.Own(luckChanged("player", 1))
+        val happenings = listOf(Happened.OfSystem(gained), story(StoryEvent.SceneEntered(sceneId("cellar-door"))))
+        val expected = listOf(
+            Telling.Said(gained, hallway.system),
+            Telling.Scene("The door is warm to the touch, and something knocks back."),
+        )
+
+        // When
+        val actual = house.told(hallway, happenings)
 
         // Then
         assertEquals(expected, actual)

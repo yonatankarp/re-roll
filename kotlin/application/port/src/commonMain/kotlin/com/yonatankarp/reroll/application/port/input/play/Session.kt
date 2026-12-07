@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.application.port.input.play
 
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -43,6 +46,21 @@ interface Session {
 
     /** The text of each scene the last input led into, in order, as each read the moment it was entered. */
     val told: List<String>
+
+    /**
+     * Every line the last input told, in the order it happened: each scene it led into, as [told] has it, and the
+     * rule system's words for what happened on the way. None once the run is taken up again from a save.
+     */
+    val lines: List<Line>
+
+    /** The options of the decision waited on, gathered under the rule system's headings; none once the story has ended. */
+    val choices: List<ChoiceGroup>
+
+    /** The player's sheet first, then the rest of the party's, as the rule system shows them. */
+    val party: List<Sheet>
+
+    /** Whether the player's hero is dead, for the title of a defeat. */
+    val playerDied: Boolean
 
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
     fun answer(option: Option.Id): Answered

@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -52,6 +55,14 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
     override val visited: Set<Scene.Id> get() = emptySet()
 
     override val scenes: List<Scene.Id> get() = emptyList()
+
+    override val lines: List<Line> get() = told.map { Line(Line.Kind.Scene, it) }
+
+    override val choices: List<ChoiceGroup> get() = emptyList()
+
+    override val party: List<Sheet> get() = emptyList()
+
+    override val playerDied: Boolean get() = false
 
     override fun answer(option: Option.Id): Answered = when (val ground = lands.at(at)) {
         is Ground.Crossing -> ground.ways.firstOrNull { it.id == option.value }
