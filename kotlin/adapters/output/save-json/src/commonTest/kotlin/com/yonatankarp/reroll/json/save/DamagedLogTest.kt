@@ -79,9 +79,12 @@ class DamagedLogTest {
             """{"kind":"answer","decision":"scene:gate","option":""}""",
             """{"kind":"answer","decision":"scene:gate"}""",
             """{"kind":"answer","decision":" ","option":"0"}""",
+            """{"kind":"answer","option":"0"}""",
         )
-        val expected = listOf("save.log.1.input.option", "save.log.1.input.option", "save.log.1.input.option", "save.log.1.input")
-            .map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed(it)) }
+        val expected = listOf(
+            "save.log.1.input.option", "save.log.1.input.option", "save.log.1.input.option", "save.log.1.input",
+            "save.log.1.input.decision",
+        ).map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed(it)) }
 
         // When
         val actual = answers.map { boutSaves.read(aSaveTextWith(answers = listOf(it))) }
@@ -110,6 +113,23 @@ class DamagedLogTest {
             "events.0.value", "events.0.value", "events.0.value", "events.0.value", "events.0.scene", "events.0.rolls",
             "events.0.dice.d", "events.0.by", "events.0.outcome", "events.0.kind", "events.0",
         ).map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.$it")) }
+
+        // When
+        val actual = events.map { boutSaves.read(aSaveTextWith(listOf(it))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a field its kind needs that is left out is refused as malformed at that field`() {
+        // Given
+        val events = listOf(
+            """{"kind":"clueRevealed","secret":"fixed-fight"}""",
+            aRunStartWith("resources" to null),
+        )
+        val expected = listOf("events.0.text", "events.0.state.story.resources")
+            .map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.$it")) }
 
         // When
         val actual = events.map { boutSaves.read(aSaveTextWith(listOf(it))) }

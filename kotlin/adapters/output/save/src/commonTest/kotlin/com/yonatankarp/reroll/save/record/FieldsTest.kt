@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.save.record.Stored.Text
 import com.yonatankarp.reroll.save.record.Stored.Whole
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A stored record's fields, each read as the value it holds, or the save refused as malformed where one does not read.
 class FieldsTest {
@@ -190,6 +191,22 @@ class FieldsTest {
 
         // When
         val actual = Fields.read(theCornerWith("breath", Whole(0))) { Bell(it.whole("breath")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Only a value refused is a malformed save; a reader that breaks otherwise has a bug of its own, never hidden.
+    @Test
+    fun `a reader that breaks otherwise than by refusing a value is thrown on and not taken for a malformed save`() {
+        // Given
+        val lostCount = "The corner's reader lost count of its rounds"
+        val expected = lostCount
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> {
+            Fields.read(theCorner) { fields -> fields.list("rounds", Fields.Item.text).also { error(lostCount) } }
+        }.message
 
         // Then
         assertEquals(expected, actual)

@@ -6,8 +6,10 @@ import com.yonatankarp.reroll.save.record.Stored.Text
 import com.yonatankarp.reroll.save.record.Stored.Whole
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
-// Stored values as a save keeps them: a list and a record hold what they were given then, a record in its order.
+// Stored values as a save keeps them: a list and a record hold what they were given then, a record in its order, and
+// two are alike only when they hold the same.
 class StoredTest {
     @Test
     fun `a list keeps its items when the callers list changes`() {
@@ -61,6 +63,30 @@ class StoredTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `records holding the same names with another value under one are not alike`() {
+        // Given
+        val expected = Record(mapOf("second" to Text("trainer"), "breath" to Whole(3)))
+
+        // When
+        val actual = Record(mapOf("second" to Text("trainer"), "breath" to Whole(2)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `lists of as many items with another item in one are not alike`() {
+        // Given
+        val expected = Listed(listOf(Text("trainer"), Text("cutman")))
+
+        // When
+        val actual = Listed(listOf(Text("trainer"), Text("referee")))
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 
     @Test

@@ -57,4 +57,18 @@ class OwnKindsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a record that names no kind is refused as malformed at its kind and not as of an unknown kind`() {
+        // Given
+        val expected = Fields.Read.Refused(SaveFlaw.Malformed("save.kind"))
+
+        // When
+        val actual = Fields.read(Stored.Record(mapOf("by" to Stored.Whole(2)))) { fields ->
+            fields.ofKind { windings.read(it, fields) }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

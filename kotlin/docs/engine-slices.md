@@ -9640,6 +9640,9 @@ run by hand: `./gradlew :app:headless:bot --args="40 goblin-ambush --seed-prefix
 
 ### For the D&D track, when it merges this
 
+The save part of the first point is superseded by section 40 (slice 32): `installed` takes `records: SystemRecords`,
+D&D's `DndRecords` in `adapters/output/dnd-files`, not a `SystemJson`.
+
 - **Wiring D&D the same way** is one line: `installed(storage, roots, DndSystem, dndFiles, dndStory, dndJson)`, where
   `dndFiles` is D&D's `SystemFiles` (D29), `dndStory` its `StoryFiles` and `dndJson` its `SystemJson`, not planned
   yet. The compiler infers the eight types; nothing else changes in `blackBox` or `botCommandLine`.
@@ -9852,8 +9855,9 @@ and moves d6's save code to it.
 ### The interface (first commit)
 
 Module `adapters/output/save`, `api` on `application/port` (for `SaveFlaw`, and through it the domain's types). No
-serialization library. A rule system's save module (D&D's beside `plugins/dnd`, d6's in `fixtures/system-d6-files`)
-depends on it and on nothing of `save-json`.
+serialization library. A rule system's save mapping is an adapter, in that system's file adapter beside its
+`SystemFiles` (D&D's `DndRecords` in `adapters/output/dnd-files` beside `DndFiles`, d6's `D6Records` in
+`fixtures/system-d6-files` beside `D6Files`); it depends on this module and on nothing of `save-json`.
 
 ```kotlin
 // save.record: what a save stores, in no encoding, and reading it
@@ -9909,7 +9913,10 @@ How it reads:
   `Unreadable`, a whole number past an `Int` for `whole`, a text that `read` gives none for or whose value refuses to be
   built (`IllegalArgumentException`): `SaveFlaw.Malformed` at the place, `save.log.0.events.1.by`, a list's item at its
   index, a map's name at the name, a record that its own reader refuses at the record. The first flaw found refuses the
-  whole save; nothing is half built. `Fields.read` gives `Read.Value` or `Read.Refused`, never an exception.
+  whole save; nothing is half built. `Fields.read` gives `Read.Value` or `Read.Refused` for every flaw of the save.
+  A reader's `IllegalArgumentException` (or a subclass, such as `NumberFormatException`) is a value refused, so a
+  malformed field; anything else a reader throws (`error()`, `!!`, an index out of range) is a bug in the rule
+  system's reader and is thrown on, never hidden as a bad save.
 - **Each reader has an optional twin**, `…OrNull`: a field missing or holding `None` gives null; one holding anything
   else that does not read is refused as the required reader refuses it. Every field a save gains after saves exist is
   read with one, so saves written before it still load.
@@ -10041,8 +10048,10 @@ kind, while a system's are prefixed with its id, so no kind can be read by both.
 
 ### For the D&D track
 
-- **D&D's save code depends on the save adapter only, never on `save-json`.** It lives in a D&D save module beside
-  `plugins/dnd` (for example `plugins/dnd-save`), which depends on `plugins/dnd` and `adapters/output/save`;
+- **D&D's save code depends on the save adapter only, never on `save-json`.** A rule system's save mapping is an
+  adapter: `DndRecords` lives in `adapters/output/dnd-files`, the D&D track's file adapter, beside its `DndFiles`,
+  as d6's `D6Records` sits beside `D6Files` in its files module. That module depends on `plugins/dnd`,
+  `adapters/output/content-yaml` and `adapters/output/save`. A module under `plugins/` never depends on an adapter, so
   `plugins/dnd` stays on the kernel only, and no domain module names a stored value.
 - `DndJson` becomes `DndRecords : SystemRecords<DndState, DndFrame, DndResume, DndEffect, DndEvent>`: `JsonObject` is
   `Stored.Record`, `JsonPrimitive(x)` is `Stored.Text` / `Stored.Whole` / `Stored.Truth`, `JsonArray` is
@@ -10051,3 +10060,31 @@ kind, while a system's are prefixed with its id, so no kind can be read by both.
   one and older saves still load.
 - Its golden save is written through `JsonSaveFormat(DndRecords)` in its tests, as d6's is, and its codec tested
   through stored values (`Fields.read`, `StoredSaves`) as `D6RecordsTest` does.
+
+### Validator round
+
+The validator passed the JSON byte for byte, the refusals, the additive interface and the boundaries, and found:
+
+- **Where D&D's save code goes.** Decided: a rule system's save mapping is an adapter, so `DndRecords` sits in
+  `adapters/output/dnd-files` beside `DndFiles`, the D&D track's module, on `plugins/dnd`, `adapters/output/content-yaml`
+  and `adapters/output/save`, never on `save-json`. A module under `plugins/` never depends on an adapter. This
+  section, section 39's notes for the D&D track (marked superseded), `architecture.md` (the C4 view, the module table,
+  section 7's ownership and section 8) and `dnd-slices.md` 5.2 say so; no D&D module is created here.
+- **`Stored` equality.** Two mutants lived: `Record.equals` comparing names alone and `Listed.equals` comparing sizes
+  alone. `StoredTest` now has records of the same names with another value, and lists of as many items with another
+  item, each not alike.
+- **Write-side gaps.** `D6RecordsTest`: luck changing for an ally is stored with the ally (every fixture changed the
+  player's alone). `EveryKindTest`: beats are written in the order they fired, in an order neither sorted nor reversed.
+- **Refusals pinned.** Each was already refused; now a test says so. A record that names no kind is malformed at its
+  `kind`, not of an unknown kind (`OwnKindsTest`); an answer without a decision is malformed at its `decision`, a
+  `clueRevealed` without its text at `text`, and a story without its resources at `resources` (`DamagedLogTest`; the
+  fixture `aRunStartWith` leaves out a field given as none).
+- **"Never throws."** `Fields.read` turns a reader's `IllegalArgumentException` into a malformed field, and lets
+  anything else through, a bug in the reader. The interface's notes above and `Fields.read`'s KDoc now say exactly
+  that, and `FieldsTest` shows a reader's `IllegalStateException` thrown on.
+- **A guard for serialization in the code.** `PackageGraph` refuses a package of any module but
+  `adapters/output/content-yaml`, `adapters/output/save-json` and `adapters/input/bot` whose main code names
+  kotlinx-serialization or snakeyaml (test sources are not read). The bot is allowed beside the two the finding named:
+  its command line writes its report as JSON (section 39), and refusing it would fail `check` on today's code. Tested
+  with fixtures in `PackageGraphTest`; an import planted in `adapters/output/save`'s main code, with the library added
+  to its build file, fails `:tools:architecture:test` with the rule's message.
