@@ -92,7 +92,7 @@ fun shown(fight: ShownFight, view: DndView = DndView(SRD_RULEBOOK, ShippedWords)
 }
 
 /** The script's answer: the first attack at a foe on offer, else a Death Saving Throw, a pass, a decline or the first. */
-private fun DndState.scripted(decision: Decision<DndFrame, DndResume>): Option.Id {
+fun DndState.scripted(decision: Decision<DndFrame, DndResume>): Option.Id {
     val side = actors[decision.actor]?.side
     val ids = decision.options.map { it.id }
     val attack = ids.firstOrNull { id ->

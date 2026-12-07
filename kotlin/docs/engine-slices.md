@@ -10869,9 +10869,10 @@ Every new or changed type and member: `PicturePath`, `Picture`, `ReadPicture` (m
 
 ### Oracle
 
-`/private/tmp/claude-501/s/881077021664/scratchpad/u2/oracle/ends.ts`: the old engine's certain `wouldEnd` for every
-option of every story decision along a d6 run, run with Node over the d6 packs for the seeds and answers of each
-test. `EndsForCertainTest` and `SessionEndingTest` expect its values; the haunted house's cellar lock from the seed
+A scratch script, not kept: it called the old engine's certain `wouldEnd` for every option of every story decision
+along a d6 run, run with Node over the d6 packs for the seeds and answers of each test, and printed, at each step,
+the decision waited on, its options, those that end the adventure for certain, how the story ended and the ending's
+title. Writing it again takes those five things from the old engine at each step. `EndsForCertainTest` and `SessionEndingTest` expect its values; the haunted house's cellar lock from the seed
 `2` after `0` rolls and then comes to its escape, so it is no certain ending. The black-box cases already recorded
 `endsEarly` and `ending` on every screen; the black box now fills both, and all 17 d6 cases match.
 
@@ -10893,13 +10894,15 @@ test. `EndsForCertainTest` and `SessionEndingTest` expect its values; the haunte
 
 ### Mutation round
 
-`/private/tmp/claude-501/s/881077021664/scratchpad/mutants/run.py` (results in `out.txt`): 30 mutants over the
-engine side and the UI, each alone against its module's tests. Of the engine's ten, eight were killed at once (a dead
+A scratch script, not kept, planted 30 mutants over the engine side and the UI, each alone, and ran its module's
+tests. Of the engine's ten, eight were killed at once (a dead
 end counted, `endsEarly` kept when every choice ends, an ending given for any end, the title fallback not capitalised
 or keeping its dashes, the painting's path missing its plugin's folder, the black box dropping `endsEarly` or
 `ending`). Two lived and are killed: `endsForCertain` counting a roll (now killed by the haunted house's cellar lock, a roll
 that comes to an ending) and counting the system's decisions (now killed by the gatehouse's gatekeeper, a cost that
-would end the story with no roll). The UI's are in `ui-slices.md`.
+would end the story with no roll). Of the UI's twenty, nineteen were killed; the one that lived, the game screen's
+check that no digit picks behind the early-ending question, was dropped, since the question's dialog holds the
+keyboard and the holder takes nothing while asking. The validator's fix round is in `ui-slices.md`'s "U2 in detail".
 
 ### For the D&D track
 

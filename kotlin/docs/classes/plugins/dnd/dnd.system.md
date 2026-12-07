@@ -474,6 +474,7 @@ classDiagram
         +candidates: List#lt;PickTargets.Candidate#gt;
         +count: Int
         +darts: Boolean
+        +offered: List#lt;PickTargets.Offered#gt;
         +options: List#lt;Option#gt;
         +picked: List#lt;ActorId#gt;
         +picking: Picking
@@ -482,6 +483,24 @@ classDiagram
         <<data>>
         +hp: Int
         +id: ActorId
+    }
+    class `PickTargets.Offered` {
+        <<sealed interface>>
+    }
+    class `PickTargets.Offered.Add` {
+        <<data>>
+        +aimed: Int
+        +candidate: PickTargets.Candidate
+    }
+    class `PickTargets.Offered.Back` {
+        <<data object>>
+    }
+    class `PickTargets.Offered.Done` {
+        <<data object>>
+    }
+    class `PickTargets.Offered.TakeBack` {
+        <<data>>
+        +candidate: PickTargets.Candidate
     }
     class `Picking` {
         <<sealed interface>>
@@ -1022,6 +1041,10 @@ classDiagram
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.Add`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.Back`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.Done`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.TakeBack`
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfSpell`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
@@ -1099,7 +1122,10 @@ classDiagram
     `MakeHero` --> `Sheet` : sheet
     `MasteryPlayed` --> `DndFrame` : next
     `MoveTo` --> `Walk` : walks
+    `PickTargets.Offered.Add` --> `PickTargets.Candidate` : candidate
+    `PickTargets.Offered.TakeBack` --> `PickTargets.Candidate` : candidate
     `PickTargets` *-- `PickTargets.Candidate` : candidates
+    `PickTargets` *-- `PickTargets.Offered` : offered
     `PickTargets` --> `Picking` : picking
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings

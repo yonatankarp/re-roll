@@ -65,4 +65,18 @@ class OtherChoicesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `with no class to make a ready hero of only the pregens are offered`() {
+        // Given
+        val choice = ChooseCharacter(listOf(SRD_FIGHTER), emptyList())
+        val asked = Decision<DndFrame, DndResume>("dnd5.5e:chooseCharacter", ActorId.PLAYER, "Choose", choice.options, choice)
+        val expected = listOf("srd52:pregen/fighter" to "Human Fighter")
+
+        // When
+        val actual = THE_VIEW.choices(Pending.OfSystem(asked), aNewRun()).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

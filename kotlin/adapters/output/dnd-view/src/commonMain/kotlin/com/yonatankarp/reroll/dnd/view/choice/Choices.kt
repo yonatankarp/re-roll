@@ -34,7 +34,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names)
 
     private fun ofSystem(decision: Decision<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> {
         val worded = worded(decision.resume, state)
-        val options = decision.options.map { it.id to (worded[it.id] ?: it.label) }
+        val options = decision.options.map { it.id to worded.getValue(it.id) }
         return when (val resume = decision.resume) {
             is TurnOf -> grouped(resume, options, state) ?: plain(options)
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is MissedAttack, is MoveTo,
@@ -43,30 +43,24 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names)
         }
     }
 
-    /** The words for each option [resume] offers, by the option's id, as far as they are worded from what it holds. */
-    private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> = when (resume) {
-        is TurnOf -> TurnWords(rulebook, names, resume.actor, state).let { words ->
-            resume.choices.associate { it.option.id to words.of(it) }
+    /** The words for each option [resume] offers, by the option's id, worded from what it holds. */
+    private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> {
+        val asked = AskedWords(names, state)
+        return when (resume) {
+            is TurnOf -> TurnWords(rulebook, names, resume.actor, state).let { words ->
+                resume.choices.associate { it.option.id to words.of(it) }
+            }
+            is ChooseCharacter -> asked.of(resume)
+            is GearChoice -> asked.of(resume)
+            is LevelChoice -> asked.of(resume)
+            is MakeHero -> asked.of(resume)
+            is MissedAttack -> asked.of(resume)
+            is MoveTo -> asked.of(resume)
+            is PickTargets -> asked.of(resume)
+            is ShopChoice -> asked.of(resume)
+            is ShortRestChoice -> asked.of(resume)
+            is AimArea -> asked.of(resume)
         }
-        is ChooseCharacter -> resume.options.map { it.id }.zip(
-            resume.pregens.map { it.name } +
-                resume.classes.map { "Ready hero: ${names.nameOf(it.id.content)}" } +
-                BUILD_A_HERO,
-        ).toMap()
-        is GearChoice -> resume.options.map { it.id }.zip(
-            resume.changes.map { change ->
-                when (change) {
-                    is GearChoice.Change.Equip -> "Equip ${change.name}"
-                    is GearChoice.Change.Stow -> "Stow ${change.name}"
-                }
-            } + when (resume.step) {
-                is DndFrame.GearStep -> "Carry on"
-                is DndFrame.GearAtRest -> "Done"
-            },
-        ).toMap()
-        is LevelChoice, is MakeHero, is MissedAttack, is MoveTo, is PickTargets, is ShopChoice, is ShortRestChoice,
-        is AimArea,
-        -> emptyMap()
     }
 
     /**
@@ -87,8 +81,4 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names)
         listOf(ChoiceGroup(null, options.map(::choice)))
 
     private fun choice(option: Pair<Option.Id, String>) = ChoiceGroup.Choice(option.first, option.second, null)
-
-    private companion object {
-        const val BUILD_A_HERO = "Build a hero yourself"
-    }
 }
