@@ -77,6 +77,12 @@ interface Session {
     /** The painting of the scene the story stands in, or none when it shows none. */
     val picture: PicturePath?
 
+    /**
+     * The title of the scene the story stands in, its own or else its name read as words, for a caption or a window's
+     * title; none before it has come to one.
+     */
+    val sceneTitle: String?
+
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
     fun answer(option: Option.Id): Answered
 

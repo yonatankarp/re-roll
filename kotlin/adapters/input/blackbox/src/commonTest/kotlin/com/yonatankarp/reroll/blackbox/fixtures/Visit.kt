@@ -75,6 +75,8 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
 
     override val ending: String? get() = null
 
+    override val sceneTitle: String? get() = null
+
     override val picture: PicturePath? get() = null
 
     override val playerDied: Boolean

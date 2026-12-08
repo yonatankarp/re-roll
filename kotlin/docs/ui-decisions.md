@@ -222,6 +222,33 @@ scene's title while it is under way, and its first lines are already on the righ
 a tall crop from the middle. The owner may still choose the other once they see the two pictures; it is one line of
 `Painting`.
 
+**The painting, decided (the owner, 2026-12-07): crop to fill the left page, with a sharpness fallback.** U2b builds
+it. The painting is cut to fill the left page unless that would enlarge it more than 1.5 times in the screen's own
+pixels: the page's size in pixels against the painting's (`fillsSharply` in `ui.table`), so a denser screen enlarges
+the same painting more. Past that, the painting is shown whole at the top of the left page, centred, and the scene's
+title under it as a plate's caption, over a gold rule. Whole, it is as large as the page leaves it once the caption has
+its room, so a tall painting fits the page's height as a wide one fits its width, and it is never enlarged past the
+same 1.5 times either, so it stays as sharp as a cropped one: a small painting on a dense screen is drawn narrower than
+the page rather than blurred across it (U2b's fix round). The caption is the scene's while the story goes on; at an
+ending the right page's heading already names it, so the left page has none. The owner judged from the comparison
+shots in U2's scratch folder (`u2-shots/decision7/`: the crop and the whole painting on the road and in the fight).
+
+- **What it means for the shipped paintings.** Most are 1200 by 672; the desktop's left page at 1280 by 800 is about
+  507 by 700dp, so the height decides: enlarged 1.04 times at one pixel to a dp (cropped), 1.56 at one and a half
+  (a 150% Windows screen: whole) and 2.08 at two (a Retina Mac: whole). On a dense screen almost every painting is
+  shown whole, and the crop is what a 1x screen sees. The old road's `road.webp` is 597 by 334 and is shown whole even
+  at 1x (2.1 times); a larger copy is a separate content task, not done here. Whole, it spans the page at 1x (0.85
+  times) and at 2x is drawn 1.5 times, 448dp of the page's 507.
+- **Why the scene's title under it, not the party at a glance.** The party's hit points already live in the top bar
+  (decision 10) and its sheets in the drawer, so a second view of them on the left page shows nothing the moment
+  needs; and a d6 run, or any party of one, would leave it near empty. The scene's title is what the reference page
+  (`09`) heads its picture with, names where the story stands, and is new on the page. It is the scene's own title, or
+  its name read as words when it writes none, as the old game named scenes (`Session.sceneTitle`, engine section 45);
+  the same title names the window (`Adventure — Scene`).
+- **Only the left page.** A tablet's or a phone's painting across the top keeps its crop to the band: the band is
+  already at the top, and showing it whole would only change its height. On a phone of three pixels to a dp the
+  road's band is enlarged about twice; that is left as it is, and noted for the mobile port.
+
 The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
 (`09`, `41`, `49`), and fights switch to a different layout (`21`).
 

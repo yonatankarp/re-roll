@@ -1,16 +1,13 @@
 package com.yonatankarp.reroll.ui.table
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.unit.DpRect
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.A_GOBLIN_STRIKES
@@ -27,7 +23,6 @@ import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
-import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.SHORTBOW_DETAIL
@@ -40,34 +35,27 @@ import com.yonatankarp.reroll.ui.fixtures.TO_THE_SIDE
 import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
 import com.yonatankarp.reroll.ui.fixtures.TURN_HOME
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
-import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.boundsOf
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.tagged
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class PlayTest {
-    private fun at(stop: String, asking: ChoiceGroup.Choice? = null, refusal: String? = null, party: Boolean = true) =
-        PlayScreen(
-            cardOf(THE_OLD_ROAD),
-            PlayScreen.Run.Playing(Page.of(aWalkOnTheOldRoad(at = stop, party = if (party) aWalkOnTheOldRoad().party else emptyList()))),
-            OLD_ROAD_PAINTING,
-            refusal,
-            asking,
-        )
-
     private val turningHome = ChoiceGroup.Choice(TURN_HOME, TURNING_HOME, null)
 
     @Test
     fun `the page reads the scene and then what happened on the way`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("fight")) }
+        setContent { aPlay(theOldRoadAt("fight")) }
         val expected = listOf(THE_AMBUSH_READS, A_GOBLIN_STRIKES)
 
         // When
@@ -80,7 +68,7 @@ class PlayTest {
     @Test
     fun `the choices are numbered across their groups under each group's heading`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("fight")) }
+        setContent { aPlay(theOldRoadAt("fight")) }
         val expected = listOf(TO_THE_FIGHT, "1", "2", TO_THE_SIDE, "3", "4", "5")
 
         // When
@@ -93,7 +81,7 @@ class PlayTest {
     @Test
     fun `a choice shows its small print`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("fight")) }
+        setContent { aPlay(theOldRoadAt("fight")) }
         val expected = 1
 
         // When
@@ -106,7 +94,7 @@ class PlayTest {
     @Test
     fun `only the choice that ends the adventure early says so`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("road")) }
+        setContent { aPlay(theOldRoadAt("road")) }
         val expected = listOf(TURNING_HOME)
 
         // When
@@ -122,7 +110,7 @@ class PlayTest {
     fun `pressing a choice sends it up`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
-        setContent { aPlay(at("road"), onChoose = { chosen += it.option }) }
+        setContent { aPlay(theOldRoadAt("road"), onChoose = { chosen += it.option }) }
         val expected = listOf(UP_THE_HILL)
 
         // When
@@ -137,7 +125,7 @@ class PlayTest {
     fun `a number key picks the choice of that number with nothing pressed first`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
-        setContent { aPlay(at("fight"), onChoose = { chosen += it.option }) }
+        setContent { aPlay(theOldRoadAt("fight"), onChoose = { chosen += it.option }) }
         val expected = listOf(STAND_FIRM)
 
         // When
@@ -153,7 +141,7 @@ class PlayTest {
     fun `a number past the last choice picks nothing`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
-        setContent { aPlay(at("road"), onChoose = { chosen += it.option }) }
+        setContent { aPlay(theOldRoadAt("road"), onChoose = { chosen += it.option }) }
         val expected = emptyList<Option.Id>()
 
         // When
@@ -169,7 +157,7 @@ class PlayTest {
     fun `no number key picks a choice while one is being asked about`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
-        setContent { aPlay(at("road", asking = turningHome), onChoose = { chosen += it.option }) }
+        setContent { aPlay(theOldRoadAt("road", asking = turningHome), onChoose = { chosen += it.option }) }
         val expected = emptyList<Option.Id>()
 
         // When
@@ -185,7 +173,7 @@ class PlayTest {
     fun `no number key picks a choice while the party's drawer is open`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
-        setContent { aPlay(at("road"), onChoose = { chosen += it.option }) }
+        setContent { aPlay(theOldRoadAt("road"), onChoose = { chosen += it.option }) }
         onNodeWithText(PARTY).performClick()
         val expected = emptyList<Option.Id>()
 
@@ -203,9 +191,9 @@ class PlayTest {
     fun `a number key that raised a question picks again once the question is put away`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
-        var screen by mutableStateOf(at("road"))
+        var screen by mutableStateOf(theOldRoadAt("road"))
         setContent {
-            aPlay(screen, onChoose = { chosen += it.option; screen = at("road", asking = it) }, onKeepPlaying = { screen = at("road") })
+            aPlay(screen, onChoose = { chosen += it.option; screen = theOldRoadAt("road", asking = it) }, onKeepPlaying = { screen = theOldRoadAt("road") })
         }
         onAllNodes(isRoot()).onFirst().performKeyInput { keyDown(Key.Two) }
         waitForIdle()
@@ -225,7 +213,7 @@ class PlayTest {
     @Test
     fun `the player is asked whether to end the adventure with the choice named`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("road", asking = turningHome)) }
+        setContent { aPlay(theOldRoadAt("road", asking = turningHome)) }
         val expected = 1
 
         // When
@@ -240,7 +228,7 @@ class PlayTest {
         // Given
         val pressed = mutableListOf<String>()
         setContent {
-            aPlay(at("road", asking = turningHome), onEndHere = { pressed += END_HERE }, onKeepPlaying = { pressed += KEEP_PLAYING })
+            aPlay(theOldRoadAt("road", asking = turningHome), onEndHere = { pressed += END_HERE }, onKeepPlaying = { pressed += KEEP_PLAYING })
         }
         val expected = listOf(KEEP_PLAYING, END_HERE)
 
@@ -256,7 +244,7 @@ class PlayTest {
     @Test
     fun `a refused answer is told above the choices`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("fight", refusal = HELD_FAST)) }
+        setContent { aPlay(theOldRoadAt("fight", refusal = HELD_FAST)) }
         val expected = true
 
         // When
@@ -269,7 +257,7 @@ class PlayTest {
     @Test
     fun `an ending is headed by its title in place of the choices`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("safe-road")) }
+        setContent { aPlay(theOldRoadAt("safe-road")) }
         val expected = listOf("The Road Is Safe", PLAY_AGAIN, BACK_TO_THE_MENU) to emptyList<String>()
 
         // When
@@ -283,7 +271,7 @@ class PlayTest {
     @Test
     fun `the hero's death is told as such`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("fallen")) }
+        setContent { aPlay(theOldRoadAt("fallen")) }
         val expected = listOf("You have died", "Your story ends here, whatever became of your companions.")
 
         // When
@@ -296,7 +284,7 @@ class PlayTest {
     @Test
     fun `a defeat the hero lives through is the party's fall`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("overrun")) }
+        setContent { aPlay(theOldRoadAt("overrun")) }
         val expected = listOf("Your party has fallen", "Nobody is left standing to carry on.")
 
         // When
@@ -309,7 +297,7 @@ class PlayTest {
     @Test
     fun `a dead end is told as one`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("hollow")) }
+        setContent { aPlay(theOldRoadAt("hollow")) }
         val expected = listOf("A dead end", "The story has no choices left to offer you.")
 
         // When
@@ -323,7 +311,7 @@ class PlayTest {
     fun `play again and the way back to the menu are each sent up`() = inADesktopWindow {
         // Given
         val pressed = mutableListOf<String>()
-        setContent { aPlay(at("home"), onPlayAgain = { pressed += PLAY_AGAIN }, onMenu = { pressed += BACK_TO_THE_MENU }) }
+        setContent { aPlay(theOldRoadAt("home"), onPlayAgain = { pressed += PLAY_AGAIN }, onMenu = { pressed += BACK_TO_THE_MENU }) }
         val expected = listOf(PLAY_AGAIN, BACK_TO_THE_MENU)
 
         // When
@@ -338,7 +326,7 @@ class PlayTest {
     @Test
     fun `the party's drawer shows each sheet's figures and words`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("road")) }
+        setContent { aPlay(theOldRoadAt("road")) }
         val expected = listOf("Ash", "Human fighter, level 1", "9 of 12", "Armour class", "Poisoned", "Wren", "7 of 7")
 
         // When
@@ -352,7 +340,7 @@ class PlayTest {
     @Test
     fun `a run with no party has no party button`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("road", party = false)) }
+        setContent { aPlay(theOldRoadAt("road", party = false)) }
         val expected = 0
 
         // When
@@ -380,7 +368,7 @@ class PlayTest {
     @Test
     fun `with nothing to paint the page shows a plate in the painting's place`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("road").copy(picture = null)) }
+        setContent { aPlay(theOldRoadAt("road").copy(picture = null)) }
         val expected = 1 to 0
 
         // When
@@ -393,7 +381,7 @@ class PlayTest {
     @Test
     fun `on a desktop the painting is on the left page beside the story`() = inADesktopWindow {
         // Given
-        setContent { aPlay(at("road")) }
+        setContent { aPlay(theOldRoadAt("road")) }
         val expected = true
 
         // When
@@ -406,7 +394,7 @@ class PlayTest {
     @Test
     fun `on a phone the painting is across the top of the page above the story`() = onAPhone {
         // Given
-        setContent { aPlay(at("road"), WidthClass.Phone) }
+        setContent { aPlay(theOldRoadAt("road"), WidthClass.Phone) }
         val expected = true
 
         // When
@@ -419,7 +407,7 @@ class PlayTest {
     @Test
     fun `on a tablet the painting across the top is taller than on a phone`() = inATabletWindow {
         // Given
-        setContent { aPlay(at("road"), WidthClass.Tablet) }
+        setContent { aPlay(theOldRoadAt("road"), WidthClass.Tablet) }
         val expected = true
 
         // When
@@ -431,18 +419,21 @@ class PlayTest {
         assertEquals(expected, actual)
     }
 
-    private fun ComposeUiTest.tagged(tag: String): Int = onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size
+    @Test
+    fun `on a phone every choice of a fight is in view with nothing scrolled`() = onAPhone {
+        // Given
+        setContent { aPlay(theOldRoadAt("fight"), WidthClass.Phone) }
+        val expected = true
 
-    private fun ComposeUiTest.boundsOf(text: String): DpRect = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot()
+        // When
+        val lastChoice = onNodeWithText(RUN_FOR_IT_LABEL).fetchSemanticsNode()
+        val actual = lastChoice.boundsInRoot.height == lastChoice.size.height.toFloat()
 
-    @Composable
-    private fun aPlay(
-        screen: PlayScreen,
-        width: WidthClass = WidthClass.Desktop,
-        onChoose: (ChoiceGroup.Choice) -> Unit = {},
-        onEndHere: () -> Unit = {},
-        onKeepPlaying: () -> Unit = {},
-        onPlayAgain: () -> Unit = {},
-        onMenu: () -> Unit = {},
-    ) = BookTheme { Play(screen, width, onChoose, onEndHere, onKeepPlaying, onPlayAgain, onMenu) }
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val RUN_FOR_IT_LABEL = "Run for it"
+    }
 }
