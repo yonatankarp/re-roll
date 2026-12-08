@@ -51,10 +51,13 @@
 //                     The use cases: AnswerDecision and ReplayRun (play), ListAdventures (a card each, by title),
 //                     SettingsFor (a rule system's settings), ReadPicture, StartRun and RestartRun (content),
 //                     SaveRun, LoadRun, Autosave, ListSaves and DeleteSave (save, with SaveName, Restored and the
-//                     SaveCard written beside each save so the list needs no replay).
+//                     SaveCard written beside each save so the list needs no replay), and CheckForUpdate and
+//                     InstallUpdate (update, U6: a newer release's installer for this machine, installed when asked).
 //                     port/output: what the application needs from outside: ContentSource (the adventures there are,
 //                     and opening one onto its table), PictureSource (a content picture's bytes), SeedSource, SaveStore (texts kept under an adventure and a
-//                     name with their cards, listed and deleted) and SaveFormat (a session written as text by its table). They name port/input's types,
+//                     name with their cards, listed and deleted), SaveFormat (a session written as text by its table),
+//                     ReleaseSource (where the game's releases live) and ThisMachine (the version installed, what the
+//                     machine installs, the hand-over to its installer). They name port/input's types,
 //                     never the other way.
 //                     usecase: each use case's implementation, named for its interface with Service after it, and
 //                     BoundTable and its session, the one place the rule system's eight classes are bound; Table and
@@ -101,6 +104,13 @@
 //                     save, replaced whole, its card in a file beside it, listed and deleted there. JVM code.
 //                     Depends on application/port and adapters/output/save; kotlinx-serialization-json is its own,
 //                     part of no seam.
+//   adapters/output/github-releases
+//                     Driven adapter: the game's releases on GitHub (U6). GitHubReleases, the application's
+//                     ReleaseSource: the newest release read from its latest.json once latest.json.sig shows the
+//                     release key signed it (ReleaseKey, the JDK's own Ed25519; anything else a typed failure, never
+//                     an exception), each installer downloaded within bounds and given only once its SHA-256 and
+//                     size are the ones listed. JVM code. Depends on application/port;
+//                     kotlinx-serialization-json is its own.
 //   adapters/output/dnd-files
 //                     Driven adapter, the D&D track's: D&D's files and saves. dnd.save: DndRecords, D&D's
 //                     SystemRecords, its state, frames, resumes, effects and events as stored values, content written
@@ -183,13 +193,17 @@
 //                     the autosave after each answer and Restart, through SaveRun, Autosave and RestartRun.
 //                     saves: the saved games listed by ListSaves, each loaded by LoadRun or deleted by DeleteSave
 //                     after asking; the shelf's Continue and Load a game reach them.
+//                     update: an installed game's newer release offered over the shelf, never during a run, installed
+//                     through InstallUpdate only when the player says so.
 //                     Each screen's holder is a ViewModel kept by its navigation entry.
 //                     Depends on application/port; kotlinx-serialization is its own, for the routes.
 //   app/desktop       The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
 //                     packs (wired as app/headless wires them, until D&D plays) and their pictures, each run from a
 //                     RandomSeeds seed, its saves kept as JSON files in the system's folder for an app's data.
+//                     Its installers are Compose's packaging (U6); an installed copy built with the release key looks
+//                     for a newer release through GitHubReleases and ThisComputer, the application's ThisMachine.
 //                     ./gradlew :app:desktop:run plays it. Depends on the UI, application/usecase, the YAML adapter,
-//                     the JSON save adapter and app/headless.
+//                     the JSON save adapter, the releases adapter and app/headless.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
 // Outside the hexagon:
@@ -219,6 +233,7 @@ include(":application:usecase")
 include(":adapters:output:content-yaml")
 include(":adapters:output:save")
 include(":adapters:output:save-json")
+include(":adapters:output:github-releases")
 include(":adapters:output:dnd-files")
 include(":adapters:output:dnd-view")
 include(":adapters:input:bot")

@@ -11,6 +11,31 @@ classDiagram
         +adventures()* List#lt;AdventureCard#gt;
         +open(adventure: PluginId)* Opened
     }
+    class `Downloaded` {
+        <<sealed interface>>
+    }
+    class `Downloaded.Failed` {
+        <<data>>
+        +said: String
+    }
+    class `Downloaded.Signed` {
+        +bytes: ByteArray
+    }
+    class `Downloaded.Tampered` {
+        <<data object>>
+    }
+    class `Latest` {
+        <<sealed interface>>
+    }
+    class `Latest.Failed` {
+        <<data>>
+        +said: String
+    }
+    class `Latest.Found` {
+        <<data>>
+        +installers: Map#lt;Platform, Installer#gt;
+        +version: Version
+    }
     class `Opened` {
         <<sealed interface>>
     }
@@ -27,6 +52,11 @@ classDiagram
     class `Presentation` {
         +picture(scene: Scene.Id) PicturePath?
         +title(scene: Scene.Id) String
+    }
+    class `ReleaseSource` {
+        <<interface>>
+        +download(installer: Installer)* Downloaded
+        +latest()* Latest
     }
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
@@ -94,6 +124,17 @@ classDiagram
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
     }
+    class `ThisMachine` {
+        <<interface>>
+        +handOver(update: Update, bytes: ByteArray)* Result#lt;Unit#gt;
+        +platform: Platform?
+        +version: Version
+    }
+    `Downloaded` <|.. `Downloaded.Failed`
+    `Downloaded` <|.. `Downloaded.Signed`
+    `Downloaded` <|.. `Downloaded.Tampered`
+    `Latest` <|.. `Latest.Failed`
+    `Latest` <|.. `Latest.Found`
     `Opened` <|.. `Opened.Ready`
     `Opened` <|.. `Opened.Refused`
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;

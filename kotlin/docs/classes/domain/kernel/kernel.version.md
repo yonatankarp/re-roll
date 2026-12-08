@@ -14,6 +14,7 @@ classDiagram
     }
     class `Version` {
         <<data>>
+        +compareTo(other: Version) Int
         +major: Int
         +minor: Int
         +of(text: String)$ Version

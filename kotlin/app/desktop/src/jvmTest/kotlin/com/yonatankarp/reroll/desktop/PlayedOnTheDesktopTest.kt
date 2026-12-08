@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.headless.NumberedSeeds
 import java.nio.file.Files
 import java.nio.file.Path
 import javax.imageio.ImageIO
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -27,7 +28,7 @@ class PlayedOnTheDesktopTest {
     @Test
     fun `the old road plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves")) }
+        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING) }
         val expected = true
 
         // When
@@ -40,7 +41,7 @@ class PlayedOnTheDesktopTest {
     @Test
     fun `the house on mere lane plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves")) }
+        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING) }
         val expected = true
 
         // When
@@ -93,6 +94,12 @@ class PlayedOnTheDesktopTest {
     private companion object {
         const val WIDTH = 1280
         const val HEIGHT = 800
+
+        /**
+         * The screens work on the thread that draws, which the test waits for, so a page read after a press is never
+         * the one the press is about to replace.
+         */
+        val DRAWING = EmptyCoroutineContext
 
         /** More answers than any d6 adventure asks for, so a run that never ends fails rather than hangs. */
         const val LONGEST_RUN = 200

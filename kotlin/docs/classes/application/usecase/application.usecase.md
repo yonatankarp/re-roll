@@ -52,8 +52,14 @@ classDiagram
         ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
         ~view: SystemView#lt;S, F, R, V#gt;
     }
+    class `CheckForUpdateService` {
+        +invoke() Checked
+    }
     class `DeleteSaveService` {
         +invoke(name: SaveName) Deleted
+    }
+    class `InstallUpdateService` {
+        +invoke(update: Update) Installed
     }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
@@ -89,7 +95,9 @@ classDiagram
     }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
+    `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
+    `InstallUpdate` <|.. `InstallUpdateService`
     `ListAdventures` <|.. `ListAdventuresService`
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`

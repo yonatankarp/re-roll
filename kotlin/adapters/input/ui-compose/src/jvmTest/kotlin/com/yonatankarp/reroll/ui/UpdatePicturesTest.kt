@@ -1,0 +1,140 @@
+package com.yonatankarp.reroll.ui
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.application.port.input.update.Checked
+import com.yonatankarp.reroll.application.port.input.update.Installed
+import com.yonatankarp.reroll.ui.fixtures.INSTALL
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
+import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
+import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.UPDATE_INSTALLING
+import com.yonatankarp.reroll.ui.fixtures.UPDATE_OFFERED
+import com.yonatankarp.reroll.ui.fixtures.WatchedInstalls
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.assertPicture
+import com.yonatankarp.reroll.ui.fixtures.coversDrawn
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.window
+import com.yonatankarp.reroll.ui.update.UpdateCases
+import java.util.concurrent.CountDownLatch
+import kotlin.test.AfterTest
+import kotlin.test.Test
+
+/**
+ * The update to 1.2.0 as pictures over the shelf, at a desktop's 1280 by 800 and a phone's 400 by 860: offered, its
+ * installer being fetched, and refused as tampered. Each is compared with its committed picture when CI verifies; the
+ * pictures are made on Linux by CI only, since fonts render differently on each system.
+ */
+@OptIn(ExperimentalTestApi::class)
+class UpdatePicturesTest {
+    // An installer that never finishes while a picture is taken, let go after it so the test's worker ends.
+    private val fetching = CountDownLatch(1)
+
+    @AfterTest
+    fun letTheInstallerGo() = fetching.countDown()
+
+    private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+
+    private fun ComposeUiTest.anUpdateOffered(installs: WatchedInstalls = WatchedInstalls(answering = fetching)) {
+        setContent {
+            TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs))
+        }
+        coversDrawn(2)
+        waitUntil { shows(UPDATE_OFFERED) }
+    }
+
+    private fun ComposeUiTest.installing(then: String) {
+        onAllNodesWithText(INSTALL).onFirst().performClick()
+        waitUntil { shows(then) }
+    }
+
+    @Test
+    fun `an update offered on a desktop`() = inADesktopWindow {
+        // Given
+        anUpdateOffered()
+        val expected = "update-offered-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update offered on a phone`() = onAPhone {
+        // Given
+        anUpdateOffered()
+        val expected = "update-offered-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update being installed on a desktop`() = inADesktopWindow {
+        // Given
+        anUpdateOffered()
+        val expected = "update-installing-desktop"
+
+        // When
+        installing(then = UPDATE_INSTALLING)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update being installed on a phone`() = onAPhone {
+        // Given
+        anUpdateOffered()
+        val expected = "update-installing-phone"
+
+        // When
+        installing(then = UPDATE_INSTALLING)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update refused as tampered on a desktop`() = inADesktopWindow {
+        // Given
+        anUpdateOffered(WatchedInstalls(Installed.Tampered))
+        val expected = "update-refused-desktop"
+
+        // When
+        installing(then = "The update couldn't be installed.")
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update refused as tampered on a phone`() = onAPhone {
+        // Given
+        anUpdateOffered(WatchedInstalls(Installed.Tampered))
+        val expected = "update-refused-phone"
+
+        // When
+        installing(then = "The update couldn't be installed.")
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+}

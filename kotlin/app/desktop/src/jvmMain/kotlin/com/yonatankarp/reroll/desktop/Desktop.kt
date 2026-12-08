@@ -19,16 +19,30 @@ import com.yonatankarp.reroll.headless.d6Adventures
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.table.RunCases
+import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
+import kotlinx.coroutines.Dispatchers
 import java.nio.file.Path
+import kotlin.coroutines.CoroutineContext
 
 /**
  * The game's screens over the adventures in the d6 packs of [storage], their pictures read from it, each run started
  * from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle], and
- * whether closing the window now would lose where a run stands to [onUnkept].
+ * whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off the
+ * thread that draws. An installed game is offered a newer release through [updates], and [onHandedOver] is told once
+ * its installer runs.
  */
 @Composable
-fun Desktop(storage: Path, seeds: SeedSource, saves: Path, onTitle: (String?) -> Unit = {}, onUnkept: (Boolean) -> Unit = {}) {
+fun Desktop(
+    storage: Path,
+    seeds: SeedSource,
+    saves: Path,
+    onTitle: (String?) -> Unit = {},
+    onUnkept: (Boolean) -> Unit = {},
+    worker: CoroutineContext = Dispatchers.Default,
+    updates: UpdateCases? = null,
+    onHandedOver: () -> Unit = {},
+) {
     val content = remember(storage) { d6Adventures(storage, listOf(D6_PACKS)) }
     val store = remember(saves) { FileSaveStore(saves) }
     val runs = remember(storage, content, seeds, store) {
@@ -51,5 +65,8 @@ fun Desktop(storage: Path, seeds: SeedSource, saves: Path, onTitle: (String?) ->
         runs,
         onTitle = onTitle,
         onUnkept = onUnkept,
+        worker = worker,
+        updates = updates,
+        onHandedOver = onHandedOver,
     )
 }

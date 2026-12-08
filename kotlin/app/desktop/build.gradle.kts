@@ -1,3 +1,5 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.compose)
@@ -15,6 +17,8 @@ kotlin {
             implementation(project(":adapters:output:content-yaml"))
             // The player's saves, kept as files.
             implementation(project(":adapters:output:save-json"))
+            // The game's releases on GitHub, which an installed game looks for an update in.
+            implementation(project(":adapters:output:github-releases"))
             // shortcut: the d6 packs are the only adventures that play yet, so their wiring is borrowed from the
             // harness; the game that ships installs its own rule system here once D&D plays.
             implementation(project(":app:headless"))
@@ -32,13 +36,60 @@ kotlin {
 // The repository, whose tests/fixtures holds the d6 packs the game plays.
 val repository: File = rootDir.parentFile
 
-// The desktop game over the d6 packs: ./gradlew :app:desktop:run from this folder.
+// The d6 packs the game ships with, copied where the installers take their resources from, under the same folders, so
+// the installed game and ./gradlew :app:desktop:run read them alike. Only these two folders: nothing else of the
+// repository is ever bundled.
+val packs = tasks.register<Sync>("packs") {
+    listOf("rules", "adventures").forEach { root ->
+        from(repository.resolve("tests/fixtures/$root")) { into("common/tests/fixtures/$root") }
+    }
+    into(layout.buildDirectory.dir("packs"))
+}
+
+// The desktop game over the d6 packs: ./gradlew :app:desktop:run from this folder, or installed from what
+// ./gradlew :app:desktop:packageDistributionForCurrentOS builds for this system (a DMG on macOS, an MSI on Windows,
+// a DEB and an RPM on Linux). Each is unsigned: the release notes say how to open one.
 compose.desktop {
     application {
         mainClass = "com.yonatankarp.reroll.desktop.MainKt"
-        args(repository.path)
         // Skiko loads its native library through System.load, which the JDK warns of unless allowed.
         jvmArgs("--enable-native-access=ALL-UNNAMED")
+        // The installers bundle the toolchain's runtime, the JDK the code is built for, whatever JDK runs Gradle.
+        javaHome = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(libs.versions.jdk.get().toInt()) }
+            .get().metadata.installationPath.asFile.absolutePath
+        nativeDistributions {
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
+            packageName = "Re-roll"
+            packageVersion = providers.gradleProperty("reroll.version").get()
+            description = "A single-player D&D 5.5e game"
+            vendor = "Re-roll"
+            copyright = "Copyright © 2026 the Re-roll contributors. Licensed under GPL-3.0-or-later."
+            licenseFile = repository.resolve("LICENSE")
+            appResourcesRootDir = layout.dir(packs.map { it.destinationDir })
+            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds, and the
+            // update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
+            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.crypto.ec")
+            macOS {
+                bundleID = "app.re-roll.desktop"
+                iconFile = project.file("icons/icon.icns")
+                appCategory = "public.app-category.role-playing-games"
+            }
+            windows {
+                iconFile = project.file("icons/icon.ico")
+                // The same for every version, so a new MSI replaces the one installed instead of sitting beside it.
+                upgradeUuid = "1F23D5D7-B307-45CB-850D-135C290522D7"
+                // Installed for the player alone, so neither installing nor updating asks for an administrator.
+                perUserInstall = true
+                menu = true
+                shortcut = true
+            }
+            linux {
+                packageName = "re-roll"
+                iconFile = project.file("icons/icon.png")
+                appCategory = "Game"
+                menuGroup = "Game"
+            }
+        }
     }
 }
 

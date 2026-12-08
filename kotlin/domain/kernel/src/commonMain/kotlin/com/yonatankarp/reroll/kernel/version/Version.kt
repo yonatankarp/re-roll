@@ -1,9 +1,14 @@
 package com.yonatankarp.reroll.kernel.version
 
-/** Three whole numbers, none below zero: only [parse] and [of] build one. */
+/**
+ * Three whole numbers, none below zero: only [parse] and [of] build one. One version comes after another by its major
+ * number, then its minor, then its patch, each as a number, so 1.10.0 is after 1.9.0.
+ */
 @ConsistentCopyVisibility
-data class Version private constructor(val major: Int, val minor: Int, val patch: Int) {
+data class Version private constructor(val major: Int, val minor: Int, val patch: Int) : Comparable<Version> {
     override fun toString(): String = "$major.$minor.$patch"
+
+    override fun compareTo(other: Version): Int = compareValuesBy(this, other, Version::major, Version::minor, Version::patch)
 
     companion object {
         fun parse(text: String): Version? {
