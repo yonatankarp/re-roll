@@ -6416,3 +6416,12 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   (`Background.increases()`, the sheet's own offer), so the save reads as `SaveFlaw.Malformed` at the sheet.
   `DamagedDndSaveTest`: "a sheet with an increase its background does not offer is malformed at the sheet". Mutant:
   the check removed (the test throws `IllegalStateException`).
+- **2. A fight's order, checked on read.** `StateRecords` read a fight's Initiative order as written, so an order naming
+  someone not in the state, or the player twice, read as saved, and the next decision's `actors.getValue` threw.
+  Everyone rolls Initiative as a fight begins and nothing played yet joins one later (summons, D37, will), so a saved
+  fight's order must name each creature in the state once: every monster, dead or alive, and every member of the
+  party but one already dead when the fight began, who never rolled. Anything else is `SaveFlaw.Malformed` at the
+  state. `DamagedFightSaveTest` (6): someone not there, the player twice, the living goblin left out, the living ally
+  left out, the slain goblin left out, each malformed; the ally dead before the fight began, left out, reads as saved.
+  Mutants, each killed by its test: no check for twice, none for someone not there, none for who is left out, no
+  exemption for the dead, the exemption widened to dead monsters.

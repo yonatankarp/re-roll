@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.save.record.Fields
@@ -16,7 +17,7 @@ import com.yonatankarp.reroll.save.record.Stored
 /**
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
- * each picture, and the player's Experience Points.
+ * each picture, and the player's Experience Points. A fight whose order is not everyone in it once is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
     fun write(state: DndState): Stored.Record = fieldsOf(
@@ -45,8 +46,14 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.valueOrNull("surprise", ::side),
         fields.list("revealed", Item.record { it.value("picture", ::pictureId) to it.squares("cells").toSet() }).toMap(),
         Xp.of(fields.whole("xp")),
-    )
+    ).also { state -> state.combat?.let { require(it.ordersEveryoneIn(state)) { "A fight's order is not everyone in it once" } } }
 }
+
+// Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
+// every monster and every member of the party, but one already dead when it began, who never rolled.
+private fun Combat.ordersEveryoneIn(state: DndState): Boolean =
+    order.distinct() == order && order.all(state.actors::containsKey) &&
+        state.actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
 
 internal fun pictureId(text: String): Picture.Id? = text.takeIf(String::isNotBlank)?.let(Picture::Id)
 
