@@ -11,7 +11,7 @@ classDiagram
         +next() Seed
     }
     class `ThisComputer` {
-        +handOver(installer: Installer, bytes: ByteArray) Result#lt;Unit#gt;
+        +handOver(update: Update, bytes: ByteArray) Result#lt;Unit#gt;
         +platform: Platform?
         +version: Version
     }

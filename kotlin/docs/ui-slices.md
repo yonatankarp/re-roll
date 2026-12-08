@@ -1641,7 +1641,9 @@ sheet's fixed head) and `play-autosave-failed-desktop` ("Autosave failed." with 
 
 Built on `claude/kotlin-u6`: the installers (`bd9001b`), the release workflow (`14b6eb7`), the update use cases
 (`7bb316c`), the releases adapter (`1a941f7`), the offer over the shelf and the desktop's wiring (`8719a80`), and the
-docs (`dc630df`, this section).
+docs (`dc630df`, this section). The validator's fix round (below, "The fix round") signed `latest.json` itself,
+bounded every download, added Cancel, kept the update key to tag runs in the `release` environment, and built in the
+owner's public key.
 
 **Conveyor first, as decision 14 asked** (checked 2026-12-08). Hydraulic's pricing page says "Any project released under
 an OSI-approved license can use Conveyor gratis" (https://hydraulic.dev/pricing.html); Re-roll is GPL-3.0-or-later,
@@ -1676,44 +1678,64 @@ release notes say how to open each. This Mac's DMG, `./gradlew :app:desktop:pack
 
 **The release workflow** (`.github/workflows/kotlin-release.yml`): each installer built on its own GitHub-hosted runner
 (`macos-latest` for Apple silicon, `macos-15-intel` for Intel Macs, `windows-latest`, and `ubuntu-22.04` for the DEB
-and the RPM), never the self-hosted ones. A `publish` job then signs each installer with the update key (raw Ed25519
-over the file's bytes, `openssl pkeyutl -sign -rawin`), checks each signature back against the key's public half, and
-writes `latest.json`: `{"version": "1.0.0", "platforms": {"<platform>": {"url": …, "signature": …}, …}}`, the
-platforms being `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`, `linux-x86_64-deb` and `linux-x86_64-rpm`. On a
-`kotlin-v<version>` tag, which must match `reroll.version`, it makes a draft release of the installers and
-`latest.json`, with notes on opening unsigned builds, and the owner publishes it. Run any other way, by hand or from CI
-with the `installers` input (`gh workflow run ci.yml --ref <branch> -f installers=true`, since GitHub dispatches a
-workflow by name only once it is on `main`), it publishes nothing: the installers and `latest.json` are only the run's
-artifacts, signed with a throwaway key, and CI's call gives it no secrets. The key is the `RE_ROLL_UPDATE_KEY` secret,
-kept as Lorekeeper keeps its key; a tag run without it fails.
+and the RPM), never the self-hosted ones. A first quick `version` job reads `reroll.version` and fails a tag that is not
+`kotlin-v<that version>` before anything is built. `.github/scripts/latest-json.sh` then writes `latest.json`:
+`{"version": "1.0.0", "platforms": {"<platform>": {"url": …, "sha256": "<hex>", "size": <bytes>}, …}}`, the platforms
+being `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`, `linux-x86_64-deb` and `linux-x86_64-rpm`; signs the file's
+exact bytes with the update key (raw Ed25519, `openssl pkeyutl -sign -rawin`) into `latest.json.sig`, 64 raw bytes;
+and checks the signature back against the key's public half. On a tag, the `publish` job does so with the key, in the
+`release` environment, and makes a draft release of the installers, `latest.json` and `latest.json.sig`, with notes
+on opening unsigned builds, and the owner publishes it. Run any other way, by hand or from CI with the `installers`
+input (`gh workflow run ci.yml --ref <branch> -f installers=true`, since GitHub dispatches a workflow by name only once
+it is on `main`), only the `preview` job runs: it never sees the key (no environment, and the secret is passed only
+when `github.ref_type` is `tag`), signs with a throwaway key, and keeps `latest.json`, `latest.json.sig` and the
+throwaway key's public half (`throwaway-key.txt`) as the run's `latest-json` artifact, publishing nothing. The key is
+the `RE_ROLL_UPDATE_KEY` secret; a tag run without it fails.
 
 **The updater** (`engine-slices.md` section 50 has the ports and use cases):
 
-- On launch, an installed copy built with the release key reads the newest release's `latest.json`
+- On launch, an installed copy reads the newest release's `latest.json` and `latest.json.sig`
   (`https://github.com/yonatankarp/re-roll/releases/latest/download/latest.json`, GitHub's link to the newest published
-  release) through `GitHubReleases`, the `ReleaseSource`. Only an installed copy looks: its launcher tells its version
-  (`jpackage.app-version`), and a copy run from the sources tells none. `CheckForUpdate` offers the release only when
+  release) through `GitHubReleases`, the `ReleaseSource`, and reads nothing in `latest.json`, its version least of all,
+  until the signature over its exact bytes is the release key's (`ReleaseKey`, the JDK's own Ed25519, the public key
+  built in as `RELEASE_KEY`, X.509 in base64; a constant that is no key turns updates off rather than stopping the
+  game). Only an installed copy looks: its launcher tells its version (`jpackage.app-version`), and a copy run from the
+  sources tells none. `CheckForUpdate` offers the release only when
   its version is after the one installed, never the same or an older one, and it lists an installer for this machine
   (`ThisComputer`, the `ThisMachine`: a Mac's processor, Windows or Linux on x64, a DEB where `dpkg` is and an RPM
   elsewhere). Anything that goes wrong (no network, a 404 while the newest release is an old-app one, a `latest.json`
-  that is not one, each a `Latest.Failed`, never thrown) shows nothing, so a check never stops the game.
+  that is not signed or not one, each a `Latest.Failed`, never thrown, and anything a use case throws past that) shows
+  nothing, so a check never stops the game.
+- **Every fetch is bounded**: `latest.json` to 64 KiB and its signature to 1 KiB, each within 30 seconds; an installer
+  to its listed size, within 30 minutes; and no wait for headers or the next bytes outlasts 30 seconds, so a line that
+  stalls before or after its headers is given up. Redirects are followed by hand, and every address, the first and
+  each one it leads to, must be HTTPS on `github.com`, `release-assets.githubusercontent.com` (where GitHub's release
+  downloads redirect today, checked 2026-12-08) or `objects.githubusercontent.com` (where they went before).
 - **The player is asked** (`ui.update`), over the shelf only, never during a run: "Re-roll 1.2.0 is out. Install it
   now? The game closes while the installer runs.", with **Not now** the prominent answer (putting the question away
   answers Not now too) and **Install** the plain one, as `Confirmation` asks. Not now puts it off until the next launch.
-- On Install, `InstallUpdate` downloads the installer and gives it on only when its Ed25519 signature is the release
-  key's (`ReleaseKey`, the JDK's own Ed25519, the key built into the app as X.509 in base64). A tampered installer is
-  refused and never run: "The update couldn't be installed.", with why under Details. A signed one is written to a
-  folder of its own and opened the system's own way (`open` mounts the DMG, `msiexec /i` runs the MSI, `xdg-open` opens
-  the DEB or RPM in the software installer), each of which asks the player again before it changes anything, and the
-  game closes. Downloaded by the game rather than a browser, the DMG carries no quarantine flag, so the updated app
+- On Install, "Getting Re-roll 1.2.0…" shows with a **Cancel** button (Escape too, never a tap beside it), which stops
+  the download where it waits and goes back to the shelf. `InstallUpdate` downloads the installer and gives it on only
+  when its SHA-256 and size are the ones the signed `latest.json` lists; one that is not, or runs past its size, is
+  refused and never run: "The update couldn't be installed.", with why under Details. One that is listed is written to
+  a new folder only the player can read, named for the new version (`Re-roll-1.2.0-update.dmg`), and opened the
+  system's own way (`open` mounts the DMG, `msiexec /i` runs the MSI, `xdg-open` opens the DEB or RPM in the software
+  installer), its output let go, each of which asks the player again before it changes anything, and the game closes.
+  An installer the system cannot open is deleted with its folder. Downloaded by the game rather than a browser, the DMG carries no quarantine flag, so the updated app
   opens without the first-launch warning.
 
 Deliberate differences and limits, with their reasons:
 
 - **The old app never had updates**; `docs/release.md` planned Tauri's updater. This one keeps that plan's rules: it
   asks before installing and never updates during a game.
-- **Only the installers are signed, not `latest.json`.** An installer that is not the one signed is refused; the
-  version number, which the no-downgrade rule reads, rests on HTTPS to GitHub (`engine-slices.md` section 50).
+- **`latest.json` is signed, and the installers are checked by the hashes it lists**, rather than each installer
+  signed: a `latest.json` changed after signing (a newer version written over an old release, to offer its old signed
+  installer as an upgrade) is refused, and one replayed whole from an old release is that old release and offers
+  nothing, since it is not newer. A new release published between reading `latest.json` and its signature fails that
+  launch's check; the next one reads both of the new release.
+- **`releases/latest` is the repository's**: once the old app's Tauri releases (`release.yml`, `v*` tags) are published
+  too, the newest published release may be one with no `latest.json`, and installed copies see a 404 and nothing more
+  until the next Kotlin release. Mark old-app releases not latest when publishing them, until #240 deletes the old app.
 - **Hand-over is the system's own installer**, not an in-place swap: a DMG is dragged to Applications by the player,
   as the first install was. An unattended install would need the signing the owner chose not to buy.
 - **No installer for Linux or Windows on ARM**: GitHub's ARM runners are free for public repositories, but nothing has
@@ -1722,24 +1744,26 @@ Deliberate differences and limits, with their reasons:
 
 Owed, with why:
 
-- **The release key itself**: no key pair exists yet, so `RELEASE_KEY` in `app/desktop`'s `Updates.kt` is none and no
-  copy looks for updates. The owner makes it (below). A copy built before the key was set never updates, so the first
-  release with the key is installed by hand once.
-- **An update reaching an installed copy** (the slice's "Owner gets") can be shown only once the key exists and two
-  releases are published. Each piece is tested (below), and the signing was tried end to end: an OpenSSL-made key's
-  signature over a file was accepted by `ReleaseKey`, and refused once a byte changed.
+- **An update reaching an installed copy** (the slice's "Owner gets") can be shown only once two releases are
+  published. Each piece is tested (below), and the workflow's script was tried end to end: its `latest.json` and
+  `latest.json.sig`, served on this machine, were read and verified by `GitHubReleases` with the script's key, each
+  installer downloaded and accepted by its hash, and the same files refused under another key.
 - **The installed apps on Windows and Linux** were built by CI and not opened on a machine.
 
-**The owner's steps for the update key** (once, on a machine with OpenSSL 3 or later, such as Homebrew's `openssl`):
+**The owner's steps for the update key**:
 
-1. `openssl genpkey -algorithm ed25519 -out re-roll-update-key.pem`, kept outside the repository (a password manager).
-   Losing it means installed copies can no longer be updated.
-2. `gh secret set RE_ROLL_UPDATE_KEY --repo yonatankarp/re-roll < re-roll-update-key.pem`.
-3. `openssl pkey -in re-roll-update-key.pem -pubout -outform DER | base64`, and that line as `RELEASE_KEY` in
-   `kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`
-   (`private val RELEASE_KEY: String? = "MCow…"`), committed.
+1. Done (2026-12-08): the owner made the Ed25519 key pair, keeps the private half outside the repository, and set it as
+   the repository secret `RE_ROLL_UPDATE_KEY`. Losing it means installed copies can no longer be updated.
+2. **To do: move the secret into the `release` environment**, so only a tag's `publish` job can read it:
+   - create the environment: Settings, Environments, New environment, `release`;
+   - under Deployment branches and tags, choose Selected branches and tags and add the tag rule `kotlin-v*`;
+   - `gh secret set RE_ROLL_UPDATE_KEY --env release --repo yonatankarp/re-roll < re-roll-update-key.pem`;
+   - then delete the repository-level one: `gh secret delete RE_ROLL_UPDATE_KEY --repo yonatankarp/re-roll`.
+3. Done: the public half (`openssl pkey -pubout -outform DER | base64`) is `RELEASE_KEY` in
+   `kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`, and a test checks it parses as an
+   Ed25519 key.
 4. Each release: set `reroll.version` in `kotlin/gradle.properties`, merge to `main`, push the tag
-   `kotlin-v<that version>`, check the draft release, and publish it.
+   `kotlin-v<that version>`, check the draft release, and publish it, marked latest.
 
 Tests: `CheckForUpdateTest` (8), `InstallUpdateTest` (6), `VersionOrderTest` (2), `LatestJsonTest` (6: every
 platform, some, an unknown one passed over, twelve malformed files each a typed failure, one bad installer first, in
@@ -1757,6 +1781,40 @@ is none accepted, the bytes left out of the check, a download never checked; an 
 twice, put off while installing, a refused one's notice kept; the game not closed once the installer ran, Not now
 installing, the offer drawn over a run; RPM machines given DEBs, the MSI opened without `msiexec`; a build without
 the key still looking.
+
+**The fix round** (the validator's findings on `8248b56`, each fixed and tested):
+
+- A download that stalled after its headers hung the Installing dialog for good, which had no button: the body is now
+  read as it arrives, each part waited for no longer than the idle limit and all of it within the deadline, and Cancel
+  interrupts the work. Tested against the page served on this machine: a line that never answers, one that stalls
+  after ten bytes, one that trickles past the deadline, and a download interrupted while it waits.
+- A branch's run by hand would have signed with the real key: the key now reaches only the tag-only `publish` job,
+  under the `release` environment, and a branch run's `preview` job never names it.
+- `latest.json` itself was unsigned, so an old signed installer could be offered under a newer version: `latest.json`
+  is now signed whole and lists hashes instead (above). Tested: a version changed after signing refused, another key's
+  signature refused, no signature refused, an old release's signed file read as that old release (which
+  `CheckForUpdateTest` never offers), an installer whose hash is not the one listed refused, one longer than listed
+  refused.
+- `RELEASE_KEY` is the owner's public key, read with `parse`.
+- Also: `latest.json` capped at 64 KiB; anything a use case throws told as a failure, never thrown on into the
+  holder's scope; downloads only from GitHub's hosts over HTTPS, redirects included; a literal `latest.json` as the
+  workflow writes it, its platform names written out rather than taken from the code; the "not over a run" test waits
+  for the worker to finish rather than sleeping; tests that putting the offer away installs nothing, that a refused
+  update never closes the game, that each installer goes into a new owner-only folder, and that the latest link is
+  HTTPS; the installer named for the new version and deleted when it cannot be opened; the installer's output let go.
+
+The fix round's mutation pass planted 26 defects, each alone, and each was killed by the test written for it: the
+signature check skipped, read beside the wrong file; the hash check skipped; the size cap dropped, a longer installer
+told as failed rather than tampered; the host check skipped, HTTP allowed; the idle wait, the header wait or the
+deadline dropped; Cancel not interrupting, its cancellation swallowed into a notice, the job left running, Cancel
+acting on any screen, no Cancel button; a throwing check or install thrown on; putting the offer away installing, a
+refused update closing the game; one shared temp folder, the installer named for the installed version, kept when it
+could not be opened, its output kept; the latest link over HTTP, a bad key crashing `main`; the Mac platform names
+swapped.
+
+Tests now: `CheckForUpdateTest` (8), `InstallUpdateTest` (6), `VersionOrderTest` (2), `LatestJsonTest` (7),
+`ReleaseKeyTest` (5), `GitHubReleasesTest` (20), `UpdateHolderTest` (17), `UpdateOfferTest` (7), `ThisComputerTest`
+(7) and `UpdatesTest` (6).
 
 Pictures (CI's baselines): `update-offered-desktop`, `update-offered-phone`, `update-installing-desktop`,
 `update-installing-phone`, `update-refused-desktop` and `update-refused-phone`. There is no reference screen: the old

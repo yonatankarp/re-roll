@@ -6,15 +6,26 @@ The classes of `com.yonatankarp.reroll.github.release`, in `adapters/output/gith
 
 ```mermaid
 classDiagram
+    class `Body.Part.Broken` {
+        +cause: Throwable
+    }
+    class `Body.Part.Bytes` {
+        +buffers: List#lt;ByteBuffer#gt;
+    }
+    class `Body.Part.End` {
+        <<data object>>
+    }
     class `GitHubReleases` {
         +download(installer: Installer) Downloaded
         +latest() Latest
     }
     class `ReleaseKey` {
-        +of(text: String)$ ReleaseKey
         +parse(text: String)$ ReleaseKey?
-        +signs(bytes: ByteArray, signature: String) Boolean
+        +signs(bytes: ByteArray, signature: ByteArray) Boolean
     }
+    `Body.Part` <|.. `Body.Part.Broken`
+    `Body.Part` <|.. `Body.Part.Bytes`
+    `Body.Part` <|.. `Body.Part.End`
     `ReleaseSource` <|.. `GitHubReleases`
     `GitHubReleases` --> `ReleaseKey` : key
 ```

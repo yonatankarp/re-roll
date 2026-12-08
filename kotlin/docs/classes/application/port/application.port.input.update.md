@@ -44,7 +44,8 @@ classDiagram
     class `Installer` {
         <<data>>
         +platform: Platform
-        +signature: String
+        +sha256: String
+        +size: Long
         +url: String
     }
     class `Platform` {

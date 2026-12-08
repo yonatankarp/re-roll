@@ -11,6 +11,7 @@ classDiagram
         +install: InstallUpdate
     }
     class `UpdateHolder` {
+        +cancel() Unit
         +install() Unit
         +later() Unit
         +screen: StateFlow#lt;UpdateScreen#gt;

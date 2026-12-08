@@ -11211,12 +11211,12 @@ the caret ranges keep their own rule.
 interface CheckForUpdate { operator fun invoke(): Checked }       // UpToDate, Ready(Update), Failed(said)
 interface InstallUpdate { operator fun invoke(update: Update): Installed }   // HandedOver, Tampered, Failed(said)
 data class Update(val version: Version, val installer: Installer)
-data class Installer(val platform: Platform, val url: String, val signature: String)
+data class Installer(val platform: Platform, val url: String, val sha256: String, val size: Long)
 enum class Platform { MAC_ARM64, MAC_X64, WINDOWS_X64, LINUX_X64_DEB, LINUX_X64_RPM }
 
 // application.port.output
 interface ReleaseSource { fun latest(): Latest; fun download(installer: Installer): Downloaded }
-interface ThisMachine { val version: Version; val platform: Platform?; fun handOver(installer: Installer, bytes: ByteArray): Result<Unit> }
+interface ThisMachine { val version: Version; val platform: Platform?; fun handOver(update: Update, bytes: ByteArray): Result<Unit> }
 ```
 
 `CheckForUpdateService` offers the newest release only when it is after the version installed (never the same, never
@@ -11224,15 +11224,18 @@ older) and lists an installer for the machine's platform; a machine with no plat
 installer, is up to date; releases that cannot be read are `Failed`, which the UI shows as nothing, so a check never
 stops the game. `InstallUpdateService` downloads the update's installer and hands it to the machine only when the
 release source gives it `Signed`; `Tampered` and a failed download or start are refusals, and nothing is handed over.
+The machine is handed the whole update, so the installer it writes is named for the new version.
 
 ### Decisions
 
-- **The signature is checked in the adapter.** The use cases are common code and the JDK's Ed25519 is JVM code, so
-  `ReleaseSource.download` gives an installer's bytes only once its signature is the release key's, and `Tampered`
-  otherwise; the use case never hands over anything else.
-- **The version in `latest.json` is not signed**, only each installer is. A release offered is still one GitHub serves
-  over HTTPS, and an installer that is not the one signed is refused; the no-downgrade rule rests on HTTPS for the
-  version number. Signing `latest.json` itself is left until a reason appears.
+- **The signature is checked in the adapter.** The use cases are common code and the JDK's Ed25519 and SHA-256 are
+  JVM code, so `ReleaseSource.latest` gives a release only once `latest.json.sig` shows the release key signed the
+  exact bytes of `latest.json`, and `ReleaseSource.download` gives an installer's bytes only once their SHA-256 and
+  size are the ones listed, and `Tampered` otherwise; the use case never hands over anything else.
+- **`latest.json` is signed whole** (the validator's fix round), not each installer: the version the no-downgrade rule
+  reads is then the release key's too, so a newer version written over an old release is refused, and an old release's
+  file replayed whole offers nothing, since `CheckForUpdate` offers only a newer one. A signature per installer would
+  have been one more thing to check for no more safety, so it was dropped before any release used it.
 - **No serialization in the application**: `latest.json` is read in `adapters/output/github-releases`, the fifth
   module the architecture check lets name a serialization library.
 
@@ -11242,7 +11245,7 @@ release source gives it `Signed`; `Tampered` and a failed download or start are 
 (`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own installer,
 no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed installer handed
 over with its bytes, a tampered one and a failed download refused and never handed over, a start that fails told, the
-installer chosen the one downloaded.
+installer chosen the one downloaded, the update handed over whole.
 The mutation round planted 6 defects here (the version order without its patch, minor before major; the same version
 offered, an older one offered, any platform's installer offered; a tampered installer handed over); each was killed by
 the tests above and only by them.
