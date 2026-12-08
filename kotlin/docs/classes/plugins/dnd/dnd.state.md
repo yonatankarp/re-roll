@@ -16,6 +16,7 @@ classDiagram
         +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
         +runsOut: ActiveEffect.RunsOut?
+        +savesOnDamage: Boolean
         +shaken: Boolean
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
@@ -32,7 +33,7 @@ classDiagram
         <<data>>
         +ability: Ability
         +dc: Dc
-        +worse: Condition
+        +worse: Condition?
     }
     class `ActiveEffect.RunsOut` {
         <<data>>

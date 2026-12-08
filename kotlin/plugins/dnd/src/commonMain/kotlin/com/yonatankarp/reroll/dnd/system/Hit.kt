@@ -66,18 +66,20 @@ internal fun DndState.hit(
     // The marks the attacker left on the target, each rolled after the attack's own damage and dealt after it.
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
-    return (listOf(byType) + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook) } + rider
+    return (listOf(byType) + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook, dice) } + rider
 }
 
 /**
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
- * defences make of each, a party member's share of what hurts it, and what that does.
+ * defences make of each, a party member's share of what hurts it, and what that does; then, once they hurt it, the
+ * saves damage gives it again ([savedOnDamage]).
  */
 internal fun DndState.dealt(
     target: ActorId,
     hits: Map<DamageType, Int>,
     critical: Boolean,
     rulebook: Rulebook,
+    dice: Dice,
 ): List<Occurrence<DndEvent>> {
     var state = this
     val events = mutableListOf<Occurrence<DndEvent>>()
@@ -90,7 +92,8 @@ internal fun DndState.dealt(
         events += dealt
         state = state.after(dealt)
     }
-    return events
+    if (events.damageTo(target) <= 0) return events
+    return events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
 }
 
 /** Damage absorbed heals instead, up to the maximum, and not at all while the creature can't heal. */

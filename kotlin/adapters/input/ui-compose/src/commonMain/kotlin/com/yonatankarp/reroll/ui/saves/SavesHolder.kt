@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.application.port.input.save.Deleted
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,7 @@ class SavesHolder(
         viewModelScope.launch {
             when (val deleted = withContext(worker) { deleteSave(save.name) }) {
                 Deleted.Gone -> list()
-                is Deleted.NotDeleted -> listed { it.copy(refusal = "${save.label} couldn't be deleted: ${deleted.said}") }
+                is Deleted.NotDeleted -> listed { it.copy(refusal = Notice("${save.label} couldn't be deleted.", listOf(deleted.said))) }
             }
         }
     }

@@ -146,8 +146,9 @@ internal class SpellCast(val events: List<Occurrence<DndEvent>>, val darts: List
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the part of the turn its casting time
  * spends, then the slot, and gives the caster's hiding away. Darts strike one at a time, after. A saving throw's
- * damage is rolled once, first, then each target saves. Creatures it strikes are healed, given its ward, or given its
- * bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
+ * damage is rolled once, first, then each target saves; one whose failure afflicts begins the caster's Concentration on
+ * it first, ending any it had, and each target saves as [afflicted] says. Creatures it strikes are healed, given its
+ * ward, or given its bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
     caster: ActorId,
@@ -184,7 +185,18 @@ internal fun DndState.cast(
                     emptyList(),
                 )
             }
-            is Spell.Resolution.Save.OnFail.Afflicts -> error("$spell is aimed at an area")
+            is Spell.Resolution.Save.OnFail.Afflicts -> {
+                val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val runsOut = runsOutAfter(casting, known)
+                val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
+                SpellCast(
+                    paid + begun + chosenTargets().flatMap { target ->
+                        afflicted(casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice)
+                    },
+                    emptyList(),
+                )
+            }
         }
         is Automatic -> when (resolves.targets) {
             is Spell.Targets.Darts ->
@@ -303,7 +315,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     } ?: return emptyList()
     val damage = checkNotNull(caster.automatic(frame.spell).second.damage) { "${frame.spell}'s darts deal damage" }
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
-    return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook)
+    return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }
 
 /** The spell [this] creature knows by [id], which strikes without a roll, and how. */
@@ -336,9 +348,8 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
 
 /**
  * [frame]'s caster casts its spell with its area aimed at the square: it pays as for any spell, begins to concentrate
- * on it, and each foe the area catches, in the Initiative order, saves against the caster's spell save DC; each that
- * fails has the spell's condition while the caster keeps Concentration, at most the spell's minutes, until damage or
- * a shake ends it, saving again at the end of each of its turns.
+ * on it, and each foe the area catches, in the Initiative order, saves against the caster's spell save DC, as
+ * [afflicted] says.
  */
 internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.actor)
@@ -349,18 +360,37 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
     val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
     val runsOut = runsOutAfter(caster, area.spell)
     return begun + caughtBy(caster, area.sphere, frame.square).flatMap { foe ->
-        val thrown = foe.rollSave(area.ability, dc, rulebook, dice, coverAgainst(caster, foe))
-        val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
-        if (thrown.saved) {
-            saved
-        } else {
-            val repeated = ActiveEffect.RepeatedSave(area.ability, dc, area.afflicts.worse)
-            val effect = ActiveEffect(
-                source, caster.id, ActiveEffect.What.Has(area.afflicts.condition), ActiveEffect.Lasts.WhileConcentrating,
-                runsOut, endsOnDamage = true, shaken = true, repeats = repeated,
-            )
-            saved + Occurrence.Own(DndEvent.EffectAdded(foe.id, effect))
-        }
+        afflicted(caster, foe, source, area.ability, dc, area.afflicts, runsOut, rulebook, dice)
+    }
+}
+
+/**
+ * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
+ * [afflicts] with, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
+ * each saved against again at the end of the target's turns.
+ */
+private fun DndState.afflicted(
+    caster: Actor,
+    target: Actor,
+    source: ActiveEffect.Source,
+    ability: Ability,
+    dc: Dc,
+    afflicts: Spell.Resolution.Save.OnFail.Afflicts,
+    runsOut: ActiveEffect.RunsOut?,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val thrown = target.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, target))
+    val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
+    if (thrown.saved) return saved
+    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse)
+    return saved + afflicts.conditions.map { condition ->
+        val effect = ActiveEffect(
+            source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
+            endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
+            savesOnDamage = afflicts.savesOnDamage,
+        )
+        Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }
 }
 

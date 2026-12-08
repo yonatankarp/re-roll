@@ -42,7 +42,7 @@ classDiagram
         <<data>>
         +deleting: SaveEntry?
         +pictures: Map#lt;PicturePath, ImageBitmap#gt;
-        +refusal: String?
+        +refusal: Notice?
         +saves: List#lt;SaveEntry#gt;
     }
     class `SavesScreen.Listing` {

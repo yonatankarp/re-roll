@@ -132,9 +132,11 @@ classDiagram
         <<sealed interface>>
     }
     class `Spell.Resolution.Save.OnFail.Afflicts` {
-        <<data>>
-        +condition: Condition
-        +worse: Condition
+        +conditions: List#lt;Condition#gt;
+        +endsOnDamage: Boolean
+        +savesOnDamage: Boolean
+        +shaken: Boolean
+        +worse: Condition?
     }
     class `Spell.Resolution.Save.OnFail.Damages` {
         ~dice: DiceExpression

@@ -38,5 +38,5 @@ internal fun DndState.savedAgainst(
     val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
-    return reported + dealt(target, taken, critical = false, rulebook)
+    return reported + dealt(target, taken, critical = false, rulebook, dice)
 }

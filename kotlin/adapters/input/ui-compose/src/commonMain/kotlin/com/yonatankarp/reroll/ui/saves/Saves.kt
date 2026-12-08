@@ -21,10 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.ui.frame.Confirmation
+import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
@@ -86,9 +84,7 @@ fun Saves(
 
 @Composable
 private fun Listed(screen: SavesScreen.Listed, onLoad: (SaveEntry.Loadable) -> Unit, onDelete: (SaveEntry) -> Unit) {
-    screen.refusal?.let {
-        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
-    }
+    screen.refusal?.let { NoticeLine(it) }
     if (screen.saves.isEmpty()) {
         Text("No saved games yet.", style = MaterialTheme.typography.bodyLarge)
         return

@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.test.Test
@@ -142,11 +143,11 @@ class SavesTest {
     @Test
     fun `a save that could not be deleted says why`() = inADesktopWindow {
         // Given
-        setContent { theSaves(SavesScreen.Listed(listOf(ashOnTheRoad), refusal = "It couldn't be deleted: the disk is read only")) }
+        setContent { theSaves(SavesScreen.Listed(listOf(ashOnTheRoad), refusal = Notice("It couldn't be deleted.", listOf("the disk is read only")))) }
         val expected = true
 
         // When
-        val actual = shows("It couldn't be deleted: the disk is read only")
+        val actual = shows("It couldn't be deleted.")
 
         // Then
         assertEquals(expected, actual)

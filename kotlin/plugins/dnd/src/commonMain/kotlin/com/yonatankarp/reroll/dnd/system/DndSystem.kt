@@ -301,7 +301,7 @@ class DndSystem(private val rulebook: Rulebook) :
             next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
         )
         is DndFrame.MasteryMiss -> {
-            val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook)
+            val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook, dice)
             if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
         }
         // An action that ended the fight leaves nothing to do after it, and the monsters gone with the fight.

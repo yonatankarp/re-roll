@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.ui.table.PlayIntents
+import com.yonatankarp.reroll.ui.table.PlayScreen
 
 /** The game screen's acts, each sent to the function given for it, as a test watches them come up. */
 class SentUp(
@@ -13,6 +14,8 @@ class SentUp(
     private val onSave: () -> Unit = {},
     private val onRestart: () -> Unit = {},
     private val onStartAgain: () -> Unit = {},
+    private val onJournal: () -> Unit = {},
+    private val onTab: (PlayScreen.JournalTab) -> Unit = {},
 ) : PlayIntents {
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
@@ -21,6 +24,10 @@ class SentUp(
     override fun playAgain() = onPlayAgain()
 
     override fun openParty() = onParty()
+
+    override fun toggleJournal() = onJournal()
+
+    override fun showTab(tab: PlayScreen.JournalTab) = onTab(tab)
 
     override fun save() = onSave()
 
