@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
@@ -55,13 +56,16 @@ internal class Keeping {
         StartRunService(shelf, FixedSeeds(seed))(adventure, settings).session
 
     /** What [session] holds as a save. */
-    fun saveOf(session: Session): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> =
-        when (val read = saves.read(session.saved())) {
+    fun saveOf(session: Session): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> = saveOf(session.saved())
+
+    /** The save [text] holds, as this shelf's format reads it. */
+    fun saveOf(text: SavedText): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> =
+        when (val read = saves.read(text)) {
             is SaveFormat.Read.Saved -> read.save
             is SaveFormat.Read.Unreadable -> error("Not a save of this shelf: ${read.flaw.said}")
         }
 
     /** [save] written in this shelf's format and kept in the chest under [name]. */
     fun keep(name: SaveName, save: Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>) =
-        chest.write(name, saves.write(save))
+        chest.write(name, saves.write(save), aPlayersCard())
 }

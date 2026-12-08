@@ -13,6 +13,8 @@ kotlin {
             implementation(project(":adapters:input:ui-compose"))
             implementation(project(":application:usecase"))
             implementation(project(":adapters:output:content-yaml"))
+            // The player's saves, kept as files.
+            implementation(project(":adapters:output:save-json"))
             // shortcut: the d6 packs are the only adventures that play yet, so their wiring is borrowed from the
             // harness; the game that ships installs its own rule system here once D&D plays.
             implementation(project(":app:headless"))

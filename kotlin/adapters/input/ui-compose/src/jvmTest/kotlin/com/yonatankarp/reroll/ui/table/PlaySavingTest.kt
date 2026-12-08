@@ -1,0 +1,185 @@
+package com.yonatankarp.reroll.ui.table
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
+import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
+import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
+import com.yonatankarp.reroll.ui.fixtures.RESTART
+import com.yonatankarp.reroll.ui.fixtures.SAVE
+import com.yonatankarp.reroll.ui.fixtures.START_AGAIN
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Saving and starting again from the game screen, on the old road.
+@OptIn(ExperimentalTestApi::class)
+class PlaySavingTest {
+    private fun ComposeUiTest.shows(text: String): Boolean =
+        onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+
+    @Test
+    fun `while the story goes on the page offers save and restart`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road")) }
+        val expected = true to true
+
+        // When
+        val actual = shows(SAVE) to shows(RESTART)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the page offers save and restart too`() = onAPhone {
+        // Given
+        setContent { aPlay(theOldRoadAt("road"), WidthClass.Phone) }
+        val expected = true to true
+
+        // When
+        val actual = shows(SAVE) to shows(RESTART)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the story has ended there is nothing to save or restart`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("safe-road")) }
+        val expected = false to false
+
+        // When
+        val actual = shows(SAVE) to shows(RESTART)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `pressing save and restart sends each up`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<String>()
+        setContent { aPlay(theOldRoadAt("road"), onSave = { pressed += SAVE }, onRestart = { pressed += RESTART }) }
+        val expected = listOf(SAVE, RESTART)
+
+        // When
+        onNodeWithText(SAVE).performClick()
+        onNodeWithText(RESTART).performClick()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ctrl with s and command with s each save`() = inADesktopWindow {
+        // Given
+        var saves = 0
+        setContent { aPlay(theOldRoadAt("road"), onSave = { saves++ }) }
+        val expected = 2
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
+        onAllNodes(isRoot()).onFirst().performKeyInput { withKeyDown(Key.MetaLeft) { pressKey(Key.S) } }
+        waitForIdle()
+        val actual = saves
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `s alone saves nothing`() = inADesktopWindow {
+        // Given
+        var saves = 0
+        setContent { aPlay(theOldRoadAt("road"), onSave = { saves++ }) }
+        val expected = 0
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.S) }
+        waitForIdle()
+        val actual = saves
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a saved run says so under the title`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.Saved)) }
+        val expected = true
+
+        // When
+        val actual = shows("✓ Saved")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run that could not be saved says why`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.NotSaved("the disk is full"))) }
+        val expected = true
+
+        // When
+        val actual = shows("Not saved: the disk is full")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save that cannot be taken up again says why with the way back to the menu`() = inADesktopWindow {
+        // Given
+        var menu = 0
+        setContent { aPlay(PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Unloaded("This save is no longer there.")), onMenu = { menu++ }) }
+        val expected = true to 1
+
+        // When
+        val said = shows("This save is no longer there.")
+        onNodeWithText(BACK_TO_THE_MENU).performClick()
+        val actual = said to menu
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the question of starting again is put with keep playing and start again`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<String>()
+        setContent {
+            aPlay(
+                theOldRoadAt("road", open = PlayScreen.Open.Restarting),
+                onClose = { pressed += KEEP_PLAYING }, onStartAgain = { pressed += START_AGAIN },
+            )
+        }
+        val expected = listOf(KEEP_PLAYING, START_AGAIN)
+
+        // When
+        onNodeWithText(KEEP_PLAYING).performClick()
+        onNodeWithText(START_AGAIN).performClick()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

@@ -10,6 +10,10 @@ classDiagram
         <<object>>
         +invoke(session: Session, option: Option.Id) Answered
     }
+    class `AutosaveService` {
+        +AUTOSAVE: String$
+        +invoke(session: Session) Saved
+    }
     class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         <<data>>
         +adventure: PluginId
@@ -47,8 +51,14 @@ classDiagram
         ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
         ~view: SystemView#lt;S, F, R, V#gt;
     }
+    class `DeleteSaveService` {
+        +invoke(name: SaveName) Deleted
+    }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
+    }
+    class `ListSavesService` {
+        +invoke() List#lt;ListedSave#gt;
     }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored
@@ -59,6 +69,9 @@ classDiagram
     class `ReplayRunService` {
         <<object>>
         +invoke(session: Session) Replayed
+    }
+    class `RestartRunService` {
+        +invoke(session: Session) Started
     }
     class `SaveRunService` {
         +invoke(session: Session, name: String) Saved
@@ -74,10 +87,14 @@ classDiagram
         +invoke(session: Session, dice: Dice) Option.Id?
     }
     `AnswerDecision` <|.. `AnswerDecisionService`
+    `Autosave` <|.. `AutosaveService`
+    `DeleteSave` <|.. `DeleteSaveService`
     `ListAdventures` <|.. `ListAdventuresService`
+    `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`
     `ReadPicture` <|.. `ReadPictureService`
     `ReplayRun` <|.. `ReplayRunService`
+    `RestartRun` <|.. `RestartRunService`
     `SaveRun` <|.. `SaveRunService`
     `Session` <|.. `BoundSession`
     `SettingsFor` <|.. `SettingsForService`

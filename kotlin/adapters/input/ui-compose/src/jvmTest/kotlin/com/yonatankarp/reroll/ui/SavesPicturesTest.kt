@@ -1,0 +1,241 @@
+package com.yonatankarp.reroll.ui
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.application.port.input.save.ListedSave
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.CONTINUE
+import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.DELETE
+import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.RESTART
+import com.yonatankarp.reroll.ui.fixtures.SAVE
+import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.assertPicture
+import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.coversDrawn
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.fixtures.window
+import com.yonatankarp.reroll.ui.saves.SAVE_PAINTING
+import com.yonatankarp.reroll.ui.table.PAINTING
+import com.yonatankarp.reroll.ui.table.WHOLE_PAINTING
+import kotlin.test.Test
+
+/**
+ * The saves as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860: the shelf offering them, the saved
+ * games, the question of deleting one, none left, and the game screen saving, asking to start again, and a save that
+ * cannot be taken up. Each is compared with its committed picture when CI verifies; the pictures are made on Linux by
+ * CI only, since fonts render differently on each system.
+ */
+@OptIn(ExperimentalTestApi::class)
+class SavesPicturesTest {
+    private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+
+    private fun ComposeUiTest.drawn(tag: String, count: Int) {
+        waitUntil { onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size == count }
+    }
+
+    /**
+     * Saves of the old road: Ash's at the ambush, its autosave on the road an hour on, newest, and one whose card is
+     * torn.
+     */
+    private fun aChestOfSaves() = Chest(alsoListed = listOf(ListedSave.Damaged(SaveName(PluginId.of(THE_OLD_ROAD), "torn"), "the card is cut short"))).apply {
+        keep(aWalkOnTheOldRoad(at = "fight"), "at the ambush", hero = "Ash, Human fighter · 9 of 12 Hit points")
+        keep(aWalkOnTheOldRoad(), "autosave", SaveCard.Kind.Autosave)
+    }
+
+    private fun ComposeUiTest.ontoTheSaves() {
+        waitUntil { shows(LOAD_A_GAME) }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { shows("Damaged save") }
+        drawn(SAVE_PAINTING, 1)
+    }
+
+    private fun ComposeUiTest.ontoTheRoad() {
+        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
+        waitUntil { shows(BEGIN) }
+        onAllNodesWithText(BEGIN).onFirst().performClick()
+        waitUntil {
+            shows(THE_ROAD_READS) &&
+                listOf(PAINTING, WHOLE_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
+    @Test
+    fun `the shelf offering the saves on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
+        coversDrawn(2)
+        waitUntil { shows(CONTINUE) }
+        val expected = "shelf-saves-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf offering the saves on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
+        coversDrawn(2)
+        waitUntil { shows(CONTINUE) }
+        val expected = "shelf-saves-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the saved games on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves()) }
+        ontoTheSaves()
+        val expected = "saves-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the saved games on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves()) }
+        ontoTheSaves()
+        val expected = "saves-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `asked whether to delete a save on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves()) }
+        ontoTheSaves()
+        val expected = "saves-delete-desktop"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `no saved games left on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
+        waitUntil { shows(LOAD_A_GAME) }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { shows(DELETE) }
+        val expected = "saves-empty-desktop"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
+        onAllNodesWithText(DELETE).onLast().performClick()
+        waitUntil { shows("No saved games yet.") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a run just saved on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = "play-saved-desktop"
+
+        // When
+        onAllNodesWithText(SAVE).onFirst().performClick()
+        waitUntil { shows("✓ Saved") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a run just saved on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = "play-saved-phone"
+
+        // When
+        onAllNodesWithText(SAVE).onFirst().performClick()
+        waitUntil { shows("✓ Saved") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `asked whether to start again on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = "play-restart-desktop"
+
+        // When
+        onAllNodesWithText(RESTART).onFirst().performClick()
+        waitUntil { shows("Start this adventure again") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a save that cannot be taken up again on a desktop`() = inADesktopWindow {
+        // Given
+        val gone = ListedSave.Kept(SaveName(PluginId.of(THE_OLD_ROAD), "gone"), cardOf(THE_OLD_ROAD), null)
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest(alsoListed = listOf(gone))) }
+        waitUntil { shows(LOAD_A_GAME) }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { shows("Back to the menu") }
+        val expected = "play-unloaded-desktop"
+
+        // When
+        onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
+        waitUntil { shows("This save is no longer there.") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+}

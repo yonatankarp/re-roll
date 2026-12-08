@@ -33,6 +33,7 @@ classDiagram
     class `ShelfHolder` {
         +filter(text: String) Unit
         +screen: StateFlow#lt;ShelfScreen#gt;
+        +showSaves() Unit
     }
     class `ShelfScreen` {
         <<sealed interface>>
@@ -43,6 +44,8 @@ classDiagram
         +covers: Map#lt;PluginId, ImageBitmap#gt;
         +filter: String
         +filterable: Boolean
+        +latest: ListedSave.Kept?
+        +saves: List#lt;ListedSave#gt;
         +shown: List#lt;AdventureCard#gt;
         +wanted: String
     }

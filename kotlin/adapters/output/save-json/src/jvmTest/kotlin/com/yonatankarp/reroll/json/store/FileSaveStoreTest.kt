@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
+import com.yonatankarp.reroll.json.fixtures.A_PLAYERS_CARD
 import com.yonatankarp.reroll.json.fixtures.THE_RING
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import java.nio.file.Files
@@ -29,7 +30,7 @@ class FileSaveStoreTest {
         val expected = SaveStore.Read.Found(text)
 
         // When
-        saves.write(slot("slot 1"), text)
+        saves.write(slot("slot 1"), text, A_PLAYERS_CARD)
         val actual = saves.read(slot("slot 1"))
 
         // Then
@@ -39,7 +40,7 @@ class FileSaveStoreTest {
     @Test
     fun `nothing is read under a name nothing was saved under`() {
         // Given
-        saves.write(slot("kept"), SavedText("kept"))
+        saves.write(slot("kept"), SavedText("kept"), A_PLAYERS_CARD)
         val names = listOf(SaveName(PluginId.of("the-street"), "kept"), slot("other"))
         val expected = listOf(SaveStore.Read.Missing, SaveStore.Read.Missing)
 
@@ -56,8 +57,8 @@ class FileSaveStoreTest {
         val expected = SaveStore.Read.Found(SavedText("later"))
 
         // When
-        saves.write(slot("slot"), SavedText("earlier"))
-        saves.write(slot("slot"), expected.text)
+        saves.write(slot("slot"), SavedText("earlier"), A_PLAYERS_CARD)
+        saves.write(slot("slot"), expected.text, A_PLAYERS_CARD)
         val actual = saves.read(slot("slot"))
 
         // Then
@@ -71,7 +72,7 @@ class FileSaveStoreTest {
         val expected = names.map { SaveStore.Read.Found(SavedText("saved as $it")) }
 
         // When
-        names.forEach { saves.write(slot(it), SavedText("saved as $it")) }
+        names.forEach { saves.write(slot(it), SavedText("saved as $it"), A_PLAYERS_CARD) }
         val actual = names.map { saves.read(slot(it)) }
 
         // Then
@@ -86,7 +87,7 @@ class FileSaveStoreTest {
 
         // When
         val actual = names.map { name ->
-            saves.write(slot(name), SavedText(name))
+            saves.write(slot(name), SavedText(name), A_PLAYERS_CARD)
             root.resolve("the-ring").listDirectoryEntries().single { Files.readString(it) == name }.name
         }
 
@@ -95,14 +96,14 @@ class FileSaveStoreTest {
     }
 
     @Test
-    fun `nothing is left beside a save once it is written`() {
+    fun `nothing but its card is left beside a save once it is written`() {
         // Given
-        val expected = listOf("slot.json")
+        val expected = listOf("slot.card", "slot.json")
 
         // When
-        saves.write(slot("slot"), SavedText("earlier"))
-        saves.write(slot("slot"), SavedText("later"))
-        val actual = root.resolve("the-ring").listDirectoryEntries().map { it.name }
+        saves.write(slot("slot"), SavedText("earlier"), A_PLAYERS_CARD)
+        saves.write(slot("slot"), SavedText("later"), A_PLAYERS_CARD)
+        val actual = root.resolve("the-ring").listDirectoryEntries().map { it.name }.sorted()
 
         // Then
         assertEquals(expected, actual)
@@ -116,7 +117,7 @@ class FileSaveStoreTest {
         val expected = listOf("slot.json")
 
         // When
-        saves.write(slot("slot"), SavedText("saved"))
+        saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
         val actual = root.resolve("the-ring").listDirectoryEntries().map { it.name }
 
         // Then
@@ -131,7 +132,7 @@ class FileSaveStoreTest {
         val expected = true
 
         // When
-        val actual = saves.write(slot("slot"), SavedText("saved")) is Saved.NotKept
+        val actual = saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD) is Saved.NotKept
 
         // Then
         assertEquals(expected, actual)
@@ -145,7 +146,7 @@ class FileSaveStoreTest {
         val expected = Saved.NotKept("${root.resolve("the-ring")} leads out of $root")
 
         // When
-        val actual = saves.write(slot("slot"), SavedText("saved"))
+        val actual = saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
 
         // Then
         assertEquals(expected, actual)
@@ -173,7 +174,7 @@ class FileSaveStoreTest {
         val expected = SaveStore.Read.Found(SavedText("saved"))
 
         // When
-        FileSaveStore(linked).write(slot("slot"), expected.text)
+        FileSaveStore(linked).write(slot("slot"), expected.text, A_PLAYERS_CARD)
         val actual = FileSaveStore(linked).read(slot("slot"))
 
         // Then

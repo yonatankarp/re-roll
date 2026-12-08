@@ -1,0 +1,314 @@
+package com.yonatankarp.reroll.ui.table
+
+import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.LOOSE_AN_ARROW
+import com.yonatankarp.reroll.ui.fixtures.NOON
+import com.yonatankarp.reroll.ui.fixtures.StoppedClock
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TornSaves
+import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
+import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.theRuns
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A run of the old road kept in its saves: kept after each answer, saved by the player, taken up again from a save,
+// and started again.
+class PlayKeptTest {
+    private val table = TestScope()
+    private val worker = StandardTestDispatcher(table.testScheduler)
+    private val beforeTheHill = SaveName(PluginId.of(THE_OLD_ROAD), "before the hill")
+
+    private fun aRunOnTheOldRoad(chest: Chest = Chest(), restarts: WatchedRestarts = WatchedRestarts(), opening: Opening = Opening.New(emptyMap())) =
+        PlayHolder(cardOf(THE_OLD_ROAD), opening, theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
+            .also { table.advanceUntilIdle() }
+
+    private fun aRunLoadedAs(restored: Restored) = PlayHolder(
+        cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture) },
+        table, worker,
+    ).also { table.advanceUntilIdle() }
+
+    private fun PlayHolder.chooseOption(option: Option.Id) {
+        choose(screen.value.page!!.numbered.first { it.option == option })
+        table.advanceUntilIdle()
+    }
+
+    @Test
+    fun `a new run is not kept until it is answered`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = aRunOnTheOldRoad().screen.value.kept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each answer is kept under the adventures autosave as the run it leads to`() {
+        // Given
+        val chest = Chest()
+        val holder = aRunOnTheOldRoad(chest)
+        val expected = listOf<Session>(aWalkOnTheOldRoad(at = "fight"), aWalkOnTheOldRoad(at = "safe-road"))
+
+        // When
+        holder.chooseOption(UP_THE_HILL)
+        holder.chooseOption(LOOSE_AN_ARROW)
+        val actual = chest.autosaved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run whose answer is autosaved is kept`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        val expected = true
+
+        // When
+        holder.chooseOption(UP_THE_HILL)
+        val actual = holder.screen.value.kept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run whose autosave is refused is not kept`() {
+        // Given
+        val holder = aRunOnTheOldRoad(Chest(refusal = "the disk is full"))
+        val expected = false
+
+        // When
+        holder.chooseOption(UP_THE_HILL)
+        val actual = holder.screen.value.kept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run the player saves is saved under the time the clock says`() {
+        // Given
+        val chest = Chest()
+        val holder = aRunOnTheOldRoad(chest)
+        val expected = listOf("2026-12-08T12:00:00Z")
+
+        // When
+        holder.save()
+        table.advanceUntilIdle()
+        val actual = chest.saved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run the player saves is kept and says it is saved`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        val expected = true to PlayScreen.Note.Saved
+
+        // When
+        holder.save()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.let { it.kept to it.note }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run the saves cannot keep says why and is not kept`() {
+        // Given
+        val holder = aRunOnTheOldRoad(Chest(refusal = "the disk is full"))
+        val expected = false to PlayScreen.Note.NotSaved("the disk is full")
+
+        // When
+        holder.save()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.let { it.kept to it.note }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what came of a save is put away with the next answer`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        holder.save()
+        table.advanceUntilIdle()
+        val expected: PlayScreen.Note? = null
+
+        // When
+        holder.chooseOption(UP_THE_HILL)
+        val actual = holder.screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing is saved while something is open over the page or once the story has ended`() {
+        // Given
+        val chest = Chest()
+        val opened = aRunOnTheOldRoad(chest).apply { openParty() }
+        val ended = aRunOnTheOldRoad(chest).apply {
+            chooseOption(UP_THE_HILL)
+            chooseOption(LOOSE_AN_ARROW)
+        }
+        val expected = emptyList<String>()
+
+        // When
+        opened.save()
+        ended.save()
+        table.advanceUntilIdle()
+        val actual = chest.saved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `restarting asks first`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        val expected = PlayScreen.Open.Restarting
+
+        // When
+        holder.restart()
+        val actual = holder.screen.value.open
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `restarting an ended story asks nothing`() {
+        // Given
+        val holder = aRunOnTheOldRoad().apply {
+            chooseOption(UP_THE_HILL)
+            chooseOption(LOOSE_AN_ARROW)
+        }
+        val expected: PlayScreen.Open? = null
+
+        // When
+        holder.restart()
+        val actual = holder.screen.value.open
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `starting again as asked starts the run again and shows the new runs first page not yet kept`() {
+        // Given
+        val restarts = WatchedRestarts()
+        val holder = aRunOnTheOldRoad(restarts = restarts).apply { chooseOption(UP_THE_HILL) }
+        holder.restart()
+        val expected = Triple(listOf<Session>(aWalkOnTheOldRoad(at = "fight")), Page.of(aWalkOnTheOldRoad(seed = "again 1")), false)
+
+        // When
+        holder.startAgain()
+        table.advanceUntilIdle()
+        val actual = Triple(restarts.asked.toList(), holder.screen.value.page, holder.screen.value.kept)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `keeping on playing when asked to restart starts nothing again`() {
+        // Given
+        val restarts = WatchedRestarts()
+        val holder = aRunOnTheOldRoad(restarts = restarts)
+        holder.restart()
+        val expected = emptyList<Session>()
+
+        // When
+        holder.close()
+        holder.startAgain()
+        table.advanceUntilIdle()
+        val actual = restarts.asked.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run taken up from its save shows the page it was saved at and is kept`() {
+        // Given
+        val chest = Chest().apply { keep(aWalkOnTheOldRoad(at = "fight"), beforeTheHill.name) }
+        val expected = Page.of(aWalkOnTheOldRoad(at = "fight")) to true
+
+        // When
+        val actual = aRunOnTheOldRoad(chest, opening = Opening.Load(beforeTheHill)).screen.value.let { it.page to it.kept }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save that is no longer there says so`() {
+        // Given
+        val expected = PlayScreen.Run.Unloaded("This save is no longer there.")
+
+        // When
+        val actual = aRunOnTheOldRoad(opening = Opening.Load(beforeTheHill)).screen.value.run
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save that cannot be read says what the saves said`() {
+        // Given
+        val expected = PlayScreen.Run.Unloaded("This save can't be read: Permission denied")
+
+        // When
+        val actual = aRunLoadedAs(Restored.NotRead("Permission denied")).screen.value.run
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save whose adventure cannot be played says so`() {
+        // Given
+        val expected = PlayScreen.Run.Unloaded("This save's adventure can't be played: something in its files is wrong.")
+
+        // When
+        val actual = aRunLoadedAs(Restored.Unplayable(listOf(Issue(THE_OLD_ROAD, "scenes.yaml", "unknown scene")))).screen.value.run
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save its adventure refuses says it no longer fits`() {
+        // Given
+        val expected = PlayScreen.Run.Unloaded("This save can't be taken up again: it doesn't fit its adventure as it is now.")
+
+        // When
+        val actual = aRunLoadedAs(Restored.Refused(listOf(Loaded.Finding.Unreadable(SaveFlaw.Garbled)))).screen.value.run
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

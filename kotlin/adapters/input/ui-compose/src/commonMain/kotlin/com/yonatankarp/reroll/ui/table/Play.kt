@@ -18,13 +18,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -44,9 +48,12 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * The game screen, an open book: on a desktop the painting on the left page and the story on the right; on a tablet
  * or a phone one page, the painting across its top. The story's lines read down the page and the choices stay below
- * them in view, each pressed or picked by its number key ([onChoose]); a choice that ends the adventure early is put
- * to the player first ([onEndHere], [onKeepPlaying]). Once the story has ended, its words, then Play again
- * ([onPlayAgain]) and the way back to the menu ([onMenu]). The party's sheets open in a drawer, when there are any.
+ * them in view, each pressed or picked by its number key; a choice that ends the adventure early is put to the player
+ * first. Once the story has ended, its words, then Play again and the way back to the menu ([onMenu]). The party's
+ * sheets open in a drawer, when there are any; while the story goes on the run is saved by Save or Ctrl+S (⌘S on a
+ * Mac), what came of it said under the title, and started again by Restart, asked first; the questions of leaving and
+ * of starting again are asked over the page when the screen has them open. What the player does is sent up to
+ * [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
  * the player has not seen.
@@ -55,30 +62,26 @@ import com.yonatankarp.reroll.ui.look.Sizes
 fun Play(
     screen: PlayScreen,
     width: WidthClass,
-    onChoose: (ChoiceGroup.Choice) -> Unit,
-    onEndHere: () -> Unit,
-    onKeepPlaying: () -> Unit,
-    onPlayAgain: () -> Unit,
+    intents: PlayIntents,
     onMenu: () -> Unit,
 ) {
-    val page = when (val run = screen.run) {
-        PlayScreen.Run.Opening, PlayScreen.Run.Refused -> null
-        is PlayScreen.Run.Playing -> run.page
-    }
-    var party by remember { mutableStateOf(false) }
+    val page = screen.page
     val turn = turnOf(page)
-    val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) onChoose(it) }
+    val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) intents.choose(it) }
     // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
     // its putting away, starts the keys afresh.
-    val numbers = remember(screen.asking) { NumberKeys() }
+    val numbers = remember(screen.open) { NumberKeys() }
     val keys = Modifier.onPreviewKeyEvent { event ->
+        if (event.savesTheRun()) {
+            intents.save()
+            return@onPreviewKeyEvent true
+        }
         val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
-        // The party's drawer leaves the page in view and may leave it the keyboard, but nothing is picked behind it.
-        if (choice != null && !party) pick(choice)
+        choice?.let(pick)
         choice != null
     }
     val leaf: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, Modifier.turnedBy(turn), pick, onPlayAgain, onMenu, onParty = { party = true })
+        Leaf(screen, page, width, Modifier.turnedBy(turn), pick, intents, onMenu)
     }
     Box(Modifier.fillMaxSize().then(keys).holdsTheKeyboard(page), contentAlignment = Alignment.TopCenter) {
         when (width) {
@@ -103,38 +106,75 @@ fun Play(
             }
         }
     }
-    if (party && page != null) PartyDrawer(page.party, width, onClose = { party = false })
-    screen.asking?.let { choice ->
-        Confirmation(
-            "End the adventure here? “${choice.label}” ends this adventure. Other choices carry the story on.",
-            keep = "Keep playing", leave = "End the adventure here", onKeep = onKeepPlaying, onLeave = onEndHere,
+    when (val open = screen.open) {
+        null -> Unit
+        PlayScreen.Open.Party -> if (page != null) PartyDrawer(page.party, width, onClose = intents::close)
+        PlayScreen.Open.Leaving -> Confirmation(
+            "Leave this adventure? Where it stands isn't saved, so it can't be taken up again from here.",
+            keep = "Keep playing", leave = "Leave the adventure", onKeep = intents::close, onLeave = onMenu,
+        )
+        PlayScreen.Open.Restarting -> Confirmation(
+            "Start this adventure again from the beginning? This run stays only as far as it was last saved.",
+            keep = "Keep playing", leave = "Start again", onKeep = intents::close, onLeave = intents::startAgain,
+        )
+        is PlayScreen.Open.EndingEarly -> Confirmation(
+            "End the adventure here? “${open.choice.label}” ends this adventure. Other choices carry the story on.",
+            keep = "Keep playing", leave = "End the adventure here", onKeep = intents::close, onLeave = intents::endHere,
         )
     }
 }
 
 /**
- * The page the story is read on: the adventure's title, the party's button when there is a party, the lines told,
- * then, kept in view below them, the refusal of the last answer and the choices, or how the story ended, these coming
- * in as [turning] has them.
+ * The page the story is read on: the adventure's title with the page's buttons beside it, or under it on a phone,
+ * what came of the last save, the lines told, then, kept in view below them, the refusal of the last answer and the
+ * choices, or how the story ended, these coming in as [turning] has them.
  */
 @Composable
 private fun ColumnScope.Leaf(
     screen: PlayScreen,
     page: Page?,
+    width: WidthClass,
     turning: Modifier,
     onChoose: (ChoiceGroup.Choice) -> Unit,
-    onPlayAgain: () -> Unit,
+    intents: PlayIntents,
     onMenu: () -> Unit,
-    onParty: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Heading(screen.adventure.title, Modifier.weight(1f))
-        if (page != null && page.party.isNotEmpty()) BookButton("Party", onParty, description = "The party's sheets")
+    val buttons: @Composable () -> Unit = {
+        if (page != null && page.party.isNotEmpty()) BookButton("Party", intents::openParty, description = "The party's sheets")
+        if (screen.underWay) {
+            BookButton("Save", intents::save, description = "Save the game")
+            BookButton("Restart", intents::restart, description = "Start the adventure again")
+        }
     }
-    when (screen.run) {
+    when (width) {
+        WidthClass.Phone -> {
+            Heading(screen.adventure.title)
+            Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
+        }
+        WidthClass.Tablet, WidthClass.Desktop -> Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Sizes.near),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Heading(screen.adventure.title, Modifier.weight(1f))
+            buttons()
+        }
+    }
+    screen.note?.let { note ->
+        val said = when (note) {
+            PlayScreen.Note.Saved -> "✓ Saved"
+            is PlayScreen.Note.NotSaved -> "Not saved: ${note.why}"
+        }
+        Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
+    }
+    when (val run = screen.run) {
         PlayScreen.Run.Opening -> Unit
         PlayScreen.Run.Refused -> {
             Text("This adventure can't be played: something in its files is wrong.", style = MaterialTheme.typography.bodyLarge)
+            BookButton("Back to the menu", onMenu)
+        }
+        is PlayScreen.Run.Unloaded -> {
+            Text(run.why, style = MaterialTheme.typography.bodyLarge)
             BookButton("Back to the menu", onMenu)
         }
         is PlayScreen.Run.Playing -> if (page != null) {
@@ -150,7 +190,7 @@ private fun ColumnScope.Leaf(
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                         when (val closing = page.closing) {
                             null -> ChoiceList(page.choices, page.endsEarly, onChoose)
-                            else -> Ending(closing, onPlayAgain, onMenu)
+                            else -> Ending(closing, intents::playAgain, onMenu)
                         }
                     }
                 },
@@ -215,3 +255,6 @@ private val WidthClass.banner: Dp
 
 /** The most of the page the choices take before they scroll, leaving the rest to the scene. */
 private const val CHOICES_SHARE = 0.6f
+
+/** Whether this is Ctrl+S, or ⌘S on a Mac, pressed: the keys that save the run. */
+private fun KeyEvent.savesTheRun(): Boolean = type == KeyEventType.KeyDown && key == Key.S && (isCtrlPressed || isMetaPressed)

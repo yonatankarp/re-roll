@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import com.yonatankarp.reroll.headless.NumberedSeeds
+import java.nio.file.Files
 import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -26,7 +27,7 @@ class PlayedOnTheDesktopTest {
     @Test
     fun `the old road plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk")) }
+        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves")) }
         val expected = true
 
         // When
@@ -39,7 +40,7 @@ class PlayedOnTheDesktopTest {
     @Test
     fun `the house on mere lane plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk")) }
+        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves")) }
         val expected = true
 
         // When

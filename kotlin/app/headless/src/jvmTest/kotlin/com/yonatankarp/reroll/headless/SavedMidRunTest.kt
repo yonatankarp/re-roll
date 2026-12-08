@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
@@ -21,10 +22,12 @@ import com.yonatankarp.reroll.run.turn.Step
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 // A run of the d6 packs, wired as the headless game wires them, saved to a file in the middle, loaded from it and played
 // on, ends in the very session of the run that never stopped.
 class SavedMidRunTest {
+    private val aPlayersCard = SaveCard(SaveCard.Kind.Manual, Instant.parse("2026-12-08T12:00:00Z"), null, null, null, false)
     private val content = theD6Packs()
     private val store = FileSaveStore(Files.createTempDirectory("saves"))
 
@@ -79,7 +82,7 @@ class SavedMidRunTest {
     fun `a goblin ambush whose save offers a cost d6 has none of refuses that answer in d6s words`() {
         // Given
         val sound = startedFrom("bot-4").answered("0").saved().text
-        store.write(SaveName(PluginId.of("goblin-ambush"), "damaged"), SavedText(sound.replace("\"id\":\"takeTime\"", "\"id\":\"takeTim\"")))
+        store.write(SaveName(PluginId.of("goblin-ambush"), "damaged"), SavedText(sound.replace("\"id\":\"takeTime\"", "\"id\":\"takeTim\"")), aPlayersCard)
         val expected: Step.Refused = Step.Refused.Unplayable("Not a cost: takeTim")
 
         // When

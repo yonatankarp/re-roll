@@ -37,6 +37,12 @@ const val CANNOT_BE_PLAYED = "This adventure can't be played: something in its f
 /** The game screen's button that opens the party's sheets, and the drawer's own title. */
 const val PARTY = "Party"
 
+/** The game screen's button that saves the run. */
+const val SAVE = "Save"
+
+/** The game screen's button that asks whether to start the adventure again. */
+const val RESTART = "Restart"
+
 /** The ending's button that starts the adventure again. */
 const val PLAY_AGAIN = "Play again"
 
@@ -51,3 +57,18 @@ const val END_HERE = "End the adventure here"
 
 /** The answer that leaves a run under way for the shelf. */
 const val LEAVE = "Leave the adventure"
+
+/** The question's answer that starts the adventure again. */
+const val START_AGAIN = "Start again"
+
+/** The shelf's button that takes up the newest save that plays on. */
+const val CONTINUE = "Continue"
+
+/** The title of the saved games. */
+const val LOAD_A_GAME = "Load a game"
+
+/** The saves' question's answer that throws a save away, and each save's button that asks it. */
+const val DELETE = "Delete"
+
+/** The saves' question's answer that keeps the save. */
+const val KEEP_IT = "Keep it"

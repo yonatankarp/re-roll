@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
 import com.yonatankarp.reroll.application.fixtures.RefusingChest
 import com.yonatankarp.reroll.application.fixtures.SHORE
 import com.yonatankarp.reroll.application.fixtures.Shelf
+import com.yonatankarp.reroll.application.fixtures.aPlayersCard
 import com.yonatankarp.reroll.application.fixtures.aSceneScreen
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.refusal
@@ -128,7 +129,7 @@ class LoadRunRefusedTest {
     @Test
     fun `text its format cannot read is refused as unreadable for what the format found`() {
         // Given
-        keeping.chest.write(kept, SavedText("scribbles"))
+        keeping.chest.write(kept, SavedText("scribbles"), aPlayersCard())
         val expected = listOf(Loaded.Finding.Unreadable(SaveFlaw.Malformed("scribbles")))
 
         // When

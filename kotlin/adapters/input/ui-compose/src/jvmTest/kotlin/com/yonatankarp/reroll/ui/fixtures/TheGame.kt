@@ -3,9 +3,10 @@ package com.yonatankarp.reroll.ui.fixtures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
+import com.yonatankarp.reroll.application.port.input.content.RestartRun
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
@@ -13,6 +14,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.table.RunCases
+import kotlinx.datetime.TimeZone
 
 /** The pace a house's rules play at, steady unless chosen: a rule system's setting of three options. */
 val PACE = SystemSetting(
@@ -39,9 +42,21 @@ fun noSettingsFor(vararg adventures: String): SettingsFor =
 fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(gallery)
 
 /**
+ * The use cases of the tests' runs: started through [starts], all on the old road, answered through [answers], kept,
+ * saved, loaded and listed in [chest], started again through [restarts], and their pictures read through [pictures].
+ */
+fun theRuns(
+    starts: StartRun = WatchedStarts(),
+    answers: AnswerDecision = WatchedAnswers(),
+    chest: Chest = Chest(),
+    restarts: RestartRun = WatchedRestarts(),
+    pictures: ReadPicture = theGallery(),
+) = RunCases(starts, chest, answers, chest, chest, restarts, pictures)
+
+/**
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
- * runs started through [starts], all on the old road, and answered through [answers], the window's title sent to
- * [onTitle].
+ * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
+ * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle].
  */
 @Composable
 fun TheGame(
@@ -50,7 +65,9 @@ fun TheGame(
     pictures: ReadPicture = theGallery(),
     starts: StartRun = remember { WatchedStarts() },
     answers: AnswerDecision = remember { WatchedAnswers() },
+    chest: Chest = remember { Chest() },
+    restarts: RestartRun = remember { WatchedRestarts() },
     onTitle: (String?) -> Unit = {},
 ) {
-    ReRoll(listing, settings, pictures, starts, answers, onTitle)
+    ReRoll(listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC, onTitle)
 }

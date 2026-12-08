@@ -66,6 +66,8 @@ classDiagram
         +readingRoom: TextUnit
         +ring: Dp
         +rule: Dp
+        +sceneHeight: Dp
+        +sceneWidth: Dp
         +sheetFoot: Dp
         +tabletBanner: Dp
         +thumbHeight: Dp
