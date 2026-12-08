@@ -5518,9 +5518,15 @@ the view never shows it".
   3. Warlock: the old game asks an Eldritch Invocation (`option`) before the cantrips; not played here. Pact Magic's
      spells are not asked here either, as no Spells choice is inferred without slots in the table. Owed, with 2.
 - Smart parity, 200 runs from `bot-0` with the old list of 18 drawing the character (the test-only driver of D30c):
-  Story 106, Normal 105 (104 before: `bot-150`'s level-2 pick now matches), Hard 106 match step for step, every one
-  ending at the village. Every run with a fight still differs (gaps 2 and 3 of D30c, and companions here that learned
-  spells they don't cast). The real bot's three matching Normal seeds are unchanged, as the character draw is.
+  Story 106, Normal 105 (104 before), Hard 106 match step for step. Of those, the first with fights match now: Story
+  `bot-150` and `bot-172`, Normal `bot-150` (its level-2 pick, Command, now offered), Hard `bot-20` and `bot-172`, each
+  ending on the safe road; the rest end at the village. Every other run with a fight still differs (D30c's gaps 2 and
+  3, and companions here that learned spells they don't cast). The real bot's matching Normal seeds are inferred
+  unchanged at three, not measured: its character draw is unchanged and `SmartBotParityTest` still passes.
+- The pregens' offers on the shipped content equal the old game's unfiltered ones: the cleric's and the wizard's level-2
+  spells, every id in order (`ShippedLevelOffersTest` locks the cleric's). A pregen still keeps only the spells the
+  rules cast (the wizard pregen's Light is dropped), so a later cantrip pick would offer Light again; owed with the
+  pregens' unplayed picks.
 - Defeats, 200 smart runs from `bot-0` (`dndBot`, `d30d/kt-bot-report.out`): Story 0, Normal 2 (1%), Hard 10 (5%),
   against the old 0, 1, 1; all inside the old bands.
 - Mutation: `d30d/mutate-dnd-d30d.py` (`mutants-d30d-{1,2,3}.out`), 31 and a control against the slice's own tests: 30
