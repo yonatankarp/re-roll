@@ -7,6 +7,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -343,13 +345,13 @@ class PlayTest {
     }
 
     @Test
-    fun `the party's drawer shows each sheet's figures and words`() = inADesktopWindow {
+    fun `the party's drawer shows the player's sheet, its title, the line under it and its words`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Party)) }
-        val expected = listOf("Ash", "Human fighter, level 1", "9 of 12", "Armour class", "Poisoned", "Wren", "7 of 7")
+        val expected = listOf("Ash", "Human fighter, level 1", "Poisoned")
 
         // When
-        val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
+        val actual = expected.filter { onAllNodes(hasText(it) and hasClickAction().not()).fetchSemanticsNodes().size == 1 }
 
         // Then
         assertEquals(expected, actual)

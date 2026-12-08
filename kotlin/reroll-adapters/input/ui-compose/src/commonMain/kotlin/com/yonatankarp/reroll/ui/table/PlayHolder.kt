@@ -11,6 +11,8 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.audio.Accompanist
@@ -38,7 +40,8 @@ import kotlin.time.Clock
  * not asked, so a double press answers once; but a save, or a start again the player was asked about, pressed while
  * the game works on an answer waits for it and is done once it is, a later such press taking the place of an earlier
  * one. An autosave that fails is told until a save is kept. The journal's leads count as seen once they are put away,
- * by another tab or by closing the journal, so the clues found since are marked as new. Each session shown is followed
+ * by another tab or by closing the journal, so the clues found since are marked as new. An answer a sheet's row gives
+ * is taken like a choice, from the party's drawer while the page offers it. Each session shown is followed
  * by [accompanist], if the game is heard, told whether the run was just begun, and told when the run is left, as the
  * holder is cleared. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
@@ -150,6 +153,18 @@ class PlayHolder(
 
     override fun close() {
         shown.update { it.leavingLeads().copy(open = null) }
+    }
+
+    override fun showSheet(actor: ActorId) {
+        if (shown.value.open == PlayScreen.Open.Party) shown.update { it.copy(sheet = actor) }
+    }
+
+    // Taken only from the open drawer of the page shown, and only while the decision offers it, so a press meant for
+    // the page before is never given; the drawer stays open over the page the answer brings.
+    override fun giveAnswer(answer: Sheet.Answer) {
+        val screen = shown.value
+        val page = screen.page ?: return
+        if (screen.open == PlayScreen.Open.Party && answer in page.offered) answer(answer.option)
     }
 
     override fun onCleared() {

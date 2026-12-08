@@ -18,6 +18,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.audio.SoundSettings
 import com.yonatankarp.reroll.ui.look.Subheading
 import com.yonatankarp.reroll.ui.look.paper
@@ -31,7 +32,7 @@ import com.yonatankarp.reroll.ui.look.paper
  * ([onTextSize]). The bar's Sound opens the drawer of what the player hears, [sound], each change sent up ([onSound]).
  * On a phone the bar's one Settings button opens a single drawer with the sound at its top, ready to change at once,
  * and About below it, scrolled to. One drawer is open at a time, and none once the window is made a width whose bar
- * has other buttons.
+ * has other buttons. The bar shows the figures of [player]'s sheet while a run with a party is played.
  */
 @Composable
 fun Frame(
@@ -40,6 +41,7 @@ fun Frame(
     onTextSize: (TextSize) -> Unit,
     sound: SoundSettings,
     onSound: (SoundSettings) -> Unit,
+    player: Sheet? = null,
     screens: NavGraphBuilder.(NavController) -> Unit,
 ) {
     val width = WidthClass.current()
@@ -62,6 +64,7 @@ fun Frame(
                 onSound = { open = BarDrawer.Sound },
                 onAbout = { open = BarDrawer.About },
                 onSettings = { open = BarDrawer.Settings },
+                player = player,
             )
             Box(Modifier.fillMaxSize()) {
                 NavHost(navigation, start) { screens(navigation) }

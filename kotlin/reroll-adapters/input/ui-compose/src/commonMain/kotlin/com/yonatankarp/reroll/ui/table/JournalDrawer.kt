@@ -35,13 +35,16 @@ import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.sheet.RollList
 
 /**
  * The journal in a drawer, at the screen's tab: the story told since the run began, each scene in italics in the
- * headings' red and the rule system's words plain, scrolled to the newest line; or the leads found, each secret's clues
+ * headings' red and the rule system's words plain, scrolled to the newest line; the rolls made, the newest answer's
+ * first; or the leads found, each secret's clues
  * on a card of their own, the newest first, a clue found since the leads were last looked at marked New, and the Leads
  * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there, and
- * Ctrl+J (⌘J on a Mac) in it puts it away, and Ctrl+S (⌘S) saves the run as on the page. Its title, Close and tabs stay in place while the story or the leads scroll
+ * Ctrl+J (⌘J on a Mac) in it puts it away, Ctrl+I (⌘I) opens the party's drawer in its place, and Ctrl+S (⌘S) saves
+ * the run as on the page. Its title, Close and tabs stay in place while the story or the leads scroll
  * below them; on a tablet or desktop it opens [top] below the top of the game screen. What the player does is sent up
  * to [intents].
  */
@@ -53,6 +56,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, top: Dp, in
     val keys = Modifier.onPreviewKeyEvent { event ->
         when {
             event.togglesTheJournal() -> intents.toggleJournal()
+            event.togglesTheSheets() -> intents.toggleParty()
             event.savesTheRun() -> intents.save()
             else -> return@onPreviewKeyEvent false
         }
@@ -81,6 +85,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, top: Dp, in
     Drawer("Journal", width, onClose = intents::close, modifier = keys, top = top, scroll = scroll, head = tabs) {
         when (screen.tab) {
             PlayScreen.JournalTab.Story -> Story(page.story)
+            PlayScreen.JournalTab.Rolls -> RollList(page.rolls)
             PlayScreen.JournalTab.Leads -> Leads(page.leads, screen::isNew)
         }
         // The story opens at its newest line, and stays there as the drawer finds its height.
