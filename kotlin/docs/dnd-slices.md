@@ -194,14 +194,14 @@ uniqueness is by construction.
 
 ## 3. Slices
 
-Module `kotlin/plugins/dnd` (target layout), package root `com.yonatankarp.reroll.dnd`, sub-packages by concept
+Module `kotlin/reroll-plugins/dnd` (target layout), package root `com.yonatankarp.reroll.dnd`, sub-packages by concept
 (`ability`, `dice`, `damage`, `grid`, `content`, `character`, `creature`, `state`, `combat`, `system`). One concept
 per file. No dependency but `kernel`.
 
 Rules that hold for every slice (not repeated below):
 - **Per-slice loop** as the engine track: oracle script first (`scratchpad/oracle-dnd-<n>.ts`, run with Node 26
   against the worktree's TS source, output kept as `oracle-dnd-<n>.out`), then types and tests, `./gradlew
-  :plugins:dnd:check`, mutation pass, validator.
+  :reroll-plugins:dnd:check`, mutation pass, validator.
 - **Content in tests** is hand-built Kotlin fixtures in `commonTest` (`Srd.kt`: the goblin warrior, the four
   pregens' class levels, a longsword…), numbers transcribed from shipped `plugins/rules/srd52` YAML (CC-BY, shipped).
   The oracle loads the same entries through TS `loadAdventure("goblin-ambush")`. No YAML is read by D&D tests.
@@ -6280,7 +6280,7 @@ ships with the Kotlin game.
 ### What was reworked
 
 How a rework is checked: before it, mutants are planted in the main file the tests cover, one at a time in a clone,
-`:plugins:dnd:jvmTest` each, and what kills each is read from the JUnit XML; after it, the same mutants are run again.
+`:reroll-plugins:dnd:jvmTest` each, and what kills each is read from the JUnit XML; after it, the same mutants are run again.
 A mutant killed before and alive after would mean a scenario is missing. None was.
 
 | File before | Lines, tests before | Files after | Lines, tests after | Mutants killed before | after |

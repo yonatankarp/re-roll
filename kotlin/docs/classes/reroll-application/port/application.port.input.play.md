@@ -1,0 +1,160 @@
+# `application.port.input.play`
+
+The classes of `com.yonatankarp.reroll.application.port.input.play`, in `reroll-application/port`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `AnswerDecision` {
+        <<interface>>
+        +invoke(session: Session, option: Option.Id)* Answered
+    }
+    class `Answered` {
+        <<sealed interface>>
+    }
+    class `Answered.Next` {
+        +session: Session
+    }
+    class `Answered.Refused` {
+        +reason: Step.Refused
+    }
+    class `Loaded` {
+        <<sealed interface>>
+    }
+    class `Loaded.Finding` {
+        <<sealed interface>>
+        +said: String
+    }
+    class `Loaded.Finding.AnotherAdventure` {
+        <<data>>
+        +playing: PluginId
+        +said: String
+        +saved: PluginId
+    }
+    class `Loaded.Finding.Unreadable` {
+        <<data>>
+        +flaw: SaveFlaw
+        +said: String
+    }
+    class `Loaded.Finding.Unresumable` {
+        <<data>>
+        +finding: Resumption.Finding
+        +said: String
+    }
+    class `Loaded.Playing` {
+        +session: Session
+    }
+    class `Loaded.Refused` {
+        +findings: List#lt;Loaded.Finding#gt;
+    }
+    class `ReplayRun` {
+        <<interface>>
+        +invoke(session: Session)* Replayed
+    }
+    class `Replayed` {
+        <<sealed interface>>
+    }
+    class `Replayed.Again` {
+        +session: Session
+    }
+    class `Replayed.Refused` {
+        +reason: Step.Refused
+    }
+    class `SaveFlaw` {
+        <<sealed interface>>
+        +said: String
+    }
+    class `SaveFlaw.AnotherSystem` {
+        <<data>>
+        +reading: PluginId
+        +said: String
+        +saved: String
+    }
+    class `SaveFlaw.Garbled` {
+        <<data object>>
+        +said: String
+    }
+    class `SaveFlaw.Malformed` {
+        <<data>>
+        +at: String
+        +said: String
+    }
+    class `SaveFlaw.NewerFormat` {
+        <<data>>
+        +said: String
+        +version: String
+    }
+    class `SaveFlaw.UnknownFormat` {
+        <<data>>
+        +said: String
+        +version: String
+    }
+    class `SaveFlaw.UnknownKind` {
+        <<data>>
+        +at: String
+        +kind: String
+        +said: String
+    }
+    class `SavedText` {
+        <<value>>
+        +text: String
+    }
+    class `Session` {
+        <<interface>>
+        +adventure: PluginId
+        +answer(option: Option.Id)* Answered
+        +choices: List#lt;ChoiceGroup#gt;
+        +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
+        +inputs: List#lt;Input#gt;
+        +leads: List#lt;Lead#gt;
+        +lines: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
+        +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
+        +playerDied: Boolean
+        +replayed()* Replayed
+        +saved()* SavedText
+        +scene: String?
+        +sceneTitle: String?
+        +scenes: List#lt;Scene.Id#gt;
+        +seed: Seed
+        +standsIn: Scene.Id?
+        +story: List#lt;Line#gt;
+        +suggested(dice: Dice)* Option.Id?
+        +told: List#lt;String#gt;
+        +visited: Set#lt;Scene.Id#gt;
+    }
+    class `SuggestAnswer` {
+        <<interface>>
+        +invoke(session: Session, dice: Dice)* Option.Id?
+    }
+    class `Table` {
+        <<interface>>
+        +load(text: SavedText)* Loaded
+        +settings: List#lt;SystemSetting#gt;
+        +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
+    }
+    `Answered` <|.. `Answered.Next`
+    `Answered` <|.. `Answered.Refused`
+    `Loaded.Finding` <|.. `Loaded.Finding.AnotherAdventure`
+    `Loaded.Finding` <|.. `Loaded.Finding.Unreadable`
+    `Loaded.Finding` <|.. `Loaded.Finding.Unresumable`
+    `Loaded` <|.. `Loaded.Playing`
+    `Loaded` <|.. `Loaded.Refused`
+    `Replayed` <|.. `Replayed.Again`
+    `Replayed` <|.. `Replayed.Refused`
+    `SaveFlaw` <|.. `SaveFlaw.AnotherSystem`
+    `SaveFlaw` <|.. `SaveFlaw.Garbled`
+    `SaveFlaw` <|.. `SaveFlaw.Malformed`
+    `SaveFlaw` <|.. `SaveFlaw.NewerFormat`
+    `SaveFlaw` <|.. `SaveFlaw.UnknownFormat`
+    `SaveFlaw` <|.. `SaveFlaw.UnknownKind`
+    `Answered.Next` --> `Session` : session
+    `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
+    `Loaded.Playing` --> `Session` : session
+    `Loaded.Refused` --> `Loaded.Finding` : findings
+    `Replayed.Again` --> `Session` : session
+```

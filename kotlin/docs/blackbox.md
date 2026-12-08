@@ -7,7 +7,7 @@ deleted (#240) they stay as the Kotlin game's regression suite.
 
 This file is the contract. Nothing here is bound to the old shell's formatting: the old game's screens are mapped
 into the contract by its recorder, and the Kotlin game speaks the contract through a driving adapter of its own,
-`BlackBox` in `adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39).
+`BlackBox` in `reroll-adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39).
 
 ## 1. The contract
 
@@ -39,7 +39,7 @@ code differed from that commit; goldens are committed only without `+dirty`.
 
 | Pack | Content | System |
 |---|---|---|
-| `d6` | `tests/fixtures` (the d6 fixture packs) | the test system d6 |
+| `d6` | `kotlin/testing/d6` (the d6 fixture packs) | the test system d6 |
 | `dnd` | `plugins` (the shipped adventures and the SRD) | D&D 5.5e |
 | `books` | `plugins` and `books`, recorded only into the private books repository (section 6) | D&D 5.5e |
 
@@ -128,13 +128,13 @@ What the player can observe after the command, in two parts:
 
 ## 2. How a case is run
 
-The Kotlin runner, `BlackBoxCorpusTest` in `app/headless`'s tests (engine slice 31, `engine-slices.md` section 39;
-`./gradlew :app:headless:jvmTest`), reads the corpus and plays the cases it lists, by their names and milestones. It
+The Kotlin runner, `BlackBoxCorpusTest` in `reroll-app/headless`'s tests (engine slice 31, `engine-slices.md` section 39;
+`./gradlew :reroll-app:headless:jvmTest`), reads the corpus and plays the cases it lists, by their names and milestones. It
 refuses a corpus or a case written under another contract than `blackbox/1`, a case file that names another pack,
 adventure, name or milestone than the corpus does, and a case file the corpus does not list. For each case file, it:
 
-1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
-   until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).
+1. Opens a fresh game with an empty save store, the case's pack as its only content (`kotlin/testing/d6` for `d6`,
+   the Kotlin side's own copy of the packs since #244, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
    back to the screen of section 1.3. A command the adapter cannot play yet (`saves`, `delete`) is played as owed,
    never as a screen, so a case that holds one cannot pass by accident.

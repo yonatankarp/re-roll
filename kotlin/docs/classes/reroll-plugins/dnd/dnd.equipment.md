@@ -1,0 +1,128 @@
+# `dnd.equipment`
+
+The classes of `com.yonatankarp.reroll.dnd.equipment`, in `reroll-plugins/dnd`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Armor` {
+        +armorClass(dexterityModifier: Int) Int
+        +hampersStealth: Boolean
+        +slows(strength: Ability.Score) Boolean
+        +type: Armor.Type
+    }
+    class `Armor.Dexterity` {
+        <<sealed interface>>
+        +allowed(modifier: Int)* Int
+    }
+    class `Armor.Dexterity.Added` {
+        <<object>>
+        +allowed(modifier: Int) Int
+    }
+    class `Armor.Dexterity.AddedUpTo` {
+        +allowed(modifier: Int) Int
+    }
+    class `Armor.Dexterity.Ignored` {
+        <<object>>
+        +allowed(modifier: Int) Int
+    }
+    class `Armor.Type` {
+        <<enum>>
+        Light
+        Medium
+        Heavy
+    }
+    class `ArmorTraining` {
+        +covers(armor: Armor) Boolean
+        +plus(other: ArmorTraining) ArmorTraining
+        +shields: Boolean
+    }
+    class `Item` {
+        +cost: Coins?
+        +healing: Amount?
+        +name: String
+        +resale: Coins?
+    }
+    class `Shield` {
+        +bonus: Int
+    }
+    class `Weapon` {
+        +abilityFor(abilities: AbilityScores) Ability
+        +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
+        +averageDamage: Double
+        +category: Weapon.Category
+        +mastery: Weapon.Mastery?
+        +properties: Set#lt;Weapon.Property#gt;
+        +thrown(abilities: AbilityScores, proficient: Boolean) Weapon.Attack?
+        +unarmedStrike(abilities: AbilityScores)$ Weapon.Attack
+    }
+    class `Weapon.Attack` {
+        +ability: Ability
+        +damage: Damage
+        +normalRange: Int?
+        +proficient: Boolean
+        +range: Int
+    }
+    class `Weapon.BaseDamage` {
+        <<sealed interface>>
+        +average: Double
+        +dealt(ability: Ability, larger: Boolean)* Damage
+    }
+    class `Weapon.BaseDamage.Flat` {
+        +average: Double
+        +dealt(ability: Ability, larger: Boolean) Damage
+    }
+    class `Weapon.BaseDamage.Rolled` {
+        +average: Double
+        +dealt(ability: Ability, larger: Boolean) Damage
+    }
+    class `Weapon.Category` {
+        <<enum>>
+        Simple
+        Martial
+    }
+    class `Weapon.Mastery` {
+        <<enum>>
+        Cleave
+        Graze
+        Nick
+        Push
+        Sap
+        Slow
+        Topple
+        Vex
+    }
+    class `Weapon.Property` {
+        <<enum>>
+        Ammunition
+        Finesse
+        Light
+        Reach
+        Thrown
+        TwoHanded
+        Versatile
+    }
+    class `Weapon.Range` {
+        +disadvantagePast: Int?
+        +long: Int
+    }
+    class `WeaponTraining` {
+        +covers(weapon: Weapon) Boolean
+    }
+    `Armor.Dexterity` <|.. `Armor.Dexterity.AddedUpTo`
+    `Armor.Dexterity` <|.. `Armor.Dexterity.Added`
+    `Armor.Dexterity` <|.. `Armor.Dexterity.Ignored`
+    `Weapon.BaseDamage` <|.. `Weapon.BaseDamage.Flat`
+    `Weapon.BaseDamage` <|.. `Weapon.BaseDamage.Rolled`
+    `ArmorTraining` --> `Armor.Type` : types
+    `Armor` *-- `Armor.Dexterity` : dexterity
+    `Armor` *-- `Armor.Type` : type
+    `WeaponTraining` --> `Weapon.Category` : categories
+    `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
+    `Weapon` *-- `Weapon.BaseDamage` : baseDamage
+    `Weapon` *-- `Weapon.Category` : category
+    `Weapon` *-- `Weapon.Mastery` : mastery
+    `Weapon` *-- `Weapon.Property` : properties
+    `Weapon` *-- `Weapon.Range` : range
+```

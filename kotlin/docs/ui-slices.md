@@ -1156,7 +1156,7 @@ retakes them):
 
 Built on `claude/kotlin-rewrite` as U2a: the engine side (`f16fd15`, `engine-slices.md` section 44), the game screen
 and `app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
-built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :app:desktop:run`.
+built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :reroll-app:desktop:run`.
 
 **The engine side** (section 44). `Session.endsEarly` (the choices that surely end the adventure while another
 carries it on), `Session.ending` (the title of the ending come to) and `Session.picture` (the scene's painting); the
@@ -1201,7 +1201,7 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
 
 **`app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
-over the d6 packs in `tests/fixtures` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
+over the d6 packs in `kotlin/testing/d6` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
 `FilePictureSource` over the same folder, and `RandomSeeds` (the first eight characters of a random UUID, a seed a
 player can read out). Its test plays both d6 adventures from the shelf to their end through that wiring, each answer
 the first choice offered, and keeps pictures of the start, the next page and the end when given a folder
@@ -1662,12 +1662,12 @@ under its open-source licence, with the "Packaged with Conveyor" line and the te
 and an RPM on Linux, named Re-roll with the old app's icon (`app/desktop/icons/`, copied from the Tauri app so the
 Kotlin tree stands alone), its bundle id `app.re-roll.desktop`, description, copyright and licence. Each bundles the
 toolchain's JDK 21 runtime, cut to the modules the game needs (with `java.net.http` and `jdk.crypto.ec` for the update
-check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `tests/fixtures/rules` and
-`tests/fixtures/adventures`, copied as Compose's resources (`packs`), which `main` reads from
-`compose.application.resources.dir`, as `./gradlew :app:desktop:run` now does too. Nothing else of the repository is
+check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `kotlin/testing/d6/rules` and
+`kotlin/testing/d6/adventures`, copied as Compose's resources (`packs`) under the same folders, which `main` reads from
+`compose.application.resources.dir`, as `./gradlew :reroll-app:desktop:run` now does too. Nothing else of the repository is
 bundled. The MSI keeps one upgrade id, so a new one replaces the copy installed, and installs for the player alone, so
 neither installing nor updating asks for an administrator. None is signed by Apple or Microsoft (decision 14); the
-release notes say how to open each. This Mac's DMG, `./gradlew :app:desktop:packageDmg`, is 67.6 MB (the app inside,
+release notes say how to open each. This Mac's DMG, `./gradlew :reroll-app:desktop:packageDmg`, is 67.6 MB (the app inside,
 126 MB).
 
 - **Owner decision taken by U6, marked:** the Kotlin game's version starts at **1.0.0**, kept in
@@ -1779,7 +1779,7 @@ Owed, with why:
    - `gh secret set RE_ROLL_UPDATE_KEY --env release --repo yonatankarp/re-roll < re-roll-update-key.pem`;
    - then delete the repository-level one: `gh secret delete RE_ROLL_UPDATE_KEY --repo yonatankarp/re-roll`.
 3. Done: the public half (`openssl pkey -pubout -outform DER | base64`) is `RELEASE_KEY` in
-   `kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
+   `kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
    parses as an Ed25519 key, and `publish` refuses a key whose public half differs.
 4. Each release: set `reroll.version` in `kotlin/gradle.properties`, merge to `main`, push the tag
    `kotlin-v<that version>`, check the draft release, and publish it, marked latest.

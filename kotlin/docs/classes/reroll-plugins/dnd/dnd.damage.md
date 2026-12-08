@@ -1,0 +1,51 @@
+# `dnd.damage`
+
+The classes of `com.yonatankarp.reroll.dnd.damage`, in `reroll-plugins/dnd`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Damage` {
+        +amount: Amount
+        +type: DamageType
+    }
+    class `DamageResponse` {
+        +None: DamageResponse$
+        +resisting(types: Set#lt;DamageType#gt;) DamageResponse
+        +resistingAll() DamageResponse
+        +taken(amount: Int, type: DamageType) DamageTaken
+        ~takenOnAverage(amount: Double, type: DamageType) Double
+    }
+    class `DamageTaken` {
+        <<sealed interface>>
+    }
+    class `DamageTaken.Healed` {
+        <<data>>
+        +amount: Int
+    }
+    class `DamageTaken.Hurt` {
+        <<data>>
+        +amount: Int
+    }
+    class `DamageType` {
+        <<enum>>
+        Acid
+        Bludgeoning
+        Cold
+        Fire
+        Force
+        Lightning
+        Necrotic
+        Piercing
+        Poison
+        Psychic
+        Radiant
+        Slashing
+        Thunder
+    }
+    `DamageTaken` <|.. `DamageTaken.Healed`
+    `DamageTaken` <|.. `DamageTaken.Hurt`
+    `DamageResponse` --> `DamageType` : absorbs, immunities, resistances, vulnerabilities
+    `Damage` --> `DamageType` : type
+```

@@ -86,7 +86,7 @@ jobs:
         if: failure()
         with:
           name: ui-screenshots
-          path: kotlin/adapters/input/ui-compose/build/outputs/roborazzi/
+          path: kotlin/reroll-adapters/input/ui-compose/build/outputs/roborazzi/
           if-no-files-found: ignore
           retention-days: 14
 

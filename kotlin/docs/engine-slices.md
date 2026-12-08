@@ -2647,7 +2647,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 - **Acceptance test: the d6 black-box corpus** (`kotlin/docs/blackbox.md`): every case under
   `kotlin/testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
   core screens and refusals. Needs the adapter and the runner (14.4), so slices 22 to 27 first.
-- The fixture packs are read from the repository's `tests/fixtures` (open question 4).
+- The fixture packs are read from `kotlin/testing/d6`, the Kotlin side's own copy (open question 4, settled by #244).
 - `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
 
 ### 14.4 Where each owed note went
@@ -2908,7 +2908,9 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    fake's own handler tests the fake.
 4. **Where the Kotlin tests read the d6 fixture packs from.** `kotlin/` is meant to be self-contained, but the
    oracle runs the TS over `tests/fixtures`. *Recommendation:* read `../tests/fixtures` until the TS is deleted, then
-   move the packs under `kotlin/testing/`; two copies would drift.
+   move the packs under `kotlin/testing/`; two copies would drift. *Settled* (#244, the owner, 2026-12-08): the
+   packs are copied byte for byte to `kotlin/testing/d6`, which every Kotlin test, the harness and the desktop game read,
+   so either implementation can be deleted without touching the other; the TypeScript keeps its own copy until it goes.
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
    the other way is a Compose UI generic in eight types, or a cast.
@@ -4544,7 +4546,7 @@ Kernel 75, story 113 (was 112), d6 19.
 ### Mutation pass
 
 One mutant at a time in the worktree, the file restored after its build, one build at a time, `gtimeout 10m` each,
-`:domain:story:jvmTest` (nothing outside the story reads it). Lists `slice14/lists14.py`, runner `mut14.py`;
+`:reroll-domain:story:jvmTest` (nothing outside the story reads it). Lists `slice14/lists14.py`, runner `mut14.py`;
 verdicts, each with the tests that kill it as the JUnit XML names them, in `mut14-own.out` and `mut14-carried.out`
 (the first pass of the latter kept as `mut14-carried.first.out`), each build's output under `builds/`.
 
@@ -4839,7 +4841,7 @@ Fixtures: `Caravan.kt` (135 lines: the caravan, its three variants and their opt
 ### Mutation pass
 
 One mutant at a time in the worktree, the file restored after its build, one build at a time, `gtimeout 10m` each,
-`:domain:story:jvmTest` (and `:testing:system-d6:jvmTest` for the own list). Runner `slice15/mut.py`; lists
+`:reroll-domain:story:jvmTest` (and `:testing:system-d6:jvmTest` for the own list). Runner `slice15/mut.py`; lists
 `job2/own.py` and `job2/carried.py`; verdicts, each with the tests that kill it as the JUnit XML names them, in
 `job2/own.out`, `job2/carried.out` and `job2/carried-survivors.out` (earlier passes kept as `own.first.out` and
 `own.second.out`). The validator round of slice 14 is `job1/list.json` and `job1/mut.out`: 11 of 11 killed.
@@ -5092,7 +5094,7 @@ The five story files the audit left were reworked one commit each, in the audit'
 The planted defects, for all five: every list the slices and their validators recorded (slices 7 to 15 and
 validators 8, 10, 11, 14 and 15) was carried to the source as it stands, 1,850 mutants that still apply as spelt
 once doubles are dropped, 1,095 of them of the story's `adventure` and `frame` packages. Each is run one at a time
-in a clone at the commit before these reworks (`:domain:story:jvmTest`, the killing tests read from the JUnit XML).
+in a clone at the commit before these reworks (`:reroll-domain:story:jvmTest`, the killing tests read from the JUnit XML).
 A mutant that a test no rework touched kills is killed still, so the ones run again are those killed before only by
 tests of the five files, each one at a time in a second clone on the tree with all five reworked. Lists, runner
 and verdicts are in the session's scratchpad under `rework2/` (`collect.py`, `run.py`, `before.jsonl`,
@@ -5643,7 +5645,7 @@ and up to three frames, so a list reversed, cut short, rotated or deduplicated i
 ### Mutation pass
 
 One mutant at a time in a copy of `kotlin/` (`slice17/clone`), never in the worktree, one build at a time,
-`nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest` and the modules below as each entry says. Runner `slice17/mut.py`;
+`nice -n 15 gtimeout 10m` each, `:reroll-domain:run:jvmTest` and the modules below as each entry says. Runner `slice17/mut.py`;
 lists `muts17.json` (own), `carried16.json` (slice 16's two lists); verdicts with every killing test as the JUnit XML
 names it in `muts17.out`, `rerun17.out` and `carried16.out`.
 
@@ -5894,7 +5896,7 @@ haunted house by hand (`Casino.kt`, `GoblinAmbush.kt`, `HauntedHouse.kt`), the c
 ### Mutation pass
 
 One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice18/clone`, `clone2`), never in the
-worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut.py`, `mut2.py`; list `muts.py`
+worktree, `nice -n 15 gtimeout 10m` each, `:reroll-domain:run:jvmTest`. Runner `mut.py`, `mut2.py`; list `muts.py`
 (`muts18.json`, split `muts18a.json`, `muts18b.json`); verdicts with every killing test in `muts18a.out`,
 `muts18b.out`, `rerun18.out` and `twice18.out`.
 
@@ -6128,7 +6130,7 @@ Changed: every answered trace of `SettleGoblinAmbushTest`, `SettleHauntedHouseTe
 ### Mutation pass
 
 One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice19/clone`, `clone2`), never in the
-worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut19.py` (slice 18's, with a second
+worktree, `nice -n 15 gtimeout 10m` each, `:reroll-domain:run:jvmTest`. Runner `mut19.py` (slice 18's, with a second
 replacement where a mutant needs one); list `muts.py` (`muts19.json`); verdicts with every killing test in
 `muts19.out` and `fix19.out`.
 
@@ -6340,7 +6342,7 @@ Fixtures: `Skirmish.kt` (`Bout`, `Fought`, `Move`, `Cue`, `turnOf`, `reactionOf`
 ### Mutation pass
 
 One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice20/clone`, `clone2`), never in the
-worktree, `nice -n 15 gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut20.py` (slice 19's, taking several
+worktree, `nice -n 15 gtimeout 10m` each, `:reroll-domain:run:jvmTest`. Runner `mut20.py` (slice 19's, taking several
 replacements a mutant); list `muts20.py` (`muts20.json`); verdicts with every killing test in `muts20.out` and
 `round.out`.
 
@@ -6575,7 +6577,7 @@ end (nine points); mid-attack, with the player's blow to meet; after the routed 
 ### Mutation pass
 
 One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice21/clone`), never in the worktree, `nice -n 15
-gtimeout 10m` each, `:domain:run:jvmTest`. Runner `mut.py` (slice 20's); list `muts21.json`; verdicts with every
+gtimeout 10m` each, `:reroll-domain:run:jvmTest`. Runner `mut.py` (slice 20's); list `muts21.json`; verdicts with every
 killing test in `muts21.out`.
 
 **Own: 56 mutants, 55 killed, 1 equivalent.**
@@ -6866,7 +6868,7 @@ Fixtures: `Lighthouse.kt`, `Parlour.kt` and `HouseRules.kt` (the oracle's advent
 ### Mutation pass
 
 One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice22/clone`), never in the worktree, `nice -n 15
-gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the refusal's words). Runner `mut.py`
+gtimeout 10m` each, `:application:jvmTest` (and `:reroll-domain:run:jvmTest` for the refusal's words). Runner `mut.py`
 (slice 20's, reading `application`'s results too); list `muts22.json`; verdicts with every killing test in
 `muts22.out`, the reruns in `rerun22.out`.
 
@@ -6930,7 +6932,7 @@ them. Built after slice 23, on top of its commit.
    the oracle's `echoes` (the validator's `echo` with a text for a later visit, so a text read before its entry is
    folded differs). Expected values from `slice22v/oracle-told.ts` (output `oracle-told.out`: the old engine tells the
    hall twice for the validator's `echo` and the echoing text twice for `echoes`) and the haunted house's `save-load`
-   golden for the cellar door. The validator's 18 mutants, run against `:domain:run:jvmTest` alone (`slice22v/`,
+   golden for the cellar door. The validator's 18 mutants, run against `:reroll-domain:run:jvmTest` alone (`slice22v/`,
    `muts22v.out`, `rerun22v.out`): all killed, `.distinct()` by `waiting in the hall the first time tells of it
    echoing twice`, and the reversal by the cellar door's test, added for it.
 2. **`architecture.md` 3.6**: `run.log`'s row imports `kernel.actor` (`resume`'s check of whose decision waits), and
@@ -7147,7 +7149,7 @@ be refused for what it is, not as unreadable. `SessionEqualityTest` and `ReplayR
 ### Mutation pass
 
 One mutant at a time in a copy of `kotlin/` under the scratchpad (`slice23/clone`), never in the worktree, `nice -n 15
-gtimeout 10m` each, `:application:jvmTest` (and `:domain:run:jvmTest` for the domain's). Runner `mut.py` (slice
+gtimeout 10m` each, `:application:jvmTest` (and `:reroll-domain:run:jvmTest` for the domain's). Runner `mut.py` (slice
 22's); list `muts23.json`; verdicts with every killing test in `muts23.out`, the rerun in `rerun23.out`.
 
 **64 mutants (60 of main code, 4 of the format fake), 64 killed.**
@@ -7487,7 +7489,7 @@ anything looks a key up. **The reason of an unreadable document emptied** is not
 the YAML library's (a difference above); the adapter's own reason, a key written twice, is (`YamlDocumentTest`).
 
 The validator round of slice 23 (section 30) changed `Resume.kt`, mutated here too (`mutsResume.json`,
-`mutsResume.out`), `:domain:run:jvmTest`: an `IllegalArgumentException` let through, and `Damaged` given as
+`mutsResume.out`), `:reroll-domain:run:jvmTest`: an `IllegalArgumentException` let through, and `Damaged` given as
 `Unsettled`, are killed by `ResumeDamagedTest`. **`AnotherSystem` dropped from a damaged refusal survives**: with
 another system the run is not seen settled, so only a fold that refuses an argument reaches it, and neither d6's nor
 any test system's fold refuses one; a D&D fold may.
@@ -8078,7 +8080,7 @@ decision. Test files are under 290 lines.
 
 One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
 (`slice26/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:adapters:content-yaml:jvmTest` (the
-story's one, `:domain:story:jvmTest`). Runner `mut.py` (slice 24's), list `gen-muts.py` (`muts26.json`); verdicts with
+story's one, `:reroll-domain:story:jvmTest`). Runner `mut.py` (slice 24's), list `gen-muts.py` (`muts26.json`); verdicts with
 the killing tests in `muts26-run1.out` (177 mutants), `muts26b.out` (41: every one that lived or did not compile in the
 first run, run again after the tests it called for, and the four whose lines changed since), `muts26c.out` (9: two
 that lived the second time, five more for files not yet mutated, two equivalents confirmed) and `muts26d.out` (5: what
@@ -8207,7 +8209,7 @@ part listed twice are slice 4's (each listing checked); what differs is the syst
 first listing's ends.
 
 Mutants (`slice26b/round-muts.json`, `round-muts.out`, one at a time in `slice26b/mutclone`, `nice -n 15 gtimeout
-10m`, `:adapters:output:content-yaml:jvmTest`): **7, all killed**: the record's place through `placeOf` (by the empty
+10m`, `:reroll-adapters:output:content-yaml:jvmTest`): **7, all killed**: the record's place through `placeOf` (by the empty
 name test), an effect's name of one letter or more (the nameless parts), `~` under a defaulted key read as left out
 (nothing written), the backslash allowed (the scene shapes), `Between` read as `AtLeast` (the conditions), the beats'
 weights summed as an `Int` and checked below 0 (the beats test), and the stand-in's `while` as an `if` (the stand-in
@@ -8433,8 +8435,8 @@ the tables' identity, which is this design's. Test files are under 200 lines.
 ### Mutation pass
 
 One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
-(`slice26b/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:adapters:output:content-yaml:jvmTest`
-(and `:domain:kernel:jvmTest` for the kernel's). Runner `mut.py` (slice 26a's, pointed at the new clone); lists
+(`slice26b/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:reroll-adapters:output:content-yaml:jvmTest`
+(and `:reroll-domain:kernel:jvmTest` for the kernel's). Runner `mut.py` (slice 26a's, pointed at the new clone); lists
 `muts26b.json`, `muts26b-2.json`, `muts26b-3.json`, verdicts with the killing tests in the `.out` beside each.
 
 **47 mutants, all killed** (46 in the first run, of which 2 lived and 1 did not compile; then those 3, respelt where
@@ -8666,8 +8668,8 @@ recorded golden's. Test files are under 240 lines.
 ### Mutation pass
 
 One mutant at a time in a copy of `kotlin/` (with `plugins/` and `tests/fixtures` beside it) under the scratchpad
-(`slice27/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:fixtures:system-d6-files:jvmTest` (with
-`:fixtures:system-d6:jvmTest` for `D6Entry`, and `:adapters:output:content-yaml:jvmTest` for `Problem`). Runner `mut.py`
+(`slice27/mutclone`), never in the worktree, `nice -n 15 gtimeout 10m` each, `:reroll-fixtures:system-d6-files:jvmTest` (with
+`:reroll-fixtures:system-d6:jvmTest` for `D6Entry`, and `:reroll-adapters:output:content-yaml:jvmTest` for `Problem`). Runner `mut.py`
 (slice 26b's), list `gen-muts.py` (`muts27.json`), verdicts with the killing tests in `muts27.out`; the four that lived,
 run again after the tests they called for, in `muts27b.json` and `muts27b.out`.
 
@@ -9008,8 +9010,8 @@ difference; every screen is the recorded golden's. Test files are under 290 line
 ### Mutation pass
 
 One mutant at a time in two copies of `kotlin/` under the scratchpad (`slice28/clone-a`, `clone-b`), never in the
-worktree, `nice -n 15 gtimeout 10m` each, the module's own `jvmTest` (with `:fixtures:system-d6-files:jvmTest` for
-`D6Json`, `:domain:run:jvmTest` for `Resume` and `Seed`, `:domain:story:jvmTest` for `StoryState`,
+worktree, `nice -n 15 gtimeout 10m` each, the module's own `jvmTest` (with `:reroll-fixtures:system-d6-files:jvmTest` for
+`D6Json`, `:reroll-domain:run:jvmTest` for `Resume` and `Seed`, `:reroll-domain:story:jvmTest` for `StoryState`,
 `:application:jvmTest` for `SaveFlaw` and `BoundTable`). Runner `mut.py`, list `gen.py` (`muts-a.json`,
 `muts-b.json`), verdicts with the killing tests in `muts-a.out` and `muts-b.out`; those that lived, run again after
 the tests they called for, in `muts-r.json`, `muts-r2.json` and their `.out`.
@@ -9436,7 +9438,7 @@ fun d6Adventures(storage: Path, roots: List<String>): ContentSource   // install
 const val D6_PACKS = "tests/fixtures"
 fun blackBox(content: ContentSource, saves: Path): BlackBox
 fun botCommandLine(content: ContentSource): BotCommandLine
-fun main(args: Array<String>)                                         // ./gradlew :app:headless:bot --args="…"
+fun main(args: Array<String>)                                         // ./gradlew :reroll-app:headless:bot --args="…"
 ```
 
 How the black box plays a command, as the old driver and its recorder do:
@@ -9618,7 +9620,7 @@ the runs that ended before any scene as none`, over a walk whose first place is 
 
 Not mutated: `Played`, `Pick`, `Screen` and `Refusal` (data the tests above compare whole), `Installed.kt`'s one
 line (every test of `app/headless` reads through it), `main` (it hands `botCommandLine` the packs and the streams;
-run by hand: `./gradlew :app:headless:bot --args="40 goblin-ambush --seed-prefix=night"` prints the report and exits
+run by hand: `./gradlew :reroll-app:headless:bot --args="40 goblin-ambush --seed-prefix=night"` prints the report and exits
 0, `--smart` is refused).
 
 ### What earlier slices owed to 31, settled
@@ -10087,7 +10089,7 @@ The validator passed the JSON byte for byte, the refusals, the additive interfac
   kotlinx-serialization or snakeyaml (test sources are not read). The bot is allowed beside the two the finding named:
   its command line writes its report as JSON (section 39), and refusing it would fail `check` on today's code. Tested
   with fixtures in `PackageGraphTest`; an import planted in `adapters/output/save`'s main code, with the library added
-  to its build file, fails `:tools:architecture:test` with the rule's message.
+  to its build file, fails `:reroll-tools:architecture:test` with the rule's message.
 
 ## 41. Slice 33 in detail
 
