@@ -10431,7 +10431,8 @@ logged).
   (U8, U9); the glossary terms (U11). Owed from the validator round:
   - `Line` has no actor and no moment. The old journal put the speaker's name before a line, the game screen marked
     the player's latest line, and a level gained was a moment of its own; a `Line` is a kind and a text only. Added
-    with the screen that first draws one of them (U2 for the journal and the latest line, U8 for levelling up).
+    with the screen that first draws one of them. The journal (U4, section 47) shipped without them, since no system
+    yet has a speaker; the actor and the moments are D&D's, with U8.
   - Nothing checks that `Session.choices` holds exactly the options of `pending`, each once and no other. A view that
     drops or invents an option shows the player a list that answers differently. The black box gains the check, for
     every case and screen, by milestone B.

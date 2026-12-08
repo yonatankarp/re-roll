@@ -1469,7 +1469,7 @@ Deliberate differences, with their reasons:
   run before.
 - **Autosave after each answer only**, not at the start: a run with no answer has nothing to lose.
 - **A save older than its content** is not told yet: telling it needs the content's hash in the card, which no port
-  gives yet. It is owed with U4's notices.
+  gives yet. Still owed after U4, for the reasons in "U4 in detail".
 - **Continue is on the menu only**, not on each adventure's card: one row serves every adventure until the owner asks
   for more.
 - **Ties** in the list (two saves kept in the same instant) are ordered by adventure id and name, the last first by
@@ -1493,11 +1493,12 @@ again, now with Save and Restart in the heading's row. The fix round changed `sh
 ### U4 in detail
 
 Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `leads` and the journal (`5f80bbc`,
-`engine-slices.md` section 47), and U4b, the notice line (`2e4ba70`); then their mutation round.
+`engine-slices.md` section 47), and U4b, the notice line (`2e4ba70`); then their mutation round and these docs
+(`5c7e25c`) and CI's pictures (`1341f24`).
 
 - **The journal** (`ui.table`: `JournalDrawer`, decision 10's A). A **Journal** button after Party, whenever a page is
-  shown, and Ctrl+J (⌘J on a Mac) open it, and either puts it away again, as does Close (and on a phone the sheet's
-  own dismissal, swiped down or by the platform's back, as the party's sheet does). It is
+  shown, and Ctrl+J (⌘J on a Mac) open it, and either puts it away again, as do Close and the platform's back (Esc
+  on a desktop, the gesture or Back on a phone, where the sheet is also swiped down), staying on the game screen. It is
   the game screen's state (`PlayScreen.Open.Journal`, the tab in `PlayScreen.tab`), in place of the party's drawer when
   that is open; it does not open over a question, and while it is open no number key or press picks a choice behind
   it. On a desktop it is the right-hand drawer, on a phone the sheet from below, both scrolling.
@@ -1544,14 +1545,15 @@ Owed, with why:
 - **A line's actor** (the old journal's "Ash: …") and **moment** (U2's owed items): `SystemView.line` gives a string,
   so an actor needs the seam to give one; D&D's view is the first that has speakers (U8).
 
-Tests: `JournalHolderTest` (16), `JournalTest` (19), `PageTest`'s story and leads, `NoticeLineTest` (7), and the
+Tests: `JournalHolderTest` (16), `JournalTest` (20), `PageTest`'s story and leads, `NoticeLineTest` (7), and the
 holders' refusals with their details (`PlayHolderTest`, `PlayKeptTest`, `SetupHolderTest`, `SavesHolderTest`). The
 mutation round planted 35 defects across U4 (7 in the engine, 28 in the UI); three lived (a lead news only when all
 its clues are, the journal opening with no page, the Leads tab marked while shown) and each has a test now.
 
 Pictures (CI's baselines): `journal-story-desktop`, `journal-story-phone`, `journal-leads-desktop`,
 `journal-leads-phone`, `play-refused-details-phone`; and the game screen's earlier pictures again, now with Journal
-in the heading's row, `play-refused-desktop` and `play-unloaded-desktop` with the notice's words and Details.
+in the heading's row; `play-refused-desktop` with the notice's words and Details; `play-unloaded-desktop` with the
+notice's colour ("This save is no longer there." has no details); and `play-autosave-failed-desktop`.
 
 ### U5. Sound and preferences
 

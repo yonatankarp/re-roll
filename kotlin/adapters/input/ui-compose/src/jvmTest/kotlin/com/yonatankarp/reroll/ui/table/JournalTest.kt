@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LEADS
+import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_BRAND
@@ -292,6 +293,24 @@ class JournalTest {
         // When
         waitForIdle()
         val actual = onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the platform's back puts the journal away and stays on the game screen`() = inADesktopWindow {
+        // Given
+        val back = PlatformBack()
+        setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) } }
+        beginTheOldRoad()
+        onNodeWithText(JOURNAL).performClick()
+        waitForIdle()
+        val expected = listOf(0, 1)
+
+        // When
+        with(back) { pressBack() }
+        val actual = listOf(STORY, HILL_PATH).map { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)
