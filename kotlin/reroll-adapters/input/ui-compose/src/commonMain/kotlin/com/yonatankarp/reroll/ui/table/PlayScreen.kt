@@ -3,8 +3,10 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.moment.ShopTab
 
 /**
  * What the game screen shows of a run of [adventure]: where the [run] stands, the scene's painting or else the
@@ -12,7 +14,8 @@ import com.yonatankarp.reroll.ui.frame.Notice
  * is [open] over the page, if anything, whether the run as it stands is [kept] in a save, and what came of the
  * player's last save, until the next answer, or of the last autosave that failed, until a save is kept ([note]). The
  * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
- * run's inputs counted when its leads were last looked at, or when the run was begun or taken up.
+ * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. A merchant's stall
+ * shows the wares of its tab [wares], Buy as each stall opens.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -24,6 +27,7 @@ data class PlayScreen(
     val note: Note? = null,
     val tab: JournalTab = JournalTab.Story,
     val leadsSeen: Int = 0,
+    val wares: ShopTab = ShopTab.Buy,
 ) {
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
@@ -38,7 +42,7 @@ data class PlayScreen(
     /** Whether a question is put to the player over the page, as against a drawer or nothing being open. */
     val asking: Boolean
         get() = when (open) {
-            null, Open.Party, Open.Journal -> false
+            null, Open.Party, Open.Journal, is Open.Details -> false
             Open.Leaving, Open.Restarting, is Open.EndingEarly -> true
         }
 
@@ -67,6 +71,9 @@ data class PlayScreen(
 
         /** The journal, in its drawer, at the screen's [tab]. */
         data object Journal : Open
+
+        /** The whole of [choice], a pick of a character's step, in its drawer. */
+        data class Details(val choice: Creation.Choice) : Open
 
         /** The question whether to leave the adventure for the menu. */
         data object Leaving : Open

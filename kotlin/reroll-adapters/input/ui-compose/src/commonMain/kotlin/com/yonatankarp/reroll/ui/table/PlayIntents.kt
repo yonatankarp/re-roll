@@ -1,11 +1,23 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.moment.ShopTab
 
 /** What the player does on the game screen, sent up from what it draws to whatever holds its state. */
 interface PlayIntents {
     /** Takes [choice], by a press, a tap or its number key. */
     fun choose(choice: ChoiceGroup.Choice)
+
+    /** Gives [option], drawn on the page outside the numbered choices, as the answer: a ware traded, a stall left, a pick. */
+    fun give(option: Option.Id)
+
+    /** Shows the stall's wares under [tab]. */
+    fun showWares(tab: ShopTab)
+
+    /** Opens the whole of [choice], a pick of a character's step, in a drawer. */
+    fun openDetails(choice: Creation.Choice)
 
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()

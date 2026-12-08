@@ -1,0 +1,221 @@
+package com.yonatankarp.reroll.ui.moment
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import com.yonatankarp.reroll.application.port.input.shown.Shop
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.BookTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Tam's stall as recorded, drawn alone: what a press gives, what cannot be pressed, the tabs, and where the keyboard's
+// focus goes after a trade.
+@OptIn(ExperimentalTestApi::class)
+class StallTest {
+    private val tams: Shop = RecordedView.of("shop").shop
+    private val afterTheDagger: Shop = RecordedView.of("shop-after-buying").shop
+
+    private fun ComposeUiTest.aStall(
+        shop: Shop = tams,
+        tab: ShopTab = ShopTab.Buy,
+        onTab: (ShopTab) -> Unit = {},
+        onAnswer: (Option.Id) -> Unit = {},
+    ) = setContent { BookTheme { Stall(shop, tab, WidthClass.Desktop, onTab, onAnswer) } }
+
+    @Test
+    fun `a ware's button gives the option that buys it`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        aStall(onAnswer = { given += it })
+        val expected = listOf(Option.Id("buy:srd52:item/dagger"))
+
+        // When
+        onNodeWithContentDescription("Buy Dagger for 2 gp").performClick()
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the potion the purse is short for is drawn not pressable with its note`() = inADesktopWindow {
+        // Given
+        aStall()
+        val expected = true to 1
+
+        // When
+        val unavailable = SemanticsProperties.Disabled in onNodeWithContentDescription("Buy Potion of Healing for 50 gp").fetchSemanticsNode().config
+        val actual = unavailable to onAllNodesWithText("Not enough gold").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the potion the purse is short for gives nothing when pressed`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        aStall(onAnswer = { given += it })
+        val expected = emptyList<Option.Id>()
+
+        // When
+        onNodeWithContentDescription("Buy Potion of Healing for 50 gp").performClick()
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the sell tab shows what the merchant would buy each for its price`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        aStall(tab = ShopTab.Sell, onAnswer = { given += it })
+        val expected = listOf(Option.Id("sell:srd52:item/scale-mail"))
+
+        // When
+        onNodeWithContentDescription("Sell Scale Mail for 25 gp").performClick()
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the tab shown is read out as the one selected`() = inADesktopWindow {
+        // Given
+        aStall(tab = ShopTab.Sell)
+        val expected = ShopTab.entries.associateWith { it == ShopTab.Sell }
+
+        // When
+        val actual = ShopTab.entries.associateWith { onNodeWithText(it.label).fetchSemanticsNode().config.getOrElse(SemanticsProperties.Selected) { false } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tab pressed is sent up`() = inADesktopWindow {
+        // Given
+        val shown = mutableListOf<ShopTab>()
+        aStall(onTab = { shown += it })
+        val expected = listOf(ShopTab.Sell)
+
+        // When
+        onNodeWithText("Sell").performClick()
+        val actual = shown
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the arrow key moves from one tab to the other`() = inADesktopWindow {
+        // Given
+        val shown = mutableListOf<ShopTab>()
+        aStall(onTab = { shown += it })
+        onNodeWithText("Buy").requestFocus()
+        val expected = listOf(ShopTab.Sell)
+
+        // When
+        onNodeWithText("Buy").performKeyInput { pressKey(Key.DirectionRight) }
+        val actual = shown
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `leave gives the stall's way out`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        aStall(onAnswer = { given += it })
+        val expected = listOf(tams.leave)
+
+        // When
+        onNodeWithText("Leave").performClick()
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the stall shows the merchant and the purse`() = inADesktopWindow {
+        // Given
+        aStall()
+        val said = listOf("Tam the Peddler", "Your purse: 42 gp")
+        val expected = said.associateWith { 1 }
+
+        // When
+        val actual = said.associateWith { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tab with nothing to trade says so`() = inADesktopWindow {
+        // Given
+        aStall(shop = Shop(tams.merchant, tams.purse, tams.buy, emptyList(), tams.leave), tab = ShopTab.Sell)
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("Nothing they'll buy.").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `after the last dagger is sold the keyboard goes to the first ware still to be sold`() = inADesktopWindow {
+        // Given
+        var shop by mutableStateOf(afterTheDagger)
+        setContent { BookTheme { Stall(shop, ShopTab.Sell, WidthClass.Desktop, {}, { shop = tams }) } }
+        val expected = listOf("Sell Shortbow for 12 gp, 5 sp")
+
+        // When
+        onNodeWithContentDescription("Sell Dagger for 1 gp").performClick()
+        waitForIdle()
+        val actual = focusedDescription()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `after a trade that leaves nothing to trade the keyboard goes to leave`() = inADesktopWindow {
+        // Given
+        val nothingLeft = Shop(tams.merchant, tams.purse, tams.buy.map { it.copy(option = null) }, emptyList(), tams.leave)
+        var shop by mutableStateOf(tams)
+        setContent { BookTheme { Stall(shop, ShopTab.Buy, WidthClass.Desktop, {}, { shop = nothingLeft }) } }
+        val expected = listOf("Leave Tam the Peddler")
+
+        // When
+        onNodeWithContentDescription("Buy Dagger for 2 gp").performClick()
+        waitForIdle()
+        val actual = focusedDescription()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** What the control with the keyboard's focus is read out as. */
+    private fun ComposeUiTest.focusedDescription(): List<String> = onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+}

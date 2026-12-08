@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.moment.ShopTab
 import com.yonatankarp.reroll.ui.table.PlayIntents
 import com.yonatankarp.reroll.ui.table.PlayScreen
 
@@ -16,8 +19,17 @@ class SentUp(
     private val onStartAgain: () -> Unit = {},
     private val onJournal: () -> Unit = {},
     private val onTab: (PlayScreen.JournalTab) -> Unit = {},
+    private val onGive: (Option.Id) -> Unit = {},
+    private val onWares: (ShopTab) -> Unit = {},
+    private val onDetails: (Creation.Choice) -> Unit = {},
 ) : PlayIntents {
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
+
+    override fun give(option: Option.Id) = onGive(option)
+
+    override fun showWares(tab: ShopTab) = onWares(tab)
+
+    override fun openDetails(choice: Creation.Choice) = onDetails(choice)
 
     override fun endHere() = onEndHere()
 

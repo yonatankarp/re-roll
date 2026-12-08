@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.audio.Accompanist
@@ -18,6 +19,7 @@ import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.moment.ShopTab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,6 +83,39 @@ class PlayHolder(
         }
     }
 
+    /**
+     * Gives [option] when the page shown draws it outside the numbered choices, as a ware, a stall's way out or a pick,
+     * and nothing is open over the page but, for a pick, its own details, which it puts away; never while the game works
+     * on an answer.
+     */
+    override fun give(option: Option.Id) {
+        val screen = shown.value
+        val page = screen.page ?: return
+        val free = when (val open = screen.open) {
+            null -> true
+            is PlayScreen.Open.Details -> open.choice.option == option
+            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> false
+        }
+        if (working || !free || option !in page.answers) return
+        shown.update { it.copy(open = null) }
+        answer(option)
+    }
+
+    override fun showWares(tab: ShopTab) {
+        if (shown.value.page?.shop != null) shown.update { it.copy(wares = tab) }
+    }
+
+    // A pick's details open in place of a drawer, as one drawer at a time is open, never over a question.
+    override fun openDetails(choice: Creation.Choice) {
+        val screen = shown.value
+        if (choice !in screen.page?.levelUp?.choices.orEmpty()) return
+        when (screen.open) {
+            null, PlayScreen.Open.Party, PlayScreen.Open.Journal, is PlayScreen.Open.Details ->
+                shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Details(choice)) }
+            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
+        }
+    }
+
     override fun endHere() {
         val open = shown.value.open
         if (open !is PlayScreen.Open.EndingEarly) return
@@ -99,7 +134,7 @@ class PlayHolder(
         val screen = shown.value
         when (screen.open) {
             PlayScreen.Open.Party -> close()
-            null, PlayScreen.Open.Journal ->
+            null, PlayScreen.Open.Journal, is PlayScreen.Open.Details ->
                 if (screen.page?.party?.isNotEmpty() == true) shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Party) }
             PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
         }
@@ -110,7 +145,7 @@ class PlayHolder(
         val screen = shown.value
         when (screen.open) {
             PlayScreen.Open.Journal -> close()
-            null, PlayScreen.Open.Party -> if (screen.page != null) shown.update { it.copy(open = PlayScreen.Open.Journal) }
+            null, PlayScreen.Open.Party, is PlayScreen.Open.Details -> if (screen.page != null) shown.update { it.copy(open = PlayScreen.Open.Journal) }
             PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
         }
     }
@@ -224,11 +259,12 @@ class PlayHolder(
         painted = path
         accompanist?.follow(next, begun)
         // A question about a choice of the page before is put away with it; the drawers and the questions of leaving and
-        // starting again stay.
+        // starting again stay. A stall just opened shows what is for sale.
         shown.update { screen ->
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly },
+                wares = if (screen.page?.shop == null) ShopTab.Buy else screen.wares,
                 leadsSeen = if (begun) next.inputs.size else screen.leadsSeen,
             )
         }
