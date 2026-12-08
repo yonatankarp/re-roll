@@ -16,6 +16,7 @@ classDiagram
     class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         <<data>>
         +adventure: PluginId
+        +ambience: Ambience
         +answer(option: Option.Id) Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
@@ -28,6 +29,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +reading: SoundPath?
         +replayed() Replayed
         +saved() SavedText
         +scene: String?
@@ -65,6 +67,9 @@ classDiagram
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
     }
+    class `ReadSoundService` {
+        +invoke(path: SoundPath) Sound
+    }
     class `ReplayRunService` {
         <<object>>
         +invoke(session: Session) Replayed
@@ -88,6 +93,7 @@ classDiagram
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`
     `ReadPicture` <|.. `ReadPictureService`
+    `ReadSound` <|.. `ReadSoundService`
     `ReplayRun` <|.. `ReplayRunService`
     `RestartRun` <|.. `RestartRunService`
     `SaveRun` <|.. `SaveRunService`

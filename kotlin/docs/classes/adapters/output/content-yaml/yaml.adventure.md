@@ -6,21 +6,6 @@ The classes of `com.yonatankarp.reroll.yaml.adventure`, in `adapters/output/cont
 
 ```mermaid
 classDiagram
-    class `Ambience` {
-        <<enum>>
-        Wind
-        Cave
-        Town
-        Rain
-        Storm
-        Campfire
-        Sea
-        Swamp
-        Temple
-        Interior
-        None
-        +word: String
-    }
     class `BeatDraft` {
         +beat: Function2#lt;Yaml?, String, Got#lt;BeatDraft#gt;#gt;$
         +condition: ConditionDraft?
@@ -156,6 +141,7 @@ classDiagram
         +word(words: List#lt;String#gt;) Function2#lt;Yaml?, String, Got#lt;String#gt;#gt;
     }
     class `SceneDraft` {
+        +ambience: Ambience?
         +art: String?
         +choices: List#lt;ChoiceDraft#gt;
         +id: Scene.Id
