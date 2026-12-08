@@ -23,8 +23,9 @@ private val CREATURE_TYPES = Monster.CreatureType.entries.associateBy { it.name.
  * Advantage, Multiattack, actions and printed text. Its other speeds, a size the rules do not play, its saving throws,
  * features, shapes, legendary and lair actions, and every passive and action the rules do not play are told. An action
  * left out shifts the place every later one is known by, and an attack left out changes what a Multiattack makes, so a
- * stat block with either is told whole and plays nothing. A stat block plays when every action left out follows those
- * that play, and no attack costing the action is left out while another action plays.
+ * stat block with either is told whole and plays nothing, as is one printing actions of which none plays, which would
+ * otherwise be fielded with nothing to do. A stat block plays when every action left out follows those that play, no
+ * attack costing the action is left out, and it plays an action or prints none.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -48,12 +49,13 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val played = actions.takeWhile { it.played != null }.mapNotNull { it.played }
     val leftOut = actions.drop(played.size)
     val keepsPlaces = leftOut.all { it.played == null }
-    val keepsAttacks = played.isEmpty() || leftOut.none { it.attackWithTheAction }
-    if (!keepsPlaces || !keepsAttacks) tellWhole("monster")
+    val keepsAttacks = leftOut.none { it.attackWithTheAction }
+    val acts = played.isNotEmpty() || actions.isEmpty()
+    if (!keepsPlaces || !keepsAttacks || !acts) tellWhole("monster")
     val defences = Defences().apply { traits.forEach { take(it) } }
     if (defences.advantageDamage.size > 1) tellAt("passives", "extraDamage")
     val monster = if (
-        keepsPlaces && keepsAttacks && armorClass != null && hp != null && speed != null && abilities != null &&
+        keepsPlaces && keepsAttacks && acts && armorClass != null && hp != null && speed != null && abilities != null &&
         proficiency != null && initiative != null && creatureType != null
     ) {
         Monster(

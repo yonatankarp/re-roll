@@ -86,9 +86,9 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `a stat block whose every action is left out plays with none`() {
+    fun `a stat block whose every action is left out is told whole`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save")) to emptyList<KnownAction.Id>()
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster")) to null
 
         // When
         val read = aMonsterWith("actions: [$A_ROAR]")
@@ -104,7 +104,7 @@ class MonsterActionsTest {
         val spell = clawResolvedBy(
             "{ kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: fire }] }",
         )
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.type", "spell"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.type", "spell"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Fire Bolt", spell)}]").notPlayed
@@ -118,7 +118,7 @@ class MonsterActionsTest {
         // Given
         val twoFoes = "{ cost: [action], targeting: { creatures: 2, range: 5, side: enemy }, " +
             "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "creatures"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "creatures"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Sweep", twoFoes)}]").notPlayed
@@ -132,7 +132,7 @@ class MonsterActionsTest {
         // Given
         val ally = "{ cost: [action], targeting: { creatures: 1, range: 5, side: ally }, " +
             "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "targeting"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "targeting"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Shove Aside", ally)}]").notPlayed
@@ -146,7 +146,7 @@ class MonsterActionsTest {
         // Given
         val bonusAction = "{ cost: [bonusAction], targeting: { creatures: 1, range: 5, side: enemy }, " +
             "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Jab", bonusAction)}]").notPlayed
@@ -160,7 +160,7 @@ class MonsterActionsTest {
         // Given
         val spends = "{ cost: [action, { resource: 'day:bite' }], targeting: { creatures: 1, range: 5, side: enemy }, " +
             "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Bite", spends)}]").notPlayed
@@ -174,7 +174,7 @@ class MonsterActionsTest {
         // Given
         val reaction = "{ cost: [reaction], targeting: { creatures: 1, range: 5, side: enemy }, " +
             "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.cost.0", "reaction"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.cost.0", "reaction"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Riposte", reaction)}]").notPlayed
@@ -186,7 +186,7 @@ class MonsterActionsTest {
     @Test
     fun `an attack that recharges is told and left out`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.recharge", "recharge")) to emptyList<KnownAction.Id>()
+        val expected = listOf(NotPlayedYet("actions.0.recharge", "recharge"), NotPlayedYet("", "monster")) to null
 
         // When
         val read = aMonsterWith("actions: [{ name: Claw, recharge: 5, activation: ${clawResolvedBy(CLAW_ATTACK)} }]")
@@ -202,7 +202,7 @@ class MonsterActionsTest {
         val computed = clawResolvedBy(
             "{ kind: attack, attack: { type: weapon, ability: str }, damage: [{ amount: { dice: 1d6 }, type: slashing }] }",
         )
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.ability", "ability"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.ability", "ability"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Slam", computed)}]").notPlayed
@@ -215,7 +215,7 @@ class MonsterActionsTest {
     fun `an attack printing no bonus to hit is told`() {
         // Given
         val noBonus = clawResolvedBy("{ kind: attack, attack: { type: weapon }, damage: [{ amount: { dice: 1d6 }, type: slashing }] }")
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack", "ability"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack", "ability"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Slam", noBonus)}]").notPlayed

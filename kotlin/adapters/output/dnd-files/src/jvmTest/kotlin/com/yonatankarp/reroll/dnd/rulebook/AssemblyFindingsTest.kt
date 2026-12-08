@@ -7,6 +7,9 @@ import kotlin.test.assertEquals
 
 private const val GHOUL = "srd52:monster/ghoul"
 
+/** The SRD's wolf, whose one action, a bite that knocks its foe Prone, the rules do not play yet. */
+private const val WOLF = "srd52:monster/wolf"
+
 // What the rules do not play keeps a run from playing where something names it, each found once where it is named.
 class AssemblyFindingsTest {
     @Test
@@ -14,6 +17,19 @@ class AssemblyFindingsTest {
         // Given
         val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$GHOUL' }] }"))
         val expected = listOf(Assembled.Finding.NotPlayed(id(GHOUL), null))
+
+        // When
+        val actual = findingsWith(files)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter fielding a monster none of whose actions plays keeps the run from playing`() {
+        // Given
+        val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$WOLF', count: 2 }] }"))
+        val expected = listOf(Assembled.Finding.NotPlayed(id(WOLF), null))
 
         // When
         val actual = findingsWith(files)

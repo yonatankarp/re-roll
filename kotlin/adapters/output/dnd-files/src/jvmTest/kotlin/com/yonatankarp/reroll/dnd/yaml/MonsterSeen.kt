@@ -42,7 +42,7 @@ fun seen(monster: Monster): MonsterSeen {
         stats.armorClass, stats.maxHp, stats.proficiency, monster.initiative, monster.speed, monster.creatureType,
         stats.multiattack,
         stats.actions.map { ActionSeen(it.id, it.attack.bonus, it.attack.range.feet, it.attack.range.normal, it.attack.damage.map { part -> part.seen(stats) }) },
-        stats.routines.takeUnless { stats.actions.isEmpty() },
+        stats.routines,
         DamageType.entries.associateWith { monster.damageResponse.taken(TEN, it) },
         monster.bonusTactics,
         monster.advantageDamage,

@@ -28,7 +28,7 @@ class MonstersTest {
     @Test
     fun `a stat block sees as far as its printed text says`() {
         // Given
-        val expected = mapOf("xorn" to Senses(60, 0, 0), "young-black-dragon" to Senses(120, 30, 0), "kraken" to Senses(0, 0, 120))
+        val expected = mapOf("xorn" to Senses(60, 0, 0), "young-black-dragon" to Senses(120, 30, 0), "erinyes" to Senses(0, 0, 120))
 
         // When
         val actual = expected.keys.associateWith { name -> shipped<MonsterEntry>("srd52:monster/$name").monster?.senses() }
@@ -38,9 +38,9 @@ class MonstersTest {
     }
 
     @Test
-    fun `of the stat blocks the srd ships all but those with actions out of place play`() {
+    fun `of the stat blocks the srd ships all but those with actions out of place or none played play`() {
         // Given
-        val expected = 287 to 45
+        val expected = 245 to 87
 
         // When
         val monsters = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

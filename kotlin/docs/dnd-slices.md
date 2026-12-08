@@ -6425,3 +6425,18 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   left out, the slain goblin left out, each malformed; the ally dead before the fight began, left out, reads as saved.
   Mutants, each killed by its test: no check for twice, none for someone not there, none for who is left out, no
   exemption for the dead, the exemption widened to dead monsters.
+- **3. A stat block none of whose actions plays.** `readMonster` let a stat block whose printed actions were all left
+  out play with none (`played.isEmpty() ||` in its check of attacks left out), so a wolf, whose one Bite knocks its
+  foe Prone, was fielded with nothing to do: a stand-in. Such a stat block is now told whole (`NotPlayedYet("",
+  "monster")`) and plays nothing, as one with actions out of place is; one that prints no actions still plays.
+  `MonsterSeen` no longer hides a stat block's routines when it plays no action. Of the SRD's 332 stat blocks, 245
+  play and 87 are told whole (287 and 45 before): the 42 newly told are aboleth, animated-rug-of-smothering, ankheg, ankylosaurus, chain-devil, chuul, cockatrice, couatl, crocodile, darkmantle, death-dog, dire-wolf, giant-centipede, giant-crab, giant-crocodile, giant-frog, giant-octopus, giant-toad, giant-vulture, gibbering-mouther, glabrezu, griffon, hill-giant, homunculus, incubus, kraken, mastiff, otyugh, quasit, remorhaz, seahorse, stirge, swarm-of-crawling-claws, tiger, tyrannosaurus-rex, vampire, vampire-spawn, water-elemental, werebear, wereboar, winter-wolf, wolf.
+  An adventure whose encounter fields one is refused by the rulebook builder, as for any stat block told whole
+  (`Assembled.Finding.NotPlayed`, the run not set out), never thinned. No shipped adventure fields one: the goblin
+  ambush fields the goblin warrior and its own chief, which play, and its and the haunted house's NPCs take the
+  commoner's stats, which play. Tests: `MonsterActionsTest`'s "a stat block whose every action is left out plays with
+  none" became "... is told whole", and its nine tests of one action told now expect the stat block told whole too;
+  `MonstersTest`'s counts, and its truesight case moved from the kraken (now told whole) to the erinyes;
+  `AssemblyFindingsTest`: "an encounter fielding a monster none of whose actions plays keeps the run from playing"
+  (two wolves). Mutants: the old check (11 tests fail, the wolf's among them); a stat block that plays no action
+  always playing (5 fail); one that prints none told whole (18 fail).
