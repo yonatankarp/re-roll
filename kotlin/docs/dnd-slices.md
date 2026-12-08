@@ -5621,6 +5621,45 @@ and the view never grouping (no case picks by place where the view draws more th
 check grouping), and an act answering only its first id (`map-move`'s act is not compared screen for screen, as no
 case is yet).
 
+D30h, D&D's own screen fixes from D30f's list (as built, 2026-12-08). Oracle `d30h/oracle-dnd-d30h.ts` (`.out`): the old
+shell's shown choices at a shop and a level pick's small print for each skill.
+- Shop: the view lays a stall out as the old shell drew it. What can be bought comes under "Buy", what can be sold under
+  "Sell", each ware worded `Buy Dagger` with its price ("2 gp", "7 gp, 5 sp") as small print, and Leave comes last under
+  no heading. A heading with nothing under it is left out. The decision still offers Leave first, so a player or bot
+  that always takes the first option leaves. The black box numbers `pending`'s order, so a pick by place on a shop
+  numbers differently in the box and the view. No case picks a shop by place, and the box's order is the engine Mac's
+  call on #237.
+- A level's skill pick, proficiency or expertise, shows the ability its checks use as small print ("Intelligence"). No
+  other pick has small print yet.
+- `RecordedSmallPrintTest` (app/headless) compares every recorded shop and skill pick where the run stands as recorded
+  (same options offered) with the view's drawing: id, words and small print, in order. The two wizard Scholar picks
+  match (`smart-story-bot-0` step 22, `smart-hard-bot-0` step 11). The corpus's one shop (`random-normal-bot-2`, steps
+  35 to 37) isn't reached yet, because that run goes out of step at Alert's Initiative swap (D30g), so the view's tests
+  check the shop until then. The comparison picks it up once the run reaches it.
+- Owed, not D&D's to fix here (reported to the coordinator):
+  1. Prompts naming the hero ("Round 1: Corin Vale's turn (8 HP).", "Where does Corin Vale aim Sleep?", "Corin Vale is
+     dying."). The prompt is the domain's `Decision.prompt`, which `Screen.prompt` reads. `SystemView` and `Session`
+     have no worded prompt, so this needs an engine port member (a view's `prompt(pending, state)`). Engine, #237.
+  2. Companions by name ("Sera", "Help Sera with a check", "Mage Armor: Sera (12 HP)"). Their names aren't content: the
+     run's `Party` draws them on the world dice and hands them to `createRun` as `RunSetup.Member.name`, which D&D
+     doesn't read. `ContentWords` sees only the library and the view never sees the seed, so either the D&D state keeps
+     each member's name (against D13's name-free `Actor`) or the engine keeps the party's names for the view. The
+     coordinator decides.
+  3. The wizard's first turn: Light is a light zone (D32) and Ready a readied reaction that fires when a foe steps into
+     reach (`tactic:ready|<action>`, D31). Neither rule is modelled. Offering them would offer options that do nothing.
+  4. A ready hero's review: the old one offers only `accept`, since its changes are typed text (S8). Here every change
+     is an option, by D26b's decision, and the view draws every option (U7's check). This stays a deliberate
+     difference until S8.
+- Also found, not fixed: a level's expertise choice is keyed `expertise-0` here and by its feature in the old game
+  (`dnd5.5e:build:player:2:scholar-0`), so the decision ids of those screens differ. A level pick's spell is worded
+  `Burning Hands (level 1)` where the old one says `Burning Hands`, with `Level 1 evocation · Action · Self` as small
+  print. That needs each spell's school and words for its casting time and range, which `Spell` doesn't model and
+  `StorySpell` lacks. Owed with the level pick's other small print (a feat's or a feature's "In play", a mastery
+  weapon's type).
+Mutation (D30h): `d30h/mutate-dnd-d30h.py` (`mutants-d30h-{1,2,3}.out`), 26 and a control against
+`AskedBetweenFightsTest`, `LevelChoicesTest` and `RecordedSmallPrintTest`. 25 were killed. The survivor is equivalent:
+the price worded by `Coins.toString()`, which counts coins out the same way.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

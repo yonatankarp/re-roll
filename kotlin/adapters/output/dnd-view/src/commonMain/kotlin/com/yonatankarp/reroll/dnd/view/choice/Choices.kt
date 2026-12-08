@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
@@ -19,6 +20,8 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.coins
+import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
@@ -39,8 +42,17 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         val options = decision.options.map { it.id to worded.getValue(it.id) }
         return when (val resume = decision.resume) {
             is TurnOf -> grouped(resume, options, state) ?: plain(options)
-            is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is MissedAttack, is MoveTo,
-            is PickTargets, is ShopChoice, is ShortRestChoice, is AimArea,
+            is ShopChoice -> shop(resume, worded)
+            is LevelChoice -> listOf(
+                ChoiceGroup(
+                    null,
+                    resume.options.zip(resume.picks) { option, pick ->
+                        ChoiceGroup.Choice(option.id, worded.getValue(option.id), pick.smallPrint)
+                    },
+                ),
+            )
+            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is MoveTo, is PickTargets,
+            is ShortRestChoice, is AimArea,
             -> plain(options)
         }
     }
@@ -82,8 +94,37 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         }
     }
 
+    /**
+     * A stall's wares as it lays them out: what the party can buy, then what it can sell, each under its heading with its
+     * price in small print, and leaving last. The shop offers leaving first, then each purchase and each sale in order.
+     */
+    private fun shop(resume: ShopChoice, worded: Map<Option.Id, String>): List<ChoiceGroup> {
+        val (leave, trades) = resume.options.first() to resume.options.drop(1)
+        val wares = trades.zip(resume.buys + resume.sells) { option, offer ->
+            ChoiceGroup.Choice(option.id, worded.getValue(option.id), coins(offer.price))
+        }
+        val (buys, sells) = wares.take(resume.buys.size) to wares.drop(resume.buys.size)
+        return listOfNotNull(
+            ChoiceGroup(BUY, buys).takeIf { buys.isNotEmpty() },
+            ChoiceGroup(SELL, sells).takeIf { sells.isNotEmpty() },
+        ) + plain(listOf(leave.id to worded.getValue(leave.id)))
+    }
+
     private fun plain(options: List<Pair<Option.Id, String>>): List<ChoiceGroup> =
         listOf(ChoiceGroup(null, options.map(::choice)))
 
     private fun choice(option: Pair<Option.Id, String>) = ChoiceGroup.Choice(option.first, option.second, null)
+
+    private companion object {
+        const val BUY = "Buy"
+        const val SELL = "Sell"
+    }
 }
+
+/** What a level's pick says in small print: the ability a skill's checks use; none for any other pick. */
+private val Pick.smallPrint: String?
+    get() = when (this) {
+        is Pick.Proficiency -> skill.ability.words
+        is Pick.Expertise -> skill.ability.words
+        is Pick.Subclass, is Pick.LearnedSpell, is Pick.Mastery, is Pick.FightingStyle, is Pick.Variant -> null
+    }

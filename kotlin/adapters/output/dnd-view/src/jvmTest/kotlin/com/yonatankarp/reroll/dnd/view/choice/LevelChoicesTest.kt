@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Pregen
@@ -67,6 +68,54 @@ class LevelChoicesTest {
 
         // When
         val actual = playing.shown(requireNotNull(playing.next())).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a skill to be expert in says in small print the ability its checks use`() {
+        // Given
+        val playing = levelling(SRD_WIZARD)
+        val expected = listOf("arcana" to "Intelligence", "history" to "Intelligence", "investigation" to "Intelligence")
+
+        // When
+        val actual = playing.shown(requireNotNull(playing.next())).details()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a skill to be proficient in says in small print the ability its checks use`() {
+        // Given
+        val picks = listOf(Skill.Stealth, Skill.Athletics, Skill.Persuasion, Skill.Survival, Skill.Religion).map(Pick::Proficiency)
+        val skills = CharacterClass.Choice.Skills(1, picks.map { it.skill })
+        val choice = LevelChoice(ActorId.PLAYER, emptyList(), Level.of(4), skills, picks)
+        val asked = Decision<DndFrame, DndResume>("dnd5.5e:build:player:4:skills-0", ActorId.PLAYER, "Choose", choice.options, choice)
+        val expected = listOf(
+            "stealth" to "Dexterity",
+            "athletics" to "Strength",
+            "persuasion" to "Charisma",
+            "survival" to "Wisdom",
+            "religion" to "Intelligence",
+        )
+
+        // When
+        val actual = THE_VIEW.choices(Pending.OfSystem(asked), HOLLIS_CHOSEN).details()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell to learn has no small print`() {
+        // Given
+        val playing = levelling(SRD_CLERIC)
+        val expected = listOf<Pair<String, String?>>("srd52:spell/shield-of-faith" to null)
+
+        // When
+        val actual = playing.shown(requireNotNull(playing.next())).details()
 
         // Then
         assertEquals(expected, actual)

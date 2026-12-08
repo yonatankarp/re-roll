@@ -16,7 +16,6 @@ import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.name
 import com.yonatankarp.reroll.dnd.view.words.Names
-import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
@@ -84,8 +83,7 @@ internal class AskedWords(private val names: Names, private val state: DndState)
 
     fun of(resume: ShopChoice): Map<Option.Id, String> = worded(
         resume.options,
-        listOf("Leave") + resume.buys.map { "Buy ${names.nameOf(it.item)} (${coins(it.price)})" } +
-            resume.sells.map { "Sell ${names.nameOf(it.item)} (${coins(it.price)})" },
+        listOf("Leave") + resume.buys.map { "Buy ${names.nameOf(it.item)}" } + resume.sells.map { "Sell ${names.nameOf(it.item)}" },
     )
 
     fun of(resume: ShortRestChoice): Map<Option.Id, String> = worded(
