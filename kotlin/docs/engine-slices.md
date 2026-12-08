@@ -11186,3 +11186,8 @@ the three mutants was planted alone and made only these fail.
   speakers, so it is D&D's to add, with the screen that shows it (U8).
 - A save older than its content (U3) still needs a content hash, which no port carries (14.5, and `ui-slices.md`'s
   "U4 in detail", Owed).
+
+## 48. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
+
+Reserved for the D&D track: this section is written on `claude/kotlin-dnd-rules` (the `tactical` kernel hook and
+`SuggestAnswer`) and arrives here with the D&D merge, replacing this note. Engine sections continue at 49.
