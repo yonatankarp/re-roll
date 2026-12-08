@@ -9,6 +9,9 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?) {
         require(rolled != null || bonus != null) { "An amount rolls dice, adds a bonus, or both" }
     }
 
+    /** The same dice with [more] added to its bonus. */
+    fun adding(more: Formula): Amount = Amount(rolled, bonus?.plus(more) ?: more)
+
     /** The dice rolled and the bonus added. [times] multiplies the dice, as a critical hit does, never the bonus. */
     fun roll(numbers: Numbers, dice: Dice, times: Int): Int {
         require(times >= 1) { "Dice are rolled at least once over, not $times times" }

@@ -5846,6 +5846,32 @@ D30k, spell attacks companions cast in the old game's fights (as built, 2026-12-
   `ShippedSpellsTest`, `SpellCastTest`, `SpellAttackReadTest`, `ShippedSpellListsTest` and `ShippedOriginsTest` now read
   the two cantrips as played. Mutation: a control and 28 mutants against these classes; the control survived, all 28
   were killed, two after new tests (a hit landing on the target's own turn, a limit on actions that limits nothing).
+- Part 2, Eldritch Blast and the invocations that build on it (oracle `oracle-dnd-d30k-blast.ts`, `.out`: a human
+  acolyte warlock made by the old class steps with its picks forced, at levels 1, 2 and 5; `oracle-dnd-d30k-riders.ts`,
+  `.out`: each rider snippet parsed by the old `FeatureSchema`; mutants `mutate-dnd-d30k-2.py`,
+  `mutants-d30k-2{a,b,c}.out`). A spell attack's `projectiles` are its beams (`Spell.Resolution.Attack.beams`), each its
+  own attack roll, and a cantrip's `perTier.addTargets` with projectiles adds a beam a tier (`moreBeams`); without
+  projectiles it is still told. Eldritch Blast plays: 1d10 Force, 120 feet, one beam, two from level 5. Choosing it at a
+  foe sends every beam at that foe (the character's routine is one roll a beam), and the policy prices it as the old
+  `worthOn` did with its darts: the likely damage times the beams. Agonizing Blast and Eldritch Spear play as a new
+  `Passive.CantripRider` (`damage`, a formula added to the first damage; `rangePerLevel`, feet times the class's levels,
+  added to a range beyond a touch), riding the old game's cantrip: of the known cantrips making a spell attack, the one
+  whose dice come to most over all its beams, the first known of equals (Poison Spray's d12 over Eldritch Blast's d10
+  below level 5). The two invocations lose their "(story only)" mark. `Character` now holds the `numbers` its formulas
+  read, which `Actor.numbers` gives for a character.
+- Deliberate differences and owed (part 2): at two beams or more the old game also offered "choose where they go" and
+  "lowest HP first" (as Magic Missile's darts); here only all beams at one foe is offered, so a level 5 warlock has two
+  fewer options. No shipped adventure reaches level 5. Scorching Ray's rays play the same way, and its rays added by a
+  higher slot are told. Owed: Repelling Blast's push (`onHit` `forcedMove` with `maxSize`, as creature size is not
+  modelled), so it stays "(story only)"; a rider's class `list` and flat `range`. The old rider also rode a damaging
+  cantrip with a saving throw when that came to most; here only cantrips making a spell attack are ridden, which
+  differs only for a warlock knowing no attack cantrip but a save one through the Book of Shadows.
+- Measured on D30j2's merge: smart parity Story 108, Normal 108, Hard 109, companions 180 of 200, defeats 0, 2, 6, no
+  failures (the census seeds with Eldritch Blast part from the old game before their first fight). Tests: `EldritchBlastTest` (5),
+  `EldritchBlastPolicyTest` (6), `CantripRiderTest` (10), `CantripRiderReadTest` (6); `SpellCastTest`,
+  `ShippedSpellsTest`, `ShippedSpellListsTest` updated. Mutation: a control and 25 mutants, all killed, four after new
+  tests (the riders' ties at level 5 in each order, a touch not stretched, Eldritch Blast's two beams against Fire
+  Bolt's 2d10).
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -251,12 +252,12 @@ class SpellCastTest {
     }
 
     @Test
-    fun `darts of a spell attack are told`() {
+    fun `darts of a spell attack are its beams, each its own attack roll`() {
         // Given
-        val expected = listOf(NotPlayedYet("activation.projectiles", "projectiles")) to null
+        val expected = emptyList<NotPlayedYet>() to 3
 
         // When
-        val actual = aSpellCast("cost: [action, slot], projectiles: 3, targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellCast("cost: [action, slot], projectiles: 3, targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }").let { it.notPlayed.drop(2) to it.spell?.beamsAt(CantripTier.BelowFive) }
 
         // Then
         assertEquals(expected, actual)

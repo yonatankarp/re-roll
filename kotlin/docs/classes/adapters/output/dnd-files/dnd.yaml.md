@@ -454,6 +454,7 @@ classDiagram
     }
     class `Steps` {
         +cantripDice(level: Spell.Level) DiceExpression?
+        +cantripTargets(level: Spell.Level) Int
         +tellUntaken(keys: Keys) Unit
         +upcastDice(level: Spell.Level) DiceExpression?
         +upcastTargets(level: Spell.Level) Int

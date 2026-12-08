@@ -44,6 +44,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.SlotHealing -> "slot healing" to passive.bonus.evaluate(ACreature)
     is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
     is Passive.ArmorTraining -> passive.types
+    is Passive.CantripRider -> "cantrip rider" to (passive.damage?.evaluate(ACreature) to passive.range?.evaluate(ACreature))
     is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
     Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,

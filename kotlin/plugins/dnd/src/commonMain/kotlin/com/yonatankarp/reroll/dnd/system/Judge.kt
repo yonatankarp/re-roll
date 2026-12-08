@@ -81,7 +81,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * Points, times what the foe deals a round. A bare Unarmed Strike gives up the mastery a mastered weapon would put on
      * the hit; a thrown weapon is out of hand until picked up, the last one most of all. A levelled spell deals its
      * damage at the level of the slot it spends ([slot], or the lowest that will do), whose price is paid for each level.
-     * A spell attack's rider adds what it is worth on a hit ([riderWorth]).
+     * A spell attack's every beam goes at the target, and its rider adds what it is worth on a hit ([riderWorth]).
      */
     fun attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level? = null): Double {
         val known = actor.knownActions(rulebook).single { it.id == actionId }
@@ -90,7 +90,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             val spell = checkNotNull(actor.spellOf(actionId))
             KnownAction(actionId, Attack(known.attack.bonus, listOf(spell.damageWith(upcast)), known.attack.range), known.cost)
         } ?: known
-        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook)) +
+        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook) * actor.beamsOf(actionId)) +
             riderWorth(actor, action, target, level)
         if (gained <= 0) return gained
         val masterless = if (actionId == KnownAction.Id.UnarmedStrike && actor.mastersAWeapon()) BARE_HANDED else 1.0

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
 
 private const val STANDING_RUN_UP = 10
@@ -34,6 +35,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "jump" to { jump() },
         "slotRecovery" to { slotRecovery() },
         "potentCantrip" to { listOf(Passive.PotentCantrip) },
+        "cantripRider" to { cantripRider() },
         "martialTraining" to {
             played(Passive.MartialTraining) {
                 notPlayedWhenTrue("ranged", "melee")
@@ -142,6 +144,31 @@ private fun Keys.spellHealing(): List<Passive>? {
     val slot = optional("slot", Values.trueOrFalse) == true
     if (bonus == null || !perSlot || !slot) tellWhole("spellHealing")
     return bonus?.let { listOf(Passive.SlotHealing(it)) }?.takeIf { allPlayed }
+}
+
+/**
+ * What a cantrip rider adds: a bonus to its damage, and feet of range for each level of a class. Only a cantrip making a
+ * spell attack is ridden, so `attackOnly` changes nothing; a class's list, a flat range, a rider on a hit and effects on
+ * the caster are told, and so is a rider adding none of the two.
+ */
+private fun Keys.cantripRider(): List<Passive>? {
+    val damage = optional("damage", FORMULA)
+    val range = optional("rangePerLevel", RANGE_PER_LEVEL)
+    optional("attackOnly", Values.trueOrFalse)
+    notPlayed("list", "range", "onHit", "selfEffects")
+    if (damage == null && range == null && !has("damage") && !has("rangePerLevel")) tellWhole("cantripRider")
+    return if ((damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(damage, range)) else null
+}
+
+// Feet for each level of a class, as a formula of the class's levels.
+private val RANGE_PER_LEVEL: Reads<Formula> = Keys.map {
+    val characterClass = required("class", Values.contentId)
+    val feet = required("feet", Values.whole(least = 1))
+    if (characterClass != null && feet != null) {
+        Formula(0, listOf(Formula.Term.ClassLevel(characterClass, Formula.Term.ClassLevel.Portion.Whole, feet)), null)
+    } else {
+        null
+    }
 }
 
 private fun Keys.armorTraining(): List<Passive>? {

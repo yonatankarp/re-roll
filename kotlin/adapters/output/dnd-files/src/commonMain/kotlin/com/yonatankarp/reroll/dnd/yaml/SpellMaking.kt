@@ -18,6 +18,12 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
         is Step.AddDice, null -> 0
     }
 
+    /** The beams a cantrip's spell attack adds each time it grows, taken; none when it adds none. */
+    fun cantripTargets(level: Spell.Level): Int = when (val step = cantrip.takeIf { level.isCantrip }) {
+        is Step.AddTargets -> step.count.also { taken += step }
+        is Step.AddDice, null -> 0
+    }
+
     /** The dice a cantrip adds each time it grows, taken. */
     fun cantripDice(level: Spell.Level): DiceExpression? = dice(cantrip.takeIf { level.isCantrip })
 
@@ -35,8 +41,8 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 
 /**
  * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
- * rules play a spell: a spell attack or a save at one foe, a save in a sphere, darts at a foe, or a gift to creatures of
- * a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
+ * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere, darts at a foe,
+ * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell.
  */
@@ -70,10 +76,11 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
     }
     val darted = cast.darts != null
     return when (val resolved = cast.resolved) {
-        is SpellResolved.Attack -> if (oneFoe && !darted) {
+        // Darts of a spell attack are its beams, each its own attack roll, and only they grow with a cantrip's tier.
+        is SpellResolved.Attack -> if (oneFoe) {
             Spell.Resolution.Attack(
                 resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), steps.upcastDice(level), resolved.onHit,
-                resolved.halvesOnAMiss,
+                resolved.halvesOnAMiss, cast.darts ?: 1, if (cast.darts != null) steps.cantripTargets(level) else 0,
             )
         } else {
             misaimed(darted)

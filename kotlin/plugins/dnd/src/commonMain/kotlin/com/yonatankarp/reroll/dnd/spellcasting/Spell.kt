@@ -26,7 +26,7 @@ class Spell(
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
         val grows = when (resolves) {
-            is Resolution.Attack -> resolves.upgrade != null
+            is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
                 is Resolution.Save.OnFail.Afflicts -> false
@@ -62,6 +62,21 @@ class Spell(
             is Resolution.Save -> false
             is Resolution.Automatic -> resolves.moreTargets > 0 || resolves.healing != null
         }
+
+    /**
+     * How many beams its spell attack makes at [tier], each its own attack roll: the [Resolution.Attack.beams] it makes
+     * at first and [Resolution.Attack.moreBeams] more each time it grows. One for any other spell.
+     */
+    fun beamsAt(tier: CantripTier): Int = when (resolves) {
+        is Resolution.Attack -> resolves.beams + resolves.moreBeams * tier.upgrades
+        is Resolution.Save, is Resolution.Automatic -> 1
+    }
+
+    /** What its spell attack's dice come to on average at [tier], over all its beams. Nothing for any other spell. */
+    fun averageDamageAt(tier: CantripTier): Double = when (resolves) {
+        is Resolution.Attack -> resolves.average(tier.upgrades) * beamsAt(tier)
+        is Resolution.Save, is Resolution.Automatic -> 0.0
+    }
 
     /**
      * The damage a hit of its spell attack, or a failed save against it, deals at [tier]: the upgrade's dice added once
@@ -133,7 +148,8 @@ class Spell(
          * A spell attack roll at one creature: [dice] of [type] on a hit, for a cantrip the dice it adds each time it
          * grows with its caster's level, for a levelled spell the dice it adds for each level of a higher slot, to the
          * hit and to what it leaves alike. Dice of another die than its own add nothing. A miss deals half the hit's
-         * damage, rounded down, when it [halvesOnAMiss].
+         * damage, rounded down, when it [halvesOnAMiss]. It makes [beams] attack rolls, each its own beam, and a cantrip
+         * [moreBeams] more each time it grows.
          */
         class Attack(
             private val dice: DiceExpression,
@@ -142,9 +158,19 @@ class Spell(
             val upcast: DiceExpression? = null,
             val onHit: OnHit? = null,
             val halvesOnAMiss: Boolean = false,
+            val beams: Int = 1,
+            val moreBeams: Int = 0,
         ) : Resolution {
+            init {
+                require(beams >= 1) { "A spell attack makes at least one beam, not $beams" }
+                require(moreBeams >= 0) { "A spell attack grows by no fewer beams, not $moreBeams" }
+            }
+
             internal fun damage(times: Int, more: (Attack) -> DiceExpression?): Damage =
                 scaled(dice, more(this), times, type)
+
+            /** What one beam's dice come to on average, grown [times]. */
+            internal fun average(times: Int): Double = added(dice, upgrade, times).let { it.count * (it.die.sides + 1) / 2.0 }
 
             /** What a hit leaves on its target besides the damage. */
             sealed interface OnHit {

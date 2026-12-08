@@ -25,6 +25,8 @@ classDiagram
         value Id(id: ContentId)
         value Level(value: Int)
         +acts: Boolean
+        +averageDamageAt(tier: CantripTier) Double
+        +beamsAt(tier: CantripTier) Int
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +damageAt(tier: CantripTier) Damage
@@ -48,9 +50,12 @@ classDiagram
         <<sealed interface>>
     }
     class `Spell.Resolution.Attack` {
+        ~average(times: Int) Double
+        +beams: Int
         ~damage(times: Int, more: Function1#lt;Spell.Resolution.Attack, DiceExpression?#gt;) Damage
         +halvesOnAMiss: Boolean
         ~laterDamage(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
+        +moreBeams: Int
         +onHit: Spell.Resolution.Attack.OnHit?
         +upcast: DiceExpression?
         ~upgrade: DiceExpression?

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.feature.AGONIZING_BLAST
 import com.yonatankarp.reroll.dnd.feature.ELDRITCH_MIND
+import com.yonatankarp.reroll.dnd.feature.ELDRITCH_SPEAR
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.GAZE_OF_TWO_MINDS
 import com.yonatankarp.reroll.dnd.feature.PACT_OF_THE_BLADE
@@ -23,6 +24,8 @@ val TAKING_ELDRITCH_MIND = Invocation(ELDRITCH_MIND, Invocation.Prerequisite.NON
 val TAKING_PACT_OF_THE_BLADE = Invocation(PACT_OF_THE_BLADE, Invocation.Prerequisite.NONE, tells = false, emptyList())
 
 val TAKING_AGONIZING_BLAST = Invocation(AGONIZING_BLAST, needing(2, Invocation.Prerequisite.Cantrip.Damage), tells = false, emptyList())
+
+val TAKING_ELDRITCH_SPEAR = Invocation(ELDRITCH_SPEAR, needing(2, Invocation.Prerequisite.Cantrip.Damage), tells = false, emptyList())
 
 val TAKING_REPELLING_BLAST = Invocation(REPELLING_BLAST, needing(2, Invocation.Prerequisite.Cantrip.Attack), tells = false, emptyList())
 

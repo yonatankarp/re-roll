@@ -506,6 +506,7 @@ flowchart BT
             package_dnd_action --> package_dnd_spellcasting
             package_dnd_character --> package_dnd_ability
             package_dnd_character --> package_dnd_action
+            package_dnd_character --> package_dnd_damage
             package_dnd_character --> package_dnd_dice
             package_dnd_character --> package_dnd_equipment
             package_dnd_character --> package_dnd_feature
@@ -1252,7 +1253,7 @@ bot -> application.port.input.content, application.port.input.play, kernel.conte
 desktop -> application.port.output, application.usecase, headless, json.store, run.start, ui, ui.frame, ui.look,
            ui.table, yaml.art
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
-dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.formula, dnd.progression,
+dnd.character -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.feature, dnd.formula, dnd.progression,
                  dnd.spellcasting, kernel.content
 dnd.check -> dnd.ability, kernel.check
 dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.content

@@ -17,6 +17,7 @@ classDiagram
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
         +armorClassUnarmored(base: Int) Int?
+        +numbers: Numbers
         +proficiency: Int
         +speed: Int
         +spellAbility: Ability?

@@ -1,11 +1,32 @@
 package com.yonatankarp.reroll.dnd.feature
 
-// Some of the Warlock's Eldritch Invocations of plugins/rules/srd52 (features/warlock.yaml), as features with nothing
-// the rules play, since what they do is not what these tests are about.
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.kernel.content.ContentId
 
-private fun invocation(name: String, title: String) = Feature(featureId("warlock-$name"), title, emptyList(), null, emptyList(), emptyList())
+// Some of the Warlock's Eldritch Invocations of plugins/rules/srd52 (features/warlock.yaml): Agonizing Blast and Eldritch
+// Spear with the riders they give a cantrip, the others with nothing the rules play, since what they do is not what
+// these tests are about.
 
-val AGONIZING_BLAST = invocation("agonizing-blast", "Agonizing Blast")
+private fun invocation(name: String, title: String, passives: List<Passive> = emptyList()) =
+    Feature(featureId("warlock-$name"), title, passives, null, emptyList(), emptyList())
+
+/** The Charisma modifier added to a cantrip's damage. */
+val AGONIZING_BLAST = invocation(
+    "agonizing-blast", "Agonizing Blast",
+    listOf(Passive.CantripRider(Formula(0, listOf(Formula.Term.AbilityMod(Ability.Charisma)), null), null)),
+)
+
+/** 30 feet of a cantrip's range for each Warlock level. */
+val ELDRITCH_SPEAR = invocation(
+    "eldritch-spear", "Eldritch Spear",
+    listOf(
+        Passive.CantripRider(
+            null,
+            Formula(0, listOf(Formula.Term.ClassLevel(requireNotNull(ContentId.parse("srd52:class/warlock")), Formula.Term.ClassLevel.Portion.Whole, 30)), null),
+        ),
+    ),
+)
 
 val ELDRITCH_MIND = invocation("eldritch-mind", "Eldritch Mind")
 

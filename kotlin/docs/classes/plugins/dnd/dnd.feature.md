@@ -153,6 +153,10 @@ classDiagram
     class `Passive.BonusTactics` {
         +tactics: Set#lt;Tactic#gt;
     }
+    class `Passive.CantripRider` {
+        +damage: Formula?
+        +range: Formula?
+    }
     class `Passive.CheckBonus` {
         +bonus: Formula
         +skill: Skill
@@ -254,6 +258,7 @@ classDiagram
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
     `Passive` <|.. `Passive.BonusTactics`
+    `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`

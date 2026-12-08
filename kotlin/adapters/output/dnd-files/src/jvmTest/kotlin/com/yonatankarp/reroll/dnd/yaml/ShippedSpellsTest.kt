@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -67,6 +68,36 @@ class ShippedSpellsTest {
 
         // When
         val actual = seen(shipped<SpellEntry>("srd52:spell/shocking-grasp"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `eldritch blast is a cantrip's spell attack of a d10 of force from 120 feet, one beam more at each tier`() {
+        // Given
+        val expected = listOf(1, 2, 3, 4) to seen(
+            Spell(
+                spellId("eldritch-blast"), Spell.Level.of(0), 120,
+                Spell.Resolution.Attack(DiceExpression.of("1d10"), DamageType.Force, null, beams = 1, moreBeams = 1),
+            ),
+        )
+
+        // When
+        val blast = shipped<SpellEntry>("srd52:spell/eldritch-blast")
+        val actual = CantripTier.entries.map { tier -> blast.spell?.beamsAt(tier) } to seen(blast)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `eldritch blast tells nothing but its school and components`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/eldritch-blast").notPlayed.drop(2)
 
         // Then
         assertEquals(expected, actual)
