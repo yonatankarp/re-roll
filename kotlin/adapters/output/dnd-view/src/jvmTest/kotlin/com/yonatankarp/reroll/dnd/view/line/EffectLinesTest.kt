@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.line
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -25,6 +26,19 @@ private fun effectOnTheGoblin(source: String, what: ActiveEffect.What) =
     DndEvent.EffectAdded(ROADSIDE_GOBLIN_1, anEffect(source, what))
 
 class EffectLinesTest {
+    @Test
+    fun `each change rage leaves is told as being affected by rage`() {
+        // Given
+        val event = effectOnHollis("feature:srd52:feature/rage:0", ActiveEffect.What.Changes(Modifier.Resists(DamageType.Slashing)))
+        val expected = "Hollis Brand is affected by Rage."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `taking the dodge is told as dodging`() {
         // Given

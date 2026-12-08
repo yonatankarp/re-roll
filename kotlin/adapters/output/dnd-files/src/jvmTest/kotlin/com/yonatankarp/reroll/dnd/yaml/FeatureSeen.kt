@@ -65,4 +65,12 @@ private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.SaveDamage ->
         listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)
     Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim -> effect
+    is Feature.Activation.Effect.Lasting -> Triple(effect.minutes, effect.endsConcentration, effect.changes.map(::seen))
+}
+
+private fun seen(change: Feature.Activation.Effect.Lasting.Change): Any = when (change) {
+    is Feature.Activation.Effect.Lasting.Change.DamageBonus -> "damage bonus" to (change.ability to change.bonus.evaluate(ACreature))
+    is Feature.Activation.Effect.Lasting.Change.Resistance, is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
+    is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves, Feature.Activation.Effect.Lasting.Change.NoSpells,
+    -> change
 }

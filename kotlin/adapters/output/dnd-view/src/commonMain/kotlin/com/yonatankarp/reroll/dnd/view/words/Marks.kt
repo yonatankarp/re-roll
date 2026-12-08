@@ -31,7 +31,8 @@ internal val ActiveEffect.mark: String?
             Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks,
             Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.CannotMove,
             is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
-            is Modifier.DamageAtTurnEnd,
+            is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
+            is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
             -> null
         }
     }

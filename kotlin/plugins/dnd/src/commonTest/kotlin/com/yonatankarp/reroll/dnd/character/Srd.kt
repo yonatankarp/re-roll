@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill.SleightOfHand
 import com.yonatankarp.reroll.dnd.ability.Skill.Stealth
 import com.yonatankarp.reroll.dnd.ability.Skill.Survival
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D10
+import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D12
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D6
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
@@ -39,6 +40,7 @@ import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
@@ -156,6 +158,24 @@ val FIGHTER = characterClass(
     subclasses = listOf(CHAMPION),
     primaryAbilities = listOf(Strength, Dexterity),
 )
+/**
+ * The Barbarian at its first level, granting Rage, with 2 rages and 2 of rageDamage, and asking for two skills and the
+ * mastery of two melee weapons.
+ */
+val BARBARIAN = characterClass(
+    "srd52:class/barbarian", D12, setOf(Strength, Constitution),
+    weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true),
+    grants = mapOf(Level.of(1) to listOf(RAGE)),
+    scaling = mapOf(Level.of(1) to mapOf(ScalingKey.of("rages") to 2, ScalingKey.of("rageDamage") to 2)),
+    choices = mapOf(
+        Level.of(1) to listOf(
+            CharacterClass.Choice.Skills(2, listOf(AnimalHandling, Athletics, Intimidation, Nature, Perception, Survival)),
+            CharacterClass.Choice.WeaponMastery(2, melee = true),
+        ),
+    ),
+    primaryAbilities = listOf(Strength),
+)
+
 /** The Rogue's sneakAttackD6 at each of its 20 levels: one more d6 every odd level. */
 private val ROGUE_SCALING = (1..20).associate { level ->
     Level.of(level) to mapOf(ScalingKey.of("sneakAttackD6") to (level + 1) / 2)

@@ -186,6 +186,136 @@ class FeatureActivationsTest {
         assertEquals(expected, actual)
     }
 
+    private fun lasting(minutes: Int, modifier: String) = "{ kind: modifier, modifier: $modifier, duration: { minutes: $minutes } }"
+
+    private val resisting = lasting(10, "{ kind: resistance, damage: fire }")
+
+    private val stronger = lasting(10, "{ kind: damageBonus, ability: str, amount: { bonus: { base: 3 } } }")
+
+    private val endingConcentration = "{ kind: endConcentration }"
+
+    private fun lastingSelf(vararg effects: String) =
+        "cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic, effects: [${effects.joinToString()}] }"
+
+    @Test
+    fun `changes lasting the same minutes play together with concentration ended after them`() {
+        // Given
+        val expected = listOf(
+            Triple(10, true, listOf(Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Fire), "damage bonus" to (Ability.Strength to 3))),
+        )
+
+        // When
+        val actual = seen(activations(lastingSelf(resisting, stronger, endingConcentration))).activations.map { it.effect }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage on the checks and the saves of one ability and no spells last as written`() {
+        // Given
+        val expected = listOf(
+            Triple(
+                1, false,
+                listOf(
+                    Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks(Ability.Dexterity),
+                    Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves(Ability.Wisdom),
+                    Feature.Activation.Effect.Lasting.Change.NoSpells,
+                ),
+            ),
+        )
+
+        // When
+        val actual = seen(
+            activations(
+                lastingSelf(
+                    lasting(1, "{ kind: advantage, on: checks, ability: dex }"), lasting(1, "{ kind: advantage, on: saves, ability: wis }"),
+                    lasting(1, "{ kind: actionLimit, noSpells: true }"),
+                ),
+            ),
+        ).activations.map { it.effect }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `changes lasting different minutes are told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activations.0.resolution", "resolution"))
+
+        // When
+        val actual = activations(lastingSelf(resisting, lasting(1, "{ kind: resistance, damage: cold }"))).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `concentration ended before the changes is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activations.0.resolution", "resolution"))
+
+        // When
+        val actual = activations(lastingSelf(endingConcentration, resisting)).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `concentration ended alone is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activations.0.resolution", "resolution"))
+
+        // When
+        val actual = activations(lastingSelf(endingConcentration)).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a damage bonus with no ability, advantage on every save and a limit beside no spells are told`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("activations.0.resolution.effects.0.modifier", "damageBonus"),
+            NotPlayedYet("activations.0.resolution.effects.1.modifier", "advantage"),
+            NotPlayedYet("activations.0.resolution.effects.2.modifier.oneAction", "oneAction"),
+        )
+
+        // When
+        val actual = activations(
+            lastingSelf(
+                lasting(10, "{ kind: damageBonus, amount: { bonus: { base: 2 } } }"), lasting(10, "{ kind: advantage, on: saves }"),
+                lasting(10, "{ kind: actionLimit, noSpells: true, oneAction: true }"),
+            ),
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lasting change held with concentration or a rolled damage bonus is told`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("activations.0.resolution.effects.0.duration.concentration", "concentration"),
+            NotPlayedYet("activations.0.resolution.effects.1.modifier.amount.dice", "dice"),
+        )
+
+        // When
+        val actual = activations(
+            lastingSelf(
+                "{ kind: modifier, modifier: { kind: resistance, damage: fire }, duration: { minutes: 1, concentration: true } }",
+                lasting(1, "{ kind: damageBonus, ability: str, amount: { dice: 1d4, bonus: { base: 2 } } }"),
+            ),
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `one more action alone plays as itself`() {
         // Given

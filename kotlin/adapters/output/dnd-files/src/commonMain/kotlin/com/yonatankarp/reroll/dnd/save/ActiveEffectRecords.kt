@@ -70,6 +70,11 @@ private val Modifier.stored: Stored.Record
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
         is Modifier.MaxHpBonus -> tagged("maxHpBonus", "bonus" to bonus.stored)
         is Modifier.DamageAtTurnEnd -> tagged("damageAtTurnEnd", "dice" to dice.stored, "type" to type.name.stored)
+        is Modifier.Resists -> tagged("resists", "type" to type.name.stored)
+        is Modifier.DamageBonus -> tagged("damageBonus", "ability" to ability.name.stored, "bonus" to bonus.stored)
+        is Modifier.AdvantageOnChecksWith -> tagged("advantageOnChecksWith", "ability" to ability.name.stored)
+        is Modifier.AdvantageOnSavesWith -> tagged("advantageOnSavesWith", "ability" to ability.name.stored)
+        Modifier.NoSpells -> tagged("noSpells")
     }
 
 private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
@@ -89,6 +94,11 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "damageAtTurnEnd" to { fields ->
         Modifier.DamageAtTurnEnd(fields.value("dice", DiceExpression::parse), fields.value("type") { named(DamageType.entries, it) })
     },
+    "resists" to { fields -> Modifier.Resists(fields.value("type") { named(DamageType.entries, it) }) },
+    "damageBonus" to { fields -> Modifier.DamageBonus(fields.value("ability", ::ability), fields.whole("bonus")) },
+    "advantageOnChecksWith" to { fields -> Modifier.AdvantageOnChecksWith(fields.value("ability", ::ability)) },
+    "advantageOnSavesWith" to { fields -> Modifier.AdvantageOnSavesWith(fields.value("ability", ::ability)) },
+    "noSpells" to { _ -> Modifier.NoSpells },
 )
 
 /** Dice are written as the rules write them, as 2d6. */

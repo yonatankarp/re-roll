@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.feature.LIFE_DOMAIN_SPELLS
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
 import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
 import com.yonatankarp.reroll.dnd.feature.PRESERVE_LIFE
+import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
@@ -116,6 +117,18 @@ class FeaturesTest {
 
         // When
         val actual = seen(shipped<FeatureEntry>("srd52:feature/steady-aim"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rage changes the barbarian for ten minutes with a bonus action for a use that rests give back`() {
+        // Given
+        val expected = seen(RAGE)
+
+        // When
+        val actual = seen(shipped<FeatureEntry>("srd52:feature/rage"))
 
         // Then
         assertEquals(expected, actual)

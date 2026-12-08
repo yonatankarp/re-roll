@@ -96,13 +96,14 @@ fun Actor.maxHp(rulebook: Rulebook): Int {
 
 /**
  * How it takes damage: a stat block's printed defences, or the Resistances a character's features give, as a dwarf's
- * to Poison, and Resistance to everything while Petrified.
+ * to Poison, with the Resistances its effects give, as Rage's, and Resistance to everything while Petrified.
  */
 internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
     val own = build?.let { character ->
         DamageResponse.None.resisting(character.passives.mapNotNull { it.resisted }.toSet())
     } ?: statBlock(rulebook).damageResponse
-    return if (has(Condition.Petrified)) own.resistingAll() else own
+    val affected = own.resisting(effects.mapNotNull { it.modifier?.resisted }.toSet())
+    return if (has(Condition.Petrified)) affected.resistingAll() else affected
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */
@@ -140,7 +141,8 @@ private val Modifier.armorClassBase: Int?
         is Modifier.ArmorClassBase -> base
         is Modifier.Adds, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
+        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
         -> null
     }
 
@@ -150,7 +152,8 @@ private val Modifier.armorClassBonus: Int
         is Modifier.ArmorClassBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
+        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
         -> 0
     }
 
@@ -160,7 +163,20 @@ private val Modifier.maxHpBonus: Int?
         is Modifier.MaxHpBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
+        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
+        -> null
+    }
+
+/** The damage type this modifier resists; null for any other modifier. */
+private val Modifier.resisted: DamageType?
+    get() = when (this) {
+        is Modifier.Resists -> type
+        is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
+        is Modifier.DamageAtTurnEnd, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
+        is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
+        Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
+        Modifier.Slowed, Modifier.CannotMove,
         -> null
     }
 

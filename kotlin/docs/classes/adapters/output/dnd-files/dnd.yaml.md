@@ -234,11 +234,18 @@ classDiagram
     class `Leaf` {
         <<sealed interface>>
     }
+    class `Leaf.EndConcentration` {
+        <<data object>>
+    }
     class `Leaf.ExtraAction` {
         <<data object>>
     }
     class `Leaf.Heal` {
         +effect: Feature.Activation.Effect
+    }
+    class `Leaf.Lasting` {
+        +change: Feature.Activation.Effect.Lasting.Change
+        +minutes: Int
     }
     class `Leaf.NextAttackAdvantage` {
         <<data object>>
@@ -520,8 +527,10 @@ classDiagram
     `Lasts` <|.. `Lasts.Instant`
     `Lasts` <|.. `Lasts.Minutes`
     `Lasts` <|.. `Lasts.Until`
+    `Leaf` <|.. `Leaf.EndConcentration`
     `Leaf` <|.. `Leaf.ExtraAction`
     `Leaf` <|.. `Leaf.Heal`
+    `Leaf` <|.. `Leaf.Lasting`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`

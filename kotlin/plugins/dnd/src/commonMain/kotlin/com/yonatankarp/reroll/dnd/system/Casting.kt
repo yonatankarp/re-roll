@@ -365,4 +365,4 @@ internal fun Actor.areaSpell(id: Spell.Id): AreaSpell {
     }
 }
 
-private const val ROUNDS_A_MINUTE = 10
+internal const val ROUNDS_A_MINUTE = 10

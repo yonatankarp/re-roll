@@ -5711,6 +5711,57 @@ or prone, every ready hero), the question asked and each answer's order and next
   made-up feat, Watchful, that only swaps, keeps the prompt's feature name and the passive asked for from leaning on
   Alert, the only shipped feature with either.
 
+D30j, the first turn's class features in fights (D30c's gap 3), each its own commit. Measured first
+(`d30j/ts-feature-uses.ts`, `ts-uses-<difficulty>.out`, `d30j/attribute.py`): of the 200 smart runs from `bot-0` that
+differ, the first feature the old companions use before a run goes out of step is Rage in 14 to 16 per difficulty,
+Innate Sorcery in 8 or 9, a Goliath's ancestry (Cloud Giant's, a teleport, not Hill's) in 2, Lay on Hands and Orc
+Adrenaline Rush in 1 or 2 each; 62 per difficulty differ with no feature used first.
+
+D30j1, Rage (as built, 2026-12-08). Oracle `d30j/oracle-dnd-d30j-rage.ts` (`.out`): a level 1 barbarian made from the
+fighter pregen beside a goblin, offered, raging, hitting and hit, saving, escaping, resting and weighed.
+- A feature's activation may now leave changes that last some minutes of a fight
+  (`Feature.Activation.Effect.Lasting`): Resistance to one damage type, a bonus to the damage of weapon attacks made with
+  one ability, Advantage on the checks or the saves of one ability, and no spells, then the end of the user's
+  Concentration when written last. Each change is an effect on the creature reached (the user, for Rage) from the
+  feature's source, until ended or until the user's turn comes round ten rounds on for each minute, as a spell's minutes
+  do; it ends with the fight. Rage is read from its file as it is; the reader tells the rest (a bonus with no ability or
+  with dice, Advantage with no ability or on attacks, any other limit, a duration held with Concentration, changes of
+  different minutes, Concentration ended before the changes). Of the shipped features, feats and species, only Rage
+  plays newly (`d30j/lasting-scan.ts`): Superior Defense's cost counts three uses, and Innate Sorcery's, the Goliath's
+  Large Form's and the others' modifiers are of kinds not played, so each stays told.
+- New modifiers `Resists`, `DamageBonus`, `AdvantageOnChecksWith`, `AdvantageOnSavesWith`, `NoSpells`. Resistance joins
+  a creature's damage response, a stat block's too. The damage bonus is added once a source to the first damage of a
+  weapon attack, Unarmed Strike included, made with its ability (a finesse weapon's better one), never doubled; spells and
+  printed attacks add none. Advantage on Strength saves and checks (the escape from a grapple, by Athletics) rolls two
+  d20s. No spells takes every spell off the turn, cantrips and spell attacks too (`canCast`, `canAfford`), and so out of
+  the threat the judge reckons, as the old game's `canAfford` did.
+- The party's judge weighs Rage as the old one weighed modifiers on its own side: each Resistance 0.08 of an average
+  foe's round, the damage bonus 0.2 of the barbarian's own round, each Advantage 0.05 of it, no spells -0.3 of it, all for
+  the fight's likely length, less a use; nothing while the same use already holds it, so a raging barbarian is offered
+  Rage again on its next turn and never takes it. A fresh turn rages first (the Bonus Action before the Attack, as
+  partyTurn plans), and a barbarian with its action spent rages too.
+- Deliberate differences: the damage bonus is worked out from the barbarian when Rage is used and stored as a number
+  (the old game kept the formula and worked it out at each hit; the same number while the level holds, as it does in a
+  fight). Kept as the old game, not fixed: Rage lasts its ten minutes from the turn it is taken and neither ends early nor
+  needs extending, and the judge's estimate of a hit adds the damage bonus to every weapon attack, a Dexterity one too
+  (the rule adds it only with Strength); the second is a shortcut of the policy's, kept for the smart bot's parity.
+- Saves: no new kinds; an effect's modifier record gains the tags `resists`, `damageBonus`, `advantageOnChecksWith`,
+  `advantageOnSavesWith` and `noSpells`. The golden save gains five such effects on the dying cleric (only additions,
+  `EVERY_EFFECT_ADDED_SINCE`); the first golden save reads as before.
+- DndView: each change is told as the old game told it, "<name> is affected by Rage.", once for each of Rage's seven;
+  Rage's option is "Rage", and its small print "No roll needed.", as the old game's for an automatic use that deals no
+  damage.
+- Measured: smart parity, 200 runs from `bot-0` with the old list of 18 drawing the character (D30c's driver): Story
+  108, Normal 107, Hard 108, unchanged. The companions rage as the old ones do, and of the 23 runs per difficulty with an
+  old rage that differ, 11 now go out of step only after their first rage; `bot-0` (Normal) next differs at a ranger
+  companion's Hunter's Mark from Favored Enemy, whose extra Force damage on a hit isn't played here (a gap D30c did not
+  name). Defeats, 200 smart runs (`dndBot`): Story 0, Normal 2, Hard 10, as after D30g, inside the old bands.
+  `SmartBotParityTest` passes.
+- Mutation: `d30j/mutate-dnd-d30j1.py` (`mutants-d30j1-{1,2,3,4,5}.out`), 39 and three controls against the slice's own
+  tests (`Rage*Test`, `NoSpellsTest`, `FeatureActivationsTest`, `FeaturesTest`, the save tests): all killed, the one
+  survivor (the judge's estimate without the bonus) by a test added for it. The bar on spells, a source's one damage
+  bonus and the judge's "already raging" are each tested with the deciding effect among others, first and last.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
