@@ -147,7 +147,7 @@ internal class SpellCast(val events: List<Occurrence<DndEvent>>, val darts: List
  * where [aimed] puts as many darts or creatures as it then has. It spends the part of the turn its casting time
  * spends, then the slot, and gives the caster's hiding away. Darts strike one at a time, after. A saving throw's
  * damage is rolled once, first, then each target saves. Creatures it strikes are healed, given its ward, or given its
- * bonuses once the caster has begun to concentrate on it, ending any Concentration it had.
+ * bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
     caster: ActorId,
@@ -194,11 +194,13 @@ internal fun DndState.cast(
                 val ward = resolves.ward
                 val toughness = resolves.toughness
                 val cure = resolves.cure
+                val mark = resolves.mark
                 val struck = when {
                     healing != null -> chosenTargets().flatMap { healedBy(casting, healing, levels, slot, it, rulebook, dice) }
                     ward != null -> warded(casting, known, ward, chosenTargets())
                     toughness != null -> chosenTargets().flatMap { toughened(casting, known, toughness, slot, it, rulebook) }
                     cure != null -> chosenTargets().mapNotNull { target -> curedOf(cure, target) }
+                    mark != null -> marked(casting, known, mark, chosenTargets())
                     else -> blessed(casting, known, resolves, chosenTargets())
                 }
                 SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
@@ -230,6 +232,25 @@ private fun DndState.blessed(caster: Actor, spell: Spell, automatic: Automatic, 
         }
     }
 }
+
+/**
+ * [caster] begins to concentrate on its [spell], ending any Concentration it had, and marks each of the [targets] with
+ * its [mark] for as long as it keeps Concentration, at most the spell's minutes.
+ */
+private fun DndState.marked(caster: Actor, spell: Spell, mark: Automatic.Mark, targets: List<ActorId>): List<DndEvent> {
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val runsOut = runsOutAfter(caster, spell)
+    return concentrationBegun(caster, source) + targets.map { target ->
+        DndEvent.EffectAdded(target, markOf(caster.id, source, mark, runsOut))
+    }
+}
+
+/** What [mark] leaves on a creature [caster] marks from [source], until [runsOut]. */
+private fun markOf(caster: ActorId, source: ActiveEffect.Source, mark: Automatic.Mark, runsOut: ActiveEffect.RunsOut?) =
+    ActiveEffect(
+        source, caster, ActiveEffect.What.Changes(Modifier.Marked(mark.dice, mark.type)), ActiveEffect.Lasts.WhileConcentrating,
+        runsOut,
+    )
 
 /**
  * [caster]'s [spell] gives each of the [targets] its [ward]; one held with Concentration first begins it, ending any

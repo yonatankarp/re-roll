@@ -418,6 +418,25 @@
                                             },
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/hunter-s-mark",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "marked",
+                                                    "dice": "2d4",
+                                                    "type": "Force"
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "rearguard:goblin-warrior-1",
+                                                "round": 601
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,

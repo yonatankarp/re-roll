@@ -31,6 +31,7 @@ private val GIVEN: Reads<(Lasts) -> Part?> = kinded(
     mapOf(
         "bonus" to { bonus() },
         "acFormula" to { baseArmor() },
+        "hitDamage" to { mark() },
     ),
     KnownKinds.modifiers,
 )
@@ -62,6 +63,19 @@ private fun Keys.baseArmor(): ((Lasts) -> Part?)? {
     val base = formula?.let { SpellAmounts.baseAndDexterity(it) ?: tellAt("formula", "formula") }
     if (formula != null && !unarmored) tellWhole("acFormula")
     return base?.takeIf { unarmored && !other }?.let { { lasts -> Part.Lasting(Given.BaseArmor(it), lasts) } }
+}
+
+// Dice of one type the caster's hits on the bearer deal more, as a mark. Dealt by anyone else, or only on some hits, is
+// told.
+private fun Keys.mark(): ((Lasts) -> Part?)? {
+    val dealtBy = required("dealtBy", Values.oneOf(mapOf("caster" to Unit), setOf("bearer", "side")))
+    val damage = required("damage", DICE_DAMAGE)
+    val other = tells {
+        notPlayed("types", "within", "retype")
+        notPlayedWhenTrue("weaponOnly", "melee", "ammunition", "unarmed", "oncePerTurn", "once")
+    }
+    val given = damage?.takeIf { dealtBy != null && !other }?.let { Given.Mark(it.dice, it.type) }
+    return given?.let { modifier -> { lasts -> Part.Lasting(modifier, lasts) } }
 }
 
 // Hit Points regained: dice and the spellcasting modifier, or a flat number. Healing to the full maximum is told, and its

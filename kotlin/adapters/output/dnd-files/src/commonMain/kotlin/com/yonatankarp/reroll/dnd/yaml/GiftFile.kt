@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
@@ -24,6 +25,8 @@ internal sealed interface Gift {
     class Toughens(val toughness: Automatic.Toughness) : Gift
 
     class Cures(val cure: Automatic.Cure) : Gift
+
+    class Marks(val mark: Automatic.Mark) : Gift
 }
 
 /**
@@ -50,6 +53,9 @@ internal sealed interface Given {
     class MaxHp(val points: Int) : Given
 
     class BaseArmor(val base: Int) : Given
+
+    /** Dice of [type] the caster's hits on the bearer deal more. */
+    class Mark(val dice: DiceExpression, val type: DamageType) : Given
 }
 
 private const val LEAST_BASE_ARMOR = 10
@@ -57,7 +63,7 @@ private const val LEAST_BASE_ARMOR = 10
 private val UNTIL_NEXT_TURN_STARTS = Lasts.Until("yourNextTurnStart")
 
 /**
- * What a spell's effects give together, if they make one gift the rules know: dice added to rolls under Concentration,
+ * What a spell's effects give together, if they make one gift the rules know: a mark under Concentration, dice added to rolls under Concentration,
  * healing of dice and the spellcasting modifier, a base Armor Class without armour for minutes, Armor Class raised until
  * the caster's next turn or under Concentration, a raised Hit Point maximum healed by as much, or conditions ended.
  */
@@ -68,7 +74,7 @@ internal fun giftOf(parts: List<Part>): Gift? {
         parts.isNotEmpty() && heldRolls.size == parts.size -> Gift.Bonuses(heldRolls)
         one is Part.Heal -> Gift.Heals(one.dice)
         one is Part.Cure -> Gift.Cures(Automatic.Cure(one.conditions))
-        one is Part.Lasting -> wardOf(one.modifier, one.lasts)?.let(Gift::Wards)
+        one is Part.Lasting -> markOf(one.modifier, one.lasts)?.let(Gift::Marks) ?: wardOf(one.modifier, one.lasts)?.let(Gift::Wards)
         else -> toughnessOf(parts)?.let(Gift::Toughens)
     }
 }
@@ -77,7 +83,7 @@ internal fun giftOf(parts: List<Part>): Gift? {
 private fun heldRoll(part: Part): RollBonus? = when (part) {
     is Part.Lasting -> when (val given = part.modifier) {
         is Given.Roll -> given.bonus.takeIf { part.lasts is Lasts.Concentration }
-        is Given.ArmorBonus, is Given.MaxHp, is Given.BaseArmor -> null
+        is Given.ArmorBonus, is Given.MaxHp, is Given.BaseArmor, is Given.Mark -> null
     }
     is Part.Heal, is Part.FlatHeal, is Part.Cure -> null
 }
@@ -91,7 +97,13 @@ private fun wardOf(given: Given, lasts: Lasts): Automatic.Ward? = when (given) {
         lasts is Lasts.Concentration -> Automatic.Ward.HeldArmorClass(given.bonus)
         else -> null
     }
-    is Given.Roll, is Given.MaxHp -> null
+    is Given.Roll, is Given.MaxHp, is Given.Mark -> null
+}
+
+// A mark held with Concentration, or nothing for any other modifier or duration.
+private fun markOf(given: Given, lasts: Lasts): Automatic.Mark? = when (given) {
+    is Given.Mark -> Automatic.Mark(given.dice, given.type).takeIf { lasts is Lasts.Concentration }
+    is Given.Roll, is Given.ArmorBonus, is Given.MaxHp, is Given.BaseArmor -> null
 }
 
 // A Hit Point maximum raised for minutes, then as many Hit Points regained, as Aid gives.
@@ -99,7 +111,7 @@ private fun toughnessOf(parts: List<Part>): Automatic.Toughness? {
     val raised = when (val first = parts.firstOrNull()) {
         is Part.Lasting -> when (val given = first.modifier) {
             is Given.MaxHp -> given.points.takeIf { first.lasts == Lasts.Minutes }
-            is Given.Roll, is Given.ArmorBonus, is Given.BaseArmor -> null
+            is Given.Roll, is Given.ArmorBonus, is Given.BaseArmor, is Given.Mark -> null
         }
         is Part.Heal, is Part.FlatHeal, is Part.Cure, null -> null
     }

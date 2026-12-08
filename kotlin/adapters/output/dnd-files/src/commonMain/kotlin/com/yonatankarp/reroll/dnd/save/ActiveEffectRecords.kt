@@ -76,6 +76,7 @@ private val Modifier.stored: Stored.Record
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
         is Modifier.MaxHpBonus -> tagged("maxHpBonus", "bonus" to bonus.stored)
         is Modifier.DamageAtTurnEnd -> tagged("damageAtTurnEnd", "dice" to dice.stored, "type" to type.name.stored)
+        is Modifier.Marked -> tagged("marked", "dice" to dice.stored, "type" to type.name.stored)
         is Modifier.Resists -> tagged("resists", "type" to type.name.stored)
         is Modifier.DamageBonus -> tagged("damageBonus", "ability" to ability.name.stored, "bonus" to bonus.stored)
         is Modifier.AdvantageOnChecksWith -> tagged("advantageOnChecksWith", "ability" to ability.name.stored)
@@ -103,6 +104,9 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "maxHpBonus" to { fields -> Modifier.MaxHpBonus(fields.whole("bonus")) },
     "damageAtTurnEnd" to { fields ->
         Modifier.DamageAtTurnEnd(fields.value("dice", DiceExpression::parse), fields.value("type") { named(DamageType.entries, it) })
+    },
+    "marked" to { fields ->
+        Modifier.Marked(fields.value("dice", DiceExpression::parse), fields.value("type") { named(DamageType.entries, it) })
     },
     "resists" to { fields -> Modifier.Resists(fields.value("type") { named(DamageType.entries, it) }) },
     "damageBonus" to { fields -> Modifier.DamageBonus(fields.value("ability", ::ability), fields.whole("bonus")) },

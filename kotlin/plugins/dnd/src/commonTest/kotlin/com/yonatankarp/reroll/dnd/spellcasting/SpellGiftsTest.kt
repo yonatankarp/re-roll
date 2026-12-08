@@ -102,7 +102,7 @@ class SpellGiftsTest {
     @Test
     fun `a spell giving toughness and healing cannot be built`() {
         // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { toOne(healing = Automatic.Healing(DiceExpression.of("1d8"), DiceExpression.of("1d8")), toughness = Automatic.Toughness(5)) }.message
@@ -114,7 +114,7 @@ class SpellGiftsTest {
     @Test
     fun `a spell giving a cure and a ward cannot be built`() {
         // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { toOne(ward = Automatic.Ward.HeldArmorClass(2), cure = RESTORATION) }.message
@@ -126,7 +126,7 @@ class SpellGiftsTest {
     @Test
     fun `a spell holding a ward up needs concentration`() {
         // Given
-        val expected = "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up or a condition"
+        val expected = "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { aSpellGiving(toOne(ward = Automatic.Ward.HeldArmorClass(2))) }.message
@@ -138,7 +138,7 @@ class SpellGiftsTest {
     @Test
     fun `a spell giving toughness is held without concentration`() {
         // Given
-        val expected = "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up or a condition"
+        val expected = "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { aSpellGiving(toOne(toughness = Automatic.Toughness(5)), concentration = 10) }.message

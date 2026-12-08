@@ -47,6 +47,12 @@ sealed interface Modifier {
     /** At the end of its turn it takes [dice] of [type], and the effect ends. */
     data class DamageAtTurnEnd(val dice: DiceExpression, val type: DamageType) : Modifier
 
+    /**
+     * Each hit the effect's caster lands on it with an attack roll deals [dice] of [type] more while the effect lasts,
+     * once however many such effects one source leaves, as a mark does.
+     */
+    data class Marked(val dice: DiceExpression, val type: DamageType) : Modifier
+
     /** It has Resistance to damage of [type] while the effect lasts. */
     data class Resists(val type: DamageType) : Modifier
 

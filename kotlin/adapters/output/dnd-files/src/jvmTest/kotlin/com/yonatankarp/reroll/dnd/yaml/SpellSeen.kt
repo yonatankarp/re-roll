@@ -57,6 +57,7 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         resolves.ward,
         resolves.toughness,
         resolves.cure?.conditions,
+        resolves.mark,
     )
 }
 

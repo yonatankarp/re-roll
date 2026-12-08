@@ -37,7 +37,7 @@ class Spell(
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
         require(concentration == null || concentration >= 1) { "A spell held with Concentration lasts a minute or more" }
         require((concentration != null) == lingers) {
-            "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up or a condition"
+            "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"
         }
     }
 
@@ -46,7 +46,8 @@ class Spell(
         get() = when (resolves) {
             is Resolution.Attack -> false
             is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
-            is Resolution.Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Resolution.Automatic.Ward.HeldArmorClass
+            is Resolution.Automatic ->
+                resolves.bonuses.isNotEmpty() || resolves.ward is Resolution.Automatic.Ward.HeldArmorClass || resolves.mark != null
         }
 
     /** A spell the rules cast always does something. */
@@ -247,18 +248,19 @@ class Spell(
             val ward: Ward? = null,
             val toughness: Toughness? = null,
             val cure: Cure? = null,
+            val mark: Mark? = null,
         ) : Resolution {
             val bonuses: List<RollBonus> = bonuses.toList()
 
             init {
-                val gives = listOf(this.bonuses.isNotEmpty(), healing != null, ward != null, toughness != null, cure != null)
+                val gives = listOf(this.bonuses.isNotEmpty(), healing != null, ward != null, toughness != null, cure != null, mark != null)
                     .count { it }
                 when (targets) {
                     is Targets.Darts -> require(damage != null && gives == 0) {
                         "Each dart deals damage, and leaves nothing lasting"
                     }
                     is Targets.Creatures -> require(damage == null && gives == 1) {
-                        "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
+                        "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
                     }
                 }
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
@@ -306,6 +308,12 @@ class Spell(
                     require(points >= 1) { "Toughness raises Hit Points by 1 or more, not $points" }
                 }
             }
+
+            /**
+             * It is marked: each hit its caster's attack rolls land on it deals [dice] of [type] more while the caster
+             * keeps Concentration, and the caster may move the mark with its Bonus Action once it drops.
+             */
+            data class Mark(val dice: DiceExpression, val type: DamageType)
 
             /** It is rid of the worst of these [conditions] it has, if any, as Lesser Restoration ends one. */
             class Cure(conditions: Set<Condition>) {

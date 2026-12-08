@@ -112,7 +112,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         } else {
             misaimed(darts == null)
         }
-        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures -> if (reaches != null && darts == null) {
+        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks -> if (reaches != null && darts == null) {
             given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
         } else {
             misaimed(darts != null)
@@ -132,6 +132,7 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets, lev
         is Gift.Wards -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), ward = gift.ward)
         is Gift.Toughens -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), toughness = gift.toughness)
         is Gift.Cures -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), cure = gift.cure)
+        is Gift.Marks -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), mark = gift.mark)
         is Gift.Darts -> null
     }
 
@@ -146,7 +147,7 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
         is Save.OnFail.Afflicts -> true
         is Save.OnFail.Damages -> false
     }
-    is Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Automatic.Ward.HeldArmorClass
+    is Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Automatic.Ward.HeldArmorClass || resolves.mark != null
 }
 
 private fun wholeMinutes(minutes: Double): Int? = minutes.takeIf { it % 1.0 == 0.0 && it >= 1 && it <= Int.MAX_VALUE }?.toInt()

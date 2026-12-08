@@ -229,7 +229,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * [levels] above its own level ([healWorth]); its toughness, a twentieth of an average foe's round for the raised
      * maximum (nothing where the caster's same spell already raises it) and what healing its points is worth; or ending
      * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
-     * of its round and half an average foe's.
+     * of its round and half an average foe's; or its mark, three fifths of the mark's average as the target takes it on
+     * one hit a round while the fight lasts, as a share of its Hit Points (nothing where the caster's same spell already
+     * marks it).
      */
     private fun worthOn(
         actor: Actor,
@@ -257,7 +259,11 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             (if (already) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, toughness.points.toDouble())
         } ?: 0.0
         val cured = automatic.cure?.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
-        return hurt + each * automatic.bonuses.size + healing + warded + toughened + cured
+        val marked = automatic.mark?.takeUnless { already }?.let { mark ->
+            val each = target.damageResponse(rulebook).takenOnAverage(mark.dice.average, mark.type)
+            hurtWorth(target, each * MARKED * horizon)
+        } ?: 0.0
+        return hurt + each * automatic.bonuses.size + healing + warded + toughened + cured + marked
     }
 
     /** How much [condition] hampers a creature, as a share of its round. */
@@ -448,6 +454,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private companion object {
         const val DODGED = 0.4
         const val BLESSED = 0.12
+const val MARKED = 0.6
         const val INCAPACITATED = 0.9
         const val PARALYZED = 1.2
         const val RESTRAINED = 0.45

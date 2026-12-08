@@ -21,7 +21,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
  * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
- * the damage of the [slot] it was cast with, and then leaves its rider on the target, as [riderOf] says.
+ * the damage of the [slot] it was cast with. Each mark the attacker left on the target ([marksBy]) rolls its dice, twice
+ * over on a Critical Hit, after the attack's own and deals them after it. The spell then leaves its rider on the target,
+ * as [riderOf] says.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -61,8 +63,10 @@ internal fun DndState.hit(
         val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
+    // The marks the attacker left on the target, each rolled after the attack's own damage and dealt after it.
+    val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
-    return events + after(events).dealt(target, byType, critical, rulebook) + rider
+    return (listOf(byType) + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook) } + rider
 }
 
 /**

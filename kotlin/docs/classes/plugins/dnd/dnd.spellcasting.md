@@ -82,6 +82,7 @@ classDiagram
         +cure: Spell.Resolution.Automatic.Cure?
         +damage: Damage?
         +healing: Spell.Resolution.Automatic.Healing?
+        +mark: Spell.Resolution.Automatic.Mark?
         +moreTargets: Int
         +side: Spell.Side
         +targets: Spell.Targets
@@ -96,6 +97,11 @@ classDiagram
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
         +upcast: DiceExpression
+    }
+    class `Spell.Resolution.Automatic.Mark` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
@@ -191,6 +197,7 @@ classDiagram
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Cure` : cure
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Mark` : mark
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Toughness` : toughness
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Ward` : ward
     `Spell.Resolution.Automatic` --> `Spell.Side` : side

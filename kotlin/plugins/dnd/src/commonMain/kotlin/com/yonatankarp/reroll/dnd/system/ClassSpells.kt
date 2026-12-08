@@ -26,7 +26,7 @@ private val Modifier.favouredClass: CharacterClass.Id?
     get() = when (this) {
         is Modifier.AdvantageOnSpellAttacksOf -> characterClass
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
-        is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
+        is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, is Modifier.SpellSaveDcBonusFor, Modifier.NoSpells, Modifier.NoHealing,
         Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
         Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
@@ -38,7 +38,7 @@ private val Modifier.raisedDc: Modifier.SpellSaveDcBonusFor?
     get() = when (this) {
         is Modifier.SpellSaveDcBonusFor -> this
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
-        is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
+        is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, is Modifier.AdvantageOnSpellAttacksOf, Modifier.NoSpells, Modifier.NoHealing,
         Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
         Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,

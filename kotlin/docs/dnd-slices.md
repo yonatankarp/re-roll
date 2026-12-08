@@ -5975,6 +5975,26 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
   the scroll with the action (the scroll 2.57 against Magic Missile with a slot 2.45; without the scroll it casts Magic
   Missile with its slot first, as here). The rules here read no spell scroll in a fight, so this run casts Magic Missile
   first. Owed to D36 (magic items). The old smart runs reading a spell scroll in a fight: Story 11, Normal 9, Hard 9.
+- Part 3a, a mark, as Hunter's Mark cast with a slot. Oracle `oracle-hm.ts` (`.out`): the first companion drawn from
+  `companion-1`, an orc ranger with a rapier and a heavy crossbow, beside a goblin with another on 9,5, casting, hitting,
+  dropping the goblin and weighed. `Spell.Resolution.Automatic.Mark` (dice and a type) is a new gift, held with
+  Concentration (the reader takes a `hitDamage` modifier `dealtBy: caster` lasting with Concentration; dealt by the
+  bearer or the side, only on some hits, or another duration, is told). Cast, the caster begins Concentration and each
+  target gains `Modifier.Marked` from the cast's source while it lasts, at most the spell's minutes. Each attack-roll hit
+  its caster lands on the bearer (weapon or spell, melee or ranged) rolls the mark's dice after the attack's own, twice
+  over on a Critical Hit, once a source, and deals them after the attack's damage as damage of their own, as the old
+  game's separate hits (a mark of the weapon's own type is two damage events, not one sum). Another's hits deal none.
+  The judge: an attack's likely damage adds each mark its attacker left on the target, its average as the target takes
+  it; casting a mark is worth three fifths of that a round over the fight's likely rounds, as a share of the foe's Hit
+  Points (the old `hitDamage` foe worth with a character's one attack a turn, as Extra Attack is not played), nothing
+  where the caster's same cast already marks it, less the slot. A fresh ranger marks with its Bonus Action first, as
+  the old plan does. The ranger learns Hunter's Mark from Favored Enemy's always-prepared spells, which now play.
+  Saves: an effect's modifier record gains the tag `marked` (dice and type); the golden save gains one such effect on
+  the dying cleric, additions only. DndView: "<goblin> is affected by Hunter's Mark.", as the old game. Tests:
+  `HuntersMarkTest` (8), `HuntersMarkPolicyTest` (9), `SpellMarkTest` (2), `MarkReadTest` (6). Mutation
+  (`mutate-hm-a.py`, `mutants-hm-a{1,2,3}.out`): 28 and two controls, all killed, four after tests added for them (a
+  mark of the weapon's type, two effects of one source, a foe resisting Force, the stored dice). Measured: parity 108,
+  108, 109 (the free cast, 133 of the old 139 casts, is part 3b); defeats Story 0, Normal 2, Hard 8, no failures.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

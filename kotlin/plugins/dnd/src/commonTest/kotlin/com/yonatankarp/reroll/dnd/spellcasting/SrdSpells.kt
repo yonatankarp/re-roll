@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
-// of Faith, which a cleric may learn.
+// of Faith, which a cleric may learn; and the ranger's Hunter's Mark.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -210,4 +210,18 @@ val SHIELD_OF_FAITH = Spell(
     Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), ward = Automatic.Ward.HeldArmorClass(2)),
     Spell.CastingTime.BonusAction,
     concentration = 10,
+)
+
+/**
+ * Level 1, a Bonus Action, 90 feet: one foe is marked while its caster keeps Concentration, an hour at most, and each
+ * hit its caster lands on it deals 1d6 Force more.
+ */
+val HUNTERS_MARK = Spell(
+    spellId("hunter-s-mark"), Spell.Level.of(1), 90,
+    Automatic(
+        Spell.Side.Foes, Spell.Targets.Creatures(1), null, emptyList(),
+        mark = Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+    ),
+    Spell.CastingTime.BonusAction,
+    concentration = 60,
 )

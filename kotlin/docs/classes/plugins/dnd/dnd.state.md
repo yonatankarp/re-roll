@@ -532,6 +532,11 @@ classDiagram
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
+    class `Modifier.Marked` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
     class `Modifier.MaxHpBonus` {
         <<data>>
         +bonus: Int
@@ -634,6 +639,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
     `Modifier` <|.. `Modifier.DamageBonus`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.NoOpportunityAttacks`

@@ -162,6 +162,9 @@ classDiagram
     class `Gift.Heals` {
         +dice: DiceExpression
     }
+    class `Gift.Marks` {
+        +mark: Spell.Resolution.Automatic.Mark
+    }
     class `Gift.Toughens` {
         +toughness: Spell.Resolution.Automatic.Toughness
     }
@@ -176,6 +179,10 @@ classDiagram
     }
     class `Given.BaseArmor` {
         +base: Int
+    }
+    class `Given.Mark` {
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `Given.MaxHp` {
         +points: Int
@@ -529,10 +536,12 @@ classDiagram
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
     `Gift` <|.. `Gift.Heals`
+    `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
     `Given` <|.. `Given.BaseArmor`
+    `Given` <|.. `Given.Mark`
     `Given` <|.. `Given.MaxHp`
     `Given` <|.. `Given.Roll`
     `Lasts` <|.. `Lasts.Concentration`
