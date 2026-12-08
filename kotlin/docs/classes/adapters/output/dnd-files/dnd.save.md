@@ -62,7 +62,7 @@ classDiagram
         +lineage(text: String) Feature?
         +spell(text: String) ListedSpell?
         +subclass(text: String) Subclass?
-        +variant(feature: String, name: String) Feature.Variant?
+        +variant(feature: String, text: String) Feature.Variant?
         +varied(text: String) CharacterClass.Choice.Variant?
     }
     class `ResumeRecords` {

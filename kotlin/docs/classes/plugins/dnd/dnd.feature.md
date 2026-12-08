@@ -119,28 +119,34 @@ classDiagram
         All
     }
     class `Feature.Variant` {
+        +id: String
         +name: String
         +passives: List#lt;Passive#gt;
     }
     class `OriginChoice` {
         <<sealed interface>>
         +count: Int
+        +id: String
     }
     class `OriginChoice.Feat` {
         +count: Int
         +feats: List#lt;Feat#gt;
+        +id: String
     }
     class `OriginChoice.Lineage` {
         +count: Int
+        +id: String
         +lineages: List#lt;Feature#gt;
     }
     class `OriginChoice.Skills` {
         +count: Int
         +from: List#lt;Skill#gt;
+        +id: String
     }
     class `OriginChoice.SpellAbility` {
         +count: Int
         +from: List#lt;Ability#gt;
+        +id: String
     }
     class `Passive` {
         <<sealed interface>>

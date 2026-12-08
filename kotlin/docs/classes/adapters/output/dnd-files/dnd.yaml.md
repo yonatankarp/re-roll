@@ -318,11 +318,12 @@ classDiagram
         +references: List#lt;ContentId#gt;
     }
     class `OriginQuestion.Lineage` {
+        +id: String
         +options: List#lt;ContentId#gt;
         +references: List#lt;ContentId#gt;
     }
     class `OriginQuestion.OriginFeat` {
-        <<data object>>
+        +id: String
         +references: List#lt;ContentId#gt;
     }
     class `Part` {
