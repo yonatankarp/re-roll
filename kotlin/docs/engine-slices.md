@@ -11243,3 +11243,6 @@ release source gives it `Signed`; `Tampered` and a failed download or start are 
 no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed installer handed
 over with its bytes, a tampered one and a failed download refused and never handed over, a start that fails told, the
 installer chosen the one downloaded.
+The mutation round planted 6 defects here (the version order without its patch, minor before major; the same version
+offered, an older one offered, any platform's installer offered; a tampered installer handed over); each was killed by
+the tests above and only by them.
