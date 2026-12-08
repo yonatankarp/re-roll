@@ -1201,7 +1201,7 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
 
 **`app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
-over the d6 packs in `tests/fixtures` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
+over the d6 packs in `kotlin/testing/d6` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
 `FilePictureSource` over the same folder, and `RandomSeeds` (the first eight characters of a random UUID, a seed a
 player can read out). Its test plays both d6 adventures from the shelf to their end through that wiring, each answer
 the first choice offered, and keeps pictures of the start, the next page and the end when given a folder
@@ -1662,8 +1662,8 @@ under its open-source licence, with the "Packaged with Conveyor" line and the te
 and an RPM on Linux, named Re-roll with the old app's icon (`app/desktop/icons/`, copied from the Tauri app so the
 Kotlin tree stands alone), its bundle id `app.re-roll.desktop`, description, copyright and licence. Each bundles the
 toolchain's JDK 21 runtime, cut to the modules the game needs (with `java.net.http` and `jdk.crypto.ec` for the update
-check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `tests/fixtures/rules` and
-`tests/fixtures/adventures`, copied as Compose's resources (`packs`), which `main` reads from
+check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `kotlin/testing/d6/rules` and
+`kotlin/testing/d6/adventures`, copied as Compose's resources (`packs`) under the same folders, which `main` reads from
 `compose.application.resources.dir`, as `./gradlew :app:desktop:run` now does too. Nothing else of the repository is
 bundled. The MSI keeps one upgrade id, so a new one replaces the copy installed, and installs for the player alone, so
 neither installing nor updating asks for an administrator. None is signed by Apple or Microsoft (decision 14); the

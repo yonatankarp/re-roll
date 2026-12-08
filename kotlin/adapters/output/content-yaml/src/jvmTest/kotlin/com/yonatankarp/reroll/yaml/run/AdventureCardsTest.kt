@@ -46,7 +46,7 @@ class AdventureCardsTest {
         )
 
         // When
-        val actual = Storage(repository).source("tests/fixtures").adventures()
+        val actual = Storage(repository).source("kotlin/testing/d6").adventures()
 
         // Then
         assertEquals(expected, actual)

@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.fixtures.d6.yaml.D6Files
 import java.nio.file.Path
 
 /** Where the d6 packs are, under the repository: their rules and their adventures. */
-const val D6_PACKS = "tests/fixtures"
+const val D6_PACKS = "kotlin/testing/d6"
 
 /**
  * The d6 adventures in the plugins under [roots] of [storage]: d6 read from its own files, its runs saved as JSON and

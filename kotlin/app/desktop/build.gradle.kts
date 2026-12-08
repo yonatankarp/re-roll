@@ -33,7 +33,7 @@ kotlin {
     }
 }
 
-// The repository, whose tests/fixtures holds the d6 packs the game plays.
+// The repository, whose kotlin/testing/d6 holds the d6 packs the game plays.
 val repository: File = rootDir.parentFile
 
 // The d6 packs the game ships with, copied where the installers take their resources from, under the same folders, so
@@ -41,7 +41,7 @@ val repository: File = rootDir.parentFile
 // repository is ever bundled.
 val packs = tasks.register<Sync>("packs") {
     listOf("rules", "adventures").forEach { root ->
-        from(repository.resolve("tests/fixtures/$root")) { into("common/tests/fixtures/$root") }
+        from(repository.resolve("kotlin/testing/d6/$root")) { into("common/kotlin/testing/d6/$root") }
     }
     into(layout.buildDirectory.dir("packs"))
 }
@@ -96,7 +96,7 @@ compose.desktop {
 tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
-    inputs.dir(repository.resolve("tests/fixtures"))
+    inputs.dir(repository.resolve("kotlin/testing/d6"))
     // Where the end-to-end run keeps its pictures, when asked for them: -Preroll.shots=<folder>.
     providers.gradleProperty("reroll.shots").orNull?.let { systemProperty("reroll.shots", it) }
 }

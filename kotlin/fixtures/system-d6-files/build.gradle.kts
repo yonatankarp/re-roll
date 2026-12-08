@@ -29,7 +29,7 @@ kotlin {
 
 // The d6 fixture packs, which the tests open and play as they ship, and the bot's runs recorded from them.
 val repository: File = rootDir.parentFile
-val read = listOf("tests/fixtures/rules", "tests/fixtures/adventures", "kotlin/testing/bot")
+val read = listOf("kotlin/testing/d6/rules", "kotlin/testing/d6/adventures", "kotlin/testing/bot")
 
 tasks.withType<Test> {
     useJUnitPlatform()

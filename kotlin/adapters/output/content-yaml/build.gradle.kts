@@ -23,7 +23,7 @@ kotlin {
 
 // The repository's shipped plugins, which the tests scan as they are.
 val repository: File = rootDir.parentFile
-val shipped = listOf("plugins/rules", "plugins/adventures", "tests/fixtures/rules", "tests/fixtures/adventures")
+val shipped = listOf("plugins/rules", "plugins/adventures", "kotlin/testing/d6/rules", "kotlin/testing/d6/adventures")
 
 tasks.withType<Test> {
     useJUnitPlatform()

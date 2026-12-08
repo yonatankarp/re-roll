@@ -39,7 +39,7 @@ code differed from that commit; goldens are committed only without `+dirty`.
 
 | Pack | Content | System |
 |---|---|---|
-| `d6` | `tests/fixtures` (the d6 fixture packs) | the test system d6 |
+| `d6` | `kotlin/testing/d6` (the d6 fixture packs) | the test system d6 |
 | `dnd` | `plugins` (the shipped adventures and the SRD) | D&D 5.5e |
 | `books` | `plugins` and `books`, recorded only into the private books repository (section 6) | D&D 5.5e |
 
@@ -133,8 +133,8 @@ The Kotlin runner, `BlackBoxCorpusTest` in `app/headless`'s tests (engine slice 
 refuses a corpus or a case written under another contract than `blackbox/1`, a case file that names another pack,
 adventure, name or milestone than the corpus does, and a case file the corpus does not list. For each case file, it:
 
-1. Opens a fresh game with an empty save store, the case's pack as its only content (`../tests/fixtures` for `d6`
-   until the packs move under `kotlin/testing/`, open question 4 of 14.7; `../plugins` for `dnd`).
+1. Opens a fresh game with an empty save store, the case's pack as its only content (`kotlin/testing/d6` for `d6`,
+   the Kotlin side's own copy of the packs since #244, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
    back to the screen of section 1.3. A command the adapter cannot play yet (`saves`, `delete`) is played as owed,
    never as a screen, so a case that holds one cannot pass by accident.

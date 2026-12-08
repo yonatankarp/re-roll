@@ -2647,7 +2647,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 - **Acceptance test: the d6 black-box corpus** (`kotlin/docs/blackbox.md`): every case under
   `kotlin/testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
   core screens and refusals. Needs the adapter and the runner (14.4), so slices 22 to 27 first.
-- The fixture packs are read from the repository's `tests/fixtures` (open question 4).
+- The fixture packs are read from `kotlin/testing/d6`, the Kotlin side's own copy (open question 4, settled by #244).
 - `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
 
 ### 14.4 Where each owed note went
@@ -2908,7 +2908,9 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    fake's own handler tests the fake.
 4. **Where the Kotlin tests read the d6 fixture packs from.** `kotlin/` is meant to be self-contained, but the
    oracle runs the TS over `tests/fixtures`. *Recommendation:* read `../tests/fixtures` until the TS is deleted, then
-   move the packs under `kotlin/testing/`; two copies would drift.
+   move the packs under `kotlin/testing/`; two copies would drift. *Settled* (#244, the owner, 2026-12-08): the
+   packs are copied byte for byte to `kotlin/testing/d6`, which every Kotlin test, the harness and the desktop game read,
+   so either implementation can be deleted without touching the other; the TypeScript keeps its own copy until it goes.
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
    the other way is a Compose UI generic in eight types, or a cast.

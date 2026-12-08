@@ -19,11 +19,11 @@ import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.run.YamlContentSource
 import java.nio.file.Path
 
-/** The repository, whose `tests/fixtures` holds the d6 packs as they ship. */
+/** The repository, whose `kotlin/testing/d6` holds the d6 packs as they ship. */
 internal val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
 
 /** The root of the d6 packs in the repository. */
-internal const val PACKS = "tests/fixtures"
+internal const val PACKS = "kotlin/testing/d6"
 
 /** An adventure of d6 as its files read. */
 internal typealias D6Adventure = Adventure<GainLuck, HasLuck, D6Check, D6Encounter>

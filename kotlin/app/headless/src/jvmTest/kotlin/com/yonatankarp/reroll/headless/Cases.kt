@@ -18,7 +18,7 @@ import kotlin.io.path.name
 import kotlin.io.path.readText
 
 /**
- * The repository, whose `tests/fixtures` holds the d6 packs, whose `plugins` holds the D&D adventures and whose
+ * The repository, whose `kotlin/testing/d6` holds the d6 packs, whose `plugins` holds the D&D adventures and whose
  * `kotlin/testing/blackbox` holds the cases.
  */
 internal val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })

@@ -57,7 +57,7 @@ class ShippedPluginsTest {
         val expectedIssues = emptyList<Issue>()
 
         // When
-        val actual = scanned("tests/fixtures")
+        val actual = scanned("kotlin/testing/d6")
 
         // Then
         assertEquals(expectedManifests, actual.manifests)
@@ -72,12 +72,12 @@ class ShippedPluginsTest {
         val expectedManifests = listOf(SRD, SHIPPED_GOBLINS, SHIPPED_HOUSE, D6_BASE, D6_OVERRIDE, D6_GOBLINS, D6_HOUSE)
         val expectedAdventures = listOf("goblin-ambush", "haunted-house")
         val expectedIssues = listOf("goblin-ambush", "haunted-house").map {
-            val copy = "tests/fixtures/adventures/$it/plugin.yaml"
+            val copy = "kotlin/testing/d6/adventures/$it/plugin.yaml"
             issue(it, copy, "duplicate plugin id, also at plugins/adventures/$it")
         }
 
         // When
-        val actual = scanned("plugins", "tests/fixtures")
+        val actual = scanned("plugins", "kotlin/testing/d6")
 
         // Then
         assertEquals(expectedManifests, actual.manifests)
@@ -89,7 +89,7 @@ class ShippedPluginsTest {
     @Test
     fun `every YAML file of the shipped plugins and the test packs can be read`() {
         // Given
-        val folders = listOf("plugins/rules", "plugins/adventures", "tests/fixtures/rules", "tests/fixtures/adventures")
+        val folders = listOf("plugins/rules", "plugins/adventures", "kotlin/testing/d6/rules", "kotlin/testing/d6/adventures")
         val expected = 93 to emptyList<String>()
 
         // When

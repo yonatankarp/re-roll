@@ -25,6 +25,7 @@ The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, 
 - `fixtures/system-d6`: a small rule system for tests. `fixtures/` holds test-only rule systems; nothing that ships depends on it.
 - `fixtures/system-d6-files`: d6 read from YAML (`fixtures.d6.yaml`: `D6Files`, d6's `SystemFiles` and `StoryFiles`), so the d6 fixture packs open through `YamlContentSource` and play, stored in a save (`fixtures.d6.save`: `D6Records`, d6's `SystemRecords`), so its runs are saved and loaded, and shown (`fixtures.d6.view`: `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly); only its tests use JSON. Tests only.
 - `testing/blackbox`: the black-box cases recorded from the old game; data, no module.
+- `testing/d6`: the d6 packs (`rules` and `adventures`) the tests, the harness and the desktop game read, the Kotlin side's own copy (#244); data, no module.
 - `tools/architecture`: generates the class diagrams and the package graph in `docs/` from every other module. Outside the hexagon; nothing depends on it.
 - `domain/` is a folder, not a module. Each layer is its own Gradle module so the compiler enforces which way dependencies point.
 - Packages live under `com.yonatankarp.reroll`.

@@ -28,14 +28,14 @@ kotlin {
     }
 }
 
-// The repository, whose tests/fixtures holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose kotlin/testing/blackbox holds the recorded
+// The repository, whose kotlin/testing/d6 holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose kotlin/testing/blackbox holds the recorded
 // black-box cases, and whose kotlin/testing/bot holds the dice its bot's runs rolled.
 val repository: File = rootDir.parentFile
 
 tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
-    listOf("tests/fixtures/rules", "tests/fixtures/adventures", "plugins/rules", "plugins/adventures", "kotlin/testing/blackbox", "kotlin/testing/bot").forEach { inputs.dir(repository.resolve(it)) }
+    listOf("kotlin/testing/d6/rules", "kotlin/testing/d6/adventures", "plugins/rules", "plugins/adventures", "kotlin/testing/blackbox", "kotlin/testing/bot").forEach { inputs.dir(repository.resolve(it)) }
 }
 
 // The random bot over the d6 packs: ./gradlew :app:headless:bot --args="[runs] [adventure] [--seed-prefix=<prefix>]".

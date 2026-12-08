@@ -44,9 +44,9 @@ class ShippedContentTest {
     fun `each foe's menace is told as not played yet in the order the plugins load`() {
         // Given
         val expected = listOf(
-            menace("d6-base", "tests/fixtures/rules/d6-base/foes/common.yaml", "0.menace"),
-            menace("d6-base", "tests/fixtures/rules/d6-base/foes/common.yaml", "1.menace"),
-            menace("goblin-ambush", "tests/fixtures/adventures/goblin-ambush/foes/local.yaml", "0.menace"),
+            menace("d6-base", "kotlin/testing/d6/rules/d6-base/foes/common.yaml", "0.menace"),
+            menace("d6-base", "kotlin/testing/d6/rules/d6-base/foes/common.yaml", "1.menace"),
+            menace("goblin-ambush", "kotlin/testing/d6/adventures/goblin-ambush/foes/local.yaml", "0.menace"),
         )
 
         // When
