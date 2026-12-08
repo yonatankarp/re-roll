@@ -2295,8 +2295,8 @@ Built on `claude/kotlin-u8-sheets`, beside U8c and U8d, in its own package, `ui.
 - **The bar's figures** (`ui.frame`: `TopBar`): U2 did not show the party's HP, so the top bar now shows the figures
   the player's sheet keeps in view (its `summary`, such as "HP 8/8  AC 12"), after the hero's name on a desktop or
   tablet and the first figure's value alone on a phone (its label still read out), read out together. They take only
-  the room the game's name leaves at its full size and are left out whole where they would be cut short (a phone at
-  the largest text), so neither the name nor a figure is half read. `PlayRoute`
+  the room the game's name leaves at its full size and are left out whole where they would be cut short (a phone or a
+  tablet a step up in text size), so neither the name nor a figure is half read. `PlayRoute`
   sends the player's sheet up (`onPlayer`) through `ReRoll` to `Frame`, as the window's title travels, and none once
   the run is left.
 - **The journal's Rolls tab** (`ui.sheet`: `RollList`), between Story and Leads (`PlayScreen.JournalTab.Rolls`), from
@@ -2313,6 +2313,10 @@ Deliberate differences, with their reasons:
 - **The bar's figures do not open the sheet**: the old bar's figures were the sheet's button. The Party button and
   Ctrl+I open it, and a second button in the bar would only duplicate them. The old bar's meter and its "Down" are not
   drawn: the seam has no meter (U8a left it out, rule 5), and the status of a fallen hero comes from the fight (U9).
+- **The bar's figures are shortened on a phone and left out where they would be cut**: the old bar showed every
+  figure and wrapped. A phone's bar has room for the first figure's value alone ("9 of 12", its label still read
+  out), and at larger text sizes for none, since a figure cut mid-word misleads and the bar keeps one line and its
+  height; the sheet keeps every figure a press away. Which figures a narrow bar keeps is the owner's to settle.
 - **A not-offered answer's hint is shown**, not only in a tooltip on hover: section 3 rules out anything shown only on
   hover.
 - **The rolls' marks are drawn in ink**, the actor in the headings' red: the book's scheme has no green, and the ✓ and
@@ -2335,12 +2339,16 @@ Ctrl+J and Ctrl+S in the drawer, Ctrl+I in the journal, the page's number keys w
 and none for damage, the newest answer first and each answer in order, none yet, and not "none yet" with rolls),
 `PageTest` (+4: the rolls' order and empty answers, the hundred kept with an answer cut and a run of exactly a
 hundred, the answers offered), `JournalHolderTest` (+1: the leads seen on turning to the rolls) and
-`PlayerFiguresTest` (8: the name and figures on a desktop, read out together, the first figure read out on a phone and
-its value shown without its label, left out at the largest text rather than cut short, none on the shelf, none once the run is left, every control of a phone's bar in the window at the largest text during a run);
+`PlayerFiguresTest` (9: the name and figures on a desktop, read out together, whole on a tablet, the first figure read
+out on a phone and its value shown without its label, left out a step up in text size rather than cut short, none on
+the shelf, none once the run is left, every control of a phone's bar in the window at the largest text during a run);
 `PlayTest`'s party drawer test now checks the player's sheet. Expected values are the recorded fixtures' (Corin Vale's
 party in a fight and changing gear, Tobin at camp, the rolls from the start to the merchant), never the code's. The
 mutation pass planted 33 defects in the slice's code; 32 were caught, and the one that lived (a second press while an
-answer is worked on, refused twice over) showed a check the holder already makes, which was removed.
+answer is worked on, refused twice over) showed a check the holder already makes, which was removed. The bar's fit,
+reworked after CI's first pictures, had 4 more planted: the figures measured into whatever room is left (cut short),
+the fit checked only against no room at all, the name's width left out of the room, all caught by
+`PlayerFiguresTest`, and the figures placed against the name instead of the buttons, caught by the pictures alone.
 
 Pictures (CI's baselines; references in `docs/ui-reference/`): `sheet-fight-desktop` and `sheet-fight-phone` (`11`),
 `sheet-gear-desktop` and `sheet-gear-phone` (`11`, reached through the game's routes, with the bar's figures),

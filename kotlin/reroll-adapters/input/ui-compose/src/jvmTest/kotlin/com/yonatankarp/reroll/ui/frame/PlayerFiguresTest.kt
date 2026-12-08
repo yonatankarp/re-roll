@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
@@ -86,17 +87,31 @@ class PlayerFiguresTest {
     }
 
     @Test
-    fun `on a phone at the largest text the figures are left out rather than cut short`() = onAPhone {
+    fun `on a phone a step up in text size leaves the figures out rather than cut short`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
         val expected = 0
 
         // When
-        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        onNodeWithText(LARGER).performClick()
         settled()
-        // A node left unplaced is in the test's tree but not in what a screen reader is given.
+        // The figures stay in the tree; left out, they are not placed in the bar.
         val actual = onAllNodesWithContentDescription("Hit points 9 of 12").fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a tablet the bar shows the hero's name and each of the figures whole`() = inATabletWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = 1
+
+        // When
+        ontoTheRoad()
+        val actual = onAllNodesWithContentDescription(ashsFigures).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
 
         // Then
         assertEquals(expected, actual)
