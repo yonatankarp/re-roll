@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregen
 import com.yonatankarp.reroll.dnd.character.roguePregen
@@ -9,16 +10,43 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 // Choosing a character, and Heroic Inspiration, folded into the creature that chose.
 
 private val ROGUE_BUILD = roguePregen(1).built()
 private val ROGUE_GEAR = listOf("shortsword", "shortbow", "leather-armor", "thieves-tools").map(::srdItem)
 
-private fun chosen(gear: List<ContentId> = ROGUE_GEAR, hp: Int = 10) =
-    DndEvent.CharacterChosen(HERO, ROGUE_BUILD, gear, hp)
+private val THE_ROGUE_PREGEN = Pregen.Id(requireNotNull(ContentId.parse("srd52:pregen/rogue")))
+
+private fun chosen(gear: List<ContentId> = ROGUE_GEAR, hp: Int = 10, pregen: Pregen.Id? = null) =
+    DndEvent.CharacterChosen(HERO, ROGUE_BUILD, gear, hp, pregen)
 
 class CharacterChosenTest {
+    @Test
+    fun `a creature that chooses a pregen plays the pregen it was chosen as`() {
+        // Given
+        val expected = THE_ROGUE_PREGEN
+
+        // When
+        val actual = hero(hp = 1).after(chosen(pregen = THE_ROGUE_PREGEN)).pregen
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero built on the sheet after a pregen was chosen plays no pregen`() {
+        // Given
+        val playingThePregen = hero(hp = 1).after(chosen(pregen = THE_ROGUE_PREGEN))
+
+        // When
+        val actual = playingThePregen.after(chosen(pregen = null)).pregen
+
+        // Then
+        assertNull(actual)
+    }
+
     @Test
     fun `a creature that chooses a character plays its build at its hit points with its gear`() {
         // Given

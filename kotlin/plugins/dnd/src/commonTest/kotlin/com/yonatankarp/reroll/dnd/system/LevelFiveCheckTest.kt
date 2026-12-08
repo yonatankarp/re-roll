@@ -59,7 +59,7 @@ class LevelFiveCheckTest {
     fun `the fighter at level 5 adds a proficiency bonus of 3 to perception`() {
         // Given
         val fighter = at5(FIGHTER_AT_5)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 8, total = 12, dc = 12)), listOf(d20(8)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 8, total = 12)), listOf(d20(8)))
 
         // When
         val actual = checked(fighter, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-3")
@@ -72,7 +72,7 @@ class LevelFiveCheckTest {
     fun `the fighter at level 5 adds a proficiency bonus of 3 to athletics`() {
         // Given
         val fighter = at5(FIGHTER_AT_5)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 8, total = 14, dc = 13)), listOf(d20(8)))
+        val expected = Checked(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 8, total = 14)), listOf(d20(8)))
 
         // When
         val actual = checked(fighter, ATHLETICS_TO_FORCE_THE_DOOR, "check-3")
@@ -85,7 +85,7 @@ class LevelFiveCheckTest {
     fun `the rogue at level 5 doubles a proficiency bonus of 3 on perception`() {
         // Given
         val rogue = at5(ROGUE_AT_5)
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 6, total = 14, dc = 12)), listOf(d20(6)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 6, total = 14)), listOf(d20(6)))
 
         // When
         val actual = checked(rogue, PERCEPTION_TO_SPOT_THE_AMBUSH, "check-2")
@@ -99,7 +99,7 @@ class LevelFiveCheckTest {
         // Given
         val rogue = at5(ROGUE_AT_5)
         val stealth = DndCheck.OfSkill(Skill.Stealth, Dc.of(15))
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 6, total = 15, dc = 15)), listOf(d20(6)))
+        val expected = Checked(SUCCESS, listOf(rolled(stealth, natural = 6, total = 15)), listOf(d20(6)))
 
         // When
         val actual = checked(rogue, stealth, "check-2")

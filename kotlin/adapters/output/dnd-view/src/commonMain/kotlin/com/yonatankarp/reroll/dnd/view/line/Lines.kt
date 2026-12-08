@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view.line
 
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.ofTheParty
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -13,7 +14,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * The line the player reads for each thing that happens, from the run as it stood just before it. What happens to a
  * foe the party does not see is not told, unless it is done to a member of the party.
  */
-internal class Lines(private val names: Names) {
+internal class Lines(private val rulebook: Rulebook, private val names: Names) {
     fun of(occurrence: Occurrence<DndEvent>, before: DndState): String? {
         val about = about(occurrence)
         val hidden = about != null && names.unseen(about.actor, before) &&
@@ -23,7 +24,7 @@ internal class Lines(private val names: Names) {
 
     private fun wordsFor(occurrence: Occurrence<DndEvent>, before: DndState): String? = when (occurrence) {
         is Occurrence.Told -> told(occurrence.event, before)
-        is Occurrence.Own -> OwnLines(names, before).of(occurrence.event)
+        is Occurrence.Own -> OwnLines(rulebook, names, before).of(occurrence.event)
     }
 
     private fun told(event: NarrativeEvent, before: DndState): String? = when (event) {

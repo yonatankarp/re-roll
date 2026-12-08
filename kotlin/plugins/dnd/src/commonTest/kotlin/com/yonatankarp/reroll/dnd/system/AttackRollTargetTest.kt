@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 
 /** An ally with no gear (Armor Class 11), behind the downed player from the goblin, so with half cover: 13. */
-private fun aHitOnTheAlly(ally: ActorId) = Attacked(listOf(reported(GOBLIN, 15, 19, ally, 13, A_HIT)), listOf(15))
+private fun aHitOnTheAlly(ally: ActorId) = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, ally, 13, A_HIT)), listOf(15))
 
 private val NOTHING = Attacked(emptyList(), emptyList())
 
@@ -98,7 +98,7 @@ class AttackRollTargetTest {
         val fight = anArena(
             aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 3),
         )
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, ALLY, 11, A_HIT)), listOf(15))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, ALLY, 11, A_HIT)), listOf(15))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 15)
@@ -164,7 +164,7 @@ class AttackRollTargetTest {
         // Given
         val asleep = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Unconscious, by = GOBLIN)))
         val fight = anArena(aGoblin() to Square(5, 4), asleep to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_CRITICAL_HIT)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_CRITICAL_HIT)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 3, 15)
@@ -178,7 +178,7 @@ class AttackRollTargetTest {
         // Given
         val asleep = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Unconscious, by = GOBLIN)))
         val fight = anArena(aGoblin() to Square(5, 3), asleep to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 15, 19, PLAYER, 19, A_HIT)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 3, 15)
@@ -191,7 +191,7 @@ class AttackRollTargetTest {
     fun `an archer with no square stands beside every foe, so its shot has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 10), aGoblin() to Square(5, 4)).withoutSquare(PLAYER)
-        val expected = Attacked(listOf(reported(PLAYER, 3, 6, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 3, 6, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, SHORTBOW, GOBLIN, 15, 3)
@@ -205,7 +205,7 @@ class AttackRollTargetTest {
         // Given
         val prone = aGoblin(effects = listOf(given(Condition.Prone, by = GOBLIN)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 10), prone to Square(5, 4)).withoutSquare(GOBLIN)
-        val expected = Attacked(listOf(reported(PLAYER, 3, 6, GOBLIN, 15, A_MISS)), listOf(3))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 3, 6, GOBLIN, 15, A_MISS)), listOf(3))
 
         // When
         val actual = attacked(fight, PLAYER, SHORTBOW, GOBLIN, 3, 15)

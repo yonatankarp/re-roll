@@ -31,4 +31,16 @@ class DndSavedAsJsonTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the first golden json, written before events kept what they keep now, still reads as it was saved`() {
+        // Given
+        val expected = SaveFormat.Read.Saved(EVERY_KIND_AS_FIRST_SAVED)
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(THE_FIRST_GOLDEN_JSON))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

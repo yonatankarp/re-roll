@@ -49,7 +49,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> {
         val asked = AskedWords(names, state)
         return when (resume) {
-            is TurnOf -> TurnWords(rulebook, names, resume.actor, state).let { words ->
+            is TurnOf -> TurnWords(names, resume.actor, state).let { words ->
                 resume.choices.associate { it.option.id to words.of(it) }
             }
             is ChooseCharacter -> asked.of(resume)

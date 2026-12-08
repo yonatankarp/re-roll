@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.save`, in `adapters/output/dnd-files`
 ```mermaid
 classDiagram
     class `ActorRecords` {
+        +pregen(text: String) Pregen.Id?
         +read(fields: Fields) Actor
         +write(actor: Actor) Stored.Record
     }

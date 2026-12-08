@@ -30,7 +30,7 @@ class AttackRollAttackerConditionsTest {
     fun `a poisoned, prone, restrained or blinded attacker has disadvantage`() {
         // Given
         val table = listOf(Condition.Poisoned, Condition.Prone, Condition.Restrained, Condition.Blinded)
-        val expected = table.map { Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3)) }
+        val expected = table.map { Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3)) }
 
         // When
         val actual = table.map { theFighterWith(given(it, by = PLAYER), faces = listOf(15, 3)) }
@@ -42,7 +42,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an invisible attacker has advantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 15, 20, GOBLIN, 15, A_HIT)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT)), listOf(3, 15))
 
         // When
         val actual = theFighterWith(given(Condition.Invisible, by = PLAYER), faces = listOf(3, 15))
@@ -55,7 +55,7 @@ class AttackRollAttackerConditionsTest {
     fun `a stunned, charmed or deafened attacker has no edge`() {
         // Given
         val table = listOf(Condition.Stunned, Condition.Charmed, Condition.Deafened)
-        val expected = table.map { Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10)) }
+        val expected = table.map { Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10)) }
 
         // When
         val actual = table.map { theFighterWith(given(it, by = GOBLIN), faces = listOf(10)) }
@@ -67,7 +67,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an attacker grappled by its target has no edge`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = theFighterWith(given(Condition.Grappled, by = GOBLIN), faces = listOf(10))
@@ -79,7 +79,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an attacker grappled by another creature has disadvantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = theFighterWith(given(Condition.Grappled, by = GOBLIN_2), faces = listOf(15, 3))
@@ -91,7 +91,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an attacker grappled by two others has disadvantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = theFighterWith(
@@ -110,7 +110,7 @@ class AttackRollAttackerConditionsTest {
             listOf(GOBLIN_2, GOBLIN, GOBLIN_3),
             listOf(GOBLIN_2, GOBLIN_3, GOBLIN),
         )
-        val expected = table.map { Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10)) }
+        val expected = table.map { Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10)) }
 
         // When
         val actual = table.map { holders ->
@@ -124,7 +124,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `advantage and disadvantage cancel to one d20`() {
         // Given: a poisoned fighter at a prone goblin beside it
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = theFighterWith(
@@ -140,7 +140,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `one advantage cancels three disadvantages`() {
         // Given: a poisoned, restrained and frightened fighter at a stunned goblin
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = theFighterWith(
@@ -158,7 +158,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `one disadvantage cancels three advantages, so one d20 is rolled`() {
         // Given: an invisible, poisoned fighter at a stunned and prone goblin
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = theFighterWith(
@@ -175,7 +175,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `a paralyzed target beside is hit critically even when the edges cancel`() {
         // Given: an invisible, poisoned fighter at a stunned, paralyzed and prone goblin
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_CRITICAL_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_CRITICAL_HIT)), listOf(10))
 
         // When
         val actual = theFighterWith(

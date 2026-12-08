@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -35,10 +36,10 @@ class HitSeededTest {
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
         val seeds = listOf("hit-0", "hit-1", "hit-2", "hit-3")
         val expected = listOf(
-            SeededHit(listOf(damagedBy(PLAYER, 7)), listOf(d(6, 5))),
-            SeededHit(listOf(damagedBy(PLAYER, 6)), listOf(d(6, 4))),
-            SeededHit(listOf(damagedBy(PLAYER, 6)), listOf(d(4, 3), d(6, 1))),
-            SeededHit(listOf(damagedBy(PLAYER, 9, critical = true)), listOf(d(6, 5), d(6, 2))),
+            SeededHit(listOf(damagedBy(PLAYER, 7, DamageType.Slashing)), listOf(d(6, 5))),
+            SeededHit(listOf(damagedBy(PLAYER, 6, DamageType.Slashing)), listOf(d(6, 4))),
+            SeededHit(listOf(damagedBy(PLAYER, 6, DamageType.Slashing)), listOf(d(4, 3), d(6, 1))),
+            SeededHit(listOf(damagedBy(PLAYER, 9, DamageType.Slashing, critical = true)), listOf(d(6, 5), d(6, 2))),
         )
 
         // When
@@ -54,11 +55,11 @@ class HitSeededTest {
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 30) to Square(5, 4))
         val seeds = listOf("hit-0", "hit-1", "hit-2", "hit-3")
         val expected = listOf(
-            SeededHit(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10)), listOf(d(8, 5), d(8, 7))),
-            SeededHit(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10)), listOf(d(8, 2), d(8, 7))),
-            SeededHit(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10)), listOf(d(8, 3), d(8, 7))),
+            SeededHit(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10, DamageType.Slashing)), listOf(d(8, 5), d(8, 7))),
+            SeededHit(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10, DamageType.Slashing)), listOf(d(8, 2), d(8, 7))),
+            SeededHit(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10, DamageType.Slashing)), listOf(d(8, 3), d(8, 7))),
             SeededHit(
-                listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, critical = true)),
+                listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Slashing, critical = true)),
                 listOf(d(8, 1), d(8, 4), d(8, 3), d(8, 1)),
             ),
         )

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -36,7 +37,9 @@ private fun DndState.hidingAs(hider: ActorId, spending: TurnChoice.Spending, var
 private fun spent(by: ActorId, part: Actor.Budget.Part) = Occurrence.Own(DndEvent.BudgetSpent(by, part))
 
 private fun stealth(by: ActorId, natural: Int, total: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(HIDE_DC)))
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(HIDE_DC, WITH_STEALTH)))
+
+private val WITH_STEALTH = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth)
 
 private fun hid(by: ActorId, stealth: Int) = hiding(by, stealth).map { Occurrence.Own(DndEvent.EffectAdded(by, it)) }
 

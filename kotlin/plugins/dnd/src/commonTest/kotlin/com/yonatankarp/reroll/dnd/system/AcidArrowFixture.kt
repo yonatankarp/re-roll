@@ -29,7 +29,7 @@ fun acidArrowPaid(slot: Int = 2): List<Occurrence<DndEvent>> =
 
 /** The player's Acid Arrow rolled [natural] for [total] at the goblin, with [outcome]. */
 fun acidArrowRolled(natural: Int, total: Int, outcome: AttackOutcome) =
-    reported(ActorId.PLAYER, natural, total, GOBLIN, 15, outcome)
+    reported(ActorId.PLAYER, CAST_ACID_ARROW, natural, total, GOBLIN, 15, outcome)
 
 /** The acid Acid Arrow leaves on the goblin, its [dice] at the end of its next turn. */
 fun acidOnTheGoblin(dice: String = "2d4"): Occurrence<DndEvent> =

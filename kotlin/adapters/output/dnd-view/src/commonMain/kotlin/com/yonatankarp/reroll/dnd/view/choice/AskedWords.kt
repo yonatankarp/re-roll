@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.name
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
@@ -93,9 +94,19 @@ internal class AskedWords(private val names: Names, private val state: DndState)
             listOfNotNull("Change gear".takeIf { resume.gear }),
     )
 
-    /** Each square by its name on the map, with whom the area catches there as the rules tell it. */
+    /** Each square by its name on the map, with whom the area catches there by name. */
     fun of(resume: AimArea): Map<Option.Id, String> =
-        worded(resume.options, resume.squares.map { "${it.square.name}: ${it.catches}" } + SOMETHING_ELSE)
+        worded(resume.options, resume.squares.map { "${it.square.name}: ${catches(it.caught)}" } + SOMETHING_ELSE)
+
+    /** Whom an area catches: "catches Goblin Warrior 1 and Goblin Warrior 2", or "catches nobody". */
+    private fun catches(caught: List<ActorId>): String {
+        val named = caught.map { names.of(it, state) }
+        return when (named.size) {
+            0 -> "catches nobody"
+            1 -> "catches ${named.single()}"
+            else -> "catches ${named.dropLast(1).joinToString(", ")} and ${named.last()}"
+        }
+    }
 
     /** A square walked to, how far it is, and whom the walk drags along. */
     private fun walk(walk: Walk): String {

@@ -355,7 +355,8 @@
                                         ]
                                     },
                                     "heroicInspiration": true,
-                                    "concentratingOn": "bless"
+                                    "concentratingOn": "bless",
+                                    "pregen": "srd52:pregen/cleric"
                                 },
                                 {
                                     "id": "ally",
@@ -3012,14 +3013,16 @@
                                             "x": 4,
                                             "y": 4
                                         },
-                                        "catches": "goblin"
+                                        "caught": [
+                                            "rearguard:goblin-warrior-1"
+                                        ]
                                     },
                                     {
                                         "square": {
                                             "x": 5,
                                             "y": 4
                                         },
-                                        "catches": ""
+                                        "caught": []
                                     }
                                 ]
                             }
@@ -6763,6 +6766,188 @@
                         "outcome": {
                             "is": "hit",
                             "critical": true
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 9,
+                    "critical": true,
+                    "massive": false,
+                    "type": "Necrotic"
+                },
+                {
+                    "kind": "dnd5.5e:budgetSpent",
+                    "actor": "player",
+                    "part": "Reaction",
+                    "spell": "srd52:spell/shield"
+                },
+                {
+                    "kind": "dnd5.5e:characterChosen",
+                    "actor": "player",
+                    "build": {
+                        "base": {
+                            "Strength": 13,
+                            "Dexterity": 10,
+                            "Constitution": 14,
+                            "Intelligence": 8,
+                            "Wisdom": 15,
+                            "Charisma": 12
+                        },
+                        "species": "srd52:species/human",
+                        "background": "srd52:background/acolyte",
+                        "backgroundIncrease": {
+                            "Wisdom": 2,
+                            "Charisma": 1
+                        },
+                        "levels": [
+                            {
+                                "class": "srd52:class/cleric",
+                                "answers": [
+                                    {
+                                        "is": "skills",
+                                        "skills": [
+                                            "Medicine",
+                                            "Persuasion"
+                                        ]
+                                    },
+                                    {
+                                        "is": "spells",
+                                        "spells": [
+                                            "srd52:spell/sacred-flame"
+                                        ]
+                                    },
+                                    {
+                                        "is": "spells",
+                                        "spells": [
+                                            "srd52:spell/bless",
+                                            "srd52:spell/cure-wounds",
+                                            "srd52:spell/healing-word",
+                                            "srd52:spell/guiding-bolt"
+                                        ]
+                                    },
+                                    {
+                                        "is": "variant",
+                                        "feature": "srd52:feature/divine-order",
+                                        "variant": "Thaumaturge"
+                                    },
+                                    {
+                                        "is": "skills",
+                                        "skills": [
+                                            "Perception"
+                                        ]
+                                    },
+                                    {
+                                        "is": "feats",
+                                        "feats": [
+                                            "srd52:feat/alert"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "inventory": [
+                        "srd52:item/mace",
+                        "srd52:item/shortbow",
+                        "srd52:item/scale-mail",
+                        "srd52:item/shield"
+                    ],
+                    "hp": 10,
+                    "pregen": "srd52:pregen/cleric"
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 12,
+                    "total": 15,
+                    "against": {
+                        "is": "check",
+                        "dc": 15,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Perception"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 9,
+                    "total": 8,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "ofAbility",
+                            "ability": "Strength"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 7,
+                    "total": 9,
+                    "against": {
+                        "is": "check",
+                        "dc": 13,
+                        "made": {
+                            "is": "toEscape",
+                            "skill": "Acrobatics"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 14,
+                    "total": 16,
+                    "against": {
+                        "is": "check",
+                        "dc": 15,
+                        "made": {
+                            "is": "toStudy",
+                            "skill": "Arcana",
+                            "foe": "rearguard:goblin-warrior-1"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "natural": 1,
+                    "total": 5,
+                    "against": {
+                        "is": "attack",
+                        "target": "player",
+                        "armorClass": 18,
+                        "outcome": {
+                            "is": "miss"
+                        },
+                        "action": {
+                            "is": "printed",
+                            "index": 1
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 11,
+                    "total": 16,
+                    "against": {
+                        "is": "attack",
+                        "target": "rearguard:goblin-warrior-1",
+                        "armorClass": 15,
+                        "outcome": {
+                            "is": "hit",
+                            "critical": false
+                        },
+                        "action": {
+                            "is": "cast",
+                            "spell": "srd52:spell/guiding-bolt"
                         }
                     }
                 }

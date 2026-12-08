@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 private val NOTHING = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
-private val GRAZED = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false))) to
+private val GRAZED = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false, type = DamageType.Slashing))) to
     listOf(Next.Run(DndFrame.CheckCombatEnd))
 
 class GrazeTest {
@@ -64,7 +64,7 @@ class GrazeTest {
     fun `a graze can drop the goblin`() {
         // Given
         val expected = listOf(
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false, type = DamageType.Slashing)),
             Occurrence.Told(NarrativeEvent.ActorDefeated(GOBLIN)),
         ) to listOf(Next.Run(DndFrame.CheckCombatEnd))
 

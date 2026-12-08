@@ -45,7 +45,7 @@ class TacticalMindTest {
     @Test
     fun `a failed check gets the d10 added and spends a use of second wind when it now succeeds`() {
         // Given
-        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(natural = 5, total = 17, dc = 15)), emptyList())
+        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(PERCEPTION_AT_15, natural = 5, total = 17)), emptyList())
 
         // When
         val actual = rescued(theFighter(), PERCEPTION_AT_15, 5, 9)
@@ -57,7 +57,7 @@ class TacticalMindTest {
     @Test
     fun `a check the d10 brings just to the dc succeeds`() {
         // Given
-        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(natural = 5, total = 15, dc = 15)), emptyList())
+        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(PERCEPTION_AT_15, natural = 5, total = 15)), emptyList())
 
         // When
         val actual = rescued(theFighter(), PERCEPTION_AT_15, 5, 7)
@@ -69,7 +69,7 @@ class TacticalMindTest {
     @Test
     fun `a check that still fails keeps the d10 in its total and the use of second wind`() {
         // Given
-        val expected = Rescued(FAILURE, listOf(rolled(natural = 5, total = 11, dc = 15), GM_OPPORTUNITY), emptyList())
+        val expected = Rescued(FAILURE, listOf(rolled(PERCEPTION_AT_15, natural = 5, total = 11), GM_OPPORTUNITY), emptyList())
 
         // When
         val actual = rescued(theFighter(), PERCEPTION_AT_15, 5, 3)
@@ -81,7 +81,7 @@ class TacticalMindTest {
     @Test
     fun `no d10 is rolled for a check a 10 could not make`() {
         // Given
-        val expected = Rescued(FAILURE, listOf(rolled(natural = 1, total = 4, dc = 15), GM_OPPORTUNITY), listOf(10))
+        val expected = Rescued(FAILURE, listOf(rolled(PERCEPTION_AT_15, natural = 1, total = 4), GM_OPPORTUNITY), listOf(10))
 
         // When
         val actual = rescued(theFighter(), PERCEPTION_AT_15, 1, 10)
@@ -93,7 +93,7 @@ class TacticalMindTest {
     @Test
     fun `the d10 is rolled for a check a 10 would just make`() {
         // Given
-        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(natural = 2, total = 15, dc = 15)), emptyList())
+        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(PERCEPTION_AT_15, natural = 2, total = 15)), emptyList())
 
         // When
         val actual = rescued(theFighter(), PERCEPTION_AT_15, 2, 10)
@@ -105,7 +105,7 @@ class TacticalMindTest {
     @Test
     fun `a check that succeeds rolls no d10`() {
         // Given
-        val expected = Rescued(SUCCESS, listOf(rolled(natural = 12, total = 15, dc = 15)), listOf(10))
+        val expected = Rescued(SUCCESS, listOf(rolled(PERCEPTION_AT_15, natural = 12, total = 15)), listOf(10))
 
         // When
         val actual = rescued(theFighter(), PERCEPTION_AT_15, 12, 10)
@@ -118,7 +118,7 @@ class TacticalMindTest {
     fun `with both uses of second wind spent a failed check stays failed`() {
         // Given
         val spent = usesSpent("second-wind" to 2)
-        val expected = Rescued(FAILURE, listOf(rolled(natural = 5, total = 8, dc = 15), GM_OPPORTUNITY), listOf(9))
+        val expected = Rescued(FAILURE, listOf(rolled(PERCEPTION_AT_15, natural = 5, total = 8), GM_OPPORTUNITY), listOf(9))
 
         // When
         val actual = rescued(theFighter(spent = spent), PERCEPTION_AT_15, 5, 9)
@@ -131,7 +131,7 @@ class TacticalMindTest {
     fun `with one use of second wind left a failed check is still rescued`() {
         // Given
         val spent = usesSpent("second-wind" to 1)
-        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(natural = 5, total = 17, dc = 15)), emptyList())
+        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(PERCEPTION_AT_15, natural = 5, total = 17)), emptyList())
 
         // When
         val actual = rescued(theFighter(spent = spent), PERCEPTION_AT_15, 5, 9)
@@ -144,7 +144,7 @@ class TacticalMindTest {
     fun `a level one fighter has no tactical mind`() {
         // Given
         val levelOne = aRunAs(SRD_FIGHTER)
-        val expected = Rescued(FAILURE, listOf(rolled(natural = 5, total = 8, dc = 15), GM_OPPORTUNITY), listOf(9))
+        val expected = Rescued(FAILURE, listOf(rolled(PERCEPTION_AT_15, natural = 5, total = 8), GM_OPPORTUNITY), listOf(9))
 
         // When
         val actual = rescued(levelOne, PERCEPTION_AT_15, 5, 9)
@@ -157,7 +157,7 @@ class TacticalMindTest {
     fun `a plain strength check is rescued too`() {
         // Given
         val strength = DndCheck.OfAbility(Ability.Strength, Dc.of(12))
-        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(natural = 3, total = 12, dc = 12)), emptyList())
+        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(strength, natural = 3, total = 12)), emptyList())
 
         // When
         val actual = rescued(theFighter(), strength, 3, 6)
@@ -175,7 +175,7 @@ class TacticalMindTest {
         val hiding = DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.Hide(TurnChoice.Spending.Action))
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(ActorId.PLAYER, Actor.Budget.Part.Action)), A_USE_SPENT,
-            rolled(natural = 4, total = 15, dc = 15),
+            rolled(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth), natural = 4, total = 15, dc = 15),
         )
 
         // When
@@ -193,7 +193,7 @@ class TacticalMindTest {
         val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9), present = true)
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(ActorId.PLAYER, Actor.Budget.Part.Action)), A_USE_SPENT,
-            rolled(natural = 3, total = 17, dc = 9),
+            rolled(ESCAPED_WITH_ATHLETICS, natural = 3, total = 17, dc = 9),
         )
 
         // When
@@ -211,7 +211,7 @@ class TacticalMindTest {
         val fight = anArena(helper to Square(5, 5), anAlly(hp = 0) to Square(5, 6), aGoblin() to Square(5, 4))
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(ActorId.PLAYER, Actor.Budget.Part.Action)), A_USE_SPENT,
-            rolled(natural = 2, total = 11, dc = 10),
+            rolled(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Medicine), natural = 2, total = 11, dc = 10),
         )
 
         // When

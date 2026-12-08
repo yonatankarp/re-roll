@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -179,7 +180,7 @@ class CleaveTest {
         // Given
         val expected = listOf(
             Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("savage-attacker"))),
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 6, critical = false, massive = false)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 6, critical = false, massive = false, type = DamageType.Slashing)),
         )
 
         // When
@@ -194,7 +195,7 @@ class CleaveTest {
         // Given
         val expected = listOf(
             Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("savage-attacker"))),
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 9, critical = false, massive = false)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 9, critical = false, massive = false, type = DamageType.Slashing)),
         )
 
         // When
@@ -209,7 +210,7 @@ class CleaveTest {
         // Given
         val expected = listOf(
             Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("savage-attacker"))),
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 12, critical = true, massive = false)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 12, critical = true, massive = false, type = DamageType.Slashing)),
         )
 
         // When

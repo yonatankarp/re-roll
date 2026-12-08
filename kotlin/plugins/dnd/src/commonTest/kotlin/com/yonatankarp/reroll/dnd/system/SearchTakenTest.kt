@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -38,7 +39,9 @@ private fun DndState.searchedBy(searcher: ActorId, vararg faces: Int) =
 private fun spentAction(by: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(by, Actor.Budget.Part.Action))
 
 private fun perception(by: ActorId, natural: Int, total: Int, dc: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc))))
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION)))
+
+private val WITH_PERCEPTION = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Perception)
 
 private fun found(foe: ActorId) = Occurrence.Own(DndEvent.EffectEnded(foe, HIDE, null))
 

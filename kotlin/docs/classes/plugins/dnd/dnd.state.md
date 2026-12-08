@@ -79,6 +79,7 @@ classDiagram
         +isStable: Boolean
         +isUnconscious: Boolean
         +monster: Monster.Id?
+        +pregen: Pregen.Id?
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
@@ -198,6 +199,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +part: Actor.Budget.Part
+        +spell: Spell.Id?
     }
     class `DndEvent.CharacterAdvanced` {
         <<data>>
@@ -210,6 +212,7 @@ classDiagram
         +build: CharacterBuild
         +hp: Int
         +inventory: List#lt;ContentId#gt;
+        +pregen: Pregen.Id?
     }
     class `DndEvent.CombatEnded` {
         <<data object>>
@@ -249,6 +252,7 @@ classDiagram
         +amount: Int
         +critical: Boolean
         +massive: Boolean
+        +type: DamageType?
     }
     class `DndEvent.DeathSaveRolled` {
         <<data>>
@@ -370,6 +374,7 @@ classDiagram
     }
     class `DndEvent.RollReported.Against.Attack` {
         <<data>>
+        +action: KnownAction.Id?
         +armorClass: Int
         +outcome: AttackOutcome
         +target: ActorId
@@ -377,6 +382,27 @@ classDiagram
     class `DndEvent.RollReported.Against.Check` {
         <<data>>
         +dc: Dc
+        +made: DndEvent.RollReported.Against.Check.Made?
+    }
+    class `DndEvent.RollReported.Against.Check.Made` {
+        <<sealed interface>>
+    }
+    class `DndEvent.RollReported.Against.Check.Made.OfAbility` {
+        <<data>>
+        +ability: Ability
+    }
+    class `DndEvent.RollReported.Against.Check.Made.ToEscape` {
+        <<data>>
+        +skill: Skill
+    }
+    class `DndEvent.RollReported.Against.Check.Made.ToStudy` {
+        <<data>>
+        +foe: ActorId
+        +skill: Skill
+    }
+    class `DndEvent.RollReported.Against.Check.Made.WithSkill` {
+        <<data>>
+        +skill: Skill
     }
     class `DndEvent.RollReported.Against.Save` {
         <<data>>
@@ -502,6 +528,10 @@ classDiagram
     `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.OfAbility`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.ToEscape`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.ToStudy`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.WithSkill`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
@@ -587,6 +617,7 @@ classDiagram
     `DndEvent.ResourceSpent` --> `Actor.Resource` : resource
     `DndEvent.Rested` --> `Actor.Spent` : spent
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
+    `DndEvent.RollReported.Against.Check` *-- `DndEvent.RollReported.Against.Check.Made` : made
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndEvent.SurpriseSet` --> `Actor.Side` : caught
     `DndState` --> `Actor.Side` : surprise

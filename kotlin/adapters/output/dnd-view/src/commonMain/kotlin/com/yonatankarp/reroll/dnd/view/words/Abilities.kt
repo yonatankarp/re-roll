@@ -36,3 +36,14 @@ internal val Ability.short: String
         Ability.Wisdom -> "WIS"
         Ability.Charisma -> "CHA"
     }
+
+/** An ability by its name, as a check of it is told: "Strength". */
+internal val Ability.words: String
+    get() = when (this) {
+        Ability.Strength -> "Strength"
+        Ability.Dexterity -> "Dexterity"
+        Ability.Constitution -> "Constitution"
+        Ability.Intelligence -> "Intelligence"
+        Ability.Wisdom -> "Wisdom"
+        Ability.Charisma -> "Charisma"
+    }

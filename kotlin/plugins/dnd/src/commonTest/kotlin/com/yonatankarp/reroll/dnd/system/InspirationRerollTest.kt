@@ -43,7 +43,7 @@ class InspirationRerollTest {
     fun `an inspired player who misses is asked whether to reroll, after the miss is reported`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(reported(PLAYER, 2, 7, GOBLIN, 15, A_MISS)) to
+        val expected = listOf(reported(PLAYER, LONGSWORD, 2, 7, GOBLIN, 15, A_MISS)) to
             Question(
                 "dnd5.5e:inspiration:player", PLAYER, "player misses. Spend Heroic Inspiration to reroll?",
                 listOf(REROLL, KEEP),
@@ -78,7 +78,7 @@ class InspirationRerollTest {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
             .after(listOf(Occurrence.Own(DndEvent.InspirationSpent(PLAYER))))
-        val expected = listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)) to
+        val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)) to
             listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)))
 
         // When
@@ -121,7 +121,7 @@ class InspirationRerollTest {
     fun `an inspired player who hits is asked nothing, and the hit is dealt`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = listOf(reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT)) to
+        val expected = listOf(reported(PLAYER, LONGSWORD, 12, 17, GOBLIN, 15, A_HIT)) to
             listOf(Next.Run(DndFrame.ApplyHit(PLAYER, LONGSWORD, GOBLIN, critical = false, edge = Edge.None)))
 
         // When
@@ -138,7 +138,7 @@ class InspirationRerollTest {
             anAlly().copy(heroicInspiration = true) to Square(5, 5), aGoblin() to Square(5, 4),
             thePlayer(SRD_FIGHTER) to Square(25, 25),
         )
-        val expected = nothingNext(reported(ALLY, 2, 7, GOBLIN, 15, A_MISS))
+        val expected = nothingNext(reported(ALLY, UNARMED_STRIKE, 2, 7, GOBLIN, 15, A_MISS))
 
         // When
         val actual =

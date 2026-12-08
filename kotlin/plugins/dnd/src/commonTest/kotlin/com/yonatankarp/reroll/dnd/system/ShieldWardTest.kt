@@ -37,7 +37,7 @@ class ShieldWardTest {
     fun `while shielded a hit of 17 lands against armor class 17`() {
         // Given
         val fight = theGoblinBeside(theShieldedWizard())
-        val expected = listOf(reported(GOBLIN, 13, 17, PLAYER, 17, A_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 13, 17, PLAYER, 17, A_HIT))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 13).events
@@ -50,7 +50,7 @@ class ShieldWardTest {
     fun `while shielded a roll of 16 misses`() {
         // Given
         val fight = theGoblinBeside(theShieldedWizard())
-        val expected = listOf(reported(GOBLIN, 12, 16, PLAYER, 17, A_MISS))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 12, 16, PLAYER, 17, A_MISS))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 12).events

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -15,7 +16,7 @@ class SneakAttackTest {
     @Test
     fun `a hit with advantage rolls a sneak attack die first and adds it`() {
         // Given: 3 on the Sneak Attack die, then 5 and 6 on the shortsword's die, the higher kept
-        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12)), listOf(3, 5, 6))
+        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12, DamageType.Piercing)), listOf(3, 5, 6))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(), SHORTSWORD, 3, 5, 6, edge = Edge.Advantage)
@@ -27,7 +28,7 @@ class SneakAttackTest {
     @Test
     fun `a hit without advantage and with no ally about deals no sneak attack`() {
         // Given
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8)), listOf(3, 5))
+        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(), SHORTSWORD, 3, 5, 6)
@@ -39,7 +40,7 @@ class SneakAttackTest {
     @Test
     fun `a hit with disadvantage deals no sneak attack`() {
         // Given
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8)), listOf(3, 5))
+        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(), SHORTSWORD, 3, 5, 6, edge = Edge.Disadvantage)
@@ -52,7 +53,7 @@ class SneakAttackTest {
     fun `a critical hit rolls the sneak attack die twice over`() {
         // Given: 3 and 5 on the Sneak Attack dice, then the shortsword's two dice twice, 6 and 2, then 1 and 4
         val expected = Dealt(
-            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 19, critical = true)),
+            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 19, DamageType.Piercing, critical = true)),
             listOf(3, 5, 6, 2, 1, 4),
         )
 
@@ -67,7 +68,7 @@ class SneakAttackTest {
     fun `a sneak attack already dealt this turn adds nothing`() {
         // Given
         val rogue = aRogue(marks = listOf(SNEAK_ATTACK_MARK))
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8)), listOf(3, 5))
+        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(rogue), SHORTSWORD, 3, 5, 6, edge = Edge.Advantage)
@@ -80,7 +81,7 @@ class SneakAttackTest {
     fun `a sneak attack is dealt once savage attacker is spent`() {
         // Given
         val rogue = aRogue(marks = listOf(SAVAGE_ATTACKER_MARK))
-        val expected = Dealt(listOf(sneakAttackUsed(), damagedBy(GOBLIN, 11)), listOf(3, 5))
+        val expected = Dealt(listOf(sneakAttackUsed(), damagedBy(GOBLIN, 11, DamageType.Piercing)), listOf(3, 5))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(rogue), SHORTSWORD, 3, 5, 6, edge = Edge.Advantage)
@@ -93,7 +94,7 @@ class SneakAttackTest {
     fun `a level two rogue still rolls one sneak attack die`() {
         // Given
         val rogue = aRogue(A_LEVEL_TWO_ROGUE)
-        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12)), listOf(3, 5, 6))
+        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12, DamageType.Piercing)), listOf(3, 5, 6))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(rogue), SHORTSWORD, 3, 5, 6, 2, edge = Edge.Advantage)
@@ -106,7 +107,7 @@ class SneakAttackTest {
     fun `a level three rogue rolls two sneak attack dice`() {
         // Given: 3 and 5 on the Sneak Attack dice, then 6 and 2 on the shortsword's
         val rogue = aRogue(A_LEVEL_THREE_ROGUE)
-        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 17)), listOf(3, 5, 6, 2))
+        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 17, DamageType.Piercing)), listOf(3, 5, 6, 2))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(rogue), SHORTSWORD, 3, 5, 6, 2, edge = Edge.Advantage)
@@ -120,7 +121,7 @@ class SneakAttackTest {
         // Given
         val rogue = aRogue(A_LEVEL_THREE_ROGUE)
         val expected = Dealt(
-            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 27, critical = true)),
+            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 27, DamageType.Piercing, critical = true)),
             listOf(3, 5, 6, 2, 1, 4, 2, 6),
         )
 
@@ -137,7 +138,7 @@ class SneakAttackTest {
     fun `a fighter with one rogue level rolls a sneak attack die with a shortsword`() {
         // Given: the shortsword takes the fighter's Strength, +3
         val fighter = aRogue(A_FIGHTER_WITH_A_ROGUE_LEVEL)
-        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12)), listOf(3, 5, 6))
+        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12, DamageType.Piercing)), listOf(3, 5, 6))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(fighter), SHORTSWORD, 3, 5, 6, edge = Edge.Advantage)
@@ -150,7 +151,7 @@ class SneakAttackTest {
     fun `a goblin's hit with advantage on the rogue keeps its own d4`() {
         // Given: 3 on the d4, 5 on the scimitar's d6, and 2: 10 drops the rogue's 10 Hit Points
         val fight = aGoblinBesideTheRogue().onTurn(1)
-        val expected = Dealt(listOf(damagedBy(PLAYER, 10), downed(PLAYER)), listOf(3, 5))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 10, DamageType.Slashing), downed(PLAYER)), listOf(3, 5))
 
         // When
         val actual = dealtIn(fight, GOBLIN, SCIMITAR, PLAYER, 3, 5, edge = Edge.Advantage)

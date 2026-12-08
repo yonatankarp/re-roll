@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.system.Kinded
@@ -66,7 +67,9 @@ internal class ResumeRecords(
             "actor" to resume.actor.stored,
             "spell" to resume.spell.toString().stored,
             "slot" to resume.slot?.stored,
-            "squares" to objects(resume.squares) { fieldsOf("square" to it.square.stored, "catches" to it.catches.stored) },
+            "squares" to objects(resume.squares) {
+                fieldsOf("square" to it.square.stored, "caught" to texts(it.caught.map(ActorId::value)))
+            },
         )
         is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, TurnChoiceRecords::write))
         is MakeHero -> kinded("makeHero", "sheet" to sheets.write(resume.sheet), "changes" to objects(resume.changes, sheets::write))
@@ -146,7 +149,7 @@ internal class ResumeRecords(
                 fields.actor("actor"),
                 fields.value("spell", ::spellId),
                 fields.slot(),
-                fields.list("squares", Item.record { AimArea.Aim(it.record("square") { square -> square.square() }, it.value("catches") { text -> text }) }),
+                fields.list("squares", Item.record { it.aim() }),
             )
         },
         "turnOf" to { fields -> TurnOf(fields.actor("actor"), fields.list("choices", Item.record(TurnChoiceRecords::read))) },
@@ -233,3 +236,7 @@ private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(
         Picking.OfFeature(fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it })
     },
 )
+
+/** A square to aim an area at, and whom it catches there; a save from before they were kept names none. */
+private fun Fields.aim(): AimArea.Aim =
+    AimArea.Aim(record("square") { it.square() }, listOrNull("caught", Item.value(::ActorId)).orEmpty())

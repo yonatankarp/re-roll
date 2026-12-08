@@ -15,8 +15,7 @@ classDiagram
         +squares: List#lt;AimArea.Aim#gt;
     }
     class `AimArea.Aim` {
-        <<data>>
-        +catches: String
+        +caught: List#lt;ActorId#gt;
         +square: Square
     }
     class `AreaAim` {

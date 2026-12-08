@@ -31,7 +31,7 @@ class HelpedAttackTest {
     @Test
     fun `the fighter hits a helped goblin with advantage, which ends the help`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN)), listOf(3, 15))
 
         // When
         val actual = attacked(theFighterAt(aHelpedGoblin()), PLAYER, LONGSWORD, GOBLIN, 3, 15)
@@ -43,7 +43,7 @@ class HelpedAttackTest {
     @Test
     fun `the fighter missing a helped goblin ends the help too`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS), helpEnded(GOBLIN)), listOf(3, 2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS), helpEnded(GOBLIN)), listOf(3, 2))
 
         // When
         val actual = attacked(theFighterAt(aHelpedGoblin()), PLAYER, LONGSWORD, GOBLIN, 3, 2)
@@ -56,7 +56,7 @@ class HelpedAttackTest {
     fun `the fighter asked whether to reroll a miss has not spent the help yet`() {
         // Given
         val fight = theFighterAt(aHelpedGoblin(), heroicInspiration = true)
-        val expected = listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)) to "dnd5.5e:inspiration:player"
+        val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)) to "dnd5.5e:inspiration:player"
 
         // When
         val result = TACTIC_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(3, 2)))
@@ -98,7 +98,7 @@ class HelpedAttackTest {
             anAlly() to Square(5, 6), aHelpedGoblin(openedBy(PLAYER)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
         )
         val expected = Attacked(
-            listOf(reported(ALLY, 15, 20, GOBLIN, 17, A_HIT), helpEnded(GOBLIN), helpEnded(GOBLIN)), listOf(3, 15),
+            listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 17, A_HIT), helpEnded(GOBLIN), helpEnded(GOBLIN)), listOf(3, 15),
         )
 
         // When
@@ -112,7 +112,7 @@ class HelpedAttackTest {
     fun `help with checks gives no advantage to attacks against the goblin`() {
         // Given
         val fight = theFighterAt(aGoblin(effects = listOf(helpedWithChecksBy(ALLY))))
-        val expected = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(3))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 3, 15)
@@ -126,7 +126,7 @@ class HelpedAttackTest {
         // Given
         val opened = thePlayer(SRD_FIGHTER, effects = listOf(openedBy(GOBLIN_2)))
         val fight = anArena(aGoblin() to Square(5, 4), opened to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT), helpEnded(PLAYER)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT), helpEnded(PLAYER)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 3, 15)
@@ -139,7 +139,7 @@ class HelpedAttackTest {
     fun `a helped goblin's own attack has no advantage and keeps the help`() {
         // Given
         val fight = anArena(aHelpedGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 18, 22, PLAYER, 19, A_HIT)), listOf(18))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT)), listOf(18))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 18, 5)
