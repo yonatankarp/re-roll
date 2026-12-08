@@ -10,6 +10,9 @@ class SentUp(
     private val onPlayAgain: () -> Unit,
     private val onParty: () -> Unit,
     private val onClose: () -> Unit,
+    private val onSave: () -> Unit = {},
+    private val onRestart: () -> Unit = {},
+    private val onStartAgain: () -> Unit = {},
 ) : PlayIntents {
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
@@ -18,6 +21,12 @@ class SentUp(
     override fun playAgain() = onPlayAgain()
 
     override fun openParty() = onParty()
+
+    override fun save() = onSave()
+
+    override fun restart() = onRestart()
+
+    override fun startAgain() = onStartAgain()
 
     override fun close() = onClose()
 }

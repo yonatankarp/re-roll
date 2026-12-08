@@ -29,6 +29,8 @@ kotlin {
             api(project(":application:port"))
             // The shelf's holder lists off the drawing thread and publishes its state as a StateFlow.
             implementation(libs.kotlinx.coroutines.core)
+            // When a save was kept, as a date in the player's time zone once it is a week old.
+            implementation(libs.kotlinx.datetime)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

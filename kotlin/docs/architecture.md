@@ -288,13 +288,17 @@ flowchart BT
             package_ui["ui"]
             package_ui_frame["frame"]
             package_ui_look["look"]
+            package_ui_saves["saves"]
             package_ui_shelf["shelf"]
             package_ui_table["table"]
             package_ui --> package_ui_frame
             package_ui --> package_ui_look
+            package_ui --> package_ui_saves
             package_ui --> package_ui_shelf
             package_ui --> package_ui_table
             package_ui_frame --> package_ui_look
+            package_ui_saves --> package_ui_frame
+            package_ui_saves --> package_ui_look
             package_ui_shelf --> package_ui_frame
             package_ui_shelf --> package_ui_look
             package_ui_table --> package_ui_frame
@@ -519,6 +523,7 @@ flowchart BT
     module_adapters_output_save_json --> module_domain_run
     module_app_desktop --> module_adapters_input_ui_compose
     module_app_desktop --> module_adapters_output_content_yaml
+    module_app_desktop --> module_adapters_output_save_json
     module_app_desktop --> module_app_headless
     module_app_desktop --> module_application_port
     module_app_desktop --> module_application_usecase
@@ -965,6 +970,7 @@ module: adapters/output/save-json -> domain/kernel
 module: adapters/output/save-json -> domain/run
 module: app/desktop -> adapters/input/ui-compose
 module: app/desktop -> adapters/output/content-yaml
+module: app/desktop -> adapters/output/save-json
 module: app/desktop -> app/headless
 module: app/desktop -> application/port
 module: app/desktop -> application/usecase
@@ -1018,7 +1024,7 @@ blackbox -> application.port.input.content, application.port.input.play, applica
             story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
        run.start, run.turn, story.scene, story.state
-desktop -> application.port.output, application.usecase, headless, run.start, ui, yaml.art
+desktop -> application.port.output, application.usecase, headless, json.store, run.start, ui, ui.table, yaml.art
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
                  kernel.content
@@ -1078,14 +1084,16 @@ story.frame -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.
 story.party -> kernel.actor, kernel.dice
 story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kernel.system
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
-ui -> application.port.input.content, application.port.input.picture, application.port.input.play, ui.frame, ui.look,
-      ui.shelf, ui.table
-ui.frame -> application.port.input.content, application.port.input.picture, kernel.decision, kernel.plugin,
-            kernel.system, ui.look
-ui.shelf -> application.port.input.content, application.port.input.picture, kernel.decision, kernel.plugin,
-            kernel.system, ui.frame, ui.look
+ui -> application.port.input.content, application.port.input.save, ui.frame, ui.look, ui.saves, ui.shelf, ui.table
+ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.decision,
+            kernel.plugin, kernel.system, ui.look
+ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.save, ui.frame,
+            ui.look
+ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.decision,
+            kernel.plugin, kernel.system, ui.frame, ui.look
 ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.shown, kernel.decision, kernel.system, story.state, ui.frame, ui.look
+            application.port.input.save, application.port.input.shown, kernel.decision, kernel.system, story.state,
+            ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.output, kernel.check,
                   kernel.content, kernel.encounter, kernel.plugin, kernel.system, story.adventure, story.finding,
                   story.party, story.scene, yaml.plugin
@@ -1294,7 +1302,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
-| `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/adapters/input/ui-compose/ui.table.md) |
+| `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.saves`](classes/adapters/input/ui-compose/ui.saves.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/adapters/input/ui-compose/ui.table.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
 | `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |

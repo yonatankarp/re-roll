@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.DpRect
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.FILTER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
@@ -252,7 +253,9 @@ class ShelfTest {
         width: WidthClass = WidthClass.Desktop,
         onFilter: (String) -> Unit = {},
         onPick: (AdventureCard) -> Unit = {},
-    ) = BookTheme { Shelf(screen, width, onFilter, onPick) }
+        onContinue: (ListedSave.Kept) -> Unit = {},
+        onSaves: () -> Unit = {},
+    ) = BookTheme { Shelf(screen, width, onFilter, onPick, onContinue, onSaves) }
 
     /** The tests' adventures [adventures] on the shelf, in the order given. */
     private fun aShelfHolding(vararg adventures: String) = ShelfScreen.Listed(adventures.map(::cardOf))

@@ -1,0 +1,34 @@
+package com.yonatankarp.reroll.ui.saves
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
+import com.yonatankarp.reroll.application.port.input.save.DeleteSave
+import com.yonatankarp.reroll.application.port.input.save.ListSaves
+import com.yonatankarp.reroll.ui.frame.LocalWidthClass
+import com.yonatankarp.reroll.ui.frame.holderScope
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+
+/**
+ * The saved games as the frame shows them: their holder over [listSaves], [deleteSave] and [readPicture], each save's
+ * time told by [clock] in [zone], drawn at the frame's width class, sending up the save to load ([onLoad]) and the way
+ * back to the menu ([onBack]).
+ */
+@Composable
+fun SavesRoute(
+    listSaves: ListSaves,
+    deleteSave: DeleteSave,
+    readPicture: ReadPicture,
+    clock: Clock,
+    zone: TimeZone,
+    onLoad: (SaveEntry.Loadable) -> Unit,
+    onBack: () -> Unit,
+) {
+    val scope = holderScope()
+    val holder = viewModel { SavesHolder(listSaves, deleteSave, readPicture, scope(), clock = clock, zone = zone) }
+    val screen by holder.screen.collectAsState()
+    Saves(screen, LocalWidthClass.current, onLoad, holder::askToDelete, holder::keep, holder::delete, onBack)
+}

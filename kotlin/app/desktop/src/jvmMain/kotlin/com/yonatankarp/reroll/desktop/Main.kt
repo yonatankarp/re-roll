@@ -14,8 +14,8 @@ import java.nio.file.Path
 
 /**
  * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the storage the first
- * argument names, or the folder it runs in. The window is titled by the adventure and its scene during a run, and by
- * the game's name elsewhere.
+ * argument names, or the folder it runs in, its saves kept where the system keeps the player's own data. The window
+ * is titled by the adventure and its scene during a run, and by the game's name elsewhere.
  */
 fun main(args: Array<String>) {
     val storage = Path.of(args.firstOrNull() ?: "").toAbsolutePath()
@@ -23,7 +23,7 @@ fun main(args: Array<String>) {
         var playing by remember { mutableStateOf<String?>(null) }
         Window(::exitApplication, rememberWindowState(width = 1280.dp, height = 800.dp), title = playing ?: GAME) {
             LaunchedEffect(Unit) { window.minimumSize = Dimension(NARROWEST, SHORTEST) }
-            Desktop(storage, RandomSeeds) { playing = it }
+            Desktop(storage, RandomSeeds, savesFolder()) { playing = it }
         }
     }
 }

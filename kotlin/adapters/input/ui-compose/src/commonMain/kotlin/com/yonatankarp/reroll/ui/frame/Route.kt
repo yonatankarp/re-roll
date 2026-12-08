@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.frame
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -13,6 +14,10 @@ sealed interface Route {
     /** The menu's shelf of adventures. */
     @Serializable
     data object Shelf : Route
+
+    /** The saved games, to load one or throw one away. */
+    @Serializable
+    data object Saves : Route
 
     /**
      * The setup of a new run of the [adventure] picked on the shelf, its card carried in words, as a route carries what
@@ -68,6 +73,32 @@ sealed interface Route {
                 setup.adventure, setup.title, setup.blurb, setup.levels, setup.cover,
                 chosen.keys.map { it.value }, chosen.values.map { it.value },
             )
+        }
+    }
+
+    /**
+     * A run of the [adventure] taken up again from the save kept under [save] among its saves, the adventure's card
+     * carried in words as the setup's is.
+     */
+    @Serializable
+    data class Load(
+        val adventure: String,
+        val title: String,
+        val blurb: String?,
+        val levels: String?,
+        val cover: String?,
+        val save: String,
+    ) : Route {
+        /** The card of the adventure the save is of, as the list of saves showed it. */
+        val card: AdventureCard get() = Setup(adventure, title, blurb, levels, cover).card
+
+        /** The name the save is kept under. */
+        val name: SaveName get() = SaveName(PluginId.of(adventure), save)
+
+        companion object {
+            /** The save kept under [name], of the adventure [card] shows. */
+            fun of(card: AdventureCard, name: SaveName): Load =
+                Load(card.id.value, card.title, card.blurb, card.levels, card.cover?.value, name.name)
         }
     }
 }

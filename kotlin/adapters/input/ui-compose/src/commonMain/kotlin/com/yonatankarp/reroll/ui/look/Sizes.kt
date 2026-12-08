@@ -53,6 +53,12 @@ object Sizes {
     /** A cover's height on a phone. */
     val thumbHeight = 120.dp
 
+    /** The width of the scene's painting on a save's card. */
+    val sceneWidth = 112.dp
+
+    /** The height of the scene's painting on a save's card. */
+    val sceneHeight = 72.dp
+
     /** The height of the cover across the top of the setup screen. */
     val banner = 180.dp
 

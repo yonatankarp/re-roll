@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.table
 
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -16,10 +17,12 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TURN_HOME
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
+import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -41,10 +44,11 @@ class PlayHolderTest {
         answers: WatchedAnswers = WatchedAnswers(),
         gallery: Gallery = Gallery(),
         settings: Map<SystemSetting.Id, Option.Id> = swift,
-    ) = PlayHolder(cardOf(THE_OLD_ROAD), settings, starts, answers, theGallery(gallery), table, worker)
+        restarts: WatchedRestarts = WatchedRestarts(),
+    ) = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(settings), theRuns(starts, answers, restarts = restarts, pictures = theGallery(gallery)), table, worker)
 
     private fun PlayHolder.page(): Page = when (val run = screen.value.run) {
-        PlayScreen.Run.Opening, PlayScreen.Run.Refused -> error("No page is shown")
+        PlayScreen.Run.Opening, PlayScreen.Run.Refused, is PlayScreen.Run.Unloaded -> error("No page is shown")
         is PlayScreen.Run.Playing -> run.page
     }
 
@@ -88,7 +92,7 @@ class PlayHolderTest {
 
         // When
         Executors.newSingleThreadExecutor { Thread(it, expected) }.asCoroutineDispatcher().use { pool ->
-            runBlocking { PlayHolder(cardOf(THE_OLD_ROAD), swift, starts, WatchedAnswers(), theGallery(), this, pool) }
+            runBlocking { PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(swift), theRuns(starts, WatchedAnswers()), this, pool) }
         }
         val actual = starts.asked.single().third
 
@@ -163,7 +167,7 @@ class PlayHolderTest {
         // When
         Executors.newSingleThreadExecutor { Thread(it, expected) }.asCoroutineDispatcher().use { pool ->
             runBlocking {
-                val holder = PlayHolder(cardOf(THE_OLD_ROAD), swift, WatchedStarts(), answers, theGallery(), this, pool)
+                val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(swift), theRuns(WatchedStarts(), answers), this, pool)
                 holder.screen.first { it.run is PlayScreen.Run.Playing }
                 holder.choose(holder.page().numbered.first { it.option == UP_THE_HILL })
             }
@@ -348,19 +352,19 @@ class PlayHolderTest {
     }
 
     @Test
-    fun `playing again starts a new run with the same settings`() {
+    fun `playing again starts the ended run again and shows the new runs first page`() {
         // Given
-        val starts = WatchedStarts()
-        val holder = aRunOnTheOldRoad(starts)
+        val restarts = WatchedRestarts()
+        val holder = aRunOnTheOldRoad(restarts = restarts)
         table.advanceUntilIdle()
         holder.chooseOption(UP_THE_HILL)
         holder.chooseOption(LOOSE_AN_ARROW)
-        val expected = listOf(swift, swift) to Page.of(aWalkOnTheOldRoad(seed = "2"))
+        val expected = listOf<Session>(aWalkOnTheOldRoad(at = "safe-road")) to Page.of(aWalkOnTheOldRoad(seed = "again 1"))
 
         // When
         holder.playAgain()
         table.advanceUntilIdle()
-        val actual = starts.asked.map { it.second } to holder.page()
+        val actual = restarts.asked to holder.page()
 
         // Then
         assertEquals(expected, actual)

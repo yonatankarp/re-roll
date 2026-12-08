@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 
 /** The most adventures the shelf shows with no filter: a handful. */
@@ -14,13 +15,23 @@ sealed interface ShelfScreen {
 
     /**
      * The [adventures] there are to play, in the order they were listed, none if there are none; the [covers] read so
-     * far, by adventure; and the [filter] the player has typed.
+     * far, by adventure; the [filter] the player has typed; and the [saves] kept, newest first, as last listed.
      */
     data class Listed(
         val adventures: List<AdventureCard>,
         val covers: Map<PluginId, ImageBitmap> = emptyMap(),
         val filter: String = "",
+        val saves: List<ListedSave> = emptyList(),
     ) : ShelfScreen {
+        /** The newest save that can be played on: kept with a card, of a story that has not ended. */
+        val latest: ListedSave.Kept?
+            get() = saves.firstNotNullOfOrNull { save ->
+                when (save) {
+                    is ListedSave.Kept -> save.takeIf { it.card?.ended == false }
+                    is ListedSave.Damaged -> null
+                }
+            }
+
         /** Whether the shelf offers a filter: only past a handful of adventures, where one helps. */
         val filterable: Boolean get() = adventures.size > HANDFUL
 
