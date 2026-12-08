@@ -5,10 +5,14 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.check.Check
@@ -106,7 +110,25 @@ internal data class BoundSession<
 
     override val choices: List<ChoiceGroup> get() = waiting?.let { table.view.choices(it, state.system) }.orEmpty()
 
-    override val party: List<Sheet> get() = table.view.party(state.system)
+    override val party: List<Sheet> get() = table.view.party(state.system).map { it.answering(pending) }
+
+    override val card: Card? get() = waiting?.let { table.view.card(it, state.system) }
+
+    override val shop: Shop? get() = waiting?.let { table.view.shop(it, state.system) }
+
+    override val creation: Creation? get() = waiting?.let { table.view.creation(it, state.system) }
+
+    // shortcut: the whole log is walked again at each read, as the story is; keep the rolls on the session as it grows
+    // if a long campaign shows it.
+    override val rolls: List<List<Roll>>
+        get() {
+            var before: GameState<S, F, R, E>? = null
+            return log.map { entry ->
+                table.rolls(game.told(before, entry.events)).also {
+                    before = before?.let { entry.events.fold(it, game::apply) } ?: game.fold(listOf(entry))
+                }
+            }
+        }
 
     override val playerDied: Boolean get() = table.view.playerDied(state.system)
 

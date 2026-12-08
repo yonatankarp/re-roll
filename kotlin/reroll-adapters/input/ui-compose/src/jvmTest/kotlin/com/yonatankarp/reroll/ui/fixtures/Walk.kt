@@ -5,10 +5,14 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -23,7 +27,8 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it, having told [past] at the
- * stops before and taken [taken] ways: it shows the stop's scene, lines, choices, leads and ending, its story the past
+ * stops before and taken [taken] ways, showing the [card], [shop] or [creation] given, none unless said, and the [rolls]
+ * given, none unless said: it shows the stop's scene, lines, choices, leads and ending, its story the past
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
  * words. Its inputs are one for its start and one for each way taken, their kinds never read. What the screen never
  * reads, such as the decision itself or the scenes visited, it holds nothing of.
@@ -35,6 +40,10 @@ data class Walk(
     override val party: List<Sheet> = listOf(ASH, WREN),
     val past: List<Line> = emptyList(),
     val taken: Int = 0,
+    override val card: Card? = null,
+    override val shop: Shop? = null,
+    override val creation: Creation? = null,
+    override val rolls: List<List<Roll>> = emptyList(),
 ) : Session {
     private val stop: Stop get() = stops.getValue(at)
 

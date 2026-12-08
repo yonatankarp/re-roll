@@ -1,0 +1,171 @@
+package com.yonatankarp.reroll.application.port.input.shown
+
+import com.yonatankarp.reroll.kernel.decision.Option
+
+/**
+ * A step of making a character or of levelling one up, drawn in place of the choices of the decision waited on: where
+ * it stands among the [steps], the step's [heading] and the words under it ([intro]), its [choices] drawn by [layout],
+ * the character so far ([summary]); and, where the step is drawn as the making of a hero, the ways in before anything
+ * is chosen ([doors]), the picks of the page ([groups]), the numbers changed in small steps ([steppers]), the hero as it
+ * stands ([hero]), what was chosen, each with the way back to change it ([review]), and the way on ([next]). Each
+ * answer it holds is an option of the decision waited on. Its lists are kept as they are now whatever becomes of those
+ * given; a list that is empty is not drawn.
+ */
+@ConsistentCopyVisibility
+data class Creation private constructor(
+    val steps: List<Step>,
+    val heading: String,
+    val intro: String?,
+    val layout: Layout,
+    val choices: List<Choice>,
+    val summary: List<Sheet.Row>,
+    val doors: List<Door>,
+    val groups: List<Group>,
+    val steppers: Steppers?,
+    val hero: Hero?,
+    val review: List<Review>,
+    val next: Next?,
+) {
+    /** How a step's own choices are drawn. */
+    enum class Layout {
+        /** Cards, for pictures and blurbs. */
+        Cards,
+
+        /** A list, for short picks such as a skill. */
+        List,
+    }
+
+    /** One step of the making, by its [title], how far it is along ([status]), and the [answer] that goes straight to it. */
+    data class Step(val title: String, val status: Status, val answer: Option.Id?) {
+        /** How far a step is along. */
+        enum class Status { Done, Current, Todo }
+    }
+
+    /**
+     * A pick, drawn as a card: the [option] it answers, its [label], a short line under it, such as its hit die
+     * ([summary]), more of it to open on demand ([detail]), whether the character has it now ([selected]), and whether
+     * it is the pick suggested ([recommended]).
+     */
+    data class Choice(
+        val option: Option.Id,
+        val label: String,
+        val summary: String?,
+        val detail: String?,
+        val selected: Boolean,
+        val recommended: Boolean,
+    )
+
+    /**
+     * A way in, before anything is chosen: its [label] and [summary], and what it does, any of answering at once
+     * ([answer]), opening its [choices], or asking a [question] first. Its choices are kept as they are now whatever
+     * becomes of the list given.
+     */
+    @ConsistentCopyVisibility
+    data class Door private constructor(
+        val label: String,
+        val summary: String,
+        val answer: Option.Id?,
+        val choices: List<Choice>,
+        val question: Question?,
+    ) {
+        companion object {
+            operator fun invoke(label: String, summary: String, answer: Option.Id?, choices: List<Choice>, question: Question?): Door =
+                Door(label, summary, answer, choices.toList(), question)
+        }
+    }
+
+    /** What a door asks first ([prompt]), and its [answers], each leading to its own picks. Its answers are copied. */
+    @ConsistentCopyVisibility
+    data class Question private constructor(val prompt: String, val answers: List<Answer>) {
+        /** One answer to a door's question: its [label], its [summary], and the [choices] it leads to, copied. */
+        @ConsistentCopyVisibility
+        data class Answer private constructor(val label: String, val summary: String, val choices: List<Choice>) {
+            companion object {
+                operator fun invoke(label: String, summary: String, choices: List<Choice>): Answer = Answer(label, summary, choices.toList())
+            }
+        }
+
+        companion object {
+            operator fun invoke(prompt: String, answers: List<Answer>): Question = Question(prompt, answers.toList())
+        }
+    }
+
+    /**
+     * Several picks on one page under a [title], such as a class's skills, with a word such as how many to choose
+     * ([note]), drawn by [layout], and shown only on request when [folded]. Its choices are copied.
+     */
+    @ConsistentCopyVisibility
+    data class Group private constructor(val title: String, val note: String?, val layout: Layout, val choices: List<Choice>, val folded: Boolean) {
+        /** How a group's picks are drawn. */
+        enum class Layout {
+            /** Cards, each with its line. */
+            Cards,
+
+            /** Small chips, for short picks. */
+            Chips,
+        }
+
+        companion object {
+            operator fun invoke(title: String, note: String?, layout: Layout, choices: List<Choice>, folded: Boolean): Group =
+                Group(title, note, layout, choices.toList(), folded)
+        }
+    }
+
+    /** Numbers changed in small steps, such as ability scores, under a [title] and a [note]. Its rows are copied. */
+    @ConsistentCopyVisibility
+    data class Steppers private constructor(val title: String, val note: String, val rows: List<Stepper>) {
+        /**
+         * One number: its [label], its [value] and a [note] under it, and the answers that lower and raise it
+         * ([minus], [plus]), none where it cannot go that way.
+         */
+        data class Stepper(val label: String, val value: String, val note: String?, val minus: Option.Id?, val plus: Option.Id?)
+
+        companion object {
+            operator fun invoke(title: String, note: String, rows: List<Stepper>): Steppers = Steppers(title, note, rows.toList())
+        }
+    }
+
+    /**
+     * The hero as it stands, kept in view while it changes: its [title] and [subtitle], its main [numbers], its
+     * [abilities], and what it is good at, a few words each ([strengths]). Its lists are copied.
+     */
+    @ConsistentCopyVisibility
+    data class Hero private constructor(
+        val title: String,
+        val subtitle: String,
+        val numbers: List<Sheet.Row>,
+        val abilities: List<Sheet.Row>,
+        val strengths: List<String>,
+    ) {
+        companion object {
+            operator fun invoke(title: String, subtitle: String, numbers: List<Sheet.Row>, abilities: List<Sheet.Row>, strengths: List<String>): Hero =
+                Hero(title, subtitle, numbers.toList(), abilities.toList(), strengths.toList())
+        }
+    }
+
+    /** One thing chosen, its [label] and [value], and the answer that goes back to change it ([change]), if any. */
+    data class Review(val label: String, val value: String, val change: Option.Id?)
+
+    /** The way on from a step: its [label] and the [answer] it gives. */
+    data class Next(val label: String, val answer: Option.Id)
+
+    companion object {
+        operator fun invoke(
+            steps: List<Step>,
+            heading: String,
+            intro: String?,
+            layout: Layout,
+            choices: List<Choice>,
+            summary: List<Sheet.Row>,
+            doors: List<Door>,
+            groups: List<Group>,
+            steppers: Steppers?,
+            hero: Hero?,
+            review: List<Review>,
+            next: Next?,
+        ): Creation = Creation(
+            steps.toList(), heading, intro, layout, choices.toList(), summary.toList(), doors.toList(), groups.toList(), steppers, hero,
+            review.toList(), next,
+        )
+    }
+}

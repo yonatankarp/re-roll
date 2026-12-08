@@ -12,8 +12,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
- * What d6 shows of its runs: nothing of its own. It has no words for what happens, no sheets and no deaths, and lists
- * each decision's options as one plain list, as they are offered, with no small print.
+ * What d6 shows of its runs: nothing of its own. It has no words for what happens, no sheets, no deaths, no cards,
+ * shops, creation or rolls, and lists each decision's options as one plain list, as they are offered, with no small
+ * print.
  */
 object D6View : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> {
     override fun line(occurrence: Occurrence<LuckChanged>, before: D6State): String? = null

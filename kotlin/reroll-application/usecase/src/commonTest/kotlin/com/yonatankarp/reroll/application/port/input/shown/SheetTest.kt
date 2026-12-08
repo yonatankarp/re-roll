@@ -37,4 +37,35 @@ class SheetTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a sheet keeps its sections as they were whatever becomes of the list given`() {
+        // Given
+        val combat = Sheet.Section("Combat", Sheet.Section.Layout.Boxes, null, listOf(armour))
+        val sections = mutableListOf(combat)
+        val sheet = Sheet(ActorId.PLAYER, "Sera", null, emptyList(), emptyList(), sections)
+        val expected = listOf(combat)
+
+        // When
+        sections += Sheet.Section("Saving throws", Sheet.Section.Layout.Marks, "proficient", emptyList())
+        val actual = sheet.sections
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section keeps its rows as they were whatever becomes of the list given`() {
+        // Given
+        val rows = mutableListOf(hitPoints)
+        val section = Sheet.Section("Combat", Sheet.Section.Layout.Boxes, null, rows)
+        val expected = listOf(hitPoints)
+
+        // When
+        rows += armour
+        val actual = section.rows
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

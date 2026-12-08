@@ -5,10 +5,14 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -70,6 +74,14 @@ internal data class Walk(
     override val choices: List<ChoiceGroup> get() = emptyList()
 
     override val party: List<Sheet> get() = emptyList()
+
+    override val card: Card? get() = null
+
+    override val shop: Shop? get() = null
+
+    override val creation: Creation? get() = null
+
+    override val rolls: List<List<Roll>> get() = emptyList()
 
     override val playerDied: Boolean get() = false
 

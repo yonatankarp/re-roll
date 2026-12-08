@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SystemView
@@ -110,6 +111,14 @@ class BoundTable<
         when (telling) {
             is Telling.Scene -> Line(Line.Kind.Scene, telling.text)
             is Telling.Said -> view.line(telling.occurrence, telling.before)?.let { Line(Line.Kind.Event, it) }
+        }
+    }
+
+    /** What the system said in [tellings] that rolled dice, a roll each in its view's words; the scenes roll nothing. */
+    internal fun rolls(tellings: List<Telling<S, V>>): List<Roll> = tellings.mapNotNull { telling ->
+        when (telling) {
+            is Telling.Scene -> null
+            is Telling.Said -> view.roll(telling.occurrence, telling.before)
         }
     }
 }
