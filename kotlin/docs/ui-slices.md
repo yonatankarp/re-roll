@@ -2318,7 +2318,24 @@ never names `ui.table` (no cycle). No seam was changed.
 
 **Pictures** (from CI's Linux run, each beside its reference in `docs/ui-reference/`):
 
-PICTURES
+Each is under `reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`, at 1280 by 800 (`-desktop`) and 400 by 860
+(`-phone`).
+
+- `moment-treasure-desktop.png`, `moment-treasure-phone.png`: the treasure card. No reference shows a card; the
+  nearest is `49-after-level-up.webp`, whose page the card stood above.
+- `moment-spoils-desktop.png`, `moment-spoils-phone.png`: the spoils of a fight, several lines. As above.
+- `shop-desktop.png`, `shop-phone.png`: the stall's Buy tab, a ware it cannot sell drawn not pressable with its note:
+  `41-shop.webp`.
+- `shop-sell-desktop.png`, `shop-sell-phone.png`: the stall's Sell tab: `41-shop.webp`.
+- `level-up-skill-desktop.png`, `level-up-skill-phone.png`: a level's skill: `51-level-up-after-fight.webp`.
+- `level-up-spell-desktop.png`, `level-up-spell-phone.png`: a level's spell, each pick with Details:
+  `40-level-up.webp`.
+- `level-up-details-desktop.png`, `level-up-details-phone.png`: a spell's details in their drawer:
+  `40-level-up.webp`.
+- `short-rest-desktop.png`, `short-rest-phone.png`: the short rest's choices: `43-rest-in-progress.webp`.
+- `camp-desktop.png`, `camp-phone.png`: the camp's choices: `50-camp.webp` (its campfire dialog owed, below) and
+  `49-after-level-up.webp`.
+- `15-rest.webp` has no picture: the bar's Rest button is owed with `Session.rests` (S10).
 
 **Owed, since the `shown` types cannot carry it** (no seam change here):
 
