@@ -190,4 +190,33 @@ class PackageGraphUiTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // What each platform answers for itself, the actual side of an expect, is the platform's own code.
+    @Test
+    fun `the uis desktop code may name the desktops sound`() {
+        // Given
+        val shared = mapOf(UI to listOf(aSourceFile("ui.audio", "expect fun openSpeaker(): Speaker?")))
+        val desktop = mapOf(UI to listOf(aSourceFile("ui.audio", "import javax.sound.sampled.AudioSystem")))
+        val expected = mapOf(UI to emptySet<String>())
+
+        // When
+        val actual = PackageGraph(shared, desktop).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the uis desktop code may still name nothing of the game beyond the driving ports`() {
+        // Given
+        val shared = aGameUnder(aSourceFile("ui.audio", ""))
+        val desktop = mapOf(UI to listOf(aSourceFile("ui.audio", "import $ROOT.run.state.GameState")))
+        val expected = "$BEYOND_THE_PORTS$ROOT.ui.audio -> $ROOT.run.state"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { PackageGraph(shared, desktop) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

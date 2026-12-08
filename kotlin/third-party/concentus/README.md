@@ -9,7 +9,8 @@ sounds with it (`kotlin/docs/ui-decisions.md`, decision 11).
 - **Licence**: BSD 3-clause, in `LICENSE` beside this file, copied from the upstream repository's root. Each source
   file keeps its own copyright header.
 - **Changes**: none. `src/main/java/org/concentus` is the upstream folder copied as it is; only `build.gradle.kts` and
-  this README are ours. Not the orphaned `io.github.jaredmdobson:concentus` jar.
+  this README are ours, and the repository's Git keeps the files' line ends as LF where upstream has CRLF. Not the
+  orphaned `io.github.jaredmdobson:concentus` jar.
 
 To update: clone the upstream, check out the new commit, replace `src/main/java/org/concentus` with its
 `Java/Concentus/src/main/java/org/concentus`, compare `LICENSE`, and change the commit above and the notice in the

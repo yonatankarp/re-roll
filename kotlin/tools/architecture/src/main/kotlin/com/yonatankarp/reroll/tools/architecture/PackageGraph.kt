@@ -57,20 +57,23 @@ private const val DRIVING_PORTS = "$ROOT.application.port.input"
  * a package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
  * - that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages they refer to;
- * - that names Java the shared code may not use, there being none of it on a phone: the desktop's windows and drawing
- *   (`java.awt`, `javax.swing`, `java.applet`, `javax.imageio`, `javax.print`, the `java.desktop` module), its sound
- *   (`javax.sound`), and the desktop's files and preferences (`java.io.File`, `java.util.prefs`), which Android has
- *   but iOS has not.
+ * - whose shared or Android code names Java the shared code may not use, there being none of it on a phone: the
+ *   desktop's windows and drawing (`java.awt`, `javax.swing`, `java.applet`, `javax.imageio`, `javax.print`, the
+ *   `java.desktop` module), its sound (`javax.sound`), and the desktop's files and preferences (`java.io.File`,
+ *   `java.util.prefs`), which Android has but iOS has not. Its [desktop] code, the `actual` side of what each platform
+ *   answers for itself (the speakers, the decoder), may.
  *
- * Test sources are not read.
+ * [desktop] are the texts of each module's desktop-only main source files (`src/jvmMain`), read as [sources] are but
+ * for that one check. Test sources are not read.
  */
-class PackageGraph(sources: Map<String, List<String>>) {
+class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List<String>> = emptyMap()) {
     val packagesOf: Map<String, Set<String>>
     val packageEdges: Map<String, Set<String>>
     val moduleEdges: Map<String, Set<String>>
 
     init {
-        val codes = sources.mapValues { (_, texts) -> texts.map(::code) }
+        val every = (sources.keys + desktop.keys).associateWith { sources[it].orEmpty() + desktop[it].orEmpty() }
+        val codes = every.mapValues { (_, texts) -> texts.map(::code) }
         val files = codes.mapValues { (_, read) -> read.map(::parse) }
         packagesOf = files.mapValues { (_, parsed) -> parsed.map { it.first }.toSortedSet() }
         val moduleOf = packagesOf.flatMap { (module, packages) -> packages.map { it to module } }
@@ -129,7 +132,7 @@ class PackageGraph(sources: Map<String, List<String>>) {
             "The UI may name only its own packages, the application's driving ports and what they name: " +
                 beyondPorts.joinToString("; ")
         }
-        val desktopOnly = named(ui, desktopJava)
+        val desktopOnly = named(sources[UI].orEmpty().map(::code), desktopJava)
         check(desktopOnly.isEmpty()) {
             "The UI's shared code may not name the desktop's Java: ${desktopOnly.joinToString("; ")}"
         }

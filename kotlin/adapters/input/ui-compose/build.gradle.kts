@@ -43,6 +43,8 @@ kotlin {
             // The platform's back (a gesture, the Back button, Esc on desktop), which a drawer answers before the screens.
             implementation(libs.navigationevent.compose)
         }
+        // The desktop decodes the game's Ogg Opus sounds with Concentus, vendored as a third-party module.
+        jvmMain.dependencies { implementation(project(":third-party:concentus")) }
         jvmTest.dependencies {
             implementation(kotlin("test"))
             // The real use cases over fake ports: ContentSource, PictureSource. Main code reads the ports alone.
