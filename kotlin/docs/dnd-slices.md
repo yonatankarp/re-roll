@@ -5574,6 +5574,92 @@ keeps Guidance, Light and Spare the Dying and the wizard Light, and a later pick
 were dropped. They are never cast. Mutant: dropping them again (back to the played spells only) is killed by
 `ShippedRulebookTest`'s two new tests.
 
+Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
+each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
+`random.out`, `smart.out` and `smart40.out` are its runs.
+
+D30f, the D&D black-box cases (as built, 2026-12-08). `app/headless`'s jvmTest reads the cases of either pack
+(`Case.of(pack, adventure, name)`) and plays the 17 D&D cases through the black box over `dndAdventures`, with each
+use case wrapped so the test sees the session behind each screen (`SessionWatch`, `WatchedStart`, `WatchedAnswers`,
+`WatchedLoads`, `WatchedCases`). Passing and kept: the D&D cases kept are those the corpus lists, under the runner's
+contract (`DndBlackBoxCorpusTest`); every pick by place names the choice the recorded screen numbered there, in the
+black box's numbering, in the view's drawing and as the box answered it (all such picks fall on the character choice,
+where the three orders agree); and U7's check, on every screen of all 36 cases of both packs, that the view draws each
+option of the decision once and no other (`ShownChoicesTest`, with a guard that the session checked is the one the
+screen shows); and every command of every D&D case shows a screen, none stopping its case. No case is compared screen for
+screen yet, since none matches past its first screen:
+The counts below were measured at 2345dcc8, before D30d; the party line after it.
+- Black box, engine (coordinator's decision owed): `Screen.choices` is `pending.options`, its labels and its order. D&D's
+  raw labels are not the words shown (`Ready hero: srd52:class/barbarian` against `Ready hero: Barbarian`), so the
+  first screen of all 17 cases differs on labels alone, and the recorded numbering is the view's: the shop lists
+  Leave last in the recordings (`random-normal-bot-2`, steps 35 to 37) and first in both `pending` and `DndView`, and a
+  fight turn's options are grouped by heading in the view and not in `pending` (63 screens). The fix belongs in
+  `adapters/input/blackbox`: choices, `Pick.Place` and `Pick.Text` read from `session.choices`.
+- Card and combat: every D&D screen records `shown.card` and `shown.combat`, which `Screen` lacks (U8, U9). Not read.
+- Rests and sheet actions in scenes (S10, not built): the recorded scene offers `rest:short`, `rest:long`, `stow:…`,
+  `drink:…`, `attune:…` and rituals (`cast:<actor>:spell:…`); none is offered here, so their small print ("Spend Hit
+  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. Owed with S10. The old
+  screen also listed a gear decision's sheet actions a second time after its options.
+- Small print owed, which the view could word from what exists (not built here, coordinator's decision): a
+  shop's price (recorded label `Buy Dagger`, small print `2 gp`; here the price is in the label), a skill's ability at
+  a level-up pick (`Arcana`, small print `Intelligence`).
+- Prompts not worded: `Round 1: player's turn` against `Corin Vale's turn`, `Where does player aim
+  spell:srd52:spell/sleep?` against `Where does Corin Vale aim Sleep?`.
+- Party: since D30d the companions are made as recorded (`Goliath Ranger 1 · Soldier`), but titled by id
+  (`companion-1` against `Sera`).
+- A ready hero's confirmation offers `at:species`, `at:class`, `at:background` and `at:abilities`, which the old one did
+  not.
+- Fights: Alert's Initiative swap is not asked (D30c's gap 2), so the cases answering `decline` are refused and run out
+  of step; the wizard's first turn lacks Light and the Ready action (`tactic:ready|…`).
+- `answer-forms`, `not-a-choice`, `map-move`, `save-load-in-combat` and `rest-and-sheet` share the gaps above;
+  `restart` plays the restart itself as recorded but for labels.
+Mutation (D30f): `<scratchpad>/mutate-dnd-d30e.py` (`mutate-dnd-d30e.out`), 26 and a control against
+`DndBlackBoxCorpusTest` and `ShownChoicesTest`, kills read from their test results: 23 killed, among them a view
+dropping, doubling or reordering an option, the box counting places from 2, a refused answer or a load stopping the
+case, and each watched use case left unwatched. 3 survive, explained: the view reading a fight turn's first group only
+and the view never grouping (no case picks by place where the view draws more than one group; the view's own tests
+check grouping), and an act answering only its first id (`map-move`'s act is not compared screen for screen, as no
+case is yet).
+
+D30h, D&D's own screen fixes from D30f's list (as built, 2026-12-08). Oracle `d30h/oracle-dnd-d30h.ts` (`.out`): the old
+shell's shown choices at a shop and a level pick's small print for each skill.
+- Shop: the view lays a stall out as the old shell drew it. What can be bought comes under "Buy", what can be sold under
+  "Sell", each ware worded `Buy Dagger` with its price ("2 gp", "7 gp, 5 sp") as small print, and Leave comes last under
+  no heading. A heading with nothing under it is left out. The decision still offers Leave first, so a player or bot
+  that always takes the first option leaves. The black box numbers `pending`'s order, so a pick by place on a shop
+  numbers differently in the box and the view. No case picks a shop by place, and the box's order is the engine Mac's
+  call on #237.
+- A level's skill pick, proficiency or expertise, shows the ability its checks use as small print ("Intelligence"). No
+  other pick has small print yet.
+- `RecordedSmallPrintTest` (app/headless) compares every recorded shop and skill pick where the run stands as recorded
+  (same options offered) with the view's drawing: id, words and small print, in order. The two wizard Scholar picks
+  match (`smart-story-bot-0` step 22, `smart-hard-bot-0` step 11). The corpus's one shop (`random-normal-bot-2`, steps
+  35 to 37) isn't reached yet, because that run goes out of step at Alert's Initiative swap (D30g), so the view's tests
+  check the shop until then. The comparison picks it up once the run reaches it.
+- Owed, not D&D's to fix here (reported to the coordinator):
+  1. Prompts naming the hero ("Round 1: Corin Vale's turn (8 HP).", "Where does Corin Vale aim Sleep?", "Corin Vale is
+     dying."). The prompt is the domain's `Decision.prompt`, which `Screen.prompt` reads. `SystemView` and `Session`
+     have no worded prompt, so this needs an engine port member (a view's `prompt(pending, state)`). Engine, #237.
+  2. Companions by name ("Sera", "Help Sera with a check", "Mage Armor: Sera (12 HP)"). Their names aren't content: the
+     run's `Party` draws them on the world dice and hands them to `createRun` as `RunSetup.Member.name`, which D&D
+     doesn't read. `ContentWords` sees only the library and the view never sees the seed, so either the D&D state keeps
+     each member's name (against D13's name-free `Actor`) or the engine keeps the party's names for the view. The
+     coordinator decides.
+  3. The wizard's first turn: Light is a light zone (D32) and Ready a readied reaction that fires when a foe steps into
+     reach (`tactic:ready|<action>`, D31). Neither rule is modelled. Offering them would offer options that do nothing.
+  4. A ready hero's review: the old one offers only `accept`, since its changes are typed text (S8). Here every change
+     is an option, by D26b's decision, and the view draws every option (U7's check). This stays a deliberate
+     difference until S8.
+- Also found, not fixed: a level's expertise choice is keyed `expertise-0` here and by its feature in the old game
+  (`dnd5.5e:build:player:2:scholar-0`), so the decision ids of those screens differ. A level pick's spell is worded
+  `Burning Hands (level 1)` where the old one says `Burning Hands`, with `Level 1 evocation · Action · Self` as small
+  print. That needs each spell's school and words for its casting time and range, which `Spell` doesn't model and
+  `StorySpell` lacks. Owed with the level pick's other small print (a feat's or a feature's "In play", a mastery
+  weapon's type).
+Mutation (D30h): `d30h/mutate-dnd-d30h.py` (`mutants-d30h-{1,2,3}.out`), 26 and a control against
+`AskedBetweenFightsTest`, `LevelChoicesTest` and `RecordedSmallPrintTest`. 25 were killed. The survivor is equivalent:
+the price worded by `Coins.toString()`, which counts coins out the same way.
+
 D30g, Alert's Initiative Swap (as built, 2026-12-08). It closes D30c's gap 2 and D14a's and D26's owed swap. Oracle
 `d30g/oracle-dnd-d30g.ts` (`.out`): goblin-ambush on seed `p1-0`, each pregen, the party changed before the road's "0"
 starts the fight (a companion down first, middle and last, each condition, dead of Exhaustion, the hero Incapacitated
@@ -5624,53 +5710,6 @@ or prone, every ready hero), the question asked and each answer's order and next
   `FeatureInitiativeSwapTest`, the save and feat tests, `AskedAtFightStartTest`, `LibraryWordsTest`): all killed. A
   made-up feat, Watchful, that only swaps, keeps the prompt's feature name and the passive asked for from leaning on
   Alert, the only shipped feature with either.
-
-Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
-each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
-`random.out`, `smart.out` and `smart40.out` are its runs.
-
-D30f, the D&D black-box cases (as built, 2026-12-08). `app/headless`'s jvmTest reads the cases of either pack
-(`Case.of(pack, adventure, name)`) and plays the 17 D&D cases through the black box over `dndAdventures`, with each
-use case wrapped so the test sees the session behind each screen (`SessionWatch`, `WatchedStart`, `WatchedAnswers`,
-`WatchedLoads`, `WatchedCases`). Passing and kept: the D&D cases kept are those the corpus lists, under the runner's
-contract (`DndBlackBoxCorpusTest`); every pick by place names the choice the recorded screen numbered there, in the
-black box's numbering, in the view's drawing and as the box answered it (all such picks fall on the character choice,
-where the three orders agree); and U7's check, on every screen of all 36 cases of both packs, that the view draws each
-option of the decision once and no other (`ShownChoicesTest`, with a guard that the session checked is the one the
-screen shows); and every command of every D&D case shows a screen, none stopping its case. No case is compared screen for
-screen yet, since none matches past its first screen:
-The counts below were measured at 2345dcc8, before D30d; the party line after it.
-- Black box, engine (coordinator's decision owed): `Screen.choices` is `pending.options`, its labels and its order. D&D's
-  raw labels are not the words shown (`Ready hero: srd52:class/barbarian` against `Ready hero: Barbarian`), so the
-  first screen of all 17 cases differs on labels alone, and the recorded numbering is the view's: the shop lists
-  Leave last in the recordings (`random-normal-bot-2`, steps 35 to 37) and first in both `pending` and `DndView`, and a
-  fight turn's options are grouped by heading in the view and not in `pending` (63 screens). The fix belongs in
-  `adapters/input/blackbox`: choices, `Pick.Place` and `Pick.Text` read from `session.choices`.
-- Card and combat: every D&D screen records `shown.card` and `shown.combat`, which `Screen` lacks (U8, U9). Not read.
-- Rests and sheet actions in scenes (S10, not built): the recorded scene offers `rest:short`, `rest:long`, `stow:…`,
-  `drink:…`, `attune:…` and rituals (`cast:<actor>:spell:…`); none is offered here, so their small print ("Spend Hit
-  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. Owed with S10. The old
-  screen also listed a gear decision's sheet actions a second time after its options.
-- Small print owed, which the view could word from what exists (not built here, coordinator's decision): a
-  shop's price (recorded label `Buy Dagger`, small print `2 gp`; here the price is in the label), a skill's ability at
-  a level-up pick (`Arcana`, small print `Intelligence`).
-- Prompts not worded: `Round 1: player's turn` against `Corin Vale's turn`, `Where does player aim
-  spell:srd52:spell/sleep?` against `Where does Corin Vale aim Sleep?`.
-- Party: since D30d the companions are made as recorded (`Goliath Ranger 1 · Soldier`), but titled by id
-  (`companion-1` against `Sera`).
-- A ready hero's confirmation offers `at:species`, `at:class`, `at:background` and `at:abilities`, which the old one did
-  not.
-- Fights: Alert's Initiative swap is not asked (D30c's gap 2), so the cases answering `decline` are refused and run out
-  of step; the wizard's first turn lacks Light and the Ready action (`tactic:ready|…`).
-- `answer-forms`, `not-a-choice`, `map-move`, `save-load-in-combat` and `rest-and-sheet` share the gaps above;
-  `restart` plays the restart itself as recorded but for labels.
-Mutation (D30f): `<scratchpad>/mutate-dnd-d30e.py` (`mutate-dnd-d30e.out`), 26 and a control against
-`DndBlackBoxCorpusTest` and `ShownChoicesTest`, kills read from their test results: 23 killed, among them a view
-dropping, doubling or reordering an option, the box counting places from 2, a refused answer or a load stopping the
-case, and each watched use case left unwatched. 3 survive, explained: the view reading a fight turn's first group only
-and the view never grouping (no case picks by place where the view draws more than one group; the view's own tests
-check grouping), and an act answering only its first id (`map-move`'s act is not compared screen for screen, as no
-case is yet).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

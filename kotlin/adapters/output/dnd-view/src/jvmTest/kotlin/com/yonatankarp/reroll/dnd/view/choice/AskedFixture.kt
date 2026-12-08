@@ -16,6 +16,10 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 fun List<ChoiceGroup>.labels(): List<Pair<String, String>> =
     flatMap { group -> group.choices.map { it.option.value to it.label } }
 
+/** Each option drawn, by its id, with its small print, all in one list. */
+fun List<ChoiceGroup>.details(): List<Pair<String, String?>> =
+    flatMap { group -> group.choices.map { it.option.value to it.detail } }
+
 /** Whether [decision] is the player's own turn in a fight. */
 fun thePlayersTurn(decision: Decision<DndFrame, DndResume>): Boolean =
     decision.actor == ActorId.PLAYER && decision.id.startsWith("dnd5.5e:turn:")

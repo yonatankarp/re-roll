@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -43,17 +44,28 @@ private val TAMS_SHOP = Shop(
 /** [this] run with the party holding [gold]. */
 private fun DndState.withGold(gold: Coins) = DndState(actors.values.toList(), gold, difficulty, combat)
 
+/** Hollis Brand at Tam's stall with 30 gp to spend. */
+private fun atTamsStallWithCoin(): Playing =
+    Playing(aRunAs(SRD_FIGHTER).withGold(Coins.of(3000))).apply(DndEffect.VisitShop(TAMS_SHOP))
+
+/** [this] run at a shop, having sold each thing carried in turn: the shop once nothing is left to sell, and its words. */
+private tailrec fun Playing.sellingEverything(): List<ChoiceGroup> {
+    val asked = requireNotNull(next()) { "The shop was left" }
+    val sale = asked.options.firstOrNull { it.id.value.startsWith("sell:") } ?: return shown(asked)
+    return answer(asked, sale.id.value).sellingEverything()
+}
+
 class AskedBetweenFightsTest {
     @Test
-    fun `with no coin to spend the shop offers leaving and each thing carried for what it fetches`() {
+    fun `with no coin to spend the shop offers each thing carried, then leaving`() {
         // Given
         val playing = Playing(aRunAs(SRD_FIGHTER)).apply(DndEffect.VisitShop(TAMS_SHOP))
         val expected = listOf(
+            "sell:srd52:item/longsword" to "Sell Longsword",
+            "sell:srd52:item/shortbow" to "Sell Shortbow",
+            "sell:srd52:item/chain-mail" to "Sell Chain Mail",
+            "sell:srd52:item/shield" to "Sell Shield",
             "leave" to "Leave",
-            "sell:srd52:item/longsword" to "Sell Longsword (7 gp, 5 sp)",
-            "sell:srd52:item/shortbow" to "Sell Shortbow (12 gp, 5 sp)",
-            "sell:srd52:item/chain-mail" to "Sell Chain Mail (37 gp, 5 sp)",
-            "sell:srd52:item/shield" to "Sell Shield (5 gp)",
         )
 
         // When
@@ -64,24 +76,87 @@ class AskedBetweenFightsTest {
     }
 
     @Test
-    fun `with coin to spend the shop offers what the party can afford before what it can sell`() {
+    fun `with coin to spend the shop offers what the party can afford before what it can sell, and leaving last`() {
         // Given
-        val playing = Playing(aRunAs(SRD_FIGHTER).withGold(Coins.of(3000))).apply(DndEffect.VisitShop(TAMS_SHOP))
+        val playing = atTamsStallWithCoin()
         val expected = listOf(
+            "buy:srd52:item/dagger" to "Buy Dagger",
+            "buy:srd52:item/shortsword" to "Buy Shortsword",
+            "buy:srd52:item/shortbow" to "Buy Shortbow",
+            "buy:srd52:item/leather-armor" to "Buy Leather Armor",
+            "buy:srd52:item/shield" to "Buy Shield",
+            "sell:srd52:item/longsword" to "Sell Longsword",
+            "sell:srd52:item/shortbow" to "Sell Shortbow",
+            "sell:srd52:item/chain-mail" to "Sell Chain Mail",
+            "sell:srd52:item/shield" to "Sell Shield",
             "leave" to "Leave",
-            "buy:srd52:item/dagger" to "Buy Dagger (2 gp)",
-            "buy:srd52:item/shortsword" to "Buy Shortsword (10 gp)",
-            "buy:srd52:item/shortbow" to "Buy Shortbow (25 gp)",
-            "buy:srd52:item/leather-armor" to "Buy Leather Armor (10 gp)",
-            "buy:srd52:item/shield" to "Buy Shield (10 gp)",
-            "sell:srd52:item/longsword" to "Sell Longsword (7 gp, 5 sp)",
-            "sell:srd52:item/shortbow" to "Sell Shortbow (12 gp, 5 sp)",
-            "sell:srd52:item/chain-mail" to "Sell Chain Mail (37 gp, 5 sp)",
-            "sell:srd52:item/shield" to "Sell Shield (5 gp)",
         )
 
         // When
         val actual = playing.shown(requireNotNull(playing.next())).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each ware at the shop shows its price in small print, and leaving shows none`() {
+        // Given
+        val playing = atTamsStallWithCoin()
+        val expected = listOf(
+            "buy:srd52:item/dagger" to "2 gp",
+            "buy:srd52:item/shortsword" to "10 gp",
+            "buy:srd52:item/shortbow" to "25 gp",
+            "buy:srd52:item/leather-armor" to "10 gp",
+            "buy:srd52:item/shield" to "10 gp",
+            "sell:srd52:item/longsword" to "7 gp, 5 sp",
+            "sell:srd52:item/shortbow" to "12 gp, 5 sp",
+            "sell:srd52:item/chain-mail" to "37 gp, 5 sp",
+            "sell:srd52:item/shield" to "5 gp",
+            "leave" to null,
+        )
+
+        // When
+        val actual = playing.shown(requireNotNull(playing.next())).details()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shop lays out what can be bought and what can be sold under their headings, and leaving under none`() {
+        // Given
+        val playing = atTamsStallWithCoin()
+        val expected = listOf("Buy", "Sell", null)
+
+        // When
+        val actual = playing.shown(requireNotNull(playing.next())).map { it.title }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with no coin to spend the shop has no heading for buying`() {
+        // Given
+        val playing = Playing(aRunAs(SRD_FIGHTER)).apply(DndEffect.VisitShop(TAMS_SHOP))
+        val expected = listOf("Sell", null)
+
+        // When
+        val actual = playing.shown(requireNotNull(playing.next())).map { it.title }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once everything carried is sold the shop has no heading for selling`() {
+        // Given
+        val playing = atTamsStallWithCoin()
+        val expected = listOf("Buy", null)
+
+        // When
+        val actual = playing.sellingEverything().map { it.title }
 
         // Then
         assertEquals(expected, actual)
