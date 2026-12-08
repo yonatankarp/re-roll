@@ -46,6 +46,15 @@ class DndState(
         require(this.actors.size == actors.size) { "Two actors share an id" }
     }
 
+    // Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
+    // every monster and every member of the party, but one already dead when it began, who never rolled.
+    /** Whether the fight's order names everyone in it once; true out of a fight. */
+    val ordersEveryoneInItsFight: Boolean
+        get() = combat?.order?.let { order ->
+            order.distinct() == order && order.all(actors::containsKey) &&
+                actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
+        } ?: true
+
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
@@ -65,13 +74,18 @@ class DndState(
                 event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
                 emptyMap(), event.partyShare, emptyList(), event.picture,
             ),
-        )
+        ).also { require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" } }
         is DndEvent.SquaresSeen ->
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
-        is DndEvent.InitiativeSwapped -> copy(combat = combat?.swapped(event.actor, event.ally))
+        is DndEvent.InitiativeSwapped -> {
+            require(combat == null || (event.actor in combat.order && event.ally in combat.order)) {
+                "Only two in the fight's order swap places in it"
+            }
+            copy(combat = combat?.swapped(event.actor, event.ally))
+        }
         is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
@@ -197,9 +211,10 @@ class DndState(
         actor.copy(inventory = Actor.Inventory(actor.inventory.items + back, actor.inventory.stowed))
     }
 
-    // Every event about an actor is about one in the state: the rules made it for one.
+    // Every event about an actor is about one in the state: the rules made it for one, so one about anyone else is
+    // a log that cannot have happened.
     private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {
-        val actor = checkNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
+        val actor = requireNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
         val changed = when (event) {
             is DndEvent.Damaged -> actor.damaged(event)
             is DndEvent.Healed -> actor.healed(event.amount)
@@ -246,11 +261,11 @@ class DndState(
                 inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
             )
             is DndEvent.CharacterAdvanced -> {
-                val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
+                val build = requireNotNull(actor.build) { "${actor.id.value} has no character to advance" }
                 when (val advanced = build.then(event.entry)) {
                     is CharacterBuild.Result.Built -> actor.copy(build = advanced.build, hp = event.hp)
                     is CharacterBuild.Result.Refused ->
-                        error("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
+                        throw IllegalArgumentException("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
                 }
             }
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
@@ -324,7 +339,7 @@ internal fun List<ContentId>.lessOne(item: ContentId): List<ContentId> {
 
 // Any healing clears the Death Saving Throws, even none at 0 Hit Points.
 private fun Actor.healed(amount: Int): Actor {
-    check(amount <= Int.MAX_VALUE - hp) { "Hit Points can't go past ${Int.MAX_VALUE}" }
+    require(amount <= Int.MAX_VALUE - hp) { "Hit Points can't go past ${Int.MAX_VALUE}" }
     return copy(hp = hp + amount, deathSaves = Actor.DeathSaves.None)
 }
 

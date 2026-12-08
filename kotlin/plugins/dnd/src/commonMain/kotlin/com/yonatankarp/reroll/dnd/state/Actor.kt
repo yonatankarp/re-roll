@@ -217,7 +217,7 @@ class Actor(
         operator fun get(resource: Resource): Int = counts[resource] ?: 0
 
         internal fun plus(resource: Resource, amount: Int): Spent {
-            check(amount <= Int.MAX_VALUE - this[resource]) { "Can't spend past ${Int.MAX_VALUE} of $resource" }
+            require(amount <= Int.MAX_VALUE - this[resource]) { "Can't spend past ${Int.MAX_VALUE} of $resource" }
             return Spent(counts + (resource to this[resource] + amount))
         }
 

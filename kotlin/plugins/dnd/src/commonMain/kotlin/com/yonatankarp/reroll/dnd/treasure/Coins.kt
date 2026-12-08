@@ -6,7 +6,7 @@ import kotlin.jvm.JvmInline
 @JvmInline
 value class Coins private constructor(val copper: Int) : Comparable<Coins> {
     operator fun plus(other: Coins): Coins {
-        check(other.copper <= Int.MAX_VALUE - copper) { "Coins can't go past ${Int.MAX_VALUE} copper" }
+        require(other.copper <= Int.MAX_VALUE - copper) { "Coins can't go past ${Int.MAX_VALUE} copper" }
         return Coins(copper + other.copper)
     }
 

@@ -51,7 +51,7 @@ class LevelAdvancedTest {
         val expected = "player can't take LevelEntry(srd52:class/fighter, []): [TooManyLevels(count=21)]"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> {
+        val actual = assertFailsWith<IllegalArgumentException> {
             twenty.apply(DndEvent.CharacterAdvanced(ActorId.PLAYER, level(FIGHTER), 1))
         }.message
 

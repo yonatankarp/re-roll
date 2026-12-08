@@ -82,7 +82,7 @@ class DndStateTest {
         val expected = "Unknown actor nobody"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> {
+        val actual = assertFailsWith<IllegalArgumentException> {
             state.apply(damaged(ActorId("nobody"), 1))
         }.message
 
