@@ -1,8 +1,7 @@
 package com.yonatankarp.reroll.ui.frame
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.click
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,6 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.GO_ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.SOLBERA
+import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.SOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.VOLUME
@@ -99,12 +99,14 @@ class DrawerTest {
     fun `on a phone the drawer is a sheet that comes up from below`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        settled()
         val lowerHalf = 860.dp / 2
         val expected = true
 
         // When
-        onNodeWithText(SOUND).performClick()
-        settled()
+        mainClock.autoAdvance = false
+        onNodeWithText(SETTINGS).performClick()
+        mainClock.advanceTimeBy(EARLY_IN_ITS_RISE)
         val actual = onNodeWithText(VOLUME).getUnclippedBoundsInRoot().top >= lowerHalf
 
         // Then
@@ -150,7 +152,7 @@ class DrawerTest {
     fun `close puts the sheet away on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SETTINGS).performClick()
         settled()
         val expected = 0
 
@@ -169,7 +171,7 @@ class DrawerTest {
         val back = PlatformBack()
         setContent { back.watched { aFrameWithTwoScreens() } }
         onNodeWithText(GO_ELSEWHERE).performClick()
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SETTINGS).performClick()
         settled()
         val expected = listOf(0, 1)
 
@@ -182,15 +184,15 @@ class DrawerTest {
     }
 
     @Test
-    fun `a tap above the sheet puts it away on a phone`() = onAPhone {
+    fun `a swipe down puts the sheet away on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(SOUND).performClick()
+        onNodeWithText(SETTINGS).performClick()
         settled()
         val expected = 0
 
         // When
-        onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(centerX, ABOVE_THE_SHEET)) }
+        onAllNodes(isRoot()).onLast().performTouchInput { swipeDown() }
         settled()
         val actual = onAllNodesWithText(VOLUME).fetchSemanticsNodes().size
 
@@ -202,7 +204,7 @@ class DrawerTest {
     fun `on a phone the keyboard's first step in the sheet reaches its close and enter puts the sheet away`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SETTINGS).performClick()
         settled()
         val expected = 0
 
@@ -220,7 +222,7 @@ class DrawerTest {
         /** The left edge of a desktop drawer beside the page: the window's width less the drawer's. */
         val BESIDE_THE_PAGE = 1280.dp - 360.dp
 
-        /** A height near the top of a phone's window, above the short Sound sheet. */
-        const val ABOVE_THE_SHEET = 100f
+        /** Four frames into the sheet's rise, in milliseconds: it has begun to come up and has not yet come far. */
+        const val EARLY_IN_ITS_RISE = 64L
     }
 }

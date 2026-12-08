@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
@@ -37,6 +38,21 @@ class TouchTargetTest {
     fun `every control of the frame and the shelf is a fingertip wide and tall on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        settled()
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of the frame and the open settings is a fingertip wide and tall on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        onNodeWithText(SETTINGS).performClick()
         settled()
         val expected = emptyList<String>()
 

@@ -19,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yonatankarp.reroll.ui.audio.SoundSettings
+import com.yonatankarp.reroll.ui.look.Subheading
 import com.yonatankarp.reroll.ui.look.paper
 
 /**
@@ -28,6 +29,8 @@ import com.yonatankarp.reroll.ui.look.paper
  * ([LocalWidthClass]), and scales all text by the player's [textSize], which Ctrl or ⌘ with `=` or `+` raises, with
  * `-` lowers and with `0` sets back to the book's own, from the moment a screen is shown, each change sent up
  * ([onTextSize]). The bar's Sound opens the drawer of what the player hears, [sound], each change sent up ([onSound]).
+ * On a phone the bar's one Settings button opens a single drawer with the sound at its top, ready to change at once,
+ * and About below it, scrolled to.
  */
 @Composable
 fun Frame(
@@ -41,6 +44,7 @@ fun Frame(
     val width = WidthClass.current()
     var about by rememberSaveable { mutableStateOf(false) }
     var hearing by rememberSaveable { mutableStateOf(false) }
+    var settling by rememberSaveable { mutableStateOf(false) }
     val navigation = rememberNavController()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
@@ -53,11 +57,23 @@ fun Frame(
                 .onPreviewKeyEvent { event -> textSize.keyed(event)?.also(onTextSize) != null }
                 .holdsTheKeyboard(showing),
         ) {
-            TopBar(textSize, onTextSize, onSound = { hearing = true; about = false }, onAbout = { about = true; hearing = false })
+            TopBar(
+                textSize, onTextSize, width,
+                onSound = { hearing = true; about = false },
+                onAbout = { about = true; hearing = false },
+                onSettings = { settling = true },
+            )
             Box(Modifier.fillMaxSize()) {
                 NavHost(navigation, start) { screens(navigation) }
                 if (about) Drawer("About", width, onClose = { about = false }) { About() }
                 if (hearing) Drawer("Sound", width, onClose = { hearing = false }) { SoundPanel(sound, onSound) }
+                if (settling) {
+                    Drawer("Settings", width, onClose = { settling = false }) {
+                        SoundPanel(sound, onSound)
+                        Subheading("About")
+                        About()
+                    }
+                }
             }
         }
     }

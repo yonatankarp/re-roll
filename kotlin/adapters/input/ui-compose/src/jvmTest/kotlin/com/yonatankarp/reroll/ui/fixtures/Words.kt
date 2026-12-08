@@ -23,6 +23,9 @@ const val VOLUME = "Volume"
 /** The bar's button that opens About, and the drawer's own title. */
 const val ABOUT = "About"
 
+/** The phone bar's one button for the sound and About, and its drawer's own title. */
+const val SETTINGS = "Settings"
+
 /** A word of the fonts' credit in About. */
 const val SOLBERA = "Solbera"
 

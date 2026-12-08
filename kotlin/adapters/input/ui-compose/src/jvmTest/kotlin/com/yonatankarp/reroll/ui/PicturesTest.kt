@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
@@ -24,6 +25,8 @@ import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PREFERRED
 import com.yonatankarp.reroll.ui.fixtures.SOUND
+import com.yonatankarp.reroll.ui.fixtures.SOLBERA
+import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -174,14 +177,15 @@ class PicturesTest {
     }
 
     @Test
-    fun `about open in its sheet on a phone`() = onAPhone {
+    fun `about scrolled to in the settings sheet on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
         coversDrawn(2)
         val expected = "drawer-phone"
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SETTINGS).performClick()
+        onNodeWithText(SOLBERA, substring = true).performScrollTo()
         val actual = window()
 
         // Then
@@ -204,14 +208,14 @@ class PicturesTest {
     }
 
     @Test
-    fun `the sound settings open in their sheet on a phone`() = onAPhone {
+    fun `the settings open in their sheet on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
         coversDrawn(2)
         val expected = "sound-phone"
 
         // When
-        onNodeWithText(SOUND).performClick()
+        onNodeWithText(SETTINGS).performClick()
         val actual = window()
 
         // Then
@@ -233,14 +237,14 @@ class PicturesTest {
     }
 
     @Test
-    fun `the sound settings in the night scheme on a phone`() = onAPhone {
+    fun `the settings in the night scheme on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), dark = true) }
         coversDrawn(2)
         val expected = "sound-dark-phone"
 
         // When
-        onNodeWithText(SOUND).performClick()
+        onNodeWithText(SETTINGS).performClick()
         val actual = window()
 
         // Then

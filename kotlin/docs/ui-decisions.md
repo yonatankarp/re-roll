@@ -222,6 +222,12 @@ and a large tablet held sideways or a desktop window above 840dp.
 pixels, with a minimum window of 800 by 600". It is now three widths in dp, and the desktop window may go as narrow
 as a phone. The letter recommended is the same.
 
+**The phone bar** (the owner, 2026-12-08: "one button on phones, sound at most one click away"). On a phone, Sound
+and About share one bar button, Settings. It opens a single drawer with the Sound panel at its top, ready to use at
+once, and About below it, reached by scrolling. Desktop and tablet keep their separate Sound and About buttons. This
+was asked for because, at the largest text size on a phone, four buttons left no room for the game's name. Built in
+U5's fix round (`ui-slices.md`, "U5 in detail").
+
 ## Decision 7. The game screen's layout
 
 **Decided: B, the open book** (the owner, 2026-12-07, after seeing the mocks). One thing for U2 that the mocks

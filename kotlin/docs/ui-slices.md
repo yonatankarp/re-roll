@@ -1694,11 +1694,10 @@ Deliberate differences, with their reasons:
   Kotlin frame shows its panels in drawers (decision 10), so the page stays in view beside it on a desktop.
 - **Close, not Done**, at the head of the Sound drawer, as every drawer of the frame has it.
 - **No narrator note about a downloaded voice**: a line says narration is quiet where a scene has no recording.
-- **The bar's name gives way at the largest text on a phone** (`shelf-phone-largest-text`): with Sound a fourth
-  button, A−, A+, Sound and About fill a 400dp bar at the largest size, and the name, which the bar lets shrink and
-  cut short so every button keeps its place, is cut to nothing; it is still the bar's heading for a screen reader.
-  For the owner: keep it, keep the bar's labels at the book's own size whatever the text size, or put Sound and
-  About under one button on a phone.
+- **One button on phones, sound at most one click away** (the owner's decision, 2026-12-08, made in the fix round
+  below). With Sound a fourth button, A−, A+, Sound and About filled a 400dp bar at the largest text size, and the
+  game's name was cut to nothing. On a phone the bar now has one Settings button. It opens a single drawer with the
+  Sound panel at its top and About below it. Desktop and tablet keep Sound and About.
 - **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio, which Node 26 lacks. The Kotlin
   keeps its recipes' numbers; the filters, ramps and echo are tested against their published definitions (the
   cookbook biquad's level at and away from its frequency, an exponential ramp's ends, the delay's time); and its
@@ -1789,6 +1788,19 @@ The validator failed U5 at `ad80bcd` with six findings and nine further notes. W
   (`AccompaniedTest`, with `ClosingSpeaker`).
 - **Rule 9**: the tolerances in `DesktopDecodingTest`, `MixerTest`, `OpusHeadTest` and `BiquadTest` are named under
   Given, and the tests asserting two things are split in two.
+- **The phone bar** (the owner's decision, 2026-12-08: "one button on phones, sound at most one click away"). On a
+  phone, A−, A+ and Settings are the bar's buttons. Settings is a plain word beside the text size and is at least 48dp,
+  and a screen reader hears "Settings: the volume, what is heard, and about the game". "Menu" was passed over, since the
+  game already calls the shelf the menu ("Back to the menu"). Settings opens one drawer with the Sound panel at its
+  top, its volume and four boxes usable at once, then About under its own subheading, reached by scrolling. Desktop and
+  tablet keep Sound and About as they were. The settings sheet fills a phone's window, so two drawer tests changed.
+  "On a phone the drawer is a sheet that comes up from below" now looks four frames into the sheet's rise. "A tap above
+  the sheet puts it away" became "a swipe down puts the sheet away on a phone", since no room is left above the sheet.
+  Tests: `SettingsTest` (4) covers the phone bar's one button, the desktop bar unchanged, the volume shown with no
+  further press, and About below the sound. `TouchTargetTest`'s "every control of the frame and the open settings is a
+  fingertip wide and tall on a phone" checks the sizes. The phone tests in `DrawerTest` and `PicturesTest` press
+  Settings. The pictures `drawer-phone` (now About scrolled to in the settings sheet), `sound-phone`, `sound-dark-phone`
+  and every phone picture with the bar change.
 - **The Sound panel's slider** uses the `SliderState` overload in place of the deprecated one. That overload leaves
   moving the thumb to its caller, so the panel sets it from the settings. Test: `SoundPanelTest`'s "the volume slider
   stands where the volume set leaves it".
@@ -1797,7 +1809,8 @@ Each new test was seen to fail with its defect planted: the decoder's and the mi
 clamp, the licence, the narrator's end, the music and place guards, the speakers' release, the system's scheme, the
 packet cap, the checking bound, the granule guard, the temporary file's removal, a write straight into the file, and
 in the mixer a failing sound kept, a failure swallowed, and a failed check passed on, and in the slider its change
-dropped and its thumb left where it was (21 defects, all caught). The
+dropped and its thumb left where it was, and for the phone bar its branches swapped, the sound left out of the
+settings drawer, About left out, and About put above the sound (26 defects, all caught). The
 speakers' feed going on past a failed mix has no test, since it needs a sound device.
 
 The test counts in "Tests" above are as of `ad80bcd`. This round adds, by class:
@@ -1809,6 +1822,8 @@ The test counts in "Tests" above are as of `ad80bcd`. This round adds, by class:
 - `PreferencesFileTest` +2.
 - `DrawerTest` +1.
 - `SoundPanelTest` +1.
+- `TouchTargetTest` +1.
+- `SettingsTest` (4), new.
 - `AccompaniedTest` (1) and `SystemSchemeTest` (2), both new.
 
 ### U6. Installers and updates for the three desktop systems
