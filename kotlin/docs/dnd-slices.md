@@ -5958,6 +5958,18 @@ its DC and weighed.
   attacks told). Two survive, owed: the judge's likely save damage and an area spell's save each at the plain DC, as no
   test has an unleashed sorcerer cast a save spell.
 
+D30j4, the rest of the first turn's class features (as built, 2026-12-08), each part its own commit. Oracles in
+`<scratchpad>/d30j4/`.
+- Part 1, D30j3's two survivors. Oracle `oracle-innate.ts` (`.out`): the wizard pregen made a level 1 sorcerer knowing
+  Sleep beside Magic Missile, casting it at two goblins calm and unleashed, and weighing it and a made-up Sorcerous
+  Flame (Sacred Flame on the Sorcerer's list, `MADE_UP` in the oracle, `testSpellId` in the test), since no shipped
+  sorcerer spell saved against deals damage to one foe. The old game raises every spell's DC, so its numbers for a
+  spell learned at a sorcerer level are the rule's. `InnateSorcerySaveSpellsTest` (7): a goblin rolling 10 stays awake
+  against the calm sorcerer's Sleep and falls asleep against the unleashed one's, saving again against 11; the judge
+  weighs Sleep and the flame at the plain and the raised DC. Mutants (`mutate-innate.py`, `mutants-innate.out`): the
+  two survivors and the judge's area estimate at the plain DC, all killed; the control survived. Parity unchanged
+  (tests only).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
