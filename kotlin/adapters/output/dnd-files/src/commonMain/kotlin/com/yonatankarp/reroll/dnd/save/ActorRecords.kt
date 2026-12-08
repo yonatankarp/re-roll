@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -37,6 +38,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         "heroicInspiration" to actor.heroicInspiration.stored,
         "monster" to actor.monster?.toString()?.stored,
         "concentratingOn" to actor.concentratingOn?.toString()?.stored,
+        "pregen" to actor.pregen?.toString()?.stored,
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -55,7 +57,12 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.truth("heroicInspiration"),
         fields.valueOrNull("monster") { text -> ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null } },
         fields.valueOrNull("concentratingOn", ActiveEffect.Source::parse),
+        fields.valueOrNull("pregen", ::pregen),
     )
+
+    /** The pregen [text] names, which the rulebook must hold. */
+    fun pregen(text: String): Pregen.Id? =
+        ContentId.parse(text)?.let(Pregen::Id)?.takeIf { id -> rulebook.pregens.any { it.id == id } }
 }
 
 internal fun side(name: String): Actor.Side? = named(Actor.Side.entries, name)

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -30,8 +31,14 @@ fun dealtIn(
     return Dealt(result.events, faces.take(faces.size - dice.left.size))
 }
 
-fun damagedBy(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false): Occurrence<DndEvent> =
-    Occurrence.Own(DndEvent.Damaged(actor, amount, critical, massive))
+/** [amount] damage of [type] the [actor] took, as the log keeps it. */
+fun damagedBy(
+    actor: ActorId,
+    amount: Int,
+    type: DamageType,
+    critical: Boolean = false,
+    massive: Boolean = false,
+): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Damaged(actor, amount, critical, massive, type))
 
 fun downed(actor: ActorId): Occurrence<DndEvent> = Occurrence.Told(NarrativeEvent.ActorDowned(actor))
 

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -22,7 +23,8 @@ private val THE_ACTION_SPENT: Occurrence<DndEvent> = Occurrence.Own(DndEvent.Bud
 private fun theGoblinSaving(natural: Int, dc: Int = 9): Occurrence<DndEvent> =
     Occurrence.Own(aSave(GOBLIN, Ability.Dexterity, dc, natural, natural + 2))
 
-private fun theGoblinTaking(damage: Int): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false))
+private fun theGoblinTaking(damage: Int): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false, DamageType.Radiant))
 
 private fun theCasterBesideAGoblin(caster: Actor = aClericTurnedEvoker()) = anArena(caster to Square(5, 5), aGoblin() to Square(5, 4))
 

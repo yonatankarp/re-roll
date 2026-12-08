@@ -15,6 +15,8 @@ import kotlin.test.assertEquals
 
 private const val THE_EVENT = "save.log.0.events.1"
 
+private val CHOSEN_AS_THE_CLERIC = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id)
+
 private fun unreadable(flaw: SaveFlaw): SaveFormat.Read<*, *, *, *, *> = SaveFormat.Read.Unreadable(flaw)
 
 class DamagedDndSaveTest {
@@ -115,6 +117,19 @@ class DamagedDndSaveTest {
 
         // When
         val actual = dndJsonSaves.read(aSaveTextWith(pushed("""{"kind":"dnd5.5e:characterChosen","pregen":"srd52:pregen/bard"}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character chosen as a pregen the content does not hold is malformed at its pregen`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.pregen"))
+        val chosen = theJsonOfTheOneIn(aSaveHolding(events = listOf(CHOSEN_AS_THE_CLERIC)))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(chosen.replace("srd52:pregen/cleric", "srd52:pregen/bard")))
 
         // Then
         assertEquals(expected, actual)

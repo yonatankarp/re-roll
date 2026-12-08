@@ -79,7 +79,7 @@ internal fun DndState.dealt(
         val now = state.actors.getValue(target)
         val dealt = when (val taken = now.damageResponse(rulebook).taken(amount, type)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), critical, rulebook)
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook)
         }
         events += dealt
         state = state.after(dealt)
@@ -94,16 +94,22 @@ private fun healedBy(target: Actor, amount: Int, rulebook: Rulebook): List<Occur
 }
 
 /**
- * [amount] damage taken. What is left over once Temporary Hit Points and Hit Points are gone kills a party member
+ * [amount] damage of [type] taken. What is left over once Temporary Hit Points and Hit Points are gone kills a party member
  * outright when it is at least the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is
  * defeated.
  */
-private fun hurtBy(target: Actor, amount: Int, critical: Boolean, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+private fun hurtBy(
+    target: Actor,
+    amount: Int,
+    type: DamageType,
+    critical: Boolean,
+    rulebook: Rulebook,
+): List<Occurrence<DndEvent>> {
     if (amount <= 0) return emptyList()
     val remaining = amount - target.tempHp - target.hp
     val party = target.side == Actor.Side.Party
     val massive = party && remaining >= target.maxHp(rulebook)
-    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive))
+    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type))
     val dropped = target.hp > 0 && remaining >= 0
     val told = when {
         !party && dropped -> NarrativeEvent.ActorDefeated(target.id)

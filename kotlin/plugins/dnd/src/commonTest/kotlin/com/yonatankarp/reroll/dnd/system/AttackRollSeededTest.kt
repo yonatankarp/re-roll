@@ -49,7 +49,7 @@ class AttackRollSeededTest {
             Row("attack-5", 19, 23, A_HIT, 19),
         )
         val expected = table.map {
-            Seeded(listOf(reported(GOBLIN, it.natural, it.total, PLAYER, 19, it.outcome)), it.rolls.map(::d20))
+            Seeded(listOf(reported(GOBLIN, SCIMITAR, it.natural, it.total, PLAYER, 19, it.outcome)), it.rolls.map(::d20))
         }
 
         // When
@@ -73,7 +73,7 @@ class AttackRollSeededTest {
             Row("attack-5", 19, 24, A_HIT, 19, 18),
         )
         val expected = table.map {
-            Seeded(listOf(reported(PLAYER, it.natural, it.total, GOBLIN, 15, it.outcome)), it.rolls.map(::d20))
+            Seeded(listOf(reported(PLAYER, LONGSWORD, it.natural, it.total, GOBLIN, 15, it.outcome)), it.rolls.map(::d20))
         }
 
         // When
@@ -97,7 +97,7 @@ class AttackRollSeededTest {
             Row("attack-5", 18, 23, A_HIT, 19, 18),
         )
         val expected = table.map {
-            Seeded(listOf(reported(PLAYER, it.natural, it.total, GOBLIN, 15, it.outcome)), it.rolls.map(::d20))
+            Seeded(listOf(reported(PLAYER, SHORTBOW, it.natural, it.total, GOBLIN, 15, it.outcome)), it.rolls.map(::d20))
         }
 
         // When

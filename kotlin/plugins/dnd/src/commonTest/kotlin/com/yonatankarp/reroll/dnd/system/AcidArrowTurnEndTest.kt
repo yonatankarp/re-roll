@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -39,7 +40,7 @@ class AcidArrowTurnEndTest {
     fun `as the goblin's turn ends the acid deals its 2d4 and is gone, then the turn passes`() {
         // Given
         val fight = theBurningGoblin()
-        val expected = listOf(damagedBy(GOBLIN, 3), ACID_ENDED, THE_TURN_PASSES)
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Acid), ACID_ENDED, THE_TURN_PASSES)
 
         // When
         val actual = fight.played(DndFrame.EndTurn, 1, 2).events
@@ -52,7 +53,7 @@ class AcidArrowTurnEndTest {
     fun `acid from a level 3 slot deals 3d4`() {
         // Given
         val fight = theBurningGoblin(listOf(acidFrom(dice = "3d4")))
-        val expected = listOf(damagedBy(GOBLIN, 4), ACID_ENDED, THE_TURN_PASSES)
+        val expected = listOf(damagedBy(GOBLIN, 4, DamageType.Acid), ACID_ENDED, THE_TURN_PASSES)
 
         // When
         val actual = fight.played(DndFrame.EndTurn, 1, 1, 2).events
@@ -65,7 +66,7 @@ class AcidArrowTurnEndTest {
     fun `acid that drops the goblin with another still standing lets the turn pass`() {
         // Given
         val fight = theBurningGoblin(hp = 1)
-        val expected = listOf(damagedBy(GOBLIN, 5), defeated(GOBLIN), ACID_ENDED, THE_TURN_PASSES)
+        val expected = listOf(damagedBy(GOBLIN, 5, DamageType.Acid), defeated(GOBLIN), ACID_ENDED, THE_TURN_PASSES)
 
         // When
         val actual = fight.played(DndFrame.EndTurn, 2, 3).events
@@ -104,7 +105,7 @@ class AcidArrowTurnEndTest {
     fun `a sleeping goblin's acid wakes it before it would save again`() {
         // Given
         val fight = theBurningGoblin(listOf(putToSleep(), acidFrom()))
-        val expected = listOf(damagedBy(GOBLIN, 5), ACID_ENDED, THE_TURN_PASSES)
+        val expected = listOf(damagedBy(GOBLIN, 5, DamageType.Acid), ACID_ENDED, THE_TURN_PASSES)
 
         // When
         val actual = fight.played(DndFrame.EndTurn, 2, 3).events

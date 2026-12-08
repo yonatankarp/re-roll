@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,7 +13,7 @@ class AcidArrowMissTest {
     fun `a miss deals half of a 4d4 of 10`() {
         // Given
         val fight = theWizardAimingAcid()
-        val expected = acidArrowPaid() + acidArrowRolled(5, 10, A_MISS) + damagedBy(GOBLIN, 5)
+        val expected = acidArrowPaid() + acidArrowRolled(5, 10, A_MISS) + damagedBy(GOBLIN, 5, DamageType.Acid)
 
         // When
         val actual = fight.played(castingAcidArrowAtTheGoblin(), 5, 1, 2, 3, 4).events
@@ -25,7 +26,7 @@ class AcidArrowMissTest {
     fun `half of a 4d4 of 5 is rounded down to 2`() {
         // Given
         val fight = theWizardAimingAcid()
-        val expected = acidArrowPaid() + acidArrowRolled(5, 10, A_MISS) + damagedBy(GOBLIN, 2)
+        val expected = acidArrowPaid() + acidArrowRolled(5, 10, A_MISS) + damagedBy(GOBLIN, 2, DamageType.Acid)
 
         // When
         val actual = fight.played(castingAcidArrowAtTheGoblin(), 5, 1, 1, 1, 2).events
@@ -38,7 +39,7 @@ class AcidArrowMissTest {
     fun `cast with a level 3 slot a miss deals half its 5d4`() {
         // Given
         val fight = theWizardAimingAcid(aWizard(5))
-        val expected = acidArrowPaid(3) + acidArrowRolled(5, 11, A_MISS) + damagedBy(GOBLIN, 7)
+        val expected = acidArrowPaid(3) + acidArrowRolled(5, 11, A_MISS) + damagedBy(GOBLIN, 7, DamageType.Acid)
 
         // When
         val actual = fight.played(castingAcidArrowAtTheGoblin(slot = 3), 5, 1, 2, 3, 4, 4).events

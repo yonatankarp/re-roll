@@ -25,7 +25,7 @@ class ShieldReactionTest {
     fun `a hit of 14 is turned by shield, spending the reaction and a level 1 slot`() {
         // Given
         val fight = theGoblinBeside()
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(10)
@@ -38,7 +38,7 @@ class ShieldReactionTest {
     fun `a hit of 16, four above its armor class, is still turned`() {
         // Given
         val fight = theGoblinBeside()
-        val expected = listOf(reported(GOBLIN, 12, 16, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 12, 16, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(12)
@@ -51,7 +51,7 @@ class ShieldReactionTest {
     fun `a hit of 12, just its armor class, is turned`() {
         // Given
         val fight = theGoblinBeside()
-        val expected = listOf(reported(GOBLIN, 8, 12, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 8, 12, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(8)
@@ -64,7 +64,7 @@ class ShieldReactionTest {
     fun `a hit of 17, five above its armor class, is taken`() {
         // Given
         val fight = theGoblinBeside()
-        val expected = listOf(reported(GOBLIN, 13, 17, PLAYER, 12, A_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 13, 17, PLAYER, 12, A_HIT))
 
         // When
         val actual = fight.scimitarRolling(13)
@@ -77,7 +77,7 @@ class ShieldReactionTest {
     fun `a critical hit is taken`() {
         // Given
         val fight = theGoblinBeside()
-        val expected = listOf(reported(GOBLIN, 20, 24, PLAYER, 12, A_CRITICAL_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 20, 24, PLAYER, 12, A_CRITICAL_HIT))
 
         // When
         val actual = fight.scimitarRolling(20)
@@ -90,7 +90,7 @@ class ShieldReactionTest {
     fun `a critical hit from a goblin worn out to 16 is taken all the same`() {
         // Given
         val fight = anArena(aWizard(1) to Square(5, 9), aGoblin(exhaustion = 4) to Square(5, 8))
-        val expected = listOf(reported(GOBLIN, 20, 16, PLAYER, 12, A_CRITICAL_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 20, 16, PLAYER, 12, A_CRITICAL_HIT))
 
         // When
         val actual = fight.scimitarRolling(20)
@@ -103,7 +103,7 @@ class ShieldReactionTest {
     fun `with its reaction spent the hit is taken`() {
         // Given
         val fight = theGoblinBeside(aWizard(1).copy(budget = REACTION_SPENT))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT))
 
         // When
         val actual = fight.scimitarRolling(10)
@@ -116,7 +116,7 @@ class ShieldReactionTest {
     fun `with its slots spent the hit is taken`() {
         // Given
         val fight = theGoblinBeside(aWizard(1, slotsSpent(1 to 2)))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT))
 
         // When
         val actual = fight.scimitarRolling(10)
@@ -129,7 +129,7 @@ class ShieldReactionTest {
     fun `an incapacitated wizard takes the hit`() {
         // Given
         val fight = theGoblinBeside(aWizard(1).copy(effects = listOf(given(Condition.Incapacitated, GOBLIN))))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT))
 
         // When
         val actual = fight.scimitarRolling(10)
@@ -142,7 +142,7 @@ class ShieldReactionTest {
     fun `a wizard that spent a slot on its own turn may still cast it`() {
         // Given
         val fight = theGoblinBeside(aWizard(1, slotsSpent(1 to 1)).copy(usedThisTurn = listOf(Actor.TurnMark.of("slotSpent"))))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(10)
@@ -155,7 +155,7 @@ class ShieldReactionTest {
     fun `a level 3 wizard with its level 1 slots spent casts it with a level 2 slot`() {
         // Given
         val fight = theGoblinBeside(aWizard(3, slotsSpent(1 to 4)))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken(slot = 2)
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken(slot = 2)
 
         // When
         val actual = fight.scimitarRolling(10)
@@ -168,7 +168,7 @@ class ShieldReactionTest {
     fun `under mage armor a hit of 17 against 15 is turned`() {
         // Given
         val fight = theGoblinBeside(aWizard(1).copy(effects = listOf(mageArmorFrom())))
-        val expected = listOf(reported(GOBLIN, 13, 17, PLAYER, 15, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 13, 17, PLAYER, 15, A_HIT)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(13)
@@ -181,7 +181,7 @@ class ShieldReactionTest {
     fun `a hidden wizard casting it stays hidden`() {
         // Given
         val fight = theGoblinBeside(aWizard(1).copy(effects = hiding(PLAYER)))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(10, 10)
@@ -197,7 +197,7 @@ class ShieldReactionTest {
             aCompanion(pregen = SRD_WIZARD, build = aWizard(1).build) to Square(5, 9), aGoblin() to Square(5, 8),
             thePlayer(SRD_FIGHTER) to Square(20, 20),
         )
-        val expected = listOf(reported(GOBLIN, 10, 14, ALLY, 12, A_HIT)) + shieldTaken(ALLY)
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, ALLY, 12, A_HIT)) + shieldTaken(ALLY)
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 10).events
@@ -210,7 +210,7 @@ class ShieldReactionTest {
     fun `a shortbow's hit from 40 feet is turned`() {
         // Given
         val fight = anArena(aWizard(1) to Square(5, 9), aGoblin() to Square(5, 1))
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 10).events
@@ -224,7 +224,7 @@ class ShieldReactionTest {
         // Given
         val halfCover = terrainOf(List(30) { ".".repeat(30) }.marked('h', Square(5, 8)))
         val fight = anArena(aWizard(1) to Square(5, 9), aGoblin() to Square(5, 1), terrain = halfCover)
-        val expected = listOf(reported(GOBLIN, 14, 18, PLAYER, 14, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 14, 18, PLAYER, 14, A_HIT)) + shieldTaken()
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 14).events
@@ -239,7 +239,7 @@ class ShieldReactionTest {
         val fight = anArena(
             aWizard(1) to Square(5, 9), aGoblin() to Square(5, 8), aCompanion(pregen = SRD_FIGHTER, hp = 0) to Square(6, 8),
         )
-        val expected = listOf(reported(GOBLIN, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 10).events

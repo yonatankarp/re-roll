@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -29,7 +30,7 @@ class HitDefencesTest {
     fun `resistance halves the damage, rounded down`() {
         // Given: 7 and 4
         val faces = listOf(4, 1)
-        val expected = listOf(3, 2).map { listOf(damagedBy(GOBLIN, it)) }
+        val expected = listOf(3, 2).map { listOf(damagedBy(GOBLIN, it, DamageType.Slashing)) }
 
         // When
         val actual = faces.map { swingAt(aDefendedGoblin("slash-resistant"), it) }
@@ -42,7 +43,7 @@ class HitDefencesTest {
     fun `vulnerability doubles the damage, and 14 defeats the goblin`() {
         // Given
         val faces = listOf(4, 1)
-        val expected = listOf(listOf(damagedBy(GOBLIN, 14), defeated(GOBLIN)), listOf(damagedBy(GOBLIN, 8)))
+        val expected = listOf(listOf(damagedBy(GOBLIN, 14, DamageType.Slashing), defeated(GOBLIN)), listOf(damagedBy(GOBLIN, 8, DamageType.Slashing)))
 
         // When
         val actual = faces.map { swingAt(aDefendedGoblin("slash-vulnerable"), it) }
@@ -67,7 +68,7 @@ class HitDefencesTest {
     fun `resistance and vulnerability together halve, then double`() {
         // Given: 7 is 6 and 4 is 4
         val faces = listOf(4, 1)
-        val expected = listOf(6, 4).map { listOf(damagedBy(GOBLIN, it)) }
+        val expected = listOf(6, 4).map { listOf(damagedBy(GOBLIN, it, DamageType.Slashing)) }
 
         // When
         val actual = faces.map { swingAt(aDefendedGoblin("resist-and-vulnerable"), it) }
@@ -123,7 +124,7 @@ class HitDefencesTest {
     fun `a petrified goblin resists all damage`() {
         // Given
         val stone = aGoblin(hp = 30, effects = listOf(given(Condition.Petrified, by = GOBLIN)))
-        val expected = listOf(damagedBy(GOBLIN, 3))
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Slashing))
 
         // When
         val actual = swingAt(stone, 4)
@@ -139,7 +140,7 @@ class HitDefencesTest {
             aGoblin(AVATAR, statBlock = AVATAR_OF_DEATH) to Square(5, 4),
             aDefendedGoblin("necrotic-resistant") to Square(5, 5),
         )
-        val expected = listOf(damagedBy(GOBLIN, 10), defeated(GOBLIN), damagedBy(GOBLIN, 3))
+        val expected = listOf(damagedBy(GOBLIN, 10, DamageType.Slashing), defeated(GOBLIN), damagedBy(GOBLIN, 3, DamageType.Necrotic))
 
         // When
         val actual = dealtIn(fight, AVATAR, REAPING_SCYTHE, GOBLIN, 7, 7).events

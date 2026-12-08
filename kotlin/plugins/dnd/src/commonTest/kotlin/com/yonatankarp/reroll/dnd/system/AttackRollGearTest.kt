@@ -38,7 +38,7 @@ class AttackRollGearTest {
         // Given
         val carrying = theFighterCarrying("longsword", items = listOf("longsword") + FIGHTER_GEAR)
         val fight = anArena(carrying to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10)
@@ -51,7 +51,7 @@ class AttackRollGearTest {
     fun `a fighter with its shield stowed defends at 17`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), theFighterCarrying("shield") to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 13, 17, PLAYER, 17, A_HIT)), listOf(13))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 13, 17, PLAYER, 17, A_HIT)), listOf(13))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 13)
@@ -64,7 +64,7 @@ class AttackRollGearTest {
     fun `a fighter with its chain mail stowed defends at 13`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), theFighterCarrying("chain-mail") to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 9, 13, PLAYER, 13, A_HIT)), listOf(9))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 9, 13, PLAYER, 13, A_HIT)), listOf(9))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 9)

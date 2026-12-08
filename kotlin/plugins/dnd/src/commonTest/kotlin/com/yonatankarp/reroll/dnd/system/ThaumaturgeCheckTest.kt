@@ -36,7 +36,7 @@ class ThaumaturgeCheckTest {
     @Test
     fun `the thaumaturge's religion check on a natural 8 adds its wisdom modifier and makes DC 12`() {
         // Given: -1 for Intelligence, +2 for proficiency, +3 for Wisdom
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 8, total = 12, dc = 12)), listOf(d20(8)))
+        val expected = Checked(SUCCESS, listOf(rolled(againstTwelve(Skill.Religion), natural = 8, total = 12)), listOf(d20(8)))
 
         // When
         val actual = checkedOn(aRunAs(SRD_CLERIC), againstTwelve(Skill.Religion), 8)
@@ -48,7 +48,7 @@ class ThaumaturgeCheckTest {
     @Test
     fun `the thaumaturge's arcana check on a natural 8 adds its wisdom modifier and still fails DC 12`() {
         // Given
-        val expected = Checked(FAILURE, listOf(rolled(natural = 8, total = 10, dc = 12), GM_OPPORTUNITY), listOf(d20(8)))
+        val expected = Checked(FAILURE, listOf(rolled(againstTwelve(Skill.Arcana), natural = 8, total = 10), GM_OPPORTUNITY), listOf(d20(8)))
 
         // When
         val actual = checkedOn(aRunAs(SRD_CLERIC), againstTwelve(Skill.Arcana), 8)
@@ -60,7 +60,7 @@ class ThaumaturgeCheckTest {
     @Test
     fun `the thaumaturge's history check gets nothing from it`() {
         // Given
-        val expected = Checked(FAILURE, listOf(rolled(natural = 8, total = 7, dc = 12), GM_OPPORTUNITY), listOf(d20(8)))
+        val expected = Checked(FAILURE, listOf(rolled(againstTwelve(Skill.History), natural = 8, total = 7), GM_OPPORTUNITY), listOf(d20(8)))
 
         // When
         val actual = checkedOn(aRunAs(SRD_CLERIC), againstTwelve(Skill.History), 8)
@@ -72,7 +72,7 @@ class ThaumaturgeCheckTest {
     @Test
     fun `a protector's religion check gets nothing from it`() {
         // Given
-        val expected = Checked(FAILURE, listOf(rolled(natural = 8, total = 9, dc = 12), GM_OPPORTUNITY), listOf(d20(8)))
+        val expected = Checked(FAILURE, listOf(rolled(againstTwelve(Skill.Religion), natural = 8, total = 9), GM_OPPORTUNITY), listOf(d20(8)))
 
         // When
         val actual = checkedOn(THE_PROTECTOR, againstTwelve(Skill.Religion), 8)
@@ -85,7 +85,7 @@ class ThaumaturgeCheckTest {
     fun `the religion check adds the wisdom modifier but never less than 1`() {
         // Given: base Wisdom 15, 8 and 6 become scores 17, 10 and 8, modifiers +3, 0 and -1
         val table = listOf(15 to 12, 8 to 10, 6 to 10)
-        val expected = table.map { (_, total) -> rolled(natural = 8, total = total, dc = 12) }
+        val expected = table.map { (_, total) -> rolled(againstTwelve(Skill.Religion), natural = 8, total = total) }
 
         // When
         val actual = table.map { (wisdom, _) ->

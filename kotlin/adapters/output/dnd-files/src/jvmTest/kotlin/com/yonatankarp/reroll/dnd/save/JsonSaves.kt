@@ -15,8 +15,21 @@ val dndJsonSaves = JsonSaveFormat(DndRecords(THE_CONTENT))
 val EVERY_KIND: DndSave = aSaveHolding(EVERY_STATE, EVERY_FRAME, EVERY_RESUME, EVERY_EFFECT_OF_A_STORY, EVERY_EVENT)
 
 /** The golden save: [EVERY_KIND] as its JSON is committed. */
-val EVERY_KIND_AS_JSON: String =
-    requireNotNull(object {}.javaClass.getResource("/every-dnd-kind.json")) { "No golden save" }.readText()
+val EVERY_KIND_AS_JSON: String = theResource("/every-dnd-kind.json")
+
+/**
+ * A save of every kind as the first golden save held it, before events kept what was rolled, damage's type, a
+ * Reaction's spell and the pregen chosen, a creature its pregen, and an aimed area's squares whom they caught.
+ */
+val EVERY_KIND_AS_FIRST_SAVED: DndSave = aSaveHolding(
+    EVERY_STATE_AS_FIRST_SAVED, EVERY_FRAME, EVERY_RESUME_AS_FIRST_SAVED, EVERY_EFFECT_OF_A_STORY, EVERY_EVENT_AS_FIRST_SAVED,
+)
+
+/** The first golden save, kept as it was committed. */
+val THE_FIRST_GOLDEN_JSON: String = theResource("/every-dnd-kind-as-first-saved.json")
+
+private fun theResource(path: String): String =
+    requireNotNull(object {}.javaClass.getResource(path)) { "No golden save at $path" }.readText()
 
 /**
  * The JSON of a save of D&D whose run starts with nothing in its state and whose log then holds each of [happened],

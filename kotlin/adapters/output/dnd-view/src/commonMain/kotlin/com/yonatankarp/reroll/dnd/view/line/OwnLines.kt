@@ -3,21 +3,24 @@ package com.yonatankarp.reroll.dnd.view.line
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.reads
+import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** The lines for what happens to the D&D state, told against the run [before] it happened. */
-internal class OwnLines(private val names: Names, private val before: DndState) {
+internal class OwnLines(private val rulebook: Rulebook, private val names: Names, private val before: DndState) {
     fun of(event: DndEvent): String? = when (event) {
         is DndEvent.CharacterChosen -> chosen(event)
         is DndEvent.XpAwarded -> "The party earns ${event.amount} XP."
         is DndEvent.Rested -> "${name(event.actor)} finishes a ${event.rest.name.lowercase()} rest."
         is DndEvent.RollReported -> rolled(event)
         is DndEvent.ResourceSpent -> spent(event.actor, event.resource)
-        is DndEvent.Damaged ->
-            "${name(event.actor)} takes ${event.amount} damage${if (event.critical) " from a critical hit" else ""}."
+        is DndEvent.Damaged -> "${name(event.actor)} takes ${event.amount} ${event.type?.let { "${it.words} " }.orEmpty()}" +
+            "damage${if (event.critical) " from a critical hit" else ""}."
         is DndEvent.Healed -> "${name(event.actor)} regains ${event.amount} HP."
         is DndEvent.TempHpGained -> "${name(event.actor)} gains ${event.amount} temporary HP."
         is DndEvent.EffectAdded -> "${name(event.actor)} is ${effect(event)}."
@@ -39,7 +42,9 @@ internal class OwnLines(private val names: Names, private val before: DndState) 
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
         // Told by the line of the level gained after it.
         is DndEvent.CharacterAdvanced -> null
-        is DndEvent.BudgetSpent, is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
+        // A Reaction taken on its own to cast a spell says which it was.
+        is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
+        is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
         is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
@@ -49,27 +54,51 @@ internal class OwnLines(private val names: Names, private val before: DndState) 
 
     private fun name(id: ActorId): String = names.of(id, before)
 
-    /** A character named for what it is reads "the Human Fighter"; one with its own name says what it is. */
+    /**
+     * A character named for what it is reads "the Human Fighter"; one with its own name says what it is. Its name is
+     * the hero of the pregen chosen, or, in a save from before that was kept, of the pregen its build is.
+     */
     private fun chosen(event: DndEvent.CharacterChosen): String {
         val kind = names.kindOf(event.build)
-        val hero = names.heroOf(event.build) ?: kind
+        val hero = event.pregen?.let(names::heroOf) ?: names.heroOf(event.build) ?: kind
         if (hero == kind) return "You are playing the $hero."
         val article = if (kind.first().uppercaseChar() in VOWELS) "an" else "a"
         return "You are playing $hero, $article $kind."
     }
 
-    /** A roll names who rolled and against whom by name, seen or not, since the party saw the roll made. */
+    /**
+     * A roll names who rolled and against whom by name, seen or not, since the party saw the roll made, and what was
+     * rolled: the check's skill or ability, and the attack's weapon, spell or action. A save from before rolls kept
+     * that tells a plain check, and an attack without its weapon.
+     */
     private fun rolled(event: DndEvent.RollReported): String? {
         val rolled = "rolled ${event.natural}, total ${event.total}"
         return when (val against = event.against) {
-            is DndEvent.RollReported.Against.Check ->
-                "Check: $rolled against DC ${against.dc.value}, ${if (event.success) "success" else "failure"}."
-            is DndEvent.RollReported.Against.Attack ->
-                "${names.of(event.actor, before)} attacks ${names.of(against.target, before)}: $rolled against AC " +
-                    "${against.armorClass}, ${if (event.success) "hit" else "miss"}."
+            is DndEvent.RollReported.Against.Check -> "${against.made?.let { checked(it, event.success) } ?: "Check"}: " +
+                "$rolled against DC ${against.dc.value}, ${if (event.success) "success" else "failure"}."
+            is DndEvent.RollReported.Against.Attack -> {
+                val attacks = against.action?.let { "uses ${names.actionOf(event.actor, it, before)} on" } ?: "attacks"
+                "${name(event.actor)} $attacks ${name(against.target)}: $rolled against AC ${against.armorClass}, " +
+                    "${if (event.success) "hit" else "miss"}."
+            }
             is DndEvent.RollReported.Against.Save -> null
         }
     }
+
+    /** What a check was made with and for, "Perception check"; a study that succeeds tells what the foe is. */
+    private fun checked(made: DndEvent.RollReported.Against.Check.Made, success: Boolean): String = when (made) {
+        is DndEvent.RollReported.Against.Check.Made.WithSkill -> "${made.skill.words} check"
+        is DndEvent.RollReported.Against.Check.Made.OfAbility -> "${made.ability.words} check"
+        is DndEvent.RollReported.Against.Check.Made.ToEscape -> "Escape (${made.skill.words}) check"
+        is DndEvent.RollReported.Against.Check.Made.ToStudy -> if (success) {
+            "${made.skill.words} (${name(made.foe)}: ${lore(made.foe)}) check"
+        } else {
+            "${made.skill.words} check"
+        }
+    }
+
+    /** What studying [foe] tells of it: its Armor Class. */
+    private fun lore(foe: ActorId): String = "AC ${before.actors.getValue(foe).armorClass(rulebook)}"
 
     /** Spells that never roll have no other line saying who cast them. */
     private fun spent(actor: ActorId, resource: Actor.Resource): String = when (resource) {

@@ -1,9 +1,13 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -13,6 +17,7 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -27,11 +32,17 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] took [amount] damage after its defences. A [critical] hit fails two Death Saving Throws of a dying
-     * party member, not one; [massive] damage kills outright, as three failures.
+     * The [actor] took [amount] damage of [type] after its defences. A [critical] hit fails two Death Saving Throws of a
+     * dying party member, not one; [massive] damage kills outright, as three failures. The [type] is null in a save
+     * from before damage kept its type.
      */
-    data class Damaged(override val actor: ActorId, val amount: Int, val critical: Boolean, val massive: Boolean) :
-        ToActor {
+    data class Damaged(
+        override val actor: ActorId,
+        val amount: Int,
+        val critical: Boolean,
+        val massive: Boolean,
+        val type: DamageType? = null,
+    ) : ToActor {
         init {
             require(amount >= 0) { "Damage can't be $amount" }
         }
@@ -81,8 +92,12 @@ sealed interface DndEvent : SystemEvent {
     /** The sixth level of Exhaustion killed the [actor]. */
     data class ExhaustedToDeath(override val actor: ActorId) : ToActor
 
-    /** The [actor] used up its turn's [part]. */
-    data class BudgetSpent(override val actor: ActorId, val part: Actor.Budget.Part) : ToActor
+    /**
+     * The [actor] used up its turn's [part]: its Reaction taken on its own to cast [spell], as Shield, which is told;
+     * null for any other part spent, and in a save from before the spell was kept.
+     */
+    data class BudgetSpent(override val actor: ActorId, val part: Actor.Budget.Part, val spell: Spell.Id? = null) :
+        ToActor
 
     /** The [actor] has its action again, as Action Surge gives. */
     data class ActionRegained(override val actor: ActorId) : ToActor
@@ -190,13 +205,15 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
-     * carried. What it had stowed stays stowed.
+     * carried. What it had stowed stays stowed. The [pregen] it is, when it is one; null for a hero built on the sheet,
+     * and in a save from before the pregen was kept.
      */
     class CharacterChosen(
         override val actor: ActorId,
         val build: CharacterBuild,
         inventory: List<ContentId>,
         val hp: Int,
+        val pregen: Pregen.Id? = null,
     ) : ToActor {
         val inventory: List<ContentId> = inventory.toList()
 
@@ -205,11 +222,12 @@ sealed interface DndEvent : SystemEvent {
         }
 
         override fun equals(other: Any?): Boolean = other is CharacterChosen && other.actor == actor &&
-            other.build == build && other.inventory == inventory && other.hp == hp
+            other.build == build && other.inventory == inventory && other.hp == hp && other.pregen == pregen
 
-        override fun hashCode(): Int = listOf(actor, build, inventory, hp).hashCode()
+        override fun hashCode(): Int = listOf(actor, build, inventory, hp, pregen).hashCode()
 
-        override fun toString(): String = "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp)"
+        override fun toString(): String =
+            "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp, pregen=$pregen)"
     }
 
     /** The [actor] went up a level, taking [entry], and now has [hp] Hit Points: what it had and what the level added. */
@@ -346,17 +364,41 @@ sealed interface DndEvent : SystemEvent {
 
         /** What a d20 was rolled against. */
         sealed interface Against {
-            /** A check, and the DC it had to reach. */
-            data class Check(val dc: Dc) : Against
+            /**
+             * A check, the DC it had to reach, and what it was [made] with and for; null in a save from before checks
+             * kept it.
+             */
+            data class Check(val dc: Dc, val made: Made? = null) : Against {
+                /** What a check was made with, and for what when that is told. */
+                sealed interface Made {
+                    /** A check with [skill]. */
+                    data class WithSkill(val skill: Skill) : Made
+
+                    /** A plain check of [ability]. */
+                    data class OfAbility(val ability: Ability) : Made
+
+                    /** A check with [skill] to escape a grapple. */
+                    data class ToEscape(val skill: Skill) : Made
+
+                    /** A check with [skill] to study [foe], which tells what the foe is on a success. */
+                    data class ToStudy(val skill: Skill, val foe: ActorId) : Made
+                }
+            }
 
             /** A saving throw of [ability], and the DC it had to reach. */
             data class Save(val ability: Ability, val dc: Dc) : Against
 
             /**
-             * An attack roll at [target], whose Armor Class with its cover was [armorClass], and what came of it: a
-             * natural 1 misses and a natural 20 hits whatever the total, so the outcome is kept, not worked out again.
+             * An attack roll with [action] at [target], whose Armor Class with its cover was [armorClass], and what came
+             * of it: a natural 1 misses and a natural 20 hits whatever the total, so the outcome is kept, not worked
+             * out again. The [action] is null in a save from before attacks kept it.
              */
-            data class Attack(val target: ActorId, val armorClass: Int, val outcome: AttackOutcome) : Against
+            data class Attack(
+                val target: ActorId,
+                val armorClass: Int,
+                val outcome: AttackOutcome,
+                val action: KnownAction.Id? = null,
+            ) : Against
         }
     }
 }

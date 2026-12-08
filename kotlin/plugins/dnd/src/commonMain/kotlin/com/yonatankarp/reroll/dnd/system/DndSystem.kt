@@ -87,7 +87,9 @@ class DndSystem(private val rulebook: Rulebook) :
     private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> {
             val pregen = frame.pregen
-            val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, pregen.build, pregen.equipment, pregen.build.maxHp)
+            val chosen = DndEvent.CharacterChosen(
+                ActorId.PLAYER, pregen.build, pregen.equipment, pregen.build.maxHp, pregen.id,
+            )
             SystemResult(events = listOf(Occurrence.Own(chosen)))
         }
         is DndFrame.TakeAction -> when (frame.choice) {
@@ -116,7 +118,7 @@ class DndSystem(private val rulebook: Rulebook) :
             TurnChoice.Search ->
                 SystemResult(events = state.searched(frame.actor, rulebook, dice), next = doneActing(frame.actor))
             is TurnChoice.Study -> SystemResult(
-                events = state.studied(frame.actor, frame.choice.skill, rulebook, dice),
+                events = state.studied(frame.actor, frame.choice.foe, frame.choice.skill, rulebook, dice),
                 next = doneActing(frame.actor),
             )
             is TurnChoice.HelpAttack -> SystemResult(

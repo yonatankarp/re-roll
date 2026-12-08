@@ -13,7 +13,9 @@ classDiagram
         +text(entry: ContentId)* String?
     }
     class `Names` {
+        +actionOf(actor: ActorId, id: KnownAction.Id, state: DndState) String
         +heroOf(build: CharacterBuild) String?
+        +heroOf(pregen: Pregen.Id) String?
         +kindOf(build: CharacterBuild) String
         +nameOf(entry: ContentId) String
         +of(id: ActorId, state: DndState) String

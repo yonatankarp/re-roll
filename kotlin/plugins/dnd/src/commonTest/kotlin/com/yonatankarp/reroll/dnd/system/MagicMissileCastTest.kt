@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -198,7 +199,7 @@ class MagicMissileCastTest {
         // Given
         val fight = theWizardFacingTwoGoblins()
         val expected = listOf(
-            Occurrence.Own(DndEvent.Damaged(GOBLIN_2, 5, critical = false, massive = false)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN_2, 5, critical = false, massive = false, type = DamageType.Force)),
             Occurrence.Told(NarrativeEvent.ActorDefeated(GOBLIN_2)),
         )
 

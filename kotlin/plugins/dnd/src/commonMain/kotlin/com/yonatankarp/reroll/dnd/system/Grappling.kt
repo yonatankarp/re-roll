@@ -131,7 +131,8 @@ internal fun DndState.escaped(
     val athletics = actor.checkBonus(Ability.Strength, Skill.Athletics, rulebook) >=
         actor.checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
     val skill = if (athletics) Skill.Athletics else Skill.Acrobatics
-    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice)
+    val escape = DndEvent.RollReported.Against.Check.Made.ToEscape(skill)
+    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, escape)
     val freed = Occurrence.Own(DndEvent.EffectEnded(escaper, source, grappler))
     return if (rolled.success) rolled.events + freed else rolled.events
 }

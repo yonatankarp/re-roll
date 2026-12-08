@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // Where a spell's area can be aimed, and whom it catches there.
 
@@ -41,8 +42,8 @@ internal fun DndState.caughtBy(caster: Actor, sphere: Spell.Resolution.Save.Sphe
     areaPool(caster).filter { covers(sphere, square, it) }
 
 /** Who an area aimed at a square catches, in words: "catches g1 and g2", or "catches nobody". */
-internal fun describeCaught(caught: List<Actor>): String {
-    val names = caught.map { it.id.value }
+internal fun describeCaught(caught: List<ActorId>): String {
+    val names = caught.map { it.value }
     return when (names.size) {
         0 -> "catches nobody"
         1 -> "catches ${names.single()}"

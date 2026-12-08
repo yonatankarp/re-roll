@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.run.turn.Pending
  */
 class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, DndFrame, DndResume, DndEvent> {
     private val names = Names(rulebook, words)
-    private val lines = Lines(names)
+    private val lines = Lines(rulebook, names)
     private val choices = Choices(rulebook, names, words)
     private val sheets = Sheets(rulebook, names)
 

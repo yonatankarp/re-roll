@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -24,7 +25,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
     fun write(event: DndEvent): Kinded = when (event) {
         is DndEvent.Damaged -> kinded(
             "damaged", event.actor, "amount" to event.amount.stored, "critical" to event.critical.stored,
-            "massive" to event.massive.stored,
+            "massive" to event.massive.stored, "type" to event.type?.name?.stored,
         )
         is DndEvent.Healed -> kinded("healed", event.actor, "amount" to event.amount.stored)
         is DndEvent.TempHpGained -> kinded("tempHpGained", event.actor, "amount" to event.amount.stored)
@@ -41,7 +42,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ConditionRemoved -> kinded("conditionRemoved", event.actor, "condition" to event.condition.name.stored)
         is DndEvent.ExhaustionChanged -> kinded("exhaustionChanged", event.actor, "levels" to event.levels.stored)
         is DndEvent.ExhaustedToDeath -> kinded("exhaustedToDeath", event.actor)
-        is DndEvent.BudgetSpent -> kinded("budgetSpent", event.actor, "part" to event.part.name.stored)
+        is DndEvent.BudgetSpent ->
+            kinded("budgetSpent", event.actor, "part" to event.part.name.stored, "spell" to event.spell?.toString()?.stored)
         is DndEvent.ActionRegained -> kinded("actionRegained", event.actor)
         is DndEvent.ReactionRegained -> kinded("reactionRegained", event.actor)
         is DndEvent.OncePerTurnUsed -> kinded("oncePerTurnUsed", event.actor, "mark" to event.mark.stored)
@@ -72,7 +74,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.GoldSpent -> Kinded("goldSpent", fieldsOf("gold" to event.gold.stored).fields)
         is DndEvent.CharacterChosen -> kinded(
             "characterChosen", event.actor, "build" to builds.write(event.build), "inventory" to texts(event.inventory),
-            "hp" to event.hp.stored,
+            "hp" to event.hp.stored, "pregen" to event.pregen?.toString()?.stored,
         )
         is DndEvent.CharacterAdvanced ->
             kinded("characterAdvanced", event.actor, "entry" to builds.write(event.entry), "hp" to event.hp.stored)
@@ -121,7 +123,10 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
 
     private val readers: Map<String, (Fields) -> DndEvent> = mapOf(
         "damaged" to { fields ->
-            DndEvent.Damaged(fields.actor(), fields.whole("amount"), fields.truth("critical"), fields.truth("massive"))
+            DndEvent.Damaged(
+                fields.actor(), fields.whole("amount"), fields.truth("critical"), fields.truth("massive"),
+                fields.valueOrNull("type") { named(DamageType.entries, it) },
+            )
         },
         "healed" to { fields -> DndEvent.Healed(fields.actor(), fields.whole("amount")) },
         "tempHpGained" to { fields -> DndEvent.TempHpGained(fields.actor(), fields.whole("amount")) },
@@ -143,7 +148,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "exhaustionChanged" to { fields -> DndEvent.ExhaustionChanged(fields.actor(), fields.whole("levels")) },
         "exhaustedToDeath" to { fields -> DndEvent.ExhaustedToDeath(fields.actor()) },
         "budgetSpent" to { fields ->
-            DndEvent.BudgetSpent(fields.actor(), fields.value("part") { named(Actor.Budget.Part.entries, it) })
+            DndEvent.BudgetSpent(
+                fields.actor(), fields.value("part") { named(Actor.Budget.Part.entries, it) }, fields.valueOrNull("spell", ::spellId),
+            )
         },
         "actionRegained" to { fields -> DndEvent.ActionRegained(fields.actor()) },
         "reactionRegained" to { fields -> DndEvent.ReactionRegained(fields.actor()) },
@@ -186,7 +193,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "characterChosen" to { fields ->
             DndEvent.CharacterChosen(
                 fields.actor(), fields.record("build", builds::read), fields.list("inventory", Item.value(ContentId::parse)),
-                fields.whole("hp"),
+                fields.whole("hp"), fields.valueOrNull("pregen", actors::pregen),
             )
         },
         "characterAdvanced" to { fields ->
@@ -240,7 +247,7 @@ private fun rest(name: String): Rest? = named(Rest.entries, name)
 
 private val DndEvent.RollReported.Against.stored: Stored.Record
     get() = when (this) {
-        is DndEvent.RollReported.Against.Check -> tagged("check", "dc" to dc.value.stored)
+        is DndEvent.RollReported.Against.Check -> tagged("check", "dc" to dc.value.stored, "made" to made?.stored)
         is DndEvent.RollReported.Against.Save -> tagged("save", "ability" to ability.name.stored, "dc" to dc.value.stored)
         is DndEvent.RollReported.Against.Attack -> tagged(
             "attack",
@@ -250,17 +257,37 @@ private val DndEvent.RollReported.Against.stored: Stored.Record
                 AttackOutcome.Miss -> tagged("miss")
                 is AttackOutcome.Hit -> tagged("hit", "critical" to outcome.critical.stored)
             },
+            "action" to action?.stored,
         )
     }
 
+private val DndEvent.RollReported.Against.Check.Made.stored: Stored.Record
+    get() = when (this) {
+        is DndEvent.RollReported.Against.Check.Made.WithSkill -> tagged("withSkill", "skill" to skill.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.OfAbility -> tagged("ofAbility", "ability" to ability.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.ToEscape -> tagged("toEscape", "skill" to skill.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.ToStudy ->
+            tagged("toStudy", "skill" to skill.name.stored, "foe" to foe.value.stored)
+    }
+
+private val MADE: Map<String, (Fields) -> DndEvent.RollReported.Against.Check.Made> = mapOf(
+    "withSkill" to { fields -> DndEvent.RollReported.Against.Check.Made.WithSkill(fields.value("skill", ::skill)) },
+    "ofAbility" to { fields -> DndEvent.RollReported.Against.Check.Made.OfAbility(fields.value("ability", ::ability)) },
+    "toEscape" to { fields -> DndEvent.RollReported.Against.Check.Made.ToEscape(fields.value("skill", ::skill)) },
+    "toStudy" to { fields ->
+        DndEvent.RollReported.Against.Check.Made.ToStudy(fields.value("skill", ::skill), fields.value("foe", ::ActorId))
+    },
+)
+
 private val AGAINST: Map<String, (Fields) -> DndEvent.RollReported.Against> = mapOf(
-    "check" to { fields -> DndEvent.RollReported.Against.Check(fields.dc("dc")) },
+    "check" to { fields -> DndEvent.RollReported.Against.Check(fields.dc("dc"), fields.recordOrNull("made") { it.oneOf(MADE) }) },
     "save" to { fields -> DndEvent.RollReported.Against.Save(fields.value("ability", ::ability), fields.dc("dc")) },
     "attack" to { fields ->
         DndEvent.RollReported.Against.Attack(
             fields.value("target", ::ActorId),
             fields.whole("armorClass"),
             fields.record("outcome") { it.oneOf(OUTCOMES) },
+            fields.recordOrNull("action") { it.knownAction() },
         )
     },
 )

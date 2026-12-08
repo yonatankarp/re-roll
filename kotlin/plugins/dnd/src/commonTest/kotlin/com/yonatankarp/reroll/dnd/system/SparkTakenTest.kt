@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -33,7 +34,8 @@ private val PAID = listOf(
 private fun theGoblinSaving(natural: Int, dc: Int = 13): Occurrence<DndEvent> =
     Occurrence.Own(aSave(GOBLIN, Ability.Constitution, dc, natural, natural))
 
-private fun theGoblinTaking(damage: Int): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false))
+private fun theGoblinTaking(damage: Int, type: DamageType = DamageType.Radiant): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false, type))
 
 private fun theClericFacing(goblin: Actor = aGoblin(), cleric: Actor = theClericAt(2)) =
     anArena(cleric to Square(5, 5), goblin to Square(5, 3))
@@ -105,7 +107,7 @@ class SparkTakenTest {
     @Test
     fun `the necrotic spark deals as much on a failure`() {
         // Given
-        val expected = PAID + theGoblinSaving(10) + theGoblinTaking(9) to DONE
+        val expected = PAID + theGoblinSaving(10) + theGoblinTaking(9, DamageType.Necrotic) to DONE
 
         // When
         val actual = theClericFacing().taking(usingANecroticSpark(GOBLIN), 6, 10)
@@ -117,7 +119,7 @@ class SparkTakenTest {
     @Test
     fun `the necrotic spark deals half on a success`() {
         // Given
-        val expected = PAID + theGoblinSaving(20) + theGoblinTaking(2) to DONE
+        val expected = PAID + theGoblinSaving(20) + theGoblinTaking(2, DamageType.Necrotic) to DONE
 
         // When
         val actual = theClericFacing().taking(usingANecroticSpark(GOBLIN), 1, 20)
@@ -168,7 +170,7 @@ class SparkTakenTest {
     @Test
     fun `the necrotic spark is whole on a goblin resisting only radiant damage`() {
         // Given
-        val expected = PAID + theGoblinSaving(2) + theGoblinTaking(7) to DONE
+        val expected = PAID + theGoblinSaving(2) + theGoblinTaking(7, DamageType.Necrotic) to DONE
 
         // When
         val actual = theClericFacing(aGoblin(statBlock = testMonster("radiant-resistant")))
