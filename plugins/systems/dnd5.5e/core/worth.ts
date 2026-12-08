@@ -629,9 +629,10 @@ export function makeJudge(context: Context, side: Actor): Judge {
   const freeThreat = cached((actor) => roundDamage(actor, true));
   const hardestRound = cached((actor) => roundDamage(actor, false, true));
 
-  // Eye Rays that hold a foe, as Paralyzing or Sleep: the foes' turns its rolls take each round, on average,
-  // weighed as CONDITION_WORTH weighs them, which threat's damage alone misses.
-  // shortcut: only rolled rays count, since the pressure cap was measured with other holds left out.
+  // Holds, the foes' turns a creature takes each round, on average, weighed as CONDITION_WORTH weighs them, which
+  // threat's damage alone misses: Eye Rays that hold a foe, as Paralyzing or Sleep, and a bonus action that does,
+  // as a Speaker Devil's Utterance of Pain stunning everyone around it, on top of its attacks.
+  // shortcut: no hold an action casts in place of attacking counts, since the pressure cap was measured without them.
   const rolledHolds = (actor: Actor): number => {
     const own = stats(actor);
     const targets = standing(knownFoes(state, actor, context)).slice(0, 6);
@@ -701,7 +702,27 @@ export function makeJudge(context: Context, side: Actor): Judge {
           : 0,
       ),
     );
-    return main + glares;
+    // A bonus action's hold reaches as many foes as threat's spread counts; one it can't take every turn, as a
+    // recharge or a use a day, a third as often.
+    const bonus = Math.max(
+      0,
+      ...own.actions.map((item) => {
+        const { cost, targeting } = item.activation;
+        if (!cost.includes("bonusAction") || cost.includes("action")) return 0;
+        const budget = { action: true, bonusAction: true, reaction: true };
+        if (!canAfford(item, { ...actor, budget }, own)) return 0;
+        const reach =
+          "area" in targeting
+            ? Math.min(2, targets.length)
+            : Math.min(
+                "creatures" in targeting ? targeting.creatures : 1,
+                targets.length,
+              );
+        const often = cost.every((part) => part === "bonusAction") ? 1 : 1 / 3;
+        return turnsHeld(item) * reach * often;
+      }),
+    );
+    return main + glares + bonus;
   };
 
   const party = standing(allies(state, side));
@@ -1614,9 +1635,10 @@ export function makeJudge(context: Context, side: Actor): Judge {
 // The most pressure (Judge.pressure) a fight may start with at each difficulty. One beyond it, such as a book
 // fight written for a bigger party, has the party take less damage, just enough to bring it down to this;
 // gentler fights keep the difficulty's own share.
-// Measured with the bot on 2026-11-15, with fog and legendary actions counted: Normal at 0.8 puts the book
-// adventures whose fights get softened at 17-45% defeats. At 0.7 one fell to 13%, and at 1 it rose to 57%.
-export const MOST_PRESSURE = { story: 0.2, normal: 0.8, hard: 1 } as const;
+// Measured with the smart bot on re-roll-books' adventures on 2026-12-08 (20 games each on two seed sets, with
+// bonus-action holds counted): Normal at 0.7 puts those whose fights get softened at 18-43% defeats, Deadfall the
+// highest. At 0.8 Deadfall lost 13 of 20 games, as did Rats' Run 12 before holds were counted.
+export const MOST_PRESSURE = { story: 0.2, normal: 0.7, hard: 1 } as const;
 
 // The share of damage the party takes in the fight that's starting, with every combatant in `context.state`, eased
 // as far as the run has been (ease.ts).

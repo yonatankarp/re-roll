@@ -7,7 +7,8 @@ import { deriveStats } from "./stats.ts";
 // run's ease, which scales the damage the party takes in the fights after it (worth.ts damageToPartyFor); fights
 // the player comes through well bring it back up, never past 1. Story plays as it is.
 // Measured with the smart bot over the book adventures on 2026-12-06 (20 games each, Normal): Deadfall's 65%
-// defeats fell to 30%, the rest stayed within 15-45% or below. Also raising the damage after easy fights made
+// defeats fell to 30% on one seed set but stayed at 65% on another, whose deaths came in single fights from full
+// Hit Points, which the Normal cap of 0.7 (worth.ts MOST_PRESSURE) brought down instead. Also raising the damage after easy fights made
 // swingy adventures far deadlier (Frozen Sick 35% to 60%) without lifting the gentle ones off 0%, so it never does.
 export const EASE = { target: 0.5, rate: 1, least: 0.5 } as const;
 
