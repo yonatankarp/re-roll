@@ -3,16 +3,13 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -99,11 +96,7 @@ class StoryLinesTest {
     @Test
     fun `the third line of a scene runs the page's full width under its drop cap`() = inADesktopWindow {
         // Given
-        setContent {
-            CompositionLocalProvider(LocalDensity provides Density(1f)) {
-                BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, THE_ROAD_READS))) } }
-            }
-        }
+        setContent { BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, THE_ROAD_READS))) } } }
         settled()
         val expected = true
 
@@ -120,9 +113,7 @@ class StoryLinesTest {
     @Test
     fun `a scene opened by a quote sets its first letter in the drop cap with the quote`() = inADesktopWindow {
         // Given
-        setContent {
-            CompositionLocalProvider(LocalDensity provides Density(1f)) { twoScenes(A_QUOTED_SCENE, AN_UNQUOTED_SCENE) }
-        }
+        setContent { twoScenes(A_QUOTED_SCENE, AN_UNQUOTED_SCENE) }
         settled()
         val expected = true
 
@@ -159,7 +150,7 @@ class StoryLinesTest {
         val PAGE_WIDTH = 500.dp
 
         /**
-         * The third line of the book's text, of 25 to a line at one pixel to a dp, kept clear of the lines above and
+         * The third line of the book's text, of 25 to a line in the test's window of one pixel to a dp, kept clear of the lines above and
          * below it, and the first pixels of it, where the drop cap stands on the two lines above.
          */
         const val THIRD_LINE_TOP = 55
