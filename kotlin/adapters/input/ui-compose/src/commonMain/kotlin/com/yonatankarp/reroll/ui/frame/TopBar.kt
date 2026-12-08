@@ -25,12 +25,12 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * The leather bar across the top of every screen: the game's name, the text size a step down and up ([onTextSize]),
- * and About ([onAbout]). The name keeps to one line, smaller where a narrow window and large text leave it too little
+ * Sound ([onSound]) and About ([onAbout]). The name keeps to one line, smaller where a narrow window and large text leave it too little
  * room, and cut short below the size of a button's label, so the bar keeps its height and every button its place. At
  * an end of the text sizes, its button stays where the keyboard left it, said to be unavailable, and does nothing.
  */
 @Composable
-fun TopBar(textSize: TextSize, onTextSize: (TextSize) -> Unit, onAbout: () -> Unit) {
+fun TopBar(textSize: TextSize, onTextSize: (TextSize) -> Unit, onSound: () -> Unit, onAbout: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(Palette.leather)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Row(
@@ -53,6 +53,7 @@ fun TopBar(textSize: TextSize, onTextSize: (TextSize) -> Unit, onAbout: () -> Un
                 val larger = textSize.larger
                 BookButton("A−", { smaller?.let(onTextSize) }, look = ButtonLook.Leather, enabled = smaller != null, description = "A− Smaller text")
                 BookButton("A+", { larger?.let(onTextSize) }, look = ButtonLook.Leather, enabled = larger != null, description = "A+ Larger text")
+                BookButton("Sound", onSound, look = ButtonLook.Leather, description = "Sound: the volume and what is heard")
                 BookButton("About", onAbout, look = ButtonLook.Leather)
             }
         }

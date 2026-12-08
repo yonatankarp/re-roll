@@ -290,20 +290,28 @@ flowchart BT
             package_ui_audio["audio"]
             package_ui_frame["frame"]
             package_ui_look["look"]
+            package_ui_preferences["preferences"]
             package_ui_saves["saves"]
             package_ui_shelf["shelf"]
             package_ui_table["table"]
+            package_ui --> package_ui_audio
             package_ui --> package_ui_frame
             package_ui --> package_ui_look
+            package_ui --> package_ui_preferences
             package_ui --> package_ui_saves
             package_ui --> package_ui_shelf
             package_ui --> package_ui_table
+            package_ui_audio --> package_ui_look
+            package_ui_frame --> package_ui_audio
             package_ui_frame --> package_ui_look
+            package_ui_preferences --> package_ui_audio
+            package_ui_preferences --> package_ui_frame
             package_ui_saves --> package_ui_frame
             package_ui_saves --> package_ui_look
             package_ui_shelf --> package_ui_frame
             package_ui_shelf --> package_ui_look
             package_ui_shelf --> package_ui_saves
+            package_ui_table --> package_ui_audio
             package_ui_table --> package_ui_frame
             package_ui_table --> package_ui_look
         end
@@ -1046,8 +1054,8 @@ blackbox -> application.port.input.content, application.port.input.play, applica
             story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
        run.start, run.turn, story.scene, story.state
-desktop -> application.port.output, application.usecase, headless, json.store, run.start, ui, ui.frame, ui.look,
-           ui.table, yaml.art
+desktop -> application.port.output, application.usecase, headless, json.store, run.start, ui, ui.audio, ui.frame,
+           ui.look, ui.preferences, ui.table, yaml.art, yaml.sound
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
                  kernel.content
@@ -1107,16 +1115,19 @@ story.frame -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.
 story.party -> kernel.actor, kernel.dice
 story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kernel.system
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
-ui -> application.port.input.content, application.port.input.save, ui.frame, ui.look, ui.saves, ui.shelf, ui.table
+ui -> application.port.input.content, application.port.input.save, ui.audio, ui.frame, ui.look, ui.preferences, ui.saves,
+      ui.shelf, ui.table
+ui.audio -> application.port.input.play, application.port.input.sound, story.state, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.decision,
-            kernel.plugin, kernel.system, ui.look
+            kernel.plugin, kernel.system, ui.audio, ui.look
+ui.preferences -> ui.audio, ui.frame
 ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.save, ui.frame,
             ui.look
 ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.content,
             kernel.decision, kernel.plugin, kernel.system, ui.frame, ui.look, ui.saves
 ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, kernel.content, kernel.decision, kernel.system,
-            story.state, ui.frame, ui.look
+            application.port.input.save, application.port.input.shown, application.port.input.sound, kernel.content,
+            kernel.decision, kernel.system, story.state, ui.audio, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
                   story.adventure, story.finding, story.party, story.scene, yaml.plugin
@@ -1129,7 +1140,7 @@ yaml.run -> application.port.input.content, application.port.input.play, applica
             yaml.adventure, yaml.art, yaml.content, yaml.plugin
 yaml.sound -> application.port.input.sound, application.port.output, yaml.plugin
 application.port.input.picture, application.port.input.sound, dnd.ability, dnd.condition, dnd.difficulty, dnd.health,
-dnd.progression, dnd.treasure, kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.audio, ui.look -> (none)
+dnd.progression, dnd.treasure, kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look -> (none)
 ```
 <!-- end generated: baseline -->
 
@@ -1327,7 +1338,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `third-party/concentus` |  |
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
-| `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.audio`](classes/adapters/input/ui-compose/ui.audio.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.saves`](classes/adapters/input/ui-compose/ui.saves.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/adapters/input/ui-compose/ui.table.md) |
+| `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.audio`](classes/adapters/input/ui-compose/ui.audio.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.preferences`](classes/adapters/input/ui-compose/ui.preferences.md), [`ui.saves`](classes/adapters/input/ui-compose/ui.saves.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/adapters/input/ui-compose/ui.table.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md), [`yaml.sound`](classes/adapters/output/content-yaml/yaml.sound.md) |
 | `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |

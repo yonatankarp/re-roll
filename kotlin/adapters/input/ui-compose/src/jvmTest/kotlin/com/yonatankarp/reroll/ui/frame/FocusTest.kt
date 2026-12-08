@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
+import com.yonatankarp.reroll.ui.fixtures.SOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
@@ -93,7 +94,7 @@ class FocusTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(SMALLER, LARGER, ABOUT, BACK, "Slow", "Steady", "Swift", "None", "Some", BEGIN)
+        val expected = listOf(SMALLER, LARGER, SOUND, ABOUT, BACK, "Slow", "Steady", "Swift", "None", "Some", BEGIN)
 
         // When
         val actual = expected.map {
@@ -179,8 +180,8 @@ class FocusTest {
     }
 
     private companion object {
-        /** The steps from nothing focused to the shelf's first card: the bar's three buttons, then the card. */
-        const val STEPS_TO_THE_FIRST_CARD = 4
+        /** The steps from nothing focused to the shelf's first card: the bar's four buttons, then the card. */
+        const val STEPS_TO_THE_FIRST_CARD = 5
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4

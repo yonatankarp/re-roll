@@ -39,7 +39,7 @@ import com.yonatankarp.reroll.ui.look.paper
 fun aTypeSheet() {
     BookTheme {
         Column(Modifier.fillMaxSize().paper()) {
-            TopBar(TextSize.Regular, onTextSize = {}, onAbout = {})
+            TopBar(TextSize.Regular, onTextSize = {}, onSound = {}, onAbout = {})
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Subheading("Colours")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

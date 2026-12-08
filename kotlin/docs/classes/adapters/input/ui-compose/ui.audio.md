@@ -6,6 +6,16 @@ The classes of `com.yonatankarp.reroll.ui.audio`, in `adapters/input/ui-compose`
 
 ```mermaid
 classDiagram
+    class `Accompaniment` {
+        +follow(session: Session, begun: Boolean) Unit
+        +leave() Unit
+        +settle(next: SoundSettings) Unit
+    }
+    class `Accompanist` {
+        <<interface>>
+        +follow(session: Session, begun: Boolean)* Unit
+        +leave()* Unit
+    }
     class `Bus` {
         <<enum>>
         Ambience
@@ -41,6 +51,14 @@ classDiagram
         ~paused: Boolean
         ~source: Source
         ~stopping: Boolean
+    }
+    class `Mood` {
+        <<enum>>
+        Explore
+        Tension
+        None
+        +of(ambience: Ambience, ended: Boolean)$ Mood
+        +track: String?
     }
     class `OggFlaw` {
         <<enum>>
@@ -78,6 +96,14 @@ classDiagram
     class `OpusSource` {
         +read(into: FloatArray, frames: Int) Int
     }
+    class `SoundSettings` {
+        <<data>>
+        +ambience: Boolean
+        +effects: Boolean
+        +music: Boolean
+        +narration: Boolean
+        +volume: Float
+    }
     class `Source` {
         <<interface>>
         +read(into: FloatArray, frames: Int)* Int
@@ -86,9 +112,24 @@ classDiagram
         <<interface>>
         +close()* Unit
     }
+    class `Sting` {
+        <<enum>>
+        Page
+        Victory
+        Defeat
+        +between(before: Session?, after: Session, begun: Boolean)$ Sting?
+        +sound: String
+    }
+    `Accompanist` <|.. `Accompaniment`
     `OggOpus` <|.. `OggOpus.Read`
     `OggOpus` <|.. `OggOpus.Refused`
     `Source` <|.. `OpusSource`
+    `Accompaniment` --> `Mixer.Voice` : music, narrator
+    `Accompaniment` --> `Mixer` : mixer
+    `Accompaniment` --> `Mood` : mood
+    `Accompaniment` --> `OggOpus.Read` : tracks
+    `Accompaniment` --> `OpusDecoder` : decoders
+    `Accompaniment` --> `SoundSettings` : settings
     `Mixer.Voice` --> `Bus` : bus
     `Mixer.Voice` --> `Fade` : fade
     `Mixer.Voice` --> `Source` : source

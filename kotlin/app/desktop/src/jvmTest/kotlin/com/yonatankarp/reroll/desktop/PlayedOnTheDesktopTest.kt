@@ -28,7 +28,7 @@ class PlayedOnTheDesktopTest {
     @Test
     fun `the old road plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING) }
+        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
         val expected = true
 
         // When
@@ -41,7 +41,7 @@ class PlayedOnTheDesktopTest {
     @Test
     fun `the house on mere lane plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING) }
+        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
         val expected = true
 
         // When

@@ -45,6 +45,7 @@ classDiagram
         +close() Unit
         +endHere() Unit
         +leave() Unit
+        #onCleared() Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
@@ -142,6 +143,7 @@ classDiagram
         +autosave: Autosave
         +loadRun: LoadRun
         +readPicture: ReadPicture
+        +readSound: ReadSound
         +restartRun: RestartRun
         +saveRun: SaveRun
         +startRun: StartRun

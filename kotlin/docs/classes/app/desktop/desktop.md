@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.desktop`, in `app/desktop`. Generated fro
 
 ```mermaid
 classDiagram
+    class `PreferencesFile` {
+        +read() Preferences
+        +write(preferences: Preferences) Unit
+    }
     class `RandomSeeds` {
         <<object>>
         +next() Seed
