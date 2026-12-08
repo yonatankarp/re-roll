@@ -4,6 +4,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,6 +23,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LEADS
+import com.yonatankarp.reroll.ui.fixtures.PlatformBack
+import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_BRAND
@@ -62,6 +66,19 @@ class JournalTest {
         // When
         onNodeWithText(JOURNAL).performClick()
         val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the journal's button is there once the story has ended`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("safe-road")) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(hasText(JOURNAL) and hasClickAction()).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
@@ -124,6 +141,23 @@ class JournalTest {
 
         // When
         onAllNodes(isFocused()).onLast().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.J) } }
+        waitForIdle()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ctrl with s in the open journal sends up a save`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<String>()
+        setContent { aPlay(fightInTheJournal, onSave = { pressed += SAVE }) }
+        waitForIdle()
+        val expected = listOf(SAVE)
+
+        // When
+        onAllNodes(isFocused()).onLast().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
         waitForIdle()
         val actual = pressed
 
@@ -292,6 +326,24 @@ class JournalTest {
         // When
         waitForIdle()
         val actual = onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the platform's back puts the journal away and stays on the game screen`() = inADesktopWindow {
+        // Given
+        val back = PlatformBack()
+        setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) } }
+        beginTheOldRoad()
+        onNodeWithText(JOURNAL).performClick()
+        waitForIdle()
+        val expected = listOf(0, 1)
+
+        // When
+        with(back) { pressBack() }
+        val actual = listOf(STORY, HILL_PATH).map { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)

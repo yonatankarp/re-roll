@@ -90,9 +90,15 @@ class PlayHolder(
         restartFrom(now)
     }
 
-    override fun openParty() {
+    // The party's drawer opens in the journal's place, as one drawer at a time is open, never over a question.
+    override fun toggleParty() {
         val screen = shown.value
-        if (screen.open == null && screen.page?.party?.isNotEmpty() == true) shown.update { it.copy(open = PlayScreen.Open.Party) }
+        when (screen.open) {
+            PlayScreen.Open.Party -> close()
+            null, PlayScreen.Open.Journal ->
+                if (screen.page?.party?.isNotEmpty() == true) shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Party) }
+            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
+        }
     }
 
     // The journal opens over the party's drawer in its place, as one drawer at a time is open, never over a question.
@@ -110,9 +116,10 @@ class PlayHolder(
         shown.update { it.leavingLeads().copy(tab = tab) }
     }
 
-    // The run saved is the one shown once any answer worked on is, and none once its story has ended.
+    // The run saved is the one shown once any answer worked on is, and none once its story has ended; a drawer open
+    // over the page stays open.
     override fun save() {
-        if (session == null || !shown.value.underWay || shown.value.open != null) return
+        if (session == null || !shown.value.underWay || shown.value.asking) return
         afterAnswer {
             val now = session ?: return@afterAnswer
             if (!shown.value.underWay) return@afterAnswer
@@ -126,8 +133,9 @@ class PlayHolder(
         }
     }
 
+    // Asked in place of a drawer open over the page.
     override fun restart() {
-        if (shown.value.underWay && shown.value.open == null) shown.update { it.copy(open = PlayScreen.Open.Restarting) }
+        if (shown.value.underWay && !shown.value.asking) shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Restarting) }
     }
 
     override fun startAgain() {

@@ -23,7 +23,7 @@ class SentUp(
 
     override fun playAgain() = onPlayAgain()
 
-    override fun openParty() = onParty()
+    override fun toggleParty() = onParty()
 
     override fun toggleJournal() = onJournal()
 

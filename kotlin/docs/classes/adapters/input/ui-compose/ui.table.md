@@ -45,7 +45,6 @@ classDiagram
         +close() Unit
         +endHere() Unit
         +leave() Unit
-        +openParty() Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
@@ -53,23 +52,25 @@ classDiagram
         +showTab(tab: PlayScreen.JournalTab) Unit
         +startAgain() Unit
         +toggleJournal() Unit
+        +toggleParty() Unit
     }
     class `PlayIntents` {
         <<interface>>
         +choose(choice: ChoiceGroup.Choice)* Unit
         +close()* Unit
         +endHere()* Unit
-        +openParty()* Unit
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +startAgain()* Unit
         +toggleJournal()* Unit
+        +toggleParty()* Unit
     }
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
+        +asking: Boolean
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int

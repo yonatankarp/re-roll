@@ -170,21 +170,51 @@ class PlayKeptTest {
     }
 
     @Test
-    fun `nothing is saved while something is open over the page or once the story has ended`() {
+    fun `nothing is saved while a question is put over the page`() {
         // Given
         val chest = Chest()
-        val opened = aRunOnTheOldRoad(chest).apply { openParty() }
-        val ended = aRunOnTheOldRoad(chest).apply {
+        val holder = aRunOnTheOldRoad(chest).apply { restart() }
+        val expected = emptyList<String>()
+
+        // When
+        holder.save()
+        table.advanceUntilIdle()
+        val actual = chest.saved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing is saved once the story has ended`() {
+        // Given
+        val chest = Chest()
+        val holder = aRunOnTheOldRoad(chest).apply {
             chooseOption(UP_THE_HILL)
             chooseOption(LOOSE_AN_ARROW)
         }
         val expected = emptyList<String>()
 
         // When
-        opened.save()
-        ended.save()
+        holder.save()
         table.advanceUntilIdle()
         val actual = chest.saved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run is saved while the journal is open over the page, which stays open`() {
+        // Given
+        val chest = Chest()
+        val holder = aRunOnTheOldRoad(chest).apply { toggleJournal() }
+        val expected = listOf("2026-12-08T12:00:00Z") to PlayScreen.Open.Journal
+
+        // When
+        holder.save()
+        table.advanceUntilIdle()
+        val actual = chest.saved.toList() to holder.screen.value.open
 
         // Then
         assertEquals(expected, actual)
