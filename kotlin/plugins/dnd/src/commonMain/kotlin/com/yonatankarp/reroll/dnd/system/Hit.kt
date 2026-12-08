@@ -62,18 +62,20 @@ internal fun DndState.hit(
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
     val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
-    return events + after(events).dealt(target, byType, critical, rulebook) + rider
+    return events + after(events).dealt(target, byType, critical, rulebook, dice) + rider
 }
 
 /**
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
- * defences make of each, a party member's share of what hurts it, and what that does.
+ * defences make of each, a party member's share of what hurts it, and what that does; then, once they hurt it, the
+ * saves damage gives it again ([savedOnDamage]).
  */
 internal fun DndState.dealt(
     target: ActorId,
     hits: Map<DamageType, Int>,
     critical: Boolean,
     rulebook: Rulebook,
+    dice: Dice,
 ): List<Occurrence<DndEvent>> {
     var state = this
     val events = mutableListOf<Occurrence<DndEvent>>()
@@ -86,7 +88,8 @@ internal fun DndState.dealt(
         events += dealt
         state = state.after(dealt)
     }
-    return events
+    if (events.damageTo(target) <= 0) return events
+    return events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
 }
 
 /** Damage absorbed heals instead, up to the maximum, and not at all while the creature can't heal. */

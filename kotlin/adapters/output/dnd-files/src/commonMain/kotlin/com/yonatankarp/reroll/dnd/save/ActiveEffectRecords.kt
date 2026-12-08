@@ -15,7 +15,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
-// whether its caster extends it turn by turn only when it does, as a save from before that was kept reads none.
+// whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
+// from before those were kept reads neither; and a repeated save's worse condition only where it has one.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -27,9 +28,10 @@ internal val ActiveEffect.stored: Stored.Record
         "endsOnDamage" to endsOnDamage.stored,
         "shaken" to shaken.stored,
         "repeats" to repeats?.let {
-            fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored, "worse" to it.worse.name.stored)
+            fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored, "worse" to it.worse?.name?.stored)
         },
         "extendable" to extendable.takeIf { it }?.stored,
+        "savesOnDamage" to savesOnDamage.takeIf { it }?.stored,
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -41,9 +43,10 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     truth("endsOnDamage"),
     truth("shaken"),
     recordOrNull("repeats") {
-        ActiveEffect.RepeatedSave(it.value("ability", ::ability), it.dc("dc"), it.value("worse", ::condition))
+        ActiveEffect.RepeatedSave(it.value("ability", ::ability), it.dc("dc"), it.valueOrNull("worse", ::condition))
     },
     truthOrNull("extendable") ?: false,
+    truthOrNull("savesOnDamage") ?: false,
 )
 
 private val ActiveEffect.What.stored: Stored.Record

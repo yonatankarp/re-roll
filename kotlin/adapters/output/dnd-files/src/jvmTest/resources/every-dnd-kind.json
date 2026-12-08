@@ -418,6 +418,26 @@
                                             },
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/hideous-laughter",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Prone"
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "rearguard:goblin-warrior-1",
+                                                "round": 11
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "repeats": {
+                                                "ability": "Wisdom",
+                                                "dc": 12
+                                            },
+                                            "savesOnDamage": true
                                         }
                                     ],
                                     "exhaustion": 2,

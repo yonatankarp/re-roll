@@ -6,6 +6,14 @@ The classes of `com.yonatankarp.reroll.dnd.yaml`, in `adapters/output/dnd-files`
 
 ```mermaid
 classDiagram
+    class `Afflicted` {
+        +cantStand: Boolean
+        +condition: Condition
+        +endsOnDamage: Boolean
+        +savesOnDamage: Boolean
+        +shaken: Boolean
+        +worse: Condition?
+    }
     class `Aim` {
         <<sealed interface>>
     }

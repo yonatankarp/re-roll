@@ -76,7 +76,7 @@ private fun Keys.save(): SpellResolved? {
         notPlayedWhenTrue("advantage", "willing", "heard")
         notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
     }
-    // With no damage, the failure's one condition is what it does; with damage, what a failure leaves besides is told.
+    // With no damage, the failure's conditions are what it does; with damage, what a failure leaves besides is told.
     val afflicts = if (damage?.isEmpty() == true) afflicts() else null.also { notPlayed("onFail") }
     val nothingOnSuccess = noneOnSuccess != null || !has("onSuccessDamage")
     return when {
@@ -87,11 +87,11 @@ private fun Keys.save(): SpellResolved? {
     }
 }
 
-// The one condition a failed save gives, when it deals no damage.
+// The conditions a failed save gives, when it deals no damage.
 private fun Keys.afflicts(): Afflicts? {
     val onFail = if (has("onFail")) required("onFail", every(AFFLICTION)) else emptyList()
-    if (onFail != null && onFail.size != 1) tellAt("onFail", "onFail")
-    return onFail?.singleOrNull()
+    if (onFail != null && onFail.isEmpty()) tellAt("onFail", "onFail")
+    return onFail?.let { afflictionOf(it) }
 }
 
 private fun Keys.automatic(): SpellResolved? {

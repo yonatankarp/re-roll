@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
@@ -28,6 +29,39 @@ class ShippedSpellsTest {
 
         // When
         val actual = seen(shipped<SpellEntry>("srd52:spell/mass-healing-word"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hideous laughter leaves a foe failing its wisdom save prone and incapacitated while held, saving again on damage`() {
+        // Given
+        val expected = seen(
+            Spell(
+                spellId("hideous-laughter"), Spell.Level.of(1), 30,
+                Spell.Resolution.Save(
+                    Ability.Wisdom,
+                    Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
+                ),
+                concentration = 1,
+            ),
+        )
+
+        // When
+        val actual = seen(shipped<SpellEntry>("srd52:spell/hideous-laughter"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hideous laughter's added target for each higher slot is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("upcast.perSlotLevel", "addTargets"))
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/hideous-laughter").notPlayed.drop(2)
 
         // Then
         assertEquals(expected, actual)

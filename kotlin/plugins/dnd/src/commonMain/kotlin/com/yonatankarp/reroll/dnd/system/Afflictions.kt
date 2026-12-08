@@ -24,20 +24,41 @@ internal fun Actor.shakenAwake(): List<Occurrence<DndEvent>> =
     effects.filter { it.shaken }.map { Occurrence.Own(DndEvent.EffectEnded(id, it.source, it.caster)) }
 
 /**
- * [actor]'s saves at the end of its turn: one for each effect on it that it saves against again, in the order they came.
- * A success ends that source's effects on it; a failure ends them too and leaves it the worse condition instead, kept
- * up as before but with no more saves and no end but the caster's Concentration, damage or a shake.
+ * [actor]'s saves at the end of its turn: one for each source and caster of the effects on it that it saves against
+ * again, in the order they came. A success ends that source's effects on it. A failure leaves them; or, where the save
+ * has a worse condition, ends them and leaves it that instead, kept up as before but with no more saves and no end but
+ * the caster's Concentration, damage or a shake.
  */
 internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> =
-    actor.effects.filter { it.repeats != null }.flatMap { effect ->
+    actor.effects.filter { it.repeats != null }.distinctBy { it.source to it.caster }.flatMap { effect ->
         val repeated = checkNotNull(effect.repeats)
         val thrown = actor.rollSave(repeated.ability, repeated.dc, rulebook, dice)
         val ended = DndEvent.EffectEnded(actor.id, effect.source, effect.caster)
-        val worse = ActiveEffect(
-            effect.source, effect.caster, ActiveEffect.What.Has(repeated.worse), effect.lasts,
-            endsOnDamage = effect.endsOnDamage, shaken = effect.shaken,
-        )
-        listOfNotNull(thrown.rolled, ended) + listOfNotNull(DndEvent.EffectAdded(actor.id, worse).takeUnless { thrown.saved })
+        val worse = repeated.worse?.let { condition ->
+            ActiveEffect(
+                effect.source, effect.caster, ActiveEffect.What.Has(condition), effect.lasts,
+                endsOnDamage = effect.endsOnDamage, shaken = effect.shaken,
+            )
+        }
+        when {
+            thrown.saved -> listOfNotNull(thrown.rolled, ended)
+            worse != null -> listOfNotNull(thrown.rolled, ended, DndEvent.EffectAdded(actor.id, worse))
+            else -> listOfNotNull(thrown.rolled)
+        }
     }
+
+/**
+ * [actor]'s saves once damage has hurt it: one for each source and caster of the effects on it that damage gives it
+ * again, in the order they came, each with Advantage; a success ends that source's effects on it. A creature the
+ * damage killed makes none.
+ */
+internal fun DndState.savedOnDamage(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> {
+    if (actor.isDead) return emptyList()
+    return actor.effects.filter { it.savesOnDamage }.distinctBy { it.source to it.caster }.flatMap { effect ->
+        val repeated = checkNotNull(effect.repeats)
+        val thrown = actor.rollSave(repeated.ability, repeated.dc, rulebook, dice, advantage = true)
+        listOfNotNull(thrown.rolled, DndEvent.EffectEnded(actor.id, effect.source, effect.caster).takeIf { thrown.saved })
+    }
+}
 
 private const val BESIDE = 5

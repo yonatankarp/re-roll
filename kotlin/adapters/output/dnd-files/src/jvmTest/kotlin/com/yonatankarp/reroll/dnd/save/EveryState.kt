@@ -100,7 +100,8 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
 
 /**
  * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then Shocking Grasp's bar on
- * Opportunity Attacks until the player's turn, then one extended turn by turn, as Rage leaves them now.
+ * Opportunity Attacks until the player's turn, then one extended turn by turn, as Rage leaves them now, then Innate
+ * Sorcery's, then Hideous Laughter's Prone, saved against again with no worse condition and on damage.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -121,7 +122,11 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
         ActiveEffect.Source.of("feature:srd52:feature/innate-sorcery:0"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier),
         ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 13),
     )
-}
+} + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/hideous-laughter"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Prone),
+    ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 11),
+    repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(12)), savesOnDamage = true,
+)
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing

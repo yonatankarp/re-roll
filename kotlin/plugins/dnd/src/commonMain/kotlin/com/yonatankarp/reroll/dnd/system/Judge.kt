@@ -143,7 +143,16 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             is Spell.Resolution.Save -> when (val aim = cast.aim) {
                 is TurnChoice.Cast.Aim.At -> {
                     val target = state.actors.getValue(aim.target)
-                    hurtWorth(target, likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook, spell = spell.id))
+                    when (val failed = resolves.onFail) {
+                        is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
+                            target,
+                            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook, spell = spell.id),
+                        )
+                        is Spell.Resolution.Save.OnFail.Afflicts -> {
+                            val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+                            (1 - saved) * afflictedWorth(target, failed, saved)
+                        }
+                    }
                 }
                 TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell)
                 is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes one foe")
@@ -176,18 +185,22 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val caught = state.aimsFor(actor, area.spell, area.sphere, rulebook).firstOrNull()?.caught.orEmpty()
         val dc = actor.spellSaveDc(spell, rulebook)
         return caught.sumOf { foe ->
-            (1 - foe.saveChance(area.ability, dc, rulebook)) * afflictedWorth(foe, area.afflicts)
+            val saved = foe.saveChance(area.ability, dc, rulebook)
+            (1 - saved) * afflictedWorth(foe, area.afflicts, saved)
         }
     }
 
     /**
-     * What [afflicts] takes from [foe]: most of its turn ([INCAPACITATED]) for about a round, as damage or its next save
-     * likely ends it, of its round or a quarter of an average foe's, over the fight's likely rounds. Nothing on a foe
-     * already so afflicted.
+     * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
+     * foe does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
+     * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, else as many rounds as
+     * its saves likely take, at most four and at most the fight.
      */
-    private fun afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts): Double {
-        if (foe.has(afflicts.condition)) return 0.0
-        return INCAPACITATED * maxOf(threat(foe), QUARTER * meanFoeThreat) * minOf(1.0, horizon) / horizon
+    private fun afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
+        val rounds = if (afflicts.endsOnDamage) 1.0 else minOf(horizon, 1 / maxOf(QUARTER, saved))
+        return afflicts.conditions.filterNot(foe::has).sumOf { condition ->
+            hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
+        }
     }
 
     /**

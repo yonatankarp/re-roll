@@ -31,7 +31,7 @@ internal fun DndState.turnEndDamaged(frame: DndFrame.TurnEndDamage, rulebook: Ru
     val effect = target.effects.firstOrNull { it.source == frame.source && it.damageAtTurnEnd != null } ?: return emptyList()
     val damage = checkNotNull(effect.damageAtTurnEnd)
     val rolled = damage.dice.roll(dice, times = 1)
-    return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook) +
+    return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice) +
         Occurrence.Own(DndEvent.EffectEnded(target.id, frame.source, null))
 }
 

@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
 // play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
-// Cure Wounds and Healing Word, Sleep, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
+// Cure Wounds and Healing Word, Sleep, Hideous Laughter, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
@@ -160,8 +160,23 @@ val SLEEP = Spell(
     spellId("sleep"), Spell.Level.of(1), 60,
     Spell.Resolution.Save(
         Ability.Wisdom,
-        Spell.Resolution.Save.OnFail.Afflicts(Condition.Incapacitated, Condition.Unconscious),
+        Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
+        ),
         Spell.Resolution.Save.Sphere(5),
+    ),
+    concentration = 1,
+)
+
+/**
+ * Level 1, 30 feet: a foe makes a Wisdom save or is Prone and Incapacitated while its caster concentrates, a minute at
+ * most, saving again at the end of each of its turns and, with Advantage, when damage hurts it.
+ */
+val HIDEOUS_LAUGHTER = Spell(
+    spellId("hideous-laughter"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
     ),
     concentration = 1,
 )

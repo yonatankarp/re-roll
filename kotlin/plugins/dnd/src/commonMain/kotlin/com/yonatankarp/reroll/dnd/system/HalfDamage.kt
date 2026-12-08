@@ -49,5 +49,5 @@ internal fun DndState.missDealt(
     damages.forEach { damage ->
         byType[damage.type] = (byType[damage.type] ?: 0) + damage.amount.roll(numbers, dice, 1) / 2
     }
-    return dealt(target, byType, critical = false, rulebook)
+    return dealt(target, byType, critical = false, rulebook, dice)
 }

@@ -1,0 +1,140 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Conditions a failed save gives, as Hideous Laughter's: several at once, each held with Concentration and saved against
+// again at the end of each turn and, with Advantage, when damage hurts; Prone the creature cannot end by standing plays
+// beside Incapacitated from the same save. Conditions held or ended otherwise than each other are told.
+
+/** A level 1 spell held for a minute, whose Wisdom save's failure gives the [onFail] conditions. */
+private fun aSpellFailing(onFail: String): SpellEntry = aSpellWith(
+    "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 30, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [$onFail] } }",
+)
+
+/** [condition] held for the minute and saved against again, at the end of each turn and with Advantage on damage, then [more]. */
+private fun laughing(condition: String, more: String = ""): String =
+    "{ kind: applyCondition, condition: $condition, duration: { concentration: true, minutes: 1 }, repeatSave: true, saveOnDamage: advantage$more }"
+
+class SpellAfflictionReadTest {
+    @Test
+    fun `prone it cannot stand from and incapacitated, saved against again on damage, play together`() {
+        // Given
+        val expected = Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true,
+        )
+
+        // When
+        val actual = aSpellFailing("${laughing("prone", ", cantStand: true")}, ${laughing("incapacitated")}").spell
+            ?.let { seen(it).resolves[3] }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save again on damage without advantage is told where it is written`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("activation.resolution.onFail.0.saveOnDamage", "saveOnDamage"),
+            NotPlayedYet("activation.resolution.onFail.0", "applyCondition"),
+        ) to null
+
+        // When
+        val actual = aSpellFailing(laughing("incapacitated").replace("advantage", "true")).let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition other than prone that the creature cannot end by standing is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.cantStand", "cantStand")) to null
+
+        // When
+        val actual = aSpellFailing(laughing("incapacitated", ", cantStand: true")).let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `prone the creature cannot stand from with nothing incapacitating it is told at the failure`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+
+        // When
+        val actual = aSpellFailing(laughing("prone", ", cantStand: true")).let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two conditions ended in different ways are told at the failure`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+        val asleep = "{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }"
+
+        // When
+        val actual = aSpellFailing("${laughing("prone")}, $asleep").let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the same condition given twice is told at the failure`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+
+        // When
+        val actual = aSpellFailing("${laughing("prone")}, ${laughing("prone")}").let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition saved against again with neither damage nor a shake ending it is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null
+
+        // When
+        val actual = aSpellFailing(laughing("prone").replace(", saveOnDamage: advantage", "")).let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition saved against again on damage that a shake also ends is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null
+
+        // When
+        val actual = aSpellFailing(laughing("prone", ", shake: true")).let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two conditions each worse on a second failure are told at the failure`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+        val asleep = { condition: String ->
+            "{ kind: applyCondition, condition: $condition, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }"
+        }
+
+        // When
+        val actual = aSpellFailing("${asleep("incapacitated")}, ${asleep("prone")}").let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

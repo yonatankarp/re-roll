@@ -215,11 +215,32 @@ class Spell(
                 ) : OnFail
 
                 /**
-                 * The creature has [condition] while the caster keeps Concentration, until it takes damage or another
-                 * creature shakes it out of it. It saves again at the end of each of its turns: a success ends it, and a
-                 * second failure leaves it [worse] instead, with no more saves.
+                 * The creature has each of [conditions] while the caster keeps Concentration. It saves again at the end
+                 * of each of its turns: a success ends them all, and a failure leaves them, or with a [worse] condition
+                 * leaves it that instead, with no more saves. Any damage ends them when they [endsOnDamage]; another
+                 * creature can shake it out of them when they are [shaken]; and damage that hurts it gives it the save
+                 * again, with Advantage, when it [savesOnDamage].
                  */
-                data class Afflicts(val condition: Condition, val worse: Condition) : OnFail
+                class Afflicts(
+                    conditions: List<Condition>,
+                    val worse: Condition? = null,
+                    val endsOnDamage: Boolean = false,
+                    val shaken: Boolean = false,
+                    val savesOnDamage: Boolean = false,
+                ) : OnFail {
+                    val conditions: List<Condition> = conditions.toList()
+
+                    init {
+                        require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
+                        require(this.conditions.distinct() == this.conditions) { "A failed save gives each condition once" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
+                        other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
+                        other.savesOnDamage == savesOnDamage
+
+                    override fun hashCode(): Int = listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage).hashCode()
+                }
             }
 
             /** A sphere of [radius] feet round a point in range, which catches every creature within it. */

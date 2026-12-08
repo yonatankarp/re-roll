@@ -5883,6 +5883,44 @@ D30k, spell attacks companions cast in the old game's fights (as built, 2026-12-
   Favor 10, Acid Splash 6, Burning Hands 2, False Life 1 (Hunter's Mark is D30j2's). Owed by name as new mechanics:
   Thunderwave's push, Goodberry's items, Entangle's terrain if it needs zones.
 
+D30l, the spell mechanics companions still need (as built, 2026-12-08). Oracles in `<scratchpad>/d30l/`: `census.ts`
+(`census-{story,normal,hard}.out`, `census2-normal.out`: every cast of this slice's spells by the old smart bot's party,
+with its target, slot and Command's pick, 200 runs from `bot-0` each; none was cast with a higher slot, and every
+companion's Command picked Halt), `oracle-dnd-d30l-laughter.ts` (`.out`: the scenes the tests play); mutants
+`mutate-dnd-d30l-1.py` (`mutants-d30l-1{a,b,c}.out`).
+- Part 1, Hideous Laughter. `Save.OnFail.Afflicts` now holds several conditions and says how they end: Sleep's one
+  condition, ended by damage or a shake, with a worse condition on a second failure; Hideous Laughter's Prone and
+  Incapacitated, with no worse condition, saved against again with Advantage whenever damage hurts the creature
+  (`savesOnDamage`). A save afflicting one foe now plays as an area's did: the caster pays, begins to concentrate, the
+  foe saves, and a failure leaves each condition, in the order the spell gives them, held with Concentration for at most
+  its minute and saved against at the end of each turn. The end-of-turn save is made once for each source and caster, as
+  the old game does (Prone and Incapacitated end together); a failure with no worse condition leaves them. Damage that
+  hurts a creature (any amount after its defences, all types of one hit together) gives it that save again with
+  Advantage, after the damage and its defeat are told and before what the hit leaves; a success ends the source's
+  effects. `cantStand` on Prone plays beside Incapacitated from the same save, which ends with it and keeps the creature
+  from standing anyway; elsewhere it is told. `saveOnDamage: true` (without Advantage) is told. The party policy prices
+  it as the old `effectWorth` did: the chance the save fails times, for each condition the foe does not have yet, its
+  share of a round (`hampering`) of the greater of the foe's round and a quarter of an average foe's, for the rounds it
+  likely lasts (one when damage ends it, as Sleep; else its saves' `1 / max(1/4, chance)`, at most the fight's) over the
+  fight's likely rounds. Sleep's numbers are unchanged. The save stores an effect's `savesOnDamage` (only when true) and
+  a repeated save with no `worse`; the golden JSON gains only Hideous Laughter's Prone, the first golden save reads as
+  before. DndView words it as it does Sleep (its DC and its text), and the conditions and their end by the existing
+  lines.
+- Deliberate difference (old-engine bug, the owner's standing rule): the old game rolls the save on damage for a
+  creature the damage killed (two d20s drawn for nothing); here a dead creature makes none.
+- Not played, told: Hideous Laughter's added target for each higher slot (`upcast.perSlotLevel`), as for every save
+  spell; the census shows the old party never cast it with a higher slot.
+- Measured (`d30l/kt-smart-*.out`, `cmp-*.txt`, D30c's driver, 200 runs from `bot-0`): smart parity Story 108, Normal
+  108, Hard 109, the same seeds as D30k's. The census seeds with Hideous Laughter (`bot-32`, `bot-90`, `bot-118`,
+  `bot-126`, `bot-144`, `bot-159`, `bot-173`) part from the old game before their first fight or before the cast, so
+  the oracle's scenes are the check. Defeats, 200 smart runs (`dndBot`, `d30l/kt-bot-report.out`): Story 0, Normal 1,
+  Hard 6, no failures.
+- Tests: `HideousLaughterCastTest` (6), `LaughingTest` (10), `PartyLaughterTest` (6), `SpellAfflictionReadTest` (9);
+  `ShippedSpellsTest` (Hideous Laughter as read, its upcast told), `ShippedSpellListsTest` (the warlock list casts it),
+  `SpellSaveReadTest`, `DndSavedAsJsonTest` (golden). Mutation: a control and 34 mutants against these classes and
+  Sleep's (whose path this changes); the control survived, all 34 were killed, three after new tests (four goblins,
+  where the rounds the saves take fall short of the fight; two conditions each with a worse condition).
+
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
 early end and no extending, so those tests take their expected values from the rule's text.

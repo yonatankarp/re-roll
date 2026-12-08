@@ -108,7 +108,9 @@ class SpellSaveReadTest {
     @Test
     fun `a condition held with concentration and worse on a second failure plays`() {
         // Given
-        val expected = Spell.Resolution.Save.OnFail.Afflicts(Condition.Incapacitated, Condition.Unconscious)
+        val expected = Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
+        )
 
         // When
         val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").spell?.let { seen(it).resolves[3] }
@@ -154,7 +156,7 @@ class SpellSaveReadTest {
     }
 
     @Test
-    fun `a save giving two conditions is told at its failure`() {
+    fun `a save giving two conditions each worse on a second failure is told at its failure`() {
         // Given
         val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
 
