@@ -148,7 +148,8 @@
 //                     desktop (JVM) and compiled for Android as a check that nothing desktop-only creeps in.
 //                     look: the Player's Handbook page over Material 3, its palette, the Solbera fonts (CC BY-SA 4.0,
 //                     credited in About), its type, a button that darkens when pressed in place of Material's ripple.
-//                     frame: the leather bar with the text size and About, the screens moved between by the navigation
+//                     A second, night scheme follows the system's dark mode.
+//                     frame: the leather bar with the text size, Sound and About, the screens moved between by the navigation
 //                     library by typed routes, the platform's back going back a screen, the window's width class
 //                     (phone, tablet, desktop), a drawer (a sheet from below on a phone) and a confirmation.
 //                     shelf: the menu's shelf of adventure cards, listed by ListAdventures, with covers read by
@@ -160,11 +161,18 @@
 //                     the autosave after each answer and Restart, through SaveRun, Autosave and RestartRun.
 //                     saves: the saved games listed by ListSaves, each loaded by LoadRun or deleted by DeleteSave
 //                     after asking; the shelf's Continue and Load a game reach them.
+//                     audio: the game heard (U5) through our own sound port: an Ogg demuxer, a mixer, the place's
+//                     sound made as it plays, the music, the moments' sounds and the recorded readings (ReadSound);
+//                     each platform decodes Opus and opens its speakers by expect/actual, the desktop's with Concentus
+//                     and javax.sound in jvmMain, Android's not written yet. preferences: the text size, the sound
+//                     and the window's size, kept as text by the composition root.
 //                     Each screen's holder is a ViewModel kept by its navigation entry.
-//                     Depends on application/port; kotlinx-serialization is its own, for the routes.
+//                     Depends on application/port; kotlinx-serialization is its own, for the routes, and its desktop
+//                     code on third-party/concentus.
 //   app/desktop       The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
 //                     packs (wired as app/headless wires them, until D&D plays) and their pictures, each run from a
-//                     RandomSeeds seed, its saves kept as JSON files in the system's folder for an app's data.
+//                     RandomSeeds seed, its saves kept as JSON files in the system's folder for an app's data, the
+//                     player's preferences in a file beside them, and the sounds played on the desktop's speakers.
 //                     ./gradlew :app:desktop:run plays it. Depends on the UI, application/usecase, the YAML adapter,
 //                     the JSON save adapter and app/headless.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
@@ -172,6 +180,9 @@
 // Outside the hexagon:
 //   tools/architecture Generates docs/classes and the generated parts of docs/architecture.md from every other module,
 //                     and its tests fail when they are out of date. Depends on every module; nothing depends on it.
+//   third-party/concentus
+//                     Concentus, the Java port of libopus, vendored unmodified from lostromb/concentus at the commit its
+//                     README pins, under its BSD licence; the UI's desktop code decodes Opus with it.
 pluginManagement {
     repositories {
         gradlePluginPortal()

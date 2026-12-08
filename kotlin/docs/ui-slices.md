@@ -748,9 +748,9 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
   targets exactly, not checked).
 - **`app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
   root beside it (`app/android`, `app/ios`), and `RandomSeeds` moves to shared code or gets a phone twin.
-- **Sound** plays on Android and iOS through the audio library U5's spike picks (decision 11), or, if none passes
-  and the owner chooses our own sound port, through an Android and an iOS player behind it; either way it needs an
-  answer for OGG files on iOS.
+- **Sound** plays on Android and iOS through our own sound port (decision 11): each phone's `opusDecoder` and
+  `openSpeaker` (Android's `MediaCodec` and `AudioTrack`, iOS's `AudioConverter`), the rest shared ("U5 in detail",
+  Owed).
 - **Desktop-only features of U11 need a phone form**: "Open content folder" and "Install from a zip" become a file
   picker or the share sheet (iOS has no folder the player browses); printing goes through each phone's print or share
   sheet; the Store's token goes to Android's Keystore and iOS's Keychain.
@@ -778,8 +778,8 @@ thread and publishes the state as a `StateFlow`, and a composable that draws the
 
 All of it is shared code (`commonMain`): no desktop window, file, sound or preference API. A screen picks its layout
 from the width class (decision 6), read once in `frame` through Compose's multiplatform `material3-adaptive`, and passed
-down. What a platform must answer (keeping preferences, and playing a sound if U5's spike finds no library) is an
-`expect`/`actual` pair, the desktop's `actual` written now, the phones' at the port.
+down. What a platform must answer (decoding Opus and opening the speakers, U5) is an `expect`/`actual` pair, the
+desktop's `actual` written now, the phones' at the port; preferences are text the composition root keeps.
 
 ### 5.3 The look
 
@@ -821,8 +821,8 @@ repository's Kotlin and JDK 21; if they do not build together, U0 records the ve
 Checked and chosen by U0 (its section below, "U0 in detail", gives the sources): Compose Multiplatform `1.13.0` with
 the Compose compiler plugin `2.5.0`; Material 3 `1.13.0`; `material3-adaptive` `1.3.0` for the width classes; the
 navigation library `2.10.0`, whose typed routes do need kotlinx-serialization; `navigationevent-compose` `1.1.0`; the
-Android Gradle plugin `9.4.1`; Roborazzi `1.81.0`; `kotlinx-coroutines-test` `1.11.0`. Not checked yet: the audio
-library, if U5's spike finds one (decision 11). Compose's shared `BackHandler` library is not needed: the navigation
+Android Gradle plugin `9.4.1`; Roborazzi `1.81.0`; `kotlinx-coroutines-test` `1.11.0`. No audio library: U5's sound
+port is our own, with Concentus vendored for the desktop (decision 11). Compose's shared `BackHandler` library is not needed: the navigation
 library turns each platform's back gesture into "go back".
 
 ## 6. The slices
@@ -1623,6 +1623,109 @@ sheet's fixed head) and `play-autosave-failed-desktop` ("Autosave failed." with 
   does.
 - **Before**: `13`.
 
+### U5 in detail
+
+Built on `claude/kotlin-u5`: Concentus vendored (`d5053b9`); the shipped narration as Ogg Opus (`aa030f7`); the sound
+port's core (`1940d86`); the engine's side (`c6b564e`, `engine-slices.md` section 49) and its docs (`8d2f1e9`); the
+game heard, the Sound drawer and the preferences (`2864a64`); the dark scheme (`c30723f`); the ambience and the
+mutation round (`cf62f61`).
+
+- **The port, no audio library** (decision 11). All in `ui.audio`, shared code but for two `expect`/`actual` pairs:
+  - **The Ogg demuxer** (`readOggOpus`): pages found by their capture pattern, each checked by its CRC-32; packets
+    joined across pages; the Opus head (channels, pre-skip, output gain) and tags read first. A damaged page, or bytes
+    between pages that are none, is passed over (`OggFlaw.Damaged`); bytes that end inside a page end the stream
+    there (`Truncated`); a page of another stream, multiplexed or chained, is not read (`OtherStream`); bytes with no
+    Ogg page, or a stream whose head is not Opus, are refused (`NotOgg`, `NotOpus`). Nothing is thrown and every loop
+    moves forward, so damaged bytes never hang the game (`OggDamageTest`).
+  - **The decoded source** (`OpusSource`): cuts the head's pre-skip from the start and trims the end to the last
+    page's granule, applies the head's gain, and loops from the first packet when asked (music).
+  - **The mixer** (`Mixer`): four buses, `Ambience` at 0.35 ducked to 0.3 of that, `Music` at 0.3 ducked to 0.35,
+    `Effects` and `Narration` at 1; each sound with its gain and a straight-line fade; the buses and the one volume
+    glide to a new level so nothing clicks; the game's requests carried out at the start of the next block, on the
+    thread that renders, so a sound never changes halfway through a block. A sound that throws while it is read ends
+    there and the rest play on. `Pcm16` clips to 16 bits for the speakers.
+  - **The platform's two answers**: `opusDecoder(channels)` and `openSpeaker(fill)`. The desktop's decode with
+    Concentus (`third-party/concentus`, vendored unmodified from lostromb/concentus at `9edc8dc`, BSD, its README
+    pinning the commit) and play through a javax.sound `SourceDataLine` at 48,000 stereo frames a second, fed 1,024
+    frames at a time on a thread of its own. Android's both return none and say so in their KDoc: every sound stays
+    silent there, never pretending to play. No speakers that open means no `Accompaniment` at all.
+- **What is heard** (`Accompaniment`, followed by the play screen through `Accompanist`, opened by `accompanied` for
+  as long as the game is shown):
+  - **The ambience**: a `Soundscape` made as it plays for each `Ambience` the session reports, from no file, as the old
+    game made it with Web Audio: beds of looped white noise through biquad filters (`Biquad`, the cookbook's low,
+    high and band pass, Q in decibels for the first two as Web Audio has it), held sine and triangle notes, slow
+    sways (`Sway`), short noise bursts and falling pings at moments a `Random` picks (`Swell`, exponential like Web
+    Audio's ramps), and a stone echo for caves and temples (`Echo`, 0.23 s, fed back through a 1,800 Hz low pass at
+    0.4). Each of the ten places keeps the old recipe's numbers. A change of place crossfades over 1.5 s; a place
+    with no sound fades out; the ambience is ducked under a reading.
+  - **The music**: `Mood.of(ambience, ended)` (calm, or darker in a cave, temple, storm or swamp; none once the story
+    has ended), crossfading over 2 s, looped. The two pieces are Kevin MacLeod's (CC BY 4.0), loudness-normalised,
+    cut to 100 s and re-encoded to Opus once; credited in About and in `credits.json`.
+  - **The effects**: `Sting.between(before, after, begun)`: the page turning to a new scene, the ending's or the
+    defeat's sound in its place, none for a run just begun, started again or loaded; Kenney's CC0 sounds, at half gain.
+  - **The narration**: the session's `reading` read through `ReadSound` on the worker, played on its bus with the
+    ambience and the music ducked under it; stopped by any answer and started again only by a new scene; a reading
+    that is missing, damaged or cannot be decoded is silence, and the game goes on.
+  - Every sound is read and decoded off the thread that draws, and each read is wrapped so a failure is silence.
+    The game's own sounds (`files/sounds/*.ogg`, Compose resources) are read once each.
+- **The Sound drawer** (`ui.frame.SoundPanel`), opened by a **Sound** button on the bar between A+ and About: the
+  volume as a slider from 0 to 100 percent (said as "N percent"), and a switch each for Ambience, Music, Effects and
+  Narration, each a 48dp row with a ring, sent up as it changes. A phone gets it as a sheet, a desktop as the drawer.
+- **The preferences** (`ui.preferences.Preferences`): the text size, the sound settings and the window's size, kept
+  as `key=value` lines (`text-size`, `volume`, `ambience`, `music`, `effects`, `narration`, `window=WxH`). Each is
+  read on its own: one missing or damaged is the game's own and the rest are kept; a volume past its ends is taken
+  at the nearer one; a key the game does not know, or a line that is none, is passed over. The desktop keeps them
+  in `preferences.txt` beside the saves (`PreferencesFile`, `app/desktop`): written to a file beside it and moved
+  into place, so a game stopped mid-write leaves the old file whole; a file that cannot be read is the game's own, one
+  that cannot be written is not remembered and applies for now. The window opens at its kept size.
+- **The dark scheme** (`ui.look.Scheme`): a night scheme beside the day's, read through `LocalScheme` by the
+  composable `Palette`; `ReRoll` follows the system's dark mode (`isSystemInDarkTheme`), `BookTheme` defaults to day
+  so tests are the same everywhere. The colours are the old page's `prefers-color-scheme: dark` ones where it had
+  them; every text and ring is checked at AA by `ContrastTest`, for both schemes.
+
+Deliberate differences, with their reasons:
+
+- **The Filled button's ring in the dark** is a dark band inside the gold button (`brass` #17130F), not a light ring
+  around it: no one colour stands 3:1 against both the gold button and the dark page, and the band does against the
+  button, which stands out from the page itself. `ContrastTest` checks the button or its ring against the page.
+- **No voice picker**: the shipped clips are one voice (`af_heart`), and narration is clips only (decision 11).
+- **No narration Pause or Skip**: the reading stops at an answer or when Narration is turned off.
+- **Close, not Done**, at the foot of the Sound drawer, as every drawer of the frame has it.
+- **The music starts from its beginning** when its mood comes back.
+- **The old migration of ambience and music from the old single "effects" setting** is not ported: no Kotlin
+  preferences existed before.
+- **The game's own sounds** are UI resources (Compose's `files/`), not content, since every adventure shares them.
+- **Preferences in a plain file**, not `java.util.prefs`: shared code reads and writes the text, and the desktop's
+  file sits beside the saves, so a player can find, move or delete it.
+
+Owed:
+
+- **Android and iOS**: Android's `MediaExtractor` and `MediaCodec` decoder and its `AudioTrack` speaker, minding that
+  `MediaCodec` may apply the codec delay itself so pre-skip is not cut twice; iOS's `AudioConverter` with
+  `kAudioFormatOpus` and its priming read from its prime info, a speaker through `AVAudioEngine`, a real iPhone and the
+  oldest iOS that works (decision 11).
+- **The private books repository's sounds** need the same one-time conversion to Ogg Opus there (its narration clips
+  and any sound it ships); this repository never reads it.
+- **Chained Ogg streams**: a stream chained after the first is not read (`OtherStream`); no shipped sound is chained.
+- **A fight's music and ducking, and the level-up, rest and shop sounds**: with the screens that show them (U9, U10).
+- **The motion preference** (decision 9's reduced motion on the desktop, U2's note): not in this slice's scope;
+  the desktop still fades.
+- **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
+
+Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
+the sound, preferences and scheme code, and `Preferences.read`'s `limit = 2` split is the one left, equivalent, since
+a value holding `=` is refused either way): new,
+`OggDemuxerTest` (6), `OggDamageTest` (11), `OpusHeadTest` (5), `OpusSourceTest` (8), `Pcm16Test` (2), `MixerTest`
+(12), `DesktopDecodingTest` (4, against ffmpeg's own decode of the same files), `BiquadTest` (8), `EchoTest` (3),
+`SwellTest` (3), `SoundscapeTest` (4), `AccompanimentTest` (15), `MoodTest` (2), `StingTest` (8), `PreferencesTest`
+(8), `SoundPanelTest` (4), `AccompaniedPlayTest` (4), `PreferencesFileTest` (5); changed, `ContrastTest` (both
+schemes), `FocusTest` (the Sound button), `DrawerTest` (the phone sheet's tests open the short Sound sheet, since the
+About sheet with the sounds' credits fills the window), `PicturesTest` (+4) and `PlayPicturesTest` (+2),
+`PackageGraphUiTest` (+2, the UI's desktop code may name desktop Java, its shared code may not). Pictures: new,
+`sound-desktop`, `sound-phone`, `sound-dark-phone`, `shelf-dark-desktop`, `play-road-dark-desktop` and
+`play-road-dark-phone`; changed, every picture with the bar (the Sound button and its gold rule), `drawer-desktop` and
+`drawer-phone` (the sounds' credits) and `type-sheet`.
+
 ### U6. Installers and updates for the three desktop systems
 
 - **Scope**: Compose's packaging (decision 14) on a CI matrix of macOS, Windows and Linux runners (hosted only), on
@@ -1770,7 +1873,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a), and its polish (U2b: decision 7's painting, quiet transitions, a two-line drop cap, the window's title, the choices in view on a phone); the ending's tally moves to U10, the window's size kept to U5
 - [x] U3 Saves: save, load, continue, autosave, delete, restart ("U3 in detail")
 - [x] U4 The journal, notices and errors: Story and Leads in a drawer (Ctrl+J), and the notice line ("U4 in detail")
-- [ ] U5 Sound (our own port, Ogg Opus; the spike is done), narration clips and preferences
+- [x] U5 Sound (our own port, Ogg Opus), ambience, music, effects, narration clips, the Sound drawer, preferences and the dark scheme ("U5 in detail")
 - [ ] U6 Installers for macOS, Windows and Linux, and free automatic updates
 - [x] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31); the drawing landed with U2
 - [ ] U8 D&D's screens against recorded data: sheets, creation, card, shop, camp, level-up, rolls

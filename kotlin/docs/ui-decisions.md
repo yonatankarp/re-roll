@@ -455,6 +455,12 @@ spike's two trials). Narration stays clip-only.
   `MediaCodec` may apply the codec delay itself, so pre-skip is not trimmed twice; the converter's priming read from
   its prime info, not the 120 frames seen on the simulator; CRC checks and chained Ogg streams.
 - U5 builds it; the trials' code is not in the repository.
+- **Built in U5** (`ui-slices.md`, "U5 in detail"): the demuxer with its CRC checks, pre-skip and end trim, the mixer,
+  the desktop's Concentus decoder and `SourceDataLine` speaker; the shipped narration converted to Ogg Opus once,
+  beside its MP3s. **Still owed**: Android's and iOS's decoders and speakers (their `actual`s say plainly they play
+  nothing yet), with the runtime checks above; the same one-time conversion of the private books repository's
+  sounds, there; chained Ogg streams (a stream chained after the first is not read); a fight's music and the
+  level-up, rest and shop sounds, with their screens (U9, U10).
 
 What was decided before the spike, kept as history:
 

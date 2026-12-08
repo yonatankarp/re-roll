@@ -11,10 +11,15 @@ classDiagram
         Filled
         Plain
         Leather
+        +border(scheme: Scheme) Color
         +border: Color
+        +pressed(scheme: Scheme) Color
         +pressed: Color
+        +rest(scheme: Scheme) Color
         +rest: Color
+        +ring(scheme: Scheme) Color
         +ring: Color
+        +text(scheme: Scheme) Color
         +text: Color
     }
     class `Faces` {
@@ -25,8 +30,9 @@ classDiagram
         +read()$ Faces
         +title: FontFamily
     }
-    class `Palette` {
-        <<object>>
+    class `Scheme` {
+        +Dark: Scheme$
+        +Light: Scheme$
         +accent: Color
         +accentInk: Color
         +accentPressed: Color
@@ -37,6 +43,7 @@ classDiagram
         +gold: Color
         +ink: Color
         +leather: Color
+        +leatherGold: Color
         +leatherInk: Color
         +leatherPressed: Color
         +muted: Color

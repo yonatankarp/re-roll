@@ -16,6 +16,30 @@ classDiagram
         +follow(session: Session, begun: Boolean)* Unit
         +leave()* Unit
     }
+    class `Biquad` {
+        +frequency: Float
+        +next(sample: Float) Float
+    }
+    class `Biquad.Kind` {
+        <<enum>>
+        LowPass
+        HighPass
+        BandPass
+        +alpha(sine: Double, q: Float)* Double
+        +numerator(cosine: Double, alpha: Double)* Triple#lt;Double, Double, Double#gt;
+    }
+    class `Biquad.Kind.BandPass` {
+        +alpha(arg0: Double, arg1: Float) Double
+        +numerator(arg0: Double, arg1: Double) Triple#lt;Double, Double, Double#gt;
+    }
+    class `Biquad.Kind.HighPass` {
+        +alpha(arg0: Double, arg1: Float) Double
+        +numerator(arg0: Double, arg1: Double) Triple#lt;Double, Double, Double#gt;
+    }
+    class `Biquad.Kind.LowPass` {
+        +alpha(arg0: Double, arg1: Float) Double
+        +numerator(arg0: Double, arg1: Double) Triple#lt;Double, Double, Double#gt;
+    }
     class `Bus` {
         <<enum>>
         Ambience
@@ -24,6 +48,9 @@ classDiagram
         Narration
         +ducked: Float
         +level: Float
+    }
+    class `Echo` {
+        +next(sample: Float) Float
     }
     class `Fade` {
         +next() Float
@@ -34,6 +61,42 @@ classDiagram
         +next() Float
         +target: Float
         +value: Float
+    }
+    class `Layer` {
+        <<sealed interface>>
+        +ended: Boolean
+        +next()* Float
+    }
+    class `Layer.Bed` {
+        +ended: Boolean
+        +next() Float
+        +swayFrequency(rate: Float, depth: Float) Unit
+        +swayGain(rate: Float, depth: Float) Unit
+    }
+    class `Layer.Burst` {
+        +ended: Boolean
+        +next() Float
+    }
+    class `Layer.Ping` {
+        +ended: Boolean
+        +next() Float
+    }
+    class `Layer.Tone` {
+        +ended: Boolean
+        +next() Float
+        +swayGain(rate: Float, depth: Float) Unit
+    }
+    class `Layer.Tone.Wave` {
+        <<enum>>
+        Sine
+        Triangle
+        +at(phase: Double)* Double
+    }
+    class `Layer.Tone.Wave.Sine` {
+        +at(arg0: Double) Double
+    }
+    class `Layer.Tone.Wave.Triangle` {
+        +at(arg0: Double) Double
     }
     class `Mixer` {
         +duck(bus: Bus, ducked: Boolean) Unit
@@ -104,6 +167,10 @@ classDiagram
         +narration: Boolean
         +volume: Float
     }
+    class `Soundscape` {
+        +of(ambience: Ambience, random: Random)$ Soundscape?
+        +read(into: FloatArray, frames: Int) Int
+    }
     class `Source` {
         <<interface>>
         +read(into: FloatArray, frames: Int)* Int
@@ -120,16 +187,42 @@ classDiagram
         +between(before: Session?, after: Session, begun: Boolean)$ Sting?
         +sound: String
     }
+    class `Sway` {
+        +next() Float
+    }
+    class `Swell` {
+        +ended: Boolean
+        +next() Float
+    }
     `Accompanist` <|.. `Accompaniment`
+    `Biquad.Kind` <|-- `Biquad.Kind.BandPass`
+    `Biquad.Kind` <|-- `Biquad.Kind.HighPass`
+    `Biquad.Kind` <|-- `Biquad.Kind.LowPass`
+    `Layer.Tone.Wave` <|-- `Layer.Tone.Wave.Sine`
+    `Layer.Tone.Wave` <|-- `Layer.Tone.Wave.Triangle`
+    `Layer` <|.. `Layer.Bed`
+    `Layer` <|.. `Layer.Burst`
+    `Layer` <|.. `Layer.Ping`
+    `Layer` <|.. `Layer.Tone`
     `OggOpus` <|.. `OggOpus.Read`
     `OggOpus` <|.. `OggOpus.Refused`
     `Source` <|.. `OpusSource`
-    `Accompaniment` --> `Mixer.Voice` : music, narrator
+    `Source` <|.. `Soundscape`
+    `Accompaniment` --> `Mixer.Voice` : music, narrator, soundscape
     `Accompaniment` --> `Mixer` : mixer
     `Accompaniment` --> `Mood` : mood
     `Accompaniment` --> `OggOpus.Read` : tracks
     `Accompaniment` --> `OpusDecoder` : decoders
     `Accompaniment` --> `SoundSettings` : settings
+    `Biquad` *-- `Biquad.Kind` : kind
+    `Echo` --> `Biquad` : dull
+    `Layer.Bed` --> `Biquad` : filter
+    `Layer.Bed` --> `Sway` : frequencySway, gainSway
+    `Layer.Burst` --> `Biquad` : filter
+    `Layer.Burst` --> `Swell` : swell
+    `Layer.Ping` --> `Swell` : swell
+    `Layer.Tone` *-- `Layer.Tone.Wave` : wave
+    `Layer.Tone` --> `Sway` : gainSway
     `Mixer.Voice` --> `Bus` : bus
     `Mixer.Voice` --> `Fade` : fade
     `Mixer.Voice` --> `Source` : source
@@ -141,4 +234,5 @@ classDiagram
     `OggOpus.Refused` --> `OggFlaw` : flaw
     `OpusSource` --> `OggOpus.Read` : stream
     `OpusSource` --> `OpusDecoder` : decoder
+    `Soundscape` --> `Echo` : stone
 ```
