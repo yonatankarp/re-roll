@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -22,8 +23,16 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val name = required("name", Values.words)
     val text = required("text", Values.words)
     required("automation", Values.oneOf(AUTOMATION))
-    val passives = optional("passives", PASSIVES).orEmpty()
-    val activations = optional("activations", Values.list(ACTIVATION)).orEmpty()
+    val written = optional("passives", PASSIVES).orEmpty()
+    val used = optional("activations", Values.list(ACTIVATION)).orEmpty()
+    val activations = used.mapNotNull {
+        when (it) {
+            is UsedFeature.OnTurn -> it.activation
+            UsedFeature.SwapsInitiative -> null
+        }
+    }
+    // Swapping Initiative is something the feature lets its bearer do whenever a fight starts.
+    val passives = written + listOfNotNull(Passive.InitiativeSwap.takeIf { UsedFeature.SwapsInitiative in used })
     val uses = when (val resources = written("resources")) {
         is Yaml.Sequence -> if (resources.items.size > 1) null.also { notPlayed("resources") } else optional("resources", ONE_RESOURCE)
         null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> optional("resources", ONE_RESOURCE)

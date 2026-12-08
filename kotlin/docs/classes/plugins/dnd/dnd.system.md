@@ -266,6 +266,9 @@ classDiagram
     class `DndFrame.GearWhileResting` {
         <<data object>>
     }
+    class `DndFrame.KeepPlace` {
+        <<data object>>
+    }
     class `DndFrame.KeepTheMiss` {
         <<data>>
         +attacker: ActorId
@@ -328,6 +331,11 @@ classDiagram
         <<data>>
         +item: ContentId
         +step: DndFrame.ChoosingGear
+    }
+    class `DndFrame.SwapInitiative` {
+        <<data>>
+        +actor: ActorId
+        +ally: ActorId
     }
     class `DndFrame.TakeAction` {
         <<data>>
@@ -413,6 +421,12 @@ classDiagram
         +item: ContentId
         +name: String
         +option: Option
+    }
+    class `InitiativeSwap` {
+        +actor: ActorId
+        +allies: List#lt;ActorId#gt;
+        +answered(answer: Option.Id) DndFrame
+        +options: List#lt;Option#gt;
     }
     class `Judge` {
         +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
@@ -1009,6 +1023,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishRest`
     `DndFrame` <|.. `DndFrame.FinishTurn`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
+    `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.LeaveShop`
     `DndFrame` <|.. `DndFrame.MasteryHit`
@@ -1022,6 +1037,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.StartSheet`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
+    `DndFrame` <|.. `DndFrame.SwapInitiative`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
@@ -1031,6 +1047,7 @@ classDiagram
     `DndResume` <|.. `AimArea`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
     `DndResume` <|.. `MakeHero`
     `DndResume` <|.. `MissedAttack`

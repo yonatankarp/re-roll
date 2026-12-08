@@ -19,7 +19,7 @@ class CharacterBuildSubclassTest {
         // Given
         val expected = listOf(
             Passive.InspirationAfterRest(Rest.Long), Passive.SavageAttacker, Passive.ArmorClassInArmor(1),
-            Passive.ProficiencyToInitiative, Passive.RescuedCheck(DiceExpression.of("1d10"), Pool.of("second-wind")),
+            Passive.ProficiencyToInitiative, Passive.InitiativeSwap, Passive.RescuedCheck(DiceExpression.of("1d10"), Pool.of("second-wind")),
             Passive.CriticalRange(face(19)), Passive.InitiativeAdvantage, Passive.AdvantageOnChecks(Skill.Athletics),
         )
 

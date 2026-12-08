@@ -66,7 +66,7 @@ internal class Lines(private val rulebook: Rulebook, private val names: Names) {
             is DndEvent.ItemPickedUp -> About(event.actor)
             is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.GoldSpent, is DndEvent.XpAwarded,
             is DndEvent.CombatStarted, is DndEvent.SquaresSeen, is DndEvent.DamageShareLowered,
-            is DndEvent.WeaponThrown, DndEvent.CombatEnded, DndEvent.TurnAdvanced,
+            is DndEvent.WeaponThrown, DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
             -> null
         }
     }

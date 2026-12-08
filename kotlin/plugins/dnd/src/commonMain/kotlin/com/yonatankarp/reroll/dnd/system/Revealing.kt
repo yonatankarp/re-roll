@@ -79,7 +79,7 @@ private val DndEvent.startsAFight: Boolean
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.Moved, is DndEvent.SquaresSeen,
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed,
         is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
-        is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced,
+        is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
         DndEvent.CombatEnded,
         -> false
     }
@@ -98,6 +98,6 @@ private val DndEvent.moved: DndEvent.Moved?
         is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded,
         is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
-        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, DndEvent.CombatEnded,
+        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, DndEvent.CombatEnded,
         -> null
     }

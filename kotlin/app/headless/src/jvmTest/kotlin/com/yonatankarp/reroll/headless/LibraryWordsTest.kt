@@ -10,22 +10,58 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A goblin ambush played under D&D shows each action's small print with the rules text its content prints: a spell's
-// after its numbers, and a feature's after its own.
+// after its numbers, and a feature's after its own; and Alert's question as a fight begins in the content's words.
 class LibraryWordsTest {
-    // The hero's first turn of the fight, the pregen [pregen] chosen and the first way taken at the road. Before this
-    // turn the rules also offer Alert's Initiative Swap, which is not played yet and is owed to the Alert slice, so the
-    // fight goes straight to the hero's turn here.
-    private fun firstTurnOf(pregen: String): Session {
-        val started = when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"))(PluginId.of("goblin-ambush"), emptyMap())) {
+    // The fight on the road just begun, the pregen [pregen] chosen and the first way taken at the road: the hero, with
+    // Alert, is asked whether to swap Initiative with an ally before anyone's turn.
+    private fun fightBegunWith(pregen: String): Session = answered(started(), "srd52:pregen/$pregen", "0")
+
+    // The hero's first turn of the fight, the pregen [pregen] chosen, the first way taken at the road and Alert's
+    // Initiative Swap declined.
+    private fun firstTurnOf(pregen: String): Session = answered(fightBegunWith(pregen), "decline")
+
+    private fun started(): Session =
+        when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"))(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> run.session
             is Started.Refused -> error("Refused: ${run.issues}")
         }
-        return listOf("srd52:pregen/$pregen", "0").fold(started) { session, option ->
-            when (val answered = session.answer(Option.Id(option))) {
-                is Answered.Next -> answered.session
-                is Answered.Refused -> error("Refused: ${answered.reason}")
-            }
+
+    private fun answered(session: Session, vararg options: String): Session = options.fold(session) { now, option ->
+        when (val answered = now.answer(Option.Id(option))) {
+            is Answered.Next -> answered.session
+            is Answered.Refused -> error("Refused: ${answered.reason}")
         }
+    }
+
+    @Test
+    fun `alert asks the hero to swap initiative with an ally in the feature's own name`() {
+        // Given
+        val fighter = fightBegunWith("fighter")
+        val expected = "Alert: swap Initiative with an ally?"
+
+        // When
+        val actual = fighter.pending?.prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `alert offers keeping the hero's place first, then a swap with each companion, named as the party names it`() {
+        // Given: a companion has no name of its own, so it goes by its id
+        val fighter = fightBegunWith("fighter")
+        val expected = listOf(
+            "decline" to "Keep your place",
+            "companion-1" to "Swap with companion-1",
+            "companion-2" to "Swap with companion-2",
+            "companion-3" to "Swap with companion-3",
+        )
+
+        // When
+        val actual = fighter.choices.flatMap { it.choices }.map { it.option.value to it.label }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     private fun Session.smallPrintOf(action: String): String? =

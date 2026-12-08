@@ -135,7 +135,7 @@ internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf {
 /** The damage this event deals [target]: a hurt's amount, and nothing for any other event. */
 private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.Damaged -> if (actor == target) amount else 0
-    is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled, DndEvent.TurnAdvanced,
+    is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
     DndEvent.CombatEnded, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
     is DndEvent.DamageShareLowered, is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded,
     is DndEvent.EffectEnded, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,

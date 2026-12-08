@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
  * One effect of an activation the rules play a part of: healing, healing shared out, one more action, Advantage on the
- * next attack this turn, or no moving this turn. An activation plays the parts it is made of only together.
+ * next attack this turn, no moving this turn, or swapping Initiative with an ally. An activation plays the parts it is made of only together.
  */
 internal sealed interface Leaf {
     class Heal(val effect: Feature.Activation.Effect) : Leaf
@@ -15,6 +15,8 @@ internal sealed interface Leaf {
     data object NextAttackAdvantage : Leaf
 
     data object NoMoving : Leaf
+
+    data object SwapInitiative : Leaf
 }
 
 /** An effect of an activation, by its `kind`; any other kind, and an effect with a piece not played, is told. */
@@ -22,6 +24,7 @@ internal val EFFECT: Reads<Leaf> = kinded(
     mapOf(
         "heal" to { heal() },
         "extraAction" to { Leaf.ExtraAction },
+        "swapInitiative" to { Leaf.SwapInitiative },
         "modifier" to { untilTurnEnds() },
     ),
     KnownKinds.effects,

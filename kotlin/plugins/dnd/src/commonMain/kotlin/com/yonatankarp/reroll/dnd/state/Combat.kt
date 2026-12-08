@@ -93,6 +93,22 @@ class Combat(
         dropped.filterIndexed { at, _ -> at != place }, picture,
     )
 
+    /**
+     * The same fight with [one] and [other] trading places in the order; the turn stays at its place in the order, so
+     * it is the other's turn now when it was one's.
+     */
+    internal fun swapped(one: ActorId, other: ActorId) = Combat(
+        encounter,
+        order.map {
+            when (it) {
+                one -> other
+                other -> one
+                else -> it
+            }
+        },
+        index, round, placement, terrain, options, loot, calmRounds, moved, partyShare, dropped, picture,
+    )
+
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
         other.order == order && other.index == index && other.round == round &&
         other.placement.grid == placement.grid && other.placement.positions == placement.positions &&

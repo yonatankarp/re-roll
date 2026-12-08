@@ -2318,6 +2318,20 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:swapInitiative",
+                        "actor": "player",
+                        "ally": "ally"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:keepPlace"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6020,6 +6034,31 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-23",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:initiativeSwap",
+                                "actor": "player",
+                                "allies": [
+                                    "ally",
+                                    "rearguard:goblin-warrior-1"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -6950,6 +6989,11 @@
                             "spell": "srd52:spell/guiding-bolt"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:initiativeSwapped",
+                    "actor": "player",
+                    "ally": "ally"
                 }
             ]
         }

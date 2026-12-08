@@ -46,7 +46,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.ArmorTraining -> passive.types
     is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
-    Passive.HitPointPerLevel, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+    Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
     Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
     -> passive
 }

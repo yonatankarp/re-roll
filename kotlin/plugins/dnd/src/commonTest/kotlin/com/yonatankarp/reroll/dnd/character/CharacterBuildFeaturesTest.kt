@@ -83,7 +83,7 @@ class CharacterBuildFeaturesTest {
         // Given: the human's Resourceful, then the Soldier's Savage Attacker, then the fighter's Defense, then Alert
         val expected = listOf(
             Passive.InspirationAfterRest(Rest.Long), Passive.SavageAttacker, Passive.ArmorClassInArmor(1),
-            Passive.ProficiencyToInitiative,
+            Passive.ProficiencyToInitiative, Passive.InitiativeSwap,
         )
 
         // When

@@ -280,7 +280,7 @@ class CharacterBuild private constructor(
     val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
         when (passive) {
             is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
-            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
             is Passive.ArmorTraining,
@@ -481,7 +481,7 @@ private val Passive.preparedSpells: List<Spell>
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
         is Passive.SlotHealing, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
         Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
         -> emptyList()
     }
@@ -494,7 +494,7 @@ private val Passive.armourTrained: Set<Armor.Type>?
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
         is Passive.SlotHealing, is Passive.PreparedSpells, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
         Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
         -> null
     }
@@ -507,7 +507,7 @@ private val Passive.speedBonus: Int
         is Passive.Resistance, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
         Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
         -> 0
     }

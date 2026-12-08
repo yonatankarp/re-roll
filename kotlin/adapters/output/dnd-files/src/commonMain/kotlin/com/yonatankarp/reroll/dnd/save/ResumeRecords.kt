@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MakeHero
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -114,6 +115,11 @@ internal class ResumeRecords(
             "withoutModifier" to resume.withoutModifier.stored,
             "slot" to resume.slot?.stored,
         )
+        is InitiativeSwap -> kinded(
+            "initiativeSwap",
+            "actor" to resume.actor.stored,
+            "allies" to texts(resume.allies.map { it.value }),
+        )
     }
 
     fun read(name: String, fields: Fields): DndResume? = readers[name]?.invoke(fields)
@@ -189,6 +195,7 @@ internal class ResumeRecords(
                 fields.slot(),
             )
         },
+        "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::ActorId))) },
     )
 
     private fun write(choice: CharacterClass.Choice): Stored.Record = when (choice) {

@@ -118,6 +118,12 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
     ),
 )
 
-/** Every D&D event, in the order they are declared, then each with what it has kept since the first golden save. */
-val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE
+/** The events added since the first golden save: two creatures trading places in the Initiative order. */
+val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE))
+
+/**
+ * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
+ * those added since.
+ */
+val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE
 

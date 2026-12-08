@@ -5574,6 +5574,57 @@ keeps Guidance, Light and Spare the Dying and the wizard Light, and a later pick
 were dropped. They are never cast. Mutant: dropping them again (back to the played spells only) is killed by
 `ShippedRulebookTest`'s two new tests.
 
+D30g, Alert's Initiative Swap (as built, 2026-12-08). It closes D30c's gap 2 and D14a's and D26's owed swap. Oracle
+`d30g/oracle-dnd-d30g.ts` (`.out`): goblin-ambush on seed `p1-0`, each pregen, the party changed before the road's "0"
+starts the fight (a companion down first, middle and last, each condition, dead of Exhaustion, the hero Incapacitated
+or prone, every ready hero), the question asked and each answer's order and next decision.
+- Right after Initiative is rolled, the player with a feature that swaps Initiative, and not Incapacitated, is asked
+  `dnd5.5e:reaction:player:initiative`, "<feature's name>: swap Initiative with an ally?": `decline` ("Keep your place"),
+  then each ally willing, by its id, in the party's order. Willing is one of the living party, not the player, neither
+  down nor Incapacitated (stunned, paralyzed, petrified, unconscious and Incapacitated itself; prone, poisoned,
+  restrained, grappled, charmed and frightened don't stop it), and not dead of Exhaustion. Nothing is asked without the
+  feature (a ready barbarian, bard, cleric, druid, fighter, sorcerer or warlock), with nobody willing, or of an
+  Incapacitated player. `startEncounter` returns it as its `Next.Ask` after the fight's events.
+- Answering an ally gives `InitiativeSwapped(actor, ally)`, which trades the two in `Combat.order`; the turn stays at its
+  place in the order, so swapping with the ally whose turn it is makes it the player's. `decline` runs `KeepPlace`,
+  which tells nothing.
+- A companion with Alert keeps its place and is never asked, as the old game: a swap inside the party only changes which
+  of it goes first.
+- The policy keeps its place (the first option), and the question is tactical, so the smart bot declines, as the old
+  smart bot did.
+- Model: `Passive.InitiativeSwap`, read from a feature's activation that triggers right after Initiative (`trigger` of
+  `initiative: true` alone), costs nothing, reaches the one using it and does nothing but `swapInitiative`; it comes after
+  the feature's own passives. Every other activation at that moment, and a swap on any other trigger, is told by its
+  trigger, as every trigger was before. Alert's activation was told and never offered on a turn; it still isn't.
+  `InitiativeSwap` (resume, the player and the allies), `DndFrame.SwapInitiative(actor, ally)` and
+  `DndFrame.KeepPlace`, `DndEvent.InitiativeSwapped(actor, ally)`.
+- Saves: new kinds `dnd5.5e:initiativeSwap` (resume), `dnd5.5e:swapInitiative` and `dnd5.5e:keepPlace` (frames),
+  `dnd5.5e:initiativeSwapped` (event); the golden save gains them (only additions), and the first golden still reads.
+  The every-kind fixtures now keep what the first golden save held apart from what was added since
+  (`EVERY_FRAME_AS_FIRST_SAVED`, `EVERY_EVENT_ADDED_SINCE`), as the frames had no such split before.
+- DndView: the options are "Keep your place" and "Swap with <name>", a creature named as everywhere in the view, so a
+  companion with no pregen's character goes by its id ("Swap with companion-1") where the old game named it ("Swap
+  with Sera"); companions have no names here (D14a). The swap tells no line, as the old game told none. The prompt is the
+  domain's, with the feature's name.
+- Headless: `LibraryWordsTest` answers `decline` before the hero's first turn, and pins the prompt and the options.
+- D30f's "Fights" gap: the question is now asked, so a case answering `decline` there is no longer refused for it; how
+  far each case now runs in step was not measured here.
+- Smart parity, 200 runs from `bot-0` with the old list of 18 drawing the character (D30c's test-only driver, now taking
+  the engine's `tactical` suggestion): Story 108 (106 before), Normal 107 (105), Hard 108 (106) match step for step. No
+  run now stops on the swap question. Where a run still differs right after it (Story 6, Normal 4, Hard 5), both decline
+  and reach the same next decision, but a different number of dice is drawn in the turns before it (`bot-100` on Normal:
+  four draws in the old game, three here); which turn draws differently was not examined. The real bot:
+  `SmartBotParityTest` still passes, which shows only that its three seeds still match; how many real `--smart` seeds
+  match now was not measured. Defeats, 200
+  smart runs (`dndBot`, `d30g/kt-bot-report.out`): Story 0, Normal 2, Hard 10, as after D30d.
+- Mutation: `d30g/mutate-dnd-d30g.py` (`mutants-d30g-{1,2,3,4,5}.out`; the file mutants rerun in `-4` with a control
+  of their own, once the golden save kept the first one's frames apart; `-5` the prompt's and the feature's), 38 and two
+  controls against the slice's own tests
+  (`InitiativeSwapAskedTest`, `InitiativeSwapAnsweredTest`, `InitiativeSwappedTest`, `TacticalTest`,
+  `FeatureInitiativeSwapTest`, the save and feat tests, `AskedAtFightStartTest`, `LibraryWordsTest`): all killed. A
+  made-up feat, Watchful, that only swaps, keeps the prompt's feature name and the passive asked for from leaning on
+  Alert, the only shipped feature with either.
+
 Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.
