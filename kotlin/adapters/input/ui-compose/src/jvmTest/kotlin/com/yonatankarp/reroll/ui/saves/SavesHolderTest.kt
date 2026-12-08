@@ -247,4 +247,20 @@ class SavesHolderTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a save that cannot be deleted puts the question away`() {
+        // Given
+        val chest = Chest(undeletable = "the disk is read only").apply { keep(onTheRoad, "first") }
+        val holder = theSaves(chest)
+        holder.askToDelete(holder.listed().saves.single())
+        val expected: SaveEntry? = null
+
+        // When
+        holder.delete()
+        val actual = holder.listed().deleting
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

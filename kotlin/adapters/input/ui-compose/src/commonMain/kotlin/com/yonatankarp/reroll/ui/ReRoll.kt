@@ -25,7 +25,8 @@ import kotlin.time.Clock
  * load or throw away ([deleteSave]) any; then the setup of the adventure picked, with the settings [settingsFor]
  * offers; then its run, played through [runs]. A run's way back leads to the shelf, as the saves' does. A save's
  * time is told by [clock] in [zone], and the player's saves are named by it. The title a window would wear, the
- * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]).
+ * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
+ * where a run stands ([onUnkept]).
  */
 @Composable
 fun ReRoll(
@@ -37,12 +38,13 @@ fun ReRoll(
     clock: Clock = Clock.System,
     zone: TimeZone = TimeZone.currentSystemDefault(),
     onTitle: (String?) -> Unit = {},
+    onUnkept: (Boolean) -> Unit = {},
 ) {
     BookTheme {
         Frame(Route.Shelf) { navigation ->
             composable<Route.Shelf> {
                 ShelfRoute(
-                    listAdventures, runs.readPicture, listSaves,
+                    listAdventures, runs.readPicture, listSaves, clock, zone,
                     onPick = { navigation.navigate(Route.Setup.of(it)) { launchSingleTop = true } },
                     onContinue = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { launchSingleTop = true } },
                     onSaves = { navigation.navigate(Route.Saves) { launchSingleTop = true } },
@@ -65,13 +67,13 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, clock, onTitle) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, clock, onTitle, onUnkept) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, clock, onTitle) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, clock, onTitle, onUnkept) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }

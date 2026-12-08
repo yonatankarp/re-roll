@@ -35,7 +35,7 @@ class SaveCardTest {
 
     private fun autosavedCardOf(session: Session): SaveCard? {
         AutosaveService(keeping.chest, StoppedClock())(session)
-        return keeping.chest.cardOf(SaveName(session.adventure, AutosaveService.AUTOSAVE))
+        return keeping.chest.cardOf(SaveName(session.adventure, "${session.seed}-autosave"))
     }
 
     /** The goblin ambush's road with the party shown as [sheet]. */

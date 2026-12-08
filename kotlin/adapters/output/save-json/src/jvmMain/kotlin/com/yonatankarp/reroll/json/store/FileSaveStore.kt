@@ -36,10 +36,12 @@ import kotlin.io.path.readText
  * replaced whole or not at all: its text is written beside it and flushed to the disk first, then moved over it in
  * one step. A folder or a save that a link leads out of the root is neither written nor read, listed nor deleted.
  *
- * Each save's card is kept beside it in a file of the same name ending `.card`, written after the save, the card
- * before it thrown away first so a save is never shown by a card of the one it replaced. A save whose card is
- * missing, or could not be written once the save was, is listed with none, and one whose card cannot be read is
- * listed as unreadable.
+ * Each save's card is kept beside it in a file of the same name ending `.card`, replaced as the save is, once the
+ * save has taken its place: a save that cannot be written leaves the save before it and its card as they were, and a
+ * card that cannot be written once its save was is thrown away where it can be, so the save is listed with none
+ * rather than by the card of the save it replaced. A save is thrown away before its card, so one that cannot be is
+ * kept with its card as it was; a card left behind by a save thrown away is never listed. A save whose card is
+ * missing is listed with none, and one whose card cannot be read is listed as unreadable.
  */
 class FileSaveStore(private val root: Path) : SaveStore {
     override fun write(name: SaveName, text: SavedText, card: SaveCard): Saved {
@@ -48,13 +50,12 @@ class FileSaveStore(private val root: Path) : SaveStore {
         return try {
             val folder = root.resolve(name.adventure.toString()).createDirectories()
             inside(folder)
-            folder.resolve(cardOf(file)).deleteIfExists()
             replace(folder.resolve(file), text.text)
             // The save is kept by now: a card that cannot be written leaves it listed with none, never unkept.
             try {
                 replace(folder.resolve(cardOf(file)), SaveCards.write(card))
             } catch (cardless: IOException) {
-                folder.resolve(cardOf(file)).deleteIfExists()
+                forget(folder.resolve(cardOf(file)))
             }
             Saved.Kept
         } catch (failed: IOException) {
@@ -95,8 +96,9 @@ class FileSaveStore(private val root: Path) : SaveStore {
         return try {
             if (!folder.exists()) return Deleted.Gone
             inside(folder)
-            folder.resolve(cardOf(file)).deleteIfExists()
             folder.resolve(file).deleteIfExists()
+            // The save is gone by now: a card left without it is never listed, and the next save under its name replaces it.
+            forget(folder.resolve(cardOf(file)))
             Deleted.Gone
         } catch (failed: IOException) {
             Deleted.NotDeleted(said(failed))
@@ -141,6 +143,13 @@ class FileSaveStore(private val root: Path) : SaveStore {
         } finally {
             written.deleteIfExists()
         }
+    }
+
+    // A card thrown away where it can be: one that cannot be is left, since its save is what counts.
+    private fun forget(card: Path): Boolean = try {
+        card.deleteIfExists()
+    } catch (stuck: IOException) {
+        false
     }
 
     // A name never leads out of its folder, but a link can: a path is used only where it really is under the root.

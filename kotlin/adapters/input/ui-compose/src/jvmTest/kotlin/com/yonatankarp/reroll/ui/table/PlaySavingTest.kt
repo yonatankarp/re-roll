@@ -147,6 +147,19 @@ class PlaySavingTest {
     }
 
     @Test
+    fun `a run whose autosave failed says why under the title`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.AutosaveFailed("the disk is full"))) }
+        val expected = true
+
+        // When
+        val actual = shows("Autosave failed: the disk is full")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a save that cannot be taken up again says why with the way back to the menu`() = inADesktopWindow {
         // Given
         var menu = 0
@@ -178,6 +191,32 @@ class PlaySavingTest {
         onNodeWithText(KEEP_PLAYING).performClick()
         onNodeWithText(START_AGAIN).performClick()
         val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the question of starting again a kept run says it stays in the saves`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Restarting).copy(kept = true)) }
+        val expected = true
+
+        // When
+        val actual = onAllNodesWithText("This run stays in your saves as it stands now.", substring = true).fetchSemanticsNodes().isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the question of starting again a run not kept says where it stands is not saved`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Restarting)) }
+        val expected = true
+
+        // When
+        val actual = onAllNodesWithText("Where this run stands isn't saved", substring = true).fetchSemanticsNodes().isNotEmpty()
 
         // Then
         assertEquals(expected, actual)

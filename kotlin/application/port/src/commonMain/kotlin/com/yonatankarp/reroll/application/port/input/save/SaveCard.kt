@@ -24,7 +24,7 @@ data class SaveCard(
 
     /** Who kept a save. */
     enum class Kind {
-        /** The game, after each answer, under its adventure's autosave. */
+        /** The game, after each answer, under the run's own autosave. */
         Autosave,
 
         /** The player, under a name of the save's own. */

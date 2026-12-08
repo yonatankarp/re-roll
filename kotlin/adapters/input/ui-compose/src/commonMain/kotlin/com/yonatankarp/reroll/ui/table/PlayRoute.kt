@@ -18,7 +18,8 @@ import kotlin.time.Clock
  * named by the time [clock] says, drawn at the frame's width class, sending up the way back to the menu ([onMenu]).
  * The platform's back (a gesture, the Back button, Esc on desktop) asks first while the story goes on and where it
  * stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
- * scene the story stands in ([onTitle]), and names none again once the run is left.
+ * scene the story stands in ([onTitle]), and names none again once the run is left. Whether leaving now would lose
+ * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left.
  */
 @Composable
 fun PlayRoute(
@@ -27,6 +28,7 @@ fun PlayRoute(
     cases: RunCases,
     clock: Clock,
     onTitle: (String?) -> Unit,
+    onUnkept: (Boolean) -> Unit,
     onMenu: () -> Unit,
 ) {
     val scope = holderScope()
@@ -37,9 +39,14 @@ fun PlayRoute(
         onTitle(title)
         onDispose { onTitle(null) }
     }
+    val unkept = screen.underWay && !screen.kept
+    DisposableEffect(unkept) {
+        onUnkept(unkept)
+        onDispose { onUnkept(false) }
+    }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = screen.underWay && !screen.kept,
+        isBackEnabled = unkept,
         onBackCompleted = holder::leave,
     )
     Play(screen, LocalWidthClass.current, holder, onMenu)

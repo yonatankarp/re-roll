@@ -1422,42 +1422,65 @@ keep picking a fight's actions beside the board's own keys.
 Built on `claude/kotlin-rewrite` in three parts: U3a, the screens' holders as `ViewModel`s kept by their navigation
 entries and what is open over the game screen as its state (`14bb195`, `ui-decisions.md` decision 3, "The pattern as
 built"); U3b, the engine side (`9c68cb3` and its mutation round `ce4a300`, `engine-slices.md` section 46); and U3c, the
-screens (`982eead`) and their mutation round.
+screens (`982eead`) and their mutation round; then a fix round after the validator (below).
 
-- **The shelf**: once a save is kept, a row under the heading offers **Continue** (the newest save of a run that has
-  not ended; a screen reader hears the adventure's title with it) and **Load a game (*n*)**.
+- **The shelf**: once a save is kept, the heading is followed by **Continue**, a card of the newest save of a run that
+  has not ended, as the old game laid it out: "Continue", the adventure's title, who and where ("Ash, Human fighter ·
+  9 of 12 Hit points · Ambush", either left out when the save shows none) and how long ago it was kept ("5 min. ago",
+  or its date from a week on), all read out in that order; then **Load a game (*n*)**.
 - **Load a game** (`ui.saves`: `SavesScreen`, `SavesHolder`, `Saves`, `Route.Saves`): every save, newest first, as a
   card with its scene's painting, the hero (or the adventure's title when there is no hero), the adventure, the scene
   and when it was kept ("Autosave · 5 min. ago", "Saved · Dec 1, 2026, 3:04 PM" from a week on). A save whose card
-  cannot be read is shown as a damaged save that can only be deleted. Each card has its own Delete, which asks first
+  cannot be read but whose text reads is shown as a save with no card (the adventure's title, "Saved"), to be loaded
+  or deleted; one whose text cannot be read either is shown as a damaged save that can only be deleted, which is now
+  true of it. Each card has its own Delete, which asks first
   ("Delete this save? … It can't be brought back."). On a phone the cards fill the width and "Back to the menu" sits
   under the heading.
 - **Loading** (`Route.Load`, the game screen opened with `Opening.Load`): the run is taken up where the save left it.
   A save that is gone, cannot be read, or no longer fits its adventure says so on the page, with "Back to the menu".
 - **The game screen**: **Save** (and Ctrl+S or Cmd+S) keeps the run under a name of its time and says "✓ Saved" or
-  "Not saved: …" as a polite announcement; each answer is autosaved under the adventure's autosave; **Restart** asks
-  first ("Start this adventure again from the beginning? …") and starts the same adventure with its settings and a new
-  seed. Leaving asks only when the run is not kept.
+  "Not saved: …" as a polite announcement; each answer is autosaved under the run's own autosave (`<seed>-autosave`,
+  the five newest kept, `engine-slices.md` section 46), and an autosave that fails says "Autosave failed: …", the old
+  game's words, as an assertive announcement, kept under the title until a save is kept (the next answer's autosave
+  or the player's Save); **Restart** asks first and starts the same adventure with its settings and a new seed, the
+  question saying what becomes of the run: "This run stays in your saves as it stands now." when it is kept, "Where
+  this run stands isn't saved, so it can't be taken up again from here." when it is not. Leaving asks only when the
+  run is not kept. A Save, or a Start again the player was asked about, pressed while the game works on an answer
+  waits for it and is done once it is, on the run the answer led to (a Save is let go when that answer ended the
+  story, since an ended run offers no Save); a later such press takes the place of an earlier one. A choice pressed
+  then is still not taken, so a double press answers once. The party's drawer does not open over a question.
 - **The desktop** keeps saves in the system's own place for an app's data (`savesFolder`: Application Support on macOS,
-  `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` elsewhere), through `FileSaveStore`.
+  `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` elsewhere, a named folder taken only when it is a whole
+  path, so an empty or relative one never puts the saves where the game was started), through `FileSaveStore`.
+  Closing the window while a run goes on that is not kept asks first ("Quit the game? Where this run stands isn't
+  saved, …", Keep playing or Quit): the game screen tells the window whether it would lose the run (`ReRoll`'s
+  `onUnkept`), and the window's `onCloseRequest` asks. ⌘Q on a Mac goes through the system's quit handler
+  (`java.awt.Desktop`'s, where the system has one), which asks the same; that path is not tested (it needs a real
+  window and the system's menu), and an end the system forces (logging out, a crash) is not asked about.
 
 Deliberate differences, with their reasons:
 
 - **Delete asks in a dialog**, not by a second press of an armed button: the dialog is the game's one way to ask
   (`Confirmation`), and it reads the same to touch, keyboard and screen readers.
-- **One autosave per adventure**, not one per run with the last five kept: Continue needs one save to take up, and
-  the list stays short. A run kept by hand keeps its own save.
+- ~~One autosave per adventure~~: removed by the fix round, which keeps one autosave per run with the five newest, as
+  the old game did, since one per adventure let a new run, or another run taken up, write over the only save of the
+  run before.
 - **Autosave after each answer only**, not at the start: a run with no answer has nothing to lose.
 - **A save older than its content** is not told yet: telling it needs the content's hash in the card, which no port
   gives yet. It is owed with U4's notices.
 - **Continue is on the menu only**, not on each adventure's card: one row serves every adventure until the owner asks
   for more.
-- **Ties** in the list (two saves kept in the same instant) are ordered by adventure id and name, the last first by code
-  point, not by the old game's path comparison, which depended on the system's locale.
+- **Ties** in the list (two saves kept in the same instant) are ordered by adventure id and name, the last first by
+  UTF-16 code unit (`String.compareTo`), not by the old game's path comparison, which depended on the system's locale.
+- **A Save or a Start again pressed during an answer waits for it**: the old game made its page inert while it worked,
+  so a press then did nothing (a slow step showed "One moment…"); here the press is kept and done once the answer is,
+  since nothing on the page shows that the game is working.
 
 Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-desktop`, `saves-phone`,
 `saves-delete-desktop`, `saves-empty-desktop`, `play-saved-desktop`, `play-saved-phone`, `play-restart-desktop`,
-`play-unloaded-desktop`; and the game screen's earlier pictures again, now with Save and Restart in the heading's row.
+`play-unloaded-desktop`, and from the fix round `play-autosave-failed-desktop`; and the game screen's earlier pictures
+again, now with Save and Restart in the heading's row. The fix round changed `shelf-saves-desktop`,
+`shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words).
 
 ### U4. The journal, notices and errors
 

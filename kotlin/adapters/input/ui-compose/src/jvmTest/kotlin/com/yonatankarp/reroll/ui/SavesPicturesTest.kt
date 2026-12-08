@@ -39,9 +39,9 @@ import kotlin.test.Test
 
 /**
  * The saves as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860: the shelf offering them, the saved
- * games, the question of deleting one, none left, and the game screen saving, asking to start again, and a save that
- * cannot be taken up. Each is compared with its committed picture when CI verifies; the pictures are made on Linux by
- * CI only, since fonts render differently on each system.
+ * games, the question of deleting one, none left, and the game screen saving, asking to start again, telling an
+ * autosave that failed, and a save that cannot be taken up. Each is compared with its committed picture when CI
+ * verifies; the pictures are made on Linux by CI only, since fonts render differently on each system.
  */
 @OptIn(ExperimentalTestApi::class)
 class SavesPicturesTest {
@@ -214,6 +214,22 @@ class SavesPicturesTest {
         // When
         onAllNodesWithText(RESTART).onFirst().performClick()
         waitUntil { shows("Start this adventure again") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a run whose autosave failed on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest(refusal = "No space left on device")) }
+        ontoTheRoad()
+        val expected = "play-autosave-failed-desktop"
+
+        // When
+        onAllNodesWithText("Take the hill path", substring = true).onFirst().performClick()
+        waitUntil { shows("Autosave failed") }
         val actual = window()
 
         // Then

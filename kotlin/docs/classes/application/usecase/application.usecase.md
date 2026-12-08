@@ -11,7 +11,6 @@ classDiagram
         +invoke(session: Session, option: Option.Id) Answered
     }
     class `AutosaveService` {
-        +AUTOSAVE: String$
         +invoke(session: Session) Saved
     }
     class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {

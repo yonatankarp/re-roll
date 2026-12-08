@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,7 +35,6 @@ import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
-import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Heading
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -45,11 +43,12 @@ import com.yonatankarp.reroll.ui.look.Sizes
 const val COVER = "cover"
 
 /**
- * The menu's shelf: once there are saves, Continue, the newest that plays on ([onContinue]), and the way to every saved
- * game ([onSaves]); then the adventures there are, one card each, with its cover, title, levels and blurb; past a
- * handful of them, a filter by title ([onFilter]) above them. Picking a card sends it up ([onPick]). On a phone the
- * cards stand in one column of rows with a small cover; wider, side by side with a larger one, two to a row on a tablet
- * and three on a desktop, whose shelf takes the page's width.
+ * The menu's shelf: once there are saves, Continue, the newest that plays on ([onContinue]), with its adventure, who
+ * and where, and how long ago it was kept, and the way to every saved game ([onSaves]); then the adventures there are,
+ * one card each, with its cover, title, levels and blurb; past a handful of them, a filter by title ([onFilter]) above
+ * them. Picking a card sends it up ([onPick]). On a phone the cards stand in one column of rows with a small cover;
+ * wider, side by side with a larger one, two to a row on a tablet and three on a desktop, whose shelf takes the page's
+ * width.
  */
 @Composable
 fun Shelf(
@@ -75,15 +74,23 @@ fun Shelf(
     }
 }
 
-/** Continue, the button to prefer, when a save plays on, and the way to every saved game, counted. */
+/**
+ * Continue, when a save plays on: a card naming the adventure, who the save shows and where its story stands, and how
+ * long ago it was kept, read out in that order after "Continue"; then the way to every saved game, counted.
+ */
 @Composable
 private fun Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        screen.latest?.let { latest ->
-            BookButton("Continue", { onContinue(latest) }, look = ButtonLook.Filled, description = "Continue ${latest.adventure.title}")
+    screen.continuing?.let { latest ->
+        BookCard({ onContinue(latest.save) }, Modifier.widthIn(max = Sizes.column).fillMaxWidth()) {
+            Column(Modifier.padding(Sizes.apart), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+                Text("Continue", style = MaterialTheme.typography.labelLarge, color = Palette.accent)
+                Text(latest.save.adventure.title, style = MaterialTheme.typography.titleMedium)
+                latest.where?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                Text(latest.kept, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+            }
         }
-        BookButton("Load a game (${screen.saves.size})", onSaves)
     }
+    BookButton("Load a game (${screen.saves.size})", onSaves)
 }
 
 @Composable

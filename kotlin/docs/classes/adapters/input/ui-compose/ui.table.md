@@ -75,6 +75,10 @@ classDiagram
     class `PlayScreen.Note` {
         <<sealed interface>>
     }
+    class `PlayScreen.Note.AutosaveFailed` {
+        <<data>>
+        +why: String
+    }
     class `PlayScreen.Note.NotSaved` {
         <<data>>
         +why: String
@@ -127,6 +131,7 @@ classDiagram
     `Opening` <|.. `Opening.Load`
     `Opening` <|.. `Opening.New`
     `PlayIntents` <|.. `PlayHolder`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
     `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`

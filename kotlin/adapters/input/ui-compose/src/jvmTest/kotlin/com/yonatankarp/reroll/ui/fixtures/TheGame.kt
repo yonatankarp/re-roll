@@ -56,7 +56,8 @@ fun theRuns(
 /**
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
  * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
- * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle].
+ * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
+ * lose a run to [onUnkept].
  */
 @Composable
 fun TheGame(
@@ -68,6 +69,7 @@ fun TheGame(
     chest: Chest = remember { Chest() },
     restarts: RestartRun = remember { WatchedRestarts() },
     onTitle: (String?) -> Unit = {},
+    onUnkept: (Boolean) -> Unit = {},
 ) {
-    ReRoll(listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC, onTitle)
+    ReRoll(listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC, onTitle, onUnkept)
 }
