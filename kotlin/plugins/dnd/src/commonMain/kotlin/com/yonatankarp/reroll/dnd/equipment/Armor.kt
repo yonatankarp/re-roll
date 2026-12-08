@@ -3,13 +3,15 @@ package com.yonatankarp.reroll.dnd.equipment
 import com.yonatankarp.reroll.dnd.ability.Ability
 
 /**
- * Armour worn on the body: its type, the Armor Class it gives, how much of the wearer's Dexterity it lets in, and the
- * Strength score below which it slows its wearer, if any.
+ * Armour worn on the body: its type, the Armor Class it gives, how much of the wearer's Dexterity it lets in, whether
+ * it [hampersStealth] (Disadvantage on Dexterity (Stealth) checks), and the Strength score below which it slows its
+ * wearer, if any.
  */
 class Armor(
     val type: Type,
     private val base: Int,
     private val dexterity: Dexterity,
+    val hampersStealth: Boolean,
     private val strength: Ability.Score? = null,
 ) {
     init {

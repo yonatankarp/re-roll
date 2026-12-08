@@ -48,7 +48,7 @@ class DifficultyTest {
         val expected = table.map { it.expected }
 
         // When
-        val actual = table.map { row -> amounts.map(row.difficulty::partyShare) }
+        val actual = table.map { row -> amounts.map { row.difficulty.share.of(it) } }
 
         // Then
         assertEquals(expected, actual)

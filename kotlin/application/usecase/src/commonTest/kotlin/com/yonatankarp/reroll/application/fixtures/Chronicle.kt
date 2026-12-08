@@ -16,9 +16,10 @@ import com.yonatankarp.reroll.run.turn.Pending
 
 /**
  * A view of d6 that has words for what happens: luck changing, read from the luck had before, a fight beginning and
- * ending and a foe falling; nothing for a chance for the director. It lists a story's options plainly and gathers
- * the cost of winning through under a heading, with the luck there is to spend; it shows the hero's luck on a sheet,
- * marked unlucky below none, and the hero dead then, and after the hero's sheet the hound's, which never changes.
+ * ending and a foe falling; nothing for a chance for the director, nor for what d6 never tells (a creature downed, a
+ * level gained). It lists a story's options plainly and gathers the cost of winning through under a heading, with the
+ * luck there is to spend; it shows the hero's luck on a sheet, marked unlucky below none, and the hero dead then, and
+ * after the hero's sheet the hound's, which never changes.
  */
 internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> {
     override fun line(occurrence: Occurrence<LuckChanged>, before: D6State): String? = when (occurrence) {
@@ -31,7 +32,7 @@ internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged
             is NarrativeEvent.ActorDefeated -> "${event.actor.value} falls"
             is NarrativeEvent.EncounterEnded -> "The fight at ${event.encounter} is over"
             NarrativeEvent.PartyDefeated -> "The party falls"
-            NarrativeEvent.GmOpportunity -> null
+            NarrativeEvent.GmOpportunity, is NarrativeEvent.ActorDowned, is NarrativeEvent.LevelGained -> null
         }
     }
 

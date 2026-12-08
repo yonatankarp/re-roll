@@ -26,7 +26,7 @@ class WeaponTest {
         // When
         val actual = table.map { (properties, given, _) ->
             assertFailsWith<IllegalArgumentException> {
-                Weapon(Weapon.Category.Simple, dice, properties, given)
+                Weapon(Weapon.Category.Simple, dice, properties, given, null)
             }.message
         }
 
@@ -85,6 +85,7 @@ class WeaponTest {
             Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
             properties,
             Weapon.Range(20, 60),
+            Weapon.Mastery.Nick,
         )
         properties.clear()
         val expected = AttackRead(

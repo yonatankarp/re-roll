@@ -33,7 +33,7 @@ class CharacterSpeedTest {
     @Test
     fun `speed never falls below zero`() {
         // Given: a made-up species walking 5 feet, Strength 12 in chain mail
-        val fighter = theFighterWithStrength(10, listOf(chainMail), species = Species(5))
+        val fighter = theFighterWithStrength(10, listOf(chainMail), species = Species(srdSpecies("snail"), 5))
         val expected = 0
 
         // When

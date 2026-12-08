@@ -15,4 +15,4 @@ const val D6_PACKS = "tests/fixtures"
  * shown as d6 shows them.
  */
 fun d6Adventures(storage: Path, roots: List<String>): ContentSource =
-    installed(storage, roots, D6System, D6Files, D6Files, D6Records, D6View)
+    installed(storage, roots, D6System.definition, D6Files, D6Files) { _, _, _ -> Bound.Ready(D6System, D6Records, D6View) }

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.health
 
+import com.yonatankarp.reroll.dnd.dice.face
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -36,7 +37,7 @@ class DeathSaveTest {
         val expected = table.map { it.expected }
 
         // When
-        val actual = table.map { DeathSave.of(it.natural, it.total) }
+        val actual = table.map { DeathSave.of(face(it.natural), it.total) }
 
         // Then
         assertEquals(expected, actual)

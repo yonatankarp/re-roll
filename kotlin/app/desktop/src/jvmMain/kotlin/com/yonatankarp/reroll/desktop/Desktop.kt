@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.openSpeaker
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
+import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
 import com.yonatankarp.reroll.yaml.sound.FileSoundSource
 import kotlinx.coroutines.Dispatchers
@@ -34,7 +35,8 @@ import kotlin.coroutines.CoroutineContext
  * run started from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle],
  * and whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off
  * the thread that draws. The player's [preferences] are the frame's to start from, each change sent up
- * ([onPreferences]), and the game is heard on the speakers [speakers] opens.
+ * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
+ * release through [updates], and [onHandedOver] is told once its installer runs.
  */
 @Composable
 fun Desktop(
@@ -47,6 +49,8 @@ fun Desktop(
     preferences: Preferences = Preferences(),
     onPreferences: (Preferences) -> Unit = {},
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = ::openSpeaker,
+    updates: UpdateCases? = null,
+    onHandedOver: () -> Unit = {},
 ) {
     val content = remember(storage) { d6Adventures(storage, listOf(D6_PACKS)) }
     val store = remember(saves) { FileSaveStore(saves) }
@@ -75,5 +79,7 @@ fun Desktop(
         preferences = preferences,
         onPreferences = onPreferences,
         speakers = speakers,
+        updates = updates,
+        onHandedOver = onHandedOver,
     )
 }

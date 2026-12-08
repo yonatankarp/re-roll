@@ -1,25 +1,48 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 
 /** What happened to the D&D state. Each carries the outcome, never what the rules would work it out from. */
 sealed interface DndEvent : SystemEvent {
-    /** Something that happened to one actor: found treasure also adds to the party's gold. */
+    /** Something that happened to one actor: found treasure and trades also change the party's gold. */
     sealed interface ToActor : DndEvent {
         val actor: ActorId
     }
 
     /**
-     * The [actor] took [amount] damage after its defences. A [critical] hit fails two Death Saving Throws of a dying
-     * party member, not one; [massive] damage kills outright, as three failures.
+     * The [actor] took [amount] damage of [type] after its defences. A [critical] hit fails two Death Saving Throws of a
+     * dying party member, not one; [massive] damage kills outright, as three failures. The [type] is null in a save
+     * from before damage kept its type.
      */
-    data class Damaged(override val actor: ActorId, val amount: Int, val critical: Boolean, val massive: Boolean) :
-        ToActor {
+    data class Damaged(
+        override val actor: ActorId,
+        val amount: Int,
+        val critical: Boolean,
+        val massive: Boolean,
+        val type: DamageType? = null,
+    ) : ToActor {
         init {
             require(amount >= 0) { "Damage can't be $amount" }
         }
@@ -40,13 +63,9 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] rolled a Death Saving Throw: [counts] is the roll the d20 counts as (the natural roll, or what a
-     * feature turns it into), a face of the d20, and [total] that with what is added.
+     * feature turns it into), and [total] that with what is added.
      */
-    data class DeathSaveRolled(override val actor: ActorId, val counts: Int, val total: Int) : ToActor {
-        init {
-            require(counts in 1..Die.D20.sides) { "A d20 counts as 1 to ${Die.D20.sides}, not $counts" }
-        }
-    }
+    data class DeathSaveRolled(override val actor: ActorId, val counts: D20Face, val total: Int) : ToActor
 
     /** Someone made the dying [actor] Stable. */
     data class Stabilized(override val actor: ActorId) : ToActor
@@ -58,6 +77,18 @@ sealed interface DndEvent : SystemEvent {
     data class EffectEnded(override val actor: ActorId, val source: ActiveEffect.Source, val caster: ActorId?) :
         ToActor
 
+    /**
+     * The effects [source] left on the [actor], which it extends turn by turn itself, as Rage, last until the end of its
+     * next turn again.
+     */
+    data class EffectExtended(override val actor: ActorId, val source: ActiveEffect.Source) : ToActor
+
+    /** The [actor] began to concentrate on the spell that is the [source] of the effects it keeps up. */
+    data class ConcentrationStarted(override val actor: ActorId, val source: ActiveEffect.Source) : ToActor
+
+    /** The [actor]'s Concentration ended, and every effect it kept up with it, on whichever creature. */
+    data class ConcentrationEnded(val actor: ActorId) : DndEvent
+
     /** The [actor] no longer has [condition], whatever gave it. */
     data class ConditionRemoved(override val actor: ActorId, val condition: Condition) : ToActor
 
@@ -67,8 +98,12 @@ sealed interface DndEvent : SystemEvent {
     /** The sixth level of Exhaustion killed the [actor]. */
     data class ExhaustedToDeath(override val actor: ActorId) : ToActor
 
-    /** The [actor] used up its turn's [part]. */
-    data class BudgetSpent(override val actor: ActorId, val part: Actor.Budget.Part) : ToActor
+    /**
+     * The [actor] used up its turn's [part]: its Reaction taken on its own to cast [spell], as Shield, which is told;
+     * null for any other part spent, and in a save from before the spell was kept.
+     */
+    data class BudgetSpent(override val actor: ActorId, val part: Actor.Budget.Part, val spell: Spell.Id? = null) :
+        ToActor
 
     /** The [actor] has its action again, as Action Surge gives. */
     data class ActionRegained(override val actor: ActorId) : ToActor
@@ -130,6 +165,249 @@ sealed interface DndEvent : SystemEvent {
         override fun toString(): String = "GearChanged(actor=$actor, stowed=$stowed)"
     }
 
+    /**
+     * The [actor] traded [item] with [merchant] for [price]: [bought] it, putting it in its pack when [stowed], as found
+     * gear goes, or sold it, a copy in the pack before one at hand. Buying spends the party's gold and counts against
+     * the merchant's stock; selling adds to the gold.
+     */
+    data class Traded(
+        override val actor: ActorId,
+        val merchant: Merchant,
+        val item: ContentId,
+        val price: Coins,
+        val bought: Boolean,
+        val stowed: Boolean,
+    ) : ToActor {
+        init {
+            require(bought || !stowed) { "Only what is bought goes in the pack" }
+        }
+    }
+
+    /** The [actor] used up one [item] it carried, as a potion drunk. */
+    data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
+
+    /**
+     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp]
+     * and takes away its Temporary Hit Points, its Death Saving Throws and a level of Exhaustion.
+     */
+    data class Rested(override val actor: ActorId, val rest: Rest, val maxHp: Int, val spent: Actor.Spent) : ToActor {
+        init {
+            require(maxHp >= 1) { "A creature has 1 or more Hit Points at most, not $maxHp" }
+        }
+    }
+
+    /** The party's [rest] is over, [hours] after it began. */
+    data class RestFinished(val rest: Rest, val hours: Int) : DndEvent {
+        init {
+            require(hours >= 1) { "A rest lasts an hour or more, not $hours" }
+        }
+    }
+
+    /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
+    data class SurpriseSet(val caught: Actor.Side) : DndEvent
+
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
+
+    /**
+     * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
+     * carried. What it had stowed stays stowed. The [pregen] it is, when it is one; null for a hero built on the sheet,
+     * and in a save from before the pregen was kept.
+     */
+    class CharacterChosen(
+        override val actor: ActorId,
+        val build: CharacterBuild,
+        inventory: List<ContentId>,
+        val hp: Int,
+        val pregen: Pregen.Id? = null,
+    ) : ToActor {
+        val inventory: List<ContentId> = inventory.toList()
+
+        init {
+            require(hp >= 1) { "A character starts with 1 or more Hit Points, not $hp" }
+        }
+
+        override fun equals(other: Any?): Boolean = other is CharacterChosen && other.actor == actor &&
+            other.build == build && other.inventory == inventory && other.hp == hp && other.pregen == pregen
+
+        override fun hashCode(): Int = listOf(actor, build, inventory, hp, pregen).hashCode()
+
+        override fun toString(): String =
+            "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp, pregen=$pregen)"
+    }
+
+    /** The [actor] went up a level, taking [entry], and now has [hp] Hit Points: what it had and what the level added. */
+    data class CharacterAdvanced(
+        override val actor: ActorId,
+        val entry: CharacterBuild.LevelEntry,
+        val hp: Int,
+    ) : ToActor {
+        init {
+            require(hp >= 0) { "Hit Points can't be $hp" }
+        }
+    }
+
+    /** The player's character earned [amount] Experience Points. */
+    data class XpAwarded(val amount: Int) : DndEvent {
+        init {
+            require(amount >= 1) { "An award is 1 Experience Point or more, not $amount" }
+        }
+    }
+
+    /** The [actor] has Heroic Inspiration, whether or not it had it already. */
+    data class InspirationGranted(override val actor: ActorId) : ToActor
+
+    /** The [actor] spent its Heroic Inspiration. */
+    data class InspirationSpent(override val actor: ActorId) : ToActor
+
+    /**
+     * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
+     * [placement] is where each stood, [terrain] the ground it is fought on, [options] what the adventure planned for
+     * how it may end, [loot] what the party finds if it wins, and [picture] the picture its map is cropped from, which
+     * hides from the party what it has not seen (null: nothing is hidden).
+     */
+    class CombatStarted(
+        val encounter: Encounter.Id,
+        monsters: List<Actor>,
+        order: List<ActorId>,
+        val placement: Placement,
+        val terrain: Terrain,
+        val options: Encounter.Options,
+        val loot: DndEncounter.Loot?,
+        /** The share of damage the party takes in this fight, as it was weighed at the start: null for the difficulty's. */
+        val partyShare: PartyShare?,
+        val picture: Picture? = null,
+    ) : DndEvent {
+        val monsters: List<Actor> = monsters.toList()
+        val order: List<ActorId> = order.toList()
+
+        init {
+            require(this.order.isNotEmpty()) { "A fight has someone in it" }
+        }
+
+        override fun equals(other: Any?): Boolean = other is CombatStarted && other.encounter == encounter &&
+            other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
+            other.placement.positions == placement.positions && other.terrain == terrain &&
+            other.options == options && other.loot == loot && other.partyShare == partyShare &&
+            other.picture == picture
+
+        override fun hashCode(): Int = listOf(
+            encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
+        ).hashCode()
+
+        override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
+            "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
+            "partyShare=$partyShare, picture=$picture)"
+    }
+
+    /** The party saw the [cells] of [picture]'s grid for the first time. */
+    class SquaresSeen(val picture: Picture.Id, cells: Set<Square>) : DndEvent {
+        val cells: Set<Square> = cells.toSet()
+
+        init {
+            require(this.cells.isNotEmpty()) { "Seeing squares sees at least one" }
+        }
+
+        override fun equals(other: Any?): Boolean = other is SquaresSeen && other.picture == picture && other.cells == cells
+
+        override fun hashCode(): Int = listOf(picture, cells).hashCode()
+
+        override fun toString(): String = "SquaresSeen(picture=$picture, cells=$cells)"
+    }
+
+    /** The party's share of damage in this fight was weighed again, on more foes seen, and came to less: [share]. */
+    data class DamageShareLowered(val share: PartyShare) : DndEvent
+
+    /** In a fight, the [actor] moved to [to], spending [feet] of its movement. */
+    data class Moved(val actor: ActorId, val to: Square, val feet: Int) : DndEvent {
+        init {
+            require(feet >= 0) { "A move spends no feet or more, not $feet" }
+        }
+    }
+
+    /** In a fight, [by] threw [item], which left its hand and landed on [at]. */
+    data class WeaponThrown(val by: ActorId, val item: ContentId, val at: Square) : DndEvent
+
+    /**
+     * In a fight, the [actor] picked up the weapon at [place] among those lying where they landed, which it may do once
+     * a turn.
+     */
+    data class ItemPickedUp(val actor: ActorId, val place: Int) : DndEvent {
+        init {
+            require(place >= 0) { "A weapon lies at place 0 or more, not $place" }
+        }
+
+        companion object {
+            /** The mark picking something up leaves on the turn. */
+            val MARK: Actor.TurnMark = Actor.TurnMark.of("pickedUp")
+        }
+    }
+
+    /**
+     * The fight ended: weapons lying where they landed go back to whoever threw them, the monsters leave, and the party
+     * gets back its whole turn, up from 0 Hit Points at 1 unless dead, with no Death Saving Throws counted unless dead,
+     * and with no effect left on it.
+     */
+    data object CombatEnded : DndEvent
+
+    /** The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round. */
+    data object TurnAdvanced : DndEvent
+
+    /** [actor] and [ally] traded places in the Initiative order, as Alert's Initiative Swap lets them. */
+    data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
+
+    /**
+     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
+     * [against] what it was rolled against. It changes nothing.
+     */
+    data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
+        /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
+        val success: Boolean get() = when (against) {
+            is Against.Check -> total >= against.dc.value
+            is Against.Save -> total >= against.dc.value
+            is Against.Attack -> when (against.outcome) {
+                AttackOutcome.Miss -> false
+                is AttackOutcome.Hit -> true
+            }
+        }
+
+        /** What a d20 was rolled against. */
+        sealed interface Against {
+            /**
+             * A check, the DC it had to reach, and what it was [made] with and for; null in a save from before checks
+             * kept it.
+             */
+            data class Check(val dc: Dc, val made: Made? = null) : Against {
+                /** What a check was made with, and for what when that is told. */
+                sealed interface Made {
+                    /** A check with [skill]. */
+                    data class WithSkill(val skill: Skill) : Made
+
+                    /** A plain check of [ability]. */
+                    data class OfAbility(val ability: Ability) : Made
+
+                    /** A check with [skill] to escape a grapple. */
+                    data class ToEscape(val skill: Skill) : Made
+
+                    /** A check with [skill] to study [foe], which tells what the foe is on a success. */
+                    data class ToStudy(val skill: Skill, val foe: ActorId) : Made
+                }
+            }
+
+            /** A saving throw of [ability], and the DC it had to reach. */
+            data class Save(val ability: Ability, val dc: Dc) : Against
+
+            /**
+             * An attack roll with [action] at [target], whose Armor Class with its cover was [armorClass], and what came
+             * of it: a natural 1 misses and a natural 20 hits whatever the total, so the outcome is kept, not worked
+             * out again. The [action] is null in a save from before attacks kept it.
+             */
+            data class Attack(
+                val target: ActorId,
+                val armorClass: Int,
+                val outcome: AttackOutcome,
+                val action: KnownAction.Id? = null,
+            ) : Against
+        }
+    }
 }

@@ -17,7 +17,10 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readText
 
-/** The repository, whose `tests/fixtures` holds the d6 packs and whose `kotlin/testing/blackbox` holds the cases. */
+/**
+ * The repository, whose `tests/fixtures` holds the d6 packs, whose `plugins` holds the D&D adventures and whose
+ * `kotlin/testing/blackbox` holds the cases.
+ */
 internal val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
 
 /** Where the black-box cases and their corpus are kept. */
@@ -40,11 +43,11 @@ internal class Case(val listed: Listed, val steps: List<Pair<Command, Played.Sho
 
     companion object {
         /**
-         * The case [name] of the d6 pack's [adventure], as recorded; its JSON is read as the YAML it also is. A case
+         * The case [name] of the [pack]'s [adventure], as recorded; its JSON is read as the YAML it also is. A case
          * recorded under another contract than the runner's is refused.
          */
-        fun of(adventure: String, name: String): Case {
-            val case = Load().loadOne(blackbox.resolve("cases/d6/$adventure/$name.json").readText())
+        fun of(pack: String, adventure: String, name: String): Case {
+            val case = Load().loadOne(blackbox.resolve("cases/$pack/$adventure/$name.json").readText())
             val contract = case.at("contract").text()
             require(contract == CONTRACT) { "The case $adventure/$name is recorded under $contract, not $CONTRACT" }
             return Case(
@@ -67,9 +70,9 @@ internal val corpus: List<Listed> by lazy {
     }
 }
 
-/** Each d6 case kept as a file, by the folder of its adventure and its name, whatever the corpus lists. */
-internal fun keptCases(): List<Pair<String, String>> =
-    blackbox.resolve("cases/d6").listDirectoryEntries().sorted().flatMap { adventure ->
+/** Each case of [pack] kept as a file, by the folder of its adventure and its name, whatever the corpus lists. */
+internal fun keptCases(pack: String): List<Pair<String, String>> =
+    blackbox.resolve("cases/$pack").listDirectoryEntries().sorted().flatMap { adventure ->
         adventure.listDirectoryEntries().sorted().map { adventure.name to it.name.removeSuffix(".json") }
     }
 

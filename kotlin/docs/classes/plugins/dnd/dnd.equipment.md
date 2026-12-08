@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.equipment`, in `plugins/dnd`. Generat
 classDiagram
     class `Armor` {
         +armorClass(dexterityModifier: Int) Int
+        +hampersStealth: Boolean
         +slows(strength: Ability.Score) Boolean
         +type: Armor.Type
     }
@@ -37,12 +38,21 @@ classDiagram
         +plus(other: ArmorTraining) ArmorTraining
         +shields: Boolean
     }
+    class `Item` {
+        +cost: Coins?
+        +healing: Amount?
+        +name: String
+        +resale: Coins?
+    }
     class `Shield` {
         +bonus: Int
     }
     class `Weapon` {
+        +abilityFor(abilities: AbilityScores) Ability
         +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
+        +averageDamage: Double
         +category: Weapon.Category
+        +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
         +thrown(abilities: AbilityScores, proficient: Boolean) Weapon.Attack?
         +unarmedStrike(abilities: AbilityScores)$ Weapon.Attack
@@ -56,18 +66,32 @@ classDiagram
     }
     class `Weapon.BaseDamage` {
         <<sealed interface>>
+        +average: Double
         +dealt(ability: Ability, larger: Boolean)* Damage
     }
     class `Weapon.BaseDamage.Flat` {
+        +average: Double
         +dealt(ability: Ability, larger: Boolean) Damage
     }
     class `Weapon.BaseDamage.Rolled` {
+        +average: Double
         +dealt(ability: Ability, larger: Boolean) Damage
     }
     class `Weapon.Category` {
         <<enum>>
         Simple
         Martial
+    }
+    class `Weapon.Mastery` {
+        <<enum>>
+        Cleave
+        Graze
+        Nick
+        Push
+        Sap
+        Slow
+        Topple
+        Vex
     }
     class `Weapon.Property` {
         <<enum>>
@@ -76,6 +100,7 @@ classDiagram
         Light
         Reach
         Thrown
+        TwoHanded
         Versatile
     }
     class `Weapon.Range` {
@@ -97,6 +122,7 @@ classDiagram
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage
     `Weapon` *-- `Weapon.Category` : category
+    `Weapon` *-- `Weapon.Mastery` : mastery
     `Weapon` *-- `Weapon.Property` : properties
     `Weapon` *-- `Weapon.Range` : range
 ```

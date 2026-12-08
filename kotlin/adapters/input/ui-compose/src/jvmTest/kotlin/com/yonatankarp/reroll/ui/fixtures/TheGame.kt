@@ -17,7 +17,10 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
+import com.yonatankarp.reroll.ui.update.UpdateCases
+import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
+import kotlin.coroutines.CoroutineContext
 
 /** The pace a house's rules play at, steady unless chosen: a rule system's setting of three options. */
 val PACE = SystemSetting(
@@ -61,8 +64,9 @@ fun theRuns(
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
  * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
- * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; drawn by
- * day unless [dark], whatever the system's scheme.
+ * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
+ * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; the
+ * screens' work done on [worker]; drawn by day unless [dark], whatever the system's scheme.
  */
 @Composable
 fun TheGame(
@@ -77,11 +81,15 @@ fun TheGame(
     onUnkept: (Boolean) -> Unit = {},
     preferences: Preferences = Preferences(),
     onPreferences: (Preferences) -> Unit = {},
+    updates: UpdateCases? = null,
+    onHandedOver: () -> Unit = {},
+    worker: CoroutineContext = Dispatchers.Default,
     dark: Boolean = false,
 ) {
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
-        onTitle, onUnkept, preferences = preferences, onPreferences = onPreferences, dark = dark,
+        onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
+        onHandedOver = onHandedOver, dark = dark,
     )
 }
 

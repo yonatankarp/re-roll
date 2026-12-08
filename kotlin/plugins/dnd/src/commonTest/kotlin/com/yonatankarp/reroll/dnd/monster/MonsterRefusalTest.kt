@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,7 +9,12 @@ import kotlin.test.assertFailsWith
 
 class MonsterRefusalTest {
     private fun aStatBlock(hp: Int = 7, multiattack: Int = 1) =
-        Monster(12, hp, abilityScores(), 2, multiattack, emptyList(), null)
+        Monster(
+            12, hp, abilityScores(), 2, multiattack, emptyList(), null, initiative = 0, speed = 30,
+            damageResponse = DamageResponse.None, advantageDamage = null,
+            bonusTactics = emptySet(),
+            creatureType = Monster.CreatureType.Humanoid,
+        )
 
     @Test
     fun `a monster with no hit points cannot be built`() {
@@ -65,7 +71,7 @@ class MonsterRefusalTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            action("", 2, printed("1d4", null, DamageType.Bludgeoning))
+            action("", 2, 5, printed("1d4", null, DamageType.Bludgeoning))
         }.message
 
         // Then
@@ -78,7 +84,7 @@ class MonsterRefusalTest {
         val expected = " "
 
         // When
-        val actual = action(" ", 2, printed("1d4", null, DamageType.Bludgeoning)).name
+        val actual = action(" ", 2, 5, printed("1d4", null, DamageType.Bludgeoning)).name
 
         // Then
         assertEquals(expected, actual)

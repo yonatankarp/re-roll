@@ -63,7 +63,7 @@ class CoinsTest {
         val expected = "Coins can't go past ${Int.MAX_VALUE} copper"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { purse + Coins.of(1) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { purse + Coins.of(1) }.message
 
         // Then
         assertEquals(expected, actual)

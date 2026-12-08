@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.grid
 
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
+
 /**
  * A creature's move over a drawn map: @ is the mover, # a wall, ~ difficult terrain and o another creature, which the
  * mover can pass but not end on. Its answers are drawn over the same map.
@@ -21,7 +24,8 @@ class Move(
             difficult = squaresOf(rows, "~").toSet() + alsoDifficult, half = emptySet(), threeQuarters = emptySet(),
         )
         val blocked = (if (entersWalls) emptySet() else walls) + alsoBlocked
-        return terrain.reachable(from, feet, blocked, occupied = squaresOf(rows, "o").toSet(), squeeze = squeeze)
+        val occupied = squaresOf(rows, "o").toSet()
+        return terrain.reachable(from, feet, blocked, occupied, squeeze = squeeze, jump = null)
     }
 
     /** The map with, on each square the mover can end on, the 5-foot steps spent to get there: 1 for 5 feet. */

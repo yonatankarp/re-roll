@@ -24,6 +24,8 @@ import com.yonatankarp.reroll.ui.shelf.ShelfRoute
 import com.yonatankarp.reroll.ui.table.Opening
 import com.yonatankarp.reroll.ui.table.PlayRoute
 import com.yonatankarp.reroll.ui.table.RunCases
+import com.yonatankarp.reroll.ui.update.UpdateCases
+import com.yonatankarp.reroll.ui.update.UpdateRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
@@ -36,10 +38,12 @@ import kotlin.time.Clock
  * offers; then its run, played through [runs]. A run's way back leads to the shelf, as the saves' does. A save's
  * time is told by [clock] in [zone], and the player's saves are named by it. The title a window would wear, the
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
- * where a run stands ([onUnkept]). Each screen works on [worker], off the thread that draws. The player's
- * [preferences] are kept as they change, each change sent up ([onPreferences]): the text size the frame scales the text
- * by, and what is heard, on the speakers [speakers] opens, of the runs played. The book is drawn in its [dark] scheme
- * while the system is in its own, and by day otherwise.
+ * where a run stands ([onUnkept]). An installed game is offered a newer release over the shelf, never during a run,
+ * through [updates], and installs it only when the player says so, telling [onHandedOver] once its installer runs.
+ * Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
+ * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
+ * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
+ * day otherwise.
  */
 @Composable
 fun ReRoll(
@@ -56,6 +60,8 @@ fun ReRoll(
     preferences: Preferences = Preferences(),
     onPreferences: (Preferences) -> Unit = {},
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = { null },
+    updates: UpdateCases? = null,
+    onHandedOver: () -> Unit = {},
     dark: Boolean = isSystemInDarkTheme(),
 ) {
     var kept by remember { mutableStateOf(preferences) }
@@ -77,6 +83,7 @@ fun ReRoll(
                     onContinue = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { launchSingleTop = true } },
                     onSaves = { navigation.navigate(Route.Saves) { launchSingleTop = true } },
                 )
+                updates?.let { UpdateRoute(it, worker, onHandedOver) }
             }
             composable<Route.Saves> {
                 SavesRoute(

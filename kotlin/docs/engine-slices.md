@@ -11189,8 +11189,26 @@ the three mutants was planted alone and made only these fail.
 
 ## 48. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
 
-Reserved for the D&D track: this section is written on `claude/kotlin-dnd-rules` (the `tactical` kernel hook and
-`SuggestAnswer`) and arrives here with the D&D merge, replacing this note. Engine sections continue at 49.
+The smart bot plays the player's own decisions with the rule system's tactics, as the old bot's `--smart` did with
+`system.tactical` and `decidePolicy`. The owner approved the seam on these terms, and it is built so:
+
+- The kernel's `GameSystem` has `open fun tactical(decision, state, dice): Option.Id?`, null by default, the shape of
+  `decidePolicy`: the answer its tactics would give to its own decision, or null where they say nothing. d6 and every
+  test system keep the default.
+- `domain/run` is unchanged. The usecase's `BoundTable` keeps the system as its tactics when it is set out from a
+  system and an adventure (its new constructor, which builds the `Game` itself, so the two cannot disagree; the app
+  sets out every table so), and `BoundSession.suggested` asks them of the system's decision the session waits on; a
+  scene's choice is the story's and gets none. A table set out from a `Game` alone, as test tables of systems without
+  tactics are, suggests nothing.
+- The driving port `SuggestAnswer(session, dice)` (`application.port.input.play`), with `SuggestAnswerService` in
+  `usecase`, answers through the new `Session.suggested(dice)`, as `AnswerDecision` does through `Session.answer`. It
+  only asks: the bot then answers through `AnswerDecision`.
+- The dice are the asker's, drawn from the bot's own seed, never the run's; nothing tactics roll is written to the
+  run's log, so a save replays without the bot.
+- Tests (`SuggestAnswerTest`, over `Fencing`, a usecase test system with tactics or without, in the salle): the
+  suggestion drawn on the asker's dice; none from a system without tactics; none for a scene's choice; answering after
+  a suggestion plays as answering without one; the session asked is left as it was. The session fakes of the bot, the
+  black box and the UI suggest nothing.
 
 ## 49. U5, a scene's sound and its recorded reading, in detail
 
@@ -11273,3 +11291,61 @@ the hash of each shipped text, which names its clip in the shipped narration fol
 - `Session` has two more members: every fake `Session` implements `ambience` and `reading`.
 - A fight's music and its ducking of the ambience (the old game's), and the level-up, rest and shop sounds, wait for
   the screens that show them (U9, U10).
+
+## 50. U6, updates, in detail
+
+What U6's updater needs of the engine and the application. Number 49 is left to U5, which was built beside it. The
+UI's half, the installers and the release workflow are in `ui-slices.md`'s "U6 in detail".
+
+### The kernel
+
+`Version` is `Comparable`: one version comes after another by its major number, then its minor, then its patch, each
+as a number (1.10.0 after 1.9.0). The update check reads it to offer only a release after the version installed.
+`VersionOrderTest` (2) covers each part deciding, a tie, numbers past nine and a sort. No content reads the order yet;
+the caret ranges keep their own rule.
+
+### The ports and use cases
+
+```kotlin
+// application.port.input.update
+interface CheckForUpdate { operator fun invoke(): Checked }       // UpToDate, Ready(Update), Failed(said)
+interface InstallUpdate { operator fun invoke(update: Update): Installed }   // HandedOver, Tampered, Failed(said)
+data class Update(val version: Version, val installer: Installer)
+data class Installer(val platform: Platform, val url: String, val sha256: String, val size: Long)
+enum class Platform { MAC_ARM64, MAC_X64, WINDOWS_X64, LINUX_X64_DEB, LINUX_X64_RPM }
+
+// application.port.output
+interface ReleaseSource { fun latest(): Latest; fun download(installer: Installer): Downloaded }
+interface ThisMachine { val version: Version; val platform: Platform?; fun handOver(update: Update, bytes: ByteArray): Result<Unit> }
+```
+
+`CheckForUpdateService` offers the newest release only when it is after the version installed (never the same, never
+older) and lists an installer for the machine's platform; a machine with no platform, or a release without its
+installer, is up to date; releases that cannot be read are `Failed`, which the UI shows as nothing, so a check never
+stops the game. `InstallUpdateService` downloads the update's installer and hands it to the machine only when the
+release source gives it `Signed`; `Tampered` and a failed download or start are refusals, and nothing is handed over.
+The machine is handed the whole update, so the installer it writes is named for the new version.
+
+### Decisions
+
+- **The signature is checked in the adapter.** The use cases are common code and the JDK's Ed25519 and SHA-256 are
+  JVM code, so `ReleaseSource.latest` gives a release only once `latest.json.sig` shows the release key signed the
+  exact bytes of `latest.json`, and `ReleaseSource.download` gives an installer's bytes only once their SHA-256 and
+  size are the ones listed, and `Tampered` otherwise; the use case never hands over anything else.
+- **`latest.json` is signed whole** (the validator's fix round), not each installer: the version the no-downgrade rule
+  reads is then the release key's too, so a newer version written over an old release is refused, and an old release's
+  file replayed whole offers nothing, since `CheckForUpdate` offers only a newer one. A signature per installer would
+  have been one more thing to check for no more safety, so it was dropped before any release used it.
+- **No serialization in the application**: `latest.json` is read in `adapters/output/github-releases`, the fifth
+  module the architecture check lets name a serialization library.
+
+### Tests
+
+`CheckForUpdateTest` (8) and `InstallUpdateTest` (6) in `application/usecase`, over hand-written fakes of both ports
+(`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own installer,
+no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed installer handed
+over with its bytes, a tampered one and a failed download refused and never handed over, a start that fails told, the
+installer chosen the one downloaded, the update handed over whole.
+The mutation round planted 6 defects here (the version order without its patch, minor before major; the same version
+offered, an older one offered, any platform's installer offered; a tampered installer handed over); each was killed by
+the tests above and only by them.

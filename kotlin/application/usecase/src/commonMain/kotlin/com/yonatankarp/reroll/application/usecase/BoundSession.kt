@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
@@ -141,6 +142,12 @@ internal data class BoundSession<
             )
             is Step.Refused -> Answered.Refused(step)
         }
+    }
+
+    // A scene's choice is the story's, so only the system's own decisions get a suggestion.
+    override fun suggested(dice: Dice): Option.Id? = when (waiting) {
+        is Pending.OfSystem -> table.tactics?.tactical(waiting.decision, state.system, dice)
+        is Pending.OfStory, null -> null
     }
 
     // A session's inputs begin with its one start, so a replay of them holds at least that.

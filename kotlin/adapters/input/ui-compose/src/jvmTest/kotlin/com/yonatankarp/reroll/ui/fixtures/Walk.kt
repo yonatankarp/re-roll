@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
@@ -80,6 +81,9 @@ data class Walk(
     override fun answer(option: Option.Id): Answered =
         stop.ways[option]?.let { Answered.Next(walkedTo(it)) }
             ?: Answered.Refused(Step.Refused.Unplayable(stop.refusals.getValue(option)))
+
+    // It has no rule system, so no tactics to suggest.
+    override fun suggested(dice: Dice): Option.Id? = null
 
     /** This walk gone on to [stop], what it told so far its past and one more way taken. */
     fun walkedTo(stop: String): Walk = copy(at = stop, past = story, taken = taken + 1)

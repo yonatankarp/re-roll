@@ -20,14 +20,16 @@ private const val SAVE_JSON = "adapters/output/save-json"
 
 /**
  * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
- * adapter, the JSON save format, the bot's command line, which writes its report as JSON, and the Compose UI, whose
- * navigation library knows each screen by a @Serializable route. Everything else, a rule system's save code above all,
+ * adapter, the JSON save format, the bot's command line, which writes its report as JSON, the releases on GitHub,
+ * whose latest.json lists a release's installers, and the Compose UI, whose navigation library knows each screen by a
+ * @Serializable route. Everything else, a rule system's save code above all,
  * stores and reads through the save adapter's records in no encoding.
  */
 private val ENCODINGS = setOf(
     "adapters/output/content-yaml",
     "adapters/output/save-json",
     "adapters/input/bot",
+    "adapters/output/github-releases",
     UI,
 )
 

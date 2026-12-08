@@ -15,7 +15,7 @@ class BlackBoxCorpusTest {
         val expected = corpus.filter { it.pack == "d6" }.map { it.adventure to it.name }.sortedBy { it.toString() }
 
         // When
-        val actual = keptCases().sortedBy { it.toString() }
+        val actual = keptCases("d6").sortedBy { it.toString() }
 
         // Then
         assertEquals(expected, actual)
@@ -28,7 +28,7 @@ class BlackBoxCorpusTest {
         val expected = listed.toList()
 
         // When
-        val actual = listed.map { Case.of(it.adventure, it.name).listed }
+        val actual = listed.map { Case.of(it.pack, it.adventure, it.name).listed }
 
         // Then
         assertEquals(expected, actual)
@@ -37,7 +37,7 @@ class BlackBoxCorpusTest {
     @Test
     fun `every d6 case of milestone A shows its recorded screens and refusals`() {
         // Given
-        val cases = casesFor("A")
+        val cases = casesFor("d6", "A")
         val expected = cases.map { it.listed to it.shown }
 
         // When
@@ -50,7 +50,7 @@ class BlackBoxCorpusTest {
     @Test
     fun `a goblin ambush restarted from another seed after its ending shows the recorded screens`() {
         // Given
-        val case = Case.of("goblin-ambush", "restart")
+        val case = Case.of("d6", "goblin-ambush", "restart")
         val expected = case.shown
 
         // When
@@ -66,7 +66,7 @@ class BlackBoxCorpusTest {
     @Test
     fun `a goblin ambush saved twice shows the recorded screens but where listing and deleting saves are owed`() {
         // Given
-        val case = Case.of("goblin-ambush", "saves-listing")
+        val case = Case.of("d6", "goblin-ambush", "saves-listing")
         val expected = case.shown.take(4) + case.commands.subList(4, 7).map(Played::Owed) + case.shown[1] + case.shown.drop(8)
 
         // When

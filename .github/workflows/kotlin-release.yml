@@ -1,0 +1,183 @@
+# The Kotlin desktop game's installers (kotlin/app/desktop), each built on its own OS by Compose's packaging: a DMG for
+# Apple silicon and one for Intel Macs, an MSI for Windows, a DEB and an RPM for Linux. None is signed by Apple or
+# Microsoft; the release notes say how to open them. latest.json lists each installer's SHA-256 and size, and is signed
+# with the game's own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
+# latest.json.sig; an installed game reads the newest release's latest.json only once that signature checks
+# (kotlin/docs/ui-slices.md, "U6 in detail").
+#
+# A kotlin-v<version> tag (kotlin/gradle.properties' reroll.version) makes a draft release of them, in the release
+# environment, the only job that is given the key. Run on a branch (by hand, or from CI's installers input), it
+# publishes nothing and never sees the key: the installers, latest.json and its signature are only this run's
+# artifacts, signed with a throwaway key whose public half is kept beside them.
+name: Kotlin release
+
+on:
+  push:
+    tags: ["kotlin-v*"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The version, read once; a tag that isn't kotlin-v<version> fails here, before anything is built.
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: kotlin/gradle.properties
+          sparse-checkout-cone-mode: false
+      - id: version
+        run: |
+          version=$(sed -n 's/^reroll\.version=//p' kotlin/gradle.properties)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "kotlin-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match kotlin/gradle.properties' version $version. Bump it first."
+            exit 1
+          fi
+
+  installers:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin-aarch64
+            tasks: :app:desktop:packageDmg
+          - os: macos-15-intel
+            platform: darwin-x86_64
+            tasks: :app:desktop:packageDmg
+          - os: windows-latest
+            platform: windows-x86_64
+            tasks: :app:desktop:packageMsi
+          # The oldest supported Ubuntu, so the DEB runs on older systems too.
+          - os: ubuntu-22.04
+            platform: linux-x86_64
+            tasks: :app:desktop:packageDeb :app:desktop:packageRpm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # Compose's RPM is built by rpmbuild.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: ./gradlew ${{ matrix.tasks }}
+        working-directory: kotlin
+      # Re-roll-<version>-<platform>.<format>, the names latest.json is written from.
+      - env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir dist
+          for file in kotlin/app/desktop/build/compose/binaries/main/{dmg,msi,deb,rpm}/*; do
+            [ -f "$file" ] && cp "$file" "dist/Re-roll-$VERSION-${{ matrix.platform }}.${file##*.}"
+          done
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.platform }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  # A branch's run: latest.json signed with a throwaway key, kept with its public half, and nothing published.
+  preview:
+    if: github.ref_type != 'tag'
+    needs: [version, installers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installers-*
+          path: dist
+          merge-multiple: true
+      - name: Sign latest.json with a throwaway key
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          key="$RUNNER_TEMP/throwaway-key.pem"
+          openssl genpkey -algorithm ed25519 -out "$key"
+          .github/scripts/latest-json.sh "$key" "$VERSION" "kotlin-v$VERSION"
+          openssl pkey -in "$key" -pubout -outform DER | base64 -w0 > dist/throwaway-key.txt
+          rm "$key"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-json
+          path: |
+            dist/latest.json
+            dist/latest.json.sig
+            dist/throwaway-key.txt
+          retention-days: 14
+
+  # A tag's run: latest.json signed with the update key, in the release environment, and a draft release made.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [version, installers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installers-*
+          path: dist
+          merge-multiple: true
+      - name: Sign latest.json with the update key
+        env:
+          RE_ROLL_UPDATE_KEY: ${{ github.ref_type == 'tag' && secrets.RE_ROLL_UPDATE_KEY || '' }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ -z "$RE_ROLL_UPDATE_KEY" ]; then
+            echo "::error::No RE_ROLL_UPDATE_KEY secret in the release environment: a release's latest.json must be signed with the update key."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/update-key.pem"
+          printf '%s\n' "$RE_ROLL_UPDATE_KEY" > "$key"
+          # The key's public half must be the one built into the game, or every installed copy would refuse this release.
+          built_in=$(sed -n 's/^internal const val RELEASE_KEY = "\(.*\)"$/\1/p' kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt)
+          signing=$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)
+          if [ -z "$built_in" ] || [ "$built_in" != "$signing" ]; then
+            rm "$key"
+            echo "::error::RE_ROLL_UPDATE_KEY's public half ($signing) isn't RELEASE_KEY in Updates.kt (${built_in:-not found}): no installed game would accept this release."
+            exit 1
+          fi
+          .github/scripts/latest-json.sh "$key" "$VERSION" "$GITHUB_REF_NAME"
+          rm "$key"
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Re-roll's desktop game for macOS, Windows and Linux. An installed copy offers each new release when it starts, and installs it only when you say so.
+
+          These builds are not signed by Apple or Microsoft, so the system warns the first time you open one:
+
+          - **macOS**: open the DMG and drag Re-roll to Applications. The first time you open it, macOS refuses it; open System Settings, Privacy & Security, and press Open Anyway beside Re-roll. Take the `darwin-aarch64` DMG for Apple silicon, `darwin-x86_64` for an Intel Mac.
+          - **Windows**: run the MSI. If SmartScreen says it protected your PC, press More info, then Run anyway.
+          - **Linux**: install the DEB (`sudo apt install ./Re-roll-*.deb`) or the RPM (`sudo dnf install ./Re-roll-*.rpm`).
+
+          `latest.json` is what an installed game reads to find this release, once `latest.json.sig` shows the game's own key signed it; it runs an installer only if its SHA-256 and size are the ones listed there.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "Re-roll $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

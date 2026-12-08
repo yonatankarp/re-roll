@@ -6,6 +6,16 @@ The classes of `com.yonatankarp.reroll.dnd.creature`, in `plugins/dnd`. Generate
 
 ```mermaid
 classDiagram
+    class `Senses` {
+        <<data>>
+        +NONE: Senses$
+        +blindsight: Int
+        +blindsightReaches(feet: Int) Boolean
+        +darkvision: Int
+        +sees(feet: Int, light: Light) Boolean
+        +seesInvisibleAt(feet: Int) Boolean
+        +truesight: Int
+    }
     class `Stats` {
         +abilities: AbilityScores
         +actions: List#lt;KnownAction#gt;

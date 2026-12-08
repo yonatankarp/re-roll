@@ -9,10 +9,12 @@ classDiagram
     class `Coins` {
         <<value>>
         +None: Coins$
+        +compareTo(other: Coins) Int
         +copper: Int
         +lessUpTo(other: Coins) Coins
         +of(copper: Int)$ Coins
         +parse(copper: Int)$ Coins?
         +plus(other: Coins) Coins
+        +times(count: Int) Coins
     }
 ```
